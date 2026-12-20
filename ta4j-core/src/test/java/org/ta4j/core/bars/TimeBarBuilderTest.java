@@ -271,9 +271,7 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
     }
 
     /**
-     * Regression: TimeBarBuilder preserves chronological gap placement without
-     * backfilling. Missing periods remain missing; bars appear at correct positions
-     * in the series.
+     * 回归分析：TimeBarBuilder 保留了时间上的顺序安排，无需填补缺失的部分。缺失的时间段仍然保持缺失状态；K 线在序列中的正确位置出现。
      */
     @Test
     public void addTradePreservesChronologicalGapPlacementWithoutBackfilling() {
@@ -283,23 +281,23 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
                 .build();
         final var builder = series.barBuilder();
         final var firstTrade = Instant.parse("2024-01-01T00:00:30Z");
-        final var laterTrade = Instant.parse("2024-01-01T00:04:30Z"); // skips periods 1, 2, 3
+        final var laterTrade = Instant.parse("2024-01-01T00:04:30Z"); // 跳过 1、2、3 期
 
         builder.addTrade(firstTrade, numFactory.one(), numFactory.hundred());
         builder.addTrade(laterTrade, numFactory.one(), numOf(110));
 
-        // No backfill: exactly 2 bars, not 5
+        // 无填充：恰好 2 根 K 线，而非 5 条
         assertEquals(2, series.getBarCount());
 
-        // Chronological order: bar i end < bar i+1 begin
+        // 按时间顺序排列：K 线i 结束 < K 线i+1 开始
         assertTrue(series.getBar(0).getEndTime().isBefore(series.getBar(1).getBeginTime()));
 
-        // Gap placement: second bar begins exactly where skipped periods would end
+        // 缺口放置：第二根 K 线从被跳过的时间段结束的位置开始。
         final var expectedSecondBegin = Instant.parse("2024-01-01T00:04:00Z");
         assertEquals(expectedSecondBegin, series.getBar(1).getBeginTime());
         assertEquals(expectedSecondBegin.plus(period), series.getBar(1).getEndTime());
 
-        // First bar aligned to period 0
+        // 第一根 K 线与周期 0 对齐
         assertEquals(Instant.parse("2024-01-01T00:00:00Z"), series.getBar(0).getBeginTime());
         assertEquals(Instant.parse("2024-01-01T00:01:00Z"), series.getBar(0).getEndTime());
     }
@@ -408,7 +406,7 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
     public void testDefaultConstructor() {
         TimeBarBuilder builder = new TimeBarBuilder();
         assertNotNull(builder);
-        // Default uses DoubleNumFactory and realtimeBars=false
+        // 默认情况下，DoubleNumFactory 和 realtimeBars 设置为 false。
     }
 
     @Test
@@ -533,7 +531,7 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var start = Instant.parse("2024-01-01T00:00:00Z");
 
         builder.addTrade(start, numFactory.one(), numFactory.hundred());
-        // Trade exactly at endTime should start a new bar
+        // 在 endTime 处进行交易应开启一个新的 K 线
         builder.addTrade(start.plus(period), numFactory.one(), numOf(110));
 
         assertEquals(2, series.getBarCount());
@@ -550,7 +548,7 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var start = Instant.parse("2024-01-01T00:00:00Z");
 
         builder.addTrade(start, numFactory.one(), numFactory.hundred());
-        // Trade exactly at beginTime of next period should be in that period
+        // 在下一期的 beginTime 时刻进行交易，该交易应在该期间内进行。
         builder.addTrade(start.plus(period), numFactory.one(), numOf(110));
 
         assertEquals(2, series.getBarCount());
@@ -813,7 +811,7 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
                 .withBarBuilderFactory(new TimeBarBuilderFactory(period))
                 .build();
         final var builder = series.barBuilder();
-        final var tradeTime = Instant.parse("2024-01-01T00:00:45Z"); // 45 seconds past minute
+        final var tradeTime = Instant.parse("2024-01-01T00:00:45Z"); // 距离分钟结束还有 45 秒
 
         builder.addTrade(tradeTime, numFactory.one(), numFactory.hundred());
 
@@ -845,7 +843,7 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
                 .withBarBuilderFactory(new TimeBarBuilderFactory(period))
                 .build();
         final var builder = series.barBuilder();
-        final var tradeTime = Instant.parse("2024-01-01T12:30:00Z"); // Noon on Jan 1
+        final var tradeTime = Instant.parse("2024-01-01T12:30:00Z"); // 1 月 1 日中午
 
         builder.addTrade(tradeTime, numFactory.one(), numFactory.hundred());
 
@@ -861,7 +859,7 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
                 .withBarBuilderFactory(new TimeBarBuilderFactory(period))
                 .build();
         final var builder = series.barBuilder();
-        final var tradeTime = Instant.parse("2024-01-01T00:00:00Z"); // Exactly on minute boundary
+        final var tradeTime = Instant.parse("2024-01-01T00:00:00Z"); // 正好在分钟边界
 
         builder.addTrade(tradeTime, numFactory.one(), numFactory.hundred());
 
@@ -898,9 +896,9 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var start = Instant.parse("2024-01-01T00:00:00Z");
 
         builder.addTrade(start, numFactory.one(), numFactory.hundred());
-        builder.addTrade(start.plusSeconds(10), numFactory.one(), numOf(120)); // Higher
-        builder.addTrade(start.plusSeconds(20), numFactory.one(), numOf(90)); // Lower
-        builder.addTrade(start.plusSeconds(30), numFactory.one(), numOf(110)); // Final
+        builder.addTrade(start.plusSeconds(10), numFactory.one(), numOf(120)); // 更高
+        builder.addTrade(start.plusSeconds(20), numFactory.one(), numOf(90)); // 较低
+        builder.addTrade(start.plusSeconds(30), numFactory.one(), numOf(110)); // 最终
 
         final var bar = series.getBar(0);
         assertEquals(numFactory.hundred(), bar.getOpenPrice());
@@ -937,26 +935,26 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var builder = series.barBuilder();
         final var start = Instant.parse("2024-01-01T00:00:00Z");
 
-        // First period
+        // 第一个周期
         builder.addTrade(start, numFactory.one(), numFactory.hundred(), RealtimeBar.Side.BUY,
                 RealtimeBar.Liquidity.MAKER);
         builder.addTrade(start.plusSeconds(10), numFactory.two(), numOf(110), RealtimeBar.Side.SELL,
                 RealtimeBar.Liquidity.TAKER);
 
-        // Second period (should reset state)
+        // 第二阶段（应重置状态）
         builder.addTrade(start.plus(period), numOf(3), numOf(120), RealtimeBar.Side.BUY, RealtimeBar.Liquidity.MAKER);
 
         assertEquals(2, series.getBarCount());
         final var bar1 = (RealtimeBar) series.getBar(0);
         final var bar2 = (RealtimeBar) series.getBar(1);
 
-        // First bar should have accumulated data
+        // 第一根 K 线应包含累积数据。
         assertEquals(numOf(3), bar1.getVolume());
         assertEquals(2, bar1.getTrades());
         assertEquals(numFactory.one(), bar1.getBuyVolume());
         assertEquals(numFactory.two(), bar1.getSellVolume());
 
-        // Second bar should have fresh state
+        // 第二根 K 线应该呈现新的状态，
         assertEquals(numOf(3), bar2.getVolume());
         assertEquals(1, bar2.getTrades());
         assertEquals(numOf(3), bar2.getBuyVolume());
@@ -972,7 +970,7 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var builder = series.barBuilder();
         final var start = Instant.parse("2024-01-01T00:00:00Z");
 
-        // Should not throw when both side and liquidity are null
+        // 当双方和流动性都为空时，不应抛出异常
         builder.addTrade(start, numFactory.one(), numFactory.hundred(), null, null);
         assertEquals(1, series.getBarCount());
     }
@@ -1030,10 +1028,10 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertEquals(1, series.getBarCount());
         assertEquals(numFactory.one(), series.getBar(0).getVolume());
 
-        // Second trade in same period should replace the bar
+        // 同一时期内的第二笔交易应替换 K 线。
         builder.addTrade(start.plusSeconds(10), numFactory.two(), numOf(110));
-        assertEquals(1, series.getBarCount()); // Still 1 bar (replaced)
-        assertEquals(numOf(3), series.getBar(0).getVolume()); // Accumulated: 1 + 2
+        assertEquals(1, series.getBarCount()); // 仍然 1 根 K 线（已替换）
+        assertEquals(numOf(3), series.getBar(0).getVolume()); // 累计：1 + 2
     }
 
     @Test
@@ -1048,19 +1046,19 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
         builder.addTrade(start, numFactory.one(), numFactory.hundred());
         assertEquals(1, series.getBarCount());
 
-        // After period rollover, openPrice is null, so new bar is created
+        // 在时期结转后，openPrice 为 null，因此会创建新的 K 线
         builder.addTrade(start.plus(period), numFactory.two(), numOf(110));
         assertEquals(2, series.getBarCount());
     }
 
     @Test
     public void testAlignToTimePeriodStartWithNanos() {
-        final var period = Duration.ofNanos(1_000_000_000L); // 1 second in nanos
+        final var period = Duration.ofNanos(1_000_000_000L); // 1 秒转换为纳米秒
         final var series = new BaseBarSeriesBuilder().withNumFactory(numFactory)
                 .withBarBuilderFactory(new TimeBarBuilderFactory(period))
                 .build();
         final var builder = series.barBuilder();
-        final var tradeTime = Instant.parse("2024-01-01T00:00:00.5Z"); // 0.5 seconds
+        final var tradeTime = Instant.parse("2024-01-01T00:00:00.5Z"); // 0.5 秒
 
         builder.addTrade(tradeTime, numFactory.one(), numFactory.hundred());
 
@@ -1071,19 +1069,17 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
 
     @Test
     public void testAlignToTimePeriodStartWithVeryLargePeriod() {
-        final var period = Duration.ofDays(365); // 1 year
+        final var period = Duration.ofDays(365); // 1 年
         final var series = new BaseBarSeriesBuilder().withNumFactory(numFactory)
                 .withBarBuilderFactory(new TimeBarBuilderFactory(period))
                 .build();
         final var builder = series.barBuilder();
-        final var tradeTime = Instant.parse("2024-06-15T12:00:00Z"); // Mid-year
+        final var tradeTime = Instant.parse("2024-06-15T12:00:00Z"); // 年中
 
         builder.addTrade(tradeTime, numFactory.one(), numFactory.hundred());
 
         assertEquals(1, series.getBarCount());
-        // Alignment is based on epoch, not calendar year boundaries
-        // Calculate expected alignment: epoch + floor((tradeTime - epoch) / period) *
-        // period
+        // 对齐是基于纪元，而非公历年份的界限。计算预期的对齐值：纪元 + Floor(tradeTime - 纪元) / 周期 * 周期。
         final var epoch = Instant.EPOCH;
         final var nanosSinceEpoch = Duration.between(epoch, tradeTime).toNanos();
         final var periodNanos = period.toNanos();
@@ -1103,7 +1099,7 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var endTime = Instant.parse("2024-01-01T00:01:00Z");
         final var tradeTime = Instant.parse("2024-01-01T00:00:30Z");
 
-        // Manually set endTime (simulating a scenario)
+        // 手动设置 endTime（模拟一种场景）
         builder.endTime(endTime);
         builder.addTrade(tradeTime, numFactory.one(), numFactory.hundred());
 
@@ -1122,7 +1118,7 @@ public class TimeBarBuilderTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var beginTime = Instant.parse("2024-01-01T00:00:00Z");
         final var tradeTime = Instant.parse("2024-01-01T00:00:30Z");
 
-        // Manually set beginTime
+        // 手动设置 beginTime
         builder.beginTime(beginTime);
         builder.addTrade(tradeTime, numFactory.one(), numFactory.hundred());
 

@@ -14,32 +14,27 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.indicators.helpers.DateTimeIndicator;
 
 /**
- * Satisfied when the "local time" value of the {@link DateTimeIndicator} is
- * within the specified set of {@link TimeRange}.
+ * 当 {@link DateTimeIndicator} 的“本地时间”值处于指定的 {@link TimeRange} 集合内时，表示满足要求。
  *
  * <p>
- * An {@link java.time.Instant UTC} itself does not have a concept of a local
- * time, as UTC is a time standard that does not include details such as days of
- * the week. However, this rule converts a UTC to a ZonedDateTime in the
- * system's default time zone and then to a LocalTime to get the local time in
- * that time zone.
+ * {@link java.time.Instant UTC} 本身没有本地时间的概念，因为 UTC
+ * 是一种时间标准，不包括如星期几这样的细节。然而，这个规则将 UTC 转换为系统默认时区的 ZonedDateTime，然后再转换为
+ * LocalTime，以获得该时区的本地时间。
  *
  * <p>
- * Each {@link TimeRange} must have a {@code from} that is not after its
- * {@code to}; inverted windows (e.g. 22:00 to 02:00) are rejected at
- * construction time. Overnight sessions spanning midnight are not supported and
- * must be modeled as two ranges.
+ * 每个 {@link TimeRange} 必须有一个不在其 {@code to} 之后的 {@code from}；在构建过程中会拒绝倒序的窗口（例如
+ * 22:00 到 02:00）。跨越午夜的隔夜会话是不被支持的，必须将其建模为两个范围。
  *
  * <p>
- * This rule does not use the {@code tradingRecord}.
+ * 此规则未使用 {@code tradingRecord}。
  */
 public class TimeRangeRule extends AbstractRule {
 
     /**
-     * A time-of-day window.
+     * 一天中的某个时间窗口。
      *
-     * @param from the inclusive window start
-     * @param to   the inclusive window end
+     * @param from 包含性窗口开始时间
+     * @param to   包含窗口结束时间
      */
     public record TimeRange(LocalTime from, LocalTime to) {
     }
@@ -50,24 +45,21 @@ public class TimeRangeRule extends AbstractRule {
     private final int[] toSecondOfDay;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param timeRanges         the list of time ranges
-     * @param beginTimeIndicator the beginTime indicator
+     * @param timeRanges         时间范围列表
+     * @param beginTimeIndicator beginTime 指标
      */
     public TimeRangeRule(List<TimeRange> timeRanges, DateTimeIndicator beginTimeIndicator) {
         this(validatedConfig(beginTimeIndicator, extractSeconds(timeRanges, true), extractSeconds(timeRanges, false)));
     }
 
     /**
-     * Constructor for serialization support that accepts the ranges as total
-     * seconds-of-day arrays.
+     * 用于序列化的构造方法，能够接受以总秒数表示的日数组作为输入。
      *
-     * @param beginTimeIndicator the beginTime indicator
-     * @param fromSecondOfDay    the inclusive range starting points measured in
-     *                           seconds since midnight (0-86399)
-     * @param toSecondOfDay      the inclusive range ending points measured in
-     *                           seconds since midnight (0-86399)
+     * @param beginTimeIndicator beginTime 指标
+     * @param fromSecondOfDay    以秒为单位，从午夜开始计算的包含范围起点（0-86399）
+     * @param toSecondOfDay      时间范围以秒为单位，从午夜开始计算（0-86399）
      */
     public TimeRangeRule(DateTimeIndicator beginTimeIndicator, int[] fromSecondOfDay, int[] toSecondOfDay) {
         this(validatedConfig(beginTimeIndicator, fromSecondOfDay, toSecondOfDay));
@@ -107,7 +99,7 @@ public class TimeRangeRule extends AbstractRule {
                 List.copyOf(normalizedRanges));
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         var localTime = LocalTime.ofInstant(timeIndicator.getValue(index), ZoneOffset.UTC);

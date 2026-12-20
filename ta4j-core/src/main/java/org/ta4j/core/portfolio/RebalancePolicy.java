@@ -20,27 +20,20 @@ import java.util.function.ToLongFunction;
 import org.ta4j.core.num.Num;
 
 /**
- * Decides on which aligned portfolio bars {@link PortfolioSeriesManager} trades
- * toward the target allocation.
+ * 决定将哪些对齐的投资组合 K 线 {@link PortfolioSeriesManager} 交易至目标配置。
  *
  * <p>
- * <b>The policy governs every trade, including the initial investment.</b> The
- * portfolio starts entirely in cash and stays in cash until the first bar the
- * policy selects. {@link #atStart()} (the manager's default) therefore means
- * buy-and-hold, {@code onIndexes(3)} deliberately delays the initial investment
- * to aligned index 3, and {@code atStart().or(onIndexes(3))} invests at the
- * first bar and rebalances again at index 3. {@link #everyNthBar(int)} and
- * {@link #firstBarOf(TemporalUnit, ZoneId)} always select the first bar, and
- * {@link #whenDriftExceeds(double)} selects it whenever the band is smaller
- * than the initial all-cash drift.
+ * <b>该政策管理每一笔交易，包括初始投资。</b> 投资组合从现金开始，并一直保持现金状态，直到政策选定的第一根 K 线出现。
+ * {@link #atStart()}（管理员的默认设置）意味着持有不动；{@code onIndexes(3)} 则故意将初始投资推迟到指数 3
+ * 对齐时；而 {@code atStart().or(onIndexes(3))} 则在第一根 K 线时进行投资，并在指数 3 时再次再平衡。
+ * {@link #everyNthBar(int)} 和 {@link #firstBarOf(TemporalUnit, ZoneId)} 总是选择第一根
+ * K 线，而 {@link #whenDriftExceeds(double)} 则在 K 线宽度小于初始的全价波动时选择它。
  * </p>
  *
  * <p>
- * Schedules combine with {@link #or(RebalancePolicy)} and
- * {@link #and(RebalancePolicy)}; for example
- * {@code firstBarOf(MONTHS, UTC).and(whenDriftExceeds(0.05))} checks monthly
- * but trades only when some weight has drifted more than five percentage
- * points. Policies are stateless and reusable across portfolios and runs.
+ * 计划与 {@link #or(RebalancePolicy)} 和 {@link #and(RebalancePolicy)}
+ * 相结合；例如，{@code firstBarOf(MONTHS, UTC).and(whenDriftExceeds(0.05))}
+ * 每月检查一次，但只有当某些权重偏离超过五个百分点时才进行交易。策略是无状态的，可以在不同投资组合和运行中重复使用。
  * </p>
  *
  * @since 0.25.1
@@ -49,20 +42,19 @@ import org.ta4j.core.num.Num;
 public interface RebalancePolicy {
 
     /**
-     * Returns {@code true} when the portfolio should trade toward its target
-     * allocation at the context's bar.
+     * 在上下文的 K 线时刻，当投资组合应朝着目标配置进行交易时，返回 {@code true}。
      *
-     * @param context pre-trade portfolio state at the bar's close
-     * @return true to rebalance at this bar
+     * @param context 当前 K 线收盘时、执行交易前的投资组合状态
+     * @return 若应在当前 K 线上执行再平衡，则返回 true
      * @since 0.25.1
      */
     boolean shouldRebalance(Context context);
 
     /**
-     * Returns a policy that rebalances whenever this policy or {@code other} does.
+     * 返回一个会在此策略或 {@code other} 发生变化时再平衡的策略。
      *
-     * @param other other policy
-     * @return union of both policies
+     * @param other 其他政策
+     * @return 两项政策的结合
      * @since 0.25.1
      */
     default RebalancePolicy or(RebalancePolicy other) {
@@ -71,11 +63,10 @@ public interface RebalancePolicy {
     }
 
     /**
-     * Returns a policy that rebalances only when both this policy and {@code other}
-     * do, for example a calendar check gated by a drift band.
+     * 返回一个策略，该策略仅在此策略和 {@code other} 都满足条件时才进行再平衡，例如一个由漂移带控制的日历检查。
      *
-     * @param other other policy
-     * @return intersection of both policies
+     * @param other 其他政策
+     * @return 两种策略的交汇点
      * @since 0.25.1
      */
     default RebalancePolicy and(RebalancePolicy other) {
@@ -84,9 +75,9 @@ public interface RebalancePolicy {
     }
 
     /**
-     * Invests once at the first aligned bar and then holds (buy-and-hold).
+     * 在第一个对齐的 K 线时进行投资，然后保持持有（买入并持有策略）。
      *
-     * @return first-bar policy
+     * @return 每根 K 线策略
      * @since 0.25.1
      */
     static RebalancePolicy atStart() {
@@ -94,9 +85,9 @@ public interface RebalancePolicy {
     }
 
     /**
-     * Rebalances on every aligned bar.
+     * 在每一条对齐的 K 线时再平衡。
      *
-     * @return every-bar policy
+     * @return 每根 K 线策略
      * @since 0.25.1
      */
     static RebalancePolicy everyBar() {
@@ -104,12 +95,11 @@ public interface RebalancePolicy {
     }
 
     /**
-     * Rebalances on aligned indexes {@code 0, n, 2n, ...}. This counts aligned
-     * bars, not calendar time; use {@link #firstBarOf(TemporalUnit, ZoneId)} for
-     * calendar schedules.
+     * 在对齐的索引 {@code 0, n, 2n, ...} 上进行再平衡。这指的是对齐的 K 线，而不是日历时间；使用
+     * {@link #firstBarOf(TemporalUnit, ZoneId)} 进行日历计划。
      *
-     * @param n positive bar interval
-     * @return every-nth-bar policy
+     * @param n 正值 K 线区间
+     * @return 每隔N 根 K 线才执行一次的策略
      * @since 0.25.1
      */
     static RebalancePolicy everyNthBar(int n) {
@@ -120,12 +110,10 @@ public interface RebalancePolicy {
     }
 
     /**
-     * Rebalances only on the given aligned indexes. The portfolio stays in cash
-     * until the first of them; combine with {@link #atStart()} to invest
-     * immediately.
+     * 仅在指定的对齐索引上再平衡。在第一个索引出现之前，投资组合将保持现金状态；与 {@link #atStart()} 结合使用，以便立即进行投资。
      *
-     * @param indexes non-negative aligned indexes
-     * @return explicit-index policy
+     * @param indexes 非负对齐索引
+     * @return 明确索引政策
      * @since 0.25.1
      */
     static RebalancePolicy onIndexes(int... indexes) {
@@ -134,12 +122,10 @@ public interface RebalancePolicy {
     }
 
     /**
-     * Rebalances only on the given aligned indexes. The portfolio stays in cash
-     * until the first of them; combine with {@link #atStart()} to invest
-     * immediately.
+     * 仅在指定的对齐索引上再平衡。在第一个索引出现之前，投资组合将保持现金状态；与 {@link #atStart()} 结合使用，以便立即进行投资。
      *
-     * @param indexes non-negative aligned indexes
-     * @return explicit-index policy
+     * @param indexes 非负对齐索引
+     * @return 明确索引政策
      * @since 0.25.1
      */
     static RebalancePolicy onIndexes(Set<Integer> indexes) {
@@ -158,21 +144,20 @@ public interface RebalancePolicy {
     }
 
     /**
-     * Rebalances on the first aligned bar of each calendar period, for example
-     * {@code firstBarOf(ChronoUnit.MONTHS, ZoneOffset.UTC)} for monthly
-     * rebalancing. The first aligned bar always rebalances.
+     * 在每个日历周期的第一个对齐的 K 线时再平衡持仓，例如
+     * {@code firstBarOf(ChronoUnit.MONTHS, ZoneOffset.UTC)} 表示每月一次的再平衡。第一个对齐的 K
+     * 线总是会进行再平衡。
      *
      * <p>
-     * A bar belongs to the period containing the instant just before its end time,
-     * so a daily bar ending exactly at midnight counts toward the day it covers.
-     * Supported units are {@link ChronoUnit#DAYS}, {@link ChronoUnit#WEEKS} (ISO
-     * weeks starting Monday), {@link ChronoUnit#MONTHS},
-     * {@link IsoFields#QUARTER_YEARS}, and {@link ChronoUnit#YEARS}.
+     * 一根 K 线属于其结束时间之前的那个时间段，因此，一个在午夜正好结束的日线仍然计入它所覆盖的那一天。
+     * 支持的计量单位有：{@link ChronoUnit#DAYS}、{@link ChronoUnit#WEEKS}（以周一为起始日的 ISO
+     * 周）、{@link ChronoUnit#MONTHS}、{@link IsoFields#QUARTER_YEARS} 和
+     * {@link ChronoUnit#YEARS}。
      * </p>
      *
-     * @param unit calendar period
-     * @param zone time zone used to derive calendar dates from bar end times
-     * @return calendar policy
+     * @param unit 日历周期
+     * @param zone 使用的时区用于根据 K 线结束时间推算日历日期。
+     * @return 日历政策
      * @since 0.25.1
      */
     static RebalancePolicy firstBarOf(TemporalUnit unit, ZoneId zone) {
@@ -205,21 +190,16 @@ public interface RebalancePolicy {
     }
 
     /**
-     * Threshold (drift-band) rebalancing: trades back to the targets only when some
-     * asset weight, or the cash weight, differs from its target by more than
-     * {@code band} (in weight units; {@code 0.05} means five percentage points).
-     * Small drifts are left alone, which avoids paying transaction costs for
-     * negligible corrections.
+     * 阈值（漂移带）再平衡：只有当某些资产的权重或现金权重与其目标值相差超过 {@code band}（以权重单位计；{@code 0.05}
+     * 表示五个百分点）时，才将交易回退到目标值。 小的波动不会被处理，这样可以避免为微不足道的修正支付交易成本。
      *
      * <p>
-     * The all-cash starting portfolio drifts from every target, so the initial
-     * investment happens at the first bar unless {@code band} is at least the
-     * largest target (or invested) weight. Evaluate it on every bar, or gate it
-     * with a schedule via {@link #and(RebalancePolicy)}.
+     * 全现金起始投资组合会遍历每个目标，因此初始投资会在第一根 K 线出现，除非 {@code band} 至少等于最大目标（或投资）权重。请对每根 K
+     * 线进行评估，或者通过 {@link #and(RebalancePolicy)} 使用计划进行划分。
      * </p>
      *
-     * @param band drift threshold in {@code (0, 1)}
-     * @return drift-band policy
+     * @param band {@code (0, 1)} 中的漂移阈值
+     * @return 带状政策
      * @since 0.25.1
      */
     static RebalancePolicy whenDriftExceeds(double band) {
@@ -230,10 +210,9 @@ public interface RebalancePolicy {
     }
 
     /**
-     * Pre-trade portfolio state at one aligned bar's close, handed to
-     * {@link RebalancePolicy#shouldRebalance(Context)}. Weights are fractions of
-     * the pre-trade portfolio value and are computed on demand. Each context
-     * retains its bar's state and may be kept for comparison with later callbacks.
+     * 在某一对齐 K 线关闭时，预交易投资组合的状态，传递给
+     * {@link RebalancePolicy#shouldRebalance(Context)}。权重是预交易投资组合价值的分数，并会在需要时进行计算。每个上下文都会保留其
+     * K 线的状态，并可用于与后续的回调结果进行比较。
      *
      * @since 0.25.1
      */
@@ -257,7 +236,7 @@ public interface RebalancePolicy {
         }
 
         /**
-         * @return aligned portfolio series being run
+         * @return 正在运行的对齐投资组合系列
          * @since 0.25.1
          */
         public PortfolioSeries getSeries() {
@@ -265,7 +244,7 @@ public interface RebalancePolicy {
         }
 
         /**
-         * @return aligned portfolio index
+         * @return 投资组合序列对齐后的索引
          * @since 0.25.1
          */
         public int getIndex() {
@@ -273,7 +252,7 @@ public interface RebalancePolicy {
         }
 
         /**
-         * @return aligned bar end time
+         * @return 对齐的 K 线结束时间
          * @since 0.25.1
          */
         public Instant getEndTime() {
@@ -281,7 +260,7 @@ public interface RebalancePolicy {
         }
 
         /**
-         * @return pre-trade portfolio value at the bar's close
+         * @return 当前 K 线收盘时、执行交易前的投资组合价值
          * @since 0.25.1
          */
         public Num getPortfolioValue() {
@@ -289,8 +268,8 @@ public interface RebalancePolicy {
         }
 
         /**
-         * @param asset asset name
-         * @return pre-trade weight of {@code asset}
+         * @param asset 资产名称
+         * @return {@code asset} 的交易前权重
          * @since 0.25.1
          */
         public Num getAssetWeight(String asset) {
@@ -299,8 +278,8 @@ public interface RebalancePolicy {
         }
 
         /**
-         * @param asset asset name
-         * @return target weight of {@code asset}
+         * @param asset 资产名称
+         * @return {@code asset} 的目标权重
          * @since 0.25.1
          */
         public Num getTargetWeight(String asset) {
@@ -308,7 +287,7 @@ public interface RebalancePolicy {
         }
 
         /**
-         * @return pre-trade cash weight
+         * @return 交易前现金权重
          * @since 0.25.1
          */
         public Num getCashWeight() {
@@ -316,8 +295,7 @@ public interface RebalancePolicy {
         }
 
         /**
-         * @return largest absolute difference between an achieved and a target weight,
-         *         cash included
+         * @return 实现重量与目标重量之间的最大绝对差异，包括现金
          * @since 0.25.1
          */
         public Num getMaxDrift() {

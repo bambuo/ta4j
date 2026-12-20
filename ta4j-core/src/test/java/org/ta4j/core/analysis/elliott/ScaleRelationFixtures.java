@@ -19,25 +19,24 @@ import org.ta4j.core.analysis.elliott.swing.SwingPivot;
 import org.ta4j.core.analysis.elliott.swing.SwingPivotType;
 
 /**
- * Scripted two-scale fixture shared by the scale relation tests.
+ * 脚本化的双尺度测试夹具在尺度关系测试中被共享。
  *
  * <p>
- * The parent tape is a bullish five-wave impulse. The child tape subdivides
- * every parent leg: impulse legs into five waves and counter legs into three.
- * Both scales share their anchors exactly, so no relation depends on snapping.
+ * 母波段是一个看涨的五波走势。子波段将每个母波段的走势进一步划分为五个波段和三个反波段。
+ * 两个图表在锚点位置上完全一致，因此无需依赖“snapping”机制来确定相关性。
  */
 final class ScaleRelationFixtures {
 
     static final int PARENT_LAG = 2;
     static final int CHILD_LAG = 1;
-    /** Bar at which the last parent pivot is confirmed. */
+    /** 最后一个父轴点被确认时的 K 线。 */
     static final int PARENT_COMPLETE = 52;
 
     static final StudyRunner.Partitions PARTITIONS = new StudyRunner.Partitions(
             List.of(new StudyRunner.Partition("calibration", LocalDate.of(2018, 1, 1), LocalDate.of(2018, 12, 31))),
             LocalDate.of(2024, 1, 1));
 
-    /** A scripted pivot. */
+    /** 脚本化的枢轴点 */
     record Pt(int index, double price, SwingPivotType type) {
     }
 
@@ -57,8 +56,7 @@ final class ScaleRelationFixtures {
     }
 
     /**
-     * Copy of {@code base} with {@code replacement} in place of its same-index
-     * pivot.
+     * {@code base} 的副本，用 {@code replacement} 替换了其相同索引的枢轴点。
      */
     static List<Pt> replacing(final List<Pt> base, final int index, final Pt replacement) {
         final List<Pt> copy = new ArrayList<>();
@@ -68,12 +66,12 @@ final class ScaleRelationFixtures {
         return copy;
     }
 
-    /** Copy of {@code base} without the pivot at {@code index}. */
+    /** {@code base} 的副本，不包括 {@code index} 处的枢轴点 */
     static List<Pt> without(final List<Pt> base, final int index) {
         return base.stream().filter(pivot -> pivot.index() != index).toList();
     }
 
-    /** Copy of {@code base} with extra pivots merged in bar order. */
+    /** 将 {@code base} 的副本中多余的 pivots 按 K 线顺序合并。 */
     static List<Pt> with(final List<Pt> base, final Pt... extra) {
         final List<Pt> copy = new ArrayList<>(base);
         copy.addAll(List.of(extra));
@@ -81,7 +79,7 @@ final class ScaleRelationFixtures {
         return copy;
     }
 
-    /** Series of {@code count} flat daily bars starting 2018-01-01. */
+    /** 从 2018-01-01 开始的一系列 {@code count} 平日 K 线图。 */
     static BarSeries series(final int count) {
         final BarSeries series = new BaseBarSeriesBuilder().withName("scale-relation").build();
         final Instant start = Instant.parse("2018-01-01T00:00:00Z");
@@ -101,18 +99,18 @@ final class ScaleRelationFixtures {
         return series;
     }
 
-    /** Detector that reports each pivot once {@code lag} bars have passed. */
+    /** 一种能够每过 {@code lag} 根 K 线就报告一次枢轴点的检测器。 */
     static SwingDetector scripted(final List<Pt> pivots, final int lag) {
         return scripted(visibleAfter(pivots, pivot -> lag));
     }
 
-    /** Visibility function: a pivot is reported from {@code index + lag} on. */
+    /** 可见性函数：从 {@code index + lag} 开始报告一个枢轴点。 */
     static IntFunction<List<Pt>> visibleAfter(final List<Pt> pivots, final ToIntFunction<Pt> lag) {
         return asOf -> pivots.stream().filter(pivot -> pivot.index() + lag.applyAsInt(pivot) <= asOf).toList();
     }
 
     /**
-     * Detector whose reported pivots are an arbitrary function of the as-of bar.
+     * 检测器的报告枢轴点是一个任意函数，取决于当前 K 线的状态。
      */
     static SwingDetector scripted(final IntFunction<List<Pt>> visibleAt) {
         return (series, index, degree) -> {
@@ -179,8 +177,7 @@ final class ScaleRelationFixtures {
     }
 
     /**
-     * Active edges of {@code frames}: every ACTIVE event up to {@code asOf},
-     * replayed.
+     * {@code frames} 的活跃边缘：所有持续到 {@code asOf} 的活跃事件都被重新播放。
      */
     static List<ScaleRelation.Edge> activeAt(final List<ScaleRelationStudy.Frame> frames, final int asOf) {
         final java.util.Map<String, ScaleRelation.Edge> active = new java.util.TreeMap<>();

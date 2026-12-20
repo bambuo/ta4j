@@ -18,7 +18,7 @@
 #define GOLDEN_GAMMA 0x9E3779B97F4A7C15ULL
 #define DOUBLE_UNIT 0x1.0p-53
 #define STATE_ERROR_BUFFER 512
-// Mirrors OpenClCrossoverModel.QUALIFIED_MINIMUM_DEVICE_BYTES.
+// 镜子 OpenClCrossoverModel.QUALIFIED_MINIMUM_DEVICE_BYTES.
 #define QUALIFIED_MINIMUM_DEVICE_BYTES 2147483648ULL
 
 static const char KERNEL_SOURCE[] =
@@ -585,7 +585,7 @@ static cl_int run_kernel_self_tests(char* error, size_t error_size) {
                                      NULL), "self-test status read");
     CHECK_OPENCL(clEnqueueReadBuffer(STATE.queue, summary, CL_TRUE, 0, sizeof(forecast_summary), forecast_summary, 0,
                                      NULL, NULL), "self-test summary read");
-    // Zero variance and drift with normal shocks: every cumulative log-return is 0.
+    // 在正常冲击下，零方差和漂移：每个累积对数回报均为 0。
     if (forecast_status != 0 || forecast_summary[0] != 0.0 || forecast_summary[1] != 0.0
             || forecast_summary[2] != 0.0 || forecast_summary[3] != 0.0) {
         fail(error, error_size, "forecast kernel self-test mismatch");
@@ -614,9 +614,7 @@ static cl_int initialize_state(char* error, size_t error_size) {
     int selected_gpu = 0;
     char version[128];
 
-    // Two-phase query so hosts exposing more platforms than any fixed bound
-    // can never overflow a stack buffer: ask for the count, allocate exactly
-    // that many IDs, then enumerate.
+    // 双阶段查询中，主机暴露的平台数量超过任何固定限制时，永远无法超过堆栈缓冲区的大小：请求所需的计数，分配恰好这么多个 ID，然后进行枚举。
     error_status = clGetPlatformIDs(0, NULL, &platform_count);
     if (error_status != CL_SUCCESS || platform_count < 1) {
         fail(error, error_size, "no OpenCL platform");
@@ -635,16 +633,11 @@ static cl_int initialize_state(char* error, size_t error_size) {
         error_status = CL_DEVICE_NOT_FOUND;
         goto cleanup;
     }
-    // A host commonly exposes several platforms (vendor GPU runtime plus CPU
-    // ICDs). Run a GPU pass across every platform first, then a CPU fallback
-    // pass across every platform, so a CPU ICD listed before a vendor GPU ICD
-    // can never hide a usable FP64 GPU.
+    // 一个主机通常会支持多个平台（包括供应商的 GPU 运行环境以及 CPU ICD）。首先在每个平台上运行 GPU 相关流程，然后在每个平台上运行 CPU fallback 流程。因此，在供应商的 GPU ICD 之前列出的 CPU ICD，绝不会隐藏一个可用的 FP64 GPU。
     for (cl_uint pass = 0; pass < 2 && selected == NULL; ++pass) {
         if (pass == 1 && first_fp64_gpu != NULL) {
-            // The GPU pass found FP64 GPUs but none met the 2 GiB qualification
-            // floor; fall back to the first FP64 GPU so single-device or
-            // all-small hosts keep the previous behavior (the Java model then
-            // declines it with a zero predicted speedup).
+            // 在 GPU 环节，发现了 FP64 类型的 GPU，但没有任何一台符合 2 GiB 的资格要求。
+            // 退回到第一个 FP64 GPU；因此，单一设备或全小型主机系统会保持之前的行为（Java 模型则会以零的加速比来降低性能）。
             selected = first_fp64_gpu;
             selected_gpu = 1;
             STATE.platform = first_fp64_platform;
@@ -910,9 +903,8 @@ Java_org_ta4j_acceleration_JniOpenClNativeBridge_nativeProbe(JNIEnv* environment
     }
     if (!ensure_state(error, sizeof(error))) {
         char detail[768];
-        // Sanitize the error text before embedding it so the envelope's pipe
-        // delimiters survive; sanitizing the full payload would replace every
-        // delimiter with '/' and make the probe metadata unparseable.
+        // 在嵌入之前对错误文本进行清理，以便能够正确处理管道符号。
+        // 分隔符仍然存在；彻底清除所有内容会导致每个分隔符都被替换成“/”，从而使探测器的元数据变得无法解析。
         sanitize(error);
         snprintf(detail, sizeof(detail), "ERROR||||||||0|%.750s", error);
         pthread_mutex_unlock(&STATE_MUTEX);
@@ -965,7 +957,7 @@ Java_org_ta4j_acceleration_JniOpenClNativeBridge_nativeEvaluate(
         pthread_mutex_unlock(&STATE_MUTEX);
         return NULL;
     }
-    // Row r samples the shared returns historical_returns[r .. r + lookback - 1].
+    // 第r 行采样了共享回报 historical_returns[r .. r + 回溯期 - 1]。
     history_count = (size_t)decision_count + (size_t)lookback - 1U;
     row_length = (size_t)iteration_count;
     payload_size = 4U + (size_t)decision_count * row_length;
@@ -981,8 +973,7 @@ Java_org_ta4j_acceleration_JniOpenClNativeBridge_nativeEvaluate(
                              sizeof(error))
             || !copy_doubles(environment, historical_returns_array, (jsize)history_count, "historicalReturns",
                              &historical_returns, error, sizeof(error))) {
-        // Fall through to cleanup so the buffers allocated by the earlier
-        // copies in this chain are released.
+        // 执行清理操作，以释放此链中先前副本所分配的缓冲区。
         throw_java(environment, error);
         goto cleanup;
     }

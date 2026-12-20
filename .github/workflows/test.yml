@@ -65,8 +65,8 @@ jobs:
           distribution: temurin
           java-version: 25
           cache: maven
-      # Each check runs in exactly one lane: core-tests owns core's tests and coverage,
-      # core-static its license, format and SpotBugs checks; downstream only needs core's artifacts.
+      # 每个检查仅在一个通道中运行：core-tests 拥有 core 的测试和覆盖率，
+      # 核心静态的许可证、格式以及SpotBugs检查；下游只需要核心的工件。
       - name: Install core artifacts for the downstream modules
         if: matrix.lane == 'downstream'
         run: scripts/run-full-build-quiet.sh --goals "clean package install:install" -- -pl .,ta4j-core -DskipTests -Djacoco.skip=true
@@ -123,7 +123,7 @@ jobs:
           if [ "$SCRIPTS_SELECTED" = true ]; then test "$SCRIPTS_RESULT" = success; fi
       - uses: actions/checkout@v6
         with:
-          # Read the freeze guard from trusted base code, not the proposed PR tree.
+          # 请阅读来自可信基础代码的冻结保护机制，而不是提议的PR树。
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - name: Reject merges while the release freeze is active

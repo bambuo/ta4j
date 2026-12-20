@@ -11,7 +11,7 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * The Stochastic RSI Indicator.
+ * 随机指标 RSI
  *
  * <pre>
  * Stoch RSI = (RSI - MinimumRSIn) / (MaximumRSIn - MinimumRSIn)
@@ -24,34 +24,33 @@ public class StochasticRSIIndicator extends CachedIndicator<Num> {
     private final transient StochasticIndicator stochasticIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
      * <p>
-     * <b>Note:</b> In most cases, this constructor should be used to avoid
-     * confusion about which indicator parameters to use.
+     * <b>注意：在大多数情况下，应使用</b>这个构造方法，以避免混淆，从而明确使用哪个指标参数。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public StochasticRSIIndicator(BarSeries series, int barCount) {
         this(new ClosePriceIndicator(series), barCount);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the Indicator (usually a {@link ClosePriceIndicator})
-     * @param barCount  the time frame
+     * @param indicator 指标（通常为 {@link ClosePriceIndicator}）
+     * @param barCount  计算周期
      */
     public StochasticRSIIndicator(Indicator<Num> indicator, int barCount) {
         this(new RSIIndicator(indicator, barCount), barCount);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param rsiIndicator the {@link RSIIndicator}
-     * @param barCount     the time frame
+     * @param rsiIndicator {@link RSIIndicator}
+     * @param barCount     计算周期
      */
     public StochasticRSIIndicator(RSIIndicator rsiIndicator, int barCount) {
         this(rsiIndicator, barCount, new StochasticIndicator(rsiIndicator, barCount));
@@ -82,11 +81,9 @@ public class StochasticRSIIndicator extends CachedIndicator<Num> {
      * {@inheritDoc}
      *
      * <p>
-     * The stochastic's zero-range carry chain rebuilds from the base case at the
-     * retained head after a series advance, so every cached entry is stale and must
-     * be evicted.
+     * 随机指标的零区间链在连续上涨后从保留的头部开始重建，因此每个缓存的条目都是过期的，必须被清除。
      *
-     * @return {@code true}, evicting every cached entry
+     * @return {@code true}，驱逐所有缓存的条目
      */
     @Override
     protected boolean requiresFullCacheInvalidationAfterHeadAdvance() {

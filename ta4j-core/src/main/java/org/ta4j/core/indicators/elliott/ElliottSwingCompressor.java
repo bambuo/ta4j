@@ -15,24 +15,17 @@ import org.ta4j.core.indicators.helpers.ClosePriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Utility for post-processing swing sequences.
+ * 用于后处理波段序列的实用功能。
  *
  * <p>
- * The compressor removes or merges swings that do not meet minimum amplitude or
- * minimum bar-length constraints. Use it to reduce noise before counting waves
- * or generating scenarios, especially when swing detection is noisy or
- * high-frequency.
+ * 该压缩器会移除或合并不符合最小振幅或最小 K 线长度限制的波动。在计数波浪或生成场景时，尤其是在波浪检测存在噪声或高频的情况下，使用此功能可以减少噪声。
  *
  * <p>
- * After threshold-based filtering, adjacent swings with the same direction are
- * collapsed back into one dominant swing. This preserves the alternating pivot
- * stream expected by later Elliott scenario generation when a small
- * counter-trend swing is filtered away.
+ * 在基于阈值的过滤之后，具有相同方向的相邻波动会被合并为一次主要的波动。这样可以保留在后续的艾略特序列生成过程中预期的交替枢轴点，同时过滤掉那些较小的逆趋势波动。
  *
  * <p>
- * This class does not detect swings itself; it operates on the output of
- * {@link ElliottSwingIndicator} or
- * {@link org.ta4j.core.analysis.elliott.swing.SwingDetector}.
+ * 这个类别不会自行检测波动；它是基于 {@link ElliottSwingIndicator} 或
+ * {@link org.ta4j.core.analysis.elliott.swing.SwingDetector} 的输出来运作的。
  *
  * @since 0.22.0
  */
@@ -42,7 +35,7 @@ public class ElliottSwingCompressor {
     private final int minimumLength;
 
     /**
-     * Creates a compressor with no filtering (all swings are retained).
+     * 该工具会创建一个不进行过滤的压缩器（即保留所有波动）。
      *
      * @since 0.22.0
      */
@@ -51,17 +44,12 @@ public class ElliottSwingCompressor {
     }
 
     /**
-     * Creates a compressor with absolute price and bar length thresholds.
+     * 创建一个具有绝对价格和 K 线长度阈值的压缩器。
      * <p>
-     * This is the main constructor for creating a compressor with explicit
-     * thresholds. Swings must meet both the minimum amplitude (absolute price
-     * delta) and minimum bar length to be retained.
+     * 这是用于创建具有明确阈值的压缩器的主要构造方法。摆动必须同时满足最小振幅（绝对价格差异）和最小 K 线长度的要求。
      *
-     * @param minimumAmplitude swings must reach this absolute price delta to be
-     *                         retained (may be {@code null} to disable amplitude
-     *                         filtering)
-     * @param minimumBars      swings must cover at least this many bars to be
-     *                         retained
+     * @param minimumAmplitude 波段必须达到这个绝对价格 Delta 才能被保留（可以设置 {@code null} 来禁用振幅过滤）
+     * @param minimumBars      波段幅度必须至少涵盖这么多根 K 线才能被保留。
      * @since 0.22.0
      */
     public ElliottSwingCompressor(final Num minimumAmplitude, final int minimumBars) {
@@ -81,21 +69,14 @@ public class ElliottSwingCompressor {
     }
 
     /**
-     * Creates a compressor with relative price-based filtering using a price
-     * indicator.
+     * 使用价格指标对相对价格进行过滤，创建压缩器。
      * <p>
-     * This convenience constructor creates a compressor that filters swings based
-     * on a percentage of the current price from the indicator. The amplitude
-     * threshold is calculated as a percentage of the price at the end index of the
-     * indicator's series, making it scale appropriately with the asset's price
-     * level.
+     * 这个便捷构造方法创建了一个压缩器，该压缩器根据当前价格与指标中结束索引处的价格百分比来过滤波动。振幅阈值计算为指标系列中结束索引处的价格百分比，使其能够与资产的价格水平相适应。
      *
-     * @param indicator  the price indicator used to determine the current price
-     *                   context
-     * @param percentage the percentage of current price to use as minimum amplitude
-     *                   threshold in {@link ReturnRepresentation#DECIMAL decimal
-     *                   format} (e.g., 0.01 for 1%, 0.005 for 0.5%)
-     * @param minBars    the minimum number of bars a swing must span to be retained
+     * @param indicator  用于确定当前价格环境的价格指标
+     * @param percentage 当前价格占 {@link ReturnRepresentation#DECIMAL decimal
+     *                   format}中最低振幅阈值的百分比（例如，1%对应 0.01，0.5%对应 0.005）
+     * @param minBars    一个波段趋势必须跨越的最小 K 线数，用于保留数据
      * @since 0.22.0
      */
     public ElliottSwingCompressor(final Indicator<Num> indicator, final double percentage, final int minBars) {
@@ -121,21 +102,15 @@ public class ElliottSwingCompressor {
     }
 
     /**
-     * Creates a compressor with relative price-based filtering (1% of current
-     * price, 2 bars minimum).
+     * 创建一个基于相对价格过滤的压缩器（当前价格的 1%，至少 2 根 K 线）。
      * <p>
-     * This convenience constructor creates a compressor that filters swings based
-     * on 1% of the current price and a minimum bar length of 2 bars. This is a
-     * common configuration for Elliott Wave analysis that filters out minor price
-     * fluctuations and single-bar artifacts while retaining meaningful swing
-     * structures.
+     * 这个便捷构造方法创建了一个压缩器，该压缩器根据当前价格的 1%以及 2
+     * 个周期长度的阈值来过滤波段波动。这是艾略特波浪分析中的常见配置，可以过滤掉较小的价格波动和单个周期的异常波动，同时保留有意义的波段结构。
      * <p>
-     * The amplitude threshold is calculated as 1% of the closing price at the end
-     * of the series, making it scale appropriately with the asset's price level.
-     * For example, for BTC at $30,000, the threshold is $300; at $60,000, it's
-     * $600.
+     * 振幅阈值的计算方法是取该系列结束时的收盘价的 1%，这样就能与资产的价格水平相匹配。 例如，对于 BTC 在$30,000
+     * 的价格，阈值为$300；在$60,000 的价格，阈值为$600。
      *
-     * @param series the bar series used to determine the current price context
+     * @param series 用于确定当前价格背景的 K 线序列
      * @since 0.22.0
      */
     public ElliottSwingCompressor(final BarSeries series) {
@@ -155,10 +130,10 @@ public class ElliottSwingCompressor {
     }
 
     /**
-     * Filters the supplied swings according to the configured thresholds.
+     * 根据配置的阈值，过滤掉提供的波动。
      *
-     * @param swings original swing sequence
-     * @return immutable filtered view
+     * @param swings 原始波段序列
+     * @return 不可修改的过滤视图
      * @since 0.22.0
      */
     public List<ElliottSwing> compress(final List<ElliottSwing> swings) {

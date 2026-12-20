@@ -13,136 +13,121 @@ import org.ta4j.core.rules.IsFallingRule;
 import org.ta4j.core.rules.IsRisingRule;
 
 /**
- * Convergence-Divergence indicator.
+ * 收敛-发散指标。
  */
 public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
 
     /**
-     * Select the type of convergence or divergence.
+     * 选择收敛或发散的类型。
      */
     public enum ConvergenceDivergenceType {
         /**
-         * Returns true for <b>"positiveConvergent"</b> when the values of the
-         * ref-{@link Indicator indicator} and the values of the other-{@link Indicator
-         * indicator} increase within the barCount. In short: "other" and "ref" makes
-         * higher highs.
+         * 当 ref-{@link Indicator indicator} 的值和其他-{@link Indicator indicator} 的值在
+         * barCount 范围内上升时，返回 true，即<b>"positiveConvergent"</b>。简而言之："其他"和"ref"会形成更高的高点。
          */
         positiveConvergent,
 
         /**
-         * Returns true for <b>"negativeConvergent"</b> when the values of the
-         * ref-{@link Indicator indicator} and the values of the other-{@link Indicator
-         * indicator} decrease within the barCount. In short: "other" and "ref" makes
-         * lower lows.
+         * 当 ref-{@link Indicator indicator} 的值和 other-{@link Indicator indicator} 的值在
+         * barCount 的范围内下降时，返回<b>"negativeConvergent"</b>。简而言之："other"和"ref"会导致较低的最低点。
          */
         negativeConvergent,
 
         /**
-         * Returns true for <b>"positiveDivergent"</b> when the values of the
-         * ref-{@link Indicator indicator} increase and the values of the
-         * other-{@link Indicator indicator} decrease within a barCount. In short:
-         * "other" makes lower lows while "ref" makes higher highs.
+         * 当引用值 {@link Indicator indicator} 增加，而其他值 {@link Indicator indicator} 在
+         * barCount 范围内减少时，返回<b>"positiveDivergent"</b>。简而言之：
+         * “其他”会生成较低的最低点，而“参考”则生成较高的高点。
          */
         positiveDivergent,
 
         /**
-         * Returns true for <b>"negativeDivergent"</b> when the values of the
-         * ref-{@link Indicator indicator} decrease and the values of the
-         * other-{@link Indicator indicator} increase within a barCount. In short:
-         * "other" makes higher highs while "ref" makes lower lows.
+         * 当 ref-{@link Indicator indicator} 的值下降，而其他-{@link Indicator
+         * indicator}的值上升时，如果<b>"negativeDivergent"</b>的值也满足 barCount 的条件，则返回 true。简而言之：
+         * “other”表示更高的高点，而“ref”表示更低的点位。
          */
         negativeDivergent
     }
 
     /**
-     * Select the type of strict convergence or divergence.
+     * 选择严格的收敛或发散类型。
      */
     public enum ConvergenceDivergenceStrictType {
 
         /**
-         * Returns true for <b>"positiveConvergentStrict"</b> when the values of the
-         * ref-{@link Indicator indicator} and the values of the other-{@link Indicator
-         * indicator} increase consecutively within a barCount. In short: "other" and
-         * "ref" makes strict higher highs.
+         * 当 ref-{@link Indicator indicator} 的值和其他-{@link Indicator indicator} 的值在
+         * barCount 内连续增加时，返回
+         * true，即<b>"positiveConvergentStrict"</b>。简而言之："其他"和"ref"会形成严格的高点。
          */
         positiveConvergentStrict,
 
         /**
-         * Returns true for <b>"negativeConvergentStrict"</b> when the values of the
-         * ref-{@link Indicator indicator} and the values of the other-{@link Indicator
-         * indicator} decrease consecutively within a barCount. In short: "other" and
-         * "ref" makes strict lower lows.
+         * 当 ref-{@link Indicator indicator} 的值和其他-{@link Indicator indicator} 的值在
+         * barCount 内连续下降时，返回
+         * true，即<b>"negativeConvergentStrict"</b>。简而言之："其他"和"ref"形成严格的低点。
          */
         negativeConvergentStrict,
 
         /**
-         * Returns true for <b>"positiveDivergentStrict"</b> when the values of the
-         * ref-{@link Indicator indicator} increase consecutively and the values of the
-         * other-{@link Indicator indicator} decrease consecutively within a barCount.
-         * In short: "other" makes strict higher highs and "ref" makes strict lower
-         * lows.
+         * 当参考值 {@link Indicator indicator} 的值连续增加，而其他值 {@link Indicator indicator} 的値在
+         * barCount 内连续减少时，返回<b>"positiveDivergentStrict"</b>，此时结果为真。
+         * 简而言之：“other”表示严格的高点，而“ref”表示严格的最低点。
          */
         positiveDivergentStrict,
 
         /**
-         * Returns true for <b>"negativeDivergentStrict"</b> when the values of the
-         * ref-{@link Indicator indicator} decrease consecutively and the values of the
-         * other-{@link Indicator indicator} increase consecutively within a barCount.
-         * In short: "other" makes strict lower lows and "ref" makes strict higher
-         * highs.
+         * 当 ref-{@link Indicator indicator} 的值连续下降，而其他-{@link Indicator
+         * indicator}的值连续上升时，如果<b>"negativeDivergentStrict"</b>的值满足以下条件，则返回
+         * true：barCount。 简而言之：“other”表示形成严格的低点，“ref”表示形成严格的高点。
          */
         negativeDivergentStrict
     }
 
-    /** The actual indicator. */
+    /** 实际指标 */
     private final Indicator<Num> ref;
 
-    /** The other indicator. */
+    /** 其他指标 */
     private final Indicator<Num> other;
 
-    /** The barCount. */
+    /** 回溯的 K 线数量。 */
     private final int barCount;
 
-    /** The type of the convergence or divergence **/
+    /** 收敛或发散的类型 **/
     private final ConvergenceDivergenceType type;
 
-    /** The type of the strict convergence or strict divergence **/
+    /** 严格收敛或严格发散的类型 **/
     private final ConvergenceDivergenceStrictType strictType;
 
-    /** The minimum strength for convergence or divergence. **/
+    /** 收敛或发散所需的最小强度。 */
     private final Num minStrength;
 
-    /** The minimum slope for convergence or divergence. **/
+    /** 收敛或发散的最小斜率。 **/
     private final Num minSlope;
     private final int unstableBars;
 
     /**
-     * Constructor. <br/>
+     * 建筑商。<br/>
      * <br/>
      *
-     * The <b>"minStrength"</b> is the minimum required strength for convergence or
-     * divergence and must be a number between "0.1" and "1.0": <br/>
+     * <b>"minStrength"</b>是收敛或发散所需的最小强度，数值必须在"0.1"到"1.0"之间：<br/>
      * <br/>
-     * 0.1: very weak <br/>
-     * 0.8: strong (recommended) <br/>
-     * 1.0: very strong <br/>
+     * 0.1：非常弱 <br/>
+     * 0.8：较强（推荐） <br/>
+     * 1.0：非常强 <br/>
      *
      * <br/>
      *
-     * The <b>"minSlope"</b> is the minimum required slope for convergence or
-     * divergence and must be a number between "0.1" and "1.0": <br/>
+     * <b>"minSlope"</b>是收敛或发散所需的最小斜率，数值必须在"0.1"到"1.0"之间：<br/>
      * <br/>
-     * 0.1: very unstrict<br/>
-     * 0.3: strict (recommended) <br/>
-     * 1.0: very strict <br/>
+     * 0.1：非常不严格<br/>
+     * 0.3：严格（推荐）<br/>
+     * 1.0：非常严格<br/>
      *
-     * @param ref         the indicator
-     * @param other       the other indicator
-     * @param barCount    the time frame
-     * @param type        of convergence or divergence
-     * @param minStrength the minimum required strength for convergence or
-     *                    divergence
-     * @param minSlope    the minimum required slope for convergence or divergence
+     * @param ref         指标
+     * @param other       另一个指标
+     * @param barCount    计算周期
+     * @param type        收敛或发散的临界值
+     * @param minStrength 收敛或发散所需的最小强度。
+     * @param minSlope    收敛或发散所需的最小斜率
      */
     public ConvergenceDivergenceIndicator(Indicator<Num> ref, Indicator<Num> other, int barCount,
             ConvergenceDivergenceType type, double minStrength, double minSlope) {
@@ -158,12 +143,12 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * Constructor for strong convergence or divergence.
+     * 构造方法用于实现强收敛或发散效果。
      *
-     * @param ref      the indicator
-     * @param other    the other indicator
-     * @param barCount the time frame
-     * @param type     of convergence or divergence
+     * @param ref      指标
+     * @param other    另一个指标
+     * @param barCount 计算周期
+     * @param type     收敛或发散的临界值
      */
     public ConvergenceDivergenceIndicator(Indicator<Num> ref, Indicator<Num> other, int barCount,
             ConvergenceDivergenceType type) {
@@ -171,12 +156,12 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * Constructor for strict convergence or divergence.
+     * 构建严格收敛或发散的构造方法。
      *
-     * @param ref        the indicator
-     * @param other      the other indicator
-     * @param barCount   the time frame
-     * @param strictType of strict convergence or divergence
+     * @param ref        指标
+     * @param other      另一个指标
+     * @param barCount   计算周期
+     * @param strictType 严格收敛或发散的情况
      */
     public ConvergenceDivergenceIndicator(Indicator<Num> ref, Indicator<Num> other, int barCount,
             ConvergenceDivergenceStrictType strictType) {
@@ -245,8 +230,8 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * @param index the actual index
-     * @return true, if strict positive convergent
+     * @param index 实际指数
+     * @return 如果是严格正向收敛，则返回 true
      */
     private Boolean calculatePositiveConvergenceStrict(int index) {
         Rule refIsRising = new IsRisingRule(ref, barCount);
@@ -256,8 +241,8 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * @param index the actual index
-     * @return true, if strict negative convergent
+     * @param index 实际指数
+     * @return 如果是严格负向收敛，则返回 true
      */
     private Boolean calculateNegativeConvergenceStrict(int index) {
         Rule refIsFalling = new IsFallingRule(ref, barCount);
@@ -267,8 +252,8 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * @param index the actual index
-     * @return true, if positive divergent
+     * @param index 实际指数
+     * @return 如果为正值差异，则结果为“true”
      */
     private Boolean calculatePositiveDivergenceStrict(int index) {
         Rule refIsRising = new IsRisingRule(ref, barCount);
@@ -278,8 +263,8 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * @param index the actual index
-     * @return true, if negative divergent
+     * @param index 实际指数
+     * @return 如果为负值差异，则结果为“true”
      */
     private Boolean calculateNegativeDivergenceStrict(int index) {
         Rule refIsFalling = new IsFallingRule(ref, barCount);
@@ -289,8 +274,8 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * @param index the actual index
-     * @return true, if positive convergent
+     * @param index 实际指数
+     * @return 如果收敛，则为 true
      */
     private Boolean calculatePositiveConvergence(int index) {
         CorrelationCoefficientIndicator cc = new CorrelationCoefficientIndicator(ref, other, barCount);
@@ -303,8 +288,8 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * @param index the actual index
-     * @return true, if negative convergent
+     * @param index 实际指数
+     * @return 如果结果为负，则求收敛
      */
     private Boolean calculateNegativeConvergence(int index) {
         CorrelationCoefficientIndicator cc = new CorrelationCoefficientIndicator(ref, other, barCount);
@@ -318,8 +303,8 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * @param index the actual index
-     * @return true, if positive divergent
+     * @param index 实际指数
+     * @return 如果为正值差异，则结果为“true”
      */
     private Boolean calculatePositiveDivergence(int index) {
 
@@ -328,7 +313,7 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
                 .isLessThanOrEqual(minStrength.multipliedBy(getBarSeries().numFactory().minusOne()));
 
         if (isDivergent) {
-            // If "isDivergent" and "ref" is positive, then "other" must be negative.
+            // 如果“isDivergent”和“ref”为正，那么“other”必须为负。
             Num slope = calculateSlopeRel(index);
             return slope.isGreaterThanOrEqual(minSlope.abs());
         }
@@ -337,8 +322,8 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * @param index the actual index
-     * @return true, if negative divergent
+     * @param index 实际指数
+     * @return 如果为负值差异，则结果为“true”
      */
     private Boolean calculateNegativeDivergence(int index) {
 
@@ -347,7 +332,7 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
         boolean isDivergent = cc.getValue(index).isLessThanOrEqual(minStrength.multipliedBy(minusOne));
 
         if (isDivergent) {
-            // If "isDivergent" and "ref" is positive, then "other" must be negative.
+            // 如果“isDivergent”和“ref”为正，那么“other”必须为负。
             Num slope = calculateSlopeRel(index);
             return slope.isLessThanOrEqual(minSlope.abs().multipliedBy(minusOne));
         }
@@ -356,8 +341,8 @@ public class ConvergenceDivergenceIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * @param index the actual index
-     * @return the relative slope
+     * @param index 实际指数
+     * @return 相对斜率
      */
     private Num calculateSlopeRel(int index) {
         SimpleLinearRegressionIndicator slrRef = new SimpleLinearRegressionIndicator(ref, barCount);

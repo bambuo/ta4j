@@ -42,37 +42,30 @@ import ta4jexamples.charting.workflow.ChartWorkflow;
 import ta4jexamples.datasources.CoinbaseHttpBarSeriesDataSource;
 
 /**
- * Coinbase Data Source Backtest - Advanced Risk Management &amp; Transaction
- * Costs
+ * Coinbase 数据来源回测 - 高级风险管理 &amp; 交易成本
  * <p>
- * This example demonstrates advanced ta4j features focused on real-world
- * trading considerations:
+ * 这个例子展示了专注于实际交易考虑的高级 Ta4j 功能：
  * <ul>
- * <li>Loading historical OHLCV data from Coinbase Advanced Trade API</li>
- * <li>MACD (Moving Average Convergence Divergence) with signal line and
- * histogram</li>
- * <li>Keltner Channels (alternative to Bollinger Bands using ATR)</li>
- * <li>VWAP (Volume-Weighted Average Price) - critical for crypto trading</li>
- * <li>Money Flow Index (MFI) - volume-weighted RSI</li>
- * <li>Trailing Stop Loss - dynamic stop that follows price upward</li>
- * <li>Stop Gain - take profit targets</li>
- * <li>Transaction cost analysis - real-world impact of fees</li>
- * <li>Value at Risk (VaR) - risk quantification</li>
- * <li>Gross vs Net metrics - understanding the difference</li>
- * <li>Multiple strategy comparison</li>
+ * <li>从 Coinbase 高级交易 API 加载历史 OHLCV 数据</li>
+ * <li>移动平均线收敛与发散（MACD）结合信号线和直方图</li>
+ * <li>凯尔特纳通道（替代布林带，使用 ATR 指标）</li>
+ * <li>VWAP（成交量加权平均价格）——对加密货币交易至关重要</li>
+ * <li>- 资金流量指数（MFI）——基于成交量加权的 RSI</li>
+ * <li>移动止损 - 跟随价格上涨的动态止损</li>
+ * <li>止盈规则，用于设置盈利目标</li>
+ * <li>交易成本分析——实际中的费用影响</li>
+ * <li>风险值（VaR）- 风险量化</li>
+ * <li>毛额与净额的指标对比——理解差异</li>
+ * <li>多种策略的比较</li>
  * </ul>
  * <p>
- * <strong>Strategy Concept:</strong> A trend-following strategy using MACD
- * crossovers with Keltner Channel confirmation, VWAP for entry timing, and
- * sophisticated risk management with trailing stops and take-profit targets.
+ * <strong>策略概念：</strong> 一种趋势跟随策略，采用 MACD 交叉点以及 Keltner 通道进行确认，以 VWAP
+ * 作为开仓时机，并采用先进的风险管理手段，包括移动止损和获利目标。
  * <p>
- * <strong>Data Source:</strong> This example uses Coinbase's public market data
- * API to fetch real cryptocurrency data. No API key is required, but be aware
- * of rate limits (350 candles per request, automatically paginated).
+ * <strong>数据来源：</strong> 本示例使用 Coinbase 的公共市场数据 API 来获取真实的加密货币数据。无需 API
+ * 密钥，但请注意速率限制（每个请求最多 350 个数据点，数据会自动分页）。
  * <p>
- * <strong>Key Learning:</strong> This example emphasizes the critical
- * importance of transaction costs in real trading. Notice how gross returns
- * differ significantly from net returns after accounting for fees!
+ * <strong>关键要点：</strong> 这个例子强调了实际交易中对交易成本的重要性。请注意，毛收益与扣除费用后的净收益之间存在显著差异！
  */
 public class CoinbaseBacktest {
 
@@ -84,24 +77,23 @@ public class CoinbaseBacktest {
         System.out.println("╚══════════════════════════════════════════════════════════════╝");
         System.out.println();
 
-        // Step 1: Load historical price data from Coinbase
+        // 步骤 1：从 Coinbase 加载历史价格数据
         System.out.println("[1/8] Loading historical price data from Coinbase...");
         System.out.println("   Fetching 1 year of daily data for Bitcoin (BTC-USD)...");
         System.out.println("   (Crypto markets are 24/7 - perfect for trend strategies)");
 
-        // Load 1 year of daily data
+        // 加载 1 年的日数据
         CoinbaseHttpBarSeriesDataSource dataSource = new CoinbaseHttpBarSeriesDataSource(true);
         BarSeries series = dataSource.loadSeriesInstance("BTC-USD",
                 CoinbaseHttpBarSeriesDataSource.CoinbaseInterval.ONE_DAY, 365);
-        // Alternative methods you can try:
-        // BarSeries series = dataSource.loadSeriesInstance("ETH-USD",
-        // CoinbaseInterval.ONE_DAY, 500); // 500 bars
-        // BarSeries series = dataSource.loadSeriesInstance("BTC-USD",
-        // CoinbaseInterval.FOUR_HOUR, 1000); // 4-hour data
-        // BarSeries series = dataSource.loadSeriesInstance("ETH-USD",
-        // CoinbaseInterval.ONE_DAY,
-        // Instant.parse("2023-01-01T00:00:00Z"),
-        // Instant.parse("2023-12-31T23:59:59Z")); // Date range
+        // 您可以尝试的替代方法：
+        // BarSeries 系列 = dataSource.loadSeriesInstance("ETH-USD")
+        // CoinbaseInterval.ONE_DAY, 500); // 500 根 K 线
+        // BarSeries 系列 = dataSource.loadSeriesInstance("BTC-USD",
+        // CoinbaseInterval.FOUR_HOUR, 1000); // 4 小时数据
+        // BarSeries 系列 = dataSource.loadSeriesInstance("ETH-USD")
+        // CoinbaseInterval.ONE_DAY, Instant.parse("2023-01-01T00:00:00Z"),
+        // Instant.parse("2023-12-31T23:59:59Z")); // 日期范围
 
         if (series == null || series.getBarCount() == 0) {
             System.err.println("   [ERROR] Failed to load data from Coinbase");
@@ -115,37 +107,33 @@ public class CoinbaseBacktest {
                 series.getLastBar().getEndTime());
         System.out.println();
 
-        // Step 2: Create advanced indicators
+        // 步骤 2：创建高级指标
         System.out.println("[2/8] Creating advanced technical indicators...");
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
 
-        // MACD: Trend-following momentum indicator
-        // MACD = 12-period EMA - 26-period EMA
-        // Signal = 9-period EMA of MACD
-        // Histogram = MACD - Signal
+        // MACD：趋势跟随动量指标
+        // MACD = 12 周期 EMA - 26 周期 EMA
+        // 信号 = MACD 的 9 周期 EMA
+        // 直方图 = MACD - 信号线
         MACDIndicator macd = new MACDIndicator(closePrice, 12, 26);
         EMAIndicator macdSignal = macd.getSignalLine(9);
-        // Histogram: difference between MACD and signal line
-        // Positive histogram = bullish momentum, negative = bearish
+        // 直方图：MACD 与信号线之间的差值
+        // 正直方图 = 看涨趋势，负直方图 = 看跌趋势
         org.ta4j.core.indicators.numeric.NumericIndicator macdHistogram = macd.getHistogram(9);
 
-        // Keltner Channels: Volatility-based channels using ATR
-        // Similar to Bollinger Bands but uses ATR instead of standard deviation
-        // More responsive to volatility changes
+        // 凯尔特纳通道：基于波动率的通道，使用 ATR 指标。与布林带类似，但使用 ATR 而非标准差。对波动率的变化反应更为灵敏。
         KeltnerChannelFacade keltner = new KeltnerChannelFacade(series, 20, 10, 2.0);
-        // keltner.middle() = 20-period EMA
-        // keltner.upper() = middle + (2.0 * ATR)
-        // keltner.lower() = middle - (2.0 * ATR)
+        // keltner.middle() = 20 周期 EMA
+        // keltner.upper() = 中间值 + (2.0 * 平均交易时间)
+        // keltner.lower() = 中间值 - (2.0 * ATR)
 
-        // VWAP: Volume-Weighted Average Price
-        // Critical for crypto trading - shows institutional price levels
-        // Often acts as support/resistance
-        // Using all available bars for VWAP calculation
+        // VWAP：加权平均价格
+        // 对加密货币交易至关重要——显示机构级的价格水平，通常起到支撑/阻力位的作用，利用所有可用的 K 线数据来计算 VWAP。
         VWAPIndicator vwap = new VWAPIndicator(series, series.getBarCount());
 
-        // Money Flow Index: Volume-weighted RSI (0-100)
-        // > 80 = overbought, < 20 = oversold
-        // More reliable than RSI because it includes volume
+        // 资金流量指数：基于成交量的 RSI（0-100）
+        // > 80 = 超买，< 20 = 超卖
+        // 比 RSI 更可靠，因为它包含了成交量信息
         MoneyFlowIndexIndicator mfi = new MoneyFlowIndexIndicator(series, 14);
 
         System.out.println("   [OK] Created MACD (12, 26, 9) with signal line and histogram");
@@ -154,14 +142,12 @@ public class CoinbaseBacktest {
         System.out.println("   [OK] Created Money Flow Index (14-period)");
         System.out.println();
 
-        // Step 3: Build trend-following strategy with risk management
+        // 步骤 3：构建具有风险管理的趋势跟随策略
         System.out.println("[3/8] Building trend-following strategy with advanced risk management...");
         System.out.println("   Strategy: MACD crossover with Keltner Channel confirmation");
 
-        // Entry rule: Buy when MACD crosses above signal line (bullish crossover)
-        // AND price is above VWAP (institutional support)
-        // AND price is above Keltner middle (uptrend)
-        // AND MFI is not overbought (< 80)
+        // 开仓规则：当 MACD 突破信号线（看涨交叉）且价格高于 VWAP（机构支撑）且价格高于 Keltner 中间线（上升趋势）且 MFI 不超买（<
+        // 80）时买入
         Rule macdBullishCrossover = new CrossedUpIndicatorRule(macd, macdSignal);
         Rule priceAboveVWAP = new OverIndicatorRule(closePrice, vwap);
         Rule priceAboveKeltnerMiddle = new OverIndicatorRule(closePrice, keltner.middle());
@@ -169,15 +155,12 @@ public class CoinbaseBacktest {
 
         Rule buyingRule = macdBullishCrossover.and(priceAboveVWAP).and(priceAboveKeltnerMiddle).and(mfiNotOverbought);
 
-        // Exit rule: Sell when MACD crosses below signal line (bearish crossover)
-        // OR trailing stop loss triggers (protects profits)
-        // OR stop gain triggers (take profit at 15%)
-        // OR price falls below Keltner lower band (breakdown)
+        // 平仓规则：当 MACD 跌破信号线（熊势交叉）时卖出，或触发 移动止损（保护利润），或触发 stop gain（以
+        // 15%的价格点设置获利目标）时卖出，或者当价格跌至 Keltner 下轨以下时卖出（破位）。
         Rule macdBearishCrossover = new CrossedDownIndicatorRule(macd, macdSignal);
-        // Trailing stop: 5% trailing stop loss (follows price upward)
-        // This protects profits by moving the stop loss up as price rises
+        // trailing stop：5%的 移动止损（随着价格上涨而向上移动）。这种策略通过随着价格上涨将止损点向上移动来保护利润
         TrailingStopLossRule trailingStop = new TrailingStopLossRule(closePrice, series.numFactory().numOf(5.0));
-        // Stop gain: Take profit at 15% gain
+        // 获利目标：在 15%的涨幅时获利
         StopGainRule stopGain = new StopGainRule(closePrice, series.numFactory().numOf(15.0));
         Rule priceBelowKeltnerLower = new UnderIndicatorRule(closePrice, keltner.lower());
 
@@ -189,57 +172,56 @@ public class CoinbaseBacktest {
                 "   [OK] Exit: MACD bearish crossover OR 5% trailing stop OR 15% stop gain OR Price < Keltner lower");
         System.out.println();
 
-        // Step 4: Run backtest
+        // 步骤 4：进行回测
         System.out.println("[4/8] Running backtest on historical data...");
         BarSeriesManager seriesManager = new BarSeriesManager(series);
         TradingRecord tradingRecord = seriesManager.run(strategy);
         System.out.printf("   [OK] Backtest complete: %d positions executed%n", tradingRecord.getPositionCount());
         System.out.println();
 
-        // Step 5: Performance analysis with transaction costs
+        // 步骤 5：考虑交易成本的绩效分析
         System.out.println("[5/8] Performance Analysis (WITH Transaction Costs)");
         System.out.println("   ──────────────────────────────────────────");
 
-        // Transaction cost parameters (typical for crypto exchanges)
-        // Coinbase Advanced Trade: 0.4% maker fee, 0.6% taker fee
-        // Using 0.5% average (0.005) per trade (entry + exit = 1% total per round trip)
+        // 交易成本参数（加密货币交易所常见）Coinbase 高级交易：0.4%的做市商费用，0.6%的接盘费用
+        // 每笔交易使用 0.5%的平均值（0.005），即每次交易中的进出差额总计为 1%。
         double initialAmount = 10000.0; // $10,000 starting capital
-        double feePercentage = 0.005; // 0.5% per trade
+        double feePercentage = 0.005; // 每笔交易 0.5%
 
-        // Gross metrics (before transaction costs)
+        // 毛额指标（在交易成本之前）
         AnalysisCriterion grossReturn = new GrossReturnCriterion();
         AnalysisCriterion grossProfitLoss = new GrossProfitLossCriterion();
         Num grossReturnValue = grossReturn.calculate(series, tradingRecord);
         Num grossProfitLossValue = grossProfitLoss.calculate(series, tradingRecord);
 
-        // Net metrics (after transaction costs)
+        // 净指标（扣除交易成本后）
         AnalysisCriterion netReturn = new NetReturnCriterion();
         AnalysisCriterion netProfitLoss = new NetProfitLossCriterion();
         Num netReturnValue = netReturn.calculate(series, tradingRecord);
         Num netProfitLossValue = netProfitLoss.calculate(series, tradingRecord);
 
-        // Transaction costs
+        // 交易成本
         LinearTransactionCostCriterion transactionCosts = new LinearTransactionCostCriterion(initialAmount,
                 feePercentage);
         Num totalCosts = transactionCosts.calculate(series, tradingRecord);
 
-        // Average profit/loss per trade
+        // 每笔交易的平均利润/亏损
         AnalysisCriterion avgProfit = new NetAverageProfitCriterion();
         AnalysisCriterion avgLoss = new NetAverageLossCriterion();
         Num avgProfitValue = avgProfit.calculate(series, tradingRecord);
         Num avgLossValue = avgLoss.calculate(series, tradingRecord);
 
-        // Consecutive streaks
+        // 连续趋势
         AnalysisCriterion maxConsecutiveProfit = new MaxConsecutiveProfitCriterion();
         AnalysisCriterion maxConsecutiveLoss = new MaxConsecutiveLossCriterion();
         Num maxConsecutiveProfitValue = maxConsecutiveProfit.calculate(series, tradingRecord);
         Num maxConsecutiveLossValue = maxConsecutiveLoss.calculate(series, tradingRecord);
 
-        // Risk metrics
-        ValueAtRiskCriterion var95 = new ValueAtRiskCriterion(0.95); // 95% confidence level
+        // 风险指标
+        ValueAtRiskCriterion var95 = new ValueAtRiskCriterion(0.95); // 95%的置信度水平
         Num var95Value = var95.calculate(series, tradingRecord);
 
-        // Display comprehensive results
+        // 显示全面的结果
         System.out.println("   Gross Performance (Before Fees):");
         System.out.printf("      Gross Return:          %.2f%%%n",
                 grossReturnValue.multipliedBy(series.numFactory().numOf(100)).doubleValue());
@@ -270,11 +252,11 @@ public class CoinbaseBacktest {
                 var95Value.multipliedBy(series.numFactory().numOf(100)).doubleValue());
         System.out.println();
 
-        // Step 6: Compare strategies (with and without trailing stop)
+        // 步骤 6：比较不同策略（有无移动止损的情况）
         System.out.println("[6/8] Strategy Comparison: With vs Without Trailing Stop");
         System.out.println("   ──────────────────────────────────────────");
 
-        // Strategy without trailing stop (only MACD crossover)
+        // 仅使用 MACD 交叉的没有 trailing stop 的策略
         Rule simpleBuyingRule = macdBullishCrossover.and(priceAboveVWAP);
         Rule simpleSellingRule = macdBearishCrossover.or(stopGain).or(priceBelowKeltnerLower);
         Strategy simpleStrategy = new BaseStrategy("MACD Simple (No Trailing Stop)", simpleBuyingRule,
@@ -292,7 +274,7 @@ public class CoinbaseBacktest {
                 strategyNetReturn.minus(simpleNetReturn).multipliedBy(series.numFactory().numOf(100)).doubleValue());
         System.out.println();
 
-        // Step 7: Visualize the strategy
+        // 步骤 7：可视化策略
         System.out.println("[7/8] Generating comprehensive strategy visualization...");
         boolean isHeadless = GraphicsEnvironment.isHeadless();
 
@@ -304,17 +286,17 @@ public class CoinbaseBacktest {
                 ChartWorkflow chartWorkflow = new ChartWorkflow();
                 JFreeChart chart = chartWorkflow.builder()
                         .withTitle("MACD Trend Following Strategy - Coinbase Data (BTC-USD)")
-                        .withSeries(series) // Price bars (candlesticks)
-                        .withTradingRecordOverlay(tradingRecord) // Trading positions marked on price chart
-                        .withIndicatorOverlay(keltner.middle()) // Keltner middle band
-                        .withIndicatorOverlay(keltner.upper()) // Keltner upper band
-                        .withIndicatorOverlay(keltner.lower()) // Keltner lower band
-                        .withIndicatorOverlay(vwap) // VWAP overlay
-                        .withSubChart(macd) // MACD in first subchart
-                        .withIndicatorOverlay(macdSignal) // MACD signal line
-                        .withSubChart(macdHistogram) // MACD histogram in second subchart
-                        .withSubChart(mfi) // Money Flow Index in third subchart
-                        .withSubChart(new NetProfitLossCriterion(), tradingRecord) // Net P&L in fourth subchart
+                        .withSeries(series) // 价格条块（K 线图）
+                        .withTradingRecordOverlay(tradingRecord) // 在价格图表上标记交易头寸
+                        .withIndicatorOverlay(keltner.middle()) // 凯尔特纳中间带
+                        .withIndicatorOverlay(keltner.upper()) // 凯尔特纳上带
+                        .withIndicatorOverlay(keltner.lower()) // 凯尔特纳下带
+                        .withIndicatorOverlay(vwap) // VWAP 叠加
+                        .withSubChart(macd) // 第一个子图表中的 MACD
+                        .withIndicatorOverlay(macdSignal) // MACD 信号线
+                        .withSubChart(macdHistogram) // 第二子图中的 MACD 直方图
+                        .withSubChart(mfi) // 第三子图中的资金流量指数
+                        .withSubChart(new NetProfitLossCriterion(), tradingRecord) // 第四子图表中的净利润
                         .toChart();
 
                 chartWorkflow.displayChart(chart, "ta4j Coinbase Backtest - MACD Trend Following with Risk Management");
@@ -327,7 +309,7 @@ public class CoinbaseBacktest {
         }
         System.out.println();
 
-        // Step 8: Explain advanced concepts
+        // 步骤 8：解释高级概念
         System.out.println("[8/8] Advanced Concepts Demonstrated");
         System.out.println("   ──────────────────────────────────────────");
         System.out.println("   ✓ MACD: Trend-following momentum indicator");
@@ -365,7 +347,7 @@ public class CoinbaseBacktest {
         System.out.println("     - Always use net metrics for real trading decisions");
         System.out.println();
 
-        // Summary
+        // 摘要
         System.out.println("╔══════════════════════════════════════════════════════════════╗");
         System.out.println("║                         Summary                              ║");
         System.out.println("╚══════════════════════════════════════════════════════════════╝");

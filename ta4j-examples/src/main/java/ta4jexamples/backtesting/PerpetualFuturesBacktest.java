@@ -28,9 +28,7 @@ import org.ta4j.core.rules.FixedRule;
 import org.ta4j.core.rules.StopLossRule;
 
 /**
- * Linear perpetual backtest in base-asset units with quote-currency results.
- * The maintenance-margin stop is a close-only approximation, not a liquidation
- * engine.
+ * 以基础资产单位表示的线性永续合约回测，结果以报价货币表示。 维护保证金止损是一种仅限买入的近似策略，并非清算机制。
  *
  * @since 0.30.2
  */
@@ -47,9 +45,9 @@ public final class PerpetualFuturesBacktest {
     }
 
     /**
-     * Runs the bundled synthetic example without network access or credentials.
+     * 在不进行网络访问或提供凭据的情况下运行打包的合成示例。
      *
-     * @param args unused
+     * @param args 未使用
      * @since 0.30.2
      */
     public static void main(String[] args) {

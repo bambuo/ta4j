@@ -12,10 +12,9 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * Shared support helpers for the Elliott Wave demo entry points.
+ * 用于艾略特波浪图示范点位的共享支持辅助工具。
  * <p>
- * Holds the degree auto-selection logic so every demo defaults to the same
- * recommendation without depending on the suite demo's public surface.
+ * 保存了自动选择度的逻辑，使得每个演示版本都默认采用相同的推荐方案，而不依赖于套件演示的公开界面。
  *
  * @since 0.24.2
  */
@@ -23,18 +22,17 @@ public final class ElliottWaveDemoSupport {
 
     private static final Logger LOG = LogManager.getLogger(ElliottWaveDemoSupport.class);
 
-    /** Default Elliott wave degree used when auto selection fails. */
+    /** 自动选择失败时使用默认的艾略特波度。 */
     private static final ElliottDegree DEFAULT_DEGREE = ElliottDegree.PRIMARY;
 
     private ElliottWaveDemoSupport() {
     }
 
     /**
-     * Auto-selects an Elliott degree from the bar series duration and history size.
+     * 自动从 K 线序列的持续时间和历史数据大小中选择一个艾略特度数。
      *
-     * @param series bar series used for recommendation
-     * @return recommended degree, or {@link #DEFAULT_DEGREE} when recommendation
-     *         cannot be derived
+     * @param series 用于推荐的 K 线序列
+     * @return 推荐的幅度，或当无法得出推荐值时为 {@link #DEFAULT_DEGREE}
      * @since 0.24.2
      */
     public static ElliottDegree autoSelectDegree(BarSeries series) {

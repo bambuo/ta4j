@@ -108,7 +108,7 @@ public class NumTest extends AbstractIndicatorTest<Object, Num> {
         }
         if (num.getClass().equals(DecimalNum.class)) {
             assertEquals(97, fromNum.precision());
-            // since precisions are the same, will match to any precision
+            // 由于精度相同，因此适用于任何精度要求
             assertTrue(((DecimalNum) highPrecisionNum).matches(num, 10000));
         }
     }
@@ -208,7 +208,7 @@ public class NumTest extends AbstractIndicatorTest<Object, Num> {
         final Float nanFloat = a.floatValue();
         assertEquals(Float.NaN, nanFloat);
 
-        Assertions.assertEquals(NaN, a); // NaN == NaN -> true
+        Assertions.assertEquals(NaN, a); // NaN == NaN -> 真
 
     }
 
@@ -243,9 +243,9 @@ public class NumTest extends AbstractIndicatorTest<Object, Num> {
         assertNumEquals(hundredMillion.dividedBy(hundred), million);
         assertNumEquals(0, hundredMillion.remainder(hundred));
 
-        final Num five = ten.getNumFactory().numOf(5); // generate new value with NumFunction
-        final Num zeroDotTwo = ten.getNumFactory().numOf(0.2); // generate new value with NumFunction
-        final Num fiveHundred54 = ten.getNumFactory().numOf(554); // generate new value with NumFunction
+        final Num five = ten.getNumFactory().numOf(5); // 使用 NumFunction 生成新值
+        final Num zeroDotTwo = ten.getNumFactory().numOf(0.2); // 使用 NumFunction 生成新值
+        final Num fiveHundred54 = ten.getNumFactory().numOf(554); // 使用 NumFunction 生成新值
         assertNumEquals(0, hundredMillion.remainder(five));
 
         assertNumEquals(0.00032, zeroDotTwo.pow(5));
@@ -359,54 +359,53 @@ public class NumTest extends AbstractIndicatorTest<Object, Num> {
 
     @Test
     public void testIsNaNOrNull() {
-        // Test null value
+        // 测试空值
         assertTrue(Num.isNaNOrNull(null), "null value should return true");
 
-        // Test NaN instance
+        // 测试 NaN 实例
         assertTrue(Num.isNaNOrNull(NaN), "NaN instance should return true");
 
-        // Test DoubleNum with Double.NaN (edge case - DoubleNum doesn't override
-        // isNaN())
-        // This should work regardless of which factory is being used for the test
+        // 在 Double.NaN 环境下测试 DoubleNum（边缘情况 - DoubleNum 不会覆盖 isNaN())
+        // 无论使用哪个工厂进行测试，都应该能正常工作。
         final Num doubleNaN = DoubleNum.valueOf(Double.NaN);
         assertTrue(Num.isNaNOrNull(doubleNaN), "DoubleNum with Double.NaN should return true");
 
-        // Test valid DecimalNum values
+        // 测试有效的 DecimalNum 值
         final Num validDecimal = DecimalNum.valueOf(42.5);
         assertFalse(Num.isNaNOrNull(validDecimal), "Valid DecimalNum should return false");
 
-        // Test valid DoubleNum values
+        // 测试有效的 DoubleNum 值
         final Num validDouble = DoubleNum.valueOf(42.5);
         assertFalse(Num.isNaNOrNull(validDouble), "Valid DoubleNum should return false");
 
-        // Test zero values
+        // 测试零值
         final Num zero = numOf(0);
         assertFalse(Num.isNaNOrNull(zero), "Zero value should return false");
 
-        // Test negative values
+        // 测试负值
         final Num negative = numOf(-10.5);
         assertFalse(Num.isNaNOrNull(negative), "Negative value should return false");
 
-        // Test positive values
+        // 测试阳性值
         final Num positive = numOf(100.25);
         assertFalse(Num.isNaNOrNull(positive), "Positive value should return false");
 
-        // Test very small values
+        // 测试非常小的数值
         final Num small = numOf(0.0001);
         assertFalse(Num.isNaNOrNull(small), "Small value should return false");
 
-        // Test very large values
+        // 测试非常大的数值
         final Num large = numOf(1e10);
         assertFalse(Num.isNaNOrNull(large), "Large value should return false");
 
-        // Test infinity (if supported by the factory)
+        // 测试无限大（如果工厂支持）
         if (this.numFactory instanceof DoubleNumFactory) {
             final Num positiveInfinity = DoubleNum.valueOf(Double.POSITIVE_INFINITY);
-            // Double.POSITIVE_INFINITY is not NaN, so should return false
+            // Double.POSITIVE_INFINITY 不是 NaN，因此应该返回 false
             assertFalse(Num.isNaNOrNull(positiveInfinity), "Positive infinity should return false");
 
             final Num negativeInfinity = DoubleNum.valueOf(Double.NEGATIVE_INFINITY);
-            // Double.NEGATIVE_INFINITY is not NaN, so should return false
+            // Double.NEGATIVE_INFINITY 不是 NaN，因此应该返回 false
             assertFalse(Num.isNaNOrNull(negativeInfinity), "Negative infinity should return false");
         }
     }

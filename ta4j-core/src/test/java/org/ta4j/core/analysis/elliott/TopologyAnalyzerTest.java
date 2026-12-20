@@ -100,13 +100,13 @@ class TopologyAnalyzerTest {
     void refusesFormingClaimsFromASingleDecisiveLeg() {
         final TopologyAnalyzer analyzer = new TopologyAnalyzer();
 
-        // A lone rising trailing leg fits some orientation of every kernel
-        // grammar, so a two-pivot suffix must not be reported as FORMING;
-        // otherwise nearly every genuine non-match folds into forming.
+        // 一个单独的上升趋势线符合某些市场趋势方向
+        // 语法上，因此一个以“pivot”结尾的词缀不应被报告为“形成中”；
+        // 否则，几乎每一个真正的非匹配项都会融入到形成过程中。
         assertThat(analyzer.analyze(TopologyGrammar.MOTIVE_5, pivots(10, 20, 15, 16, 17, 18)).status())
                 .isEqualTo(TopologyStatus.NO_MATCH);
-        // A corrective two-pivot window has only one uninformative leg;
-        // its three-pivot state pins both legs and may form legitimately.
+        // 一个修正性的双 ivot 窗口只有一个无意义的趋势线；
+        // 它的三枢状态既稳定又可能形成合理的形态。
         assertThat(analyzer.analyze(TopologyGrammar.CORRECTIVE_3, pivots(SwingPivotType.HIGH, 20, 10, 15)).status())
                 .isEqualTo(TopologyStatus.FORMING);
     }
@@ -137,8 +137,7 @@ class TopologyAnalyzerTest {
 
     @Test
     void prefersLongestFormingSuffixBeforeChoosingDirection() {
-        // The five-pivot suffix is a bearish motive prefix; its final four
-        // pivots also form a bullish prefix. The stronger, longer suffix wins.
+        // “五枢轴点后缀”是一个看跌型推动浪前缀；其最后四个枢轴点也构成了一个看涨型前缀。更强的、更长的后缀会胜出。
         final TopologyAnalysis analysis = new TopologyAnalyzer().analyze(TopologyGrammar.MOTIVE_5,
                 pivots(SwingPivotType.HIGH, 30, 20, 25, 15, 22));
 
@@ -204,8 +203,8 @@ class TopologyAnalyzerTest {
 
     @Test
     void prefersNewerReversalOverStaleInvalidation() {
-        // Bullish motive 10 -> 32 completed on pivots 0..5 and is breached
-        // by pivot 6; pivots 1..6 simultaneously complete its bearish reversal.
+        // 看跌推动浪 10 -> 32 在枢轴点 0..5 处完成，并且已被突破
+        // 在枢轴点 6 处；同时，从 1 到 6 的枢轴点都完成了其下跌反转。
         final TopologyAnalysis analysis = new TopologyAnalyzer().analyze(TopologyGrammar.MOTIVE_5,
                 pivots(10, 20, 14, 26, 18, 32, 9));
 
@@ -217,11 +216,9 @@ class TopologyAnalyzerTest {
 
     @Test
     void retiresStaleLoneCompletionWhenADisjointSuffixForms() {
-        // Bullish motive 10 -> 32 completes on pivots 0..5 and stays above
-        // its origin; every overlapping window is shape-broken by the
-        // mispriced LOW at pivot 6, so the completion is the lone live
-        // candidate. The later disjoint suffix 6..9 still forms a fresh
-        // bullish prefix, which must supersede the stale COMPLETE.
+        // 看跌推动浪 10 -> 32 在关键点 0..5 处完成上涨，并保持在高位
+        // 其起源；每个重叠窗口在枢轴点 6 处因错误定价 LOW 而变得不完整，因此“完成”是唯一的存活候选。之后不连续的后缀 6..9
+        // 仍然形成了一个新的看涨前缀，必须取代过时的“完成”。
         final TopologyAnalysis analysis = new TopologyAnalyzer().analyze(TopologyGrammar.MOTIVE_5,
                 pivots(10, 20, 14, 26, 18, 32, 40, 44, 38, 46));
 
@@ -246,8 +243,8 @@ class TopologyAnalyzerTest {
 
     @Test
     void invalidatesWhenALaterPivotBreachesTheOrigin() {
-        // Bullish motive 10 -> 32 completed on pivots 0..5; the later
-        // pivot at 7 breaks the origin without completing a reversal.
+        // 看跌推动浪 10 -> 32 在拐点 0..5 处完成；之后
+        // 7 点的支撑位突破了原位置，但并未完成反转。
         final TopologyAnalysis analysis = new TopologyAnalyzer().analyze(TopologyGrammar.MOTIVE_5,
                 pivots(10, 20, 14, 26, 18, 32, 35, 9));
 
@@ -256,8 +253,8 @@ class TopologyAnalyzerTest {
 
     @Test
     void invalidatesWhenALaterHighCrossesBelowTheBullishOrigin() {
-        // Bullish motive 10 -> 32 completed on pivots 0..5; the later HIGH at
-        // 9 crosses under the origin low even though it is not a LOW pivot.
+        // 看跌推动浪 10 -> 32 在枢轴点 0..5 上完成；之后的高点
+        // 尽管不是低枢轴点，9 这个数字仍然在原点以下。
         final TopologyAnalysis analysis = new TopologyAnalyzer().analyze(TopologyGrammar.MOTIVE_5,
                 pivots(10, 20, 14, 26, 18, 32, 35, 30, 35, 9));
 
@@ -302,8 +299,7 @@ class TopologyAnalyzerTest {
         final TopologyAnalysis afterConfirmation = analyzer.analyze(TopologyGrammar.MOTIVE_5, history, 7);
 
         assertThat(beforeAnySecondPivot.status()).isEqualTo(TopologyStatus.INSUFFICIENT_HISTORY);
-        // Two visible pivots pin a single leg, which fits some orientation
-        // of every grammar -- too weak to claim FORMING.
+        // 两个可见的枢轴固定着一条腿，这条腿符合某种语法规则——但不足以称为“形成”。
         assertThat(midFormation.status()).isEqualTo(TopologyStatus.NO_MATCH);
         assertThat(afterConfirmation.status()).isEqualTo(TopologyStatus.FORMING);
         assertThat(afterConfirmation.direction()).isEqualTo(WaveDirection.BULLISH);

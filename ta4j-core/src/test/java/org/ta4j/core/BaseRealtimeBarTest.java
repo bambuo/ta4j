@@ -457,13 +457,13 @@ public class BaseRealtimeBarTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var bar = new BaseRealtimeBar(period, start, start.plus(period), null, null, null, null, zero, zero, 0,
                 null, null, null, null, 0, 0, null, null, null, null, 0, 0, false, false, numFactory);
 
-        // Buy + Maker
+        // 买入+制造者
         bar.addTrade(numOf(1), numOf(100), RealtimeBar.Side.BUY, RealtimeBar.Liquidity.MAKER);
-        // Buy + Taker
+        // 买入+接受者
         bar.addTrade(numOf(2), numOf(110), RealtimeBar.Side.BUY, RealtimeBar.Liquidity.TAKER);
-        // Sell + Maker
+        // 卖出 + 做市
         bar.addTrade(numOf(3), numOf(120), RealtimeBar.Side.SELL, RealtimeBar.Liquidity.MAKER);
-        // Sell + Taker
+        // 卖出 + 承担
         bar.addTrade(numOf(4), numOf(130), RealtimeBar.Side.SELL, RealtimeBar.Liquidity.TAKER);
 
         assertEquals(numOf(3), bar.getBuyVolume()); // 1 + 2
@@ -562,7 +562,7 @@ public class BaseRealtimeBarTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var bar = new BaseRealtimeBar(period, start, start.plus(period), null, null, null, null, zero, zero, 0,
                 null, null, null, null, 0, 0, null, null, null, null, 0, 0, false, false, numFactory);
 
-        // Add many trades
+        // 添加多个交易
         for (int i = 0; i < 1000; i++) {
             bar.addTrade(numOf(1), numOf(100 + i), RealtimeBar.Side.BUY, RealtimeBar.Liquidity.MAKER);
         }
@@ -627,7 +627,7 @@ public class BaseRealtimeBarTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertEquals(zero, bar.getSellVolume());
         assertEquals(zero, bar.getMakerVolume());
         assertEquals(zero, bar.getTakerVolume());
-        // Base bar should still be updated
+        // 基础 K 线仍应更新
         assertEquals(numOf(5), bar.getVolume());
         assertEquals(numOf(500), bar.getAmount());
         assertEquals(1, bar.getTrades());
@@ -715,27 +715,27 @@ public class BaseRealtimeBarTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var bar = new BaseRealtimeBar(period, start, start.plus(period), null, null, null, null, zero, zero, 0,
                 null, null, null, null, 0, 0, null, null, null, null, 0, 0, false, false, numFactory);
 
-        // Add 5 buy trades
+        // 添加 5 笔买入交易
         for (int i = 0; i < 5; i++) {
             bar.addTrade(numOf(1), numOf(100), RealtimeBar.Side.BUY, null);
         }
 
-        // Add 3 sell trades
+        // 增加 3 个卖出交易
         for (int i = 0; i < 3; i++) {
             bar.addTrade(numOf(1), numOf(100), RealtimeBar.Side.SELL, null);
         }
 
-        // Add 4 maker trades (these are separate trades, so they add to total count)
+        // 增加了 4 笔做市商交易（这些是不同的交易，因此会增加总数）。
         for (int i = 0; i < 4; i++) {
             bar.addTrade(numOf(1), numOf(100), null, RealtimeBar.Liquidity.MAKER);
         }
 
-        // Add 2 taker trades (these are separate trades, so they add to total count)
+        // 增加 2 笔接受者交易（这些是不同的交易，因此会增加总数）
         for (int i = 0; i < 2; i++) {
             bar.addTrade(numOf(1), numOf(100), null, RealtimeBar.Liquidity.TAKER);
         }
 
-        // Each addTrade() increments the total trade count
+        // 每个 addTrade()都会增加总交易次数
         assertEquals(14, bar.getTrades()); // 5 + 3 + 4 + 2
         assertEquals(5, bar.getBuyTrades());
         assertEquals(3, bar.getSellTrades());
@@ -751,13 +751,13 @@ public class BaseRealtimeBarTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var bar = new BaseRealtimeBar(period, start, start.plus(period), null, null, null, null, zero, zero, 0,
                 null, null, null, null, 0, 0, null, null, null, null, 0, 0, false, false, numFactory);
 
-        // Add trades with both side and liquidity (each trade counts once)
+        // 添加具有双方交易和流动性的交易（每笔交易计一次）。
         bar.addTrade(numOf(1), numOf(100), RealtimeBar.Side.BUY, RealtimeBar.Liquidity.MAKER);
         bar.addTrade(numOf(1), numOf(100), RealtimeBar.Side.BUY, RealtimeBar.Liquidity.TAKER);
         bar.addTrade(numOf(1), numOf(100), RealtimeBar.Side.SELL, RealtimeBar.Liquidity.MAKER);
         bar.addTrade(numOf(1), numOf(100), RealtimeBar.Side.SELL, RealtimeBar.Liquidity.TAKER);
 
-        assertEquals(4, bar.getTrades()); // 4 total trades
+        assertEquals(4, bar.getTrades()); // 4 笔总交易
         assertEquals(2, bar.getBuyTrades());
         assertEquals(2, bar.getSellTrades());
         assertEquals(2, bar.getMakerTrades());
@@ -772,12 +772,12 @@ public class BaseRealtimeBarTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var bar = new BaseRealtimeBar(period, start, start.plus(period), null, null, null, null, zero, zero, 0,
                 null, null, null, null, 0, 0, null, null, null, null, 0, 0, false, false, numFactory);
 
-        // Trade: volume=2, price=100 -> amount=200
+        // 交易：数量=2，价格=100 -> 金额=200
         bar.addTrade(numOf(2), numOf(100), RealtimeBar.Side.BUY, RealtimeBar.Liquidity.MAKER);
         assertEquals(numOf(200), bar.getBuyAmount());
         assertEquals(numOf(200), bar.getMakerAmount());
 
-        // Trade: volume=3, price=110 -> amount=330
+        // 交易：数量=3，价格=110 -> 金额=330
         bar.addTrade(numOf(3), numOf(110), RealtimeBar.Side.BUY, RealtimeBar.Liquidity.MAKER);
         assertEquals(numOf(530), bar.getBuyAmount()); // 200 + 330
         assertEquals(numOf(530), bar.getMakerAmount()); // 200 + 330

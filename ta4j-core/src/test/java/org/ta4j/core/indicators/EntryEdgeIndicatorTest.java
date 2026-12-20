@@ -100,7 +100,7 @@ public class EntryEdgeIndicatorTest {
     @Test
     public void shouldMatchScanWhenMaturedSignalOutcomeBecomesNonFinite() {
         for (NumFactory factory : List.of(DecimalNumFactory.getInstance(), DoubleNumFactory.getInstance())) {
-            // Exercise both a cancellation rebase and a successful rolling update.
+            // 同时执行取消基元更新和成功的滚动更新。
             for (double lastClose : new double[] { 102.72, 108 }) {
                 for (Num invalidPrice : List.of(NaN.NaN, factory.numOf(Double.MAX_VALUE))) {
                     setPrices(factory, 100, 102, 104, 103, 105, 107, 106, lastClose);

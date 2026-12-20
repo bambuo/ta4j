@@ -9,12 +9,10 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Lowest value indicator.
+ * 最低值指标
  *
  * <p>
- * Returns the lowest indicator value from the bar series within the bar count.
- * Sequential requests reuse an indexed monotonic window; changes or access
- * patterns that invalidate its state are handled by rebuilding the window.
+ * 返回 K 线序列中最低的指标值，该值基于 K 线的数量计算。 连续请求会重用一个索引化的单调窗口；那些使其状态失效的更改或访问模式将通过重建窗口来处理。
  */
 public class LowestValueIndicator extends CachedIndicator<Num> {
 
@@ -23,10 +21,10 @@ public class LowestValueIndicator extends CachedIndicator<Num> {
     private final transient RollingExtrema rolling = new RollingExtrema(false);
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the {@link Indicator}
-     * @param barCount  the time frame
+     * @param indicator 输入指标 {@link Indicator}
+     * @param barCount  计算周期
      */
     public LowestValueIndicator(Indicator<Num> indicator, int barCount) {
         super(indicator);

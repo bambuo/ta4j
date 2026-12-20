@@ -19,7 +19,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Testing the RWIHighIndicator
+ * 测试 RWIHighIndicator
  */
 public class RWIHighIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> {
 
@@ -85,7 +85,7 @@ public class RWIHighIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> 
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                 () -> new RWIHighIndicator(series, RWIHighIndicator.MAX_BAR_COUNT + 1));
         RWIHighIndicator rwi = new RWIHighIndicator(series, 4);
-        // ATR -> Wilder average -> true range
+        // ATR -> 华尔德平均 -> 真实波幅
         Indicator<?> firstTrueRange = rwi.getDependencies().get(0).getDependencies().get(0).getDependencies().get(0);
         for (Indicator<?> atr : rwi.getDependencies()) {
             assertThat(atr.getDependencies().get(0).getDependencies()).containsExactly(firstTrueRange);

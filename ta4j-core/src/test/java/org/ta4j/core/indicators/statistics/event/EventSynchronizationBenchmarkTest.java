@@ -19,15 +19,12 @@ import org.ta4j.core.mocks.MockBarSeriesBuilder;
 import org.ta4j.core.num.DoubleNumFactory;
 
 /**
- * Regression instrument for the CF-453 performance requirements: sparse events
- * over 100,000 bars with roughly 1,000 predicted and 1,000 reference events,
- * evaluated both as one terminal range and as every rolling window of a 200-bar
- * indicator.
+ * CF-453 性能要求的回归工具：在超过 100,000 根 K 线中，有大约 1,000 个预测事件和 1,000
+ * 个参考事件，这些事件被评估为一个终端范围以及一个 200 根 K 线的指标的每个滚动窗口。
  *
  * <p>
- * This is not a brittle wall-clock assertion: it verifies result correctness at
- * scale and records extraction/matching time for the log. Excluded from the
- * default and full gates via the {@code benchmark} tag.
+ * 这并非一种简单的时钟断言：它能够在大规模情况下验证结果的正确性，并记录日志中的提取/匹配时间。通过 {@code benchmark}
+ * 标签，该功能被排除在默认和完全功能之外。
  */
 @Tag("benchmark")
 class EventSynchronizationBenchmarkTest {
@@ -84,8 +81,7 @@ class EventSynchronizationBenchmarkTest {
         Indicator<Boolean> reference = eventsAt(series, EVENT_STRIDE);
         EventSynchronizationIndicator indicator = new EventSynchronizationIndicator(predicted, reference, 200, 0, 0);
 
-        // Every 200-bar window of two perfectly coincident stride-100 streams
-        // contains events from both sides and must score exactly 1.0.
+        // 每 200 根 K 线窗口内，两个完全一致的 stride-100 数据流同时出现时，该窗口内必须包含来自双方的数据，并且得分必须恰好为 1.0。
         long start = System.nanoTime();
         for (int i = 0; i < BARS; i++) {
             indicator.getValue(i);
@@ -103,9 +99,8 @@ class EventSynchronizationBenchmarkTest {
 
     @Test
     void exactCapOneSidedWindowFailsAtTheCacheGuard() {
-        // Storing MAX_MATCHING_CELLS events in one stream would need
-        // 8,000,001 alignment cells; the cache guard must reject the append
-        // itself rather than letting the matcher's own bound fire later.
+        // 将 MAX_MATCHING_CELLS 事件存储在一个流中需要
+        // 8,000,001 个对齐单元格；缓存保护机制必须拒绝进行追加操作，而不是让匹配器自身的边界在之后触发。
         int endIndex = 8_000_000;
         BarSeries base = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(1d, 2d, 3d)
@@ -152,14 +147,12 @@ class EventSynchronizationBenchmarkTest {
 
     @Test
     void oneSidedWindowMayHoldEventsUpToTheMatcherCellCap() {
-        // A one-sided alignment needs (predictedCount + 1) * (referenceCount + 1)
-        // cells, so a stream whose events are the only ones in the window may
-        // legally hold up to the 8,000,000-cell cap minus one events. The cache
-        // growth must clamp to that cap instead of throwing at the previous
-        // power-of-two doubling ceiling of 4,194,304 entries. Runs in this
-        // benchmark-tagged owner because it scans eight million indexes.
-        // Exactly the legal maximum for a one-sided window:
-        // MAX_MATCHING_CELLS - 1 events need (count + 1) * 1 = 8,000,000 cells.
+        // 单边对齐需要（predictedCount + 1）*（referenceCount +
+        // 1）个单元格，因此，其事件仅在窗口中的流，合法可容纳的最大单元格数减去 1 个事件，即 8,000,000
+        // 个单元格。缓存的增长必须限制在这个上限内，而不是突破 4,194,304 个条目的前两个幂次方的翻倍上限。
+        // 被标记为基准的拥有者，因为它会扫描八百万个索引。
+        // 对于单边窗口，正好是合法的最大值：
+        // MAX_MATCHING_CELLS - 1 事件需要 (计数 + 1) * 1 = 8,000,000 个单元格。
         int endIndex = 7_999_999;
         BarSeries base = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance()).withData(1d).build();
         BaseBarSeries proxy = new BaseBarSeries(base.getName(), base.getBarData()) {

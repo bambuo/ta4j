@@ -45,33 +45,24 @@ import com.google.gson.JsonPrimitive;
 import org.ta4j.core.Bar;
 
 /**
- * Streaming JSONL witness of the observations a study run recorded.
+ * 记录的观测数据的流式 JSONL 见证。
  *
  * <p>
- * The trace is a {@link StudyObserver}: it serialises the exact analyses, rule
- * evidence, and alternative outcomes the runner hands it and never recomputes
- * recognition. Each observation is written as one line as soon as it arrives
- * and the writer keeps no per-candidate state, so memory stays bounded by one
- * observation rather than by members times bars or distinct candidates. A file
- * is complete only when its footer line exists; a crashed run leaves a readable
- * but truncated file.
+ * 该记录是一个 {@link StudyObserver}：它序列化了详细的分析、规则证据以及执行者所掌握的替代结果，并且不会重新计算识别过程。
+ * 每个观测数据在到达时都会以一行的方式记录，并且作者不保留每个候选者的状态，因此内存限制为单个观测数据，而不是成员数量、K 线或不同候选者。
+ * 只有当文件的后脚行存在时，该文件才被视为完整；如果运行失败，则文件虽然可读，但会被截断。
  * </p>
  *
  * <p>
- * Layout: a header line naming the dataset, the capture coordinates and the
- * originating run's configuration fingerprint and source digest, one object per
- * observation, then the footer {@code {"complete":true,"records":N}}.
+ * 布局：一个标题行，用于命名数据集、捕获坐标以及原始运行的配置指纹和源摘要；每个观测值对应一个对象；然后是页脚
+ * {@code {"complete":true,"records":N}}。
  * </p>
  *
  * <p>
- * A candidate's identity ({@code candidateKey}) hashes grammar, direction and
- * the full pivot placement (indices, types, price text), so a placement that
- * shares only its start and end with another is a different candidate. Its
- * {@code version} is {@code <candidateKey>@<evidenceKey>}, where the evidence
- * key hashes the candidate's serialised rule evidence: identical evidence
- * always yields the same version, in any file and in any emission order, and
- * changed evidence yields a new one. Earlier lines are never rewritten.
- * Instances are not thread-safe.
+ * 候选项的身份（{@code candidateKey}）包含语法、方向和完整的转折点位置（索引、类型、价格文本），因此仅与另一个候选项有相同的起始和结束位置的转折点则视为不同的候选项。
+ * 其 {@code version} 为
+ * {@code <candidateKey>@<evidenceKey>}，其中证据键对候选的序列化规则证据进行哈希处理：相同的证据始终产生相同的版本，无论在哪个文件中，也无论按照何种顺序进行输出；而变化的证据则会产生新的版本。
+ * 之前的行不会被重新编写 实例不具备线程安全性。
  * </p>
  *
  * @since 0.25.1
@@ -115,19 +106,18 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
     }
 
     /**
-     * Creates the file (and parent directories) and writes the header.
+     * 创建文件（以及父目录）并写入标题。
      *
-     * @param file            trace destination
-     * @param datasetId       dataset identifier stored on every record
-     * @param revision        code revision of the originating run
-     * @param fingerprint     configuration fingerprint of the originating run
-     * @param sourceSha256    SHA-256 of the dataset's source candles, or
-     *                        {@code null} for generated data
-     * @param traceMode       {@code real} or {@code selected-null-member}
-     * @param nullBlockLength null block length, or {@code -1} for real traces
-     * @param nullMemberIndex null member index, or {@code -1} for real traces
-     * @return open trace; close it to write the footer
-     * @throws IOException on filesystem failure
+     * @param file            跟踪目标
+     * @param datasetId       数据集标识符存储在每个记录中
+     * @param revision        原始运行的代码修订版
+     * @param fingerprint     原始运行的配置特征
+     * @param sourceSha256    数据集源 K 线的 SHA-256，或 {@code null} 用于生成的数据
+     * @param traceMode       {@code real} 或 {@code selected-null-member}
+     * @param nullBlockLength 空块长度，或 {@code -1} 用于真实轨迹
+     * @param nullMemberIndex 空成员索引，或真实跟踪中的 {@code -1}
+     * @return 打开记录；关闭它以写入页脚。
+     * @throws IOException 在文件系统失败情况下
      */
     static ElliottResearchTrace open(final Path file, final String datasetId, final String revision,
             final String fingerprint, final String sourceSha256, final String traceMode, final int nullBlockLength,
@@ -178,7 +168,7 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
         }
     }
 
-    /** @return observation records written so far, excluding header and footer */
+    /** @return 迄今为止已写入的观测记录，不包括标题和页脚 */
     long records() {
         return records;
     }
@@ -242,7 +232,7 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
         return array;
     }
 
-    /** Writes the footer and releases the file; further observations fail. */
+    /** 写入页脚并发布文件；进一步的观察结果未能成功。 */
     @Override
     public void close() throws IOException {
         if (closed) {
@@ -362,12 +352,10 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
     }
 
     /**
-     * Deterministic version of a candidate under one rule-evidence ledger, exactly
-     * as written to the observation trace. Relation records reuse it so a parent or
-     * child version names the same evidence in both files.
+     * 根据一个规则证据账本，将候选者确定为确定性版本，完全按照观察记录中的描述进行。关系记录会重用该版本，因此父版本或子版本在这两个文件中都会使用相同的证据名称。
      *
-     * @param candidate candidate to version
-     * @param evidence  its rule evidence, empty for topology-only observations
+     * @param candidate 候选版本
+     * @param evidence  其规则证据，对于仅包含拓扑信息的观测数据，为空。
      * @return {@code <candidateKey>@<evidenceKey>}
      */
     static String candidateVersion(final TopologyCandidate candidate, final List<RuleEvidence> evidence) {
@@ -375,8 +363,7 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
     }
 
     /**
-     * Whether an inspection selector names a candidate: a prefix of its
-     * {@code candidateKey} or its exact {@code version}.
+     * 检查选择器是否指定了候选者：其 {@code candidateKey} 的前缀或其确切的 {@code version}。
      *
      * @since 0.26.1
      */
@@ -385,15 +372,14 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
     }
 
     /**
-     * Deterministic identity of a candidate's grammar, direction and full pivot
-     * placement.
+     * 确定候选项的语法、方向和完整的枢轴位置。
      */
     static String candidateKey(final TopologyCandidate candidate) {
         return candidateKey(candidate.grammar().name(), candidate.direction().name(), candidate.pivots());
     }
 
     /**
-     * Identity of a named grammar and direction over a full pivot placement.
+     * 在完整的枢轴位置上，命名的语法和方向的识别。
      *
      * @since 0.26.1
      */
@@ -425,7 +411,7 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
         return digest(identity.toString());
     }
 
-    /** First 128 bits of the text's SHA-256, as lowercase hex. */
+    /** 文本 SHA-256 哈希的前 128 位，以小写十六进制形式表示 */
     private static String digest(final String text) {
         try {
             final byte[] digest = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
@@ -436,12 +422,12 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
     }
 
     /**
-     * Parsed trace file.
+     * 解析的跟踪文件
      *
-     * @param header      header object
-     * @param records     retained observation records in file order
-     * @param recordCount number of observation records in the file, retained or not
-     * @param complete    whether the footer was present and consistent
+     * @param header      标题对象
+     * @param records     按文件顺序保留已记录的观察记录
+     * @param recordCount 文件中观测记录的数量，是否保留
+     * @param complete    页脚是否存在且是否一致
      * @since 0.25.1
      */
     record TraceFile(JsonObject header, List<JsonObject> records, long recordCount, boolean complete) {
@@ -452,13 +438,12 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
     }
 
     /**
-     * Reads a trace file, retaining every record.
+     * 读取跟踪文件，保留所有记录。
      *
-     * @param path trace file
-     * @return parsed file
-     * @throws IOException              when the file cannot be read
-     * @throws IllegalArgumentException naming file and line when the schema is
-     *                                  unsupported or a line is corrupt
+     * @param path 跟踪文件
+     * @return 解析文件
+     * @throws IOException              当文件无法读取时：
+     * @throws IllegalArgumentException 当模式不受支持或某行损坏时，需指定命名文件和行号
      * @see #read(Path, Predicate)
      */
     static TraceFile read(final Path path) throws IOException {
@@ -466,19 +451,15 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
     }
 
     /**
-     * Streams a trace file line by line, validating every line and binding each
-     * observation to the header's dataset and capture coordinates before retaining
-     * only the records {@code retain} accepts, so memory is bounded by the retained
-     * records rather than the file size. A file without a footer, or whose final
-     * unterminated line is a partial write before any footer, is returned with
-     * {@code complete == false}; any content after a footer is corrupt.
+     * 逐行读取跟踪文件，验证每一行内容，并将每个观测值绑定到头部的数据集和捕获坐标中，之后只保留 {@code retain}
+     * 所接受的记录。因此，内存限制由保留的记录数量而非文件大小决定。 如果文件没有页脚，或者最后一行在页脚之前被部分写入，那么会返回
+     * {@code complete == false}；页脚之后的任何内容都是损坏的。
      *
-     * @param path   trace file
-     * @param retain records to keep in {@link TraceFile#records()}
-     * @return parsed file
-     * @throws IOException              when the file cannot be read
-     * @throws IllegalArgumentException naming file and line when the schema is
-     *                                  unsupported or a line is corrupt
+     * @param path   跟踪文件
+     * @param retain 在 {@link TraceFile#records()} 中保留的记录
+     * @return 解析文件
+     * @throws IOException              当文件无法读取时：
+     * @throws IllegalArgumentException 当模式不受支持或某行损坏时，需指定命名文件和行号
      */
     static TraceFile read(final Path path, final Predicate<JsonObject> retain) throws IOException {
         Objects.requireNonNull(retain, "retain");
@@ -532,8 +513,7 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
                     if (count.compareTo(BigDecimal.valueOf(recordCount)) != 0) {
                         throw corrupt(path, lineNumber, "footer record count " + count + " but read " + recordCount);
                     }
-                    // The writer only emits complete:true; any other flag would let records
-                    // follow a footer marker unchecked.
+                    // 作者只设置完成为 true；其他任何标志都会让记录在页脚标记后跟随一个未勾选的标记。
                     final JsonElement flag = object.get("complete");
                     if (!flag.isJsonPrimitive() || !flag.getAsJsonPrimitive().isBoolean() || !flag.getAsBoolean()) {
                         throw corrupt(path, lineNumber, "footer complete flag " + flag + " is not true");
@@ -595,10 +575,8 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
     }
 
     /**
-     * Rejects an observation line that deviates from the shape {@link #base} and
-     * the kind's writer emit, down to every nested pivot, candidate, rule and
-     * label, so a hand-edited or foreign line cannot count toward the footer or
-     * crash inspection that reads those elements.
+     * 拒绝那些与形状 {@link #base}
+     * 以及该类型的编写者所发出的标准相偏离的观测数据，包括每一个嵌套的枢轴点、候选者、规则以及标签。因此，任何手工编辑或外部数据都不能计入那些需要检查的要素中。
      */
     private static void validateRecord(final Path path, final long lineNumber, final JsonObject record,
             final String datasetId, final String traceMode, final int nullBlockLength, final int nullMemberIndex) {
@@ -866,8 +844,7 @@ final class ElliottResearchTrace implements StudyObserver, Closeable {
             if (!visiblePivots.isEmpty()) {
                 throw corrupt(path, lineNumber, where + "pivots must be empty for change-point-baseline");
             }
-            // The trace does not capture closes: bind labels to the recorded outcome,
-            // not to a new price-based classification.
+            // 该记录并未捕捉到平仓情况：将标签绑定到记录的结果上，而不是新的基于价格的分类。
             return switch (status) {
             case "insufficient-history" -> Set.of("insufficient-history");
             case "complete" -> Set.of("change@" + asOfIndex);

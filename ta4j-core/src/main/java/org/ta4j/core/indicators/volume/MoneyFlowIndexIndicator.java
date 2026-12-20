@@ -16,12 +16,10 @@ import org.ta4j.core.num.DecimalNum;
 import org.ta4j.core.num.Num;
 
 /**
- * Money Flow Index (MFI) indicator.
+ * 资金流量指数（MFI）指标
  * <p>
- * MFI is a volume-weighted version of RSI that shows shifts in buying and
- * selling pressure. It uses both price and volume to measure buying and selling
- * pressure. For more information, @see: <a href=
- * "https://school.stockcharts.com/doku.php?id=technical_indicators:money_flow_index_mfi"></a>
+ * MFI 是 RSI 的成交量加权版本，能够显示买卖压力的变化。它同时使用价格和成交量来衡量买卖压力。更多详细信息，请参考@see: <a href=
+ * "https://school.stockcharts.com/doku.php?id=technical_indicators:money_flow_index_mfi"></a>。
  * </p>
  */
 public class MoneyFlowIndexIndicator extends CachedIndicator<Num> {
@@ -34,15 +32,15 @@ public class MoneyFlowIndexIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public MoneyFlowIndexIndicator(BarSeries series, int barCount) {
         super(series);
 
-        // Calculating typical price and volume for the series
+        // 为该序列计算典型价格和成交量
         this.typicalPrice = new TypicalPriceIndicator(series);
         this.previousTypicalPrice = new PreviousValueIndicator(this.typicalPrice);
         this.volume = new VolumeIndicator(series);
@@ -53,7 +51,7 @@ public class MoneyFlowIndexIndicator extends CachedIndicator<Num> {
 
     @Override
     protected Num calculate(int index) {
-        // Return NaN for unstable bars
+        // 返回 NaN 用于不稳定的 K 线
         if (index < this.getCountOfUnstableBars()) {
             return NaN;
         }
@@ -62,7 +60,7 @@ public class MoneyFlowIndexIndicator extends CachedIndicator<Num> {
         Num sumOfPositiveMoneyFlowVolume;
         Num sumOfNegativeMoneyFlowVolume;
 
-        // Start from the first bar or the start of the window
+        // 从第一根 K 线或窗口的起始位置开始
         int startIndex = Math.max(0, index - barCount + 1);
         if (barCount > 1 && startIndex >= getBarSeries().getBeginIndex()
                 && (!(numFactory.zero() instanceof DecimalNum decimal)
@@ -86,11 +84,11 @@ public class MoneyFlowIndexIndicator extends CachedIndicator<Num> {
             }
         }
 
-        // Calculate money flow ratio and index
+        // 计算资金流量比率和指数。
         Num moneyFlowRatio = sumOfPositiveMoneyFlowVolume.max(numFactory.one())
                 .dividedBy(sumOfNegativeMoneyFlowVolume.max(numFactory.one()));
 
-        // Calculate MFI. max function is used to prevent division by zero.
+        // 计算 MFI。使用 max 函数以防止除以零的情况发生。
         return numFactory.hundred().minus((numFactory.hundred().dividedBy((numFactory.one().plus(moneyFlowRatio)))));
     }
 

@@ -29,8 +29,7 @@ import ta4jexamples.datasources.JsonFileBarSeriesDataSource;
 import ta4jexamples.strategies.HighRewardElliottWaveStrategy;
 
 /**
- * Backtests the empirical intraday Elliott Wave strategy using ossified
- * one-minute or five-minute datasets.
+ * 使用固定的一分钟或五分钟数据集，对经验性的日内艾略特波浪策略进行回测。
  *
  * @since 0.22.2
  */
@@ -44,9 +43,9 @@ public class HighRewardElliottWaveBacktest {
             StrategySpec.relaxedSpec(), StrategySpec.exploratorySpec(), StrategySpec.strictSpec());
 
     /**
-     * Runs the backtest demo.
+     * 运行回测演示
      *
-     * @param args command-line arguments (optional: override dataset resource)
+     * @param args 命令行参数（可选：覆盖数据集资源）
      */
     public static void main(String[] args) {
         String resource = args.length > 0 ? args[0] : DEFAULT_OHLCV_RESOURCE;

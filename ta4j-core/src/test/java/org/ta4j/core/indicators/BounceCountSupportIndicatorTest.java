@@ -20,14 +20,14 @@ import org.ta4j.core.num.NumFactory;
 public class BounceCountSupportIndicatorTest extends AbstractIndicatorTest<BounceCountSupportIndicator, Num> {
 
     /**
-     * Creates a new BounceCountSupportIndicatorTest instance.
+     * 创建一个新的 BounceCountSupportIndicatorTest 实例。
      */
     public BounceCountSupportIndicatorTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Verifies that prefer lower support when bounce counts tie.
+     * 验证在反弹次数相同时，更倾向于选择较低的支撑位。
      */
     @Test
     public void shouldPreferLowerSupportWhenBounceCountsTie() {
@@ -39,7 +39,7 @@ public class BounceCountSupportIndicatorTest extends AbstractIndicatorTest<Bounc
     }
 
     /**
-     * Verifies that group bounces within bucket size.
+     * 需验证该组在桶大小范围内内的反弹情况
      */
     @Test
     public void shouldGroupBouncesWithinBucketSize() {
@@ -52,7 +52,7 @@ public class BounceCountSupportIndicatorTest extends AbstractIndicatorTest<Bounc
     }
 
     /**
-     * Verifies that prevent bucket drift from absorbing distant bounces.
+     * 这验证了防止桶形波动吸收远距离反弹的机制的有效性。
      */
     @Test
     public void shouldPreventBucketDriftFromAbsorbingDistantBounces() {
@@ -64,7 +64,7 @@ public class BounceCountSupportIndicatorTest extends AbstractIndicatorTest<Bounc
     }
 
     /**
-     * Verifies that count bounce when window starts after trend.
+     * 验证在趋势开始后窗口启动时，计数是否会反弹。
      */
     @Test
     public void shouldCountBounceWhenWindowStartsAfterTrend() {
@@ -76,7 +76,7 @@ public class BounceCountSupportIndicatorTest extends AbstractIndicatorTest<Bounc
     }
 
     /**
-     * Verifies that ignore bounces outside window.
+     * 验证是否忽略窗口之外的反弹情况。
      */
     @Test
     public void shouldIgnoreBouncesOutsideWindow() {
@@ -88,7 +88,7 @@ public class BounceCountSupportIndicatorTest extends AbstractIndicatorTest<Bounc
     }
 
     /**
-     * Verifies that return na nwhen no bounce exists.
+     * 验证未出现反弹时返回 NaN。
      */
     @Test
     public void shouldReturnNaNWhenNoBounceExists() {
@@ -100,7 +100,7 @@ public class BounceCountSupportIndicatorTest extends AbstractIndicatorTest<Bounc
     }
 
     /**
-     * Verifies that round trip serialize and deserialize.
+     * 验证往返序列化与反序列化功能是否正常。
      */
     @Test
     public void shouldRoundTripSerializeAndDeserialize() {
@@ -120,7 +120,7 @@ public class BounceCountSupportIndicatorTest extends AbstractIndicatorTest<Bounc
     }
 
     /**
-     * Verifies that unstable bars include input warmup and lookback.
+     * 验证不稳定的 K 线包含输入的预热期和回溯期。
      */
     @Test
     public void unstableBarsIncludeInputWarmupAndLookback() {
@@ -135,7 +135,7 @@ public class BounceCountSupportIndicatorTest extends AbstractIndicatorTest<Bounc
     }
 
     /**
-     * Builds series.
+     * 构建系列。
      */
     private BarSeries buildSeries(double... closes) {
         MockBarSeriesBuilder builder = new MockBarSeriesBuilder().withNumFactory(numFactory);

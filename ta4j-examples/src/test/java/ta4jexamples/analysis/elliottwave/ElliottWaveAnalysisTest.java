@@ -52,14 +52,13 @@ class ElliottWaveAnalysisTest {
 
     @BeforeEach
     void setUp() {
-        // Disable chart display to prevent windows from appearing in tests
-        // This allows tests to create charts without failing in headless environments
+        // 禁用图表显示，以防止在测试中出现窗口。这允许测试在无头环境中创建图表而不会出现故障。
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
     }
 
     @AfterEach
     void tearDown() {
-        // Clear the property after each test
+        // 每次测试后清除属性
         System.clearProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY);
     }
 
@@ -361,31 +360,29 @@ class ElliottWaveAnalysisTest {
     @Test
     @Tag("analysis-demo")
     void analyze_withValidSeries_completesSuccessfully() {
-        // Test that analyze() completes successfully and generates wave labels
-        // This tests buildWaveLabelsFromScenario and placementForPivot indirectly
+        // 该测试用于验证 analyze() 方法能够成功执行，并生成波浪标签。此测试间接测试了 buildWaveLabelsFromScenario 和
+        // placementForPivot。
         BarSeries series = loadOssifiedSeries();
         ElliottWaveIndicatorSuiteDemo analysis = new ElliottWaveIndicatorSuiteDemo();
-        // Should not throw exception
+        // 不应抛出异常
         analysis.analyze(series, ElliottDegree.PRIMARY, FIB_TOLERANCE);
-        // The analyze method internally calls buildWaveLabelsFromScenario
-        // We can verify it worked by checking that charts were generated
-        // (though we can't directly access the labels, we know they were created)
+        // 分析方法内部调用了
+        // buildWaveLabelsFromScenario。我们可以通过检查是否生成了图表来验证这一点（虽然我们无法直接访问标签，但我们知道它们已经被创建）。
     }
 
     @Test
     @Tag("analysis-demo")
     void analyze_withDifferentScenarioTypes_generatesAppropriateLabels() {
-        // Test that analyze() handles different scenario types
-        // This indirectly tests buildWaveLabelsFromScenario with different types
+        // 测试 analyze() 函数是否能处理不同的场景类型。这间接测试了 buildWaveLabelsFromScenario 在不同类型场景下的表现。
         BarSeries series = loadOssifiedSeries();
         ElliottWaveIndicatorSuiteDemo analysis = new ElliottWaveIndicatorSuiteDemo();
 
-        // Test with different degrees which may produce different scenario types
+        // 测试不同级别的情况，可能会产生不同的场景类型。
         analysis.analyze(series, ElliottDegree.PRIMARY, FIB_TOLERANCE);
         analysis.analyze(series, ElliottDegree.INTERMEDIATE, FIB_TOLERANCE);
         analysis.analyze(series, ElliottDegree.MINOR, FIB_TOLERANCE);
 
-        // Should complete without exception, indicating label generation worked
+        // 应无一例外地完成，指示标签的生成工作正常
     }
 
     @Test
@@ -393,7 +390,7 @@ class ElliottWaveAnalysisTest {
     void analyze_withDifferentDegrees_completesSuccessfully() {
         BarSeries series = loadOssifiedSeries();
         ElliottWaveIndicatorSuiteDemo analysis = new ElliottWaveIndicatorSuiteDemo();
-        // Test with different degrees
+        // 尝试不同的参数值
         analysis.analyze(series, ElliottDegree.INTERMEDIATE, FIB_TOLERANCE);
         analysis.analyze(series, ElliottDegree.MINOR, FIB_TOLERANCE);
     }
@@ -403,7 +400,7 @@ class ElliottWaveAnalysisTest {
     void analyze_withDifferentFibTolerances_completesSuccessfully() {
         BarSeries series = loadOssifiedSeries();
         ElliottWaveIndicatorSuiteDemo analysis = new ElliottWaveIndicatorSuiteDemo();
-        // Test with different tolerances
+        // 使用不同的容忍度进行测试
         analysis.analyze(series, ElliottDegree.PRIMARY, 0.1);
         analysis.analyze(series, ElliottDegree.PRIMARY, 0.5);
     }
@@ -464,13 +461,13 @@ class ElliottWaveAnalysisTest {
         ElliottWaveIndicatorSuiteDemo.AnalysisResult result = analysis.analyze(series, ElliottDegree.PRIMARY,
                 FIB_TOLERANCE);
 
-        // Verify base case chart plan exists if base case scenario exists
+        // 如果基础情况场景存在，请验证基础情况图表计划是否存在。
         if (result.scenarioSet().base().isPresent()) {
             assertTrue(result.baseCaseChartPlan().isPresent(),
                     "Base case chart plan should exist when base case scenario exists");
         }
 
-        // Verify alternative chart plans match alternative scenarios
+        // 验证替代图表计划与替代情景是否匹配。
         int alternativeCount = result.scenarioSet().alternatives().size();
         assertEquals(alternativeCount, result.alternativeChartPlans().size(),
                 "Number of alternative chart plans should match number of alternative scenarios");
@@ -484,7 +481,7 @@ class ElliottWaveAnalysisTest {
         ElliottWaveIndicatorSuiteDemo.AnalysisResult result = analysis.analyze(series, ElliottDegree.PRIMARY,
                 FIB_TOLERANCE);
 
-        // Should not throw exception
+        // 不应抛出异常
         analysis.visualizeAnalysisResult(result);
     }
 
@@ -504,7 +501,7 @@ class ElliottWaveAnalysisTest {
         BarSeries series = loadOssifiedSeries();
         ElliottWaveIndicatorSuiteDemo analysis = new ElliottWaveIndicatorSuiteDemo();
 
-        // Test with PRIMARY degree
+        // 使用 PRIMARY 度进行测试
         ElliottWaveIndicatorSuiteDemo.AnalysisResult primaryResult = analysis.analyze(series, ElliottDegree.PRIMARY,
                 FIB_TOLERANCE);
         if (primaryResult.baseCaseChartPlan().isPresent() && primaryResult.scenarioSet().base().isPresent()) {
@@ -517,7 +514,7 @@ class ElliottWaveAnalysisTest {
                     "Base case window title should contain BASE CASE:");
         }
 
-        // Test with INTERMEDIATE degree
+        // 使用中等难度进行测试
         ElliottWaveIndicatorSuiteDemo.AnalysisResult intermediateResult = analysis.analyze(series,
                 ElliottDegree.INTERMEDIATE, FIB_TOLERANCE);
         if (intermediateResult.baseCaseChartPlan().isPresent() && intermediateResult.scenarioSet().base().isPresent()) {
@@ -529,7 +526,7 @@ class ElliottWaveAnalysisTest {
                     "Intermediate window title should start with degree");
         }
 
-        // Test with MINOR degree
+        // 小程度测试
         ElliottWaveIndicatorSuiteDemo.AnalysisResult minorResult = analysis.analyze(series, ElliottDegree.MINOR,
                 FIB_TOLERANCE);
         if (minorResult.baseCaseChartPlan().isPresent() && minorResult.scenarioSet().base().isPresent()) {
@@ -589,18 +586,18 @@ class ElliottWaveAnalysisTest {
         BarSeries series = loadOssifiedSeries();
         ElliottWaveIndicatorSuiteDemo analysis = new ElliottWaveIndicatorSuiteDemo();
 
-        // Analyze without visualization
+        // 无需可视化即可进行分析
         ElliottWaveIndicatorSuiteDemo.AnalysisResult result = analysis.analyze(series, ElliottDegree.PRIMARY,
                 FIB_TOLERANCE);
 
-        // Verify analysis completed
+        // 验证分析已完成
         assertNotNull(result);
         assertNotNull(result.scenarioSet());
 
-        // Now visualize separately
+        // 现在分别进行可视化
         analysis.visualizeAnalysisResult(result);
 
-        // Both should complete without exception
+        // 双方应毫无例外地完成
     }
 
 }

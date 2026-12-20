@@ -9,7 +9,7 @@ import org.ta4j.core.indicators.helpers.RunningTotalIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Simple moving average (SMA) indicator.
+ * 简单移动平均线（SMA）指标。
  *
  * @see <a href=
  *      "https://www.investopedia.com/terms/s/sma.asp">https://www.investopedia.com/terms/s/sma.asp</a>
@@ -21,10 +21,10 @@ public class SMAIndicator extends CachedIndicator<Num> {
     private final transient RunningTotalIndicator previousSum;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the {@link Indicator}
-     * @param barCount  the time frame
+     * @param indicator 输入指标 {@link Indicator}
+     * @param barCount  计算周期
      */
     public SMAIndicator(Indicator<Num> indicator, int barCount) {
         this(indicator, barCount, new RunningTotalIndicator(indicator, barCount));
@@ -39,9 +39,8 @@ public class SMAIndicator extends CachedIndicator<Num> {
 
     @Override
     protected Num calculate(int index) {
-        // The denominator must mirror RunningTotalIndicator's window exactly:
-        // below beginIndex the series clamps reads to the first remaining bar,
-        // at/above beginIndex the window is anchored at beginIndex.
+        // 分母必须完全匹配 RunningTotalIndicator 的窗口：
+        // 在 beginIndex 系列限制下，读数持续到第一个剩余的 K 线，在 beginIndex 窗口处，窗口被固定在 beginIndex 位置。
         final int beginIndex = getBarSeries().getBeginIndex();
         final int firstInWindow = index < beginIndex ? Math.max(0, index - barCount + 1)
                 : Math.max(Math.max(0, beginIndex), index - barCount + 1);

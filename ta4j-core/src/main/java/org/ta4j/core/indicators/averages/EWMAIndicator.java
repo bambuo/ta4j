@@ -13,13 +13,11 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Exponentially weighted moving average indicator with an explicit decay
- * factor.
+ * 指数加权移动平均线指标，具有明确的衰减因子。
  *
  * <p>
- * The update is {@code previous * decayFactor + current * (1 - decayFactor)}.
- * The first stable value is initialized with a simple moving average over the
- * configured warm-up window.
+ * 更新时间为 {@code previous * decayFactor + current * (1 - decayFactor)}。
+ * 第一个稳定值是通过对配置的预热窗口期间进行简单的移动平均计算来初始化的。
  *
  * @since 0.22.9
  */
@@ -28,11 +26,11 @@ public class EWMAIndicator extends AbstractEMAIndicator {
     private final Indicator<Num> indicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator   source indicator
-     * @param barCount    number of observations used for initialization
-     * @param decayFactor EWMA decay factor in {@code (0, 1)}
+     * @param indicator   来源指标
+     * @param barCount    用于初始化的观测值数量
+     * @param decayFactor {@code (0, 1)} 中的 EWMA 衰减因子
      * @since 0.22.9
      */
     public EWMAIndicator(Indicator<Num> indicator, int barCount, double decayFactor) {
@@ -45,8 +43,8 @@ public class EWMAIndicator extends AbstractEMAIndicator {
         List<Num> values = new ArrayList<>(getBarCount());
         int startIndex = index - getBarCount() + 1;
         if (startIndex < getBarSeries().getBeginIndex()) {
-            // The seed window is no longer fully retained on a bounded series;
-            // never average values mapped from removed bars.
+            // 在有限区间的序列中，种子窗口不再被完全保留。
+            // 从不将从已移除的 K 线中获取的平均值映射进来。
             return NaN.NaN;
         }
         for (int i = startIndex; i <= index; i++) {

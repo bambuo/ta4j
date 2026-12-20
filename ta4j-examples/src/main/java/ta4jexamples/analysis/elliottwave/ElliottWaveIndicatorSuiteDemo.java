@@ -54,62 +54,53 @@ import ta4jexamples.analysis.elliottwave.demo.ElliottWaveDemoSupport;
 import ta4jexamples.analysis.elliottwave.support.OssifiedElliottWaveSeriesLoader;
 
 /**
- * Demonstrates the Elliott Wave indicator suite (swings, phases, Fibonacci
- * validation, channels, ratios, confluence scoring, invalidation checks) along
- * with chart visualisation and pivot labels.
+ * 展示了艾略特波浪指标套件（波段、阶段、斐波那契验证、通道、比例、汇合评分、无效性检查），以及图表可视化和枢轴标签。
  * <p>
- * This analysis class provides a comprehensive example of using the Elliott
- * Wave analysis framework, including:
+ * 此分析类提供了使用艾略特波浪分析框架的完整示例，包括：
  * <ul>
- * <li>Swing detection using ZigZag-based swing identification</li>
- * <li>Phase identification (impulse waves 1-5 and corrective waves A-B-C)</li>
- * <li>Fibonacci ratio validation with configurable tolerance</li>
- * <li>Channel projection (upper, lower, and median boundaries)</li>
- * <li>Confluence scoring (combining multiple Elliott Wave signals)</li>
- * <li>Scenario-based analysis with confidence scoring</li>
- * <li>Chart visualization with wave pivot labels</li>
+ * <li>使用基于 ZigZag 的摆动识别进行摆动检测</li>
+ * <li>阶段识别（脉冲波 1-5 和修正波A-B-C）</li>
+ * <li>使用可配置的容差进行斐波那契比率验证</li>
+ * <li>通道投影（上、下和中位边界）</li>
+ * <li>Confluence 评分（结合多个艾略特波信号）</li>
+ * <li>基于情景的分析与置信度评分</li>
+ * <li>带有波型转折点标签的图表可视化</li>
  * </ul>
  * <p>
- * The class can be run from the command line with optional arguments to load
- * data from external sources, or it will use a default ossified dataset.
+ * 该类可以通过命令行运行，并带有可选参数来从外部源加载数据，或者它会使用默认的固化数据集。
  * <p>
- * Command-line usage (optional):
+ * 命令行用法（可选）：
  *
  * <pre>
  * java ElliottWaveIndicatorSuiteDemo [dataSource] [ticker] [barDuration] [startEpoch] [endEpoch]
  * java ElliottWaveIndicatorSuiteDemo [dataSource] [ticker] [barDuration] [degree] [startEpoch] [endEpoch]
  * </pre>
  *
- * Where:
+ * 位置：
  * <ul>
- * <li>{@code dataSource}: "YahooFinance" or "Coinbase"</li>
- * <li>{@code ticker}: Symbol (e.g., "BTC-USD", "AAPL")</li>
- * <li>{@code barDuration}: ISO-8601 duration (e.g., "PT1D" for daily)</li>
- * <li>{@code degree}: Elliott degree (optional; if omitted the recommendation
- * is based on bar duration and bar count)</li>
- * <li>{@code startEpoch}: Start time as Unix epoch seconds</li>
- * <li>{@code endEpoch}: End time as Unix epoch seconds (optional, defaults to
- * now)</li>
+ * <li>{@code dataSource}: "YahooFinance" 或 "Coinbase"</li>
+ * <li>{@code ticker}: 符号（例如，"BTC-USD"、"AAPL"）</li>
+ * <li>{@code barDuration}: ISO-8601 格式的时间长度（例如，“PT1D”表示每日）</li>
+ * <li>{@code degree}: 艾略特级别（可选；如果省略，则推荐基于 K 线的持续时间和 K 线数量）</li>
+ * <li>{@code startEpoch}: 开始时间，以 Unix 纪元秒为单位</li>
+ * <li>{@code endEpoch}: 结束时间以 Unix 纪元秒表示（可选，默认为当前时间）</li>
  * </ul>
  * <p>
- * If no arguments are provided, the class loads a default ossified dataset from
- * the classpath resources.
+ * 如果未提供任何参数，该类将从类路径资源中加载默认的固化数据集。
  * <p>
- * For simpler usage examples with specific assets, see:
+ * 关于特定资产的使用示例，请参阅：
  * <ul>
- * <li>{@link ElliottWavePresetDemo} - preset launcher for ossified and live
- * runs</li>
+ * <li>{@link ElliottWavePresetDemo} - 用于固定化和实时运行的预设启动器</li>
  * <li>{@link ta4jexamples.analysis.elliottwave.demo.ElliottWaveAdaptiveSwingAnalysis}
- * - adaptive swing detection demo</li>
+ * - 自适应波段检测演示</li>
  * <li>{@link ta4jexamples.analysis.elliottwave.demo.ElliottWaveMultiDegreeAnalysisDemo}
- * - cross-degree scenario validation demo</li>
+ * - cross-degree 场景验证演示</li>
  * <li>{@link ta4jexamples.analysis.elliottwave.demo.ElliottWavePatternProfileDemo}
- * - pattern-aware profile demo</li>
+ * - 模式感知配置文件演示</li>
  * </ul>
  * <p>
- * For programmatic usage, see
- * {@link #analyze(BarSeries, ElliottDegree, double)} and
- * {@link #visualizeAnalysisResult(AnalysisResult)}.
+ * 用于程序化使用时，请参见 {@link #analyze(BarSeries, ElliottDegree, double)} 和
+ * {@link #visualizeAnalysisResult(AnalysisResult)}。
  *
  * @see org.ta4j.core.indicators.elliott.ElliottWaveFacade
  * @see org.ta4j.core.indicators.elliott.ElliottSwingIndicator
@@ -123,43 +114,40 @@ public class ElliottWaveIndicatorSuiteDemo {
     private static final Logger LOG = LogManager.getLogger(ElliottWaveIndicatorSuiteDemo.class);
 
     /**
-     * Default OHLCV resource file loaded from classpath when no arguments provided.
+     * 从类路径加载的默认 OHLCV 资源文件，未提供参数时加载。
      */
     private static final String DEFAULT_OHLCV_RESOURCE = "Coinbase-BTC-USD-PT1D-20230616_20231011.json";
     /**
-     * Default Elliott wave degree used when explicit parsing or auto selection
-     * fails.
+     * 在显式解析或自动选择失败时使用默认的艾略特波度。
      */
     private static final ElliottDegree DEFAULT_DEGREE = ElliottDegree.PRIMARY;
-    /** Default Fibonacci tolerance (0.25 = 25%) for phase validation. */
+    /** 相位验证的默认斐波那契容忍度 = 0.25 = 25%。 */
     private static final double DEFAULT_FIB_TOLERANCE = 0.25;
 
     /**
-     * Main entry point for the Elliott Wave analysis demonstration.
+     * 艾略特波浪分析演示的主要入口点。
      * <p>
-     * Supports two modes of operation:
+     * 支持两种操作模式：
      * <ol>
-     * <li><b>External/live load via positional args:</b> loads market data from a
-     * datasource and runs the full analysis + chart workflow.</li>
-     * <li><b>No args:</b> loads the default ossified classpath dataset.</li>
+     * <li><b>通过位置参数传递外部/实时负载：</b>从数据源中加载市场数据，并运行完整的分析+图表工作流。</li>
+     * <li><b>无参数：</b> 加载默认的固化类路径数据集。</li>
      * </ol>
      * <p>
-     * Positional argument contracts are definitive:
+     * 位置参数合同具有确定性：
      * <ol>
-     * <li><b>Auto-degree form (4-5 args):</b>
+     * <li><b>自动度形式（4-5 个参数）：</b>
      * {@code [0]=dataSource, [1]=ticker, [2]=barDuration, [3]=startEpochSeconds, [4]=endEpochSeconds(optional)}</li>
-     * <li><b>Explicit-degree form (5-6 args):</b>
+     * <li><b>显式形式（5-6 个参数）：</b>
      * {@code [0]=dataSource, [1]=ticker, [2]=barDuration, [3]=degree, [4]=startEpochSeconds, [5]=endEpochSeconds(optional)}</li>
      * </ol>
      * <p>
-     * For the 5-argument case, {@code args[3]} is disambiguated as:
+     * 在 5 个参数的情况下，{@code args[3]} 的歧义被消除如下：
      * <ul>
-     * <li>epoch seconds when numeric (auto-degree form)</li>
-     * <li>{@link ElliottDegree} token when non-numeric (explicit-degree form)</li>
+     * <li>以数字表示的纪元秒数（自动度形式）</li>
+     * <li>当为非数字形式时，使用 {@link ElliottDegree} 代币</li>
      * </ul>
      *
-     * @param args command-line arguments following one of the positional contracts
-     *             above
+     * @param args 在上述位置性合约之一之后的命令行参数
      */
     public static void main(String[] args) {
         BarSeries series = loadBarSeries(args);
@@ -177,22 +165,22 @@ public class ElliottWaveIndicatorSuiteDemo {
         ElliottWaveIndicatorSuiteDemo analysis = new ElliottWaveIndicatorSuiteDemo();
         AnalysisResult result = analysis.analyze(series, degree, DEFAULT_FIB_TOLERANCE);
 
-        // Output structured result as JSON (without chart images by default)
+        // 将输出结果以 JSON 格式结构化呈现（默认不显示图表图像）
         ElliottWaveAnalysisReport structuredResult = result.structuredResult();
         String json = structuredResult.toJson(false);
         LOG.info("Structured analysis result: {}", json);
 
-        // Optionally visualize charts
+        // 可选：可视化图表
         analysis.visualizeAnalysisResult(result);
     }
 
     /**
-     * Runs the Elliott Wave suite using an ossified classpath dataset.
+     * 使用固定的类路径数据集运行艾略特波浪套件。
      *
-     * @param resourceOwner  owner class for classpath resource resolution
-     * @param resource       classpath JSON resource to load
-     * @param seriesName     series name to assign
-     * @param explicitDegree degree override, or {@code null} to auto-select
+     * @param resourceOwner  类路径资源解析的拥有者类
+     * @param resource       将 classpath JSON 资源用于加载
+     * @param seriesName     要分配的系列名称。
+     * @param explicitDegree 级别覆盖，或 {@code null} 以自动选择
      */
     static void runOssifiedResource(Class<?> resourceOwner, String resource, String seriesName,
             ElliottDegree explicitDegree) {
@@ -212,16 +200,14 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Loads a bar series based on command-line arguments or defaults.
+     * 根据命令行参数或默认值加载一根 K 线序列。
      * <p>
-     * If 4-6 arguments are provided, loads from an external data source. Otherwise,
-     * loads the default ossified dataset from classpath resources.
+     * 如果提供了 4-6 个参数，则从外部数据源加载数据。否则，将从类路径资源中加载默认的固化数据集。
      * <p>
-     * Argument layout (0-based indices) is the same as documented in
-     * {@link #loadBarSeriesFromArgs(String[])}.
+     * 参数布局（以 0 为基准的索引）与 {@link #loadBarSeriesFromArgs(String[])} 中记录的相同。
      *
-     * @param args command-line arguments
-     * @return the loaded bar series, or {@code null} if loading fails
+     * @param args 命令行参数
+     * @return 加载的 K 线序列，或者如果加载失败则为 {@code null}
      */
     private static BarSeries loadBarSeries(String[] args) {
         if (args.length >= 4) {
@@ -232,39 +218,30 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Parses command-line arguments and loads a bar series from an external data
-     * source.
+     * 解析命令行参数，并从外部数据源加载 K 线序列数据。
      * <p>
-     * Argument layout (0-based indices):
+     * 参数布局（以 0 为基准的索引）：
      * <ul>
-     * <li>{@code args[0]}: data source name ("YahooFinance" or "Coinbase")</li>
-     * <li>{@code args[1]}: ticker symbol (e.g., "BTC-USD", "AAPL")</li>
-     * <li>{@code args[2]}: bar duration (ISO-8601, e.g., "PT1D", "PT4H",
-     * "PT5M")</li>
-     * <li>{@code args[3]}: either {@link ElliottDegree} (case-insensitive) or start
-     * epoch seconds, depending on the overall argument count and whether the token
-     * parses as epoch seconds</li>
-     * <li>{@code args[4]}: start epoch seconds when degree is supplied, otherwise
-     * end epoch seconds</li>
-     * <li>{@code args[5]}: end epoch seconds (only when degree is supplied and an
-     * explicit end time is provided)</li>
+     * <li>{@code args[0]}：数据源名称（"YahooFinance"或"Coinbase"）</li>
+     * <li>{@code args[1]}: 股票代码（例如，“BTC-USD”、“AAPL”）</li>
+     * <li>{@code args[2]}: K 线持续时间（ISO-8601 格式，例如："PT1D"、"PT4H"、"PT5M"）</li>
+     * <li>{@code args[3]}：根据整体参数数量以及该参数是否解析为时间单位，可以是
+     * {@link ElliottDegree}（不区分大小写）或者起始时间单位（秒）。</li>
+     * <li>{@code args[4]}: 当提供度数时，起始纪元秒数；否则为结束纪元秒数。</li>
+     * <li>{@code args[5]}：结束纪元秒数（仅当提供了度数且明确指定了结束时间时适用）</li>
      * </ul>
      * <p>
-     * Supported forms (with {@code startEpoch} and {@code endEpoch} in Unix epoch
-     * seconds):
+     * 支持的格式（以 Unix epoch 秒为单位的 {@code startEpoch} 和 {@code endEpoch}）：
      * <ul>
-     * <li>4 args: dataSource, ticker, barDuration, startEpoch (endEpoch defaults to
-     * now)</li>
-     * <li>5 args without degree: dataSource, ticker, barDuration, startEpoch,
-     * endEpoch</li>
-     * <li>5 args with degree: dataSource, ticker, barDuration, degree, startEpoch
-     * (endEpoch defaults to now)</li>
-     * <li>6 args: dataSource, ticker, barDuration, degree, startEpoch,
-     * endEpoch</li>
+     * <li>4 个参数：dataSource、ticker、barDuration、startEpoch（endEpoch 默认为现在）</li>
+     * <li>5 个参数无度数：dataSource、ticker、barDuration、startEpoch、endEpoch</li>
+     * <li>5 个参数，包括：度数为 dataSource， ticker，度数为 barDuration，度数为 startEpoch（endEpoch
+     * 默认为现在）</li>
+     * <li>6 个参数：dataSource、ticker、barDuration、degree、startEpoch、endEpoch</li>
      * </ul>
      *
-     * @param args command-line arguments (must have at least 4 elements)
-     * @return the loaded bar series, or {@code null} if parsing or loading fails
+     * @param args 命令行参数（至少包含 4 个元素）
+     * @return 加载的 K 线序列，或者如果解析或加载失败则为 {@code null}
      */
     private static BarSeries loadBarSeriesFromArgs(String[] args) {
         Optional<BarSeriesRequest> request = parseBarSeriesRequest(args);
@@ -282,24 +259,21 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Parses command-line arguments into a {@link BarSeriesRequest}.
+     * 将命令行参数解析为 {@link BarSeriesRequest} 格式。
      * <p>
-     * Argument layout and supported forms match
-     * {@link #loadBarSeriesFromArgs(String[])}. In summary:
+     * 参数布局和支持的格式与 {@link #loadBarSeriesFromArgs(String[])} 一致。总结如下：
      * <ul>
-     * <li>{@code args[0]}: data source ("YahooFinance" or "Coinbase")</li>
-     * <li>{@code args[1]}: ticker symbol</li>
-     * <li>{@code args[2]}: bar duration (ISO-8601)</li>
-     * <li>{@code args[3]}: {@link ElliottDegree} or start epoch seconds</li>
-     * <li>{@code args[4]}: start epoch seconds when degree is supplied, otherwise
-     * end epoch seconds</li>
-     * <li>{@code args[5]}: end epoch seconds (only when degree is supplied and an
-     * explicit end time is provided)</li>
+     * <li>{@code args[0]}: 数据来源（"YahooFinance"或"Coinbase"）</li>
+     * <li>{@code args[1]}：股票代码</li>
+     * <li>{@code args[2]}: K 线持续时间（ISO-8601 标准）</li>
+     * <li>{@code args[3]}: {@link ElliottDegree} 或起始时刻的秒数</li>
+     * <li>{@code args[4]}: 当提供度数时，起始纪元秒数；否则为结束纪元秒数。</li>
+     * <li>{@code args[5]}：结束纪元秒数（仅当提供了度数且明确指定了结束时间时适用）</li>
      * </ul>
      *
-     * @param args command-line arguments
-     * @return a populated {@link BarSeriesRequest} when arguments are valid, or
-     *         {@link Optional#empty()} when parsing fails
+     * @param args 命令行参数
+     * @return 当参数有效时，输出 {@link BarSeriesRequest}；当解析失败时，输出
+     *         {@link Optional#empty()}。
      */
     static Optional<BarSeriesRequest> parseBarSeriesRequest(String[] args) {
         if (args.length < 4) {
@@ -434,41 +408,37 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Parsed market-data request derived from positional command-line arguments.
+     * 从位置命令行参数中派生出的市场数据请求。
      *
-     * @param dataSource  normalized datasource token (YahooFinance or Coinbase)
-     * @param ticker      market symbol (for example BTC-USD, ^GSPC)
-     * @param barDuration parsed bar duration
-     * @param startTime   parsed start time (inclusive)
-     * @param endTime     parsed end time (inclusive)
+     * @param dataSource  标准化数据源令牌（YahooFinance 或 Coinbase）
+     * @param ticker      市场符号（例如 BTC-USD，^GSPC）
+     * @param barDuration 解析 K 线持续时间
+     * @param startTime   解析开始时间（包含）
+     * @param endTime     解析结束时间（包含）
      */
     record BarSeriesRequest(String dataSource, String ticker, Duration barDuration, Instant startTime,
             Instant endTime) {
     }
 
     /**
-     * Normalizes an ISO-8601 duration string for Java's Duration.parse().
+     * 为 Java 的 Duration.parse()格式 ISO-8601 持续时间字符串进行标准化
      * <p>
-     * Java's {@link Duration#parse(String)} doesn't support days (D) in the
-     * ISO-8601 format, only hours (H), minutes (M), and seconds (S). This method
-     * converts day-based durations to hour-based durations (e.g., PT1D -> PT24H,
-     * PT2D -> PT48H).
+     * Java 的 {@link Duration#parse(String)} 不支持 ISO-8601
+     * 格式中的天数（D），只支持小时（H）、分钟（M）和秒（S）。此方法将基于天数的持续时间转换为基于小时的持续时间（例如，PT1D -> PT24H，PT2D
+     * -> PT48H）。
      * <p>
-     * If the duration string doesn't contain days, it's returned unchanged.
+     * 如果持续时间字符串不包含天数，则保持不变返回。
      *
-     * @param durationStr the ISO-8601 duration string (e.g., "PT1D", "PT4H",
-     *                    "PT5M")
-     * @return the normalized duration string that can be parsed by
-     *         {@link Duration#parse(String)}
+     * @param durationStr ISO-8601 持续时间字符串（例如，"PT1D"、"PT4H"、"PT5M"）
+     * @return 可通过 {@link Duration#parse(String)} 解析的规范化持续时间字符串
      */
     private static String normalizeDurationString(String durationStr) {
         if (durationStr == null || durationStr.trim().isEmpty()) {
             return durationStr;
         }
 
-        // Check if the duration contains days (D)
-        // Pattern: PT followed by number and D (e.g., PT1D, PT2D)
-        // Java's Duration.parse() doesn't support days, so convert to hours
+        // 检查持续时间是否包含天数（D）的模式：PT 后面跟着一个数字和D（例如，PT1D、PT2D）。Java 的
+        // Duration.parse()不支持天数，因此需要转换为小时数。
         if (durationStr.contains("D") && durationStr.startsWith("PT")) {
             java.util.regex.Pattern dayPattern = java.util.regex.Pattern.compile("PT(\\d+)D");
             java.util.regex.Matcher matcher = dayPattern.matcher(durationStr);
@@ -477,30 +447,29 @@ public class ElliottWaveIndicatorSuiteDemo {
                 try {
                     int days = Integer.parseInt(matcher.group(1));
                     int hours = days * 24;
-                    // Replace PT(\d+)D with PT(\d+)H
+                    // 将 PT(\d+)D 替换为 PT(\d+)H
                     return durationStr.replaceFirst("PT\\d+D", "PT" + hours + "H");
                 } catch (NumberFormatException e) {
                     LOG.warn("Failed to parse day component from duration string '{}'", durationStr, e);
-                    // Fall back to returning the original duration string unchanged
+                    // 返回原始持续时间字符串，保持不变
                     return durationStr;
                 }
             }
         }
 
-        // No days found or pattern doesn't match, return as-is
+        // 未找到天数，或者模式不匹配，直接返回原样
         return durationStr;
     }
 
     /**
-     * Resolves the Elliott degree from positional command-line arguments.
+     * 根据命令行参数中的位置信息，确定艾略特波级。
      * <p>
-     * If an explicit degree token is present at {@code args[3]} (as determined by
-     * {@link #hasDegreeToken(String[])}), that value is used. Otherwise the degree
-     * is auto-selected from {@code series} characteristics.
+     * 如果 {@code args[3]} 中存在一个明确的度数标记（由 {@link #hasDegreeToken(String[])}
+     * 确定），则使用该值。否则，度数将从 {@code series} 特征中自动选择。
      *
-     * @param args   command-line arguments
-     * @param series bar series used for auto-selection fallback
-     * @return resolved analysis degree
+     * @param args   命令行参数
+     * @param series 用于自动选择的 K 线序列
+     * @return 解析分析等级
      */
     static ElliottDegree resolveDegree(String[] args, BarSeries series) {
         Optional<ElliottDegree> explicitDegree = parseExplicitDegree(args);
@@ -511,18 +480,15 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Auto-selects an Elliott degree from the bar series duration and history size.
+     * 自动从 K 线序列的持续时间和历史数据大小中选择一个艾略特度数。
      * <p>
-     * This helper is exposed for demo entry points that should default to the same
-     * recommendation logic as this suite. It delegates to
-     * {@link ElliottWaveDemoSupport#autoSelectDegree(BarSeries)}.
+     * 这个辅助工具用于演示性进入点，这些进入点应该遵循与这个套件相同的推荐逻辑。相关功能由
+     * {@link ElliottWaveDemoSupport#autoSelectDegree(BarSeries)} 负责。
      *
-     * @param series bar series used for recommendation
-     * @return recommended degree, or {@link #DEFAULT_DEGREE} when recommendation
-     *         cannot be derived
+     * @param series 用于推荐的 K 线序列
+     * @return 推荐的幅度，或当无法得出推荐值时为 {@link #DEFAULT_DEGREE}
      * @since 0.24.2
-     * @deprecated use {@link ElliottWaveDemoSupport#autoSelectDegree(BarSeries)}
-     *             instead
+     * @deprecated 用 {@link ElliottWaveDemoSupport#autoSelectDegree(BarSeries)} 代替
      */
     @Deprecated(since = "0.24.2", forRemoval = false)
     public static ElliottDegree autoSelectDegree(BarSeries series) {
@@ -530,14 +496,12 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Parses an explicit degree token from {@code args[3]} when present.
+     * 当存在时，解析 {@code args[3]} 中的明确程度标记。
      * <p>
-     * This method is only active when {@link #hasDegreeToken(String[])} returns
-     * {@code true}.
+     * 此方法仅在 {@link #hasDegreeToken(String[])} 返回 {@code true} 时生效。
      *
-     * @param args command-line arguments
-     * @return parsed degree, {@link #DEFAULT_DEGREE} for invalid degree tokens, or
-     *         empty when no explicit degree token exists
+     * @param args 命令行参数
+     * @return 解析程度，{@link #DEFAULT_DEGREE} 表示无效程度标记，当不存在明确的程度标记时，该值为空。
      */
     private static Optional<ElliottDegree> parseExplicitDegree(String[] args) {
         if (!hasDegreeToken(args)) {
@@ -556,21 +520,17 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Determines whether the argument array contains an explicit degree token at
-     * {@code args[3]}.
+     * 确定参数数组是否在 {@code args[3]} 位置包含一个明确的度数标记。
      * <p>
-     * Rules:
+     * 规则：
      * <ul>
-     * <li>{@code args.length < 5}: no explicit degree token</li>
-     * <li>{@code args.length >= 6}: explicit degree token is required at
-     * {@code args[3]}</li>
-     * <li>{@code args.length == 5}: {@code args[3]} is treated as degree only when
-     * it is not numeric epoch seconds</li>
+     * <li>{@code args.length < 5}：未明确指定程度标记</li>
+     * <li>{@code args.length >= 6}：在 {@code args[3]} 处需要明确的度数标记</li>
+     * <li>{@code args.length == 5}: 当 {@code args[3]} 不是数字时，仅将其视为度数，而不是以秒为单位。</li>
      * </ul>
      *
-     * @param args command-line arguments
-     * @return {@code true} when {@code args[3]} should be interpreted as a degree
-     *         token
+     * @param args 命令行参数
+     * @return {@code true} 当 {@code args[3]} 应被解释为程度标记时
      */
     private static boolean hasDegreeToken(String[] args) {
         if (args.length < 5) {
@@ -583,10 +543,10 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Checks whether a token can be parsed as Unix epoch seconds.
+     * 检查一个标记是否可以解析为 Unix 纪元秒。
      *
-     * @param value raw token from argument parsing
-     * @return {@code true} when token is a valid {@code long} value
+     * @param value 从参数解析中获取原始令牌
+     * @return {@code true} 当令牌是有效的 {@code long} 值时
      */
     private static boolean isEpochSeconds(String value) {
         if (value == null || value.trim().isEmpty()) {
@@ -601,39 +561,36 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Performs comprehensive Elliott Wave analysis on the provided bar series.
+     * 对提供的 K 线序列进行全面的艾略特波浪分析。
      * <p>
-     * This method orchestrates the complete analysis workflow:
+     * 该方法支持执行完整的分析工作流：
      * <ol>
-     * <li>Sets up the Elliott Wave analysis framework (compressor and facade)</li>
-     * <li>Retrieves all analysis indicators</li>
-     * <li>Logs analysis results and scenario details</li>
-     * <li>Builds chart plans for all scenarios (but does not display them)</li>
+     * <li>设置艾略特波分析框架（压缩器和外层接口）。</li>
+     * <li>检索所有分析指标</li>
+     * <li>记录分析结果和情景细节</li>
+     * <li>为所有场景构建图表计划（但不显示这些图表）。</li>
      * </ol>
      * <p>
-     * This method can be called programmatically to perform Elliott Wave analysis
-     * on any bar series without displaying charts. To visualize the results, call
-     * {@link #visualizeAnalysisResult(AnalysisResult)} with the returned result.
+     * 可以通过编程方式调用此方法，无需显示图表即可对任何 K 线序列进行艾略特波浪分析。要查看结果，请调用
+     * {@link #visualizeAnalysisResult(AnalysisResult)} 并传入返回的结果。
      * <p>
-     * Example usage:
+     * 示例用法：
      *
      * <pre>
      * BarSeries series = // ... load your bar series
      * ElliottWaveIndicatorSuiteDemo analysis = new ElliottWaveIndicatorSuiteDemo();
      * AnalysisResult result = analysis.analyze(series, ElliottDegree.PRIMARY, 0.25);
-     * // Optionally visualize
+     * // 可选可视化
      * analysis.visualizeAnalysisResult(result);
      * </pre>
      *
-     * @param series       the bar series to analyze (must not be null or empty)
-     * @param degree       the Elliott wave degree to use for swing detection
-     * @param fibTolerance the Fibonacci tolerance (0.0-1.0) for phase validation.
-     *                     Higher values allow more deviation from ideal Fibonacci
-     *                     ratios. Default is 0.25 (25%).
-     * @return an {@link AnalysisResult} containing all analysis findings and chart
-     *         plans
-     * @throws NullPointerException     if series is null
-     * @throws IllegalArgumentException if series is empty
+     * @param series       需要分析的 K 线序列（不能为空或为空）
+     * @param degree       用于检测波动的艾略特波级别
+     * @param fibTolerance 用于相位验证的斐波那契容差（0.0-1.0）。 更高的数值允许更远离理想的斐波那契比例。默认值为
+     *                     0.25（25%）。
+     * @return 包含所有分析发现和图表计划的 {@link AnalysisResult}。
+     * @throws NullPointerException     如果系列为 null
+     * @throws IllegalArgumentException 如果系列为空
      */
     public AnalysisResult analyze(BarSeries series, ElliottDegree degree, double fibTolerance) {
         Objects.requireNonNull(series, "Series cannot be null");
@@ -644,7 +601,7 @@ public class ElliottWaveIndicatorSuiteDemo {
         ElliottWaveFacade facade = createElliottWaveFacade(series, degree, fibTolerance);
         int endIndex = series.getEndIndex();
 
-        // Extract all indicators from facade
+        // 从外观中提取所有指标
         ElliottPhaseIndicator phaseIndicator = facade.phase();
         ElliottInvalidationIndicator invalidationIndicator = facade.invalidation();
         ElliottChannelIndicator channelIndicator = facade.channel();
@@ -658,13 +615,13 @@ public class ElliottWaveIndicatorSuiteDemo {
         ElliottScenarioSet scenarioSet = scenarioIndicator.getValue(endIndex);
         ElliottTrendBias trendBias = scenarioSet.trendBias();
 
-        // Create chart indicators
+        // 创建图表指标
         Indicator<Num> ratioValue = new RatioValueIndicator(series, ratioIndicator, "Elliott ratio value");
         Indicator<Num> swingCountAsNum = new IntegerAsNumIndicator(series, swingCount, "Swings (raw)");
         Indicator<Num> filteredSwingCountAsNum = new IntegerAsNumIndicator(series, filteredSwingCount,
                 "Swings (compressed)");
 
-        // Build chart plans for all scenarios
+        // 为所有场景构建图表计划
         ChartWorkflow chartWorkflow = new ChartWorkflow();
         Optional<ChartPlan> baseCaseChartPlan = Optional.empty();
         List<ChartPlan> alternativeChartPlans = new ArrayList<>();
@@ -689,12 +646,12 @@ public class ElliottWaveIndicatorSuiteDemo {
                     swingCountAsNum, filteredSwingCountAsNum, ratioValue, confluenceIndicator, altTitle));
         }
 
-        // Create structured analysis result with embedded chart images
+        // 创建包含图表图像的结构化分析结果
         ElliottWaveAnalysisReport structuredResult = ElliottWaveAnalysisReport.from(degree, swingMetadata,
                 phaseIndicator, ratioIndicator, channelIndicator, confluenceIndicator, invalidationIndicator,
                 scenarioSet, endIndex, baseCaseChartPlan, alternativeChartPlans);
 
-        // Log the structured result (for backward compatibility)
+        // 记录结构化结果（用于向后兼容）
         logStructuredAnalysisResult(structuredResult, scenarioSet, series.numFactory());
 
         return new AnalysisResult(series.getName(), degree, endIndex, phaseIndicator, invalidationIndicator,
@@ -704,18 +661,14 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Visualizes the analysis results by displaying and saving charts for all
-     * scenarios.
+     * 通过显示和保存所有情景的图表来可视化分析结果。
      * <p>
-     * Charts are saved to {@code temp/charts/} directory and displayed if running
-     * in a non-headless environment.
+     * 图表被保存到 {@code temp/charts/} 目录中，如果在无头环境运行，则能够显示这些图表。
      * <p>
-     * This method processes the chart plans contained in the analysis result and
-     * renders them using JFreeChart. The base case scenario chart (if present) is
-     * displayed first, followed by alternative scenario charts.
+     * 该方法处理分析结果中包含的图表计划，并使用 JFreeChart 将其呈现出来。首先显示基础情景图表（如果存在），然后显示其他情景图表。
      *
-     * @param result the analysis result containing chart plans and analysis data
-     * @throws NullPointerException if result is null
+     * @param result 该分析结果包含图表计划和分析数据
+     * @throws NullPointerException 如果结果为 null
      */
     public void visualizeAnalysisResult(AnalysisResult result) {
         Objects.requireNonNull(result, "Analysis result cannot be null");
@@ -725,7 +678,7 @@ public class ElliottWaveIndicatorSuiteDemo {
         String trendLabel = formatTrendBiasLabel(result.structuredResult().trendBias(),
                 result.structuredResult().outlookGate());
 
-        // Display and save base case scenario chart
+        // 显示并保存基础情景图。
         if (result.baseCaseChartPlan().isPresent()) {
             ChartPlan baseCasePlan = result.baseCaseChartPlan().get();
             ElliottScenario baseCase = result.scenarioSet().base().orElseThrow();
@@ -740,7 +693,7 @@ public class ElliottWaveIndicatorSuiteDemo {
                     + "-" + result.degree().name().toLowerCase() + "-base-case");
         }
 
-        // Display and save alternative scenario charts
+        // 显示并保存其他情景图表
         List<ElliottScenario> alternatives = result.scenarioSet().alternatives();
         for (int i = 0; i < result.alternativeChartPlans().size() && i < alternatives.size(); i++) {
             ChartPlan altPlan = result.alternativeChartPlans().get(i);
@@ -758,24 +711,20 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Creates a swing compressor and Elliott Wave facade for analysis.
+     * 创建用于分析的波段压缩器和艾略特波浪接口。
      * <p>
-     * The compressor filters out noise by requiring:
+     * 压缩器通过要求以下条件来过滤噪声：
      * <ul>
-     * <li>Minimum amplitude: 1% of current price (relative threshold that scales
-     * with asset price)</li>
-     * <li>Minimum length: 2 bars (ensures swings represent actual price movements
-     * over time)</li>
+     * <li>最小振幅：当前价格的 1%（与资产价格相关的相对阈值）</li>
+     * <li>最小长度：2 根 K 线（确保波动代表实际的价格变动）</li>
      * </ul>
      * <p>
-     * This filtering is essential for higher-degree analysis (PRIMARY,
-     * INTERMEDIATE) where we want to identify major trend structures, not minor
-     * intraday fluctuations.
+     * 这种过滤对于更高阶的分析（初级、中级）非常重要，因为我们需要识别主要趋势结构，而不是微小的日内波动。
      *
-     * @param series       the bar series to analyze
-     * @param degree       the Elliott wave degree
-     * @param fibTolerance the Fibonacci tolerance for phase validation
-     * @return the configured Elliott Wave facade
+     * @param series       要分析的 K 线序列
+     * @param degree       艾略特波浪等级
+     * @param fibTolerance 用于相位验证的斐波那契区间
+     * @return 已配置的艾略特波浪外观
      */
     private static ElliottWaveFacade createElliottWaveFacade(BarSeries series, ElliottDegree degree,
             double fibTolerance) {
@@ -785,21 +734,20 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Logs the structured analysis result, replacing the previous logging methods.
+     * 记录结构化分析结果，取代之前的日志记录方式。
      * <p>
-     * This method logs all the data captured in {@link ElliottWaveAnalysisReport},
-     * maintaining backward compatibility with the previous logging format.
+     * 该方法会记录在 {@link ElliottWaveAnalysisReport} 中捕获的所有数据，同时保持与之前记录格式向后兼容性。
      *
-     * @param result the structured analysis result
+     * @param result 结构化分析结果
      */
     private static void logStructuredAnalysisResult(ElliottWaveAnalysisReport result, ElliottScenarioSet scenarioSet,
             NumFactory numFactory) {
-        // Log swing snapshot
+        // 记录波段快照
         ElliottWaveAnalysisReport.SwingSnapshot snapshot = result.swingSnapshot();
         LOG.info("Elliott swing snapshot valid={}, swings={}, high={}, low={}", snapshot.valid(), snapshot.swings(),
                 snapshot.high(), snapshot.low());
 
-        // Log latest analysis
+        // 记录最新分析
         ElliottWaveAnalysisReport.LatestAnalysis latest = result.latestAnalysis();
         LOG.info("Latest phase={} impulseConfirmed={} correctiveConfirmed={}", latest.phase(),
                 latest.impulseConfirmed(), latest.correctiveConfirmed());
@@ -813,7 +761,7 @@ public class ElliottWaveIndicatorSuiteDemo {
         LOG.info("Latest confluence score={} confluent={}", latest.confluenceScore(), latest.confluent());
         LOG.info("Latest invalidation={}", latest.invalidation());
 
-        // Log scenario summary
+        // 日志场景总结
         ElliottWaveAnalysisReport.ScenarioSummary summary = result.scenarioSummary();
         LOG.info("=== Elliott Wave Scenario Analysis ===");
         LOG.info("Scenario summary: {}", summary.summary());
@@ -836,7 +784,7 @@ public class ElliottWaveIndicatorSuiteDemo {
                     outlookGate.directionalConsensus(), String.format("%.1f%%", outlookGate.trendStrength() * 100.0));
         }
 
-        // Log base case scenario
+        // 以对数形式表示的案例情景
         if (result.baseCase() != null) {
             ElliottWaveAnalysisReport.BaseCaseScenario baseCase = result.baseCase();
             LOG.info("BASE CASE SCENARIO: {} ({})", baseCase.currentPhase(), baseCase.type());
@@ -856,7 +804,7 @@ public class ElliottWaveIndicatorSuiteDemo {
             scenarioSet.base().ifPresent(scenario -> logTimeAlternationDiagnostics(numFactory, scenario));
         }
 
-        // Log alternative scenarios
+        // 记录其他情景
         List<ElliottWaveAnalysisReport.AlternativeScenario> alternatives = result.alternatives();
         if (!alternatives.isEmpty()) {
             LOG.info("ALTERNATIVE SCENARIOS ({}):", alternatives.size());
@@ -872,16 +820,13 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Loads a bar series from a JSON resource file in the classpath.
+     * 从类路径中的 JSON 资源文件加载一根 K 线序列。
      * <p>
-     * The resource file should be in JSON format compatible with
-     * {@link JsonFileBarSeriesDataSource}. The loaded series is copied into a new
-     * series with a descriptive name for charting purposes.
+     * 资源文件应为与 {@link JsonFileBarSeriesDataSource} 兼容的 JSON
+     * 格式。加载的序列被复制到一个新的序列中，并赋予描述性的名称，以便于图表展示。
      *
-     * @param resource the classpath resource path to the JSON file containing OHLCV
-     *                 data
-     * @return the loaded bar series, or {@code null} if the resource is missing or
-     *         cannot be loaded
+     * @param resource JSON 文件中包含 OHLCV 数据的资源路径
+     * @return 加载的 K 线序列，或者如果资源缺失或无法加载，则使用 {@code null}。
      */
     private static BarSeries loadSeries(String resource) {
         return OssifiedElliottWaveSeriesLoader.loadSeries(ElliottWaveIndicatorSuiteDemo.class, resource,
@@ -889,26 +834,22 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Loads a bar series from an external data source (YahooFinance or Coinbase).
+     * 从外部数据源（YahooFinance 或 Coinbase）加载一根 K 线序列。
      * <p>
-     * This method supports loading historical OHLCV data from:
+     * 该方法支持从以下来源加载历史 OHLCV 数据：
      * <ul>
-     * <li><b>YahooFinance:</b> Stock and ETF data via Yahoo Finance API</li>
-     * <li><b>Coinbase:</b> Cryptocurrency data via Coinbase API</li>
+     * <li><b>YahooFinance:</b>通过 Yahoo Finance API 获取股票和 ETF 数据</li>
+     * <li><b>Coinbase：通过 Coinbase API 获取</b>加密货币数据</li>
      * </ul>
      * <p>
-     * The data source is configured with response caching enabled to improve
-     * performance and reduce API calls.
+     * 数据源已配置为启用响应缓存，以提升性能并减少 API 调用次数。
      *
-     * @param dataSource  the data source name ("YahooFinance" or "Coinbase",
-     *                    case-insensitive)
-     * @param ticker      the ticker symbol (e.g., "BTC-USD", "AAPL")
-     * @param barDuration the duration of each bar (e.g., PT1D for daily, PT4H for
-     *                    4-hour, PT5M for 5-minute)
-     * @param startTime   the start time for the data range
-     * @param endTime     the end time for the data range
-     * @return the loaded bar series, or {@code null} if the data source is
-     *         unsupported, the request fails, or the returned series is empty
+     * @param dataSource  数据来源名称（“YahooFinance”或“Coinbase”，不区分大小写）
+     * @param ticker      股票代码（例如，"BTC-USD"、"AAPL"）
+     * @param barDuration 每根 K 线的长度（例如，PT1D 表示每日数据，PT4H 表示 4 小时数据，PT5M 表示 5 分钟数据）
+     * @param startTime   数据范围的起始时间
+     * @param endTime     数据范围的结束时间
+     * @return 如果加载的 K 线序列，或者 {@code null}（如果数据源不受支持、请求失败或返回的系列为空），则无法执行。
      */
     static BarSeries loadSeriesFromDataSource(String dataSource, String ticker, Duration barDuration, Instant startTime,
             Instant endTime) {
@@ -958,36 +899,28 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Builds a chart plan for visualizing Elliott Wave analysis results.
+     * 构建图表计划以可视化艾略特波浪分析结果。
      * <p>
-     * The chart includes:
+     * 图表包括：
      * <ul>
-     * <li><b>Main chart:</b> Price bars with Elliott channel boundaries (upper,
-     * lower, median) and wave pivot labels</li>
-     * <li><b>Swing count subchart:</b> Raw swing count with filtered (compressed)
-     * swing count overlay</li>
-     * <li><b>Ratio subchart:</b> Elliott ratio values with horizontal marker at
-     * 1.0</li>
-     * <li><b>Confluence subchart:</b> Confluence scores with horizontal marker at
-     * 2.0</li>
+     * <li><b>主图表：</b> 价格 K 线，包含艾略特通道的边界（上、下、中值）以及波浪转折点标签</li>
+     * <li><b>摆动计数子图：</b> 原始摆动计数与过滤后的（压缩）摆动计数叠加图</li>
+     * <li><b>子图表比率：</b>艾略特比率值，并在 1.0 处添加水平标记</li>
+     * <li><b>汇合子图：</b>汇合得分，水平标记位于 2.0 处</li>
      * </ul>
      * <p>
-     * Channel boundaries use a muted shared color with semi-transparent strokes,
-     * and the channel interior is lightly shaded to match.
+     * 通道的边界使用一种柔和的共享颜色，并带有半透明的线条，而通道的内部则采用与背景相呼应的浅色阴影。
      *
-     * @param chartWorkflow           the chart workflow instance for building
-     *                                charts
-     * @param series                  the bar series to chart
-     * @param channelIndicator        indicator providing channel boundaries
-     * @param waveLabels              indicator providing wave pivot labels (1-5 for
-     *                                impulses, A-B-C for corrections)
-     * @param swingCountAsNum         indicator for raw swing count (as numeric)
-     * @param filteredSwingCountAsNum indicator for filtered swing count (as
-     *                                numeric)
-     * @param ratioValue              indicator for Elliott ratio values
-     * @param confluenceIndicator     indicator for confluence scores
-     * @param title                   the chart title
-     * @return a configured chart plan ready for display or saving
+     * @param chartWorkflow           用于构建图表的图表工作流实例
+     * @param series                  要绘制的 K 线序列
+     * @param channelIndicator        提供通道边界的指标
+     * @param waveLabels              提供波浪转折标签的指标（1-5 代表冲力，A-B-C 代表修正）
+     * @param swingCountAsNum         原始波段次数的指标（以数字表示）
+     * @param filteredSwingCountAsNum 用于过滤后波段次数的指标（以数字形式表示）
+     * @param ratioValue              用于艾略特比率值的指标
+     * @param confluenceIndicator     用于计算关联分数的指标
+     * @param title                   图表标题
+     * @return 已配置好的图表计划，准备显示或保存
      */
     private static ChartPlan buildChartPlan(ChartWorkflow chartWorkflow, BarSeries series,
             Indicator<? extends PriceChannel> channelIndicator, BarSeriesLabelIndicator waveLabels,
@@ -1004,9 +937,9 @@ public class ElliottWaveIndicatorSuiteDemo {
                 .withSeries(series)
                 .withChannelOverlay(channelUpper, channelMedian, channelLower)
                 .withIndicatorOverlay(waveLabels)
-                .withLineColor(new Color(0x40FFFF)) // Brighter cyan for better visibility
+                .withLineColor(new Color(0x40FFFF)) // 更亮的青色以提高可见性
                 .withLineWidth(2.0f)
-                .withOpacity(1.0f) // Full opacity for maximum visibility
+                .withOpacity(1.0f) // 完全不透明度以实现最大可见度
                 .withLabel("Wave pivots")
                 .withSubChart(swingCountAsNum)
                 .withIndicatorOverlay(filteredSwingCountAsNum)
@@ -1025,27 +958,24 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Builds wave pivot labels from an Elliott scenario's swing sequence.
+     * 从艾略特走势序列中构建波段转折点标签。
      * <p>
-     * Labels are assigned based on the scenario type:
+     * 标签是根据场景类型分配的：
      * <ul>
-     * <li><b>Impulse patterns:</b> Labels are numbered 1, 2, 3, 4, 5 corresponding
-     * to the five waves of an impulse pattern</li>
-     * <li><b>Corrective patterns:</b> Labels are lettered A, B, C corresponding to
-     * the three waves of a corrective pattern</li>
-     * <li><b>Unknown patterns:</b> Labels are numbered sequentially (1, 2, 3,
-     * ...)</li>
+     * <li><b>冲力模式：</b>标签编号为 1、2、3、4、5，分别对应冲力模式的五个波段。</li>
+     * <li><b>修正模式：</b>标签分别标记为A、B、C，对应修正模式的三个波段。</li>
+     * <li><b>未知的模式：</b> 标签按顺序排列（1、2、3、...）</li>
      * </ul>
      * <p>
-     * Label placement is determined by the pivot type:
+     * 标签位置由枢轴类型决定：
      * <ul>
-     * <li>High pivots (rising swings): Labels placed above the pivot</li>
-     * <li>Low pivots (falling swings): Labels placed below the pivot</li>
+     * <li>高转折点（上升趋势）：标签位于转折点的上方</li>
+     * <li>低转折点（下降趋势）：标签位于转折点的下方</li>
      * </ul>
      *
-     * @param series   the bar series (used for creating the label indicator)
-     * @param scenario the Elliott scenario containing the swing sequence to label
-     * @return a label indicator configured with wave pivot labels for the scenario
+     * @param series   K 线序列（用于创建标签指标）
+     * @param scenario 包含用于标记波段序列的艾略特序列
+     * @return 用于该场景的波位标签配置的标签指标
      */
     private static BarSeriesLabelIndicator buildWaveLabelsFromScenario(BarSeries series, ElliottScenario scenario) {
         List<ElliottSwing> swings = scenario.swings();
@@ -1070,10 +1000,10 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Adds a label for the first swing's starting point (typically unlabeled).
+     * 为第一个波动的起始点添加标签（通常没有标签）。
      *
-     * @param swings the list of swings
-     * @param labels the list of labels to append to
+     * @param swings 波段列表
+     * @param labels 要附加的标签列表
      */
     private static void addFirstSwingLabel(List<ElliottSwing> swings, List<BarLabel> labels) {
         if (!swings.isEmpty()) {
@@ -1083,10 +1013,10 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Adds labels for impulse wave pattern (numbered 1, 2, 3, 4, 5).
+     * 为脉冲波模式添加标签（编号为 1、2、3、4、5）。
      *
-     * @param swings the list of swings
-     * @param labels the list of labels to append to
+     * @param swings 波段列表
+     * @param labels 要附加的标签列表
      */
     private static void addImpulseWaveLabels(List<ElliottSwing> swings, List<BarLabel> labels) {
         for (int i = 0; i < swings.size(); i++) {
@@ -1097,10 +1027,10 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Adds labels for corrective wave pattern (lettered A, B, C).
+     * 为修正波模式添加标签（用A、B、C 表示）。
      *
-     * @param swings the list of swings
-     * @param labels the list of labels to append to
+     * @param swings 波段列表
+     * @param labels 要附加的标签列表
      */
     private static void addCorrectiveWaveLabels(List<ElliottSwing> swings, List<BarLabel> labels) {
         for (int i = 0; i < swings.size(); i++) {
@@ -1115,10 +1045,10 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Adds labels for unknown pattern types (numbered sequentially 1, 2, 3, ...).
+     * 为未知的模式类型添加标签（按顺序编号 1、2、3 等）
      *
-     * @param swings the list of swings
-     * @param labels the list of labels to append to
+     * @param swings 波段列表
+     * @param labels 要附加的标签列表
      */
     private static void addSequentialWaveLabels(List<ElliottSwing> swings, List<BarLabel> labels) {
         for (int i = 0; i < swings.size(); i++) {
@@ -1129,13 +1059,11 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Determines the label placement for a pivot point based on whether it's a high
-     * or low pivot.
+     * 根据枢轴点是处于高位还是低位，确定枢轴点的标签位置。
      *
-     * @param isHighPivot {@code true} if the pivot is a high (peak), {@code false}
-     *                    if it's a low (trough)
-     * @return {@link LabelPlacement#ABOVE} for high pivots,
-     *         {@link LabelPlacement#BELOW} for low pivots
+     * @param isHighPivot 如果枢轴点是高点，则 {@code true}；如果枢轴点是低点，则 {@code false}
+     * @return {@link LabelPlacement#ABOVE} 表示高 pivots，{@link LabelPlacement#BELOW}
+     *         表示低 pivots
      */
     private static LabelPlacement placementForPivot(boolean isHighPivot) {
         return isHighPivot ? LabelPlacement.ABOVE : LabelPlacement.BELOW;
@@ -1210,12 +1138,10 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Indicator that extracts the numeric ratio value from an Elliott ratio
-     * indicator.
+     * 从艾略特比率指标中提取数值比例值的指标。
      * <p>
-     * The {@link ElliottRatioIndicator} returns {@link ElliottRatio} records
-     * containing both the ratio value and type. This wrapper extracts just the
-     * numeric value for use in charting.
+     * {@link ElliottRatioIndicator} 返回包含比率值和类型的 {@link ElliottRatio}
+     * 记录。这个封装器仅提取数值部分用于图表绘制。
      */
     private static final class RatioValueIndicator extends CachedIndicator<Num> {
 
@@ -1223,11 +1149,11 @@ public class ElliottWaveIndicatorSuiteDemo {
         private final String label;
 
         /**
-         * Creates a ratio value indicator.
+         * 创建比率值指标。
          *
-         * @param series         the bar series
-         * @param ratioIndicator the Elliott ratio indicator to extract values from
-         * @param label          the display label for this indicator
+         * @param series         K 线序列
+         * @param ratioIndicator 用于提取数据的艾略特比率指标
+         * @param label          此指标的显示标签
          */
         private RatioValueIndicator(BarSeries series, ElliottRatioIndicator ratioIndicator, String label) {
             super(series);
@@ -1256,11 +1182,9 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Indicator that converts an integer indicator to a numeric indicator.
+     * 将整数指标转换为数字指标的指标。
      * <p>
-     * This wrapper allows integer-based indicators (such as
-     * {@link ElliottWaveCountIndicator}) to be used in charting contexts that
-     * require numeric indicators.
+     * 这个封装允许在需要数字指标的图表环境中使用基于整数的指标（如 {@link ElliottWaveCountIndicator}）。
      */
     private static final class IntegerAsNumIndicator extends CachedIndicator<Num> {
 
@@ -1268,11 +1192,11 @@ public class ElliottWaveIndicatorSuiteDemo {
         private final String label;
 
         /**
-         * Creates an integer-to-numeric indicator wrapper.
+         * 创建一个整数到数字指标的封装器。
          *
-         * @param series   the bar series
-         * @param delegate the integer indicator to wrap
-         * @param label    the display label for this indicator
+         * @param series   K 线序列
+         * @param delegate 用于包裹的整数指标
+         * @param label    此指标的显示标签
          */
         private IntegerAsNumIndicator(BarSeries series, Indicator<Integer> delegate, String label) {
             super(series);
@@ -1299,12 +1223,9 @@ public class ElliottWaveIndicatorSuiteDemo {
     }
 
     /**
-     * Result container for Elliott Wave analysis findings.
+     * 用于艾略特波浪分析结果的容器。
      * <p>
-     * This class holds immutable report/chart ownership state generated during
-     * Elliott Wave analysis. Mutable indicator collaborators are kept as
-     * package-local artifacts for test/report construction support instead of being
-     * part of the public result contract.
+     * 此类保存了在艾略特波浪分析过程中产生的不可变报告/图表所有权状态。可变的指标协作组件则作为包级局部产物，用于测试/报告构建支持，而不是成为公共结果合同的一部分。
      */
     public static final class AnalysisResult {
         private final String seriesName;

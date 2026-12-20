@@ -153,7 +153,7 @@ public class KinematicKalmanForecastStateIndicatorTest
             KinematicKalmanForecastStateIndicator subject = new KinematicKalmanForecastStateIndicator(source,
                     processNoise, measurementNoise);
 
-            // Populate recursively before inspecting the unavailable prefix and seed.
+            // 在检查不可用的前缀和种子之前，递归地填充数据。
             subject.getValue(series.getEndIndex());
             for (int index = 0; index < 2; index++) {
                 assertFalse(subject.getValue(index).isStable());

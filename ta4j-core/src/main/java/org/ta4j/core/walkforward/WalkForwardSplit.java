@@ -6,23 +6,23 @@ package org.ta4j.core.walkforward;
 import java.util.Objects;
 
 /**
- * Describes one walk-forward fold with explicit train/test index boundaries.
+ * 描述滚动前推测试中的一折，明确指定训练和测试的索引边界。
  *
- * @param foldId      stable fold identifier
- * @param trainStart  training start index (inclusive)
- * @param trainEnd    training end index (inclusive)
- * @param testStart   test start index (inclusive)
- * @param testEnd     test end index (inclusive)
- * @param purgeBars   bars purged before the test boundary
- * @param embargoBars bars embargoed between training and testing boundaries
- * @param holdout     whether this split is holdout-only
+ * @param foldId      稳定折标识符
+ * @param trainStart  训练起始索引（包含）
+ * @param trainEnd    训练结束索引（包含）
+ * @param testStart   测试开始索引（包含）
+ * @param testEnd     测试结束索引（包括在内）
+ * @param purgeBars   在测试边界之前被清除的 K 线
+ * @param embargoBars 训练与测试边界之间的 K 线
+ * @param holdout     此分割是否为仅保留持仓的情况。
  * @since 0.22.4
  */
 public record WalkForwardSplit(String foldId, int trainStart, int trainEnd, int testStart, int testEnd, int purgeBars,
         int embargoBars, boolean holdout) {
 
     /**
-     * Creates a validated walk-forward split.
+     * 创建经过验证的滚动前推分割方式。
      */
     public WalkForwardSplit {
         Objects.requireNonNull(foldId, "foldId");
@@ -50,7 +50,7 @@ public record WalkForwardSplit(String foldId, int trainStart, int trainEnd, int 
     }
 
     /**
-     * @return number of bars in the training interval
+     * @return 训练区间中的 K 线数量
      * @since 0.22.4
      */
     public int trainBarCount() {
@@ -58,7 +58,7 @@ public record WalkForwardSplit(String foldId, int trainStart, int trainEnd, int 
     }
 
     /**
-     * @return number of bars in the testing interval
+     * @return 测试区间中的 K 线数量
      * @since 0.22.4
      */
     public int testBarCount() {

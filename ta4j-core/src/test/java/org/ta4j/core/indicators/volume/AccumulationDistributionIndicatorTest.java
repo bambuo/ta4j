@@ -68,7 +68,7 @@ public class AccumulationDistributionIndicatorTest extends AbstractIndicatorTest
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         series.barBuilder().closePrice(10d).highPrice(12d).lowPrice(8d).volume(200d).add();
         series.barBuilder().closePrice(8d).highPrice(10d).lowPrice(7d).volume(100d).add(); // -100 / 3
-        series.barBuilder().openPrice(9d).closePrice(9d).highPrice(9d).lowPrice(9d).volume(500d).add(); // no range
+        series.barBuilder().openPrice(9d).closePrice(9d).highPrice(9d).lowPrice(9d).volume(500d).add(); // 无范围
         series.barBuilder().closePrice(30d).highPrice(30d).lowPrice(3d).volume(600d).add(); // +600
 
         AccumulationDistributionIndicator ad = new AccumulationDistributionIndicator(series);
@@ -93,8 +93,7 @@ public class AccumulationDistributionIndicatorTest extends AbstractIndicatorTest
     @Test
     public void moneyFlowThatNeedsRoundingReturnsNaNInsteadOfThrowing() {
         NumFactory strict = DecimalNumFactory.getInstance(new MathContext(1, RoundingMode.UNNECESSARY));
-        // amount(0): otherwise the bar builder derives close * volume, which also
-        // needs rounding at precision 1
+        // amount(0): 否则 K 线构建器会计算出接近*的成交量，这也需要在 1 位精度下进行四舍五入处理
         BarSeries product = new MockBarSeriesBuilder().withNumFactory(strict).build();
         product.barBuilder().openPrice(2).lowPrice(1).highPrice(5).closePrice(4).volume(2).amount(0).add();
         product.barBuilder().openPrice(2).lowPrice(1).highPrice(5).closePrice(4).volume(3).amount(0).add(); // 0.5 * 3

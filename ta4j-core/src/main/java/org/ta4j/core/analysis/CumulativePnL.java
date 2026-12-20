@@ -12,16 +12,12 @@ import org.ta4j.core.*;
 import org.ta4j.core.num.Num;
 
 /**
- * A {@link PerformanceIndicator} implementation that computes the cumulative
- * profit and loss (PnL) series of one or more trading positions over a given
- * {@link BarSeries}.
+ * 一种 {@link PerformanceIndicator} 实现，用于计算一个或多个交易持仓在给定 {@link BarSeries}
+ * 时间范围内的累计盈亏（PnL）序列。
  * <p>
- * The cumulative PnL is calculated incrementally from the start of the
- * {@code BarSeries}, taking into account realized and unrealized gains/losses,
- * trading costs, position size, and position direction (long or short). Each
- * index in the series represents the total PnL up to that bar. The calculation
- * mode can be configured to mark open positions to market or to only realize
- * PnL at exits.
+ * 累计数值 PnL 是从 {@code BarSeries}
+ * 开始逐步计算得出的，其中考虑了已实现和未实现的盈亏、交易成本、持仓规模以及持仓方向（多头或空头）。系列中的每个索引代表截至该条数据的总
+ * PnL。计算模式可以配置为标记未平仓头寸，或者仅在平仓时实现 PnL。
  * </p>
  *
  * @since 0.19
@@ -30,18 +26,18 @@ public final class CumulativePnL implements PerformanceIndicator {
 
     private final BarSeries barSeries;
     private final EquityCurveMode equityCurveMode;
-    /** The window captured when the curve was materialized. */
+    /** 窗口捕捉到曲线实现时的情况。 */
     private final AnalysisPositionSupport.Window window;
     private final OffsetNumBuffer values;
 
     /**
-     * Constructor for a trading record with a specified final index.
+     * 用于创建具有指定最终索引的交易记录。
      *
-     * @param barSeries            the bar series
-     * @param tradingRecord        the trading record
-     * @param finalIndex           the final index to calculate up to
-     * @param equityCurveMode      the calculation mode
-     * @param openPositionHandling how to handle open positions
+     * @param barSeries            K 线序列
+     * @param tradingRecord        交易记录
+     * @param finalIndex           需要计算的最终索引
+     * @param equityCurveMode      计算模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public CumulativePnL(BarSeries barSeries, TradingRecord tradingRecord, int finalIndex,
@@ -70,11 +66,11 @@ public final class CumulativePnL implements PerformanceIndicator {
     }
 
     /**
-     * Constructor for a single closed position.
+     * 用于单个已已平仓头寸的构造方法。
      *
-     * @param barSeries       the bar series
-     * @param position        the closed position
-     * @param equityCurveMode the calculation mode
+     * @param barSeries       K 线序列
+     * @param position        已平仓头寸
+     * @param equityCurveMode 计算模式
      * @since 0.22.2
      */
     public CumulativePnL(BarSeries barSeries, Position position, EquityCurveMode equityCurveMode) {
@@ -83,12 +79,12 @@ public final class CumulativePnL implements PerformanceIndicator {
     }
 
     /**
-     * Constructor for a trading record with a specified final index.
+     * 用于创建具有指定最终索引的交易记录。
      *
-     * @param barSeries       the bar series
-     * @param tradingRecord   the trading record
-     * @param finalIndex      the final index to calculate up to
-     * @param equityCurveMode the calculation mode
+     * @param barSeries       K 线序列
+     * @param tradingRecord   交易记录
+     * @param finalIndex      需要计算的最终索引
+     * @param equityCurveMode 计算模式
      * @since 0.22.2
      */
     public CumulativePnL(BarSeries barSeries, TradingRecord tradingRecord, int finalIndex,
@@ -97,10 +93,10 @@ public final class CumulativePnL implements PerformanceIndicator {
     }
 
     /**
-     * Constructor for a single closed position.
+     * 用于单个已已平仓头寸的构造方法。
      *
-     * @param barSeries the bar series
-     * @param position  the closed position
+     * @param barSeries K 线序列
+     * @param position  已平仓头寸
      * @since 0.19
      */
     public CumulativePnL(BarSeries barSeries, Position position) {
@@ -108,10 +104,10 @@ public final class CumulativePnL implements PerformanceIndicator {
     }
 
     /**
-     * Constructor for a trading record.
+     * 用于交易记录的构造方法。
      *
-     * @param barSeries     the bar series
-     * @param tradingRecord the trading record
+     * @param barSeries     K 线序列
+     * @param tradingRecord 交易记录
      * @since 0.19
      */
     public CumulativePnL(BarSeries barSeries, TradingRecord tradingRecord) {
@@ -120,11 +116,11 @@ public final class CumulativePnL implements PerformanceIndicator {
     }
 
     /**
-     * Constructor for a trading record.
+     * 用于交易记录的构造方法。
      *
-     * @param barSeries       the bar series
-     * @param tradingRecord   the trading record
-     * @param equityCurveMode the calculation mode
+     * @param barSeries       K 线序列
+     * @param tradingRecord   交易记录
+     * @param equityCurveMode 计算模式
      * @since 0.22.2
      */
     public CumulativePnL(BarSeries barSeries, TradingRecord tradingRecord, EquityCurveMode equityCurveMode) {
@@ -132,12 +128,12 @@ public final class CumulativePnL implements PerformanceIndicator {
     }
 
     /**
-     * Constructor for a trading record.
+     * 用于交易记录的构造方法。
      *
-     * @param barSeries            the bar series
-     * @param tradingRecord        the trading record
-     * @param equityCurveMode      the calculation mode
-     * @param openPositionHandling how to handle open positions
+     * @param barSeries            K 线序列
+     * @param tradingRecord        交易记录
+     * @param equityCurveMode      计算模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public CumulativePnL(BarSeries barSeries, TradingRecord tradingRecord, EquityCurveMode equityCurveMode,
@@ -146,11 +142,11 @@ public final class CumulativePnL implements PerformanceIndicator {
     }
 
     /**
-     * Constructor for a trading record.
+     * 用于交易记录的构造方法。
      *
-     * @param barSeries     the bar series
-     * @param tradingRecord the trading record
-     * @param finalIndex    the final index to calculate up to
+     * @param barSeries     K 线序列
+     * @param tradingRecord 交易记录
+     * @param finalIndex    需要计算的最终索引
      * @since 0.19
      */
     public CumulativePnL(BarSeries barSeries, TradingRecord tradingRecord, int finalIndex) {
@@ -158,11 +154,11 @@ public final class CumulativePnL implements PerformanceIndicator {
     }
 
     /**
-     * Constructor for a trading record.
+     * 用于交易记录的构造方法。
      *
-     * @param barSeries            the bar series
-     * @param tradingRecord        the trading record
-     * @param openPositionHandling how to handle open positions
+     * @param barSeries            K 线序列
+     * @param tradingRecord        交易记录
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public CumulativePnL(BarSeries barSeries, TradingRecord tradingRecord, OpenPositionHandling openPositionHandling) {
@@ -170,13 +166,11 @@ public final class CumulativePnL implements PerformanceIndicator {
     }
 
     /**
-     * Calculates the cumulative PnL for a single position.
+     * 计算单个持仓的累积 PnL。
      *
-     * @param position   the position
-     * @param finalIndex the final index to calculate up to
-     * @throws ConcurrentModificationException if a bar this curve was materialized
-     *                                         from was evicted, replaced or updated
-     *                                         since
+     * @param position   持仓
+     * @param finalIndex 需要计算的最终索引
+     * @throws ConcurrentModificationException 若生成曲线时使用的 K 线此后被移除、替换或更新，则抛出此异常
      * @since 0.22.2
      */
     @Override
@@ -255,9 +249,7 @@ public final class CumulativePnL implements PerformanceIndicator {
     /**
      * {@inheritDoc}
      * <p>
-     * Returns the cumulative PnL at the given absolute bar index. Indices outside
-     * the window materialized by the underlying series resolve to the neutral value
-     * zero.
+     * 返回给定绝对 K 线索引处的累计 PnL 值。超出基础资产系列所呈现窗口范围的索引将转换为零值。
      *
      * @since 0.19
      */
@@ -267,8 +259,7 @@ public final class CumulativePnL implements PerformanceIndicator {
     }
 
     /**
-     * @return values over the captured materialized window, independent of later
-     *         changes to the borrowed series bounds
+     * @return 在捕获的实体窗口期间的值，不受借入序列边界后续更改的影响
      * @since 0.25.1
      */
     @Override
@@ -328,10 +319,9 @@ public final class CumulativePnL implements PerformanceIndicator {
     }
 
     /**
-     * Returns the number of values captured in the materialized window, unaffected
-     * by later changes to the borrowed series.
+     * 返回在实体化窗口中捕获的值的数量，不受后续对借用序列的更改影响。
      *
-     * @return the materialized value count
+     * @return 已变现的价值计数
      * @since 0.19
      */
     public int getSize() {
@@ -339,7 +329,7 @@ public final class CumulativePnL implements PerformanceIndicator {
     }
 
     /**
-     * @return the equity curve mode used for this cumulative PnL
+     * @return 用于此累积数据的 PnL 模式
      * @since 0.22.2
      */
     @Override

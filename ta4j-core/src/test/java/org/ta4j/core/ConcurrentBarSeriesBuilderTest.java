@@ -27,7 +27,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Comprehensive unit tests for {@link ConcurrentBarSeriesBuilder}.
+ * {@link ConcurrentBarSeriesBuilder} 的全面单元测试。
  *
  * @since 0.22.2
  */
@@ -37,7 +37,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         super(numFactory);
     }
 
-    // ==================== Constructor and Defaults Tests ====================
+    // ========== 构造方法和默认值测试 ==========
 
     @Test
     public void testDefaultConstructor() {
@@ -59,7 +59,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         assertTrue(series.barBuilderFactory() instanceof TimeBarBuilderFactory);
     }
 
-    // ==================== withName() Tests ====================
+    // ========== withName() 测试 ==========
 
     @Test
     public void testWithName() {
@@ -89,7 +89,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         assertSame(builder, result);
     }
 
-    // ==================== withBars() Tests ====================
+    // ========== withBars() 测试 ==========
 
     @Test
     public void testWithBars() {
@@ -199,11 +199,11 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         ConcurrentBarSeriesBuilder builder = new ConcurrentBarSeriesBuilder().withName("testWithBarsCreatesCopySeries")
                 .withBars(barsCopy);
 
-        // Modify original list
+        // 修改原始列表
         barsCopy.add(createTestBar(3));
 
         ConcurrentBarSeries series = builder.build();
-        assertEquals(3, series.getBarCount()); // Should still be 3, not 4
+        assertEquals(3, series.getBarCount()); // 仍应为 3，而非 4
     }
 
     @Test
@@ -213,7 +213,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         assertSame(builder, result);
     }
 
-    // ==================== withNumFactory() Tests ====================
+    // ========== withNumFactory() 测试 ==========
 
     @Test
     public void testWithNumFactory() {
@@ -234,7 +234,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         assertSame(builder, result);
     }
 
-    // ==================== withBarBuilderFactory() Tests ====================
+    // ========== withBarBuilderFactory() 测试 ==========
 
     @Test
     public void testWithBarBuilderFactory() {
@@ -255,7 +255,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         assertSame(builder, result);
     }
 
-    // ==================== withMaxBarCount() Tests ====================
+    // ========== withMaxBarCount() 测试 ==========
 
     @Test
     public void testWithMaxBarCount() {
@@ -279,7 +279,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
 
     @Test
     public void testWithMaxBarCountZero() {
-        // Maximum bar count must be strictly positive
+        // 最大 K 线数量必须严格为正数
         assertThrows(IllegalArgumentException.class,
                 () -> new ConcurrentBarSeriesBuilder().withName("testWithMaxBarCountZeroSeries")
                         .withMaxBarCount(0)
@@ -288,7 +288,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
 
     @Test
     public void testWithMaxBarCountNegative() {
-        // Maximum bar count must be strictly positive
+        // 最大 K 线数量必须严格为正数
         assertThrows(IllegalArgumentException.class,
                 () -> new ConcurrentBarSeriesBuilder().withName("testWithMaxBarCountNegativeSeries")
                         .withMaxBarCount(-1)
@@ -322,7 +322,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         assertSame(numFactory, series.numFactory());
         assertSame(factory, series.barBuilderFactory());
         assertEquals(50, series.getMaximumBarCount());
-        // Constrained state is internal and not exposed via public API
+        // 受限状态是内部的，不通过公共 API 公开
     }
 
     @Test
@@ -347,7 +347,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         assertEquals(75, series.getMaximumBarCount());
     }
 
-    // ==================== Builder Reset After Build Tests ====================
+    // ========== 构建后重置测试 ==========
 
     @Test
     public void testBuilderResetsAfterBuild() {
@@ -356,13 +356,13 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         ConcurrentBarSeries first = builder.build();
         assertEquals("First", first.getName());
         assertEquals(100, first.getMaximumBarCount());
-        // Constrained state is internal and not exposed via public API
+        // 受限状态是内部的，不通过公共 API 公开
 
-        // Builder should be reset, so second build should use defaults
+        // 构建器应该被重置，因此第二次构建应该使用默认设置
         ConcurrentBarSeries second = builder.build();
         assertEquals("unnamed_series", second.getName());
         assertEquals(Integer.MAX_VALUE, second.getMaximumBarCount());
-        // Constrained state is internal and not exposed via public API
+        // 受限状态是内部的，不通过公共 API 公开
     }
 
     @Test
@@ -375,12 +375,12 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         ConcurrentBarSeries first = builder.build();
         assertEquals(3, first.getBarCount());
 
-        // Builder should be reset, so second build should be empty
+        // 构建器应被重置，因此第二次构建应为空
         ConcurrentBarSeries second = builder.withName("testBuilderResetsBarsAfterBuildSeries").build();
         assertEquals(0, second.getBarCount());
     }
 
-    // ==================== Build with All Configurations Tests ====================
+    // ========== 使用所有配置进行测试 ==========
 
     @Test
     public void testBuildWithAllConfigurations() {
@@ -403,7 +403,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         assertSame(customNumFactory, series.numFactory());
         assertSame(customBarFactory, series.barBuilderFactory());
         assertEquals(200, series.getMaximumBarCount());
-        // Constrained state is internal and not exposed via public API
+        // 受限状态是内部的，不通过公共 API 公开
         assertFalse(series.isEmpty());
     }
 
@@ -427,11 +427,11 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         assertSame(customNumFactory, series.numFactory());
         assertSame(customBarFactory, series.barBuilderFactory());
         assertEquals(50, series.getMaximumBarCount());
-        // Constrained state is internal and not exposed via public API
+        // 受限状态是内部的，不通过公共 API 公开
         assertTrue(series.isEmpty());
     }
 
-    // ==================== Multiple Builds Tests ====================
+    // ========== 多次构建测试 ==========
 
     @Test
     public void testMultipleBuilds() {
@@ -448,7 +448,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         assertEquals(2, series3.getBarCount());
     }
 
-    // ==================== Edge Cases Tests ====================
+    // ========== 边缘案例测试 ==========
 
     @Test
     public void testBuildWithSingleBar() {
@@ -482,12 +482,11 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
                 .withMaxBarCount(5)
                 .build();
 
-        // Max bar count is applied immediately, so only 5 bars should remain
-        // When bars are removed, beginIndex is adjusted based on removedBarsCount
+        // Max 条数立即生效，因此应仅保留 5 条条。当条数被移除时，beginIndex 会根据 removedBarsCount 进行调整。
         assertEquals(5, series.getBarCount());
         assertEquals(5, series.getMaximumBarCount());
-        assertEquals(5, series.getBeginIndex()); // Adjusted after removing 5 bars
-        assertEquals(9, series.getEndIndex()); // End index remains at 9 (original last bar)
+        assertEquals(5, series.getBeginIndex()); // 在移除 5 根 K 线后进行调整
+        assertEquals(9, series.getEndIndex()); // 索引末尾保持为 9（原始最后一根 K 线）。
         assertEquals(5, series.getRemovedBarsCount());
     }
 
@@ -499,7 +498,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         assertTrue(series instanceof ConcurrentBarSeries);
     }
 
-    // ==================== Null Parameter Handling Tests ====================
+    // ========== 空参数处理测试 ==========
 
     @Test
     public void testWithBarsNull() {
@@ -510,24 +509,22 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
 
     @Test
     public void testWithNumFactoryNull() {
-        // Null numFactory should be accepted (will use default or fail at build time)
-        // Actually, looking at the implementation, it just assigns null
-        // Let's verify it doesn't throw immediately
+        // Null numFactory 应该被接受（在构建时会使用默认值或失败）。实际上，从实现来看，它只是将变量赋值为
+        // null。让我们验证一下它不会立即抛出异常。
         ConcurrentBarSeriesBuilder builder = new ConcurrentBarSeriesBuilder();
         builder.withNumFactory(null);
-        // Build will likely fail, but builder accepts null
+        // 工程可能会失败，但建筑工人可以接受零。
     }
 
     @Test
     public void testWithBarBuilderFactoryNull() {
-        // Null barBuilderFactory should be accepted (will use default or fail at build
-        // time)
+        // 应接受 Null barBuilderFactory（将在构建过程中使用默认值或失败）
         ConcurrentBarSeriesBuilder builder = new ConcurrentBarSeriesBuilder();
         builder.withBarBuilderFactory(null);
-        // Build will likely fail, but builder accepts null
+        // 工程可能会失败，但建筑工人可以接受零。
     }
 
-    // ==================== Builder State Isolation Tests ====================
+    // ========== 构建器状态隔离测试 ==========
 
     @Test
     public void testBuilderStateIsolation() {
@@ -540,23 +537,23 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
 
         ConcurrentBarSeries series1 = builder.build();
 
-        // Modify builder for second series
+        // 修改第二序列的构建器
         builder.withName("Test2").withBars(bars2).withMaxBarCount(200);
 
         ConcurrentBarSeries series2 = builder.build();
 
-        // First series should be unaffected
+        // 第一个序列不应受到影响
         assertEquals("Test1", series1.getName());
         assertEquals(3, series1.getBarCount());
         assertEquals(100, series1.getMaximumBarCount());
 
-        // Second series should have new values
+        // 第二个系列应该有新的值
         assertEquals("Test2", series2.getName());
         assertEquals(5, series2.getBarCount());
         assertEquals(200, series2.getMaximumBarCount());
     }
 
-    // ==================== Default BarBuilderFactory Tests ====================
+    // ========== 默认 BarBuilderFactory 测试 ==========
 
     @Test
     public void testDefaultBarBuilderFactory() {
@@ -574,12 +571,12 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
                 .build();
         BarBuilderFactory factory = series.barBuilderFactory();
 
-        // Default factory should create realtime bars (TimeBarBuilderFactory(true))
+        // 默认工厂应生成实时 K 线（TimeBarBuilderFactory(true)）
         BarBuilder builder = factory.createBarBuilder(series);
         assertNotNull(builder);
     }
 
-    // ==================== UNNAMED_SERIES_NAME Constant Tests ====================
+    // ========== UNNAMED_SERIES_NAME 常量测试 ==========
 
     @Test
     public void testUnnamedSeriesNameConstant() {
@@ -590,7 +587,7 @@ public class ConcurrentBarSeriesBuilderTest extends AbstractIndicatorTest<BarSer
         assertEquals("unnamed_series", series2.getName());
     }
 
-    // ==================== Helper Methods ====================
+    // ========== 辅助方法 ==========
 
     private List<Bar> createTestBars(int count) {
         List<Bar> bars = new ArrayList<>();

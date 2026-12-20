@@ -60,51 +60,34 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
- * Performance tuning harness for backtesting large numbers of strategies.
+ * 性能调优用于回测大量策略。
  * <p>
- * This class provides a comprehensive tool for optimizing backtest performance
- * by systematically testing different parameter combinations and identifying
- * optimal settings for your hardware and dataset. It helps tune several
- * interrelated performance parameters:
+ * 这个类提供了一个全面的工具，通过系统地测试不同的参数组合，并识别适合您硬件和数据集的最佳设置，来优化回测性能。它有助于调整几个相互关联的性能参数：
  * <ul>
- * <li><b>Strategy count:</b> How many strategies to evaluate in a single
- * backtest run</li>
- * <li><b>Bar series size:</b> Number of bars to use (last-N bars from the
- * dataset)</li>
- * <li><b>Maximum bar count hint:</b> Indicator cache window size via
- * {@link BarSeries#getMaximumBarCount()} to control memory usage</li>
- * <li><b>JVM heap size:</b> Optional: fork child JVMs with different heap sizes
- * to find optimal memory configuration</li>
+ * <li><b>策略数量：</b> 在单次回测中需要评估的策略数量</li>
+ * <li><b>K 线序列大小：</b> 使用的 K 线数量（从数据集中选取最后N 根 K 线）</li>
+ * <li><b>最大 K 线数量提示：</b> 通过 {@link BarSeries#getMaximumBarCount()}
+ * 控制指标缓存窗口大小，以控制内存使用</li>
+ * <li><b>JVM 堆内存大小：</b> 可选：使用具有不同堆内存大小的子 JVM 来寻找最佳的内存配置</li>
  * </ul>
  * <p>
- * The harness uses a non-trivial NetMomentumIndicator-based strategy workload
- * to make garbage collection (GC) and caching behavior visible. It
- * automatically detects non-linear performance degradation (e.g., excessive GC
- * overhead or slowdown beyond expected scaling) and recommends optimal
- * parameter combinations.
+ * 该工具使用基于 NetMomentumIndicator
+ * 的非平凡策略来优化垃圾回收和缓存行为。它能够自动检测非线性性能下降（例如，过高的垃圾回收开销或超出预期的增长速度），并推荐最佳的参数组合。
  * <p>
- * <h2>Execution Modes</h2>
+ * <h2>执行模式</h2>
  * <p>
- * The harness supports four execution modes:
+ * 该工具支持四种执行模式：
  * <ol>
- * <li><b>Run Once (default):</b> Execute a single backtest with specified
- * parameters. Useful for quick performance checks or production runs with known
- * optimal settings.</li>
- * <li><b>Tune In-Process:</b> Run multiple backtests with varying parameters to
- * find optimal settings. Tests different strategy counts, bar counts, and
- * maximum bar count hints systematically.</li>
- * <li><b>Tune Across Heaps:</b> Fork child JVMs with different heap sizes to
- * test memory configuration impact. Each child JVM runs a full tuning
- * cycle.</li>
- * <li><b>Throughput Control:</b> Run a fixed strategy/bar/cache matrix and
- * write {@code matrix_performance.json} with cells/min and hypotheses/min for
- * reproducible before/after comparisons.</li>
+ * <li><b>运行一次 (默认):</b> 使用指定参数执行一次回测。适用于快速性能检查或已知最优设置下的生产环境运行。</li>
+ * <li><b>进程内调优：</b>通过不同的参数运行多个回测，以找出最佳设置。系统地测试不同的策略计数、K 线计数以及最大 K 线数量提示。</li>
+ * <li><b>跨堆调优：</b> 通过不同堆大小的子 JVM 来测试内存配置的影响。每个子 JVM 运行一个完整的调优周期。</li>
+ * <li><b>吞吐量控制：</b> 运行固定策略/K 线/缓存矩阵，并编写
+ * {@code matrix_performance.json}，其中包含单元格/分钟和假设/分钟，以便进行前后对比。</li>
  * </ol>
  * <p>
- * <h2>Usage Examples</h2>
+ * <h2>使用示例</h2>
  * <p>
- * <h3>Example 1: Quick Performance Check</h3> Run a single backtest with 1000
- * strategies on the last 2000 bars:
+ * <h3>示例 1：快速检查性能</h3> 在最近 2,000 根 K 线上对 1,000 个策略执行一次回测：
  *
  * <pre>{@code
  * java BacktestPerformanceTuningHarness \
@@ -113,8 +96,7 @@ import java.util.function.Consumer;
  *   --executionMode full
  * }</pre>
  * <p>
- * <h3>Example 2: Find Optimal Settings</h3> Run a tuning cycle to find optimal
- * parameters for your hardware:
+ * <h3>示例 2：寻找最优设置。</h3> 运行调整周期以找出硬件的最优参数：
  *
  * <pre>{@code
  * java BacktestPerformanceTuningHarness \
@@ -128,12 +110,9 @@ import java.util.function.Consumer;
  *   --topK 20
  * }</pre>
  *
- * This will test strategy counts from 2000 to 20000 (in steps of 2000) across
- * different bar counts and maximum bar count hints, then recommend the best
- * configuration.
+ * 这将测试策略在 2000 到 20000 之间的计数（以 2000 为步长），涵盖不同的 K 线计数和最大 K 线数量提示，然后推荐最佳配置。
  * <p>
- * <h3>Example 3: Test Different Heap Sizes</h3> Test performance across
- * different JVM heap sizes:
+ * <h3>示例 3：测试不同堆大小</h3> 比较不同 JVM 堆大小下的性能：
  *
  * <pre>{@code
  * java BacktestPerformanceTuningHarness \
@@ -144,11 +123,9 @@ import java.util.function.Consumer;
  *   --topK 20
  * }</pre>
  *
- * This forks separate JVMs with 4GB, 8GB, and 16GB heaps, running a full tuning
- * cycle in each.
+ * 这些分支分别针对配备 4GB、8GB 和 16GB 内存的 JVM，每个分支都运行了完整的调优周期。
  * <p>
- * <h3>Example 4: Production Run with Optimal Settings</h3> After tuning, use
- * the recommended settings for a production run:
+ * <h3>示例 4：使用最优配置运行生产任务</h3> 调优后，使用推荐配置执行生产任务：
  *
  * <pre>{@code
  * java BacktestPerformanceTuningHarness \
@@ -160,11 +137,9 @@ import java.util.function.Consumer;
  *   --progress
  * }</pre>
  *
- * The {@code --progress} flag enables progress logging with memory usage
- * information.
+ * {@code --progress} 标志支持记录进度信息及内存使用情况。
  * <p>
- * <h3>Example 5: Fixed Throughput Matrix</h3> Produce parseable throughput
- * telemetry for a fixed matrix:
+ * <h3>示例 5：固定吞吐量矩阵</h3> 为固定矩阵生成可解析的吞吐量遥测数据：
  *
  * <pre>{@code
  * java BacktestPerformanceTuningHarness \
@@ -178,148 +153,115 @@ import java.util.function.Consumer;
  *   --parallelism 1
  * }</pre>
  * <p>
- * <h2>Performance Tuning Workflow</h2>
+ * <h2>性能调优工作流图</h2>
  * <ol>
- * <li><b>Initial Exploration:</b> Start with a broad tuning run to identify
- * promising regions:
+ * <li><b>初步探索：</b>从广泛的调整阶段开始，以识别有潜力的区域：
  *
  * <pre>{@code --tune --tuneStrategyStart 1000 --tuneStrategyStep 5000 --tuneStrategyMax 50000}</pre>
  *
  * </li>
- * <li><b>Fine-Tuning:</b> Narrow down to the promising region with smaller
- * steps:
+ * <li><b>微调：</b> 以较小的步长将范围缩小到有潜力的区域：
  *
  * <pre>{@code --tune --tuneStrategyStart 8000 --tuneStrategyStep 1000 --tuneStrategyMax 15000}</pre>
  *
  * </li>
- * <li><b>Memory Optimization:</b> Test different maximum bar count hints to
- * balance memory and performance:
+ * <li><b>内存优化：</b> 测试不同的最大 K 线数量提示，以平衡内存和性能：
  *
  * <pre>{@code --tune --tuneMaxBarCountHints 0,256,512,1024,2048,4096}</pre>
  *
  * </li>
- * <li><b>Heap Size Testing:</b> If memory is a concern, test different heap
- * sizes:
+ * <li><b>堆大小测试：</b> 如果内存是一个问题，请测试不同的堆大小：
  *
  * <pre>{@code --tuneHeaps 2g,4g,8g,16g}</pre>
  *
  * </li>
  * </ol>
  * <p>
- * <h2>Understanding Results</h2>
+ * <h2>理解结果</h2>
  * <p>
- * The harness outputs several types of information:
+ * 该工具会输出几种类型的信息：
  * <ul>
- * <li><b>HARNESS_RESULT:</b> JSON-formatted results for each run, including
- * runtime statistics, GC overhead, heap usage, and work units (strategies ×
- * bars)</li>
- * <li><b>RECOMMENDED_SETTINGS:</b> Optimal parameter combinations based on
- * linear performance behavior (before non-linear degradation is detected)</li>
- * <li><b>Non-linear detection:</b> When performance degrades beyond expected
- * scaling (excessive GC overhead or slowdown ratio), the harness flags this and
- * recommends staying below that threshold</li>
+ * <li><b>HARNESS_RESULT:</b> 每次运行的 JSON 格式结果，包括运行时间统计、GC 开销、堆使用情况以及工作单元数（策略×根 K
+ * 线）</li>
+ * <li><b>RECOMMENDED_SETTINGS:</b> 基于线性性能特性的最优参数组合（在检测到非线性退化之前）</li>
+ * <li><b>非线性检测：</b> 当性能下降超过预期范围时（如 GC 开销过高或减速比率过高），系统会标记此情况，并建议保持低于该阈值。</li>
  * </ul>
  * <p>
- * <h2>Strategy Generation</h2>
+ * <h2>策略生成</h2>
  * <p>
- * The harness generates strategies using a grid search over
- * NetMomentumIndicator parameters:
+ * 该工具通过 NetMomentumIndicator 参数的网格搜索来生成策略：
  * <ul>
- * <li>RSI bar count: 7 to 49 (increment: 7)</li>
- * <li>Momentum timeframe: 100 to 400 (increment: 100)</li>
- * <li>Rebound entry threshold: 0 to 1500 (increment: 250)</li>
- * <li>Exhaustion exit threshold: -2000 to 0 (increment: 250)</li>
- * <li>Decay factor: 0.9 to 1.0 (increment: 0.02)</li>
+ * <li>RSI 周期：7 至 49 根 K 线（递增：7）</li>
+ * <li>动量时间周期：100 到 400（增量：100）</li>
+ * <li>反弹开仓阈值：0 到 1500（递增间隔为 250）。</li>
+ * <li>衰竭平仓阈值：-2000 到 0（递增幅度：250）</li>
+ * <li>衰减因子：0.9 到 1.0（增量：0.02）</li>
  * </ul>
- * This generates approximately 10,416 unique strategy combinations. When fewer
- * strategies are requested, the harness samples from this grid. When more are
- * requested, it repeats the grid with different repetition markers.
+ * 这大约会产生 10,416
+ * 种独特的策略组合。当请求的策略数量较少时，系统会从这个网格中选择样本。当请求的策略数量较多时，系统会重复这个网格，并使用不同的重复标记。
  * <p>
- * <h2>Command-Line Options</h2>
+ * <h2>命令行选项</h2>
  * <p>
- * Run with {@code --help} to see all available options. Key options include:
+ * 使用 {@code --help} 运行以查看所有可用选项。关键选项包括：
  * <ul>
- * <li>{@code --dataset <file>}: OHLC data file (default:
- * Coinbase-ETH-USD-PT1D-20160517_20251028.json)</li>
- * <li>{@code --strategies <N>}: Number of strategies to test (default: full
- * grid ~10,416)</li>
- * <li>{@code --barCount <N>}: Number of bars to use (default: full series)</li>
- * <li>{@code --maxBarCountHint <N>}: Maximum bar count hint for indicator
- * caching (0 = disabled)</li>
- * <li>{@code --executionMode full|topK}: Execution mode (default: full)</li>
- * <li>{@code --topK <N>}: Number of top strategies to keep when using topK mode
- * (default: 20)</li>
- * <li>{@code --tune}: Enable tuning mode</li>
- * <li>{@code --tuneStrategyStart <N>}: Starting strategy count for tuning
- * (default: 2000)</li>
- * <li>{@code --tuneStrategyStep <N>}: Strategy count increment for tuning
- * (default: 2000)</li>
- * <li>{@code --tuneStrategyMax <N>}: Maximum strategy count for tuning
- * (default: 20000)</li>
- * <li>{@code --tuneBarCounts <csv>}: Bar counts to test (default:
- * 500,1000,2000,full)</li>
- * <li>{@code --tuneMaxBarCountHints <csv>}: Maximum bar count hints to test
- * (default: 0,512,1024,2048)</li>
- * <li>{@code --nonlinearGcOverhead <0..1>}: GC overhead threshold for
- * non-linear detection (default: 0.25)</li>
- * <li>{@code --nonlinearSlowdownRatio <x>}: Slowdown ratio threshold for
- * non-linear detection (default: 1.25)</li>
- * <li>{@code --tuneHeaps <csv>}: Heap sizes to test (e.g., 4g,8g,16g)</li>
- * <li>{@code --throughputControl}: Write fixed-matrix throughput artifacts</li>
- * <li>{@code --throughputOutputDir}: Artifact directory for throughput control
- * mode</li>
- * <li>{@code --matrixStrategyCounts <csv>}: Strategy-count cells for throughput
- * mode</li>
- * <li>{@code --matrixBarCounts <csv>}: Bar-count cells for throughput mode;
- * accepts {@code full}</li>
- * <li>{@code --matrixMaxBarCountHints <csv>}: Maximum-bar-count hint cells for
- * throughput mode</li>
- * <li>{@code --parallelism <auto|N>}: Throughput matrix cell fan-out</li>
- * <li>{@code --progress}: Enable progress logging with memory information</li>
- * <li>{@code --pauseBetweenRuns}: Yield between tuning runs (default:
- * true)</li>
+ * <li>{@code --dataset <file>}：OHLC 数据文件（默认：
+ * Coinbase-ETH-USD-PT1D-20160517_20251028.json）</li>
+ * <li>{@code --strategies <N>}: 需要测试的策略数量（默认：全网格约 10,416 种）</li>
+ * <li>{@code --barCount <N>}：使用的 K 线数量（默认：完整系列）</li>
+ * <li>{@code --maxBarCountHint <N>}：用于指标缓存的最大 K 线数量提示（0 = 禁用）</li>
+ * <li>{@code --executionMode full|topK}：执行模式（默认：完全模式）</li>
+ * <li>{@code --topK <N>}: 在启用 topK 模式时保留的排名靠前的策略数量（默认：20）</li>
+ * <li>{@code --tune}：启用调整模式</li>
+ * <li>{@code --tuneStrategyStart <N>}: 用于调优的策略计数（默认：2000）</li>
+ * <li>{@code --tuneStrategyStep <N>}：用于调优的策略计数增加量（默认值：2000）</li>
+ * <li>{@code --tuneStrategyMax <N>}: 用于调优的最大策略数量（默认：20000）</li>
+ * <li>{@code --tuneBarCounts <csv>}: K 线用于测试（默认设置： 500,1000,2000,full）</li>
+ * <li>{@code --tuneMaxBarCountHints <csv>}：最大 K 线数量提示用于测试（默认：0, 512, 1024,
+ * 2048）</li>
+ * <li>{@code --nonlinearGcOverhead <0..1>}: 用于非线性检测的 GC 开销阈值（默认：0.25）</li>
+ * <li>{@code --nonlinearSlowdownRatio <x>}：非线性检测的速度下降阈值（默认：1.25）</li>
+ * <li>{@code --tuneHeaps <csv>}: 要测试的堆内存大小（例如，4GB、8GB、16GB）</li>
+ * <li>{@code --throughputControl}：固定矩阵吞吐量相关文件</li>
+ * <li>{@code --throughputOutputDir}: 吞吐量控制模式下的构建产物目录</li>
+ * <li>{@code --matrixStrategyCounts <csv>}: 策略计数单元格用于吞吐量模式</li>
+ * <li>{@code --matrixBarCounts <csv>}: 用于吞吐量模式的 K 线计数单元格； 接受 {@code full}</li>
+ * <li>{@code --matrixMaxBarCountHints <csv>}: 吞吐量模式下的最大 K 线数量提示单元格</li>
+ * <li>{@code --parallelism <auto|N>}: 吞吐量矩阵扇出</li>
+ * <li>{@code --progress}：启用带有内存信息的进度日志记录</li>
+ * <li>{@code --pauseBetweenRuns}: 在两次调优运行之间暂停（默认 true）</li>
  * </ul>
  * <p>
- * <h2>Performance Notes</h2>
+ * <h2>性能说明</h2>
  * <ul>
- * <li>The default parameter ranges generate ~10,000+ strategies.
- * BacktestExecutor automatically uses batch processing for large strategy
- * counts (&gt;1000) to prevent memory exhaustion.</li>
- * <li>If execution is too slow, consider:
+ * <li>默认的参数范围可以生成约 10,000 种策略。 BacktestExecutor
+ * 会自动使用批处理方式来处理大量策略计算的情况（&gt;1000），以避免内存耗尽的问题。</li>
+ * <li>如果执行速度过慢，请考虑以下情况：
  * <ol>
- * <li>Increasing increment values to reduce grid density</li>
- * <li>Narrowing MIN/MAX ranges based on preliminary results</li>
- * <li>Using coarser increments for initial exploration, then fine-tuning
- * promising regions</li>
+ * <li>增加增量值以减少网格密度。</li>
+ * <li>根据初步结果缩小 MIN/MAX 范围</li>
+ * <li>采用较粗的增量进行初步探索，然后对有前景的区域进行微调。</li>
  * </ol>
  * </li>
- * <li>The harness performs a warm-up run before tuning to stabilize JVM
- * performance metrics.</li>
- * <li>Non-linear behavior detection helps identify when increasing strategy
- * count or bar count causes performance to degrade beyond expected linear
- * scaling.</li>
+ * <li>在调整之前， harness 会进行一段预热运行，以稳定 JVM 的性能指标。</li>
+ * <li>非线性行为检测有助于识别何时增加策略数量或 K 线数量会导致性能下降，超出预期的线性增长。</li>
  * </ul>
  * <p>
- * <h2>See Also</h2>
+ * <h2>另见：</h2>
  * <ul>
  * <li>{@link BacktestExecutionResult#getTopStrategies(int, AnalysisCriterion...)}
- * - Method for retrieving top-performing strategies</li>
- * <li>{@link BacktestExecutor} - The underlying executor used for
- * backtesting</li>
- * <li>{@link BarSeries#getMaximumBarCount()} - Maximum bar count hint for
- * indicator caching</li>
+ * - 用于检索表现最佳策略的方法</li>
+ * <li>{@link BacktestExecutor} - 用于回测的基础执行器。</li>
+ * <li>{@link BarSeries#getMaximumBarCount()} - 指标缓存的最大 K 线数量提示</li>
  * </ul>
  */
 public class BacktestPerformanceTuningHarness {
 
-    // PERFORMANCE NOTE: The current ranges generate ~10,500+ strategies.
-    // BacktestExecutor automatically uses batch processing for large strategy
-    // counts (>1000)
-    // to prevent memory exhaustion. If execution is still too slow, consider:
-    // 1. Increasing INCREMENT values to reduce grid density
-    // 2. Narrowing MIN/MAX ranges based on preliminary results
-    // 3. Using coarser increments for initial exploration, then fine-tuning
-    // promising regions
+    // 性能说明：当前范围可生成约 10,500 种策略。
+    // BacktestExecutor 会自动使用批处理处理来应对大量策略计数（>1000）的情况，以防止内存耗尽。如果执行速度仍然过慢，请考虑以下方法：
+    // 1. 增加 INCREMENT 值以降低网格密度
+    // 2. 根据初步结果，缩小 MIN/MAX 范围
+    // 3. 采用较粗的增量进行初步探索，然后进行微调。
+    // 有前景的区域
     private static final int RSI_BARCOUNT_INCREMENT = 7;
     private static final int RSI_BARCOUNT_MIN = 7;
     private static final int RSI_BARCOUNT_MAX = 49;
@@ -369,33 +311,31 @@ public class BacktestPerformanceTuningHarness {
             .create();
 
     /**
-     * Main entry point for the performance tuning harness.
+     * 性能调优工具的主要入口点。
      * <p>
-     * Parses command-line arguments and executes the requested operation:
+     * 解析命令行参数并执行所请求的操作：
      * <ul>
-     * <li>If {@code --help} is specified, prints usage information and exits</li>
-     * <li>If {@code --tuneHeaps} is specified, forks child JVMs with different heap
-     * sizes and runs tuning in each</li>
-     * <li>If {@code --tune} is specified, runs an in-process tuning cycle to find
-     * optimal parameters</li>
-     * <li>Otherwise, runs a single backtest with the specified parameters</li>
+     * <li>如果指定了 {@code --help}，则打印使用信息并退出</li>
+     * <li>如果指定了 {@code --tuneHeaps}，则使用具有不同堆大小的子 JVM，并在每个 JVM 中执行调优操作。</li>
+     * <li>如果指定了 {@code --tune}，则会运行一个过程性调整周期，以找出最佳参数。</li>
+     * <li>否则，将使用指定参数运行一次回测</li>
      * </ul>
      * <p>
-     * Example usage:
+     * 示例用法：
      *
      * <pre>{@code
-     * // Single run
+     * // 单次运行
      * java BacktestPerformanceTuningHarness --strategies 1000 --barCount 2000
      *
-     * // Tuning mode
+     * // 调优模式
      * java BacktestPerformanceTuningHarness --tune --tuneStrategyMax 20000
      *
-     * // Cross-heap tuning
+     * // 交叉堆调整
      * java BacktestPerformanceTuningHarness --tuneHeaps 4g,8g,16g
      * }</pre>
      *
-     * @param args Command-line arguments (see {@code --help} for full list)
-     * @throws Exception If an error occurs during execution
+     * @param args 命令行参数（参见 {@code --help} 以获取完整列表）
+     * @throws Exception 如果在执行过程中出现错误
      */
     public static void main(String[] args) throws Exception {
         HarnessCli cli = HarnessCli.parse(args);
@@ -513,24 +453,22 @@ public class BacktestPerformanceTuningHarness {
     }
 
     /**
-     * Executes a single backtest run with the specified configuration.
+     * 执行一次基于指定配置的回测运行。
      * <p>
-     * This method:
+     * 该方法：
      * <ol>
-     * <li>Slices the base series to the requested bar count</li>
-     * <li>Applies the maximum bar count hint if specified</li>
-     * <li>Creates the requested number of strategies</li>
-     * <li>Executes the backtest with progress monitoring</li>
-     * <li>Captures performance metrics (GC, heap, runtime statistics)</li>
-     * <li>Logs results in JSON format with the {@code HARNESS_RESULT:} prefix</li>
+     * <li>将基础序列按请求的 K 线数量进行分割</li>
+     * <li>如果指定了，则应用最大 K 线数量提示。</li>
+     * <li>创建所需数量的策略</li>
+     * <li>执行回测，并监控进度</li>
+     * <li>捕获性能指标（内存占用、堆内存、运行统计）</li>
+     * <li>以 JSON 格式记录结果，前缀为 {@code HARNESS_RESULT:}</li>
      * </ol>
      *
-     * @param baseSeries The base bar series to use
-     * @param config     Configuration for this run (strategy count, bar count,
-     *                   execution mode, etc.)
-     * @return A {@link RunOutcome} containing both the execution result and
-     *         performance metrics
-     * @throws NullPointerException If baseSeries or config is null
+     * @param baseSeries 要使用的基准 K 线序列
+     * @param config     本次运行的配置（策略数量、K 线数量、执行模式等）。
+     * @return 包含执行结果和性能指标的一个 {@link RunOutcome}
+     * @throws NullPointerException 如果 baseSeries 或配置为 null
      */
     private static RunOutcome runOnce(BarSeries baseSeries, RunOnceConfig config) {
         Objects.requireNonNull(baseSeries, "baseSeries must not be null");
@@ -677,22 +615,20 @@ public class BacktestPerformanceTuningHarness {
     }
 
     /**
-     * Selects the best recommendation from a list of variant tuning results.
+     * 从一系列变体调优结果中选择最佳推荐方案。
      * <p>
-     * The best recommendation is determined by:
+     * 最佳推荐由以下因素决定：
      * <ol>
-     * <li>Highest work units (strategies × bars) - indicates most work done
-     * efficiently</li>
-     * <li>Highest strategy count (tie-breaker)</li>
-     * <li>Highest bar count (tie-breaker)</li>
-     * <li>Highest effective maximum bar count hint (tie-breaker)</li>
+     * <li>最高工作单元（策略×K 线）——表示最有效率地完成的工作数量。</li>
+     * <li>最高策略数量（决胜标准）</li>
+     * <li>最高 K 线数量（决胜条件）</li>
+     * <li>最高有效最大 K 线数量提示（决胜条件）</li>
      * </ol>
      * <p>
-     * Only results with a non-null {@code lastLinear} (indicating successful linear
-     * performance) are considered.
+     * 仅考虑那些具有非空 {@code lastLinear} 的结果（表示线性性能测试成功）。
      *
-     * @param results List of variant tuning results to evaluate
-     * @return The best recommendation, or null if no valid results are found
+     * @param results 待评估的变体调优结果列表
+     * @return 最佳推荐，如果没有有效结果则为空
      */
     static RunResult selectBestRecommendation(List<VariantTuningResult> results) {
         if (results == null || results.isEmpty()) {
@@ -796,33 +732,30 @@ public class BacktestPerformanceTuningHarness {
     }
 
     /**
-     * Determines if performance has degraded non-linearly between two runs.
+     * 确定两次运行之间性能是否出现非线性下降。
      * <p>
-     * Non-linear behavior is detected when either:
+     * 当出现以下情况时，可检测到非线性行为：
      * <ul>
-     * <li>GC overhead exceeds the threshold (default: 25% of total runtime)</li>
-     * <li>Normalized slowdown ratio exceeds the threshold (default: 1.25x)</li>
+     * <li>GC 开销超过阈值（默认：总运行时间的 25%）</li>
+     * <li>归一化减速比率超过阈值（默认：1.25 倍）</li>
      * </ul>
      * <p>
-     * The normalized slowdown ratio is calculated as:
+     * 归一化的减速比率计算如下：
      *
      * <pre>{@code
      * (runtimeRatio / workRatio)
      * }</pre>
      *
-     * where runtimeRatio is the ratio of runtimes and workRatio is the ratio of
-     * work units (strategies × bars). A value greater than 1.0 indicates that
-     * runtime increased faster than work, suggesting non-linear scaling.
+     * 其中，runtimeRatio 是运行时间的比例，workRatio 是工作单元的比例（策略×K 线）。数值大于 1.0
+     * 表示运行时间的增长速度快于工作量的增长，这表明存在非线性扩展。
      * <p>
-     * This method is used during tuning to identify the point where increasing
-     * strategy count or bar count causes performance to degrade beyond expected
-     * linear scaling.
+     * 该方法在调优过程中被使用，用于确定当增加策略数量或 K 线数量导致性能下降超过预期的线性扩展时对应的点。
      *
-     * @param previous   The previous run result (baseline)
-     * @param current    The current run result (to compare against baseline)
-     * @param thresholds The thresholds for detecting non-linear behavior
-     * @return true if non-linear behavior is detected, false otherwise
-     * @throws NullPointerException If any parameter is null
+     * @param previous   之前的运行结果（基线）
+     * @param current    当前运行结果（与基线进行比较）
+     * @param thresholds 检测非线性行为的阈值
+     * @return 如果检测到非线性行为，则返回 true；否则返回 false
+     * @throws NullPointerException 如果任何参数为空
      */
     static boolean isNonLinear(RunResult previous, RunResult current, Thresholds thresholds) {
         Objects.requireNonNull(previous, "previous must not be null");
@@ -886,20 +819,17 @@ public class BacktestPerformanceTuningHarness {
     }
 
     /**
-     * Slices a bar series to contain only the last N bars.
+     * 将 K 线序列切割为仅包含最后N 根 K 线的形式。
      * <p>
-     * If barCount is 0, negative, or greater than or equal to the available bars,
-     * the original series is returned unchanged. Otherwise, returns a sub-series
-     * containing the last barCount bars.
+     * 如果 barCount 为 0、负数，或者大于或等于可用的 K 线数量，则原始序列保持不变。否则，将返回一个子序列，其中包含最后 barCount 根 K
+     * 线。
      * <p>
-     * This is useful for testing performance with different dataset sizes without
-     * loading multiple files.
+     * 这对于在不加载多个文件的情况下，测试不同数据集大小下的性能非常有用。
      *
-     * @param series   The bar series to slice
-     * @param barCount The number of bars to keep (0 or negative = keep all)
-     * @return A sub-series containing the last barCount bars, or the original
-     *         series if no slicing is needed
-     * @throws NullPointerException If series is null
+     * @param series   要切分的 K 线序列
+     * @param barCount 保留的 K 线数量（0 或负数表示保留所有）
+     * @return 包含最后 barCount 根 K 线的子系列，或者如果不需要分割的话，则使用原始系列。
+     * @throws NullPointerException 如果系列为空
      */
     static BarSeries sliceToLastBars(BarSeries series, int barCount) {
         Objects.requireNonNull(series, "series must not be null");
@@ -918,27 +848,19 @@ public class BacktestPerformanceTuningHarness {
     }
 
     /**
-     * Applies a maximum bar count hint to a bar series for indicator caching
-     * optimization.
+     * 为指标缓存优化，对 K 线序列应用最大 K 线数量提示。
      * <p>
-     * The maximum bar count hint controls the size of the indicator cache window.
-     * When set, indicators will only cache values for the most recent N bars,
-     * reducing memory usage for large datasets.
+     * 最大 K 线数量提示控制着指标缓存窗口的大小。 当设置此选项时，指标只会缓存最近N 根 K 线的数据，这样可以减少大型数据集下的内存占用。
      * <p>
-     * If maximumBarCountHint is 0 or negative, the original series is returned
-     * unchanged. If it matches the series' current maximum bar count, the original
-     * series is returned. Otherwise, returns a wrapper that overrides
-     * {@link BarSeries#getMaximumBarCount()}.
+     * 如果 maximumBarCountHint 为 0 或负数，则原始序列保持不变。如果它匹配序列当前的最大 K 线数，则原始序列被返回。否则，返回一个覆盖
+     * {@link BarSeries#getMaximumBarCount()} 的包装器。
      * <p>
-     * This is useful for testing the impact of indicator caching on performance and
-     * memory usage.
+     * 这有助于测试指标缓存对性能和内存使用的影响。
      *
-     * @param series              The bar series to wrap
-     * @param maximumBarCountHint The maximum bar count hint (0 = disabled, use
-     *                            series default)
-     * @return A series with the maximum bar count hint applied, or the original
-     *         series if no change is needed
-     * @throws NullPointerException If series is null
+     * @param series              用于包裹的 K 线序列
+     * @param maximumBarCountHint 最大 K 线数量提示（0 = 禁用，使用序列默认值）
+     * @return 在提示最大 K 线计数的情况下进行系列分析，或者在没有需要更改的情况下，使用原始系列。
+     * @throws NullPointerException 如果系列为空
      */
     static BarSeries applyMaximumBarCountHint(BarSeries series, int maximumBarCountHint) {
         Objects.requireNonNull(series, "series must not be null");
@@ -952,43 +874,33 @@ public class BacktestPerformanceTuningHarness {
     }
 
     /**
-     * Creates a variety of strategies using NetMomentumIndicator with different
-     * parameter combinations for performance testing.
+     * 使用 NetMomentumIndicator 和不同的参数组合创建多种策略，以进行性能测试。
      * <p>
-     * Generates strategies by systematically varying:
+     * 通过系统地改变以下参数来生成策略：
      * <ul>
-     * <li>RSI bar count: 7 to 49 (increment: 7)</li>
-     * <li>Momentum timeframe: 100 to 400 (increment: 100)</li>
-     * <li>Rebound entry threshold: 0 to 1500 (increment: 250)</li>
-     * <li>Exhaustion exit threshold: -2000 to 0 (increment: 250)</li>
-     * <li>Decay factor: 0.9 to 1.0 (increment: 0.02)</li>
+     * <li>RSI 周期：7 至 49 根 K 线（递增：7）</li>
+     * <li>动量时间周期：100 到 400（增量：100）</li>
+     * <li>反弹开仓阈值：0 到 1500（递增间隔为 250）。</li>
+     * <li>衰竭平仓阈值：-2000 到 0（递增幅度：250）</li>
+     * <li>衰减因子：0.9 到 1.0（增量：0.02）</li>
      * </ul>
      * <p>
-     * This generates approximately 10,416 unique strategy combinations. When fewer
-     * strategies are requested, the method samples from this grid. When more are
-     * requested, it repeats the grid with different repetition markers.
+     * 这会产生大约 10,416 种独特的策略组合。当请求的策略数量较少时，该方法会从这个网格中采样。当请求的策略数量较多时，它会用不同的重复标记重复这个网格。
      * <p>
-     * Strategies use:
+     * 策略使用：
      * <ul>
-     * <li>Entry rule: CrossedUpIndicatorRule when NetMomentumIndicator crosses
-     * above the rebound entry threshold</li>
-     * <li>Exit rule: CrossedDownIndicatorRule when NetMomentumIndicator crosses
-     * below the exhaustion exit threshold</li>
+     * <li>开仓规则：当 NetMomentumIndicator 超过反弹开仓阈值时，触发 CrossedUpIndicatorRule</li>
+     * <li>平仓规则：当 NetMomentumIndicator 跌破衰竭平仓阈值时，执行 CrossedDownIndicatorRule</li>
      * </ul>
      * <p>
-     * Strategies that share the same RSI, Net Momentum timeframe, and decay factor
-     * reuse the same indicator graph. The underlying cached indicators are
-     * thread-safe, and sharing them keeps this benchmark focused on rule thresholds
-     * instead of repeatedly recomputing identical momentum series.
+     * 那些具有相同的
+     * RSI、净动量时间周期和衰减因子的策略会使用相同的指标图。底层缓存的指标是线程安全的，共享这些指标可以使得这个基准测试专注于规则阈值，而不是反复计算相同的动量序列。
      *
-     * @param series                 The bar series to use for indicator
-     *                               calculations
-     * @param requestedStrategyCount The number of strategies to create. Use -1 for
-     *                               full grid, or a positive number to sample that
-     *                               many strategies
-     * @return A list of strategies to test
-     * @throws NullPointerException     If series is null
-     * @throws IllegalArgumentException If requestedStrategyCount is zero
+     * @param series                 用于指标计算的 K 线序列
+     * @param requestedStrategyCount 需要创建的策略数量。使用-1 表示全网格，或者使用一个正数来表示要采样多少个策略。
+     * @return 需要测试的策略列表
+     * @throws NullPointerException     如果系列为空
+     * @throws IllegalArgumentException 如果 requestedStrategyCount 为零
      */
     static List<Strategy> createStrategies(BarSeries series, int requestedStrategyCount) {
         Objects.requireNonNull(series, "series cannot be null");
@@ -1073,39 +985,28 @@ public class BacktestPerformanceTuningHarness {
     }
 
     /**
-     * Creates a single strategy using NetMomentumIndicator with the specified
-     * parameters.
+     * 使用 NetMomentumIndicator 创建单一策略，并指定相关参数。
      * <p>
-     * The strategy uses:
+     * 该策略使用：
      * <ul>
-     * <li>RSI indicator with the specified bar count</li>
-     * <li>NetMomentumIndicator wrapping the RSI with the specified timeframe and
-     * decay factor</li>
-     * <li>Entry rule: Buy when NetMomentumIndicator crosses above the rebound entry
-     * threshold</li>
-     * <li>Exit rule: Sell when NetMomentumIndicator crosses below the exhaustion
-     * exit threshold</li>
+     * <li>指定 K 线数量的 RSI 指标</li>
+     * <li>NetMomentumIndicator 使用指定的时间周期和衰减因子来包裹 RSI 指标</li>
+     * <li>开仓规则：当 NetMomentumIndicator 交叉超过反弹开仓阈值时买入</li>
+     * <li>平仓规则：当 NetMomentumIndicator 跌破衰竭平仓阈值时卖出</li>
      * </ul>
      * <p>
-     * The repetition parameter is used to create multiple strategies with the same
-     * parameters when more strategies are requested than the grid can provide. It's
-     * included in the strategy name for identification.
+     * 重复参数用于创建多个具有相同参数的策略，当需要的策略数量超过网格所能提供的数量时，就会使用此参数。该参数会包含在策略名称中，以便于识别。
      *
-     * @param series                  The bar series to use for indicator
-     *                                calculations
-     * @param rsiBarCount             The number of bars to use for RSI calculation
-     *                                (must be positive)
-     * @param timeFrame               The timeframe for NetMomentumIndicator (must
-     *                                be positive)
-     * @param reboundEntryThreshold   The rebound threshold for entry signals
-     * @param exhaustionExitThreshold The exhaustion threshold for exit signals
-     * @param decayFactor             The decay factor for NetMomentumIndicator
-     *                                (typically 0.9 to 1.0)
-     * @param repetition              The repetition number (0 for first occurrence,
-     *                                incremented for repeats)
-     * @return A new strategy with the specified parameters
-     * @throws NullPointerException     If series is null
-     * @throws IllegalArgumentException If rsiBarCount or timeFrame is not positive
+     * @param series                  用于指标计算的 K 线序列
+     * @param rsiBarCount             用于计算 RSI 的 K 线数量（必须为正数）
+     * @param timeFrame               NetMomentumIndicator 的时间周期（必须是正数）
+     * @param reboundEntryThreshold   开仓信号的反弹阈值
+     * @param exhaustionExitThreshold 平仓信号的衰竭阈值
+     * @param decayFactor             NetMomentumIndicator 的衰减因子（通常为 0.9 到 1.0）
+     * @param repetition              重复次数（第一次出现为 0，重复时递增）
+     * @return - 使用指定参数的新策略
+     * @throws NullPointerException     如果系列为空
+     * @throws IllegalArgumentException 如果 rsiBarCount 或 timeFrame 不为正数
      */
     static Strategy createStrategy(BarSeries series, int rsiBarCount, int timeFrame, int reboundEntryThreshold,
             int exhaustionExitThreshold, double decayFactor, int repetition) {
@@ -1203,18 +1104,17 @@ public class BacktestPerformanceTuningHarness {
     }
 
     /**
-     * Formats a byte count as a human-readable string with appropriate units.
+     * 将字节计数转换为人类可读的字符串，并指明相应的单位。
      * <p>
-     * Formats bytes using binary units (KiB, MiB, GiB, TiB) with 2 decimal places.
-     * Examples:
+     * 使用二进制单位（KiB、MiB、GiB、TiB）表示字节数，保留 2 位小数。 示例：
      * <ul>
-     * <li>1023 bytes → "1023 B"</li>
-     * <li>1024 bytes → "1.00 KiB"</li>
-     * <li>1048576 bytes → "1.00 MiB"</li>
+     * <li>1023 字节 → “1023 B”</li>
+     * <li>1024 字节 → "1.00 KiB"</li>
+     * <li>1048576 字节 → “1.00 MiB”</li>
      * </ul>
      *
-     * @param bytes The number of bytes to format
-     * @return A formatted string with appropriate unit (B, KiB, MiB, GiB, or TiB)
+     * @param bytes 需要格式化的字节数
+     * @return 以适当单位表示的格式化字符串（B、KiB、MiB、GiB 或 TiB）
      */
     static String formatBytes(long bytes) {
         if (bytes < 1024) {
@@ -1232,46 +1132,38 @@ public class BacktestPerformanceTuningHarness {
 }
 
 /**
- * Execution mode for backtest runs.
+ * 回测运行的执行模式。
  * <ul>
- * <li>{@link #FULL_RESULT}: Execute all strategies and return full results for
- * all strategies</li>
- * <li>{@link #KEEP_TOP_K}: Execute all strategies but only keep results for the
- * top K performers (more memory-efficient for large strategy counts)</li>
+ * <li>{@link #FULL_RESULT}：执行所有策略，并获取所有策略的完整结果</li>
+ * <li>{@link #KEEP_TOP_K}: 执行所有策略，但仅保留表现最好的前K 个策略的结果（对于大量策略时，这种方式更节省内存）</li>
  * </ul>
  */
 enum ExecutionMode {
-    /** Execute all strategies and return full results. */
+    /** 执行所有策略并返回完整结果。 */
     FULL_RESULT,
-    /** Execute all strategies but only keep top K results. */
+    /** 执行所有策略，但仅保留排名前K 的结果。 */
     KEEP_TOP_K
 }
 
 /**
- * Configuration for a single backtest run.
+ * 单次回测的配置。
  *
- * @param strategyCount       Number of strategies to test (-1 for full grid)
- * @param barCount            Number of bars to use (0 or negative for full
- *                            series)
- * @param maximumBarCountHint Maximum bar count hint for indicator caching (0 to
- *                            disable)
- * @param executionMode       Execution mode (FULL_RESULT or KEEP_TOP_K)
- * @param topK                Number of top strategies to keep when using
- *                            KEEP_TOP_K mode
- * @param progress            Whether to enable progress logging with memory
- *                            information
+ * @param strategyCount       需要测试的策略数量（-1 表示全网格）
+ * @param barCount            要使用的 K 线数量（0 或负数表示全系列）
+ * @param maximumBarCountHint 指标缓存的最大 K 线数量提示（0 表示禁用）
+ * @param executionMode       执行模式（FULL_RESULT 或 KEEP_TOP_K）
+ * @param topK                使用 KEEP_TOP_K 模式时保留的前置策略数量
+ * @param progress            是否启用带有内存信息的进度日志记录功能。
  */
 record RunOnceConfig(int strategyCount, int barCount, int maximumBarCountHint, ExecutionMode executionMode, int topK,
         boolean progress) {
 }
 
 /**
- * Thresholds for detecting non-linear performance behavior.
+ * 检测非线性表现行为的阈值。
  *
- * @param gcOverheadThreshold    GC overhead threshold (0.0 to 1.0, e.g., 0.25 =
- *                               25% of runtime)
- * @param slowdownRatioThreshold Normalized slowdown ratio threshold (e.g., 1.25
- *                               = 25% slowdown)
+ * @param gcOverheadThreshold    GC 处理阈值（0.0 到 1.0，例如 0.25 表示运行时间的 25%）
+ * @param slowdownRatioThreshold 标准化减速比率阈值（例如，1.25 表示 25%的减速）
  */
 record Thresholds(double gcOverheadThreshold, double slowdownRatioThreshold) {
 
@@ -1337,8 +1229,7 @@ record RunOutcome(BacktestExecutionResult result, RunResult runResult) {
 }
 
 /**
- * Host metadata captured with a stable hashed host identifier so benchmark
- * artifacts can be shared without exposing local machine names.
+ * 使用稳定的哈希主机标识符捕获主机元数据，以便在不暴露本地机器名称的情况下共享基准测试结果。
  */
 record HostTelemetry(String hostId, String osName, String osArch, String osVersion, int logicalProcessors,
         long maxMemoryBytes, String javaVersion, String javaVmName) {
@@ -1449,7 +1340,7 @@ record ThroughputControlPlan(String dataset, Path outputDir, List<ThroughputMatr
 }
 
 /**
- * Aggregates additive throughput telemetry for fixed backtest matrix runs.
+ * 汇总附加吞吐量遥测数据，用于固定的回测矩阵运行。
  */
 final class ThroughputMatrixPerformanceTracker {
 
@@ -1523,25 +1414,21 @@ final class ThroughputMatrixPerformanceTracker {
 }
 
 /**
- * Results from a single backtest run, including performance metrics.
+ * 单次回测结果，包括性能指标。
  *
- * @param executionMode                The execution mode used
- * @param strategyCount                Number of strategies tested
- * @param barCount                     Actual number of bars used
- * @param maximumBarCountHintRequested The maximum bar count hint that was
- *                                     requested
- * @param maximumBarCountHintEffective The effective maximum bar count hint
- *                                     applied
- * @param barCountRequested            The bar count that was requested (0 =
- *                                     full series)
- * @param strategyBuildDuration        Time taken to build all strategies
- * @param runtimeStats                 Runtime statistics from the backtest
- *                                     execution
- * @param workUnits                    Total work units (strategies × bars)
- * @param gcDelta                      GC statistics delta (after - before)
- * @param heapBefore                   Heap snapshot before execution
- * @param heapAfter                    Heap snapshot after execution
- * @param numFactory                   The NumFactory class name used
+ * @param executionMode                使用的执行模式
+ * @param strategyCount                测试的策略数量
+ * @param barCount                     实际使用的 K 线数量
+ * @param maximumBarCountHintRequested 请求的最大 K 线数量提示
+ * @param maximumBarCountHintEffective - 应用了有效最大 K 线数提示
+ * @param barCountRequested            请求的 K 线计数（0 = 完整系列）
+ * @param strategyBuildDuration        构建所有策略所需的时间
+ * @param runtimeStats                 回测执行过程中的运行时间统计信息
+ * @param workUnits                    总工作单元数（策略×K 线）
+ * @param gcDelta                      GC 统计差异（后-前）
+ * @param heapBefore                   执行前的堆快照
+ * @param heapAfter                    执行后的内存快照
+ * @param numFactory                   使用的 NumFactory 类名称
  */
 record RunResult(ExecutionMode executionMode, int strategyCount, int barCount, int maximumBarCountHintRequested,
         int maximumBarCountHintEffective, int barCountRequested, Duration strategyBuildDuration,
@@ -1602,17 +1489,13 @@ record GcSnapshot(long collections, Duration collectionTime) {
 }
 
 /**
- * A wrapper around a BarSeries that overrides the maximum bar count hint for
- * indicator caching.
+ * 一个围绕 BarSeries 的包装器，用于覆盖指标缓存的最大 K 线数量提示。
  * <p>
- * This wrapper is used during performance tuning to test the impact of
- * different maximum bar count hints on performance and memory usage. It
- * delegates all BarSeries operations to the underlying series but overrides
- * {@link #getMaximumBarCount()} to return the specified hint.
+ * 这个包装器在性能调优过程中被使用，用于测试不同的最大 K 线数量提示对性能和内存使用的影响。它将所有 BarSeries 操作委托给底层序列，但会覆盖
+ * {@link #getMaximumBarCount()} 以返回指定的提示。
  * <p>
- * The maximum bar count hint cannot be changed after construction
- * (setMaximumBarCount throws UnsupportedOperationException) since this is a
- * hint-only override for benchmarking purposes.
+ * 最大 K 线数量提示在构建后无法更改（setMaximumBarCount 会抛出
+ * UnsupportedOperationException），因为这是一个仅用于基准测试的提示性覆盖。
  */
 final class MaxBarCountHintSeries implements BarSeries {
 

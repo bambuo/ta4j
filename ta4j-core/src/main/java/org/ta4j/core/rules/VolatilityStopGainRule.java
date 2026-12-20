@@ -10,14 +10,11 @@ import org.ta4j.core.indicators.numeric.BinaryOperationIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * A stop-gain rule based on a volatility indicator.
- *
+ * 基于波动率指标的止盈规则。
  * <p>
- * The stop-gain distance is derived from the supplied volatility indicator and
- * coefficient, yielding a volatility-scaled dollar gain target.
- *
+ * 指定波动率指标值乘以系数，得到以价格单位表示的止盈距离。
  * <p>
- * This rule uses the {@code tradingRecord}.
+ * 此规则使用 {@code tradingRecord}。
  *
  * @since 0.22.3
  */
@@ -28,35 +25,32 @@ public class VolatilityStopGainRule extends BaseVolatilityStopGainRule {
     private final Number coefficient;
 
     /**
-     * Constructor with default close price as reference.
+     * 默认使用收盘价作为参考价。
      *
-     * @param series              the bar series
-     * @param volatilityIndicator the volatility indicator (for example, ATR or
-     *                            standard deviation)
-     * @param coefficient         the coefficient to multiply volatility
+     * @param series              K 线序列
+     * @param volatilityIndicator 波动率指标，例如 ATR 或标准差
+     * @param coefficient         波动率乘数
      */
     public VolatilityStopGainRule(BarSeries series, Indicator<Num> volatilityIndicator, Number coefficient) {
         this(validatedConfig(series, volatilityIndicator, coefficient));
     }
 
     /**
-     * Constructor with default close price as reference and unit coefficient.
+     * 默认使用收盘价作为参考价，系数为 1。
      *
-     * @param series              the bar series
-     * @param volatilityIndicator the volatility indicator (for example, ATR or
-     *                            standard deviation)
+     * @param series              K 线序列
+     * @param volatilityIndicator 波动率指标，例如 ATR 或标准差
      */
     public VolatilityStopGainRule(BarSeries series, Indicator<Num> volatilityIndicator) {
         this(validatedConfig(series, volatilityIndicator, 1));
     }
 
     /**
-     * Constructor with custom reference price.
+     * 使用自定义参考价。
      *
-     * @param referencePrice      the reference price indicator
-     * @param volatilityIndicator the volatility indicator (for example, ATR or
-     *                            standard deviation)
-     * @param coefficient         the coefficient to multiply volatility
+     * @param referencePrice      参考价指标
+     * @param volatilityIndicator 波动率指标，例如 ATR 或标准差
+     * @param coefficient         波动率乘数
      */
     public VolatilityStopGainRule(Indicator<Num> referencePrice, Indicator<Num> volatilityIndicator,
             Number coefficient) {
@@ -64,11 +58,10 @@ public class VolatilityStopGainRule extends BaseVolatilityStopGainRule {
     }
 
     /**
-     * Constructor with custom reference price and unit coefficient.
+     * 使用自定义参考价，系数为 1。
      *
-     * @param referencePrice      the reference price indicator
-     * @param volatilityIndicator the volatility indicator (for example, ATR or
-     *                            standard deviation)
+     * @param referencePrice      参考价指标
+     * @param volatilityIndicator 波动率指标，例如 ATR 或标准差
      */
     public VolatilityStopGainRule(Indicator<Num> referencePrice, Indicator<Num> volatilityIndicator) {
         this(validatedConfig(referencePrice, volatilityIndicator, 1));
@@ -95,11 +88,11 @@ public class VolatilityStopGainRule extends BaseVolatilityStopGainRule {
     }
 
     /**
-     * Builds the volatility-scaled stop-gain threshold indicator.
+     * 构建按波动率调整的止盈阈值指标。
      *
-     * @param volatilityIndicator volatility source indicator
-     * @param coefficient         volatility multiplier
-     * @return indicator representing stop-gain distance
+     * @param volatilityIndicator 提供波动率的指标
+     * @param coefficient         波动率乘数
+     * @return 表示止盈距离的指标
      */
     private static Indicator<Num> createStopGainThreshold(Indicator<Num> volatilityIndicator, Number coefficient) {
         if (volatilityIndicator == null) {

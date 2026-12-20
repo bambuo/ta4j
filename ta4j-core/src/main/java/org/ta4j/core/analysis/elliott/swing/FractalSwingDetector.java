@@ -29,12 +29,11 @@ import org.ta4j.core.indicators.helpers.LowPriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Swing detector backed by fractal swing high/low indicators.
+ * 基于分形波动高/低指标开发的摆动检测器。
  *
  * <p>
- * Use this detector when you prefer classic Bill Williams-style fractal
- * confirmations with configurable lookback/lookforward windows. It is the
- * default choice for deterministic swing detection in Elliott Wave analysis.
+ * 当您希望使用经典的 Bill Williams 风格的分形确认机制，并可以配置回看/展望窗口时，请使用此检测器。这是 Elliott
+ * 波分析中用于确定性趋势检测的默认选择。
  *
  * @since 0.22.2
  */
@@ -45,18 +44,13 @@ public final class FractalSwingDetector implements SwingDetector {
     private final int allowedEqualBars;
 
     /**
-     * Upper bound on simultaneously retained series; replays evaluate one or few
-     * series.
+     * 同时保留的序列的上限；回放会评估一个或多个序列。
      */
     private static final int MAX_CACHED_SERIES = 4;
 
     /**
-     * Shared incremental causal-replay state per (series, degree): rebuilding swing
-     * detection for every as-of evaluation makes ascending replays merge the full
-     * cumulative pivot prefix at every index. Each state keeps the merged
-     * alternating pivot sequence between queries and absorbs only the newly
-     * confirmed high/low pivots as an ascending replay advances, resetting on
-     * detected series history changes or descending queries.
+     * 共享的增量因果重放状态，按（系列，程度）划分：在每次评估时重新构建波段检测，使得每次重放过程中，完整的累积转折点前缀在每个索引处都能合并。
+     * 每个状态都保留着在查询之间合并的交替枢轴序列，并且只吸收新确认的高/低枢轴作为上升的重复过程，在检测到序列历史变化或下降的查询时重新设定。
      */
     private final Map<SeriesKey, Map<ElliottDegree, CausalReplayState>> replayStates = Collections
             .synchronizedMap(new LinkedHashMap<SeriesKey, Map<ElliottDegree, CausalReplayState>>(16, 0.75f, true) {
@@ -68,9 +62,9 @@ public final class FractalSwingDetector implements SwingDetector {
             });
 
     /**
-     * Creates a detector with symmetric lookback/lookforward windows.
+     * 创建一个具有对称回顾/回溯窗口的检测器。
      *
-     * @param window number of bars to inspect before/after a pivot
+     * @param window 在枢轴点前后需要检查的 K 线数量
      * @since 0.22.2
      */
     public FractalSwingDetector(final int window) {
@@ -78,11 +72,11 @@ public final class FractalSwingDetector implements SwingDetector {
     }
 
     /**
-     * Creates a detector with explicit lookback/lookforward windows.
+     * 创建一个具有明确回溯/前瞻窗口的检测器。
      *
-     * @param lookbackLength    bars inspected before a pivot candidate
-     * @param lookforwardLength bars inspected after a pivot candidate
-     * @param allowedEqualBars  maximum additional equal-value bars in a plateau
+     * @param lookbackLength    在候选点之前检查了 K 线
+     * @param lookforwardLength 在候选枢轴点之后检查的 K 线
+     * @param allowedEqualBars  在平台中新增的等值 K 线数量
      * @since 0.22.2
      */
     public FractalSwingDetector(final int lookbackLength, final int lookforwardLength, final int allowedEqualBars) {
@@ -125,9 +119,8 @@ public final class FractalSwingDetector implements SwingDetector {
         if (existing != null) {
             return existing;
         }
-        // Built outside computeIfAbsent: construction reads the series, and a
-        // caller already holding the series lock must never wait on a map bin
-        // whose owner is itself waiting for that lock.
+        // 在 computeIfAbsent
+        // 外部构建：建造过程会读取序列号，而已经持有该序列锁的呼叫者绝不应在地图队列中等待，因为该队列的持有者本身也在等待那个锁。
         final CausalReplayState created = new CausalReplayState(series, lookbackLength, lookforwardLength,
                 allowedEqualBars, degree);
         final CausalReplayState raced = seriesStates.putIfAbsent(degree, created);
@@ -135,7 +128,7 @@ public final class FractalSwingDetector implements SwingDetector {
     }
 
     /**
-     * @return lookback window length
+     * @return 回看窗口长度
      * @since 0.22.2
      */
     public int getLookbackLength() {
@@ -143,7 +136,7 @@ public final class FractalSwingDetector implements SwingDetector {
     }
 
     /**
-     * @return lookforward window length
+     * @return LookForward 窗口长度
      * @since 0.22.2
      */
     public int getLookforwardLength() {
@@ -151,7 +144,7 @@ public final class FractalSwingDetector implements SwingDetector {
     }
 
     /**
-     * @return allowed equal bars for flat tops/bottoms
+     * @return 允许在平顶/平底情况下出现相等的 K 线
      * @since 0.22.2
      */
     public int getAllowedEqualBars() {
@@ -159,34 +152,24 @@ public final class FractalSwingDetector implements SwingDetector {
     }
 
     /**
-     * Per-(series, degree) incremental causal replay. The fractal high/low swing
-     * indicators scan each newly observed bar once and expose the confirmed swing
-     * points visible at an as-of index; this state keeps the merged alternating
-     * pivot sequence between queries, so an ascending replay absorbs only the newly
-     * confirmed pivots instead of rebuilding the cumulative prefix at every index.
-     * Queries below the merged position or detected series history changes fall
-     * back to one full re-merge, which is exactly a from-scratch detection.
+     * 每（系列，度数）增量因果重放。分形高低波动指标会扫描每个新观察到的 K
+     * 线一次，并揭示在索引处可见的确认波段拐点；这种状态保持了查询之间合并后的交替枢轴序列，因此上升重放仅吸收新确认的枢轴点，而不是在每次索引处重建累积前缀。
+     * 在已合并的持仓或检测到的系列历史发生变化时，查询将回退到一次完整的重新合并，这完全是一种从零开始的检测方式。
      *
      * <p>
-     * The swing indicators are never evaluated inside the series read scope: their
-     * caches compute misses under their own locks and then read bars, so holding
-     * the series lock around them would invert that order and deadlock against a
-     * queued writer. Each query instead observes the series history in a short
-     * bar-only read scope, replays without any series lock, and re-verifies the
-     * observation afterwards, retrying the replay when the history changed in
-     * between so a result is never served from bars of another history.
+     * 波段指标在系列读取范围内永远不会被评估：它们的缓存会在锁定时发生缺页错误，然后读取 K
+     * 线数据。因此，围绕这些指标持有系列锁会破坏这一顺序，并导致与排队写入者发生死锁。 每个查询都只在一个简短的 K
+     * 线阅读范围内观察序列历史，进行无序列锁定的重放操作，并在之后重新验证观察结果。如果历史数据在过程中发生变化，系统会重试重放操作，因此不会从其他历史数据的
+     * K 线中获取结果。
      *
      * <p>
-     * A replay holds {@link #replayLock} while it reads bars, so no query ever
-     * waits for that lock: a caller that may already hold the series lock would
-     * otherwise wait on a replay that is itself waiting for the series lock. A
-     * query finding the state busy replays on a detached state instead.
+     * 重放在读取 K 线时持有 {@link #replayLock}
+     * 锁，因此没有任何查询会等待这个锁：如果调用者已经持有系列锁，那么他们将会等待一个本身也在等待系列锁的重放。因此，寻找状态繁忙的查询反而会在一个已分离的状态上等待。
      */
     private static final class CausalReplayState {
 
         /**
-         * Replays attempted before a query gives up on a series whose history keeps
-         * changing during evaluation.
+         * 在查询尝试重新加载之前，如果历史数据在评估过程中不断变化，则重新加载操作将失败。
          */
         private static final int MAX_REPLAY_ATTEMPTS = 8;
 
@@ -196,47 +179,42 @@ public final class FractalSwingDetector implements SwingDetector {
         private RecentSwingIndicator swingLow;
         private final ElliottDegree degree;
 
-        /** Merged alternating pivots visible up to {@link #lastScannedIndex}. */
+        /** 合并后的交替枢轴点可见至 {@link #lastScannedIndex}。 */
         private final List<Pivot> pivots = new ArrayList<>();
 
-        /** Latest high/low swing indexes consumed by the causal replay cursor. */
+        /** 最新的高/低波动指数被因果回放光标所占用。 */
         private int lastHighIndex = Integer.MIN_VALUE;
         private int lastLowIndex = Integer.MIN_VALUE;
         private int lastScannedIndex = Integer.MIN_VALUE;
 
         /**
-         * Cached immutable detection result over {@link #pivots}; rebuilt only when a
-         * merge mutation changed the tracked sequence, so unchanged replay bars reuse
-         * one instance instead of re-materializing an {@link ElliottSwing} for every
-         * accumulated pivot on every ascending query.
+         * 在 {@link #pivots} 上缓存不可变检测结果；只有当合并突变改变了被跟踪的序列时才会进行重建，因此未更改的重复记录条目的 K
+         * 线使用的是同一个实例，而不是针对每个上升查询中的每个枢轴点重新生成一个 {@link ElliottSwing}。
          */
         private SwingDetectorResult cachedResult;
         private List<SwingPivot> cachedPivots = List.of();
         private boolean pivotViewDirty = true;
 
-        /** Whether {@link #pivots} changed since {@link #cachedResult} was built. */
+        /** 自 {@link #cachedResult} 构建以来，{@link #pivots} 是否发生了变化。 */
         private boolean resultDirty = true;
 
-        // History observation mirroring the swing indicators' own reset rules.
-        // Revision-aware BaseBar changes are O(1); sparse value snapshots cover
-        // direct mutations from bars that cannot publish a series revision.
+        // 反映波段指标自身重置规则的历史观察。
+        // 具有修订意识的 BaseBar 次更改操作的时间复杂度为O(1)；稀疏值快照能够覆盖那些无法发布连续修订的 K 线中的直接修改。
         private long observedRevision;
         private int observedBeginIndex;
         private int observedEndIndex;
         private BarState observedLastBar;
 
         /**
-         * OHLC snapshots per retained bar for legacy series, indexed from
-         * {@link #observedBarBaseIndex}. Revision-aware series keep only the snapshots
-         * for bars that cannot publish retained-bar mutations.
+         * 根据保留的 K 线，按 OHLC 快照格式为旧系列生成数据，索引从 {@link #observedBarBaseIndex}
+         * 开始。对于需要修订的系列，仅保留那些无法发布保留 K 线变化的 K 线的快照。
          */
         private final List<BarState> observedBars = new ArrayList<>();
         private int observedBarBaseIndex;
 
         /**
-         * Sparse snapshots for custom {@link Bar} implementations. BaseBar instances
-         * publish their retained-bar mutations to a BaseBarSeries revision, while an
-         * arbitrary Bar implementation may mutate in place without any series signal.
+         * 针对自定义 {@link Bar} 实现的稀疏快照。BaseBar 实例会将它们保留的 K 线突变发布到 BaseBarSeries 版本中，而任意的
+         * Bar 实现则可以在不触发任何系列信号的情况下进行突变。
          */
         private final Map<Integer, BarState> observedUntrackableBars = new LinkedHashMap<>();
 
@@ -260,11 +238,8 @@ public final class FractalSwingDetector implements SwingDetector {
         }
 
         /**
-         * Returns the detection result for {@code index}, extending the merged pivot
-         * state incrementally when the query advances the as-of position. A caller that
-         * finds the shared state busy replays from the series begin on a detached state
-         * instead of waiting, because waiting could invert the lock order with a caller
-         * holding the series lock; contended queries therefore cost a full replay each.
+         * 返回 {@code index}
+         * 的检测结果，当查询推进现有持仓时，逐步扩展合并后的枢轴状态。发现共享状态繁忙的调用者会从分离状态开始重新执行，而不是等待，因为等待可能会与持有系列锁的调用者发生锁顺序反转；因此，竞争性的查询会导致每次重新执行的成本增加。
          */
         private List<SwingPivot> pivotsAt(final int index) {
             if (!replayLock.tryLock()) {
@@ -298,19 +273,16 @@ public final class FractalSwingDetector implements SwingDetector {
             }
         }
 
-        /** Returns an unshared state whose full replay equals the shared one. */
+        /** 返回一个未共享的状态，其完整的重放与共享状态相同。 */
         private CausalReplayState detached() {
             return new CausalReplayState(series, lookbackLength, lookforwardLength, allowedEqualBars, degree);
         }
 
         /**
-         * Replays up to {@code index} against one observed series history. The history
-         * is observed before the unlocked replay and verified after it; a change in
-         * between discards the replay and retries it against the newer history. Appends
-         * alone keep the replay, exactly as they do between queries.
+         * 针对一个已观察到的历史数据，最多可重放 {@code index}
+         * 次。该历史数据在解锁重放之前被观察，并在之后得到验证；在此期间发生的任何变化都会导致重放被丢弃，并重新针对新的历史数据进行重放。仅进行追加操作时，重放仍会被保留，这与查询之间的操作情况相同。
          *
-         * @throws ConcurrentModificationException if the history changed during every
-         *                                         attempt
+         * @throws ConcurrentModificationException 如果在每次尝试过程中历史记录发生了变化
          */
         private void replayCoherentlyTo(final int index) {
             boolean historyChanged = seriesHistoryChanged();
@@ -322,9 +294,8 @@ public final class FractalSwingDetector implements SwingDetector {
                 try {
                     advanceTo(index);
                 } catch (IndexOutOfBoundsException exception) {
-                    // A concurrent head removal can evict bars the replay was
-                    // still reading; the verification below decides whether
-                    // this was a race or a genuine failure.
+                    // 同时进行的头部清除可以移除重放中的 K 线。
+                    // 仍在阅读中；下面的验证将决定这是一次竞赛还是一次真正的失败。
                     evaluationFailure = exception;
                 }
                 historyChanged = seriesHistoryChanged();
@@ -332,8 +303,7 @@ public final class FractalSwingDetector implements SwingDetector {
                     return;
                 }
                 if (!historyChanged || attempt >= MAX_REPLAY_ATTEMPTS) {
-                    // Never keep a partial or stale replay behind an observation
-                    // that the next query would accept as current.
+                    // 不要将部分或过期的回放保留在观察结果之后，因为下一个查询可能会将其视为当前有效的数据。
                     reset(true);
                     if (!historyChanged) {
                         throw evaluationFailure;
@@ -362,11 +332,8 @@ public final class FractalSwingDetector implements SwingDetector {
                         && ((highIndex != lastHighIndex && highIndex < mergedTailIndex)
                                 || (lowIndex != lastLowIndex && lowIndex < mergedTailIndex));
                 if (highIndex < lastHighIndex || lowIndex < lastLowIndex || changedSidePrecedesMergedTail) {
-                    // AbstractRecentSwingIndicator can retract or purge a newer
-                    // confirmed point when a later scan discovers an older one.
-                    // Rebuild the merged causal prefix and the indicators so the
-                    // replayed observations cannot reuse confirmed-swing state
-                    // damaged by those later scans.
+                    // 当后续扫描发现一个较旧的点位时，AbstractRecentSwingIndicator 可以撤销或清除已确认的新点位。
+                    // 重新构建合并后的因果前缀和指标，使得重放的观察结果不会重复使用那些被后续扫描破坏的已确认波段状态。
                     resetMergedPivots();
                     rebuildIndicators();
                     for (long replayIndex = beginIndex; replayIndex <= observationIndex; replayIndex++) {
@@ -383,10 +350,8 @@ public final class FractalSwingDetector implements SwingDetector {
         }
 
         /**
-         * Removes every merged pivot of {@code type} after its backing side purged to
-         * {@code -1}, then re-absorbs the surviving opposite-type pivots so consecutive
-         * survivors coalesce with the same extreme-keeping rule as ordinary merges
-         * instead of leaving stale withdrawn pivots or broken alternation behind.
+         * 在 {@code type} 的合并枢轴点被清除到 {@code -1}
+         * 之后，移除该枢轴点，然后重新吸收剩余的相反类型的枢轴点，使得连续的存活枢轴点按照与常规合并相同的极端保留规则进行合并，而不是留下未合并的枢轴点或断裂的替代点。
          */
         private void withdrawPivotsOfType(final PivotType type) {
             final List<Pivot> retained = new ArrayList<>(pivots.size());
@@ -407,11 +372,8 @@ public final class FractalSwingDetector implements SwingDetector {
         }
 
         private void processObservation(final int beginIndex, final int highIndex, final int lowIndex) {
-            // Fractal indicators purge every confirmed swing on a side when
-            // a later scan detects none (purgeOnNegativeDetection), reported
-            // as -1. A previously valid cursor dropping to -1 therefore means
-            // that side's merged pivots are withdrawn and must leave the
-            // merged sequence instead of being ignored below beginIndex.
+            // 当某一侧在确认出现波段后，在后续扫描中未检测到任何波段时（purgeOnNegativeDetection），该指标将被清除，显示为-1。如果之前有效的光标降至-1，则意味着该侧的合并
+            // pivots 将被撤销，并且必须离开合并序列，而不是在低于 beginIndex 的情况下被忽略。
             if (highIndex < 0 && lastHighIndex >= 0) {
                 withdrawPivotsOfType(PivotType.HIGH);
             }
@@ -498,10 +460,7 @@ public final class FractalSwingDetector implements SwingDetector {
                 return;
             }
             if (last.index() == pivot.index()) {
-                // High and low plateaus of different lengths can confirm
-                // opposite-type sides at the same pivot index on different
-                // bars. Appending would create a zero-length swing, so
-                // reconcile with the tie rule of the simultaneous-update path.
+                // 不同长度的上涨和下跌平台可以在同一索引上形成相反类型的趋势，但不同时间线上会出现。如果叠加这些平台，就会形成一个零长度的波段，因此需要与同时更新路径中的平局规则相协调。
                 final Pivot winner = reconcileSharedIndex(last, pivot);
                 if (winner != last) {
                     pivots.set(pivots.size() - 1, winner);
@@ -511,12 +470,7 @@ public final class FractalSwingDetector implements SwingDetector {
                 return;
             }
             if (pivot.index() < last.index()) {
-                // Staggered plateaus can confirm one side behind an
-                // opposite-side pivot that already merged, including during
-                // the fallback rebuild of the causal prefix. Withdraw the
-                // trailing newer pivots, absorb the late arrival, then
-                // re-merge the withdrawn ones so every replayed observation
-                // keeps the merged sequence chronologically ordered.
+                // 错开的高原可以确认一侧在已经合并的对面侧枢轴之后，包括在因果前缀的回退重建过程中。撤回后方的较新枢轴，吸收后来到达的枢轴，然后重新合并那些被撤回的枢轴，以便每个重放的观察结果都能保持合并后的序列在时间顺序上的有序性。
                 final List<Pivot> displaced = new ArrayList<>();
                 while (!pivots.isEmpty() && pivots.get(pivots.size() - 1).index() > pivot.index()) {
                     displaced.add(pivots.remove(pivots.size() - 1));
@@ -533,10 +487,8 @@ public final class FractalSwingDetector implements SwingDetector {
         }
 
         /**
-         * Reconciles two opposite-type pivots reported at the same index with the tie
-         * rule the simultaneous-update branch applies: with a tracked predecessor, the
-         * side alternating with that predecessor wins; otherwise the high side wins
-         * unless its price sits below the low side.
+         * 根据同时更新的分支规则，将同一索引上报告的两个相反类型的 pivots
+         * 进行合并：如果有被跟踪的前身，则与该前身交替的方获胜；否则，高侧获胜，除非其价格低于低侧。
          */
         private Pivot reconcileSharedIndex(final Pivot first, final Pivot second) {
             final boolean preferHigh;
@@ -565,7 +517,7 @@ public final class FractalSwingDetector implements SwingDetector {
             return List.copyOf(snapshot);
         }
 
-        /** Builds the immutable swing chain over the merged pivots. */
+        /** 在合并的转折点构建不可改变的波段链 */
         private SwingDetectorResult snapshot() {
             if (pivots.size() < 2) {
                 return SwingDetectorResult.fromPivots(snapshotPivots(), degree);
@@ -594,7 +546,7 @@ public final class FractalSwingDetector implements SwingDetector {
             }
         }
 
-        /** Replaces both swing indicators so their confirmed-swing state is rebuilt. */
+        /** 替换两个波段指标，以便重新构建其确认的波段状态。 */
         private void rebuildIndicators() {
             swingHigh = new RecentFractalSwingHighIndicator(new HighPriceIndicator(series), lookbackLength,
                     lookforwardLength, allowedEqualBars);
@@ -603,31 +555,22 @@ public final class FractalSwingDetector implements SwingDetector {
         }
 
         /**
-         * Detects series history changes with the same discipline the swing indicators
-         * apply internally, so stale merge state never survives a mutation they would
-         * themselves discard. Revision-aware series changes remain O(1). For legacy
-         * series whose revisions cannot observe direct {@link Bar} mutations, the
-         * retained OHLC snapshots are validated when revisions are unavailable.
-         * Untrackable bars are rescanned on every query. Tracked bars keep an
-         * incremental replay, validating the closed part of the window by value.
+         * 检测具有相同纪律的系列历史变化，这些变化是波段指标在内部应用的逻辑，因此过时的合并状态在突变后不会持续存在，因为这些突变会被波段指标本身丢弃。能够识别修订的系列变化仍然保持O(1)的时间复杂度。对于无法直接观察到
+         * {@link Bar} 突变的遗留系列，当修订不可用时，会验证保留的 OHLC 快照。 每个查询都会重新扫描无法追踪的 K 线。已追踪的 K
+         * 线会保留增量重放，通过数值验证窗口关闭的部分。
          *
          * <p>
-         * The check reads bars only, so it runs inside the series' short read scope.
-         * Legacy series with no revisions always revalidate their retained snapshots,
-         * including the replay that just read those bars, because nothing else can
-         * publish an in-place mutation of a retained bar.
+         * 该检查仅读取 K 线，因此它运行在序列的短读范围内。 Legacy 系列在没有修改的情况下，总是会重新验证其保留的快照，包括刚刚读取这些 K
+         * 线的重放，因为没有其他方式可以发布一个保留 K 线的就地突变。
          */
         private boolean seriesHistoryChanged() {
             return series.withReadLock(this::seriesHistoryChangedUnderReadLock);
         }
 
         private boolean seriesHistoryChangedUnderReadLock() {
-            // Read the revision and series bounds through one coherent change
-            // snapshot, then verify the begin index was still read under that
-            // same revision. Reading them as separate calls would let an
-            // interior replaceBar between reads look unchanged while
-            // observeSeries publishes the newer revision without a rebuild,
-            // silently serving pivots computed from the replaced bar.
+            // 读取修订版本和系列边界，直到一个连贯的变更快照，然后验证在相同的修订版本下，开始索引是否仍然被读取。如果将这些操作视为单独的调用，那么两次读取之间的内部
+            // replaceBar 看起来没有变化，而 observeSeries 则可以在不重新构建的情况下发布新的修订版本。
+            // 默默地执行从被替换的 K 线计算出的 pivots。
             long sinceRevision = observedRevision;
             while (true) {
                 BarSeriesChangeSnapshot snapshot;
@@ -649,8 +592,7 @@ public final class FractalSwingDetector implements SwingDetector {
                 boolean changed = currentBeginIndex != observedBeginIndex
                         || (!revisionUnavailable && currentRevision != observedRevision)
                         || currentEndIndex < observedEndIndex;
-                // Without a revision nothing publishes an in-place mutation of a retained
-                // bar, so every query revalidates the snapshots it has already read.
+                // 如果没有进行修订，就不会发布对保留的 K 线进行的就地修改，因此每个查询都会重新验证它已经读取过的快照。
                 final boolean validateLegacySnapshots = revisionUnavailable;
                 final boolean validateUntrackableSnapshots = !observedUntrackableBars.isEmpty();
                 if (!changed && (validateLegacySnapshots || validateUntrackableSnapshots)) {
@@ -662,8 +604,7 @@ public final class FractalSwingDetector implements SwingDetector {
                     }
                 }
                 if (!changed && !series.isEmpty() && currentEndIndex == observedEndIndex) {
-                    // The last bar is the live-forming bar: compare its full
-                    // high/low/close snapshot exactly.
+                    // 最后一根 K 线是实时形成的 K 线：需要仔细比较其最高价/最低价/收盘价的全貌。
                     try {
                         changed = !BarState.of(series.getLastBar()).sameAs(observedLastBar);
                     } catch (IndexOutOfBoundsException exception) {
@@ -683,10 +624,8 @@ public final class FractalSwingDetector implements SwingDetector {
         }
 
         /**
-         * Compares sparse snapshots of custom bars against the current retained window.
-         * These bars are intentionally checked even when the series revision is
-         * nonnegative because arbitrary Bar implementations cannot publish their
-         * in-place mutations to BaseBarSeries.
+         * 将自定义 K 线与当前保留的窗口中的稀疏快照进行比较。 即使在序列的修改量为非负值时，这些 K 线也会被特意检查，因为任意的 Bar
+         * 实现无法将它们的就地修改发布到 BaseBarSeries 中。
          */
         private boolean untrackableBarsChanged(final int fromIndex, final int toIndex) {
             for (final Map.Entry<Integer, BarState> entry : observedUntrackableBars.entrySet()) {
@@ -708,10 +647,8 @@ public final class FractalSwingDetector implements SwingDetector {
         }
 
         /**
-         * Compares stored OHLC snapshots of previously observed retained bars against
-         * the live bars. Bounds are clamped to the overlap of the captured window and
-         * the current retention window so head removals or truncations can never index
-         * outside the snapshot.
+         * 将之前已观察到的保留 K 线的数据点与其当前保留窗口中的 OHLC
+         * 快照进行比较。边界被限制为捕获窗口与当前保留窗口的重叠部分，因此头部的移除或截断永远不会使索引超出快照范围。
          */
         private boolean retainedBarsChanged(final int fromIndex, final int toIndex) {
             if (observedBars.isEmpty()) {
@@ -730,9 +667,7 @@ public final class FractalSwingDetector implements SwingDetector {
         }
 
         /**
-         * Recaptures or extends the revision, retention window, and value snapshots
-         * from the already verified change snapshot, so the published observation can
-         * never be newer than the bounds it is stored with.
+         * 重新捕获或扩展已验证的变更快照中的修订、保留窗口和值快照，因此发布的观察结果永远不能比其存储的边界更新。
          */
         private void observeSeries(final boolean refreshBarSnapshot, final BarSeriesChangeSnapshot snapshot,
                 final int currentBeginIndex) {
@@ -812,9 +747,7 @@ public final class FractalSwingDetector implements SwingDetector {
     }
 
     /**
-     * Value snapshot of a retained bar's high/low/close prices. Custom bar
-     * implementations can mutate without publishing a series revision, so replay
-     * fallback validation compares their values exactly.
+     * 保留的 K 线的最高价/最低价/收盘价快照。自定义 K 线实现可以在不发布系列修订的情况下进行更改，因此重新播放回退验证会精确比较它们的值。
      */
     private record BarState(Num high, Num low, Num close) {
 

@@ -31,10 +31,10 @@ public class ShootingStarIndicatorTest extends AbstractIndicatorTest<Indicator<B
 
     @Test
     public void detectsShootingStarWithDefaults() {
-        // Baseline of five body-10/range-10 candles yields a body threshold of
-        // 0.5 * 10 = 5, a shadow threshold of 2.0 * 10 = 20, and a range threshold
-        // of 0.1 * 10 = 1. Body 1, upper shadow 21, lower shadow 0, and an open
-        // strictly above the prior close 10: shooting star.
+        // 五个实体 K 线，每根 K 线的 10/范围部分各为 10，这样形成的实体阈值就是
+        // 0.5 * 10 = 5，一个阴影阈值等于 2.0 * 10 = 20，以及一个范围阈值
+        // 0.1 * 10 = 1 体 1，上影 21，下影 0，开盘价
+        // 严格高于前一日收盘价 10：流星
         BarSeries series = shootingStarSeries(5, 1.0, 21, 0, 10.1);
         ShootingStarIndicator indicator = new ShootingStarIndicator(series);
 
@@ -71,14 +71,13 @@ public class ShootingStarIndicatorTest extends AbstractIndicatorTest<Indicator<B
 
     @Test
     public void signedZeroOpenAgainstZeroPriorCloseIsNotAGapUp() {
-        // DoubleNum orders 0.0 above -0.0, so a pattern open of +0.0 against a
-        // prior close of -0.0 would misread as a gap up; equal zero prices must
-        // not qualify.
+        // DoubleNum 订单的报价高于 0.0，低于-0.0，因此呈现+0.0 的上涨趋势。
+        // 在价格关闭前的-0.0 会被误读为上涨的差距；价格相等的情况则不符合要求。
         BarSeries equalZeros = zeroCloseBaseline();
         equalZeros.barBuilder().openPrice(0.0).closePrice(-1.0).highPrice(21.0).lowPrice(-1.0).add();
         assertFalse(new ShootingStarIndicator(equalZeros).getValue(5));
 
-        // Control: a genuinely higher open is the required gap up.
+        // 控制：真正较高的开盘价是实现上涨缺口的必要条件。
         BarSeries genuineGap = zeroCloseBaseline();
         genuineGap.barBuilder().openPrice(0.5).closePrice(-0.5).highPrice(21.5).lowPrice(-0.5).add();
         assertTrue(new ShootingStarIndicator(genuineGap).getValue(5));
@@ -119,8 +118,7 @@ public class ShootingStarIndicatorTest extends AbstractIndicatorTest<Indicator<B
 
     @Test
     public void contextBeforeBaselineWindowDoesNotChangeResult() {
-        // Pattern candle at index 6 with period 3: the baseline window is [3, 5],
-        // so bars before index 3 must not influence the result.
+        // 在索引 6 出现的 3 周期 K 线形态中，基期窗口为[3, 5]，因此索引 3 之前的 K 线不应影响结果。
         BarSeries control = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 3; i++) {
             addBar(control, 10, 0, 0);
@@ -176,10 +174,8 @@ public class ShootingStarIndicatorTest extends AbstractIndicatorTest<Indicator<B
     }
 
     /**
-     * Builds {@code period} body-10/range-10 baseline candles (prior close 10)
-     * followed by one pattern candle with the given body, upper shadow, lower
-     * shadow, and open price (the pattern candle is bearish: close equals open
-     * minus the body).
+     * 构建 {@code period} 实体长度和振幅均为 10 的基线 K 线（之前收盘价为
+     * 10），随后出现一个具有给定实体、上影线、下影线以及开盘价的模式 K 线（该形态为阴线：收盘价等于开盘价减去实体）。
      */
     private BarSeries shootingStarSeries(int period, double body, double upperShadow, double lowerShadow, double open) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
@@ -210,7 +206,7 @@ public class ShootingStarIndicatorTest extends AbstractIndicatorTest<Indicator<B
     }
 
     /**
-     * Builds five body-10/range-10 baseline candles closing at -0.0.
+     * 构建五根阳线、10/区间-10 的基线 K 线，收盘价为 -0.0。
      */
     private BarSeries zeroCloseBaseline() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();

@@ -13,13 +13,12 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Average true range indicator.
+ * 平均真实距离指标。
  */
 public class ATRIndicator extends CachedIndicator<Num> {
 
     /**
-     * Logical source retained so descriptor serialization preserves custom price
-     * inputs.
+     * 逻辑源保持不变，因此描述符序列化能够保留自定义价格输入。
      */
     private final TRIndicator tr;
     private final transient int trueRangeUnstableBars;
@@ -27,20 +26,20 @@ public class ATRIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public ATRIndicator(BarSeries series, int barCount) {
         this(new TRIndicator(series), barCount);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param tr       the {@link TRIndicator}
-     * @param barCount the time frame
+     * @param tr       {@link TRIndicator}
+     * @param barCount 计算周期
      */
     public ATRIndicator(TRIndicator tr, int barCount) {
         this(validatedConfig(tr, barCount));
@@ -78,7 +77,7 @@ public class ATRIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return {@code true}, because the Wilder average retains full-history state
+     * @return {@code true}，因为 Wilder 平均法保留了全部历史数据。
      * @since 0.27.1
      */
     @Override
@@ -86,12 +85,12 @@ public class ATRIndicator extends CachedIndicator<Num> {
         return true;
     }
 
-    /** @return a true range indicator for this indicator's bar series */
+    /** @return 该指标 K 线序列的真实波幅指标 */
     public TRIndicator getTRIndicator() {
         return new TRIndicator(getBarSeries());
     }
 
-    /** @return the bar count of {@link #averageTrueRangeIndicator} */
+    /** @return {@link #averageTrueRangeIndicator} 的 K 线数量 */
     public int getBarCount() {
         return barCount;
     }

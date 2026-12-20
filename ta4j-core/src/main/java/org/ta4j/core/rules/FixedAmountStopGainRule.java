@@ -10,40 +10,37 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * A fixed-amount stop-gain rule.
- *
+ * 固定价差止盈规则。
  * <p>
- * Satisfied when the price reaches a fixed absolute gain distance from entry.
- * This models flat-dollar profit targets (for example, "$5 above entry").
- *
+ * 当价格沿有利方向变动，且相对开仓价的价差达到指定金额时，规则成立。例如，多头持仓的止盈目标可以设为高于开仓价 5 美元。
  * <p>
- * This rule uses the {@code tradingRecord}.
+ * 此规则使用 {@code tradingRecord}。
  *
  * @since 0.22.3
  */
 public class FixedAmountStopGainRule extends AbstractRule implements StopGainPriceModel {
 
-    /** The price indicator. */
+    /** 价格指标。 */
     private final Indicator<Num> priceIndicator;
 
-    /** The absolute gain amount. */
+    /** 止盈价差的绝对值。 */
     private final Num gainAmount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator the price indicator
-     * @param gainAmount     the absolute gain amount
+     * @param priceIndicator 价格指标
+     * @param gainAmount     止盈价差的绝对值
      */
     public FixedAmountStopGainRule(Indicator<Num> priceIndicator, Number gainAmount) {
         this(validatedConfig(priceIndicator, toNumGainAmount(priceIndicator, gainAmount)));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator the price indicator
-     * @param gainAmount     the absolute gain amount
+     * @param priceIndicator 价格指标
+     * @param gainAmount     止盈价差的绝对值
      */
     public FixedAmountStopGainRule(Indicator<Num> priceIndicator, Num gainAmount) {
         this(validatedConfig(priceIndicator, gainAmount));
@@ -64,7 +61,7 @@ public class FixedAmountStopGainRule extends AbstractRule implements StopGainPri
         return new Config(priceIndicator, gainAmount);
     }
 
-    /** This rule uses the {@code tradingRecord}. */
+    /** 此规则使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         if (tradingRecord == null) {
@@ -96,11 +93,11 @@ public class FixedAmountStopGainRule extends AbstractRule implements StopGainPri
     }
 
     /**
-     * Returns the stop-gain price for the supplied position entry.
+     * 根据指定的开仓交易返回止盈价。
      *
-     * @param series   the price series
-     * @param position the position being evaluated
-     * @return the stop-gain price, or {@code null} if unavailable
+     * @param series   价格序列
+     * @param position 待评估的持仓
+     * @return 止盈价，不可用时返回 {@code null}
      * @since 0.22.3
      */
     @Override

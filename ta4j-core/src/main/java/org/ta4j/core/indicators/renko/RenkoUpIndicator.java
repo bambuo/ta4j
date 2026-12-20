@@ -11,16 +11,12 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Detects bullish Renko sequences where the price has advanced by a configured
- * number of bricks since the previous close.
+ * 该指标能够检测出看涨的 Renko 序列，即价格自上一个收盘点以来已上涨了配置数量的砖块。
  *
  * <p>
- * A Renko brick is produced whenever price moves by the configured point size.
- * According to <a href=
- * "https://www.investopedia.com/terms/r/renkochart.asp">Investopedia</a>,
- * consecutive bullish bricks highlight persistent upward pressure. This
- * indicator signals {@code true} once the number of consecutive bullish bricks
- * equals or exceeds the configured threshold.
+ * 每当价格变动到配置好的点差时，就会生成一块 Renko 砖块。 根据<a href=
+ * "https://www.investopedia.com/terms/r/renkochart.asp">Investopedia</a>，连续的看涨形态凸显了持续的上涨压力。当连续看涨形态的数量达到或超过配置的阈值时，该指标会发出
+ * {@code true} 信号。
  *
  * @since 0.19
  */
@@ -30,10 +26,10 @@ public class RenkoUpIndicator extends CachedIndicator<Boolean> {
     private final int brickCount;
 
     /**
-     * Creates an indicator that signals after a single bullish Renko brick.
+     * 创建一个指标，在出现单个上涨的 Renko 砖形走势后发出信号。
      *
-     * @param priceIndicator price series to build bricks from
-     * @param pointSize      the brick size expressed in price units
+     * @param priceIndicator 用于构建砖块的价格序列
+     * @param pointSize      以价格单位表示的砖块大小
      *
      * @since 0.19
      */
@@ -42,12 +38,11 @@ public class RenkoUpIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * Creates an indicator that requires a custom number of consecutive bullish
-     * bricks before signalling.
+     * 创建一个指标，要求在出现连续多个上涨趋势的砖块后才会发出信号。
      *
-     * @param priceIndicator price series to build bricks from
-     * @param pointSize      the brick size expressed in price units
-     * @param brickCount     number of bullish bricks required to signal
+     * @param priceIndicator 用于构建砖块的价格序列
+     * @param pointSize      以价格单位表示的砖块大小
+     * @param brickCount     需要多少个看涨的砖块才能发出信号
      *
      * @since 0.19
      */

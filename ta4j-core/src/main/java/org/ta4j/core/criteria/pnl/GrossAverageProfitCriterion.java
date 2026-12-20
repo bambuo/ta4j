@@ -6,7 +6,7 @@ package org.ta4j.core.criteria.pnl;
 import org.ta4j.core.criteria.NumberOfWinningPositionsCriterion;
 
 /**
- * Average gross profit criterion.
+ * 平均毛利润分析指标。
  */
 public class GrossAverageProfitCriterion extends AbstractAveragePnlCriterion {
 

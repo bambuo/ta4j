@@ -163,8 +163,8 @@ public class CovarianceIndicatorTest extends AbstractIndicatorTest<Indicator<Num
 
     @Test
     public void anchorsWindowAtBeginIndexAfterRemoval() {
-        // Evict the first four bars so beginIndex = 4; the retained (close, volume)
-        // pairs sit at absolute indices 4..9: (5,10) (6,5) (7,14) (8,7) (9,18) (10,9).
+        // 移除前四根 K 线，使得 beginIndex = 4；保留剩余的（收盘价、成交量）。
+        // 各位置对应的绝对索引为 4..9：(5,10) (6,5) (7,14) (8,7) (9,18) (10,9)。
         int i = 10;
         var now = Instant.now();
         BarSeries pruned = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
@@ -180,7 +180,7 @@ public class CovarianceIndicatorTest extends AbstractIndicatorTest<Indicator<Num
         assertThat(covar.getValue(7).isNaN()).isTrue();
         assertThat(covar.getValue(8).isNaN()).isTrue();
         assertThat(covar.getCountOfUnstableBars()).isEqualTo(5);
-        // Window [4..9]: sum of products = 13.5 over 6 observations
+        // 窗口范围[4..9]：乘积之和在 6 个观测值中总计为 13.5。
         assertNumEquals(2.25, covar.getValue(9));
     }
 
@@ -223,8 +223,8 @@ public class CovarianceIndicatorTest extends AbstractIndicatorTest<Indicator<Num
 
         var covar = new CovarianceIndicator(new ClosePriceIndicator(xSeries), new ClosePriceIndicator(ySeries), 5);
 
-        // Perfectly linear pairs (2,5), (4,10), (6,15), (8,20), (10,25):
-        // population covariance = sum((x - 6)(y - 15)) / 5 = 100 / 5
+        // 完全线性对（2,5），（4,10），（6,15），（8,20），（10,25）：
+        // 总体协方差 = 求和((x - 6)(y - 15)) / 5 = 100 / 5
         assertNumEquals(20, covar.getValue(4));
     }
 

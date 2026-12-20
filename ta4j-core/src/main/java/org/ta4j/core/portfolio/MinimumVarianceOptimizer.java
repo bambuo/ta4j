@@ -14,23 +14,18 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Computes a fully invested long-only minimum-variance allocation.
+ * 计算一个完全投资的仅做多型最小方差分配方案。
  *
  * <p>
- * The optimizer estimates the covariance matrix of aligned one-bar simple
- * returns and minimizes portfolio variance on the bounded probability simplex.
- * It does not estimate expected returns. The optional maximum asset weight
- * provides a concentration constraint without changing the long-only, fully
- * invested contract.
+ * 优化器估计了对齐的单个柱状简单收益率的协方差矩阵，并在有界概率单纯形空间中最小化投资组合的方差。
+ * 它不估计预期收益率。可选的最大资产权重提供了一个集中限制，而不改变仅做多、全额投资的合约。
  * </p>
  *
  * <p>
- * Covariance is estimated with Ledoit-Wolf shrinkage by default. The raw sample
- * covariance is noisy when there are few observations per asset, and a
- * minimum-variance optimizer concentrates on whichever assets it
- * underestimates; shrinkage yields more stable, better diversified weights out
- * of sample. {@link CovarianceEstimator#SAMPLE} is available through
- * {@link #withCovarianceEstimator(CovarianceEstimator)}:
+ * 默认情况下，协方差的估计采用 Ledoit-Wolf 收缩法。
+ * 当每个资产的观测值较少时，原始样本协方差会出现噪声，而最小方差优化器会专注于那些被它低估的资产；收缩法则能够产生更稳定、更多样化的权重，适用于外部样本数据。
+ * {@link CovarianceEstimator#SAMPLE} 可通过
+ * {@link #withCovarianceEstimator(CovarianceEstimator)} 获取：
  * </p>
  *
  * <pre>{@code
@@ -40,9 +35,7 @@ import org.ta4j.core.num.NumFactory;
  * }</pre>
  *
  * <p>
- * Calculations use the portfolio series' {@link NumFactory}. A deterministic
- * projected-gradient solver avoids matrix inversion, so singular covariance
- * matrices are supported.
+ * 计算使用了投资组合系列的 {@link NumFactory}。一个确定性的投影梯度求解器避免了矩阵求逆，因此支持奇异协方差矩阵。
  * </p>
  *
  * @since 0.25.1
@@ -58,26 +51,23 @@ public final class MinimumVarianceOptimizer {
     private final CovarianceEstimator covarianceEstimator;
 
     /**
-     * How the optimizer estimates the return covariance matrix.
+     * 优化器如何估计收益率协方差矩阵。
      *
      * @since 0.25.1
      */
     public enum CovarianceEstimator {
 
         /**
-         * Population sample covariance of the window's simple returns. Unbiased in
-         * large samples, but noisy when the window is short relative to the asset
-         * count.
+         * 窗口内简单收益率的群体样本协方差。在大样本中具有无偏性，但当窗口长度相对于资产数量较短时，会出现噪声。
          *
          * @since 0.25.1
          */
         SAMPLE,
 
         /**
-         * Ledoit-Wolf (2004) shrinkage of the sample covariance toward {@code mu * I},
-         * where {@code mu} is the average sample variance. The shrinkage intensity is
-         * estimated from the data to minimize expected squared error, matching
-         * scikit-learn's {@code LedoitWolf} estimator. This is the default.
+         * Ledoit-Wolf (2004) 方法将样本协方差收缩到 {@code mu * I}，其中 {@code mu}
+         * 是平均样本方差。收缩强度是根据数据估计出来的，目的是最小化预期平方误差，这与 scikit-learn 中的 {@code LedoitWolf}
+         * 估计器相匹配。这是默认设置。
          *
          * @since 0.25.1
          */
@@ -85,9 +75,9 @@ public final class MinimumVarianceOptimizer {
     }
 
     /**
-     * Creates an uncapped optimizer over all available simple returns.
+     * 在所有可用的简单收益率上创建一个无上限的优化器。
      *
-     * @param series aligned portfolio series
+     * @param series 对齐的投资组合系列
      * @since 0.25.1
      */
     public MinimumVarianceOptimizer(PortfolioSeries series) {
@@ -95,11 +85,10 @@ public final class MinimumVarianceOptimizer {
     }
 
     /**
-     * Creates a capped optimizer over all available simple returns.
+     * 为所有可用的简单收益率创建一个上限优化的模型。
      *
-     * @param series             aligned portfolio series
-     * @param maximumAssetWeight maximum weight for any asset, in {@code (0, 1]},
-     *                           for example {@code 0.25}
+     * @param series             对齐的投资组合系列
+     * @param maximumAssetWeight 例如，{@code (0, 1]} 中任何资产的最大权重为 {@code 0.25}
      * @since 0.25.1
      */
     public MinimumVarianceOptimizer(PortfolioSeries series, Number maximumAssetWeight) {
@@ -107,11 +96,11 @@ public final class MinimumVarianceOptimizer {
     }
 
     /**
-     * Creates an uncapped optimizer over an explicit historical return window.
+     * 在指定的历史收益率窗口上创建一个无上限的优化器。
      *
-     * @param series   aligned portfolio series
-     * @param index    final aligned index included in estimation
-     * @param barCount number of one-bar return observations
+     * @param series   对齐的投资组合系列
+     * @param index    包含在估计中的最终对齐索引
+     * @param barCount 单根 K 线收益率观察值的数量
      * @since 0.25.1
      */
     public MinimumVarianceOptimizer(PortfolioSeries series, int index, int barCount) {
@@ -119,13 +108,12 @@ public final class MinimumVarianceOptimizer {
     }
 
     /**
-     * Creates a capped optimizer over an explicit historical return window.
+     * 在明确的历史收益率窗口上创建一个上限优化的模型。
      *
-     * @param series             aligned portfolio series
-     * @param index              final aligned index included in estimation
-     * @param barCount           number of one-bar return observations
-     * @param maximumAssetWeight maximum weight for any asset, in {@code (0, 1]},
-     *                           for example {@code 0.25}
+     * @param series             对齐的投资组合系列
+     * @param index              包含在估计中的最终对齐索引
+     * @param barCount           单根 K 线收益率观察值的数量
+     * @param maximumAssetWeight 例如，{@code (0, 1]} 中任何资产的最大权重为 {@code 0.25}
      * @since 0.25.1
      */
     public MinimumVarianceOptimizer(PortfolioSeries series, int index, int barCount, Number maximumAssetWeight) {
@@ -152,12 +140,11 @@ public final class MinimumVarianceOptimizer {
     }
 
     /**
-     * Returns an optimizer with the same window and cap that estimates covariance
-     * with {@code estimator}. The default is
-     * {@link CovarianceEstimator#LEDOIT_WOLF}.
+     * 返回一个优化器，其窗口和上限与估计 {@code estimator} 的协方差相同。默认情况下，窗口和上限为
+     * {@link CovarianceEstimator#LEDOIT_WOLF}。
      *
-     * @param estimator covariance estimator
-     * @return optimizer using {@code estimator}
+     * @param estimator 协方差估计器
+     * @return 使用 {@code estimator} 的优化器
      * @since 0.25.1
      */
     public MinimumVarianceOptimizer withCovarianceEstimator(CovarianceEstimator estimator) {
@@ -165,12 +152,11 @@ public final class MinimumVarianceOptimizer {
     }
 
     /**
-     * Computes the minimum-variance allocation.
+     * 计算最小方差分配。
      *
-     * @return fully invested long-only allocation
-     * @throws IllegalArgumentException if the estimation window contains invalid
-     *                                  prices or returns
-     * @throws IllegalStateException    if the numerical solver does not converge
+     * @return 完全投资的仅做多配置
+     * @throws IllegalArgumentException 如果估计窗口中包含无效价格或返回结果
+     * @throws IllegalStateException    如果数值求解器没有收敛，
      * @since 0.25.1
      */
     public PortfolioAllocation optimize() {
@@ -203,9 +189,8 @@ public final class MinimumVarianceOptimizer {
     }
 
     /**
-     * Covariance of one-bar simple returns over the window: the population sample
-     * covariance, shrunk when the estimator is
-     * {@link CovarianceEstimator#LEDOIT_WOLF}.
+     * 在窗口期间，一根 K 线简单收益率的协方差：当估计量为 {@link CovarianceEstimator#LEDOIT_WOLF}
+     * 时，样本协方差会缩小。
      */
     Num[][] covarianceMatrix() {
         List<String> assets = series.getAssets();
@@ -233,7 +218,7 @@ public final class MinimumVarianceOptimizer {
                 sum = sum.plus(value);
                 previous = current;
             }
-            // Center once so the covariance loop needs one multiply-add per term.
+            // 将中心位置设为一次，因此协方差循环需要每项都进行乘加运算。
             Num mean = sum.dividedBy(observationCount);
             for (int observation = 0; observation < barCount; observation++) {
                 assetDeviations[observation] = assetDeviations[observation].minus(mean);
@@ -264,11 +249,9 @@ public final class MinimumVarianceOptimizer {
     }
 
     /**
-     * Ledoit and Wolf (2004), "A well-conditioned estimator for large-dimensional
-     * covariance matrices". With p assets, n centered observations x_k, sample
-     * covariance S and mu = trace(S) / p, the estimated intensity is min(beta,
-     * delta) / delta, where delta = ||S - mu I||^2 / p and beta = (sum_k ||x_k||^4
-     * / n - ||S||^2) / (p n), using Frobenius norms.
+     * Ledoit 和 Wolf（2004 年）的论文《大维数协方差矩阵的一个条件良好的估计量》。假设有p 种资产，n 个中心化观测值x_k，样本协方差S，μ
+     * = trace(S) / p。估计的 intensities 为 min(beta, delta) / delta，其中 delta = ||S - mu
+     * I||^2 / p，beta = (sum_k ||x_k||^4 / n - ||S||^2) / (p n)，这里使用 Frobenius 范数。
      */
     private void shrinkTowardScaledIdentity(Num[][] covariance, Num[][] deviations) {
         NumFactory numFactory = series.numFactory();
@@ -302,10 +285,10 @@ public final class MinimumVarianceOptimizer {
             fourthMoment = fourthMoment.plus(observationNorm.multipliedBy(observationNorm));
         }
 
-        // ||S - mu I||^2 = ||S||^2 - trace(S)^2 / p.
+        // ||S - mu I||^2 = ||S||^2 - trace(S)^2 / p。
         Num delta = squaredNorm.minus(trace.multipliedBy(trace).dividedBy(assets)).dividedBy(assets);
         if (!delta.isPositive()) {
-            return; // S is already a multiple of the identity.
+            return; // S 已经是身份的倍数。
         }
         Num beta = fourthMoment.dividedBy(observations)
                 .minus(squaredNorm)
@@ -324,10 +307,8 @@ public final class MinimumVarianceOptimizer {
     }
 
     /**
-     * Accelerated projected gradient (FISTA) with gradient-based adaptive restart
-     * (O'Donoghue and Candes, 2015). The restart drops stale momentum whenever it
-     * points uphill, which keeps convergence linear on ill-conditioned covariance
-     * matrices instead of oscillating.
+     * 加速投影梯度法（FISTA）与基于梯度的自适应重启机制（O'Donoghue 和 Candes，2015
+     * 年）。当重启机制指向上升方向时，会消除过时的动量，从而确保在条件恶化的协方差矩阵上实现线性收敛，而不会出现振荡现象。
      */
     private Num[] minimize(Num[][] covariance) {
         NumFactory numFactory = series.numFactory();
@@ -346,7 +327,7 @@ public final class MinimumVarianceOptimizer {
             return weights;
         }
 
-        // The gradient of w'Cw is 2Cw; folding the 2 into the step saves a multiply.
+        // w'Cw 的梯度为 2Cw；将 2 合并到步骤中可避免乘法操作。
         Num step = two.dividedBy(lipschitzBound);
         Num[] accelerated = weights.clone();
         Num acceleration = one;
@@ -395,7 +376,7 @@ public final class MinimumVarianceOptimizer {
     }
 
     /**
-     * Gershgorin bound: twice the largest absolute row sum bounds 2 * lambdaMax.
+     * 格什戈林界限：两个最大绝对行和的两倍不超过 2 * lambdaMax。
      */
     private Num lipschitzBound(Num[][] covariance) {
         Num maxRowSum = series.numFactory().zero();
@@ -410,10 +391,9 @@ public final class MinimumVarianceOptimizer {
     }
 
     /**
-     * Exact Euclidean projection onto {@code {w : sum w = 1, 0 <= w <= cap}}. The
-     * projection is {@code clamp(v - tau)} for the threshold {@code tau} where the
-     * piecewise-linear, non-increasing {@code sum clamp(v - tau)} equals one; it is
-     * located between two sorted breakpoints and solved linearly there.
+     * 在 {@code {w : sum w = 1, 0 <= w <= cap}}上进行精确的欧几里得投影。当阈值 {@code tau} 时，投影为
+     * {@code clamp(v - tau)}；在分段线性、非递增的 {@code sum clamp(v - tau)}
+     * 等于一的情况下，投影位于两个排序的断点之间，并在那里以线性方式解决。
      */
     private Num[] project(Num[] values) {
         NumFactory numFactory = series.numFactory();
@@ -429,8 +409,8 @@ public final class MinimumVarianceOptimizer {
         }
         Arrays.sort(breakpoints);
 
-        // Sum at the lowest breakpoint is assetCount * cap >= 1 and at the highest it
-        // is 0, so the root lies between breakpoints[low] and breakpoints[low + 1].
+        // 在最低断点处的总和为 assetCount * 上限 >= 1，在最高断点处的总和为……
+        // 如果为 0，则根点位于断点[low]和断点[low + 1]之间。
         int low = 0;
         int high = breakpoints.length - 1;
         while (high - low > 1) {
@@ -468,7 +448,7 @@ public final class MinimumVarianceOptimizer {
         return sum;
     }
 
-    /** Absorbs rounding residue so the weights sum to exactly one. */
+    /** 吸收四舍五入后的余数，使得权重之和恰好为 1。 */
     private void correctProjectionResidual(Num[] projected, Num residual) {
         for (int index = 0; index < projected.length && !residual.isZero(); index++) {
             Num current = projected[index];

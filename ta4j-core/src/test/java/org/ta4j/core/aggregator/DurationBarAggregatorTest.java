@@ -75,7 +75,7 @@ public class DurationBarAggregatorTest extends AbstractIndicatorTest<BarSeries, 
         var bars = new LinkedList<Bar>();
         var time = Instant.parse("2019-06-12T04:01:00Z");
 
-        // days 1 - 5
+        // 1 - 5 天
         bars.add(new MockBarBuilder(numFactory).endTime(time)
                 .openPrice(1d)
                 .closePrice(2d)
@@ -122,7 +122,7 @@ public class DurationBarAggregatorTest extends AbstractIndicatorTest<BarSeries, 
                 .trades(7)
                 .build());
 
-        // days 6 - 10
+        // 第 6 天至第 10 天
         bars.add(new MockBarBuilder(numFactory).endTime(time.plus(Duration.ofDays(5)))
                 .openPrice(6d)
                 .closePrice(10d)
@@ -169,7 +169,7 @@ public class DurationBarAggregatorTest extends AbstractIndicatorTest<BarSeries, 
                 .trades(7)
                 .build());
 
-        // days 11 - 15
+        // 11 至 15 天
         bars.add(new MockBarBuilder(numFactory).endTime(time.plus(Duration.ofDays(10)))
                 .openPrice(4d)
                 .closePrice(10d)
@@ -216,7 +216,7 @@ public class DurationBarAggregatorTest extends AbstractIndicatorTest<BarSeries, 
                 .trades(7)
                 .build());
 
-        // day 16
+        // 第 16 天
         bars.add(new MockBarBuilder(numFactory).endTime(time.plus(Duration.ofDays(15)))
                 .openPrice(6d)
                 .closePrice(108d)
@@ -230,7 +230,7 @@ public class DurationBarAggregatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Tests if the bars are upscaled correctly from 1day to 5day
+     * 测试是否将 K 线从 1 天级别正确地转换为 5 天级别。
      */
     @Test
     public void upscaledTo5DayBars() {
@@ -238,10 +238,10 @@ public class DurationBarAggregatorTest extends AbstractIndicatorTest<BarSeries, 
 
         var bars = barAggregator.aggregate(getOneDayBars());
 
-        // must be 3 bars
+        // 必须是 3 根 K 线
         assertEquals(3, bars.size());
 
-        // bar 1 must have ohlcv (1, 10, 0, 9, 33)
+        // K 线 1 必须有 OhlCV（1, 10, 0, 9, 33）
         var bar1 = bars.getFirst();
         var num1 = bar1.getOpenPrice();
         assertNumEquals(num1.getNumFactory().numOf(1), bar1.getOpenPrice());
@@ -250,7 +250,7 @@ public class DurationBarAggregatorTest extends AbstractIndicatorTest<BarSeries, 
         assertNumEquals(num1.getNumFactory().numOf(9), bar1.getClosePrice());
         assertNumEquals(num1.getNumFactory().numOf(33), bar1.getVolume());
 
-        // bar 2 must have ohlcv (6, 94, 2, 10, 260)
+        // 第 2 根 K 线必须具有 OhlCV 数据（6, 94, 2, 10, 260）
         var bar2 = bars.get(1);
         var num2 = bar2.getOpenPrice();
         assertNumEquals(num2.getNumFactory().numOf(6), bar2.getOpenPrice());
@@ -259,7 +259,7 @@ public class DurationBarAggregatorTest extends AbstractIndicatorTest<BarSeries, 
         assertNumEquals(num2.getNumFactory().numOf(10), bar2.getClosePrice());
         assertNumEquals(num2.getNumFactory().numOf(260), bar2.getVolume());
 
-        // bar 3 must have ohlcv (4, 94, 2, 10, 1010)
+        // 第 3 根 K 线必须具有 OhlCV 特征（4, 94, 2, 10, 1010）
         var bar3 = bars.get(2);
         var num3 = bar3.getOpenPrice();
         assertNumEquals(num3.getNumFactory().numOf(4), bar3.getOpenPrice());
@@ -270,17 +270,17 @@ public class DurationBarAggregatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Tests if the bars are upscaled correctly from 1day to 10day
+     * 测试 K 线是否从 1 天级别正确缩放至 10 天级别
      */
     @Test
     public void upscaledTo10DayBars() {
         var barAggregator = new DurationBarAggregator(Duration.ofDays(10), true);
         var bars = barAggregator.aggregate(getOneDayBars());
 
-        // must be 1 bars
+        // 必须是 1 根 K 线
         assertEquals(1, bars.size());
 
-        // bar 1 must have ohlcv (1, 94, 0, 10, 293)
+        // 第 1 根 K 线必须具有 OhlCV 数据（1, 94, 0, 10, 293）
         var bar1 = bars.getFirst();
         var num1 = bar1.getOpenPrice();
         assertNumEquals(num1.getNumFactory().numOf(1), bar1.getOpenPrice());
@@ -291,15 +291,14 @@ public class DurationBarAggregatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Tests if the bars are upscaled correctly from 1day to 10day, allowed not
-     * final bars too
+     * 测试 K 线图是否正确地从 1day 转换为 10day，允许包含非最终形态的 K 线
      */
     @Test
     public void upscaledTo10DayBarsNotOnlyFinalBars() {
         var barAggregator = new DurationBarAggregator(Duration.ofDays(10), false);
         var bars = barAggregator.aggregate(getOneDayBars());
 
-        // must be 2 bars
+        // 必须是 2 根 K 线
         assertEquals(2, bars.size());
     }
 

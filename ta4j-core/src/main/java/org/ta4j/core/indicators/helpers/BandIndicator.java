@@ -12,26 +12,24 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Generic upper or lower band indicator computed around a middle value.
+ * 围绕中间值计算出的通用上或下带指标。
  *
  * <p>
- * The band is calculated as:
+ * 该带的计算方式如下：
  * <ul>
  * <li>{@code UPPER}: {@code middle + multiplier * width}</li>
  * <li>{@code LOWER}: {@code middle - multiplier * width}</li>
  * </ul>
  *
  * <p>
- * This is useful for constructing indicator envelopes such as Bollinger-style,
- * VWAP, or other custom bands when the middle and width indicators are supplied
- * explicitly.
+ * 当提供中间值和宽度指标时，这对于构建诸如布林式、VWAP 或其他自定义区间等指标 envelopes 非常有用。
  *
  * @since 0.22.3
  */
 public class BandIndicator extends CachedIndicator<Num> {
 
     /**
-     * Band direction relative to the middle.
+     * 与中间点相对的波段方向。
      *
      * @since 0.22.3
      */
@@ -45,12 +43,12 @@ public class BandIndicator extends CachedIndicator<Num> {
     private final BandType bandType;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param middleIndicator the middle indicator (for example a moving average)
-     * @param widthIndicator  the width indicator (for example a standard deviation)
-     * @param multiplier      scaling factor applied to the width
-     * @param bandType        whether to compute the upper or lower band
+     * @param middleIndicator 中间指标（例如移动平均线）
+     * @param widthIndicator  宽度指标（例如标准差）。
+     * @param multiplier      应用于宽度的大小因子
+     * @param bandType        是否需要计算上界或下界
      * @since 0.22.3
      */
     public BandIndicator(Indicator<Num> middleIndicator, Indicator<Num> widthIndicator, Number multiplier,
@@ -84,7 +82,7 @@ public class BandIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the indicator value at the requested index.
+     * 在请求的索引处计算指标值。
      */
     @Override
     protected Num calculate(int index) {
@@ -101,7 +99,7 @@ public class BandIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the number of unstable bars required before values become reliable.
+     * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -109,7 +107,7 @@ public class BandIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns a string representation of this component.
+     * 返回此组件的字符串表示形式。
      */
     @Override
     public String toString() {
@@ -117,7 +115,7 @@ public class BandIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Validates and returns same series.
+     * 验证后返回相同的序列。
      */
     private static BarSeries requireSameSeries(Indicator<?> middleIndicator, Indicator<?> widthIndicator) {
         Objects.requireNonNull(middleIndicator, "middleIndicator must not be null");

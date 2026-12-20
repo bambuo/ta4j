@@ -15,21 +15,14 @@ import org.ta4j.core.indicators.statistics.ZScoreIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Rolling z-score that measures how stretched an indicator is versus a
- * reference signal.
+ * 滚动Z 值用于衡量一个指标与参考信号的拉伸程度。
  *
  * <p>
- * The indicator computes the deviation between a source and reference
- * indicator, then normalizes that deviation by the rolling standard deviation
- * of the deviation series. Positive values indicate the source is extended
- * above the reference, negative values indicate it is extended below the
- * reference, and values near zero indicate little stretch.
+ * 该指标计算源指标与参考指标之间的偏差，然后通过偏差序列的滚动标准差对该偏差进行归一化处理。正值表示源指标高于参考指标，负值表示源指标低于参考指标，而接近零的值表示几乎没有偏差。
  * </p>
  *
  * <p>
- * The default convenience constructors use close price and a simple moving
- * average, but callers may supply any source/reference pair such as VWAP,
- * anchored VWAP, or a band midpoint.
+ * 默认的便捷构造方法使用收盘价和简单移动平均线，但调用者可以提供任何源/参考对，例如 VWAP、锚定 VWAP 或带区间的中点。
  * </p>
  *
  * @since 0.22.7
@@ -44,10 +37,10 @@ public class StretchZScoreIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Creates a close-price stretch indicator against a rolling SMA reference.
+     * 创建一个与滚动 SMA 参考值相对的收盘价延伸指标。
      *
-     * @param series   the bar series
-     * @param barCount the rolling window used for the stretch calculation
+     * @param series   K 线序列
+     * @param barCount 用于拉伸计算的滚动窗口。
      * @since 0.22.7
      */
     public StretchZScoreIndicator(BarSeries series, int barCount) {
@@ -55,11 +48,10 @@ public class StretchZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a stretch indicator against a rolling SMA reference built from the
-     * supplied source indicator.
+     * 创建一个与滚动 SMA 参考值相对的拉伸指标，该参考值由提供的源指标构建而成。
      *
-     * @param sourceIndicator the source indicator to normalize
-     * @param barCount        the rolling window used for the stretch calculation
+     * @param sourceIndicator 源指标用于标准化
+     * @param barCount        用于拉伸计算的滚动窗口。
      * @since 0.22.7
      */
     public StretchZScoreIndicator(Indicator<Num> sourceIndicator, int barCount) {
@@ -67,11 +59,11 @@ public class StretchZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a stretch indicator for a custom source/reference pair.
+     * 为自定义源/参考对创建一个拉伸指标。
      *
-     * @param sourceIndicator    the indicator whose stretch should be measured
-     * @param referenceIndicator the indicator acting as the reference level
-     * @param barCount           the rolling window used for the stretch calculation
+     * @param sourceIndicator    应测量其波动幅度的指标
+     * @param referenceIndicator 作为参考水平的指标
+     * @param barCount           用于拉伸计算的滚动窗口。
      * @since 0.22.7
      */
     public StretchZScoreIndicator(Indicator<Num> sourceIndicator, Indicator<Num> referenceIndicator, int barCount) {
@@ -136,7 +128,7 @@ public class StretchZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the source indicator being normalized
+     * @return 源指标已归一化
      * @since 0.22.7
      */
     public Indicator<Num> getSourceIndicator() {
@@ -144,7 +136,7 @@ public class StretchZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the reference indicator used as the stretch anchor
+     * @return 用作拉伸锚点的参考指标。
      * @since 0.22.7
      */
     public Indicator<Num> getReferenceIndicator() {
@@ -152,7 +144,7 @@ public class StretchZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the deviation indicator ({@code source - reference})
+     * @return 偏差指标（{@code source - reference}）
      * @since 0.22.7
      */
     public Indicator<Num> getDeviationIndicator() {
@@ -160,7 +152,7 @@ public class StretchZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the rolling standard deviation of the deviation series
+     * @return 偏差序列的滚动标准差
      * @since 0.22.7
      */
     public StandardDeviationIndicator getStandardDeviationIndicator() {
@@ -169,7 +161,7 @@ public class StretchZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the rolling bar count used for the stretch calculation
+     * @return 用于拉伸计算的滚动 K 线计数
      * @since 0.22.7
      */
     public int getBarCount() {

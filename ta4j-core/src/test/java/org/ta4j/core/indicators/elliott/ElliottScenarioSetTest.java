@@ -213,8 +213,7 @@ class ElliottScenarioSetTest {
 
         ElliottScenarioSet set = ElliottScenarioSet.of(List.of(s1, s2), 0);
 
-        // Price at 95 invalidates s1 (invalidation at 100) but not s2 (invalidation at
-        // 90)
+        // 在 95 的价格下，s1 会被无效化（在 100 的价格下无效化），但s2 则不会（在 90 的价格下无效化）
         List<ElliottScenario> invalidated = set.invalidatedBy(numFactory.numOf(95));
         assertThat(invalidated).hasSize(1);
         assertThat(invalidated.get(0).id()).isEqualTo("s1");

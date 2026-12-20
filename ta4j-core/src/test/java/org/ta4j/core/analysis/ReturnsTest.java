@@ -53,10 +53,10 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
     @Test
     public void returnSize() {
-        // Test with both LOG and DECIMAL representations
+        // 使用 LOG 和 DECIMAL 表示形式进行测试
         ReturnRepresentation[] representations = { ReturnRepresentation.LOG, ReturnRepresentation.DECIMAL };
         for (var representation : representations) {
-            // No return at index 0
+            // 索引 0 处无返回值
             var sampleBarSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                     .withData(1d, 2d, 3d, 4d, 5d)
                     .build();
@@ -75,10 +75,9 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
     @Test
     public void valuesPreWindowEntryAtFirstRetainedClose() {
-        // A rolling window capped at two bars evicts the entry bar (close 30):
-        // the position is valued at the first retained close (40), so that slot
-        // stays the no-prior-close placeholder and the window only earns
-        // 50 / 40 - 1, not the 40 / 30 - 1 made before it.
+        // 一个以两根 K 线为限的滚动窗口会移除进入窗口中的第一根 K 线（收盘 30）。
+        // 该持仓的估值基于首次达到的收盘价位（40），因此该槽位仍保持“无先前收盘”的占位状态，窗口仅获得 50 / 40 - 1 的收益，而不是之前预期的 40
+        // / 30 - 1。
         BarSeries rolling = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         rolling.setMaximumBarCount(2);
         rolling.barBuilder().closePrice(30d).add();
@@ -101,8 +100,8 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(100d, 110d, 99d, 121d, 110d, 132d)
                 .build();
-        // Oracle: with no holding cost, a long entered before the window has
-        // the same in-window returns as one bought at the window's first close.
+        // Oracle：在没有持仓成本的情况下，在窗口开启之前进入的仓位
+        // 与在窗口期首次收盘时买入的投资者所实现的窗口期收益率相同。
         TradingRecord predating = new BaseTradingRecord(Trade.buyAt(1, series));
         TradingRecord atStart = new BaseTradingRecord(Trade.buyAt(3, series));
         series.setMaximumBarCount(3);
@@ -112,7 +111,7 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         Returns oracle = new Returns(series, atStart, ReturnRepresentation.DECIMAL, EquityCurveMode.MARK_TO_MARKET,
                 OpenPositionHandling.MARK_TO_MARKET);
 
-        // 110 / 121 - 1, then 132 / 110 - 1; index 3 is the placeholder.
+        // 110 / 121 - 1，然后是 132 / 110 - 1；索引 3 是占位符。
         assertEquals(3, series.getBeginIndex());
         assertEquals(oracle.getSize(), returns.getSize());
         assertTrue(returns.getValue(3).isNaN());
@@ -137,7 +136,7 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         Returns returns = new Returns(series, record, ReturnRepresentation.DECIMAL, EquityCurveMode.MARK_TO_MARKET,
                 OpenPositionHandling.MARK_TO_MARKET);
 
-        // Net marks fall 100 -> 99 -> 98 -> 97 as one cost unit accrues per bar.
+        // 净标记下跌了 100 -> 99 -> 98 -> 97，每根 K 线对应一个成本单位。
         assertNumEquals(99d / 100d - 1d, returns.getValue(1));
         assertNumEquals(98d / 99d - 1d, returns.getValue(2));
         assertNumEquals(97d / 98d - 1d, returns.getValue(3));
@@ -164,7 +163,7 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         Returns returns = new Returns(rolling, record, ReturnRepresentation.DECIMAL, EquityCurveMode.MARK_TO_MARKET,
                 OpenPositionHandling.MARK_TO_MARKET);
 
-        // One unit of carry per bar from a window basis of 98.
+        // 以 98 为窗口基数的情况下，每根 K 线代表一个单位的数据。
         assertEquals(2, rolling.getBeginIndex());
         assertTrue(returns.getValue(2).isNaN());
         assertNumEquals(numFactory.numOf(97d).dividedBy(numFactory.numOf(98d)).minus(numFactory.one()),
@@ -191,7 +190,7 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         Returns returns = new Returns(series, record, ReturnRepresentation.DECIMAL, EquityCurveMode.MARK_TO_MARKET,
                 OpenPositionHandling.MARK_TO_MARKET);
 
-        // Paid 4 by index 2 (basis 98), then receives 10 at index 4.
+        // 在索引 2（基础 98）支付 4，然后在索引 4 获得 10。
         assertEquals(2, series.getBeginIndex());
         assertTrue(returns.getValue(2).isNaN());
         assertNumEquals(numFactory.zero(), returns.getValue(3), 1e-12);
@@ -576,7 +575,7 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
         Returns returns = new Returns(series, tradingRecord, ReturnRepresentation.DECIMAL);
 
-        // One window return (10 -> 20); the move to the later exit at 30 is not seen.
+        // 一次窗口返回（10 -> 20）；向 30 处的后期出口的移动并未被注意到。
         assertNumEquals(1, returns.getValue(1));
         assertTrue(returns.getValue(2).isNaN());
         assertEquals(1, returns.getSize());
@@ -584,9 +583,8 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
     @Test
     public void getValueStaysAnchoredToMaterializedWindow() {
-        // The buffer is materialized against the window at construction time;
-        // later rolling advances of the borrowed series must not rebase the
-        // lookup, or old returns leak onto never-calculated bars.
+        // 在构建时，缓冲区会与窗口实现关联；
+        // 借入序列的后续上涨不应导致查找基准的重新设定，或者旧的数据应不会泄漏到从未计算过的 K 线上。
         BarSeries rolling = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         rolling.setMaximumBarCount(2);
         rolling.barBuilder().closePrice(100d).add();
@@ -619,9 +617,8 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
     @Test
     public void sameBarReturnSurvivesAtOffsetWindowStart() {
-        // A position entering and exiting on the first retained bar writes a
-        // real return into the first buffer slot; the placeholder overwrite
-        // must not erase it just because no entry predates the window.
+        // 在第一个保留的 K 线上进平仓的仓位会记录为
+        // 将实际收益率写入第一个缓冲槽；仅因为没有条目早于该窗口，所以不应覆盖占位符。
         BarSeries rolling = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         rolling.setMaximumBarCount(1);
         for (int i = 0; i < 10; i++) {
@@ -639,10 +636,8 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
     @Test
     public void sizeCountsFirstRetainedExitReturn() {
-        // The pre-window entry exits on the first retained bar at 25, half its
-        // 50 close: the first slot carries that real -50% instead of a
-        // placeholder, and the reported size must include it or tail-risk
-        // criteria silently drop the loss.
+        // 在第一个被保留的K 线中，开仓的位置位于 25 点，是收盘价 50
+        // 点的半数位置：第一个开仓位置应显示真实的-50%位置，而不是一个占位符。所报告的大小必须包含这一数值，否则尾部风险标准会无声地降低损失。
         BarSeries rolling = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         rolling.setMaximumBarCount(2);
         rolling.barBuilder().closePrice(100d).add();
@@ -674,10 +669,8 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
     @Test
     public void retainsUndefinedFirstRetainedExitReturnInMaterializedSize() {
-        // The pre-window entry is valued at the first retained close, 0, and
-        // exits there at 0: the 0/0 return is undefined but real (measured from
-        // the 10 entry price it would be -100%), so it stays in the materialized
-        // size next to the flat return at index 2.
+        // 窗口前的记录以第一个保留的收盘价 0 开始，并在该位置以 0 结束：0/0 的收益率是未定义的，但实际（从 10
+        // 号记录的价格来看）为-100%。因此，它将继续保留在索引 2 处的实际收益率旁边。
         BarSeries rolling = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         rolling.setMaximumBarCount(2);
         rolling.barBuilder().closePrice(10d).add();
@@ -722,8 +715,7 @@ public class ReturnsTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
                         .build());
         Position later = new Position(Trade.buyAt(0, series), Trade.sellAt(2, series));
 
-        // The curve holds values from the captured bars; pricing a new position
-        // from the replaced bar would mix two bar histories.
+        // 该曲线包含了从捕获的 K 线数据中提取的值；根据被替换的 K 线数据来定价新的持仓，会混合两种 K 线历史数据。
         assertThrows(ConcurrentModificationException.class, () -> curve.calculatePosition(later, 2));
     }
 

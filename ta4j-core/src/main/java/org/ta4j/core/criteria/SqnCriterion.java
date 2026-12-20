@@ -12,7 +12,7 @@ import org.ta4j.core.criteria.pnl.NetProfitLossCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * The SQN ("System Quality Number") Criterion.
+ * SQN（“系统质量数”）分析指标。
  *
  * @see <a href=
  *      "https://indextrader.com.au/van-tharps-sqn/">https://indextrader.com.au/van-tharps-sqn/</a>
@@ -24,36 +24,32 @@ public class SqnCriterion extends AbstractAnalysisCriterion {
     private final NumberOfPositionsCriterion numberOfPositionsCriterion = new NumberOfPositionsCriterion();
 
     /**
-     * The number to be used for the part of {@code √(numberOfPositions)} within the
-     * SQN-Formula when there are more than 100 trades. If this value is
-     * {@code null}, then the number of positions calculated by
-     * {@link #numberOfPositionsCriterion} is used instead.
+     * 在 SQN 公式中，当交易数量超过 100 笔时，用于 {@code √(numberOfPositions)} 部分的数值。如果此数值为
+     * {@code null}，则改用由 {@link #numberOfPositionsCriterion} 计算出的持仓数量。
      */
     private final Integer nPositions;
 
     /**
-     * Constructor with {@code criterion} = {@link NetProfitLossCriterion}.
+     * 构造方法，{@code criterion} = {@link NetProfitLossCriterion}。
      */
     public SqnCriterion() {
         this(new NetProfitLossCriterion());
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param criterion the Criterion (e.g. NetProfitLossCriterion or
-     *                  ExpectancyCriterion)
+     * @param criterion 分析指标（例如 NetProfitLossCriterion 或 ExpectancyCriterion）
      */
     public SqnCriterion(AnalysisCriterion criterion) {
         this(criterion, null);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param criterion  the Criterion (e.g. NetProfitLossCriterion or
-     *                   ExpectancyCriterion)
-     * @param nPositions the {@link #nPositions} (optional)
+     * @param criterion  分析指标（例如 NetProfitLossCriterion 或 ExpectancyCriterion）
+     * @param nPositions {@link #nPositions}（可选）
      */
     public SqnCriterion(AnalysisCriterion criterion, Integer nPositions) {
         this.criterion = criterion;
@@ -67,7 +63,7 @@ public class SqnCriterion extends AbstractAnalysisCriterion {
         if (stdDevPnl.isZero()) {
             return series.numFactory().zero();
         }
-        // SQN = (Average (PnL) / StdDev(PnL)) * SquareRoot(NumberOfTrades)
+        // SQN = (PnL 的平均值 / StdDev(PnL)) * SquareRoot(NumberOfTrades)
         Num numberOfPositions = numberOfPositionsCriterion.calculate(series, position);
         Num pnl = criterion.calculate(series, position);
         Num avgPnl = pnl.dividedBy(numberOfPositions);
@@ -90,11 +86,11 @@ public class SqnCriterion extends AbstractAnalysisCriterion {
         if (nPositions != null && numberOfPositions.isGreaterThan(series.numFactory().hundred())) {
             numberOfPositions = series.numFactory().numOf(nPositions);
         }
-        // SQN = (Average (PnL) / StdDev(PnL)) * SquareRoot(NumberOfTrades)
+        // SQN = (PnL 的平均值 / StdDev(PnL)) * SquareRoot(NumberOfTrades)
         return avgPnl.dividedBy(stdDevPnl).multipliedBy(numberOfPositions.sqrt());
     }
 
-    /** The higher the criterion value, the better. */
+    /** 分析指标值越高越好。 */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {
         return criterionValue1.isGreaterThan(criterionValue2);

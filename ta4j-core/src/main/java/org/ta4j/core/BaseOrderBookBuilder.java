@@ -16,11 +16,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Thread-confined normalized book construction. Every successful mutation
- * publishes a coherent immutable snapshot; failed batches leave the prior
- * observation unchanged. Source adapters own continuity validation,
- * stale-message rejection and native sequencing/checksums. This builder does
- * not infer gaps from opaque sequence values.
+ * 线程限制的规范化书籍构建。每个成功的变异都会发布一个连贯且不可更改的快照；失败的批次则保持先前的观察结果不变。源适配器负责连续性验证、无效消息的拒绝以及原生排序/校验和。该构建器不会从不透明的序列值中推断出空缺。
  *
  * <pre>{@code
  * BaseOrderBookBuilder builder = new BaseOrderBookBuilder(factory, "venue", "BTC-USD", "BTC");
@@ -39,13 +35,12 @@ public final class BaseOrderBookBuilder {
     private BaseOrderBook snapshot;
 
     /**
-     * Creates an uninitialized builder bound to one numeric domain and market. Call
-     * replace before build/apply/invalidate.
+     * 创建一个未初始化的构建器，该构建器与某个数字领域和市场相关联。在构建/应用/无效化之前调用 replace 方法。
      *
-     * @param numFactory   owning numeric factory
-     * @param venue        nonblank venue
-     * @param instrument   nonblank instrument
-     * @param quantityUnit nonblank displayed quantity unit
+     * @param numFactory   数值工厂的拥有权
+     * @param venue        非空白的场地
+     * @param instrument   非空白工具
+     * @param quantityUnit 未显示的量化数据单位
      * @since 0.27.1
      */
     public BaseOrderBookBuilder(NumFactory numFactory, String venue, String instrument, String quantityUnit) {
@@ -59,15 +54,13 @@ public final class BaseOrderBookBuilder {
     }
 
     /**
-     * Atomically initializes/replaces both sides, clearing obsolete prices.
-     * Replacement may carry incomplete prefixes and is the only recovery after
-     * invalidation. A replacement is not proof of whole-market depth: metadata must
-     * declare actual coverage.
+     * Atomically 初始化/替换双方，清除过时的价格。
+     * 替换可能包含不完整的前缀，并且是无效后唯一的恢复方式。替换并不能证明整个市场深度的完整性：元数据必须声明实际覆盖范围。
      *
-     * @param metadata new observation metadata for the bound market
-     * @param bids     fresh bid side
-     * @param asks     fresh ask side
-     * @return this builder
+     * @param metadata 受限市场的新观测元数据
+     * @param bids     新买入方
+     * @param asks     新卖方
+     * @return 当前构建器
      * @since 0.27.1
      */
     public BaseOrderBookBuilder replace(Metadata metadata, List<OrderBookLevel> bids, List<OrderBookLevel> asks) {
@@ -78,24 +71,18 @@ public final class BaseOrderBookBuilder {
     }
 
     /**
-     * Applies absolute quantities on complete stored sides. Positive quantities
-     * replace; zero deletes (including harmless missing-price deletes). Empty
-     * update lists leave that side unchanged and may accompany an adapter's
-     * validated continuity confirmation. Repeated numeric prices in a side fail.
+     * 在已存储的完整数据面上应用绝对数值。正数会替换零值，而零值则会被删除（包括无害的缺失价格删除）。空更新列表则不会对该数据面产生影响，并可能伴随适配器的验证连续性确认。数据面上重复出现的数值将不会被处理。
      *
      * <p>
-     * Both old and new state must be synchronized. Coverage flags must remain
-     * unchanged: deltas cannot establish a previously unknown tail. Use replace for
-     * new prefixes/coverage or resynchronization. No time or sequence ordering is
-     * inferred here; adapters admit only causally valid normalized observations.
+     * 新旧状态必须同步。覆盖标志必须保持不变：差异不能形成未知的尾部。对于新的前缀/覆盖或重新同步，请使用
+     * replace。这里不推断时间或顺序；适配器仅允许因果有效的标准化观测结果。
      *
-     * @param metadata   new observation/validated-continuity metadata
-     * @param bidUpdates absolute bid quantities
-     * @param askUpdates absolute ask quantities
-     * @return this builder
-     * @throws IllegalStateException    before initialization or after invalidation
-     * @throws IllegalArgumentException for invalid metadata, unsupported partial
-     *                                  side updates or malformed batches
+     * @param metadata   新的观测/验证过的连续性元数据
+     * @param bidUpdates 绝对买入量
+     * @param askUpdates 绝对卖出量
+     * @return 当前构建器
+     * @throws IllegalStateException    在初始化之前或无效化之后
+     * @throws IllegalArgumentException 对于无效的元数据、不支持的部分更新或格式错误的批次，此功能不适用。
      * @since 0.27.1
      */
     public BaseOrderBookBuilder apply(Metadata metadata, List<OrderBookLevel> bidUpdates,
@@ -122,13 +109,12 @@ public final class BaseOrderBookBuilder {
     }
 
     /**
-     * Marks retained quotes unusable after an adapter-reported continuity failure.
-     * Preserves source time/sequence and coverage; availableTime is when the
-     * condition became known. Only replace permits synchronized updates afterward.
+     * 适配器报告的连续性故障后，保留的引用将无法使用。 保留原始的时间/顺序和覆盖范围；availableTime
+     * 是条件被知晓的时刻。之后只需替换允许同步更新的内容即可。
      *
-     * @param availableTime time the failure became known
-     * @return this builder
-     * @throws IllegalStateException before initialization
+     * @param availableTime 故障被知晓的时间
+     * @return 当前构建器
+     * @throws IllegalStateException 初始化之前
      * @since 0.27.1
      */
     public BaseOrderBookBuilder invalidate(Instant availableTime) {
@@ -141,10 +127,8 @@ public final class BaseOrderBookBuilder {
     }
 
     /**
-     * @return an immutable observation detached from subsequent builder changes;
-     *         unchanged builds reuse it without altering availability or source
-     *         time
-     * @throws IllegalStateException before initialization
+     * @return 一种不可改变的观察结果，与后续的构建变化无关； 未更改的构建在不改变可用性或源时间的情况下重复使用
+     * @throws IllegalStateException 初始化之前
      * @since 0.27.1
      */
     public BaseOrderBook build() {

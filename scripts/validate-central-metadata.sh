@@ -4,10 +4,10 @@ set -euo pipefail
 # =============================================================================
 # validate-central-metadata.sh
 #
-# Validates Maven Central-required metadata before release publication.
-# Uses Maven's evaluated effective model values (no XML parsing dependency).
+# 在发布前，会验证Maven Central要求的元数据。
+# 使用Maven评估后的有效模型值（无XML解析依赖）。
 #
-# Usage:
+# 使用：
 #   scripts/validate-central-metadata.sh
 #
 # =============================================================================

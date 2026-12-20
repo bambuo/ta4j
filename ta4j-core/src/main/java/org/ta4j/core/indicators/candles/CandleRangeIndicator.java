@@ -10,30 +10,24 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Candle range indicator.
+ * K 线图范围指标。
  *
  * <p>
- * Provides the full range of the current candle, i.e. {@code high - low}. The
- * value is the total vertical span of the candle and equals the sum of the
- * upper shadow, the body, and the lower shadow for well-formed OHLC bars. Bars
- * whose high or low price is missing or non-finite report {@link NaN#NaN}. A
- * range whose finite subtraction overflows (for example
- * {@code Double.MAX_VALUE} minus {@code -Double.MAX_VALUE}) is preserved as an
- * infinite magnitude rather than clamped: its operands are finite, so strict
- * comparisons against thresholds built from it stay decidable.
+ * 提供当前 K 线的全范围，即 {@code high - low}. 该数值代表 K 线图的垂直总宽度，等于形态良好的 OHLCK
+ * 线中的上影线、主体部分以及下影线的总和。 价格过高或过低，无法记录或数值不明确的 K 线。{@link NaN#NaN}
+ * 一个范围在有限减法溢出的情况下（例如 {@code Double.MAX_VALUE} 减去
+ * {@code -Double.MAX_VALUE}），会被保留为无限大的数值，而不是被限制：其操作数是有限的，因此与由此构建的阈值进行严格比较时，结果仍然可以判定。
  * <p>
- * This is <b>not</b> the true range: the true range also considers the previous
- * close (see the ATR indicator for that quantity). This indicator depends only
- * on the current candle.
+ * 这是<b>而不是</b>真实波幅：真实波幅还考虑了之前的收盘价（有关该数据，请参考 ATR 指标）。这个指标仅依赖于当前的 K 线。
  *
  * @since 0.24.2
  */
 public class CandleRangeIndicator extends CachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public CandleRangeIndicator(BarSeries series) {
         super(series);

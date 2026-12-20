@@ -1,43 +1,43 @@
-## 2026-10-15 - Deserialization Domain Invariant Validation in `readObject`
-**Vulnerability:** Standard Java deserialization (`readObject`) bypasses constructors, allowing serialized payloads with negative `volume`/`amount`/`trades` or null timestamps/periods to instantiate invalid domain objects (`BaseBar`).
-**Learning:** Adding validation in `readObject` throwing `InvalidObjectException` enforces domain constraints on deserialized objects without impacting valid serialized instances.
-**Prevention:** Any `Serializable` class in ta4j implementing `readObject` must validate all constructor domain invariants.
-## 2026-10-19 - Java Deserialization Invariant Validation for Serialized BarSeries
-**Vulnerability:** `BaseBarSeries.readObject()` re-initialized transient fields like the logger but did not validate deserialized object invariants, allowing corrupted payloads (e.g. null `bars`, `numFactory`, `barBuilderFactory`, or out-of-bounds series indices) to deserialize into invalid object states.
-**Learning:** In Java serialization (`ObjectInputStream`), `defaultReadObject()` populates fields directly without invoking constructors or factory validations.
-**Prevention:** Always implement a private `validateDeserializedState()` helper in `readObject()` and throw `java.io.InvalidObjectException` if deserialized fields violate structural invariants.
-## 2026-10-21 - Path Traversal via Cache File Notes Parameter
-**Vulnerability:** Unsanitized `notes` parameter in `AbstractHttpBarSeriesDataSource` cache file path generation allowed path traversal sequences (`..`, `/`, `\`) to write or read cache files outside the configured `responseCacheDir`.
-**Learning:** String parameters appended to cache filenames (like optional notes or labels) can act as path traversal vectors if concatenated without sanitization or path boundary validation. Replacing disallowed characters with a placeholder stops the traversal but lets distinct inputs collide on one cache file (`run/a` and `run a` both became `run_a`), so one run could be served another run's cached data.
-**Prevention:** Encode user-supplied filename components injectively instead of replacing characters: percent-encode every byte outside a lowercase allowlist (`[a-z0-9_-]`; `%`, `.`, uppercase letters and path separators are always escaped, so names also stay distinct on case-insensitive file systems), and still perform path boundary checks using `resolvedPath.normalize().startsWith(baseDir.normalize())`.
+## 2026-10-15 - `readObject`中的反序列化域不变性验证
+**漏洞：** 标准 Java 反序列化（`readObject`）会绕过构造方法，导致序列化后的负载具有负的 `volume`/`amount`/`trades`值，或者时间戳/周期为空，从而实例化出无效的域对象（`BaseBar`）。
+**学习：** 在 `readObject`中添加验证并抛出 `InvalidObjectException`，可以对反序列化对象施加域约束，而不会影响有效的序列化实例。
+**预防：** 在 ta4j 中，任何实现 `readObject`的 `Serializable`类都必须验证所有构造方法领域的不变量。
+## 2026-10-19 - 针对序列化的 BarSeries 进行 Java 反序列化不变性验证
+**漏洞：** `BaseBarSeries.readObject()`重新初始化了临时字段，如日志记录器中的字段，但并未验证反序列化对象的不变性，导致损坏的负载（例如空值 `bars`、`numFactory`、`barBuilderFactory`，或超出范围的序列索引）能够反序列化成无效的对象状态。
+**学习：** 在 Java 序列化中（`ObjectInputStream`），`defaultReadObject()`直接填充字段，而不调用构造方法或工厂验证。
+**预防：** 在 `readObject()`中始终实现一个私有的 `validateDeserializedState()`辅助函数，如果反序列化后的字段违反了结构不变性，则抛出 `java.io.InvalidObjectException`。
+## 2026-10-21 - 通过缓存文件进行路径遍历说明参数
+**漏洞：** 在 `AbstractHttpBarSeriesDataSource`缓存文件路径生成过程中，未经过清洗的 `notes`参数允许路径遍历序列（`..`、`/`、`\`）来写入或读取配置在 `responseCacheDir`之外的缓存文件。
+**学习：** 如果缓存文件名称后附加的字符串参数（如可选的注释或标签）在连接时不进行清洗或路径边界验证，则可以作为路径遍历向量。用占位符替换不允许的字符可以阻止路径遍历，但允许不同的输入在同一个缓存文件上竞争（`run/a`和 `run a`都变成了 `run_a`），因此一次运行可以访问到另一次运行的缓存数据。
+**预防：** 将用户提供的文件名组件以注入式方式编码，而不是替换字符：对小写允许列表之外的每个字节进行百分比编码（`[a-z0-9_-]`；`%`、`.`、大写字母和路径分隔符始终需要转义，因此名称在不区分大小写的文件系统中也能保持唯一性），同时仍使用 `resolvedPath.normalize().startsWith(baseDir.normalize())`进行路径边界检查。
 
-## 2026-10-27 - Deserialization Domain Invariant Validation in `BaseTradingRecord`
-**Vulnerability:** `BaseTradingRecord.readObject()` and nested `PositionBook.readObject()` re-initialized transient lock and cost models but did not validate structural invariants, allowing corrupted payloads with null `startingType`, `matchPolicy`, or `positionBook`, or negative `nextTradeIndex`/`nextSequence` to instantiate invalid objects.
-**Learning:** In Java serialization, `defaultReadObject()` sets fields directly without constructor checks. For composite state objects with internal ledgers (like `PositionBook`), deserialization checks must validate both the outer container and inner state objects. A check must also never be stricter than the constructors: a `BarSeriesManager` run window that does not overlap the series produces `startIndex > endIndex`, which the constructors accept, so that empty window must stay deserializable.
-**Prevention:** Always validate non-null requirements, non-negative counters, and nested container state in `readObject()`, throwing `java.io.InvalidObjectException` when invariants are violated, but never reject states the constructors or runtime can legitimately produce. Cover rejected states with malformed-stream tests and supported edge states with round-trip tests.
-## 2026-10-28 - Java Deserialization Invariant Validation for Serialized BaseTrade
-**Vulnerability:** Standard Java deserialization (`readObject`) bypasses constructors, allowing serialized payloads with trade indices below -1 or null required fields (type, price, amount, cost, netPrice, fills) to instantiate invalid `BaseTrade` domain objects. Scalar trades may have zero or negative amounts, and index -1 represents deferred assignment.
-**Learning:** `BaseTrade` implements `Serializable` but lacked `readObject` validation. Validating fields in `readObject` and throwing `InvalidObjectException` prevents corrupted streams from instantiating invalid trades.
-**Prevention:** Any `Serializable` domain model in ta4j must implement `readObject` to validate all constructor invariants upon deserialization.
-## 2026-11-02 - Missing `readObjectNoData` in Serializable Subclasses
-**Vulnerability:** In Java deserialization, if an incoming serialized stream hierarchy omits class-specific data for a subclass (e.g. subclassing across versions or malicious stream crafting), `readObject()` is bypassed and `readObjectNoData()` is invoked instead. Without `readObjectNoData()`, `ConcurrentBarSeries` left transient locks uninitialized.
-**Learning:** Serializable classes extending other serializable classes that rely on `readObject()` to initialize transient invariants must implement `readObjectNoData()` to reject streams missing expected class data.
-**Prevention:** Implement `@Serial private void readObjectNoData() throws InvalidObjectException` on serializable subclasses to reject streams lacking class data.
+## 2026-10-27 - `BaseTradingRecord`中的反序列化域不变性验证
+**漏洞：** `BaseTradingRecord.readObject()`和嵌套的 `PositionBook.readObject()`重新初始化了临时锁和成本模型，但并未验证结构不变量，因此可能会出现包含空 `startingType`、`matchPolicy`或 `positionBook`的损坏负载，或者出现负 `nextTradeIndex`/`nextSequence`的情况，从而导致实例化无效对象。
+**学习：** 在 Java 序列化中，`defaultReadObject()`直接设置字段，而不需要构造方法检查。 对于具有内部账本的复合状态对象（如 `PositionBook`），反序列化检查必须同时验证外部容器和内部状态对象。 检查的标准也不应比构造方法更严格：一个不与序列重叠的 `BarSeriesManager`运行窗口会产生 `startIndex > endIndex`，而构造方法可以接受这种情况，因此空窗口必须保持不可序列化状态。
+**预防：** 始终验证非空的要求、非负计数器以及 `readObject()`中的嵌套容器状态，当不变量被违反时抛出 `java.io.InvalidObjectException`，但绝不要拒绝构造方法或运行时合法产生的状态。用格式不正确的流测试来覆盖被拒绝的状态，用往返测试来支持边缘状态。
+## 2026-10-28 - Java 序列化反序列化不变性验证，用于序列化的 BaseTrade
+**漏洞：** 标准 Java 反序列化（`readObject`）绕过了构造方法，允许具有低于-1 或 null 的贸易指数以及缺失的必需字段（类型、价格、数量、成本、netPrice、填充）的序列化负载实例化出无效的 `BaseTrade`域对象。标量交易可能包含零或负数金额，而索引-1 表示延迟赋值。
+**学习：** `BaseTrade`实现了 `Serializable`，但缺乏 `readObject`的验证。在 `readObject`中验证字段，并在 `InvalidObjectException`中抛出异常，可以防止损坏的流导致无效的交易。
+**预防：** 在 ta4j 中，任何 `Serializable` 领域模型都必须实现 `readObject`，以便在反序列化时验证所有构造方法约束。
+## 2026-11-02 - 可序列化子类中缺少 `readObjectNoData`
+**漏洞：** 在 Java 的反序列化过程中，如果传入的序列化流层次结构省略了子类特有的数据（例如，不同版本之间的子类化或恶意流构造），则会绕过 `readObject()`，而是调用 `readObjectNoData()`。如果没有 `readObjectNoData()`，`ConcurrentBarSeries`会使得临时锁处于未初始化的状态。
+**学习：** 那些依赖于 `readObject()`来初始化瞬态不变性的可序列化类，在扩展其他可序列化类时，必须实现 `readObjectNoData()`以拒绝缺少预期类数据的流。
+**预防：** 在可序列化的子类中实现 `@Serial private void readObjectNoData() throws InvalidObjectException`，以拒绝缺少类数据的流。
 
-## 2026-11-02 - Java Deserialization Invariant Validation for DecimalNum and DecimalNumFactory
-**Vulnerability:** `DecimalNum` and `DecimalNumFactory` implement `Serializable` (via `Num` and `NumFactory`) without defining `readObject`. Serialized payloads with null `delegate`, null `mathContext`, or null pre-cached constants could instantiate uninitialized numeric instances, leading to unexpected `NullPointerException` during arithmetic calculations or indicators evaluation.
-**Learning:** Core value types and numeric factories must enforce non-nullness of delegates, math contexts, and pre-cached constants during deserialization to maintain the immutable value contract across Java serialization streams.
-**Prevention:** Always implement `readObject` with explicit non-null checks throwing `InvalidObjectException` on `Serializable` numeric types and factories.
-## 2026-10-29 - Invariant Validation in BarBuilderFactories and BarBuilders
-**Vulnerability:** `TickBarBuilderFactory`, `VolumeBarBuilderFactory`, and `AmountBarBuilderFactory` did not validate constructor parameters or deserialized object states, allowing zero/negative thresholds or null policies to cause arithmetic division-by-zero errors or invalid bar calculations when ingesting trade data.
-**Learning:** `BarBuilderFactory` implementations are `Serializable` components used by `BarSeries`. Because deserialization restores primitive fields directly without constructor checks, factory thresholds must be validated in `readObject()` throwing `InvalidObjectException`.
-**Prevention:** Every `BarBuilderFactory` and `BarBuilder` class with threshold limits or policy configurations must validate positive values (`threshold > 0`) and non-null enum references in constructors and `readObject()` methods.
-## 2026-11-02 - Singleton Deserialization Invariant Resolution in NaN
-**Vulnerability:** Standard Java deserialization without `readResolve()` creates duplicate instances on the heap for singleton objects like `NaN.NaN`, breaking reference equality (`== NaN.NaN`), inflating heap usage, and violating domain singleton invariants.
-**Learning:** `Serializable` singleton instances in Java must implement `readResolve()` returning the canonical singleton instance (and `readObjectNoData()` to guard against stream evolution edge cases) to prevent duplicate or improperly initialized instances during deserialization.
-**Prevention:** Always implement `readResolve()` returning the canonical instance for any singleton `Serializable` types.
+## 2026-11-02 - Java 反序列化不变性验证，适用于 DecimalNum 和 DecimalNumFactory
+**漏洞：** `DecimalNum`和 `DecimalNumFactory`通过 `Num`和 `NumFactory`实现 `Serializable`，但未定义 `readObject`。包含空 `delegate`、空 `mathContext`或预缓存的空常量在内的序列化负载可能会实例化未初始化的数值类型，导致在算术计算或指标评估过程中出现意外的 `NullPointerException`。
+**学习：** 核心价值类型和数值工厂必须在反序列化过程中确保委托对象、数学上下文和预缓存常数的非空性，以保持 Java 序列化流中的不可变性。
+**预防：** 在数值类型和工厂函数中，始终使用 `readObject`进行显式的非空检查，并在 `Serializable`情况下触发 `InvalidObjectException`。
+## 2026-10-29 - BarBuilderFactories 和 BarBuilders 中的不变性验证
+**漏洞：** `TickBarBuilderFactory`、`VolumeBarBuilderFactory`和 `AmountBarBuilderFactory`没有验证构造方法参数或反序列化对象的状态，这可能导致零/负阈值或空策略在导入交易数据时出现算术除零错误，或者导致无效的 K 线计算。
+**学习：** `BarBuilderFactory`实现是 `Serializable`组件，由 `BarSeries`使用。因为反序列化会直接恢复原始类型字段，而无需进行构造方法检查，因此必须在 `readObject()`中验证工厂阈值，并在 `InvalidObjectException`中触发相应的操作。
+**预防：** 每个具有阈值限制或策略配置的 `BarBuilderFactory`和 `BarBuilder`类必须在构造方法和 `readObject()`方法中验证正值（`threshold > 0`）以及非空的枚举引用。
+## 2026-11-02 - NaN 中的单例反序列化不变性解析
+**漏洞：** 在 Standard Java 中，如果不使用 `readResolve()`进行反序列化，则会在堆上为像 `NaN.NaN`这样的单例对象创建重复的实例，这会破坏引用相等性（`== NaN.NaN`），导致堆使用率增加，并违反领域单例的不变性。
+**学习：** 在 Java 中，`Serializable`单例实例必须实现 `readResolve()`接口，返回规范的单例实例（以及 `readObjectNoData()`接口，以防范流演化过程中的边缘情况），从而在反序列化过程中避免出现重复或初始化不正确的实例。
+**预防：** 始终实现 `readResolve()`，为任何单例 `Serializable`类型返回规范实例。
 
-## 2026-11-08 - Duration Invariant Validation in TimeBarBuilderFactory
-**Vulnerability:** `TimeBarBuilderFactory` did not validate its optional `timePeriod` Duration parameter in constructors or during Java deserialization, allowing negative or zero durations to cause arithmetic division-by-zero or illegal state exceptions when ingesting trade data.
-**Learning:** Serializable factories accepting `Duration` can be instantiated or deserialized with invalid non-positive durations because `defaultReadObject()` bypasses constructor checks. Validating `!timePeriod.isNegative() && !timePeriod.isZero()` in `readObject()` throwing `InvalidObjectException` enforces domain constraints across serialization boundaries.
-**Prevention:** Any `BarBuilderFactory` configuring a `Duration` must validate that non-null values are strictly positive in both constructors and `readObject()`.
+## 2026-11-08 - TimeBarBuilderFactory 中的持续时间不变性验证
+**漏洞：** 在构造方法或 Java 反序列化过程中，`TimeBarBuilderFactory`没有验证其可选的 `timePeriod`持续时间参数，这可能导致负或零的持续时间在接收交易数据时出现算术除零错误或非法状态异常。
+**学习：** 接受 `Duration`的可序列化工厂可以实例化或反序列化具有无效的非正持续时间的对象，因为 `defaultReadObject()`会绕过构造方法的检查。在 `readObject()`中验证 `!timePeriod.isNegative() && !timePeriod.isZero()`并在 `InvalidObjectException`中抛出错误，这强制在序列化边界之间强制执行域约束。
+**预防：** 任何配置 `Duration`的 `BarBuilderFactory`都必须确保非空值在构造方法和 `readObject()`中均为严格正数。

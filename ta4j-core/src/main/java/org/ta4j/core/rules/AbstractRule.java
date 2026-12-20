@@ -14,46 +14,44 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * An abstract trading {@link Rule rule}.
+ * 一个抽象的交易 {@link Rule rule}
  */
 public abstract class AbstractRule implements Rule {
 
-    /** The logger */
+    /** 记录器 */
     protected final transient Logger log = LoggerFactory.getLogger(getClass());
 
-    /** The class name */
+    /** 类名。 */
     private final String className = getClass().getSimpleName();
 
-    /** Configurable display name */
+    /** 可配置的显示名称 */
     private volatile String name;
 
     /**
-     * Returns the display name to use in trace logs. Uses the configured name if
-     * set, otherwise falls back to the class name.
+     * 返回在跟踪日志中使用的显示名称。如果已配置名称，则使用该名称；否则将回退到类名。
      *
-     * @return display name for tracing
+     * @return 用于追踪的显示名称
      */
     protected String getTraceDisplayName() {
         return name != null ? name : className;
     }
 
     /**
-     * Traces the {@code isSatisfied()} method calls.
+     * 追踪 {@code isSatisfied()} 方法的调用。
      *
-     * @param index       the bar index
-     * @param isSatisfied true if the rule is satisfied, false otherwise
+     * @param index       K 线索引
+     * @param isSatisfied 如果规则满足则返回 true，否则返回 false
      */
     protected void traceIsSatisfied(int index, boolean isSatisfied) {
         traceIsSatisfied(index, isSatisfied, Map.of());
     }
 
     /**
-     * Traces the {@code isSatisfied()} method calls with structured diagnostic
-     * context.
+     * 追踪具有结构化诊断上下文的 {@code isSatisfied()} 方法调用。
      *
-     * @param index       the bar index
-     * @param isSatisfied true if the rule is satisfied, false otherwise
-     * @param context     deterministic context fields for the evaluation
+     * @param index       K 线索引
+     * @param isSatisfied 如果规则满足则返回 true，否则返回 false
+     * @param context     用于评估的确定性上下文字段
      * @since 0.22.7
      */
     protected void traceIsSatisfied(int index, boolean isSatisfied, Map<String, String> context) {
@@ -63,20 +61,20 @@ public abstract class AbstractRule implements Rule {
     }
 
     /**
-     * @return true if trace logging is enabled for this rule
+     * @return 如果此规则的跟踪日志记录已启用，则结果为“true”
      */
     protected boolean isTraceEnabled() {
         return log.isTraceEnabled() && RuleTraceContext.activeMode() != null;
     }
 
     /**
-     * Evaluates a child rule inside an evaluation-scoped trace context.
+     * 在评估范围内的跟踪上下文中，对子规则进行评估。
      *
-     * @param childRule     rule to evaluate
-     * @param relation      child relation label for the trace path
-     * @param index         the bar index
-     * @param tradingRecord trading history
-     * @return true if the child rule is satisfied
+     * @param childRule     待评估的规则
+     * @param relation      轨迹路径的子关系标签
+     * @param index         K 线索引
+     * @param tradingRecord 交易历史
+     * @return 如果子规则得到满足，则结果为 true
      * @since 0.22.7
      */
     protected boolean evaluateChildRule(Rule childRule, String relation, int index, TradingRecord tradingRecord) {
@@ -112,7 +110,7 @@ public abstract class AbstractRule implements Rule {
     }
 
     /**
-     * @return true if a custom name was assigned via {@link #setName(String)}
+     * @return 如果通过 {@link #setName(String)} 分配了自定义名称，则结果为 true
      */
     public boolean hasCustomName() {
         return name != null;
@@ -124,22 +122,20 @@ public abstract class AbstractRule implements Rule {
     }
 
     /**
-     * Creates the default JSON representation for the rule name. Sub-classes can
-     * override to provide richer metadata.
+     * 为规则名称创建默认的 JSON 表示形式。子类可以覆盖此功能，以提供更丰富的元数据。
      *
-     * @return JSON payload describing the rule
+     * @return 描述规则的 JSON 负载
      */
     protected String createDefaultName() {
         return className;
     }
 
     /**
-     * Builds a JSON object containing the type plus child rule descriptors without
-     * re-parsing already cached rule names.
+     * 构建一个 JSON 对象，包含类型以及子规则描述符，无需重新解析已缓存的规则名称。
      *
-     * @param type     rule type label
-     * @param children child rules
-     * @return JSON string
+     * @param type     规则类型标签
+     * @param children 子规则
+     * @return JSON 字符串
      */
     protected String createCompositeName(String type, Rule... children) {
         StringBuilder builder = new StringBuilder(type);
@@ -170,12 +166,10 @@ public abstract class AbstractRule implements Rule {
     }
 
     /**
-     * Builds deterministic trace context fields from alternating key/value pairs.
-     * Null keys and values are omitted so callers can pass optional diagnostics
-     * without creating partial or noisy log fields.
+     * 从交替的键/值对中构建确定性的追踪上下文字段。 省略了空键和值，这样调用者可以传递可选的诊断信息，而不会导致部分或混乱的日志字段。
      *
-     * @param keyValues alternating keys and values
-     * @return insertion-ordered trace context
+     * @param keyValues 交替的键和值
+     * @return 插入顺序的追踪上下文
      */
     static Map<String, String> traceContext(Object... keyValues) {
         if (keyValues.length % 2 != 0) {
@@ -196,14 +190,14 @@ public abstract class AbstractRule implements Rule {
     }
 
     /**
-     * Builds the value context needed to explain one cross-rule decision.
+     * 构建解释一个交叉规则决策所需的价值背景。
      *
-     * @param first     the indicator expected to cross
-     * @param second    the reference indicator
-     * @param index     the evaluated bar index
-     * @param satisfied true when the cross happened
-     * @param crossedUp true for upward crosses, false for downward crosses
-     * @return trace context with current, previous, and prior unequal values
+     * @param first     预期被穿越的指标
+     * @param second    参考指标
+     * @param index     评估后的 K 线索引
+     * @param satisfied 当交叉事件发生时为 true
+     * @param crossedUp 对于上涨交叉，值为 true；对于下跌交叉，值为 false。
+     * @return 具有当前值、先前值和先前不相等的值的跟踪上下文
      */
     static Map<String, String> traceCrossContext(Indicator<Num> first, Indicator<Num> second, int index,
             boolean satisfied, boolean crossedUp) {

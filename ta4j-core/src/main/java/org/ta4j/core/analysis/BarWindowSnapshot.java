@@ -12,15 +12,11 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.num.Num;
 
 /**
- * The complete bar values an analysis captures from a live series window, used
- * to verify that the window still has the same values after user code runs
- * without the series lock.
+ * 完整的 K 线表示从实时序列窗口中捕获的数据，用于验证在用户代码运行后，即使没有序列锁定，窗口中的数值仍然保持不变。
  *
  * <p>
- * A revision check alone is not enough: custom series may report revision
- * {@code -1}, custom bars may not publish mutations, and a {@code BaseBar} may
- * change fields before its mutation is published. The value comparison covers
- * these cases; the revision also detects a value that changed and changed back.
+ * 仅进行修订检查是不够的：自定义系列可能会报告修订 {@code -1}，自定义 K 线可能不会发布变更，而 {@code BaseBar}
+ * 可能在变更发布之前就改变了字段。值比较涵盖了这些情况；修订还能够检测到已改变后又恢复的值。
  * </p>
  */
 final class BarWindowSnapshot {
@@ -38,14 +34,12 @@ final class BarWindowSnapshot {
     }
 
     /**
-     * Captures the full state of {@code [beginIndex, endIndex]}. Must run inside
-     * the series read scope.
+     * 捕获 {@code [beginIndex, endIndex]} 的完整状态。必须在序列读取范围内运行。
      *
-     * @param series     the analysed series, retaining the whole range
-     * @param beginIndex first captured index
-     * @param endIndex   last captured index; below {@code beginIndex} for an empty
-     *                   snapshot
-     * @return the snapshot
+     * @param series     被分析的数据序列，保留全部范围
+     * @param beginIndex 首次捕获的索引
+     * @param endIndex   最后一次捕获的索引；如果 {@code beginIndex} 以下，则表示快照为空。
+     * @return 快照图像
      */
     static BarWindowSnapshot capture(BarSeries series, int beginIndex, int endIndex) {
         int size = endIndex < beginIndex ? 0 : endIndex - beginIndex + 1;
@@ -75,16 +69,15 @@ final class BarWindowSnapshot {
     }
 
     /**
-     * @return whether {@code [firstIndex, lastIndex]} lies inside the snapshot
+     * @return {@code [firstIndex, lastIndex]} 是否位于快照内
      */
     boolean covers(int firstIndex, int lastIndex) {
         return firstIndex > lastIndex || (firstIndex >= beginIndex && lastIndex <= endIndex);
     }
 
     /**
-     * @param index an index inside the snapshot
-     * @return the bar end time at {@code index}, or {@code null} outside the
-     *         snapshot
+     * @param index 快照中的索引
+     * @return 快照之外的 {@code index} 或 {@code null} 时间点的 K 线结束时间
      */
     Instant endTime(int index) {
         long offset = (long) index - beginIndex;
@@ -92,12 +85,10 @@ final class BarWindowSnapshot {
     }
 
     /**
-     * Checks that the series still retains the snapshot's bars with the captured
-     * values. Bars appended after the snapshot are fine. Must run inside the series
-     * read scope.
+     * 检查该序列是否仍然保留着快照中的 K 线，以及捕获到的数值。在快照之后添加的 K 线也是有效的。必须在该序列的读取范围内运行。
      *
-     * @param series the series the snapshot was captured from
-     * @return {@code true} if no captured bar was evicted, replaced or updated
+     * @param series 快照所来自的序列
+     * @return {@code true} 如果未驱逐、替换或更新任何捕获的 K 线，则保持原样
      */
     boolean isUnchangedIn(BarSeries series) {
         if (barStates.length == 0) {

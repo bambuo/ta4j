@@ -8,20 +8,20 @@ import java.util.Objects;
 import org.ta4j.core.num.Num;
 
 /**
- * Ranked prediction candidate with probability and confidence values.
+ * 为排名后的预测候选者分配概率和置信度值。
  *
- * @param <P>          payload type
- * @param predictionId stable prediction identifier
- * @param rank         1-based ranking position (lower is better)
- * @param probability  calibrated or raw probability score in {@code [0,1]}
- * @param confidence   confidence score in {@code [0,1]}
- * @param payload      domain payload
+ * @param <P>          有效载荷类型
+ * @param predictionId 稳定预测标识符
+ * @param rank         基于 1 的排名位置（数值越低越好）
+ * @param probability  校准后的或原始的概率得分，在 {@code [0,1]} 中
+ * @param confidence   {@code [0,1]} 中的置信度评分
+ * @param payload      域名负载
  * @since 0.22.4
  */
 public record RankedPrediction<P>(String predictionId, int rank, Num probability, Num confidence, P payload) {
 
     /**
-     * Creates a validated ranked prediction.
+     * 创建经过验证的排名预测
      */
     public RankedPrediction {
         Objects.requireNonNull(predictionId, "predictionId");
@@ -38,10 +38,10 @@ public record RankedPrediction<P>(String predictionId, int rank, Num probability
     }
 
     /**
-     * Returns a copy with probability replaced.
+     * 返回一份被替换了概率的副本。
      *
-     * @param calibratedProbability calibrated probability
-     * @return copied prediction
+     * @param calibratedProbability 校准后的概率
+     * @return 复制预测
      * @since 0.22.4
      */
     public RankedPrediction<P> withProbability(Num calibratedProbability) {

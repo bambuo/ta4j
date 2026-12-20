@@ -199,7 +199,7 @@ public class AroonFacadeTest extends AbstractIndicatorTest<Indicator<Num>, Num> 
                 .highPrice(172.56)
                 .lowPrice(170.36)
                 .volume(0)
-                .add(); // FB, daily, 9.19.'17
+                .add(); // FB，日线，2017 年 9 月 19 日
 
     }
 

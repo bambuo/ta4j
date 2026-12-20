@@ -25,7 +25,7 @@ public class TimeBarBuilderFactory implements BarBuilderFactory {
     private final Duration timePeriod;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
      * @since 0.22.2
      */
@@ -34,9 +34,9 @@ public class TimeBarBuilderFactory implements BarBuilderFactory {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param realtimeBars {@code true} to build {@link BaseRealtimeBar} instances
+     * @param realtimeBars {@code true} 用于构建 {@link BaseRealtimeBar} 实例
      *
      * @since 0.22.2
      */
@@ -45,9 +45,9 @@ public class TimeBarBuilderFactory implements BarBuilderFactory {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param timePeriod the default time period for time bars
+     * @param timePeriod 默认的时间段用于时间 K 线
      *
      * @since 0.22.0
      */
@@ -56,13 +56,12 @@ public class TimeBarBuilderFactory implements BarBuilderFactory {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param timePeriod   the default time period for time bars
-     * @param realtimeBars {@code true} to build {@link BaseRealtimeBar} instances
+     * @param timePeriod   默认的时间段用于时间 K 线
+     * @param realtimeBars {@code true} 用于构建 {@link BaseRealtimeBar} 实例
      *
-     * @throws IllegalArgumentException if {@code timePeriod} is non-null and not
-     *                                  positive
+     * @throws IllegalArgumentException 如果 {@code timePeriod} 不为空且不为正数
      * @since 0.22.2
      */
     public TimeBarBuilderFactory(final Duration timePeriod, final boolean realtimeBars) {

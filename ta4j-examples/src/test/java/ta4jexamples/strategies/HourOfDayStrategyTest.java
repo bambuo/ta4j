@@ -28,8 +28,7 @@ public class HourOfDayStrategyTest {
         NumFactory numFactory = DecimalNumFactory.getInstance();
         series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
 
-        // Create bars for different hours of the day
-        // Use the same day (2019-09-16) but different hours
+        // 为一天中的不同时间创建 K 线。使用相同的日期（2019-09-16），但时间不同。
         for (int hour = 0; hour < 24; hour++) {
             Instant beginTime = Instant.parse("2019-09-16T" + String.format("%02d:00:00Z", hour));
             Instant endTime = Instant.parse("2019-09-16T" + String.format("%02d:59:59Z", hour));
@@ -165,13 +164,13 @@ public class HourOfDayStrategyTest {
         HourOfDayStrategy strategy = new HourOfDayStrategy(series, 9, 17);
         TradingRecord tradingRecord = new BaseTradingRecord();
 
-        // Index 9 is hour 9 - entry rule should be satisfied
+        // 索引 9 为第 9 小时——应满足开仓规则
         assertTrue(strategy.getEntryRule().isSatisfied(9, tradingRecord));
 
-        // Index 10 is hour 10 - entry rule should not be satisfied
+        // 索引 10 表示第 10 小时 - 不应满足开仓规则
         assertFalse(strategy.getEntryRule().isSatisfied(10, tradingRecord));
 
-        // Index 17 is hour 17 - entry rule should not be satisfied (it's exit hour)
+        // 索引 17 是第 17 小时——不符合开仓规则（这是平仓时间）
         assertFalse(strategy.getEntryRule().isSatisfied(17, tradingRecord));
     }
 
@@ -180,13 +179,13 @@ public class HourOfDayStrategyTest {
         HourOfDayStrategy strategy = new HourOfDayStrategy(series, 9, 17);
         TradingRecord tradingRecord = new BaseTradingRecord();
 
-        // Index 9 is hour 9 - exit rule should not be satisfied
+        // 索引 9 对应第 9 小时 - 不应满足平仓规则
         assertFalse(strategy.getExitRule().isSatisfied(9, tradingRecord));
 
-        // Index 17 is hour 17 - exit rule should be satisfied
+        // 索引 17 为第 17 小时——应满足平仓规则
         assertTrue(strategy.getExitRule().isSatisfied(17, tradingRecord));
 
-        // Index 10 is hour 10 - exit rule should not be satisfied
+        // 索引 10 是第 10 小时——不应满足平仓规则。
         assertFalse(strategy.getExitRule().isSatisfied(10, tradingRecord));
     }
 
@@ -195,15 +194,15 @@ public class HourOfDayStrategyTest {
         List<Strategy> strategies = HourOfDayStrategy.buildAllStrategyPermutations(series);
 
         assertNotNull(strategies);
-        // Should have 24 * 23 = 552 strategies (all combinations except where entry ==
-        // exit)
+        // 应该有 24 * 23 = 552 种策略（所有组合，除了进入策略的情况）。
+        // 平仓)
         assertEquals(552, strategies.size());
 
-        // Verify all strategies have unique names
+        // 验证所有策略具有唯一的名称
         long uniqueNames = strategies.stream().map(Strategy::getName).distinct().count();
         assertEquals(552, uniqueNames);
 
-        // Verify all strategies are HourOfDayStrategy instances
+        // 验证所有策略都是 HourOfDayStrategy 实例
         for (Strategy strategy : strategies) {
             assertTrue(strategy instanceof HourOfDayStrategy);
             assertNotNull(strategy.getName());
@@ -215,7 +214,7 @@ public class HourOfDayStrategyTest {
     public void testBuildAllStrategyPermutationsNoDuplicateEntryExit() {
         List<Strategy> strategies = HourOfDayStrategy.buildAllStrategyPermutations(series);
 
-        // Verify no strategy has the same entry and exit hour
+        // 验证没有策略具有相同的开仓和平仓时间
         for (Strategy strategy : strategies) {
             String name = strategy.getName();
             String[] parts = name.split("_");
@@ -242,9 +241,9 @@ public class HourOfDayStrategyTest {
         assertEquals("HourOfDayStrategy_0_23", strategy.getName());
 
         TradingRecord tradingRecord = new BaseTradingRecord();
-        // Index 0 is hour 0
+        // 索引 0 是时间 0
         assertTrue(strategy.getEntryRule().isSatisfied(0, tradingRecord));
-        // Index 23 is hour 23
+        // 索引 23 表示第 23 小时
         assertTrue(strategy.getExitRule().isSatisfied(23, tradingRecord));
     }
 
@@ -276,7 +275,7 @@ public class HourOfDayStrategyTest {
             new HourOfDayStrategy(null, 9, 17);
             fail("Expected NullPointerException or IllegalArgumentException for null series");
         } catch (Exception e) {
-            // Expected - either NullPointerException or IllegalArgumentException
+            // 预期结果 - 只能是 NullPointerException 或 IllegalArgumentException
             assertTrue(e instanceof NullPointerException || e instanceof IllegalArgumentException);
         }
     }

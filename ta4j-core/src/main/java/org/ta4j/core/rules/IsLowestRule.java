@@ -9,25 +9,24 @@ import org.ta4j.core.indicators.helpers.LowestValueIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Satisfied when the value of the {@link Indicator indicator} is the lowest
- * within the {@code barCount}.
+ * 当 {@link Indicator indicator} 的值在 {@code barCount} 范围内处于最低水平时，表示满足条件。
  *
- * This rule does not use the {@code tradingRecord}.
+ * 此规则未使用 {@code tradingRecord}。
  */
 public class IsLowestRule extends AbstractRule {
 
-    /** The actual indicator. */
+    /** 实际指标 */
     private final Indicator<Num> ref;
 
-    /** The barCount. */
+    /** 回溯的 K 线数量。 */
     private final int barCount;
     private final transient LowestValueIndicator lowest;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param ref      the indicator
-     * @param barCount the time frame
+     * @param ref      指标
+     * @param barCount 计算周期
      */
     public IsLowestRule(Indicator<Num> ref, int barCount) {
         this.ref = ref;
@@ -35,7 +34,7 @@ public class IsLowestRule extends AbstractRule {
         this.lowest = new LowestValueIndicator(ref, barCount);
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         Num lowestVal = lowest.getValue(index);

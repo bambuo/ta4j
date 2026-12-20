@@ -12,33 +12,29 @@ import org.ta4j.core.indicators.helpers.MedianPriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Bill Williams Alligator line indicator.
+ * 比尔·威廉姆斯鳄鱼线指标。
  * <p>
- * The Alligator consists of three displaced smoothed moving averages built from
- * median price:
+ * “鳄鱼图”由三个经过平滑处理的移动平均线组成，这些平均线是根据中位数价格计算得出的：
  * <ul>
- * <li>jaw: SMMA(13) shifted by 8 bars</li>
- * <li>teeth: SMMA(8) shifted by 5 bars</li>
- * <li>lips: SMMA(5) shifted by 3 bars</li>
+ * <li>Jaw：SMMA(13) 偏移 8 根 K 线</li>
+ * <li>牙齿：SMMA(8) 偏移 5 根 K 线</li>
+ * <li>Lips：SMMA(5) 偏移 3 根 K 线</li>
  * </ul>
- * This class represents one line. Use the static factories
- * {@link #jaw(BarSeries)}, {@link #teeth(BarSeries)}, and
- * {@link #lips(BarSeries)} for the canonical setup.
+ * 这个类别代表一行数据。可以使用静态工厂方法 {@link #jaw(BarSeries)}、{@link #teeth(BarSeries)} 和
+ * {@link #lips(BarSeries)} 来设置规范格式。
  * <p>
- * Displacement is implemented without look-ahead bias: value at index {@code i}
- * is read from the smoothed value at {@code i - shift}. Bars before warm-up
- * return {@code NaN}.
+ * 位移的实现没有前视偏差：索引 {@code i} 的值是从 {@code i - shift} 的平滑值中读取的。预热前的 K 线返回
+ * {@code NaN}。
  * <p>
- * Interaction note: Bill Williams' fractal breakout logic commonly checks
- * whether confirmed fractals ({@link FractalHighIndicator},
- * {@link FractalLowIndicator}) form outside the alligator teeth.
+ * 互动说明：比尔·威廉姆斯的 fractal 突破逻辑通常检查已确认的
+ * fractal（{@link FractalHighIndicator}、{@link FractalLowIndicator}）是否形成在“鳄鱼牙齿”之外。
  *
  * @see GatorOscillatorIndicator
  * @see FractalHighIndicator
  * @see FractalLowIndicator
  * @see <a href=
  *      "https://www.investopedia.com/terms/a/alligatorindicator.asp">Investopedia:
- *      Alligator Indicator</a>
+ *      鳄鱼指标</a>
  * @since 0.22.3
  */
 public class AlligatorIndicator extends CachedIndicator<Num> {
@@ -56,13 +52,14 @@ public class AlligatorIndicator extends CachedIndicator<Num> {
     private final transient SMMAIndicator smoothedIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator source indicator (commonly median price)
-     * @param barCount  smoothing window
-     * @param shift     forward displacement (rendered as {@code i - shift})
-     * @throws IllegalArgumentException if {@code indicator} is {@code null},
-     *                                  {@code barCount < 1}, or {@code shift < 0}
+     * @param indicator 源指标（通常为中位数价格）。
+     * @param barCount  平滑窗口
+     * @param shift     向前位移（表示为 {@code i - shift}）
+     * @throws IllegalArgumentException 如果 {@code indicator} 等于
+     *                                  {@code null}、{@code barCount < 1} 或
+     *                                  {@code shift < 0}，
      * @since 0.22.3
      */
     public AlligatorIndicator(Indicator<Num> indicator, int barCount, int shift) {
@@ -90,11 +87,11 @@ public class AlligatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor with series median price.
+     * 以序列中位价为参数的构造方法。
      *
-     * @param series   the series
-     * @param barCount smoothing window
-     * @param shift    forward displacement
+     * @param series   序列
+     * @param barCount 平滑窗口
+     * @param shift    向前位移
      * @since 0.22.3
      */
     public AlligatorIndicator(BarSeries series, int barCount, int shift) {
@@ -106,10 +103,10 @@ public class AlligatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates the default Alligator jaw line.
+     * 创建默认的鳄鱼颌线。
      *
-     * @param indicator source indicator
-     * @return jaw line
+     * @param indicator 来源指标
+     * @return 颚线
      * @since 0.22.3
      */
     public static AlligatorIndicator jaw(Indicator<Num> indicator) {
@@ -117,10 +114,10 @@ public class AlligatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates the default Alligator jaw line from series median price.
+     * 从序列的中值价格中创建默认的“鳄鱼颌线”。
      *
-     * @param series the series
-     * @return jaw line
+     * @param series 序列
+     * @return 颚线
      * @since 0.22.3
      */
     public static AlligatorIndicator jaw(BarSeries series) {
@@ -128,10 +125,10 @@ public class AlligatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates the default Alligator teeth line.
+     * 创建默认的“鳄鱼牙”线。
      *
-     * @param indicator source indicator
-     * @return teeth line
+     * @param indicator 来源指标
+     * @return 牙齿线
      * @since 0.22.3
      */
     public static AlligatorIndicator teeth(Indicator<Num> indicator) {
@@ -139,10 +136,10 @@ public class AlligatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates the default Alligator teeth line from series median price.
+     * 从序列的中值价格中创建默认的“鳄鱼牙齿线”。
      *
-     * @param series the series
-     * @return teeth line
+     * @param series 序列
+     * @return 牙齿线
      * @since 0.22.3
      */
     public static AlligatorIndicator teeth(BarSeries series) {
@@ -150,10 +147,10 @@ public class AlligatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates the default Alligator lips line.
+     * 创建默认的“鳄鱼唇线”指标。
      *
-     * @param indicator source indicator
-     * @return lips line
+     * @param indicator 来源指标
+     * @return 趋势线
      * @since 0.22.3
      */
     public static AlligatorIndicator lips(Indicator<Num> indicator) {
@@ -161,10 +158,10 @@ public class AlligatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates the default Alligator lips line from series median price.
+     * 从序列中位数创建默认的 Alligator 嘴唇线。
      *
-     * @param series the series
-     * @return lips line
+     * @param series 序列
+     * @return 趋势线
      * @since 0.22.3
      */
     public static AlligatorIndicator lips(BarSeries series) {
@@ -185,7 +182,7 @@ public class AlligatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * The displaced output retains the smoothing chain's historical state.
+     * 位移后的输出保留了平滑链的历史状态。
      *
      * @return {@code true}
      * @since 0.27.1
@@ -196,7 +193,7 @@ public class AlligatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return source indicator used before smoothing/displacement
+     * @return 在平滑/位移之前使用的源指标。
      * @since 0.22.3
      */
     public Indicator<Num> getPriceIndicator() {
@@ -204,7 +201,7 @@ public class AlligatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return smoothing window
+     * @return 平滑窗口
      * @since 0.22.3
      */
     public int getBarCount() {
@@ -212,7 +209,7 @@ public class AlligatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return displacement amount
+     * @return 位移量
      * @since 0.22.3
      */
     public int getShift() {

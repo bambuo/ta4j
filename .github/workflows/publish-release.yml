@@ -1,7 +1,7 @@
 name: Publish Release to Maven Central
 
 concurrency:
-  # The caller holds the lifecycle lock through this reusable workflow.
+  # 调用者通过此可重复使用的工作流持有生命周期锁。
   group: ${{ inputs.lifecycleHeld && format('release-publication-{0}', github.run_id) || format('release-lifecycle-{0}', github.repository) }}
   cancel-in-progress: false
 
@@ -144,7 +144,7 @@ jobs:
 
     steps:
       # -----------------------
-      # Setup and Metadata
+      # 设置与元数据
       # -----------------------
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -524,7 +524,7 @@ jobs:
                 exit 1
               fi
             else
-              # Preserve CF-756 / PR #1721: PR metadata alone never proves landing.
+              # 保留CF-756 / PR #1721：仅PR元数据无法证明着陆情况。
               release_tree=$(git rev-parse "${RELEASE_COMMIT}^{tree}")
               landed_commit=""
               for candidate in $(git rev-list --max-count=500 "${MERGE_COMMIT}"); do
@@ -689,7 +689,7 @@ jobs:
           echo "::endgroup::"
 
       # -----------------------
-      # Secrets and Environment
+      # 秘密与环境
       # -----------------------
       - name: Check for MAVEN_CENTRAL_TOKEN_USER
         id: check_maven_user
@@ -832,7 +832,7 @@ jobs:
           gpg-passphrase: ${{ secrets.GPG_PASSPHRASE }}
 
       # -----------------------
-      # Deployment
+      # 部署
       # -----------------------
       - name: Dry-run mode notice
         if: steps.dry_run.outputs.dryRun == 'true'
@@ -976,7 +976,7 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.meta.outputs.release_version }}
         run: |
-          # Push tag only after deploy succeeds to avoid publishing a tag that doesn't match deployed artifacts.
+          # 仅在部署成功后推送标签，以避免发布与已部署的工件不匹配的标签。
           git push origin "refs/tags/${RELEASE_VERSION}"
 
       - name: Verify pushed tag reachability
@@ -1047,7 +1047,7 @@ jobs:
             core.endGroup();
 
       # -----------------------
-      # Summary
+      # 摘要
       # -----------------------
       - name: Release decision summary
         if: always()

@@ -276,8 +276,7 @@ class BaseTradeTest {
     }
 
     /**
-     * Serialized BaseTrade fields, allowing malformed input without mutating
-     * production objects.
+     * 序列化的 BaseTrade 字段，允许输入格式错误而不改变生成的对象。
      */
     private static final class SerializedTradeState implements Serializable {
         @Serial

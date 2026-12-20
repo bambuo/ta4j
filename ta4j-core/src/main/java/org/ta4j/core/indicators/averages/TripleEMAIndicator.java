@@ -10,11 +10,10 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Triple exponential moving average indicator (also called "TRIX").
+ * 三重指数移动平均线指标（也称为“TRIX”）。
  *
  * <p>
- * TEMA needs "3 * period - 2" of data to start producing values in contrast to
- * the period samples needed by a regular EMA.
+ * TEMA 需要“3 * 周期 - 2”的数据才能开始产生数值，这与普通 EMA 所需的周期样本数量不同。
  *
  * @see <a href=
  *      "https://en.wikipedia.org/wiki/Triple_exponential_moving_average">https://en.wikipedia.org/wiki/Triple_exponential_moving_average</a>
@@ -31,10 +30,10 @@ public class TripleEMAIndicator extends CachedIndicator<Num> {
     private final int unstableBars;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
+     * @param indicator 指标
+     * @param barCount  计算周期
      */
     public TripleEMAIndicator(Indicator<Num> indicator, int barCount) {
         this(indicator, barCount, new EMAIndicator(indicator, barCount));
@@ -78,7 +77,7 @@ public class TripleEMAIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return {@code true}, because all EMA stages retain full-history state
+     * @return {@code true}，因为所有 EMA 阶段都保留完整的历史状态
      * @since 0.27.1
      */
     @Override

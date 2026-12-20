@@ -14,31 +14,20 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * Genetic algorithm search over the declared discrete domain space.
+ * 采用遗传算法在已定义的离散域空间中进行搜索。
  *
  * <p>
- * Genomes are one canonical-value index per dimension. The initial population
- * is sampled distinctly — falling back to deterministic enumeration of the
- * remaining space when random draws collide — and every breeding batch prefers
- * unseen genomes:
+ * 基因组是每个维度一个规范值的索引。初始种群被独立采样——当随机抽样发生冲突时，会退回到对剩余空间的确定性枚举——而每一代繁殖批次都更偏好未被观察到的基因组：
  * 
- * children are re-sampled until they are canonical candidates not yet proposed
- * in this run, so each batch yields at least one new evaluation until the
- * search space is covered. When no unseen genome can be produced, the engine
- * pads the population with elites (already evaluated, served from the cache at
- * no budget charge) and the pipeline terminates with
- * {@code SEARCH_SPACE_EXHAUSTED} once the whole space has been proposed.
+ * 当这些候选对象不再是新提出的候选时，它们将被重新采样，以便每个批次至少能有一个新的评估结果，从而覆盖整个搜索空间。
+ * 当无法生成任何未见过的基因组时，引擎会向种群中引入精英个体（这些个体已经过评估，从缓存中无需预算即可获取），并且一旦整个空间被提出，流程将以
+ * {@code SEARCH_SPACE_EXHAUSTED} 结束。
  * </p>
  *
  * <p>
- * Each generation is finalized at the next proposal request: the best valid
- * evaluation of the generation is compared against the best-ever evaluation by
- * primary score only — normalizer tie-breakers never reset the streak — to
- * derive the no-improvement streak, the iteration counter advances, and the
- * next generation is bred from the current generation's valid evaluations via
- * elitism, tournament selection, uniform per-dimension crossover, and
- * per-dimension mutation. All randomness comes from the run-local seeded
- * {@link Random}, so identical configuration reproduces identical proposals.
+ * 每一代的最终确定都基于下一次的提案请求：对每一代的最佳有效评估，仅通过主要评分来与有史以来最好的评估进行比较——标准化后的平局决胜规则不会重置——以此得出无改进
+ * streak，迭代计数器递增，而下一代则通过精英主义、锦标赛选择、统一维度交叉以及维度突变，从当前代的有效评估中培育出来。 所有的随机性都来自
+ * run-local seeded {@link Random}，因此相同的配置会复制相同的提议。
  * </p>
  */
 final class GeneticSearchEngine extends SearchEngine {
@@ -82,9 +71,8 @@ final class GeneticSearchEngine extends SearchEngine {
             population = sampleDistinct(size);
             return proposalBatch(population);
         }
-        // Finalize the pending generation before any limit check so a
-        // rejection-only generation is counted exactly once even when a limit
-        // fires on this request; the limit guards breeding new generations.
+        // 在进行任何限制检查之前，先完成待处理的生成工作，这样即使存在限制，仅生成被拒绝的部分也会被准确计为一次。
+        // 响应此请求；限制机制培育出新的世代。
         List<GenomeEvaluation> valid = finalizeGeneration();
         if (terminationReason() != null) {
             return List.of();
@@ -94,10 +82,7 @@ final class GeneticSearchEngine extends SearchEngine {
             return List.of();
         }
         if (maxNew <= 0) {
-            // No capacity was granted: finalization above still runs so
-            // rejection-only generations are counted exactly once, but a
-            // zero-capacity request must not breed a zero-sized population
-            // and thereby shrink the search to nothing.
+            // 没有获得容量：最终化处理仍然会运行，因此仅允许拒绝生成的个体被计算一次。但是，零容量的请求不得导致零种群规模，从而将搜索范围缩小至无。
             return List.of();
         }
         int count = Math.min(settings.populationSize(), maxNew);
@@ -129,11 +114,8 @@ final class GeneticSearchEngine extends SearchEngine {
                 .filter(g -> g.evaluated().valid())
                 .sorted((a, b) -> ranking.compare(a.evaluated(), b.evaluated()))
                 .toList();
-        // An all-invalid generation carries no ranking evidence: the best
-        // valid score neither improved nor declined, so the stagnation streak
-        // stays put and NO_IMPROVEMENT cannot fire while unseen genomes
-        // remain. The streak only ever mutates for generations that produced
-        // a valid evaluation.
+        // 全无效化生成不会产生排名证据：最佳有效得分既没有提高也没有下降，因此停滞趋势会持续，而 NO_IMPROVEMENT
+        // 在未被发现的基因组中无法触发。这种趋势只会在产生有效评估的世代中发生变异。
         if (!valid.isEmpty()) {
             ParameterResearch.EvaluatedCandidate generationBest = valid.get(0).evaluated();
             if (bestEver == null
@@ -155,10 +137,8 @@ final class GeneticSearchEngine extends SearchEngine {
     private List<int[]> breed(int count, List<GenomeEvaluation> valid) {
         List<int[]> next = new ArrayList<>(count);
         Set<String> batchIds = new HashSet<>();
-        // Reserve the configured elite slots first: elites are already evaluated,
-        // so the pipeline serves them from the cache without spending budget.
-        // Always leave at least one slot for a child so the final budget point is
-        // never wasted on an elite.
+        // 先预留已配置的精英席位：这些席位已经过评估，因此系统会从缓存中直接提供这些席位，无需消耗预算。
+        // 始终为儿童留至少有一个名额，这样最后的预算就不会浪费在精英身上。
         int eliteCount = Math.min(settings.elitismCount(), Math.min(Math.max(0, count - 1), valid.size()));
         for (int i = 0; i < eliteCount; i++) {
             int[] elite = valid.get(i).genome().clone();
@@ -169,18 +149,12 @@ final class GeneticSearchEngine extends SearchEngine {
         for (int i = 0; i < count - eliteCount; i++) {
             int[] child = unseenChild(valid, batchIds);
             if (child == null) {
-                // Breeding cannot reach an unseen genome with these settings
-                // (for example mutationRate 0 with a converged population):
-                // fall back to random exploration so the search keeps consuming
-                // its budget until the declared space is covered or a configured
-                // limit fires, instead of stopping with an NO_IMPROVEMENT streak
-                // that was never configured.
+                // 使用这些设置，育种无法接触到未知的基因组（例如，使用 mutationRate 0 并采用收敛种群的方法）：
+                // 转而采用随机探索方式，搜索会持续消耗其预算，直到已声明的搜索空间被覆盖或达到配置的限制为止，而不是以从未被配置的 NO_IMPROVEMENT
+                // 序列来停止。
                 child = unseenGenome(batchIds);
                 if (child == null) {
-                    // The deterministic sweep just visited every declared cell
-                    // without finding an unproposed one: no later slot in this
-                    // batch can succeed, so stop instead of re-running the
-                    // whole sweep for every remaining slot.
+                    // 此次确定性扫描已经遍历了所有声明的单元格，没有发现未处理的单元格。因此，无法为这批剩余的时间槽找到合适的位置，因此停止扫描，而不是重新运行整个扫描过程以处理剩余的每个时间槽。
                     break;
                 }
             }
@@ -188,13 +162,11 @@ final class GeneticSearchEngine extends SearchEngine {
             childrenFound++;
         }
         if (childrenFound == 0 && count > 0) {
-            // No unseen genome was bred and no unseen cell remained for random
-            // exploration: the declared space is effectively covered.
+            // 没有未被发现的基因组被创造出来，也没有任何未被发现的细胞可供随机探索：宣布的太空区域已经被有效覆盖。
             if (exhausted()) {
                 terminate(ParameterResearch.TerminationReason.SEARCH_SPACE_EXHAUSTED);
             } else {
-                // Unreachable in practice: the deterministic sweep in
-                // unseenGenome only gives up once every cell is proposed.
+                // 在实践中无法实现：在 unseenGenome 中的确定性扫描方法，每提出一个单元格后才会放弃一次。
                 terminate(ParameterResearch.TerminationReason.NO_IMPROVEMENT);
             }
             return List.of();
@@ -210,11 +182,8 @@ final class GeneticSearchEngine extends SearchEngine {
                 return candidate;
             }
         }
-        // When the space is nearly covered, random draws can collide
-        // repeatedly: sweep the remaining space deterministically so
-        // exploration stops only when every declared cell has been proposed.
-        // The cursor is retained across calls so a breeding batch does not
-        // rescan already-visited cells from index 0 for every child.
+        // 当空间几乎被填满时，随机抽选可能会反复碰撞：需要确定性地扫描剩余的空间，直到所有声明过的单元格都被考虑在内时，探索才停止。
+        // 在多次调用过程中，光标会被保留，因此繁殖批次不会重新扫描索引 0 中已访问过的单元格，而只是对每一个子项进行扫描。
         long space = totalSpace();
         if (space <= Integer.MAX_VALUE) {
             for (long step = 0; step < space; step++) {
@@ -239,10 +208,7 @@ final class GeneticSearchEngine extends SearchEngine {
                 int[] parentB = tournament(valid).genome();
                 child = new int[parentA.length];
                 for (int d = 0; d < child.length; d++) {
-                    // crossoverRate is the probability that a dimension is
-                    // recombined: crossed dimensions draw their allele from
-                    // either parent with equal probability, while uncrossed
-                    // dimensions inherit the first parent's allele.
+                    // crossoverRate 是某个维度发生重组的概率：交叉的维度以相等的概率从任一亲本获取等位基因，而非交叉的维度则继承来自第一个亲本的等位基因。
                     child[d] = random.nextDouble() < settings.crossoverRate()
                             ? (random.nextBoolean() ? parentA[d] : parentB[d])
                             : parentA[d];
@@ -285,10 +251,7 @@ final class GeneticSearchEngine extends SearchEngine {
                 genomes.add(genome);
             }
         }
-        // When the declared space is close to the requested population size,
-        // random draws can collide repeatedly. Enumerate the remaining space
-        // deterministically so the population reaches its documented size while
-        // unseen genomes still exist.
+        // 当声明中的空间接近所要求的种群规模时，随机抽样可能会反复发生冲突。需要确定性地枚举剩余的空间，以确保种群能够达到其规定的规模，同时仍然保留未发现的基因组。
         if (genomes.size() < target && totalSpace() <= Integer.MAX_VALUE) {
             for (long index = 0; index < totalSpace() && genomes.size() < target; index++) {
                 int[] genome = genomeAt(index);
@@ -320,9 +283,7 @@ final class GeneticSearchEngine extends SearchEngine {
     }
 
     private List<ParameterResearch.ParameterSet> proposalBatch(List<int[]> genomes) {
-        // The pipeline evaluates and observes one batch before requesting the
-        // next: raw-id bindings from older batches can never be looked up
-        // again, so retain only the in-flight batch.
+        // 管道在请求下一个批次之前会先评估并查看前一个批次的数据。来自旧批次的 raw-id 绑定数据无法再次被查询到，因此只需保留正在处理中的批次数据。
         genomesById.clear();
         List<ParameterResearch.ParameterSet> batch = new ArrayList<>(genomes.size());
         for (int[] genome : genomes) {
@@ -337,7 +298,7 @@ final class GeneticSearchEngine extends SearchEngine {
     }
 
     /**
-     * One observed evaluation bound to its proposed genome.
+     * 一项针对其提出的基因组的观察性评估。
      */
     private record GenomeEvaluation(int[] genome, ParameterResearch.EvaluatedCandidate evaluated) {
     }

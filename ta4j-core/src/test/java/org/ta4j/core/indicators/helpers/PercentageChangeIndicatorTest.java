@@ -94,7 +94,7 @@ public class PercentageChangeIndicatorTest extends AbstractIndicatorTest<Indicat
             if (index == 0) {
                 assertThat(value.isNaN()).isTrue();
             } else {
-                // A removed previous bar keeps the existing retained-head alias.
+                // 已移除的先前 K 线保留了现有的保留头别名。
                 assertNumEquals(0, value);
             }
         }
@@ -398,7 +398,7 @@ public class PercentageChangeIndicatorTest extends AbstractIndicatorTest<Indicat
         PercentageChangeIndicator indicator = new PercentageChangeIndicator(new ClosePriceIndicator(seriesWithZero));
 
         assertThat(indicator.getValue(0).isNaN()).isTrue();
-        assertThat(indicator.getValue(1).isNaN()).isTrue(); // Previous value is 0, division by zero
+        assertThat(indicator.getValue(1).isNaN()).isTrue(); // 以前的值为 0，除以零会导致错误。
         assertNumEquals(numFactory.hundred(), indicator.getValue(2)); // (20 - 10) / 10 * 100 = 100%
     }
 
@@ -456,19 +456,19 @@ public class PercentageChangeIndicatorTest extends AbstractIndicatorTest<Indicat
         // index: 0: beginIndex <= index
         assertNumEquals(NaN.NaN, diff.getValue(0));
 
-        // index: 1: currentOpenPrice = 2.5, previousClosePrice = 2.9
+        // 索引：1：currentOpenPrice = 2.5，previousClosePrice = 2.9
         // (2.5 - 2.9) / 2.9 * 100 = -13.79310344827586
         assertNumEquals(numOf(-13.79310344827586), diff.getValue(1));
 
         // index: 2: currentOpenPrice = 2.0, previousClosePrice = 2.4
-        // (2.0 - 2.4) / 2.4 * 100 = -16.666666666666664 (precision difference expected)
+        // (2.0 - 2.4) / 2.4 * 100 = -16.666666666666664 （预期有精度差异）
         assertNumEquals(numOf(-16.66666666666667), diff.getValue(2), 1e-12);
 
         // index: 3: currentOpenPrice = 3.0, previousClosePrice = 3.0
         // (3.0 - 3.0) / 3.0 * 100 = 0.0
         assertNumEquals(numOf(0.0), diff.getValue(3));
 
-        // index: 4: currentOpenPrice = 4.0, previousClosePrice = 3.2
+        // 索引：4：currentOpenPrice = 4.0，previousClosePrice = 3.2
         // (4.0 - 3.2) / 3.2 * 100 = 25.0
         assertNumEquals(numOf(25.0), diff.getValue(4), 1e-12);
     }
@@ -497,19 +497,19 @@ public class PercentageChangeIndicatorTest extends AbstractIndicatorTest<Indicat
 
     @Test
     public void indicatorShouldWorkWithPercentageThresholdAndPreviousIndicator() {
-        // When threshold > 0, previousIndicator is ignored - threshold tracking uses
-        // indicator itself
+        // 当阈值 > 0 时，忽略 previousIndicator - 阈值跟踪使用
+        // 指标本身
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withDefaultData().build();
         FixedIndicator<Num> mockIndicator = new FixedIndicator<>(series, numOf(1000), numOf(1010), numOf(1020),
                 numOf(1050), numOf(1060.5), numOf(1081.5), numOf(1102.5), numOf(1091.475), numOf(1113.525),
                 numOf(1036.35), numOf(1067.4405));
 
-        // Even though we pass a previousIndicator, it should be ignored when threshold
+        // 即使我们传递了 previousIndicator，当阈值时，应忽略它。
         // > 0
         FixedIndicator<Num> dummyPrevious = new FixedIndicator<>(series, numOf(999), numOf(998), numOf(997));
         PercentageChangeIndicator indicator = new PercentageChangeIndicator(mockIndicator, dummyPrevious, numOf(5));
 
-        // Should behave the same as without previousIndicator when threshold is set
+        // 当阈值设定时，其表现应与没有 previousIndicator 的情况相同。
         assertNumEquals(NaN.NaN, indicator.getValue(0));
         assertNumEquals(numOf(1), indicator.getValue(1));
         assertNumEquals(numOf(2), indicator.getValue(2));
@@ -544,8 +544,7 @@ public class PercentageChangeIndicatorTest extends AbstractIndicatorTest<Indicat
     public void trimDecimalParameters() {
         BarSeries series = new MockBarSeriesBuilder().withData(1, 1.5, 2, 3, 5).build();
         Indicator<Num> base = new ClosePriceIndicator(series);
-        // Use constructor with threshold only (no previousIndicator) for proper
-        // deserialization matching
+        // 仅使用构造方法（无 previousIndicator）以实现正确的反序列化匹配
         PercentageChangeIndicator indicator = new PercentageChangeIndicator(base, 1.5);
 
         ComponentDescriptor descriptor = indicator.toDescriptor();
@@ -618,7 +617,7 @@ public class PercentageChangeIndicatorTest extends AbstractIndicatorTest<Indicat
             indicator.getValue(i);
         }
 
-        // A full rescan per bar would read about barCount^2 / 2 = 12.5M values.
+        // 按 K 线进行完全重新扫描后，会得到 barCount^2 / 2 = 12.5 百万个数值。
         assertThat(reads.get()).isLessThan(50L * barCount);
     }
 

@@ -9,17 +9,14 @@ import java.util.Objects;
 import org.ta4j.core.indicators.CachedIndicator;
 
 /**
- * Flags when the current Elliott wave count breaks canonical invalidation
- * levels.
+ * 当当前艾略特波浪计数突破规范无效级别时，进行标记。
  *
  * <p>
- * Typical invalidations include wave two exceeding the start of wave one or
- * wave four overlapping wave one territory. Downstream consumers can reset
- * their state when this indicator returns {@code true}.
+ * 典型的无效验证包括：第二浪超过第一浪的起始点，或者第四浪与第一浪的边界重叠。下游消费者可以在该指标返回 {@code true} 时重置其状态。
  *
  * <p>
- * Use this indicator when you only need a boolean invalidation signal. If you
- * need the exact price level, prefer {@link ElliottInvalidationLevelIndicator}.
+ * 当您只需要一个布尔无效信号时，可以使用此指标。如果您需要确切的价格水平，请选择
+ * {@link ElliottInvalidationLevelIndicator}。
  *
  * @since 0.22.0
  */
@@ -28,7 +25,7 @@ public class ElliottInvalidationIndicator extends CachedIndicator<Boolean> {
     private final ElliottPhaseIndicator phaseIndicator;
 
     /**
-     * @param phaseIndicator phase indicator providing the current wave state
+     * @param phaseIndicator 相位指标显示当前波浪状态
      * @since 0.22.0
      */
     public ElliottInvalidationIndicator(final ElliottPhaseIndicator phaseIndicator) {

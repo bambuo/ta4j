@@ -54,8 +54,7 @@ final class PortfolioAnalysisReport {
             throw new IllegalArgumentException("maximumAssetWeight must be finite and in (0, 1]");
         }
         Num cap = series.numFactory().numOf(maximumAssetWeight);
-        // Validate before writing so an undefined coefficient never leaves a partial
-        // report behind.
+        // 在编写之前进行验证，以确保未定义的系数不会留下任何未处理的报告。
         requireDefinedCorrelations("priceMatrix", priceMatrix);
         requireDefinedCorrelations("returnMatrix", returnMatrix);
         CorrelationHierarchy returnLinkage = returnMatrix.completeLinkage();
@@ -98,9 +97,7 @@ final class PortfolioAnalysisReport {
     }
 
     /*
-     * CSV keeps the report dependency-free: spreadsheets open it directly, and the
-     * HTML report carries the formatted view. Values are written as plain
-     * fractions.
+     * CSV 格式使得报告无需依赖外部文件：通过电子表格可以直接打开该文件，而 HTML 报告则包含格式化的视图。数值以纯分数形式呈现。
      */
     private static void writeCsv(Path path, List<List<String>> rows) throws IOException {
         StringBuilder csv = new StringBuilder();

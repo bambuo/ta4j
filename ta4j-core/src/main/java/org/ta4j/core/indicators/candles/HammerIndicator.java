@@ -9,12 +9,10 @@ import org.ta4j.core.Indicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Hammer candle indicator.
+ * 锤子线指标。
  *
  * <p>
- * A candle at index {@code i} is a hammer when it has a short body, a long
- * lower shadow, a very short upper shadow, and its body bottom sits near the
- * previous candle's low:
+ * 当指数 {@code i} 的 K 线图具有短体、长下影、非常短的上影，并且其体底位于前一根 K 线的低点附近时，这种 K 线形态被称为“锤子”。
  *
  * <pre>
  * body_i &lt; 0.5 * average(body[i-averagePeriod] ... body[i-1])
@@ -23,14 +21,10 @@ import org.ta4j.core.num.Num;
  * |min(open_i, close_i) - low_(i-1)| &lt;= 0.1 * average(range[i-averagePeriod] ... range[i-1])
  * </pre>
  *
- * The body and lower-shadow comparisons are <em>strict</em>; the upper-shadow
- * and body-location comparisons are <em>inclusive</em> at their thresholds.
+ * 实体部分与下影线的比较为<em>严格</em>；上影线与实体位置比较的阈值则达到<em> inclusive </em>。
  *
  * <p>
- * This indicator evaluates only candle geometry; it does not evaluate trend or
- * direction context. A hammer is traditionally interpreted as a bullish
- * reversal signal only after a downtrend — a context this indicator does not
- * own.
+ * 该指标仅评估 K 线图的几何形态，不评估趋势或方向背景。传统上，锤子形态只有在下跌趋势之后才被解释为看涨反转信号——这是该指标无法处理的背景情况。
  *
  * @see <a href="https://www.investopedia.com/terms/h/hammer.asp">
  *      https://www.investopedia.com/terms/h/hammer.asp</a>
@@ -38,32 +32,31 @@ import org.ta4j.core.num.Num;
 public class HammerIndicator extends CandlePatternIndicator {
 
     /**
-     * The number of preceding candles averaged into the body and range baselines.
+     * preceding candles 的数量被平均到 body 和 range baseline 中。
      */
     private final int averagePeriod;
 
-    /** The current candle's upper shadow, shared from the interned support. */
+    /** 当前 K 线的上影线，与内部支撑线共享。 */
     private final transient Indicator<Num> upperShadow;
 
-    /** The current candle's lower shadow, shared from the interned support. */
+    /** 当前 K 线的下影线，与内部支撑线共享。 */
     private final transient Indicator<Num> lowerShadow;
 
     /**
-     * Constructor with the recommended default average period of 5 candles.
+     * 构造方法，推荐的默认平均周期为 5 根 K 线周期。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public HammerIndicator(final BarSeries series) {
         this(series, CandleThresholdSupport.DEFAULT_AVERAGE_PERIOD);
     }
 
     /**
-     * Constructor with a custom average period.
+     * 具有自定义平均期的构造方法。
      *
-     * @param series        the bar series
-     * @param averagePeriod the number of preceding candles averaged into each
-     *                      baseline; must be at least 1
-     * @throws IllegalArgumentException if {@code averagePeriod} is below 1
+     * @param series        K 线序列
+     * @param averagePeriod preceding candles 的数量被平均到每个基线上；至少必须为 1
+     * @throws IllegalArgumentException 如果 {@code averagePeriod} 低于 1
      * @since 0.24.2
      */
     public HammerIndicator(final BarSeries series, final int averagePeriod) {

@@ -7,16 +7,12 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Test-only {@link NumFactory} producing {@link FloatNum} instances with
- * single-precision arithmetic.
+ * 仅用于测试的 {@link NumFactory} 通过单精度算术生成了 {@link FloatNum} 实例。
  *
  * <p>
- * Public visibility is a documented exception to the repository's
- * package-private-by-default guideline: the float regression tests in the
- * {@code indicators.statistics} package (DTW and lead/lag correlation) and the
- * {@code analysis.event} package (mutual information) reuse this fixture, and
- * package-private visibility cannot cross packages. This is test source only
- * and adds no production API.
+ * 公共可见性是一个记录在案的特殊情况，它打破了仓库的“默认私有”准则：{@code indicators.statistics} 包中的浮点回归测试（如
+ * DTW 和领先/滞后相关性）以及 {@code analysis.event}
+ * 包中的互信息都重用了这个组件，而“私有”可见性无法跨包使用。这仅属于测试源代码，并不增加任何生产级的 API。
  * </p>
  */
 public class SinglePrecisionNumFactory implements NumFactory {
@@ -79,11 +75,8 @@ public class SinglePrecisionNumFactory implements NumFactory {
 
     @Override
     public Num epsilon() {
-        // The default epsilon (1e-12) is below the float rounding scale
-        // (ULP(1.0f) is about 1.2e-7), so precision-aware guardrails such as
-        // correlation and normalized-entropy bounds would reject valid
-        // roundoff. 1e-5f is the float-domain analogue of the default's
-        // 1e-12 double margin.
+        // 默认的 epsilon 值 1e-12 低于浮点数的舍入范围（ULP(1.0f)约为
+        // 1.2e-7），因此，像相关性和归一化熵这样的精度保护机制会拒绝有效的舍入结果。1e-5f 是浮点域中默认 1e-12 双精度容差对应的数值。
         return FloatNum.valueOf(1.0e-5f);
     }
 }

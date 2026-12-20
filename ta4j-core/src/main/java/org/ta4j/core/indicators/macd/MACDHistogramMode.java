@@ -8,23 +8,23 @@ import java.util.Objects;
 import org.ta4j.core.num.Num;
 
 /**
- * Histogram polarity modes for MACD-style indicators.
+ * MACD 风格指标的直方图极性模式。
  *
  * @since 0.22.3
  */
 public enum MACDHistogramMode {
 
-    /** Histogram is computed as {@code macd - signal}. */
+    /** 直方图的计算公式为 {@code macd - signal}。 */
     MACD_MINUS_SIGNAL,
-    /** Histogram is computed as {@code signal - macd}. */
+    /** 直方图的计算公式为 {@code signal - macd}。 */
     SIGNAL_MINUS_MACD;
 
     /**
-     * Computes the histogram value for the configured polarity.
+     * 计算配置极性的直方图值。
      *
-     * @param macdValue   MACD line value
-     * @param signalValue signal line value
-     * @return histogram value
+     * @param macdValue   MACD 线值
+     * @param signalValue 信号线值
+     * @return 直方图值
      * @since 0.22.3
      */
     public Num compute(Num macdValue, Num signalValue) {

@@ -9,55 +9,54 @@ import org.ta4j.core.indicators.helpers.ConstantIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * A rule that monitors when one {@link Indicator indicator} is over another.
+ * 判断一个指标（{@link Indicator indicator}）的值是否大于另一个指标值。
  *
  * <p>
- * Satisfied when the value of the first {@link Indicator indicator} is strictly
- * greater than the value of the second one.
+ * 当第一个指标（{@link Indicator indicator}）的值严格大于第二个指标值时，规则成立。
  *
  * <p>
- * This rule does not use the {@code tradingRecord}.
+ * 此规则未使用 {@code tradingRecord}。
  */
 public class OverIndicatorRule extends AbstractRule {
 
-    /** The first indicator. */
+    /** 第一个指标 */
     private final Indicator<Num> first;
 
-    /** The second indicator. */
+    /** 第二个指标 */
     private final Indicator<Num> second;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator
-     * @param threshold the threshold
+     * @param indicator 指标
+     * @param threshold 阈值
      */
     public OverIndicatorRule(Indicator<Num> indicator, Number threshold) {
         this(indicator, indicator.getBarSeries().numFactory().numOf(threshold));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator
-     * @param threshold the threshold
+     * @param indicator 指标
+     * @param threshold 阈值
      */
     public OverIndicatorRule(Indicator<Num> indicator, Num threshold) {
         this(indicator, new ConstantIndicator<>(indicator.getBarSeries(), threshold));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param first  the first indicator
-     * @param second the second indicator
+     * @param first  第一个指标
+     * @param second 第二个指标
      */
     public OverIndicatorRule(Indicator<Num> first, Indicator<Num> second) {
         this.first = first;
         this.second = second;
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         Num firstValue = first.getValue(index);

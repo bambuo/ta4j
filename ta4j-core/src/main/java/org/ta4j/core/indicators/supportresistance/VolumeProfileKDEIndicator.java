@@ -18,16 +18,13 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Estimates the smoothed volume-at-price profile for a bar series using a
- * kernel density estimate (KDE).
+ * 使用核密度估计（KDE）计算一根 K 线序列的平滑价格-成交量曲线。
  *
  * <p>
- * The indicator evaluates the KDE at the current bar's price to expose the
- * liquidity available near that level. For detailed profiling, callers can
- * query the density at any price or ask for the most liquid price in the
- * look-back window. See <a href=
- * "https://www.investopedia.com/terms/v/volume-profile.asp">Investopedia:
- * Volume Profile</a> for an overview of the trading concept.
+ * 该指标会评估当前 K 线价格下的 KDE
+ * 值，以揭示该水平附近的流动性。如需详细分析，用户可以查询任意价格下的密度，或请求回溯窗口内最流动的报价。详见<a href=
+ * "https://www.investopedia.com/terms/v/volume-profile.asp">Investopedia：
+ * Volume Profile</a>，用于概述交易概念。
  *
  * @since 0.22.3
  */
@@ -44,11 +41,11 @@ public class VolumeProfileKDEIndicator extends CachedIndicator<Num> {
     private transient Num gaussianNegativeHalf;
 
     /**
-     * Constructor using {@link ClosePriceIndicator}, {@link VolumeIndicator} with
-     * {@code barCount = 1}, unlimited history and tolerance-derived bandwidth.
+     * Constructor 使用 {@link ClosePriceIndicator}、{@link VolumeIndicator} 以及
+     * {@code barCount = 1}，具有无限的历史记录能力和由容忍度推导出的带宽。
      *
-     * @param series    the backing bar series
-     * @param bandwidth the kernel bandwidth (non-negative)
+     * @param series    支持 K 线序列
+     * @param bandwidth 核带宽（非负）
      * @since 0.22.3
      */
     public VolumeProfileKDEIndicator(BarSeries series, Num bandwidth) {
@@ -56,13 +53,12 @@ public class VolumeProfileKDEIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor using custom price and volume indicators.
+     * 构造方法使用自定义的价格和成交量指标。
      *
-     * @param priceIndicator  the price samples used for the KDE
-     * @param volumeIndicator the volume weights associated with each price
-     * @param lookbackLength  number of bars to consider (non-positive for the full
-     *                        history)
-     * @param bandwidth       kernel bandwidth (non-negative)
+     * @param priceIndicator  用于 KDE 的价格样本。
+     * @param volumeIndicator 与每个价格相关的成交量权重。
+     * @param lookbackLength  需要考虑的 K 线数量（对于整个历史数据来说，这一数值不为正值）
+     * @param bandwidth       内核带宽（非负）
      * @since 0.22.3
      */
     public VolumeProfileKDEIndicator(Indicator<Num> priceIndicator, Indicator<Num> volumeIndicator, int lookbackLength,
@@ -107,7 +103,7 @@ public class VolumeProfileKDEIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the indicator value at the requested index.
+     * 在请求的索引处计算指标值。
      */
     @Override
     protected Num calculate(int index) {
@@ -126,11 +122,11 @@ public class VolumeProfileKDEIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the KDE density evaluated at the supplied price.
+     * 返回在给定价格下计算的 KDE 密度。
      *
-     * @param index the bar index
-     * @param price the price to evaluate
-     * @return the estimated density or {@code NaN} when unavailable
+     * @param index K 线索引
+     * @param price 需要评估的价格
+     * @return 当估计密度 {@code NaN} 不可用时
      * @since 0.22.3
      */
     public Num getDensityAtPrice(int index, Num price) {
@@ -148,15 +144,13 @@ public class VolumeProfileKDEIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the price level with the highest estimated liquidity in the look-back
-     * window.
+     * 返回回溯窗口中估计流动性最高的价格级别。
      *
      * <p>
-     * Ties prefer the lower price to reflect how traders often anchor to the lower
-     * bound of a high-volume node when mapping potential support zones.
+     * 投资者更倾向于选择较低的价格，因为交易者通常会在高成交量节点的最低点进行锚定，以此来确定潜在的支撑区域。
      *
-     * @param index the bar index
-     * @return the modal price or {@code NaN} when no samples are available
+     * @param index K 线索引
+     * @return 在没有样本可用时的模式价格或 {@code NaN}
      * @since 0.22.3
      */
     public Num getModePrice(int index) {
@@ -182,7 +176,7 @@ public class VolumeProfileKDEIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Implements collect samples.
+     * 实现收集样本。
      */
     private List<Sample> collectSamples(int index) {
         BarSeries series = getBarSeries();
@@ -207,10 +201,9 @@ public class VolumeProfileKDEIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the unstable warmup covering source indicator warmup plus the
-     * configured look-back window.
+     * 返回包含源指标预热时间以及配置好的回溯窗口的不稳定预热时间。
      *
-     * @return number of unstable bars
+     * @return 不稳定 K 线的数量
      * @since 0.22.3
      */
     @Override
@@ -221,7 +214,7 @@ public class VolumeProfileKDEIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Computes start index.
+     * 计算起始索引
      */
     private int computeStartIndex(int index, BarSeries series) {
         if (lookbackLength <= 0) {
@@ -232,7 +225,7 @@ public class VolumeProfileKDEIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Implements evaluate density.
+     * 实施密度评估。
      */
     private Num evaluateDensity(List<Sample> samples, Num price) {
         NumFactory factory = getBarSeries().numFactory();
@@ -261,7 +254,7 @@ public class VolumeProfileKDEIndicator extends CachedIndicator<Num> {
         private final Num weight;
 
         /**
-         * Implements sample.
+         * 实现示例。
          */
         private Sample(Num price, Num weight) {
             this.price = price;
@@ -270,14 +263,14 @@ public class VolumeProfileKDEIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Implements uses gaussian kernel.
+     * 采用高斯核函数。
      */
     private boolean usesGaussianKernel() {
         return !bandwidth.isZero();
     }
 
     /**
-     * Ensures gaussian constants.
+     * 确保高斯常数不变。
      */
     private void ensureGaussianConstants() {
         if (!usesGaussianKernel()) {

@@ -16,17 +16,15 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Moment-driven recursive path simulation, the stock Monte Carlo technique.
+ * 基于时刻驱动的递归路径模拟，股票蒙特卡洛技术。
  *
  * <p>
- * Each simulated path walks {@code horizon} bars where every step return equals
- * {@code drift + volatility * shock} (raw sampled return under
- * {@link ShockModel#HISTORICAL_BOOTSTRAP}), optionally updating variance by an
- * EWMA recursion after each step.
+ * 每条模拟路径会遍历 {@code horizon} 根 K 线，其中每一步的返回值等于
+ * {@code drift + volatility * shock}（在 {@link ShockModel#HISTORICAL_BOOTSTRAP}
+ * 下的原始采样返回值），并在每一步之后通过 EWMA 递归方法更新方差。
  *
  * <p>
- * This class reproduces the pre-0.24.2 built-in behavior exactly and remains
- * the default technique of both Monte Carlo forecast indicators.
+ * 这个类别完全复制了 0.24.2 版本之前的内置行为，仍然是蒙特卡洛预测指标中的默认技术。
  *
  * @since 0.24.2
  */
@@ -37,15 +35,13 @@ public final class ShockPathMonteCarloMethod implements MonteCarloMethod {
     private final double volatilityDecayFactor;
 
     /**
-     * Creates a shock-path simulation configuration.
+     * 创建一种冲击路径模拟配置。
      *
-     * @param shockModel            shock source for simulated paths
-     * @param volatilityUpdateMode  variance update policy applied after each
-     *                              simulated step
-     * @param volatilityDecayFactor EWMA decay factor, required in {@code (0, 1)}
-     *                              whenever the update mode is
-     *                              {@link VolatilityUpdateMode#EWMA}; ignored but
-     *                              still validated otherwise
+     * @param shockModel            模拟路径的震源
+     * @param volatilityUpdateMode  在每次模拟步骤后应用方差更新策略
+     * @param volatilityDecayFactor EWMA 衰减因子，在更新模式为
+     *                              {@link VolatilityUpdateMode#EWMA}
+     *                              时，{@code (0, 1)} 中必须包含此参数；否则会被忽略，但仍会进行验证
      * @since 0.24.2
      */
     public ShockPathMonteCarloMethod(ShockModel shockModel, VolatilityUpdateMode volatilityUpdateMode,
@@ -60,13 +56,11 @@ public final class ShockPathMonteCarloMethod implements MonteCarloMethod {
     }
 
     /**
-     * Samples shocks from the configured {@link ShockModel} and compounds them into
-     * horizon cumulative log returns using the window's volatility state.
+     * 从配置的 {@link ShockModel} 样本中获取冲击数据，并利用窗口的波动率状态将这些冲击数据转化为时间范围内的累计对数收益率。
      *
-     * @param context validated simulation inputs including the seeded random
-     *                generator
-     * @return exactly {@code context.iterationCount()} finite cumulative log-return
-     *         samples, or {@code null} when the volatility state is unstable
+     * @param context 已验证的模拟输入，包括种子随机生成器
+     * @return 当累计对数收益率样本数量恰好为 {@code context.iterationCount()} 个，或者当波动率状态不稳定时，样本数量为
+     *         {@code null} 个
      * @since 0.24.2
      */
     @Override
@@ -119,9 +113,9 @@ public final class ShockPathMonteCarloMethod implements MonteCarloMethod {
     }
 
     /**
-     * Describes the shock and volatility configuration.
+     * 描述了冲击和波动率配置。
      *
-     * @return the configured shock model, update mode, and decay factor
+     * @return 配置好的冲击模型、更新模式以及衰减因子
      * @since 0.26.1
      */
     @Override
@@ -199,10 +193,9 @@ public final class ShockPathMonteCarloMethod implements MonteCarloMethod {
         }
 
         /**
-         * Standardizes the historical window by the current estimated moments.
+         * 通过当前估计的矩来标准化历史窗口。
          *
-         * @return standardized residuals, or {@code null} when the current volatility
-         *         estimate collapses to zero
+         * @return 标准化残差，或者当当前波动率估计值降为零时的 {@code null} 值
          */
         private static List<Num> standardize(List<Num> historicalReturns, ProjectionState state) {
             if (state.volatility().isZero()) {
@@ -214,12 +207,9 @@ public final class ShockPathMonteCarloMethod implements MonteCarloMethod {
         }
 
         /**
-         * Gaussian-kernel reference bandwidth {@code 1.06 * sd * n^(-1/5)} of the
-         * standardized residual sample.
+         * 标准化残差样本的高斯核参考带宽 {@code 1.06 * sd * n^(-1/5)}。
          *
-         * @return positive bandwidth, or zero when the residual spread is degenerate
-         *         (fewer than two observations or zero sample variance), which reduces
-         *         smoothing to plain resampling
+         * @return 当残差波动为零或接近零时，即残差波动退化（观测值少于两个或样本方差为零），此时平滑处理等同于简单的重采样。
          */
         private static Num silvermanBandwidth(List<Num> shocks, NumFactory numFactory) {
             int count = shocks.size();

@@ -13,8 +13,7 @@ import org.ta4j.core.serialization.ComponentDescriptor;
 import org.ta4j.core.serialization.ComponentSerialization;
 
 /**
- * Z-score of price relative to VWAP using volume-weighted standard deviation.
- * Uses the same VWAP window/anchor definition as the supplied VWAP indicators.
+ * 基于 VWAP 的价格相对值，使用成交量加权标准差进行Z 评分。 使用与提供的 VWAP 指标相同的 VWAP 窗口/锚点定义。
  *
  * @since 0.22.3
  */
@@ -25,11 +24,10 @@ public class VWAPZScoreIndicator extends CachedIndicator<Num> {
     private transient ZScoreIndicator zScore;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param deviationIndicator         indicator measuring price - VWAP
-     * @param standardDeviationIndicator indicator providing the VWAP standard
-     *                                   deviation
+     * @param deviationIndicator         指标测量价格 - VWAP
+     * @param standardDeviationIndicator 提供 VWAP 标准差的指标
      *
      * @since 0.22.3
      */
@@ -42,7 +40,7 @@ public class VWAPZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the indicator value at the requested index.
+     * 在请求的索引处计算指标值。
      */
     @Override
     protected Num calculate(int index) {
@@ -50,7 +48,7 @@ public class VWAPZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the number of unstable bars required before values become reliable.
+     * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -59,7 +57,7 @@ public class VWAPZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Implements to descriptor.
+     * 实现到描述符。
      */
     @Override
     public ComponentDescriptor toDescriptor() {
@@ -71,7 +69,7 @@ public class VWAPZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the JSON representation of this component.
+     * 返回此组件的 JSON 表示形式。
      */
     @Override
     public String toJson() {
@@ -79,7 +77,7 @@ public class VWAPZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Implements z score.
+     * 实现z 分数。
      */
     private ZScoreIndicator zScore() {
         if (zScore == null) {

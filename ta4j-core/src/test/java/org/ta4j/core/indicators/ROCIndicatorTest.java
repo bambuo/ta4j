@@ -44,13 +44,13 @@ public class ROCIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         var roc = new ROCIndicator(closePrice, 12);
         assertEquals(12, roc.getCountOfUnstableBars());
 
-        // Incomplete time frame
+        // 不完整的时间周期
         assertNumEquals(0, roc.getValue(0));
         assertNumEquals(1.105, roc.getValue(1));
         assertNumEquals(-0.3319, roc.getValue(2));
         assertNumEquals(0.9648, roc.getValue(3));
 
-        // Complete time frame
+        // 完整的时间周期
         double[] results13to20 = { -3.8488, -4.8489, -4.5206, -6.3439, -7.8592, -6.2083, -4.3131, -3.2434 };
         for (int i = 0; i < results13to20.length; i++) {
             assertNumEquals(results13to20[i], roc.getValue(i + 12));
@@ -88,7 +88,7 @@ public class ROCIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
                 .build();
         var roc = new ROCIndicator(new ClosePriceIndicator(series), 1);
 
-        // (4 - 3) / 3 has no exact decimal expansion
+        // (4 - 3) / 3 没有精确的小数展开形式。
         assertSame(NaN, roc.getValue(1));
         assertNumEquals(50, roc.getValue(2));
     }
@@ -100,9 +100,9 @@ public class ROCIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
                 .build();
         var roc = new ROCIndicator(new ClosePriceIndicator(series), 1);
 
-        // -1e308 - 1e308 overflows to negative infinity
+        // -1e308 - 1e308 溢出到负无穷
         assertSame(NaN, roc.getValue(1));
-        // (-5e307 - -1e308) / -1e308 is still representable
+        // (-5e307 - -1e308) / -1e308 仍然可以表示
         assertNumEquals(-50, roc.getValue(2));
     }
 
@@ -127,8 +127,7 @@ public class ROCIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
     }
 
     /**
-     * Delegates to another indicator and fails if a value later than the bar
-     * currently being evaluated is requested.
+     * 如果请求的值晚于当前正在评估的 K 线，则会导致委托失败。
      */
     private static final class PastOnlyIndicator extends AbstractIndicator<Num> {
 

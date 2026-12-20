@@ -34,61 +34,54 @@ import java.util.List;
 import java.util.TreeMap;
 
 /**
- * Loads OHLCV data from Yahoo Finance API.
+ * 从雅虎财经 API 获取负载的 OHLCV 数据。
  * <p>
- * This loader fetches historical price data from Yahoo Finance's public API
- * without requiring an API key. It supports stocks, ETFs, and cryptocurrencies.
+ * 这个加载器可以从 Yahoo Finance 的公共 API 获取历史价格数据，无需使用 API 密钥。它支持股票、ETF 和加密货币的交易。
  * <p>
- * <strong>Example usage:</strong>
+ * <strong>示例用法：</strong>
  *
  * <pre>
- * // Load 1 year of daily data for Apple stock (using days)
+ * // 按天加载 1 年的苹果股票日线数据
  * BarSeries series = YahooFinanceHttpBarSeriesDataSource.loadSeries("AAPL", 365);
  *
- * // Load 500 bars of hourly data for Bitcoin (using bar count)
+ * // 使用 K 线图，加载 500 条比特币的每小时数据
  * BarSeries btcSeries = YahooFinanceHttpBarSeriesDataSource.loadSeries("BTC-USD", YahooFinanceInterval.HOUR_1, 500);
  *
- * // Load data for a specific date range
+ * // 加载特定日期范围内的数据
  * Instant start = Instant.parse("2023-01-01T00:00:00Z");
  * Instant end = Instant.parse("2023-12-31T23:59:59Z");
  * BarSeries msftSeries = YahooFinanceHttpBarSeriesDataSource.loadSeries("MSFT", YahooFinanceInterval.DAY_1, start,
  *         end);
  * </pre>
  * <p>
- * <strong>Response Caching:</strong> To enable response caching for faster
- * subsequent requests, use the constructor with {@code enableResponseCaching}:
+ * <strong>响应缓存：</strong> 为了实现响应缓存，以加快后续请求的速度，请使用带有
+ * {@code enableResponseCaching} 的构造方法。
  *
  * <pre>
  * YahooFinanceHttpBarSeriesDataSource loader = new YahooFinanceHttpBarSeriesDataSource(true);
  * BarSeries series = loader.loadSeriesInstance("AAPL", YahooFinanceInterval.DAY_1, start, end);
  * </pre>
  * <p>
- * To use a custom cache directory, use the constructor with
- * {@code responseCacheDir}:
+ * 要使用自定义缓存目录，请使用带有 {@code responseCacheDir} 的构造方法。
  *
  * <pre>
  * YahooFinanceHttpBarSeriesDataSource loader = new YahooFinanceHttpBarSeriesDataSource("/path/to/cache");
  * BarSeries series = loader.loadSeriesInstance("AAPL", YahooFinanceInterval.DAY_1, start, end);
  * </pre>
  * <p>
- * When caching is enabled, responses are saved to the cache directory (default:
- * {@code temp/responses}) and reused for requests within the cache validity
- * period (based on the interval). For example, daily data is cached for the
- * day, 15-minute data is cached for 15 minutes, etc. Historical data (end date
- * in the past) is cached indefinitely.
+ * 当缓存功能启用时，响应结果会被保存到缓存目录中（默认： {@code temp/responses})
+ * 并在缓存有效期内重复使用（基于时间间隔）。例如，当日数据缓存为当日，15 分钟数据缓存为 15 分钟，等等。历史数据（过去结束日期）则无限期缓存。
  * <p>
- * <strong>Unit Testing:</strong> For unit testing with a mock HttpClient, use
- * the constructor:
+ * <strong>单元测试：</strong> 对于使用模拟 HttpClient 进行单元测试的情况，请使用构造方法：
  *
  * <pre>
  * HttpClientWrapper mockHttpClient = mock(HttpClientWrapper.class);
  * YahooFinanceHttpBarSeriesDataSource loader = new YahooFinanceHttpBarSeriesDataSource(mockHttpClient);
- * // Use loader instance methods or inject into your code
+ * // 使用加载器实例方法或将其注入到代码中
  * </pre>
  * <p>
- * <strong>Note:</strong> Yahoo Finance is an unofficial API and may have rate
- * limits or availability issues. For production use, consider using official
- * APIs like Alpha Vantage, Polygon.io, or IEX Cloud.
+ * <strong>注意：</strong> Yahoo Finance 是一个非官方的 API，可能存在速率限制或可用性问题。对于生产环境使用，建议采用
+ * Alpha Vantage、Polygon.io 或 IEX Cloud 等官方 API。
  *
  * @since 0.20
  */
@@ -108,156 +101,128 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
             DEFAULT_HTTP_CLIENT);
 
     /**
-     * Creates a new YahooFinanceHttpBarSeriesDataSource with a default HttpClient.
-     * For unit testing, use
-     * {@link #YahooFinanceHttpBarSeriesDataSource(HttpClientWrapper)} to inject a
-     * mock HttpClientWrapper.
+     * 创建一个新的 YahooFinanceHttpBarSeriesDataSource，其默认设置来自 HttpClient。 进行单元测试时，使用
+     * {@link #YahooFinanceHttpBarSeriesDataSource(HttpClientWrapper)} 注入模拟的
+     * HttpClientWrapper。
      */
     public YahooFinanceHttpBarSeriesDataSource() {
         super(DEFAULT_HTTP_CLIENT, false);
     }
 
     /**
-     * Creates a new YahooFinanceHttpBarSeriesDataSource with a default HttpClient
-     * and caching option.
+     * 创建一个新的 YahooFinanceHttpBarSeriesDataSource，默认使用 HttpClient，并启用缓存选项。
      *
-     * @param enableResponseCaching if true, responses will be cached to disk for
-     *                              faster subsequent requests
+     * @param enableResponseCaching 如果为 true，响应将被缓存到磁盘上，以便后续请求能够更快完成
      */
     public YahooFinanceHttpBarSeriesDataSource(boolean enableResponseCaching) {
         super(DEFAULT_HTTP_CLIENT, enableResponseCaching);
     }
 
     /**
-     * Creates a new YahooFinanceHttpBarSeriesDataSource with a default HttpClient
-     * and custom cache directory. Response caching is automatically enabled when a
-     * cache directory is specified.
+     * 创建一个新的 YahooFinanceHttpBarSeriesDataSource，使用默认的 HttpClient
+     * 和自定义的缓存目录。当指定了缓存目录时，响应缓存会自动启用。
      *
-     * @param responseCacheDir the directory path for caching responses (can be
-     *                         relative or absolute)
+     * @param responseCacheDir 缓存响应所需的目录路径（可以是相对路径或绝对路径）。
      */
     public YahooFinanceHttpBarSeriesDataSource(String responseCacheDir) {
         super(DEFAULT_HTTP_CLIENT, responseCacheDir);
     }
 
     /**
-     * Creates a new YahooFinanceHttpBarSeriesDataSource with the specified
-     * HttpClientWrapper. This constructor allows dependency injection of a mock
-     * HttpClientWrapper for unit testing.
+     * 创建一个新的 YahooFinanceHttpBarSeriesDataSource 对象，使用指定的
+     * HttpClientWrapper。这个构造方法允许通过模拟的 HttpClientWrapper 对象进行依赖注入，以便于单元测试。
      *
-     * @param httpClient the HttpClientWrapper to use for API requests (can be a
-     *                   mock for testing)
+     * @param httpClient HttpClientWrapper 用于 API 请求（可用于测试，可以是模拟的）
      */
     public YahooFinanceHttpBarSeriesDataSource(HttpClientWrapper httpClient) {
         super(httpClient, false);
     }
 
     /**
-     * Creates a new YahooFinanceHttpBarSeriesDataSource with the specified
-     * HttpClientWrapper and caching option. This constructor allows dependency
-     * injection of a mock HttpClientWrapper for unit testing and enables response
-     * caching.
+     * 创建一个新的 YahooFinanceHttpBarSeriesDataSource，使用指定的 HttpClientWrapper
+     * 和缓存选项。这个构造方法允许通过 mock HttpClientWrapper 进行依赖注入，以便于单元测试，并启用响应缓存功能。
      *
-     * @param httpClient            the HttpClientWrapper to use for API requests
-     *                              (can be a mock for testing)
-     * @param enableResponseCaching if true, responses will be cached to disk for
-     *                              faster subsequent requests
+     * @param httpClient            HttpClientWrapper 用于 API 请求（可用于测试，可以是模拟的）
+     * @param enableResponseCaching 如果为 true，响应将被缓存到磁盘上，以便后续请求能够更快完成
      */
     public YahooFinanceHttpBarSeriesDataSource(HttpClientWrapper httpClient, boolean enableResponseCaching) {
         super(httpClient, enableResponseCaching);
     }
 
     /**
-     * Creates a new YahooFinanceHttpBarSeriesDataSource with the specified
-     * HttpClient. This is a convenience constructor that wraps the HttpClient in a
-     * DefaultHttpClientWrapper.
+     * 使用指定的 HttpClient 创建一个新的 YahooFinanceHttpBarSeriesDataSource。这是一个便捷构造方法，它将
+     * HttpClient 封装在 DefaultHttpClientWrapper 中。
      *
-     * @param httpClient the HttpClient to use for API requests
+     * @param httpClient 用于 API 请求的 HttpClient
      */
     public YahooFinanceHttpBarSeriesDataSource(HttpClient httpClient) {
         super(httpClient, false);
     }
 
     /**
-     * Creates a new YahooFinanceHttpBarSeriesDataSource with the specified
-     * HttpClient and caching option.
+     * 创建一个新的 YahooFinanceHttpBarSeriesDataSource，使用指定的 HttpClient 和缓存选项。
      *
-     * @param httpClient            the HttpClient to use for API requests
-     * @param enableResponseCaching if true, responses will be cached to disk for
-     *                              faster subsequent requests
+     * @param httpClient            用于 API 请求的 HttpClient
+     * @param enableResponseCaching 如果为 true，响应将被缓存到磁盘上，以便后续请求能够更快完成
      */
     public YahooFinanceHttpBarSeriesDataSource(HttpClient httpClient, boolean enableResponseCaching) {
         super(httpClient, enableResponseCaching);
     }
 
     /**
-     * Creates a new YahooFinanceHttpBarSeriesDataSource with the specified
-     * HttpClientWrapper and custom cache directory. Response caching is
-     * automatically enabled when a cache directory is specified.
+     * 创建一个新的 YahooFinanceHttpBarSeriesDataSource，使用指定的 HttpClientWrapper
+     * 和自定义缓存目录。当指定了缓存目录时，响应缓存会自动启用。
      *
-     * @param httpClient       the HttpClientWrapper to use for API requests (can be
-     *                         a mock for testing)
-     * @param responseCacheDir the directory path for caching responses (can be
-     *                         relative or absolute)
+     * @param httpClient       HttpClientWrapper 用于 API 请求（可用于测试，可以是模拟的）
+     * @param responseCacheDir 缓存响应所需的目录路径（可以是相对路径或绝对路径）。
      */
     public YahooFinanceHttpBarSeriesDataSource(HttpClientWrapper httpClient, String responseCacheDir) {
         super(httpClient, responseCacheDir);
     }
 
     /**
-     * Creates a new YahooFinanceHttpBarSeriesDataSource with the specified
-     * HttpClient and custom cache directory. Response caching is automatically
-     * enabled when a cache directory is specified.
+     * 创建一个新的 YahooFinanceHttpBarSeriesDataSource，使用指定的 HttpClient
+     * 和自定义缓存目录。当指定了缓存目录时，响应缓存会自动启用。
      *
-     * @param httpClient       the HttpClient to use for API requests
-     * @param responseCacheDir the directory path for caching responses (can be
-     *                         relative or absolute)
+     * @param httpClient       用于 API 请求的 HttpClient
+     * @param responseCacheDir 缓存响应所需的目录路径（可以是相对路径或绝对路径）。
      */
     public YahooFinanceHttpBarSeriesDataSource(HttpClient httpClient, String responseCacheDir) {
         super(httpClient, responseCacheDir);
     }
 
     /**
-     * Loads historical OHLCV data for a given ticker symbol within a specified date
-     * range. This is the base method that all other convenience methods delegate
-     * to.
+     * 为指定的 ticker 符号在指定的日期范围内加载历史 OHLCV 数据。这是所有其他便捷方法所依赖的基础方法。
      * <p>
-     * <strong>Automatic Pagination:</strong> If the requested date range exceeds
-     * conservative API limits, this method automatically splits the request into
-     * multiple smaller chunks, fetches them sequentially, and merges the results
-     * into a single BarSeries. This ensures reliable data retrieval for large date
-     * ranges while respecting API rate limits.
+     * <strong>自动分页：</strong> 如果请求的时间范围超过保守的 API
+     * 限制，此方法会自动将请求拆分为多个较小的部分，依次获取这些部分的数据，并将结果合并为单个 BarSeries。这样可以在尊重 API
+     * 速率限制的同时，确保对大时间范围的数据进行可靠获取。
      * <p>
-     * <strong>API Limits:</strong> Yahoo Finance's unofficial API has practical
-     * limits:
+     * <strong>API 限制：</strong> Yahoo Finance 的非官方 API 具有实际限制：
      * <ul>
-     * <li>Rate limits: ~2000 requests/hour per IP (may result in temporary bans if
-     * exceeded)</li>
-     * <li>Data range limits (approximate, may vary):
+     * <li>速率限制：每个 IP 每小时约 2000 次请求（超过此限制可能导致临时封禁）。</li>
+     * <li>数据范围限制（近似，可能有所不同）：
      * <ul>
-     * <li>Intraday (1m-4h): Typically 60-90 days maximum per request</li>
-     * <li>Daily (1d): Typically 2-5 years maximum per request</li>
-     * <li>Weekly/Monthly (1wk, 1mo): Can request many years per request</li>
+     * <li>日内（1 分钟-4 小时）：通常每个请求最多支持 60-90 天的数据</li>
+     * <li>每日（1 天）：通常每个请求最多 2-5 年</li>
+     * <li>每周/每月（1 周、1 月）：每次请求可请求多个年份</li>
      * </ul>
      * </li>
      * </ul>
      * <p>
-     * <strong>Conservative Limits (triggers pagination):</strong>
+     * <strong>保守限制（触发分页）</strong>
      * <ul>
-     * <li>Intraday (1m-4h): 30 days per chunk</li>
-     * <li>Hourly (1h, 4h): 60 days per chunk</li>
-     * <li>Daily (1d): 1 year per chunk</li>
-     * <li>Weekly/Monthly (1wk, 1mo): 5 years per chunk</li>
+     * <li>日内数据（1 分钟-4 小时）：每个数据块 30 天</li>
+     * <li>每小时（1 小时、4 小时）：每个数据块包含 60 天的数据</li>
+     * <li>每日（1 天）：每个数据块代表 1 年</li>
+     * <li>每周/每月（1wk, 1mo）：每个块为 5 年</li>
      * </ul>
      *
-     * @param ticker        the ticker symbol (e.g., "AAPL", "MSFT", "BTC-USD",
-     *                      "ETH-USD")
-     * @param interval      the bar interval (must be one of the supported Yahoo
-     *                      Finance intervals)
-     * @param startDateTime the start date/time for the data range (inclusive)
-     * @param endDateTime   the end date/time for the data range (inclusive)
-     * @return a BarSeries containing the historical data, or null if the request
-     *         fails
+     * @param ticker        股票代码（例如，“AAPL”、“MSFT”、“BTC-USD”、“ETH-USD”）
+     * @param interval      K 线间隔（必须是支持的 Yahoo Finance 间隔之一）
+     * @param startDateTime 数据范围的起始日期/时间（包含范围）
+     * @param endDateTime   数据范围的结束日期/时间（包含在内）
+     * @return 一个包含历史数据的 BarSeries，如果请求失败，则为空
      */
     public static BarSeries loadSeries(String ticker, YahooFinanceInterval interval, Instant startDateTime,
             Instant endDateTime) {
@@ -265,19 +230,18 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Loads historical OHLCV data adjusted for splits and distributions.
+     * 加载了经过调整以考虑分割和分配的历史 OHLCV 数据。
      *
      * <p>
-     * Yahoo's adjusted-close ratio is applied to open, high, low, and close,
-     * matching the price behavior of {@code yfinance} with
-     * {@code auto_adjust=True}. Volume is preserved.
+     * Yahoo 的调整收盘比率适用于开盘、高盘、低盘和收盘价，其价格行为与 {@code yfinance} 与
+     * {@code auto_adjust=True} 的价格行为一致。成交量保持不变。
      * </p>
      *
-     * @param ticker        the ticker symbol
-     * @param interval      the bar interval
-     * @param startDateTime the start date/time for the data range
-     * @param endDateTime   the end date/time for the data range
-     * @return an adjusted BarSeries, or null if the request fails
+     * @param ticker        股票代码
+     * @param interval      K 线间隔
+     * @param startDateTime 数据范围的起始日期/时间
+     * @param endDateTime   数据范围的最终日期/时间
+     * @return 调整后的 BarSeries，如果请求失败则显示 null
      * @since 0.25.1
      */
     public static BarSeries loadAdjustedSeries(String ticker, YahooFinanceInterval interval, Instant startDateTime,
@@ -286,22 +250,16 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Loads historical OHLCV data for a given ticker symbol with a specified number
-     * of bars. The end date/time is set to the current time, and the start
-     * date/time is calculated based on the bar count and interval.
+     * 为给定的 ticker 符号加载历史 OHLCV 数据，数据包含指定数量的 K 线。结束日期/时间设置为当前时间，开始日期/时间根据 K
+     * 线的数量和间隔进行计算。
      * <p>
-     * <strong>Note:</strong> If the calculated date range exceeds conservative API
-     * limits, this method will automatically paginate the request into multiple API
-     * calls and merge the results. This ensures reliable data retrieval for large
-     * bar counts.
+     * <strong>注意：</strong> 如果计算出的日期范围超过保守的 API 限制，此方法会自动将请求拆分成多个 API
+     * 调用，并合并结果。这样可以确保在处理大量 K 线数据时获得可靠的数据检索结果。
      *
-     * @param ticker   the ticker symbol (e.g., "AAPL", "MSFT", "BTC-USD",
-     *                 "ETH-USD")
-     * @param interval the bar interval (must be one of the supported Yahoo Finance
-     *                 intervals)
-     * @param barCount the number of bars to fetch
-     * @return a BarSeries containing the historical data, or null if the request
-     *         fails
+     * @param ticker   股票代码（例如，“AAPL”、“MSFT”、“BTC-USD”、“ETH-USD”）
+     * @param interval K 线间隔（必须是支持的 Yahoo Finance 间隔之一）
+     * @param barCount 需要获取的 K 线数量
+     * @return 一个包含历史数据的 BarSeries，如果请求失败，则为空
      */
     public static BarSeries loadSeries(String ticker, YahooFinanceInterval interval, int barCount) {
         if (barCount <= 0) {
@@ -317,30 +275,23 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Loads historical OHLCV data for a given ticker symbol with daily bars.
-     * Convenience method that uses the number of days to calculate the date range.
+     * 为给定的 ticker 符号加载历史 OHLCV 数据，以每日 K 线形式呈现。 使用天数来计算日期范围的便捷方法。
      *
-     * @param ticker the ticker symbol (e.g., "AAPL", "MSFT", "BTC-USD", "ETH-USD")
-     * @param days   the number of days of historical data to fetch
-     * @return a BarSeries containing the historical data, or null if the request
-     *         fails
+     * @param ticker 股票代码（例如，“AAPL”、“MSFT”、“BTC-USD”、“ETH-USD”）
+     * @param days   需要获取的历史数据天数
+     * @return 一个包含历史数据的 BarSeries，如果请求失败，则为空
      */
     public static BarSeries loadSeries(String ticker, int days) {
         return loadSeries(ticker, YahooFinanceInterval.DAY_1, days);
     }
 
     /**
-     * Loads historical OHLCV data for a given ticker symbol with a specified
-     * interval. Convenience method that uses the number of days to calculate the
-     * date range.
+     * 以指定的时间间隔，为给定的 ticker 符号加载历史性的 OHLCV 数据。这是一种方便的方法，通过天数来计算日期范围。
      *
-     * @param ticker   the ticker symbol (e.g., "AAPL", "MSFT", "BTC-USD",
-     *                 "ETH-USD")
-     * @param days     the number of days of historical data to fetch
-     * @param interval the bar interval (must be one of the supported Yahoo Finance
-     *                 intervals)
-     * @return a BarSeries containing the historical data, or null if the request
-     *         fails
+     * @param ticker   股票代码（例如，“AAPL”、“MSFT”、“BTC-USD”、“ETH-USD”）
+     * @param days     需要获取的历史数据天数
+     * @param interval K 线间隔（必须是支持的 Yahoo Finance 间隔之一）
+     * @return 一个包含历史数据的 BarSeries，如果请求失败，则为空
      */
     public static BarSeries loadSeries(String ticker, int days, YahooFinanceInterval interval) {
         if (days <= 0) {
@@ -355,7 +306,7 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Parses the Yahoo Finance API JSON response into a BarSeries.
+     * 将雅虎财经的 API JSON 响应解析为 BarSeries 格式。
      */
     private static BarSeries parseYahooFinanceResponse(String jsonResponse, String ticker, Duration barInterval,
             boolean adjusted) {
@@ -371,7 +322,7 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
 
             JsonObject result = results.get(0).getAsJsonObject();
 
-            // Get timestamps array
+            // 获取时间戳数组
             JsonArray timestamps = result.getAsJsonArray("timestamp");
             if (timestamps == null) {
                 LOG.error("No timestamp data found in Yahoo Finance response for ticker: {}", ticker);
@@ -408,7 +359,7 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
             int dataLength = timestamps.size();
 
             for (int i = 0; i < dataLength; i++) {
-                // Skip bars with null values
+                // 跳过包含空值的 K 线
                 if (timestamps.get(i).isJsonNull() || opens.get(i).isJsonNull() || highs.get(i).isJsonNull()
                         || lows.get(i).isJsonNull() || closes.get(i).isJsonNull()) {
                     continue;
@@ -456,32 +407,29 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Merges multiple BarSeries into a single BarSeries, removing duplicates and
-     * sorting chronologically. Uses a TreeMap keyed by timestamp to automatically
-     * handle deduplication and sorting.
+     * 将多个 BarSeries 合并为单个 BarSeries，去除重复项并按时间顺序排序。使用以时间戳为键的 TreeMap 来处理自动去重和排序。
      *
-     * @param chunks      list of BarSeries to merge
-     * @param ticker      the ticker symbol (for the merged series name)
-     * @param barInterval the bar interval
-     * @return a merged BarSeries
+     * @param chunks      合并的 BarSeries 列表
+     * @param ticker      使用 ticker 符号作为合并序列的名称。
+     * @param barInterval K 线间隔
+     * @return 合并的 BarSeries
      */
     private static BarSeries mergeBarSeries(List<BarSeries> chunks, String ticker, Duration barInterval) {
-        // Use TreeMap to automatically sort by timestamp and deduplicate
+        // 使用 TreeMap 按时间戳自动排序并消除重复项。
         TreeMap<Instant, BarData> barMap = new TreeMap<>();
 
-        // Collect all bars from all chunks
+        // 收集所有块中的所有 K 线
         for (BarSeries chunk : chunks) {
             for (int i = 0; i < chunk.getBarCount(); i++) {
                 var bar = chunk.getBar(i);
                 Instant endTime = bar.getEndTime();
 
-                // If we already have a bar at this timestamp, keep the first one (or you could
-                // merge)
+                // 如果在这个时间戳上已经有一根 K 线，请保留第一个的 K 线（或者你可以合并它们）。
                 barMap.putIfAbsent(endTime, new BarData(bar));
             }
         }
 
-        // Build the merged series
+        // 构建合并后的序列
         BarSeries merged = new BaseBarSeriesBuilder().withName(ticker).build();
 
         for (BarData barData : barMap.values()) {
@@ -502,38 +450,27 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Instance method that loads historical OHLCV data for a given ticker symbol
-     * with a specified number of bars. The end date/time is set to the current
-     * time, and the start date/time is calculated based on the bar count and
-     * interval.
+     * 一个实例方法，用于加载给定 ticker 符号的历史 OHLCV 数据，数据包含指定数量的 K 线。结束日期/时间设置为当前时间，而开始日期/时间则根据
+     * K 线的数量和间隔来计算。
      *
-     * @param ticker   the ticker symbol (e.g., "AAPL", "MSFT", "BTC-USD",
-     *                 "ETH-USD")
-     * @param interval the bar interval (must be one of the supported Yahoo Finance
-     *                 intervals)
-     * @param barCount the number of bars to fetch
-     * @return a BarSeries containing the historical data, or null if the request
-     *         fails
+     * @param ticker   股票代码（例如，“AAPL”、“MSFT”、“BTC-USD”、“ETH-USD”）
+     * @param interval K 线间隔（必须是支持的 Yahoo Finance 间隔之一）
+     * @param barCount 需要获取的 K 线数量
+     * @return 一个包含历史数据的 BarSeries，如果请求失败，则为空
      */
     public BarSeries loadSeriesInstance(String ticker, YahooFinanceInterval interval, int barCount) {
         return loadSeriesInstance(ticker, interval, barCount, null);
     }
 
     /**
-     * Instance method that loads historical OHLCV data for a given ticker symbol
-     * with a specified number of bars and optional notes for cache file naming. The
-     * end date/time is set to the current time, and the start date/time is
-     * calculated based on the bar count and interval.
+     * 一个实例方法，用于加载给定 ticker 符号的历史 OHLCV 数据，数据包含指定数量的 K
+     * 线、可选的注释，用于缓存文件命名。结束日期/时间设置为当前时间，开始日期/时间则根据 K 线的数量和间隔来计算。
      *
-     * @param ticker   the ticker symbol (e.g., "AAPL", "MSFT", "BTC-USD",
-     *                 "ETH-USD")
-     * @param interval the bar interval (must be one of the supported Yahoo Finance
-     *                 intervals)
-     * @param barCount the number of bars to fetch
-     * @param notes    optional notes to include in cache filename (for uniqueness,
-     *                 e.g., test identifiers)
-     * @return a BarSeries containing the historical data, or null if the request
-     *         fails
+     * @param ticker   股票代码（例如，“AAPL”、“MSFT”、“BTC-USD”、“ETH-USD”）
+     * @param interval K 线间隔（必须是支持的 Yahoo Finance 间隔之一）
+     * @param barCount 需要获取的 K 线数量
+     * @param notes    在缓存文件名中包含的可选注释（为唯一性，例如测试标识符）
+     * @return 一个包含历史数据的 BarSeries，如果请求失败，则为空
      */
     public BarSeries loadSeriesInstance(String ticker, YahooFinanceInterval interval, int barCount, String notes) {
         if (barCount <= 0) {
@@ -563,7 +500,7 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
             throw new IllegalArgumentException("Start date must be before or equal to end date");
         }
 
-        // Map Duration to YahooFinanceInterval
+        // 将持续时间映射到 YahooFinanceInterval
         YahooFinanceInterval yfInterval = mapDurationToInterval(interval);
         if (yfInterval == null) {
             LOG.warn("Unsupported interval duration: {}. Falling back to DAY_1", interval);
@@ -579,34 +516,30 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
             throw new IllegalArgumentException("Source cannot be null or empty");
         }
 
-        // Check if it's a cache file path
+        // 检查是否为缓存文件路径
         String sourcePrefix = getSourceName().isEmpty() ? "" : getSourceName() + "-";
         if (source.startsWith(responseCacheDir) || (!sourcePrefix.isEmpty() && source.contains(sourcePrefix))) {
             Path cacheFile = Paths.get(source);
             if (Files.exists(cacheFile)) {
                 String cachedResponse = readFromCache(cacheFile);
                 if (cachedResponse != null) {
-                    // Try to extract ticker from filename
+                    // 尝试从文件名中提取 ticker 字段
                     Path fileNamePath = cacheFile.getFileName();
                     if (fileNamePath == null) {
                         return null;
                     }
                     String filename = fileNamePath.toString();
-                    // Format: {sourceName}-TICKER-INTERVAL-START-END[_NOTES].json
-                    // Remove extension
+                    // 格式：{sourceName}-TICKER-INTERVAL-START-END[_NOTES].json
+                    // 移除扩展
                     String baseName = filename.replace(".json", "");
-                    // Notes section is everything after the last underscore that follows the end
-                    // timestamp
-                    // We need to parse: {sourceName}-TICKER-INTERVAL-START-END[_NOTES]
+                    // 注释部分是指结束时间戳后面的所有内容，即最后一个下划线的之后。
+                    // 我们需要解析：{sourceName}-TICKER-INTERVAL-START-END_[_NOTES]
                     String[] parts = baseName.split("-");
                     if (parts.length >= 5) {
-                        // Check if last part contains underscore (indicating notes section)
-                        // Format: END or END_NOTES
-                        // Notes section is ignored for parsing, so we just need to extract the ticker
-                        // and interval
+                        // 检查最后一部分是否包含下划线（表示是注释部分） 格式：END 或 END_NOTES 注释部分在解析过程中会被忽略，因此我们只需要提取股票代码和间隔时间
 
                         String ticker = decodeTickerFromCacheFilename(parts[1]);
-                        // Try to determine interval from filename
+                        // 尝试从文件名中确定时间间隔
                         YahooFinanceInterval interval = parseIntervalFromCacheToken(parts[2]);
                         return parseYahooFinanceResponse(cachedResponse, ticker, interval.getDuration(), false);
                     }
@@ -614,15 +547,15 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
             }
         }
 
-        // If not a cache file, return null (could be extended to parse other formats)
+        // 如果不是缓存文件，则返回 null（可以扩展以解析其他格式）
         return null;
     }
 
     /**
-     * Maps a Duration to the closest matching YahooFinanceInterval.
+     * 将期限映射到最接近的匹配 YahooFinanceInterval。
      *
-     * @param duration the duration to map
-     * @return the matching YahooFinanceInterval, or null if no close match is found
+     * @param duration 映射的持续时间
+     * @return 匹配的 YahooFinanceInterval，或如果未找到匹配项则设为 null
      */
     private YahooFinanceInterval mapDurationToInterval(Duration duration) {
         long seconds = duration.getSeconds();
@@ -635,11 +568,11 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Parses a YahooFinanceInterval from its API value string.
+     * 从其 API 值字符串中解析 YahooFinanceInterval。
      *
-     * @param apiValue the API value (e.g., "1m", "1d", "1wk")
-     * @return the matching YahooFinanceInterval
-     * @throws IllegalArgumentException if no matching interval is found
+     * @param apiValue API 值（例如，“1m”、“1d”、“1wk”）
+     * @return 匹配的 YahooFinanceInterval
+     * @throws IllegalArgumentException 如果未找到匹配的区间
      */
     private YahooFinanceInterval parseIntervalFromApiValue(String apiValue) {
         for (YahooFinanceInterval interval : YahooFinanceInterval.values()) {
@@ -651,18 +584,14 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Parses the interval token of a cache filename into a
-     * {@link YahooFinanceInterval}.
+     * 将缓存文件名的间隔标记解析为 {@link YahooFinanceInterval}。
      * <p>
-     * The token written by
-     * {@link #getCacheFilePath(String, Instant, Instant, Duration, String)} is the
-     * ISO-8601 {@link Duration} string (e.g. {@code PT1H}); API values (e.g.
-     * {@code 1h}) are accepted as a fallback for legacy or hand-authored filenames.
-     * Unparseable tokens fall back to {@link YahooFinanceInterval#DAY_1}.
+     * {@link #getCacheFilePath(String, Instant, Instant, Duration, String)} 所写的标记是
+     * ISO-8601 格式的 {@link Duration} 字符串（例如 {@code PT1H}）；API 值（例如 {@code 1h})
+     * 被作为传统或手工创建的文件名的备用方案。 无法解析的标记将回退到 {@link YahooFinanceInterval#DAY_1}。
      *
-     * @param token the interval token from the cache filename
-     * @return the matching interval, or {@link YahooFinanceInterval#DAY_1} when the
-     *         token cannot be parsed or mapped
+     * @param token 从缓存文件名中获取间隔标记
+     * @return 匹配间隔，或者当标记无法解析或映射时称为 {@link YahooFinanceInterval#DAY_1}
      */
     private YahooFinanceInterval parseIntervalFromCacheToken(String token) {
         try {
@@ -686,8 +615,7 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Instance method that performs the actual loading logic. This method uses the
-     * instance's HttpClient (which can be injected for testing).
+     * 执行实际加载逻辑的实例方法。该方法使用实例的 HttpClient（可用于测试时注入）。
      */
     public BarSeries loadSeriesInstance(String ticker, YahooFinanceInterval interval, Instant startDateTime,
             Instant endDateTime) {
@@ -695,13 +623,13 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Loads historical OHLCV data adjusted for splits and distributions.
+     * 加载了经过调整以考虑分割和分配的历史 OHLCV 数据。
      *
-     * @param ticker        the ticker symbol
-     * @param interval      the bar interval
-     * @param startDateTime the start date/time
-     * @param endDateTime   the end date/time
-     * @return an adjusted BarSeries, or null if the request fails
+     * @param ticker        股票代码
+     * @param interval      K 线间隔
+     * @param startDateTime 开始日期/时间
+     * @param endDateTime   结束日期/时间
+     * @return 调整后的 BarSeries，如果请求失败则显示 null
      * @since 0.25.1
      */
     public BarSeries loadAdjustedSeriesInstance(String ticker, YahooFinanceInterval interval, Instant startDateTime,
@@ -710,17 +638,14 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Instance method that performs the actual loading logic with optional notes.
-     * This method uses the instance's HttpClient (which can be injected for
-     * testing).
+     * 实现实际加载逻辑的类方法，附带可选的注释。 此方法使用了实例的 HttpClient（可以注入用于测试）。
      *
-     * @param ticker        the ticker symbol
-     * @param interval      the interval
-     * @param startDateTime the start date/time
-     * @param endDateTime   the end date/time
-     * @param notes         optional notes to include in cache filename (for
-     *                      uniqueness)
-     * @return the BarSeries or null if request fails
+     * @param ticker        股票代码
+     * @param interval      间隔时间
+     * @param startDateTime 开始日期/时间
+     * @param endDateTime   结束日期/时间
+     * @param notes         需要包含在缓存文件名中的可选注释（为了唯一性）
+     * @return 如果请求失败，则为 BarSeries 或空值
      */
     public BarSeries loadSeriesInstance(String ticker, YahooFinanceInterval interval, Instant startDateTime,
             Instant endDateTime, String notes) {
@@ -747,7 +672,7 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
         Duration requestedRange = Duration.between(startDateTime, endDateTime);
         Duration conservativeLimit = this.getConservativeLimit(interval);
 
-        // If the requested range exceeds conservative limits, paginate the request
+        // 如果请求范围超过保守限制，则分页处理请求。
         if (requestedRange.compareTo(conservativeLimit) > 0) {
             LOG.debug(
                     "Requested date range ({}) exceeds conservative limit ({}) for interval {}. "
@@ -757,36 +682,30 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
                     adjusted);
         }
 
-        // Single request for smaller ranges
+        // 单个请求适用于较小的范围
         return loadSeriesSingleRequest(ticker, interval, startDateTime, endDateTime, notes, adjusted);
     }
 
     /**
-     * Truncates a timestamp based on the interval to enable cache hits for requests
-     * within the same time period. This override provides Yahoo Finance-specific
-     * truncation logic for week and month boundaries.
+     * 根据间隔时间来截断时间戳，以便在同一时间范围内的请求能够触发缓存命中。此覆盖功能为 Yahoo Finance 提供了针对周和月边界的特定截断逻辑。
      * <p>
-     * For example, for 1-day intervals, timestamps are truncated to the start of
-     * the day. For 15-minute intervals, timestamps are truncated to the start of
-     * the 15-minute period. For weekly intervals, timestamps are truncated to the
-     * start of the week (Monday). For monthly intervals, timestamps are truncated
-     * to the start of the month.
+     * 例如，对于 1 天的间隔，时间戳会被截断为当天的开始时间。对于 15 分钟的间隔，时间戳会被截断为 15
+     * 分钟时段的开始时间。对于一周的间隔，时间戳会被截断为一周的开始时间（星期一）。对于一个月的间隔，时间戳会被截断为一个月的开始时间。
      *
-     * @param instant  the timestamp to truncate
-     * @param interval the interval to use for truncation
-     * @return the truncated timestamp
+     * @param instant  时间戳截断
+     * @param interval 用于截断的间隔
+     * @return 截断的时间戳
      */
 
     /**
-     * Generates the cache file path for a given request.
+     * 为特定请求生成缓存文件路径
      *
-     * @param ticker        the ticker symbol
-     * @param interval      the interval
-     * @param startDateTime the start date/time (will be truncated)
-     * @param endDateTime   the end date/time (will be truncated)
-     * @param notes         optional notes section to append to filename (can be
-     *                      null or empty)
-     * @return the cache file path
+     * @param ticker        股票代码
+     * @param interval      间隔时间
+     * @param startDateTime 开始日期/时间（将被截断）
+     * @param endDateTime   结束日期/时间（将被截断）
+     * @param notes         附加到文件名的可选注释部分（可以为空或空）
+     * @return 缓存文件路径
      */
     private Path getCacheFilePath(String ticker, YahooFinanceInterval interval, Instant startDateTime,
             Instant endDateTime, String notes) {
@@ -794,13 +713,13 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Generates the cache file path for a given request (without notes).
+     * 为给定的请求生成缓存文件路径（不包括注释）。
      *
-     * @param ticker        the ticker symbol
-     * @param interval      the interval
-     * @param startDateTime the start date/time (will be truncated)
-     * @param endDateTime   the end date/time (will be truncated)
-     * @return the cache file path
+     * @param ticker        股票代码
+     * @param interval      间隔时间
+     * @param startDateTime 开始日期/时间（将被截断）
+     * @param endDateTime   结束日期/时间（将被截断）
+     * @return 缓存文件路径
      */
     private Path getCacheFilePath(String ticker, YahooFinanceInterval interval, Instant startDateTime,
             Instant endDateTime) {
@@ -808,23 +727,20 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Makes a single API request for the specified date range with optional notes.
-     * This is used for requests that don't exceed conservative limits. If caching
-     * is enabled, checks cache first before making the API request.
+     * 针对指定的日期范围发起单个 API 请求，并附带可选的注释。 这用于那些不超过保守限制的请求。如果启用了缓存，在发起 API 请求之前会先检查缓存。
      *
-     * @param ticker        the ticker symbol
-     * @param interval      the interval
-     * @param startDateTime the start date/time
-     * @param endDateTime   the end date/time
-     * @param notes         optional notes to include in cache filename (for
-     *                      uniqueness)
-     * @return the BarSeries or null if request fails
+     * @param ticker        股票代码
+     * @param interval      间隔时间
+     * @param startDateTime 开始日期/时间
+     * @param endDateTime   结束日期/时间
+     * @param notes         需要包含在缓存文件名中的可选注释（为了唯一性）
+     * @return 如果请求失败，则为 BarSeries 或空值
      */
     private BarSeries loadSeriesSingleRequest(String ticker, YahooFinanceInterval interval, Instant startDateTime,
             Instant endDateTime, String notes, boolean adjusted) {
-        // Check cache first if caching is enabled
+        // 如果启用了缓存，请先检查缓存状态。
         if (enableResponseCaching) {
-            // Try exact match first (with or without notes)
+            // 首先尝试精确匹配（无论是否有注释）
             Path cacheFile = getCacheFilePath(ticker, interval, startDateTime, endDateTime, notes);
             if (isCacheValid(cacheFile, interval.getDuration(), endDateTime)) {
                 String cachedResponse = readFromCache(cacheFile);
@@ -833,7 +749,7 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
                     return parseYahooFinanceResponse(cachedResponse, ticker, interval.getDuration(), adjusted);
                 }
             }
-            // Also try without notes (for backward compatibility)
+            // 也请尝试无注释版本（用于向后兼容）
             if (notes != null && !notes.trim().isEmpty()) {
                 Path cacheFileNoNotes = getCacheFilePath(ticker, interval, startDateTime, endDateTime);
                 if (isCacheValid(cacheFileNoNotes, interval.getDuration(), endDateTime)) {
@@ -873,7 +789,7 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
             String responseBody = response.body();
             LOG.trace("Response body: {}", responseBody);
 
-            // Cache the response if caching is enabled
+            // 如果启用了缓存，则缓存响应结果
             if (enableResponseCaching) {
                 Path cacheFile = getCacheFilePath(ticker, interval, startDateTime, endDateTime, notes);
                 writeToCache(cacheFile, responseBody);
@@ -888,18 +804,15 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Loads data by splitting a large date range into multiple smaller requests
-     * (pagination). Each chunk respects the conservative limit, and results are
-     * merged chronologically.
+     * 通过将大日期范围分割成多个较小的请求（分页），来加载数据。每个数据块都遵循保守的限制，并且结果按时间顺序合并。
      *
-     * @param ticker        the ticker symbol
-     * @param interval      the bar interval
-     * @param startDateTime the start date/time
-     * @param endDateTime   the end date/time
-     * @param chunkSize     the maximum size for each chunk
-     * @param notes         optional notes to include in cache filename (for
-     *                      uniqueness)
-     * @return a BarSeries containing all merged data, or null if all requests fail
+     * @param ticker        股票代码
+     * @param interval      K 线间隔
+     * @param startDateTime 开始日期/时间
+     * @param endDateTime   结束日期/时间
+     * @param chunkSize     每个数据块的最大大小
+     * @param notes         需要包含在缓存文件名中的可选注释（为了唯一性）
+     * @return 一个包含所有合并数据的 BarSeries，如果所有请求都失败，则为空
      */
     private BarSeries loadSeriesPaginated(String ticker, YahooFinanceInterval interval, Instant startDateTime,
             Instant endDateTime, Duration chunkSize, String notes, boolean adjusted) {
@@ -907,13 +820,13 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
         Instant currentStart = startDateTime;
         int requestCount = 0;
 
-        // Calculate number of chunks needed
+        // 计算所需的块数量
         Duration totalRange = Duration.between(startDateTime, endDateTime);
         int estimatedChunks = (int) Math.ceil((double) totalRange.toSeconds() / chunkSize.toSeconds());
         LOG.trace("Splitting request into approximately {} chunks", estimatedChunks);
 
         while (currentStart.isBefore(endDateTime)) {
-            // Calculate chunk end time (don't exceed the requested end time)
+            // 计算区块结束时间（不要超过要求的结束时间）
             Instant chunkEnd = currentStart.plus(chunkSize);
             if (chunkEnd.isAfter(endDateTime)) {
                 chunkEnd = endDateTime;
@@ -930,15 +843,15 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
                 LOG.warn("Chunk {} returned no data or failed", requestCount);
             }
 
-            // Move to next chunk (start from the end of current chunk)
+            // 从当前块末尾开始，移动到下一个块。
             currentStart = chunkEnd;
 
-            // If we've reached the end, break
+            // 如果我们已经到达末尾，则中断
             if (chunkEnd.equals(endDateTime) || !currentStart.isBefore(endDateTime)) {
                 break;
             }
 
-            // Add a small delay between requests to avoid rate limiting
+            // 在请求之间添加少量延迟，以避免速率限制
             try {
                 pauseBetweenPaginatedRequests();
             } catch (InterruptedException e) {
@@ -960,64 +873,60 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Returns the conservative (safe) maximum date range for a given interval.
-     * These are smaller than the absolute maximums to ensure reliable API
-     * responses. Used to determine when pagination is needed.
+     * 返回给定区间的保守（安全）最大日期范围。 这些数值小于绝对最大值，以确保 API 响应可靠。用于确定何时需要分页。
      * <p>
-     * This method is protected to allow subclasses (e.g., in tests) to override the
-     * conservative limit for testing pagination functionality.
+     * 此方法受到保护，以便子类（例如在测试中）可以覆盖用于测试分页功能的保守限制。
      *
-     * @param interval the bar interval
-     * @return the conservative maximum date range
+     * @param interval K 线间隔
+     * @return 保守的最大日期范围
      */
     protected Duration getConservativeLimit(YahooFinanceInterval interval) {
         return switch (interval) {
-        case MINUTE_1, MINUTE_5, MINUTE_15, MINUTE_30 -> Duration.ofDays(30); // 30 days for intraday (conservative)
-        case HOUR_1, HOUR_4 -> Duration.ofDays(60); // 60 days for hourly (conservative)
-        case DAY_1 -> Duration.ofDays(365); // 1 year for daily (conservative)
-        case WEEK_1, MONTH_1 -> Duration.ofDays(365 * 5); // 5 years for weekly/monthly (conservative)
+        case MINUTE_1, MINUTE_5, MINUTE_15, MINUTE_30 -> Duration.ofDays(30); // 日内数据使用 30 天作为时间范围（保守估计）
+        case HOUR_1, HOUR_4 -> Duration.ofDays(60); // 60 天的时间段（保守估计）
+        case DAY_1 -> Duration.ofDays(365); // 每日数据为 1 年（保守估计）
+        case WEEK_1, MONTH_1 -> Duration.ofDays(365 * 5); // 每周/每月为 5 年（保守估计）
         };
     }
 
     /**
-     * Supported intervals for Yahoo Finance API. These correspond to the intervals
-     * that Yahoo Finance's chart API supports.
+     * 雅虎金融 API 支持的区间。这些区间与雅虎金融图表 API 所支持的区间相对应。
      */
     public enum YahooFinanceInterval {
         /**
-         * 1 minute bars
+         * 1 分钟 K 线图
          */
         MINUTE_1(Duration.ofMinutes(1), "1m"),
         /**
-         * 5 minute bars
+         * 5 分钟 K 线图
          */
         MINUTE_5(Duration.ofMinutes(5), "5m"),
         /**
-         * 15 minute bars
+         * 15 分钟 K 线
          */
         MINUTE_15(Duration.ofMinutes(15), "15m"),
         /**
-         * 30 minute bars
+         * 30 分钟 K 线
          */
         MINUTE_30(Duration.ofMinutes(30), "30m"),
         /**
-         * 1 hour bars
+         * 1 小时 K 线
          */
         HOUR_1(Duration.ofHours(1), "1h"),
         /**
-         * 4 hour bars
+         * 4 小时 K 线
          */
         HOUR_4(Duration.ofHours(4), "4h"),
         /**
-         * 1 day bars
+         * 1 天 K 线
          */
         DAY_1(Duration.ofDays(1), "1d"),
         /**
-         * 1 week bars
+         * 1 周 K 线
          */
         WEEK_1(Duration.ofDays(7), "1wk"),
         /**
-         * 1 month bars
+         * 1 个月的 K 线数据
          */
         MONTH_1(Duration.ofDays(30), "1mo");
 
@@ -1030,18 +939,18 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
         }
 
         /**
-         * Returns the Duration for this interval.
+         * 返回此间隔的持续时间。
          *
-         * @return the Duration
+         * @return 持续时间
          */
         public Duration getDuration() {
             return duration;
         }
 
         /**
-         * Returns the API string value for this interval.
+         * 返回该间隔时间的 API 字符串值。
          *
-         * @return the API string value
+         * @return API 字符串值
          */
         public String getApiValue() {
             return apiValue;
@@ -1049,7 +958,7 @@ public class YahooFinanceHttpBarSeriesDataSource extends AbstractHttpBarSeriesDa
     }
 
     /**
-     * Helper class to hold bar data during merging.
+     * 在合并过程中用于保存 K 线数据的辅助类
      */
     private static class BarData {
         final Instant endTime;

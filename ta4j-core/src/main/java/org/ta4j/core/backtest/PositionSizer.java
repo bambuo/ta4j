@@ -21,16 +21,13 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Sizes new backtest entries from the current execution context.
+ * 从当前执行上下文中获取新的回测条目。
  *
  * <p>
- * Implementations return the amount used to open a new position. Exits close
- * the currently open amount and do not call the sizer again.
+ * 实现功能会返回用于开新持仓的金额。平仓功能则会关闭当前已平仓头寸的金额，并且不会再次调用定位器。
  * </p>
  * <p>
- * When used with {@link BacktestExecutor} methods that evaluate strategies in
- * parallel, implementations may be called concurrently and should be
- * thread-safe.
+ * 当与 {@link BacktestExecutor} 方法一起使用时，这些方法可以并行评估策略，实现可以并发调用，并且需要具备线程安全性。
  * </p>
  *
  * @since 0.22.9
@@ -39,27 +36,25 @@ import org.ta4j.core.num.NumFactory;
 public interface PositionSizer {
 
     /**
-     * Returns the amount used to open a new position.
+     * 返回用于开新持仓的资金数额
      *
      * <p>
-     * Returns a non-negative, finite amount from {@link Context#numFactory()}; zero
-     * skips the entry.
+     * 返回一个非负、有限的数值，该数值来源于 {@link Context#numFactory()}；如果数值为零，则跳过该条目。
      * </p>
      *
-     * @param context entry sizing context
-     * @return amount used for entry execution
+     * @param context 开仓仓位计算上下文
+     * @return 实际用于开仓的交易数量
      * @since 0.22.9
      */
     Num amount(Context context);
 
     /**
-     * Multiplies this sizer's amount by the supplied leverage; with
-     * {@link #balance(Number)} the balance acts as margin.
+     * 将此缩放器的数值乘以提供的杠杆系数；在 {@link #balance(Number)} 的情况下，余额起到保证金的作用。
      *
-     * @param leverage positive, finite amount multiplier
-     * @return a leveraged version of this sizer
-     * @throws NullPointerException     if leverage is null
-     * @throws IllegalArgumentException if leverage is not positive and finite
+     * @param leverage 正值，有限的数量乘数
+     * @return 此调整器的杠杆版本
+     * @throws NullPointerException     如果杠杆为 null
+     * @throws IllegalArgumentException 如果杠杆不是正值且有限
      * @since 0.30.2
      */
     default PositionSizer leveraged(Number leverage) {
@@ -68,14 +63,13 @@ public interface PositionSizer {
     }
 
     /**
-     * Floors this sizer's amount to a multiple of the supplied quantity step. Apply
-     * it last, after decorators such as {@link #leveraged(Number)}. A quantity the
-     * number factory cannot represent exactly yields {@code NaN}.
+     * 将此设置器的数值调整为所提供数量步长的倍数。在应用此类装饰器（如
+     * {@link #leveraged(Number)}）之后，最后再应用此设置器。如果数量工厂无法精确表示某个数值，则会产生 {@code NaN}。
      *
-     * @param quantityStep positive, finite quantity increment
-     * @return a quantity-step-rounded version of this sizer
-     * @throws NullPointerException     if the step is null
-     * @throws IllegalArgumentException if the step is not positive and finite
+     * @param quantityStep 正数、有限数量的增加
+     * @return 该定格器的量化步进版本
+     * @throws NullPointerException     如果该步骤为空
+     * @throws IllegalArgumentException 如果步长不是正值且有限
      * @since 0.30.2
      */
     default PositionSizer roundedDownTo(Number quantityStep) {
@@ -87,7 +81,7 @@ public interface PositionSizer {
             if (!Num.isFinite(rawAmount) || !rawAmount.isPositive()) {
                 return rawAmount;
             }
-            // Num division can round across a lot boundary before floor is applied.
+            // 数字除法在舍入前可能会跨越数量边界。
             BigDecimal quantity = rawAmount.bigDecimalValue();
             BigDecimal remainder = quantity.remainder(step);
             if (remainder.signum() == 0) {
@@ -96,7 +90,7 @@ public interface PositionSizer {
             BigDecimal rounded = quantity.subtract(remainder);
             if (rawAmount instanceof DoubleNum && step.subtract(remainder).compareTo(maxDoubleBoundaryGap) <= 0) {
                 BigDecimal nextBoundary = rounded.add(step);
-                // Num has no ulp operation, so compare adjacent double values directly.
+                // 数字没有小数点，因此直接比较相邻的两个数值。
                 double value = rawAmount.doubleValue();
                 double boundary = nextBoundary.doubleValue();
                 if (Double.isFinite(boundary) && boundary > value && boundary <= Math.nextUp(Math.nextUp(value))) {
@@ -114,9 +108,9 @@ public interface PositionSizer {
     }
 
     /**
-     * Returns a position sizer that opens one unit.
+     * 返回一个开启一个单位的仓位定格器。
      *
-     * @return fixed unit position sizer
+     * @return 固定单位持仓量
      * @since 0.22.9
      */
     static PositionSizer fixed() {
@@ -124,10 +118,10 @@ public interface PositionSizer {
     }
 
     /**
-     * Returns a position sizer that opens a fixed numeric amount.
+     * 返回一个持仓指标，该指标会打开固定数量的仓位。
      *
-     * @param amount fixed amount
-     * @return fixed amount position sizer
+     * @param amount 固定金额
+     * @return 固定数量持仓量
      * @since 0.22.9
      */
     static PositionSizer fixed(Number amount) {
@@ -136,10 +130,10 @@ public interface PositionSizer {
     }
 
     /**
-     * Returns a position sizer that opens a fixed {@link Num} amount.
+     * 返回一个持仓指标，该指标会以固定的 {@link Num} 金额进行开仓。
      *
-     * @param amount fixed amount
-     * @return fixed amount position sizer
+     * @param amount 固定金额
+     * @return 固定数量持仓量
      * @since 0.22.9
      */
     static PositionSizer fixed(Num amount) {
@@ -148,11 +142,10 @@ public interface PositionSizer {
     }
 
     /**
-     * Returns a position sizer that invests the maximum affordable amount from the
-     * current realized balance.
+     * 返回一个持仓指标，该指标从当前实现的余额中投入最大可承受的金额。
      *
-     * @param principal starting balance
-     * @return balance-based position sizer
+     * @param principal 初始资金
+     * @return 基于余额的持仓排序器
      * @since 0.22.9
      */
     static PositionSizer balance(Number principal) {
@@ -160,12 +153,11 @@ public interface PositionSizer {
     }
 
     /**
-     * Returns a position sizer that derives an entry amount from the current
-     * realized balance.
+     * 返回一个根据当前已实现余额计算开仓数量的仓位计算器。
      *
-     * @param principal starting balance
-     * @param rule      custom balance sizing rule
-     * @return balance-based position sizer
+     * @param principal 初始资金
+     * @param rule      自定义余额调整规则
+     * @return 基于余额的持仓排序器
      * @since 0.22.9
      */
     static PositionSizer balance(Number principal, BalanceRule rule) {
@@ -178,12 +170,12 @@ public interface PositionSizer {
     }
 
     /**
-     * Returns a full-Kelly position sizer.
+     * 返回完整的 Kelly 持仓指标。
      *
-     * @param principal      starting balance
-     * @param winProbability probability of a winning position, in {@code (0, 1)}
-     * @param payoffRatio    average win divided by average loss, must be positive
-     * @return Kelly position sizer
+     * @param principal      初始资金
+     * @param winProbability 持仓盈利的概率，取值范围为 {@code (0, 1)}
+     * @param payoffRatio    平均收益除以平均损失，结果必须为正数。
+     * @return Kelly 持仓指标
      * @since 0.22.9
      */
     static PositionSizer kelly(Number principal, Number winProbability, Number payoffRatio) {
@@ -191,19 +183,17 @@ public interface PositionSizer {
     }
 
     /**
-     * Returns a Kelly position sizer with an explicit coefficient.
+     * 返回一个具有明确系数的 Kelly 持仓排序器。
      *
      * <p>
-     * The coefficient multiplies the Kelly fraction, so {@code 0.5} is half Kelly
-     * and {@code 1.2} is 120% Kelly.
+     * 系数乘以 Kelly 分数，因此 {@code 0.5} 是 Kelly 分数的一半，而 {@code 1.2} 则是 120%的 Kelly 分数。
      * </p>
      *
-     * @param principal      starting balance
-     * @param winProbability probability of a winning position, in {@code (0, 1)}
-     * @param payoffRatio    average win divided by average loss, must be positive
-     * @param coefficient    multiplier applied to the Kelly fraction, must be
-     *                       positive
-     * @return Kelly position sizer
+     * @param principal      初始资金
+     * @param winProbability 持仓盈利的概率，取值范围为 {@code (0, 1)}
+     * @param payoffRatio    平均收益除以平均损失，结果必须为正数。
+     * @param coefficient    应用于凯利比例的系数，必须为正
+     * @return Kelly 持仓指标
      * @since 0.22.9
      */
     static PositionSizer kelly(Number principal, Number winProbability, Number payoffRatio, Number coefficient) {
@@ -237,10 +227,9 @@ public interface PositionSizer {
 
     private static Number snapshotNumber(Number value, String name) {
         validatePositiveNumber(value, name);
-        // Exact JDK value classes are immutable and keep every digit. BigDecimal and
-        // BigInteger are not final, so a subclass may change its observable value:
-        // snapshot it through its current decimal text. Other Number types may be
-        // mutable too, so snapshot their double value.
+        // 精确的 JDK 数值类是不可变的，并且会保留每一个数字。BigDecimal 和 BigInteger 不是 final
+        // 的，因此子类可以更改其可观察的值：
+        // 通过当前的十进制文本来呈现快照。其他数值类型也可能是可变的，因此也需要呈现其双精度值。
         Class<?> type = value.getClass();
         if (type == BigDecimal.class || type == BigInteger.class || type == Long.class || type == Integer.class
                 || type == Short.class || type == Byte.class || type == Double.class || type == Float.class) {
@@ -285,38 +274,36 @@ public interface PositionSizer {
     }
 
     /**
-     * Derives an entry amount from the current realized balance.
+     * 根据当前已实现余额计算开仓数量。
      *
      * @since 0.22.9
      */
     @FunctionalInterface
     public interface BalanceRule {
         /**
-         * Returns the entry amount for the given balance.
+         * 返回给定余额对应的开仓数量。
          *
-         * @param context current sizing context
-         * @param balance current realized balance
-         * @return amount used for entry execution
+         * @param context 当前规模上下文
+         * @param balance 当前实现余额
+         * @return 实际用于开仓的交易数量
          * @since 0.22.9
          */
         Num amount(Context context, Num balance);
     }
 
     /**
-     * Context available when sizing a new entry.
+     * 在调整新开仓时机时需要考虑上下文信息。
      *
-     * @param signalIndex          bar index where the strategy emitted an operation
-     * @param entryIndex           estimated execution bar index
-     * @param entryPrice           estimated entry price
-     * @param strategy             strategy being evaluated
-     * @param barSeries            backtested bar series; during a
-     *                             {@link BarSeriesManager} run, a read-only view of
-     *                             the caller's series that keeps its indexes and
-     *                             ends at the run's last index
-     * @param tradeType            entry trade type
-     * @param tradingRecord        trading record for the current run
-     * @param transactionCostModel transaction cost model
-     * @param holdingCostModel     holding cost model
+     * @param signalIndex          策略发出交易信号时的 K 线索引
+     * @param entryIndex           预计执行 K 线索引
+     * @param entryPrice           估计的开仓价格
+     * @param strategy             正在评估的策略
+     * @param barSeries            回测后的 K 线序列；在 {@link BarSeriesManager}
+     *                             运行期间，对调用者的序列进行只读查看，该序列保留其索引，并结束于运行的最后一个索引位置
+     * @param tradeType            开仓交易类型
+     * @param tradingRecord        当前运行中的交易记录
+     * @param transactionCostModel 交易成本模型
+     * @param holdingCostModel     持仓成本模型
      * @since 0.22.9
      */
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "The context borrows the run's series view, "
@@ -329,7 +316,7 @@ public interface PositionSizer {
         private static final int MAX_AFFORDABLE_SEARCH_ITERATIONS = 80;
 
         /**
-         * Creates an entry sizing context.
+         * 创建开仓规模上下文。
          *
          * @since 0.22.9
          */
@@ -349,7 +336,7 @@ public interface PositionSizer {
         }
 
         /**
-         * @return the number factory backing the series
+         * @return 支持该系列的配套工具类
          * @since 0.22.9
          */
         public NumFactory numFactory() {
@@ -357,10 +344,10 @@ public interface PositionSizer {
         }
 
         /**
-         * Converts a {@link Number} with the series number factory.
+         * 使用系列数值工厂将 {@link Number} 转换为指定格式。
          *
-         * @param number number to convert
-         * @return converted number
+         * @param number 要转换的数字
+         * @return 转换后的数字
          * @since 0.22.9
          */
         public Num numOf(Number number) {
@@ -368,10 +355,10 @@ public interface PositionSizer {
         }
 
         /**
-         * Returns the realized balance from a starting principal.
+         * 返回从起始本金中实现的余额。
          *
-         * @param principal starting principal
-         * @return current realized balance
+         * @param principal 起始本金
+         * @return 当前实现余额
          * @since 0.22.9
          */
         public Num currentBalance(Number principal) {
@@ -379,10 +366,10 @@ public interface PositionSizer {
         }
 
         /**
-         * Returns the realized balance from a starting principal.
+         * 返回从起始本金中实现的余额。
          *
-         * @param principal starting principal
-         * @return current realized balance
+         * @param principal 起始本金
+         * @return 当前实现余额
          * @since 0.22.9
          */
         public Num currentBalance(Num principal) {
@@ -395,11 +382,10 @@ public interface PositionSizer {
         }
 
         /**
-         * Returns estimated entry cash required for an amount, including entry
-         * transaction costs.
+         * 估算按指定数量开仓所需的现金，包括开仓交易成本。
          *
-         * @param amount candidate entry amount
-         * @return estimated entry cost
+         * @param amount 候选入金额度
+         * @return 预估开仓成本
          * @since 0.22.9
          */
         public Num entryCost(Num amount) {
@@ -411,11 +397,10 @@ public interface PositionSizer {
         }
 
         /**
-         * Returns the largest affordable amount for the provided budget.
+         * 返回在给定预算范围内可承受的最大金额。
          *
-         * @param budget cash available for entry price and transaction costs
-         * @return largest amount affordable by the budget, or zero when none is
-         *         affordable
+         * @param budget 可用于开仓价格的现金以及交易成本
+         * @return 预算所能承受的最大金额，如果没有任何金额可负担，则为零
          * @since 0.22.9
          */
         public Num maxAffordableAmount(Num budget) {

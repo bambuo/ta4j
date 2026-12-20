@@ -426,11 +426,8 @@ public class TradingStatementExecutionResultTest {
     }
 
     /**
-     * Verifies that the production ranking workflow shares equity curves across the
-     * criteria it evaluates without changing any result: the reported raw scores
-     * match a plain sequential evaluation exactly, and an ordinary custom
-     * {@link AnalysisCriterion} keeps running its regular two-argument calculation
-     * exactly once per statement.
+     * 验证生产排名工作流在分析指标之间共享权益曲线，而不改变任何结果：报告的原始分数与简单的顺序评估完全一致，并且普通的自定义
+     * {@link AnalysisCriterion} 仍然会每次执行一次其常规的双参数计算。
      */
     @Test
     public void rankTradingStatementsMatchesSequentialEvaluationOncePerStatement() {
@@ -477,7 +474,7 @@ public class TradingStatementExecutionResultTest {
         return new BaseTradingStatement(strategy, tradingRecord, null, null);
     }
 
-    /** A criterion that counts how often its record-based calculate runs. */
+    /** 一个用于计算其基于记录的计算频率的分析指标。 */
     private static final class CountingCriterion implements AnalysisCriterion {
 
         private final AtomicInteger calculations = new AtomicInteger();

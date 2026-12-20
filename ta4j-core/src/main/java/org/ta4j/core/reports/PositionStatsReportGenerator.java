@@ -12,8 +12,7 @@ import org.ta4j.core.criteria.NumberOfWinningPositionsCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Generates a {@link PositionStatsReport} based on provided trading record and
- * bar series.
+ * 根据提供的交易记录和 K 线序列，生成一份 {@link PositionStatsReport} 格式的文档。
  */
 public class PositionStatsReportGenerator implements ReportGenerator<PositionStatsReport> {
 

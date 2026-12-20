@@ -118,8 +118,7 @@ append_output() {
 }
 
 redact_text() {
-  # Redact identifiable credentials, not arbitrary long words: Java paths and
-  # commit IDs are evidence, and ta4j paths commonly match generic token regexes.
+  # 需要识别可识别的凭证，而不是任意长的字符串。Java路径和提交ID就是证据，而ta4j路径通常与通用的令牌正则表达式相匹配。
   perl -0777 -pe '
     s#-----BEGIN ([A-Z ]*PRIVATE KEY(?: BLOCK)?)-----.*?-----END \1-----#[REDACTED_PRIVATE_KEY]#sg;
     s#\b(?:gh[oprsu]_|github_pat_)[A-Za-z0-9_]{20,}#[REDACTED_TOKEN]#g;
@@ -205,8 +204,7 @@ changed_files_since() {
   if [[ "$last_tag" == "none" ]]; then
     git ls-tree -rz --name-only HEAD
   else
-    # Both sides of a move matter: moving a public class into tests removes it
-    # from the production artifact even when Git recognizes an exact rename.
+    # 移动操作涉及多个方面：将公共类移动到测试环境中后，该类将从生产工件中移除，即使 Git 能够识别到名称的精确重命名。
     git diff --no-renames --name-only -z "${last_tag}..HEAD"
   fi | python3 -c '
 import sys
@@ -274,9 +272,8 @@ command_last_release_date() {
 }
 
 select_dossier_diff() {
-  # Category batches make the ordering real: git sorts pathspec arguments and
-  # therefore a single git diff cannot implement production-first sampling.
-  # Weighted allocation and a per-file cap retain breadth in each category.
+  # 分类批处理是实现排序的关键：git会对路径规范参数进行排序，因此单个git差异分析无法实现生产环境中的采样。
+  # 加权分配和每文件上限在每一类别中都具有重要性。
   python3 - "$1" "$2" "$3" "$4" <<'PY'
 import json
 from pathlib import Path
@@ -421,7 +418,7 @@ command_build_dossier() {
     diff_truncated="$(jq -r '.truncated' "$coverage_file")"
   fi
 
-  # Signals scan all changed production lines before excerpts are bounded.
+  # 在提取数据之前，信号会扫描所有已更改的生产线。
   public_api_signals "$signal_diff" > "$api_file"
   javadoc_signals "$signal_diff" > "$doc_file"
   awk -F '\t' '$1 == "tests" { print $2 }' "$categories_file" | redact_text > "$test_file"
@@ -754,8 +751,7 @@ command_artifact_manifest() {
   done
   [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Release artifact version must be major.minor.patch: $version"
 
-  # GitHub Release uses current workflow helpers against a selected tag. Read
-  # that checkout's reactor, not existing target jars or this helper's location.
+  # GitHub发布时使用当前的工作流辅助工具，针对选定的标签进行操作。读取该检查点的反应器信息，而非现有的目标JAR文件或该辅助工具的所在位置。
   local expected_artifacts
   expected_artifacts="$(python3 - "$version" <<'PY'
 import re
@@ -769,8 +765,8 @@ if not {"ta4j-core", "ta4j-examples"}.issubset(modules) or len(modules) != len(s
 for module in modules:
     if not re.fullmatch(r"ta4j-[a-z0-9-]+", module):
         sys.exit(f"Unsupported release module layout: {module}")
-    # Standard reactor modules publish the main, sources and Javadoc jars.
-    # A different packaging or classifier contract must be handled explicitly.
+    # 标准反应堆模块会发布主程序、源代码以及Javadoc文档。
+    # 必须明确处理不同的打包方式或分类器合同。
     for suffix in ("", "-sources", "-javadoc") + (("-tests",) if module == "ta4j-core" else ()):
         print(f"{module}/target/{module}-{sys.argv[1]}{suffix}.jar")
 PY
@@ -785,8 +781,7 @@ PY
   while IFS= read -r file; do
     [[ -e "$file" ]] || printf '%s\n' "$file"
   done < "$expected_file" | sort > "$missing_file"
-  # Only direct reactor target jars are release artifacts; native builds can
-  # leave nested helper jars under target/.
+  # 只有直接反应堆目标jar才是发布工件；原生构建可能会将嵌套的帮助jar留在target/下。
   find . -mindepth 3 -maxdepth 3 -path './*/target/*.jar' -type f | sed 's#^\./##' | sort > "$existing_file"
   grep -Fvx -f "$expected_file" "$existing_file" > "$unexpected_file" || true
 
@@ -1043,7 +1038,7 @@ command_snapshot_publication() {
 }
 
 sha256_file() {
-  # sha256sum ships with GNU coreutils and MSYS; shasum covers macOS.
+  # sha256sum 与 GNU coreutils 和 MSYS 一起使用；shasum 覆盖 macOS。
   if command -v sha256sum >/dev/null 2>&1; then
     sha256sum "$1" | awk '{print $1}'
   else
@@ -1091,8 +1086,7 @@ fetch_snapshot_metadata() {
 run_with_timeout() {
   local timeout_seconds="$1"
   shift
-  # Portable Bash watchdog: the GNU `timeout -s KILL` fast path was removed
-  # because macOS/BSD ship without a compatible timeout binary.
+  # 可移植的Bash看门狗：由于macOS/BSD发行版没有兼容的超时二进制文件，因此删除了GNU `timeout -s KILL`快速路径。
   "$@" &
 
   local pid=$!

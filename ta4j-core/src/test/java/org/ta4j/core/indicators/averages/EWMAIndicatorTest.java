@@ -65,13 +65,11 @@ public class EWMAIndicatorTest extends AbstractIndicatorTest<MockIndicator, Num>
 
         series.setMaximumBarCount(2);
 
-        // Retained values are full-history values (#1666): they are not rebuilt
-        // from the retained head, whatever the access order.
+        // 保留的值是指完整的历史数据值（#1666）：无论以何种访问顺序，都不会从保留的头部重建这些值。
         assertNumEquals(3.5, ewma.getValue(2));
         assertNumEquals(2, ewma.getValue(1));
 
-        // Without cached predecessors the chain re-seeds at the retained [3, 5],
-        // warming up from that head even when the later index is read first.
+        // 如果没有缓存的前导数据，链将在保留的[3, 5]位置重新初始化，即使先读取了后面的索引，系统仍会进行预热。
         EWMAIndicator fresh = new EWMAIndicator(indicator, 2, 0.5);
         assertNumEquals(4, fresh.getValue(2));
         assertTrue(fresh.getValue(1).isNaN());
@@ -79,9 +77,8 @@ public class EWMAIndicatorTest extends AbstractIndicatorTest<MockIndicator, Num>
 
     @Test
     public void seedWindowLongerThanRetainedWindowIsNaN() {
-        // The seed averages barCount source values. A chain read every bar reaches
-        // its seed index after the first bars were pruned; it must not average
-        // values mapped from removed bars.
+        // 种子平均值等于 barCount 源值。链每读取一根 K 线时，都会进行相关处理。
+        // 在修剪掉前几根 K 线后，其种子索引应保持不变；不应使用从被移除的 K 线中映射得到的值作为平均值。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         series.setMaximumBarCount(3);
         EWMAIndicator ewma = new EWMAIndicator(new ClosePriceIndicator(series), 4, 0.5);

@@ -8,7 +8,7 @@ import java.util.List;
 import org.ta4j.core.num.Num;
 
 /**
- * Rejects a motive whose third wave is strictly shorter than waves 1 and 5.
+ * 拒绝那种第三波严格短于第 1 波和第 5 波的推动浪。
  */
 final class Wave3NotShortestRule implements RelationshipRule {
 
@@ -27,8 +27,7 @@ final class Wave3NotShortestRule implements RelationshipRule {
                     "wave 3 length comparison awaits the complete five-wave candidate");
         }
 
-        // Magnitudes compared in Num domain; primitive-backed overflow must not
-        // collapse distinct legs into an indeterminate ordering.
+        // 在 Num 域中比较数值时；基于原生的溢出机制，不得将不同的分支合并为不确定的排序。
         final Num wave1Magnitude = magnitude(candidate.legSize(0));
         final Num wave3Magnitude = magnitude(candidate.legSize(2));
         final Num wave5Magnitude = magnitude(candidate.legSize(4));

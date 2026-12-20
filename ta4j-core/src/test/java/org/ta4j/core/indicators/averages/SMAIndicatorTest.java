@@ -104,7 +104,7 @@ public class SMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
 
         Indicator<Num> indicator = getIndicator(new ClosePriceIndicator(data), 3);
 
-        // unstable bars skipped, unpredictable results
+        // 不稳定的 K 线被跳过，结果难以预测
         assertNumEquals((3d + 4d + 3d) / 3, indicator.getValue(data.getBeginIndex() + 3));
         assertNumEquals((4d + 3d + 4d) / 3, indicator.getValue(data.getBeginIndex() + 4));
         assertNumEquals((3d + 4d + 5d) / 3, indicator.getValue(data.getBeginIndex() + 5));

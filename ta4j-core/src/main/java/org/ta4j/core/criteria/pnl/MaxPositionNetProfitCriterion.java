@@ -10,11 +10,10 @@ import org.ta4j.core.criteria.AbstractAnalysisCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Analysis criterion that identifies the best net profit among closed
- * positions.
+ * 分析指标，用于确定已平仓头寸中最佳净利润。
  *
  * <p>
- * The criterion returns the highest profit value found within a trading record.
+ * 分析指标返回了交易记录中发现的最高利润值。
  * </p>
  *
  * @since 0.19
@@ -22,11 +21,11 @@ import org.ta4j.core.num.Num;
 public final class MaxPositionNetProfitCriterion extends AbstractAnalysisCriterion {
 
     /**
-     * Returns the net profit of the provided position.
+     * 返回所提供持仓的净利润。
      *
-     * @param s the bar series used for number creation
-     * @param p the evaluated position
-     * @return the net profit of the position
+     * @param s 用于数字生成的 K 线序列
+     * @param p 评估后的持仓
+     * @return 该持仓的净利润
      */
     @Override
     public Num calculate(BarSeries s, Position p) {
@@ -37,12 +36,11 @@ public final class MaxPositionNetProfitCriterion extends AbstractAnalysisCriteri
     }
 
     /**
-     * Finds the largest net profit among all closed positions in the trading
-     * record.
+     * 找出交易记录中所有已平仓头寸的最大净利润。
      *
-     * @param barSeries     the bar series used for number creation
-     * @param tradingRecord the trading record containing the positions to scan
-     * @return the highest profit value or zero when no position ends in profit
+     * @param barSeries     用于数字生成的 K 线序列
+     * @param tradingRecord 包含要扫描的持仓的交易记录。
+     * @return 当没有任何持仓以盈利状态结束时，最高利润值为零
      */
     @Override
     public Num calculate(BarSeries barSeries, TradingRecord tradingRecord) {
@@ -56,11 +54,11 @@ public final class MaxPositionNetProfitCriterion extends AbstractAnalysisCriteri
     }
 
     /**
-     * Indicates whether the first profit value is preferable to the second.
+     * 表示第一个盈利值是否优于第二个。
      *
-     * @param a the first value to compare
-     * @param b the second value to compare
-     * @return {@code true} when the first value is higher
+     * @param a 需要比较的第一个值
+     * @param b 需要比较的第二个值
+     * @return {@code true} 当第一个值较高时
      */
     @Override
     public boolean betterThan(Num a, Num b) {

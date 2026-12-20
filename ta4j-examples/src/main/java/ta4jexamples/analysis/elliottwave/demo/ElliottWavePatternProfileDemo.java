@@ -17,8 +17,7 @@ import org.ta4j.core.analysis.elliott.swing.SwingDetectors;
 import ta4jexamples.analysis.elliottwave.support.OssifiedElliottWaveSeriesLoader;
 
 /**
- * Demonstrates how pattern-specific confidence profiles influence scenario
- * ranking.
+ * 展示了特定模式下的置信度特征如何影响情景排名。
  *
  * @since 0.22.2
  */
@@ -28,9 +27,9 @@ public class ElliottWavePatternProfileDemo {
     private static final String DEFAULT_OHLCV_RESOURCE = "Coinbase-BTC-USD-PT1D-20230616_20231011.json";
 
     /**
-     * Runs the pattern profile comparison demo.
+     * 运行模式轮廓比较演示。
      *
-     * @param args command-line arguments (unused)
+     * @param args 命令行参数（未使用）
      */
     public static void main(String[] args) {
         BarSeries series = loadSeries();
@@ -72,10 +71,10 @@ public class ElliottWavePatternProfileDemo {
     }
 
     /**
-     * Logs the base scenario for the provided analysis result.
+     * 记录了所提供的分析结果的基础场景。
      *
-     * @param label  label for the output
-     * @param result analysis result to inspect
+     * @param label  输出的标签
+     * @param result 分析结果以进行检查
      */
     private static void logBaseScenario(String label, ElliottAnalysisResult result) {
         ElliottScenario base = result.scenarios().base().orElse(null);
@@ -88,9 +87,9 @@ public class ElliottWavePatternProfileDemo {
     }
 
     /**
-     * Loads the ossified BTC-USD dataset from classpath resources.
+     * 从类路径资源中加载了固化的 BTC-USD 数据集。
      *
-     * @return loaded bar series, or {@code null} if unavailable
+     * @return 加载的 K 线序列，如果不可用则使用 {@code null}
      */
     private static BarSeries loadSeries() {
         return OssifiedElliottWaveSeriesLoader.loadSeries(ElliottWavePatternProfileDemo.class, DEFAULT_OHLCV_RESOURCE,

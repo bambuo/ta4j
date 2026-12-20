@@ -25,7 +25,7 @@ import org.ta4j.core.num.NumFactory;
 public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>, Num> {
 
     /**
-     * Pattern index: bars 0-9 adaptive baseline, 10-12 pattern.
+     * K 线形态的索引分布：第 0 至 9 根用于自适应基准，第 10 至 12 根构成形态。
      */
     private static final int PATTERN_INDEX = 12;
 
@@ -37,9 +37,9 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
     public void matchesValidEveningStar() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 20, 30, 31, 19); // first: bullish long body
-        addBar(series, 31, 31.5, 32, 30.5); // star: short body, real body gaps up
-        addBar(series, 28, 24, 29, 23); // third: bearish long body (4 > baseline 3.3), close below 50% penetration (25)
+        addBar(series, 20, 30, 31, 19); // 第一根 K 线：看涨长阳线
+        addBar(series, 31, 31.5, 32, 30.5); // 星号：短体，真实体向上突破
+        addBar(series, 28, 24, 29, 23); // 第三根为长阴线（4 > 基线 3.3），收盘价低于 50%的穿透水平（25）
 
         assertTrue(new EveningStarIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -49,10 +49,9 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
         NumFactory doubleFactory = DoubleNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(doubleFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 20, 30, 31, 19); // first: bullish long body
-        addBar(series, 31, 31.5, 32, 30.5); // star: short body, real body gaps up
-        // Third candle is bearish and its finite close reaches the penetration
-        // threshold, but its open is positive infinity: undefined data.
+        addBar(series, 20, 30, 31, 19); // 第一根 K 线：看涨长阳线
+        addBar(series, 31, 31.5, 32, 30.5); // 星号：短体，真实体向上突破
+        // 第三根 K 线是下跌的，其最终收盘价达到了穿透阈值，但其开盘价为正无穷大：数据未定义。
         addBar(series, Double.POSITIVE_INFINITY, 24, Double.POSITIVE_INFINITY, 23);
 
         assertFalse(new EveningStarIndicator(series).getValue(PATTERN_INDEX));
@@ -60,10 +59,9 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
 
     @Test
     public void penetrationLevelStaysFiniteWhenFirstBodyOverflows() {
-        // A DoubleNum bullish first candle from -MAX to MAX/2 has a body
-        // magnitude of 1.5 * MAX, which overflows to positive infinity. The
-        // penetration level must still come out as the finite midpoint MAX/4.
-        // DecimalNum does not overflow, so this test is DoubleNum-only.
+        // A DoubleNum 从-MAX 到 MAX/2 的第一个上涨 K 线，其实体大小为 1.5 * MAX，并超过正无穷。穿透水平必须保持在有限的中点
+        // MAX/4。
+        // DecimalNum 不会溢出，因此此测试仅适用于 DoubleNum。
         NumFactory doubleFactory = DoubleNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(doubleFactory).build();
         addBaselineBars(series, 5);
@@ -79,9 +77,9 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
     public void thirdBarMustHaveLongBody() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 20, 30, 31, 19); // first: bullish long body
-        addBar(series, 31, 31.5, 32, 30.5); // star: short body, real body gaps up
-        addBar(series, 25, 24.5, 26, 24); // third: bearish, close at penetration, body 0.5 < baseline 2
+        addBar(series, 20, 30, 31, 19); // 第一根 K 线：看涨长阳线
+        addBar(series, 31, 31.5, 32, 30.5); // 星号：短体，真实体向上突破
+        addBar(series, 25, 24.5, 26, 24); // 第三：熊势，收盘位于支撑位下方，实体长度小于 0.5，低于基准线 2
 
         assertFalse(new EveningStarIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -90,7 +88,7 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
     public void firstBarMustBeBullish() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 30, 20, 31, 19); // first: bearish
+        addBar(series, 30, 20, 31, 19); // 第一根为阴线
         addBar(series, 31, 31.5, 32, 30.5);
         addBar(series, 26, 24, 27, 23);
 
@@ -101,7 +99,7 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
     public void firstBarMustHaveLongBody() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 21, 20, 22, 19); // first: body 1, not above the average body of 2
+        addBar(series, 21, 20, 22, 19); // 第一：主体部分 1，不高于主体部分 2 的平均水平
         addBar(series, 31, 31.5, 32, 30.5);
         addBar(series, 26, 24, 27, 23);
 
@@ -113,7 +111,7 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
         addBar(series, 20, 30, 31, 19);
-        addBar(series, 31.2, 33, 33.5, 30.5); // star: body 1.8, short-body threshold is 1.8
+        addBar(series, 31.2, 33, 33.5, 30.5); // 星级：主体长度为 1.8，短主体阈值也为 1.8
         addBar(series, 26, 24, 27, 23);
 
         assertFalse(new EveningStarIndicator(series).getValue(PATTERN_INDEX));
@@ -124,7 +122,7 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
         addBar(series, 20, 30, 31, 19);
-        addBar(series, 30, 30.5, 31, 29.5); // star: body bottom 30, not above first body top 30
+        addBar(series, 30, 30.5, 31, 29.5); // 星号：主体底部 30，不高于第一个主实体上沿部 30
         addBar(series, 26, 24, 27, 23);
 
         assertFalse(new EveningStarIndicator(series).getValue(PATTERN_INDEX));
@@ -135,7 +133,7 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
         addBar(series, 20, 30, 31, 19);
-        addBar(series, 29.5, 30, 30.5, 29); // star: body bottom exactly at first body top 30
+        addBar(series, 29.5, 30, 30.5, 29); // 星形：实体下沿正好位于第一个实体的顶部，30
         addBar(series, 26, 24, 27, 23);
 
         assertFalse(new EveningStarIndicator(series).getValue(PATTERN_INDEX));
@@ -147,22 +145,21 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
         addBaselineBars(series, 10);
         addBar(series, 20, 30, 31, 19);
         addBar(series, 31, 31.5, 32, 30.5);
-        addBar(series, 20, 24, 25, 19.5); // third: bullish, close still at 24
+        addBar(series, 20, 24, 25, 19.5); // 第三期：看涨，收盘价为 24
 
         assertFalse(new EveningStarIndicator(series).getValue(PATTERN_INDEX));
     }
 
     @Test
     public void signedZeroEndpointsDoNotFormAStrictGap() {
-        // The first body top is -0.0 and the star body bottom is +0.0:
-        // numerically equal endpoints must not satisfy the strict real-body
-        // gap, which DoubleNum would otherwise accept because it orders
-        // +0.0 above -0.0.
+        // 第一个实体的顶部是-0.0，而星形的底部是+0.0：
+        // 数值上相等的端点不得满足严格的实体间隙，否则 DoubleNum 会接受这种排序方式。
+        // +0.0 高于 -0.0
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, -5, -0.0, 1, -6); // first: bullish long, body top -0.0
-        addBar(series, 0.0, 1, 2, -1); // star: short, body bottom +0.0
-        addBar(series, 1, -6, 2, -7); // third: bearish long close below the level
+        addBar(series, -5, -0.0, 1, -6); // 第一根为长阳线，实实体上沿部为-0.0
+        addBar(series, 0.0, 1, 2, -1); // 星级：短期，底部 +0.0
+        addBar(series, 1, -6, 2, -7); // 第三：下跌趋势，当价格低于该水平时进行长空交易。
 
         assertFalse(new EveningStarIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -173,7 +170,7 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
         addBaselineBars(series, 10);
         addBar(series, 20, 30, 31, 19);
         addBar(series, 31, 31.5, 32, 30.5);
-        addBar(series, 27, 25.5, 28, 24.5); // third: close above penetration level 25
+        addBar(series, 27, 25.5, 28, 24.5); // 第三：收盘价高于穿透水平 25
 
         assertFalse(new EveningStarIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -184,7 +181,7 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
         addBaselineBars(series, 10);
         addBar(series, 20, 30, 31, 19);
         addBar(series, 31, 31.5, 32, 30.5);
-        addBar(series, 29, 25, 30, 24); // third: close exactly at penetration level 25
+        addBar(series, 29, 25, 30, 24); // 第三：收盘价恰好位于 25%的穿透水平。
 
         assertTrue(new EveningStarIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -196,9 +193,9 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
         for (int i = 0; i < 3; i++) {
             addBar(series, 1, 1.2, 1.3, 0.9);
         }
-        addBar(series, 0.3, 1.3, 1.4, 0.2); // first: bullish long body
-        addBar(series, 1.4, 1.5, 1.55, 1.35); // star: short body, real body gaps up
-        addBar(series, 1.2, 0.4, 1.3, 0.3); // third: bearish close at the 90% penetration boundary
+        addBar(series, 0.3, 1.3, 1.4, 0.2); // 第一根 K 线：看涨长阳线
+        addBar(series, 1.4, 1.5, 1.55, 1.35); // 星号：短体，真实体向上突破
+        addBar(series, 1.2, 0.4, 1.3, 0.3); // 第三：以 90%的穿透位垒为低点收盘
 
         assertTrue(new EveningStarIndicator(series, 3, 0.9).getValue(5));
     }
@@ -207,7 +204,7 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
     public void contextBeforeBaselineDoesNotChangeResult() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
-            addBar(series, 50, 100, 120, 40); // free context: outside pattern and baseline windows
+            addBar(series, 50, 100, 120, 40); // 自由上下文：外部模式与基线窗口
         }
         addBaselineBars(series, 5);
         addBar(series, 20, 30, 31, 19);
@@ -224,7 +221,7 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
         addBar(series, 20, 30, 31, 19);
         addBar(series, 31, 31.5, 32, 30.5);
         addBar(series, 28, 24, 29, 23);
-        addBar(series, 50, 100, 120, 40); // outside the pattern window
+        addBar(series, 50, 100, 120, 40); // 超出模式窗口
 
         assertTrue(new EveningStarIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -233,9 +230,9 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
     public void falseBeforeWarmUpBoundaryAndTrueAtBoundary() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 5);
-        addBar(series, 20, 30, 31, 19); // index 5: first
-        addBar(series, 31, 31.5, 32, 30.5); // index 6: star
-        addBar(series, 28, 24, 29, 23); // index 7: third
+        addBar(series, 20, 30, 31, 19); // 索引 5：第一个
+        addBar(series, 31, 31.5, 32, 30.5); // 索引 6：明星
+        addBar(series, 28, 24, 29, 23); // 索引 7：第三个
 
         EveningStarIndicator indicator = new EveningStarIndicator(series);
         assertEquals(7, indicator.getCountOfUnstableBars());
@@ -248,11 +245,11 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
     @Test
     public void matchesWithNonZeroBeginIndexAtWarmUpBoundary() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
-        addBaselineBars(series, 10); // indexes 0-9, evicted
-        addBaselineBars(series, 5); // indexes 10-14: baseline of the retained series
-        addBar(series, 20, 30, 31, 19); // index 15: first
-        addBar(series, 31, 31.5, 32, 30.5); // index 16: star
-        addBar(series, 28, 24, 29, 23); // index 17: third
+        addBaselineBars(series, 10); // 指数范围 0-9，被驱逐
+        addBaselineBars(series, 5); // 索引 10-14：保留序列的基线
+        addBar(series, 20, 30, 31, 19); // 索引 15：第一个
+        addBar(series, 31, 31.5, 32, 30.5); // 索引 16：明星
+        addBar(series, 28, 24, 29, 23); // 索引 17：第三个
         addBaselineBars(series, 2);
         series.setMaximumBarCount(10);
 
@@ -265,16 +262,16 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
     public void customPenetrationShiftsPenetrationLevel() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 3);
-        addBar(series, 20, 25, 26, 19); // index 3: first, body 5 -> level 20 at penetration 1.0
-        addBar(series, 31, 31.5, 32, 30.5); // index 4: star
-        addBar(series, 21, 20.5, 22, 20); // index 5: third, close 20.5 above the full-body level 20
+        addBar(series, 20, 25, 26, 19); // 索引 3：首先，body 5 -> 级别 20，穿透度 1.0
+        addBar(series, 31, 31.5, 32, 30.5); // 索引 4：明星
+        addBar(series, 21, 20.5, 22, 20); // 索引 5：第三，整体水平高于 20.5，而标准水平为 20。
 
         EveningStarIndicator indicator = new EveningStarIndicator(series, 3, 1.0);
         assertFalse(indicator.getValue(5));
 
-        addBar(series, 20, 25, 26, 19); // index 6: first of a fresh window
-        addBar(series, 31, 31.5, 32, 30.5); // index 7: star
-        addBar(series, 22.5, 19.5, 23, 19); // index 8: third, body 3 above baseline average 2, close below level 20
+        addBar(series, 20, 25, 26, 19); // 索引 6：新窗口的起始点
+        addBar(series, 31, 31.5, 32, 30.5); // 索引 7：明星
+        addBar(series, 22.5, 19.5, 23, 19); // 索引 8：第三，主体高于基线平均值 3，低于 20 级别
         assertTrue(indicator.getValue(8));
     }
 
@@ -302,7 +299,7 @@ public class EveningStarIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
 
     private void addBaselineBars(BarSeries series, int count) {
         for (int i = 0; i < count; i++) {
-            addBar(series, 10, 12, 13, 9); // bullish, body 2, range 4
+            addBar(series, 10, 12, 13, 9); // 看涨，阳线 2，区间 4
         }
     }
 

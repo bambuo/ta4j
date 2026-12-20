@@ -2,11 +2,10 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Helper abstractions for composing reusable rule logic.
+ * 用于构建可重用规则逻辑的辅助抽象。
  *
  * <p>
- * Use this package to keep complex rule trees readable and to share helper
- * behavior across multiple strategy definitions.
+ * 使用此包可以保持复杂的规则树的可读性，并跨多个策略定义共享辅助行为。
  * </p>
  */
 package org.ta4j.core.rules.helper;

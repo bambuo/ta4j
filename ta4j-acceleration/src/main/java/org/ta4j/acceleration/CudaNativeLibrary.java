@@ -14,9 +14,7 @@ final class CudaNativeLibrary {
     }
 
     /**
-     * Answers whether a packaged CUDA library exists for this platform without
-     * extracting or loading native code. Assessment calls this so library presence
-     * never initializes the native lane.
+     * 该工具能够判断该平台是否存在封装的 CUDA 库，而无需提取或加载原生代码。评估中称，这种库的存在并不会初始化原生通道。
      */
     static boolean packagedResourcePresent() {
         String resource = platformResource();

@@ -19,13 +19,10 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Immutable result of one locked empirical Elliott study evaluation.
+ * 这是一次锁定后的实证艾略特研究评估的不可更改结果。
  *
  * <p>
- * The report keeps H1 (topology) and H2 (relationship evidence) in separate
- * fields. Partition metrics are represented as a list, rather than a combined
- * aggregate, so a caller cannot accidentally interpret a cross-partition
- * statistic as a held-out result.
+ * 该报告将H1（拓扑结构）和H2（关系证据）分别列在独立的字段中。分区指标以列表形式呈现，而不是合并后的汇总，因此调用者不会误将跨分区统计结果解释为保留的结果。
  * </p>
  *
  * @since 0.25.1
@@ -69,7 +66,7 @@ final class StudyReport {
     }
 
     /**
-     * @return report component.
+     * @return 报告组件
      * @since 0.25.1
      */
     public String assetId() {
@@ -77,7 +74,7 @@ final class StudyReport {
     }
 
     /**
-     * @return report component.
+     * @return 报告组件
      * @since 0.25.1
      */
     public String protocolFingerprint() {
@@ -85,7 +82,7 @@ final class StudyReport {
     }
 
     /**
-     * @return report component.
+     * @return 报告组件
      * @since 0.25.1
      */
     public long seed() {
@@ -93,10 +90,9 @@ final class StudyReport {
     }
 
     /**
-     * Stable identifier of the primary detector factory that produced H1/H2/null
-     * results.
+     * 产生H1/H2/null 结果的主要检测设备制造商的稳定标识符。
      *
-     * @return report component.
+     * @return 报告组件
      * @since 0.25.1
      */
     public String primaryDetector() {
@@ -104,7 +100,7 @@ final class StudyReport {
     }
 
     /**
-     * @return report component.
+     * @return 报告组件
      * @since 0.25.1
      */
     public List<PartitionSpec> partitions() {
@@ -112,7 +108,7 @@ final class StudyReport {
     }
 
     /**
-     * @return report component.
+     * @return 报告组件
      * @since 0.25.1
      */
     public LocalDate forbiddenCalibrationStart() {
@@ -120,7 +116,7 @@ final class StudyReport {
     }
 
     /**
-     * @return report component.
+     * @return 报告组件
      * @since 0.25.1
      */
     public HypothesisReport h1() {
@@ -128,7 +124,7 @@ final class StudyReport {
     }
 
     /**
-     * @return report component.
+     * @return 报告组件
      * @since 0.25.1
      */
     public HypothesisReport h2() {
@@ -136,7 +132,7 @@ final class StudyReport {
     }
 
     /**
-     * @return report component.
+     * @return 报告组件
      * @since 0.25.1
      */
     public List<ModeReport> competingGrammars() {
@@ -144,7 +140,7 @@ final class StudyReport {
     }
 
     /**
-     * @return report component.
+     * @return 报告组件
      * @since 0.25.1
      */
     public List<ModeReport> ablations() {
@@ -152,7 +148,7 @@ final class StudyReport {
     }
 
     /**
-     * @return report component.
+     * @return 报告组件
      * @since 0.25.1
      */
     public RobustnessReport robustness() {
@@ -160,7 +156,7 @@ final class StudyReport {
     }
 
     /**
-     * @return report component.
+     * @return 报告组件
      * @since 0.25.1
      */
     public List<NullReport> nulls() {
@@ -168,10 +164,9 @@ final class StudyReport {
     }
 
     /**
-     * Serializes this report deterministically for durable storage with a fixed
-     * insertion order and no locale-sensitive formatting.
+     * 以固定的插入顺序和无地区敏感性的格式化方式，确定性地序列化此报告，以便长期存储。
      *
-     * @return fixed-order JSON payload
+     * @return 固定顺序的 JSON 负载
      * @since 0.25.1
      */
     public String toJson() {
@@ -201,9 +196,9 @@ final class StudyReport {
     }
 
     /**
-     * Writes this report to a caller-selected path.
+     * 将此报告写入调用者选定的路径中
      *
-     * @param path destination path
+     * @param path 目标路径
      */
     void write(final Path path) {
         Objects.requireNonNull(path, "path");
@@ -462,7 +457,7 @@ final class StudyReport {
     }
 
     /**
-     * Immutable locked partition echo.
+     * 不可更改的锁定分区回声
      *
      * @since 0.25.1
      */
@@ -478,7 +473,7 @@ final class StudyReport {
     }
 
     /**
-     * Immutable report for one preregistered hypothesis.
+     * 针对一个预先注册假设的不可更改报告。
      *
      * @since 0.25.1
      */
@@ -489,7 +484,7 @@ final class StudyReport {
             modes = immutable(modes, "hypothesis.modes");
         }
 
-        /** @return defensive copy; the report tree is shared across modules. */
+        /** @return 防御性副本；报告树在各个模块之间共享。 */
         public List<ModeReport> modes() {
             return List.copyOf(modes);
         }
@@ -500,7 +495,7 @@ final class StudyReport {
     }
 
     /**
-     * Immutable report for one study mode.
+     * 不可修改的报告，适用于一种研究模式。
      *
      * @since 0.25.1
      */
@@ -512,12 +507,12 @@ final class StudyReport {
             partitions = immutable(partitions, "partitions");
         }
 
-        /** @return defensive copies; the report tree is shared across modules. */
+        /** @return 防御性副本；报告树在各个模块之间共享。 */
         public List<String> activeRuleIds() {
             return List.copyOf(activeRuleIds);
         }
 
-        /** @return defensive copies; the report tree is shared across modules. */
+        /** @return 防御性副本；报告树在各个模块之间共享。 */
         public List<PartitionMetrics> partitions() {
             return List.copyOf(partitions);
         }
@@ -532,7 +527,7 @@ final class StudyReport {
     }
 
     /**
-     * Immutable metrics for exactly one protocol partition.
+     * 不可变指标仅适用于一个协议分区。
      *
      * @since 0.25.1
      */
@@ -585,19 +580,19 @@ final class StudyReport {
             }
         }
 
-        /** @return defensive copy; the report tree is shared across modules. */
+        /** @return 防御性副本；报告树在各个模块之间共享。 */
         public List<RuleMetrics> rules() {
             return List.copyOf(rules);
         }
     }
 
     /**
-     * Immutable counts for one relationship rule in one partition.
+     * 不可变计数适用于一个分区中的一个关系规则。
      *
-     * @param scoredCount number of PASS evaluations carrying a soft score
-     * @param scoreMean   mean of the carried scores; undefined when unscored
-     * @param scoreMin    minimum carried score; undefined when unscored
-     * @param scoreMax    maximum carried score; undefined when unscored
+     * @param scoredCount 包含软评分的 PASS 评估数量
+     * @param scoreMean   未评分项目的平均得分；未评分项目则定义为未定义
+     * @param scoreMin    最小携带分数；未评分时则定义为未定义
+     * @param scoreMax    最大携带分数；未评分时则定义为未定义
      *
      * @since 0.25.1
      */
@@ -628,7 +623,7 @@ final class StudyReport {
     }
 
     /**
-     * Detector-robustness results for one detector configuration.
+     * 一种检测器配置的检测器鲁棒性结果。
      *
      * @since 0.25.1
      */
@@ -640,7 +635,7 @@ final class StudyReport {
     }
 
     /**
-     * Immutable detector matrix report.
+     * 不可更改的探测器矩阵报告
      *
      * @since 0.25.1
      */
@@ -649,14 +644,14 @@ final class StudyReport {
             detectors = immutable(detectors, "detectors");
         }
 
-        /** @return defensive copy; the report tree is shared across modules. */
+        /** @return 防御性副本；报告树在各个模块之间共享。 */
         public List<DetectorResult> detectors() {
             return List.copyOf(detectors);
         }
     }
 
     /**
-     * Immutable ablation outcomes for one null-ensemble grammar.
+     * 一种空集合语法下的不可变 ablation 结果。
      *
      * @since 0.25.1
      */
@@ -674,25 +669,24 @@ final class StudyReport {
             }
         }
 
-        /** @return defensive copy; the report tree is shared across modules. */
+        /** @return 防御性副本；报告树在各个模块之间共享。 */
         public List<String> activeRuleIds() {
             return List.copyOf(activeRuleIds);
         }
 
-        /** @return defensive copy; the report tree is shared across modules. */
+        /** @return 防御性副本；报告树在各个模块之间共享。 */
         public List<PartitionMetrics> partitions() {
             return List.copyOf(partitions);
         }
 
-        /** @return defensive copy; the report tree is shared across modules. */
+        /** @return 防御性副本；报告树在各个模块之间共享。 */
         public List<NullMemberMetrics> members() {
             return List.copyOf(members);
         }
     }
 
     /**
-     * Compact per-member outcomes for one independently generated null-ensemble
-     * partition.
+     * 对于独立生成的空集组合，每个成员的小规模结果。
      *
      * @since 0.25.1
      */
@@ -708,14 +702,14 @@ final class StudyReport {
             }
         }
 
-        /** @return defensive copy; the report tree is shared across modules. */
+        /** @return 防御性副本；报告树在各个模块之间共享。 */
         public List<PartitionMetrics> partitions() {
             return List.copyOf(partitions);
         }
     }
 
     /**
-     * Immutable null-ensemble report for one stationary block length.
+     * 针对一个固定块长度，不可修改的空集合报告。
      *
      * @since 0.25.1
      */
@@ -756,17 +750,17 @@ final class StudyReport {
             }
         }
 
-        /** @return defensive copy; the report tree is shared across modules. */
+        /** @return 防御性副本；报告树在各个模块之间共享。 */
         public List<PartitionMetrics> partitions() {
             return List.copyOf(partitions);
         }
 
-        /** @return defensive copy; the report tree is shared across modules. */
+        /** @return 防御性副本；报告树在各个模块之间共享。 */
         public List<NullMemberMetrics> members() {
             return List.copyOf(members);
         }
 
-        /** @return defensive copy; the report tree is shared across modules. */
+        /** @return 防御性副本；报告树在各个模块之间共享。 */
         public List<NullModeReport> modes() {
             return List.copyOf(modes);
         }

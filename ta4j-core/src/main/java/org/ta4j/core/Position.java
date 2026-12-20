@@ -19,33 +19,26 @@ import org.ta4j.core.analysis.cost.ZeroCostModel;
 import org.ta4j.core.num.Num;
 
 /**
- * A {@code Position} models either a closed entry/exit pair or an open position
- * snapshot with only an entry trade.
+ * {@code Position} 表示一笔持仓。已平仓的持仓包含开仓和平仓两笔交易，未平仓的持仓快照只包含开仓交易。
  *
  * <p>
- * The exit trade has the complement type of the entry trade, i.e.:
+ * 平仓交易与开仓交易方向相反，具体如下：
  * <ul>
- * <li>entry == BUY --> exit == SELL
- * <li>entry == SELL --> exit == BUY
+ * <li>多头持仓：买入开仓，卖出平仓。
+ * <li>空头持仓：卖出开仓，买入平仓。
  * </ul>
  *
  * <p>
- * Open-position inspection APIs on {@link TradingRecord} also use this type, so
- * callers can query per-lot and net exposure through one consistent contract.
+ * {@link TradingRecord} 查询未平仓头寸时也使用此类型，便于用统一的接口查询逐笔持仓和净敞口。
  * </p>
  *
  * <p>
- * Java deserialization requires a non-null starting type, an entry before any
- * exit, an entry type matching the starting type, complementary entry/exit
- * types, and non-null trade cost models. Missing class data, inconsistent saved
- * states, and conflicting retained models are rejected with
- * {@link InvalidObjectException}; valid new, open, and closed positions remain
- * supported, including constructor-created pairs whose exit index precedes
- * their entry index.
+ * Java 反序列化要求起始交易类型非空。有平仓交易时必须有开仓交易，开仓方向必须与起始交易类型一致，平仓方向必须与开仓方向相反，且交易成本模型不能为空。
+ * 若缺少类数据、保存的状态不一致或保留的模型相互冲突，则抛出
+ * {@link InvalidObjectException}。仍支持有效的初始、未平仓和已平仓状态，包括通过构造方法创建且平仓索引早于开仓索引的交易对。
  * </p>
  * <p>
- * Cost models are transient: after loading, positions use the retained trade
- * model or zero costs, plus any recorded holding costs.
+ * 成本模型字段不参与序列化。加载后，持仓使用保留的交易成本模型，若没有则按零成本计算，再加上已记录的持仓成本。
  * </p>
  */
 public class Position implements Serializable {
@@ -55,78 +48,76 @@ public class Position implements Serializable {
 
     private static final CostModel ZERO_COST_MODEL = new ZeroCostModel();
 
-    /** The entry trade */
+    /** 开仓交易 */
     private Trade entry;
 
-    /** The exit trade */
+    /** 平仓交易 */
     private Trade exit;
 
-    /** The type of the entry trade */
+    /** 开仓交易类型 */
     private final TradeType startingType;
 
-    /** The cost model for transactions of the asset */
+    /** 该资产交易的成本模型 */
     private final transient CostModel transactionCostModel;
 
-    /** The cost model for holding the asset */
+    /** 持有资产的成本模型 */
     private final transient CostModel holdingCostModel;
 
     private final RecordedHoldingCostModel recordedHoldingCostModel;
 
-    /** Constructor with {@link #startingType} = BUY. */
+    /** 构造方法，{@link #startingType} = 买入。 */
     public Position() {
         this(validateDefaultStartingPosition());
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param startingType the starting {@link TradeType trade type} of the position
-     *                     (i.e. type of the entry trade)
+     * @param startingType 该持仓的起始 {@link TradeType trade type}（即开仓交易的类型）
      */
     public Position(TradeType startingType) {
         this(validateDefaultStartingPosition(startingType));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param startingType         the starting {@link TradeType trade type} of the
-     *                             position (i.e. type of the entry trade)
-     * @param transactionCostModel the cost model for transactions of the asset
-     * @param holdingCostModel     the cost model for holding asset (e.g. borrowing)
+     * @param startingType         该持仓的起始 {@link TradeType trade type}（即开仓交易的类型）
+     * @param transactionCostModel 该资产交易的成本模型
+     * @param holdingCostModel     持有资产的成本模型（例如，借款）
      */
     public Position(TradeType startingType, CostModel transactionCostModel, CostModel holdingCostModel) {
         this(validateStartingPosition(startingType, transactionCostModel, holdingCostModel));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param entry the entry {@link Trade trade}
-     * @param exit  the exit {@link Trade trade}
+     * @param entry 开仓交易 {@link Trade trade}
+     * @param exit  平仓交易 {@link Trade trade}
      */
     public Position(Trade entry, Trade exit) {
         this(validateClosedPositionWithDefaults(entry, exit));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param entry                the entry {@link Trade trade}
-     * @param exit                 the exit {@link Trade trade}
-     * @param transactionCostModel the cost model for transactions of the asset
-     * @param holdingCostModel     the cost model for holding asset (e.g. borrowing)
+     * @param entry                开仓交易 {@link Trade trade}
+     * @param exit                 平仓交易 {@link Trade trade}
+     * @param transactionCostModel 该资产交易的成本模型
+     * @param holdingCostModel     持有资产的成本模型（例如，借款）
      */
     public Position(Trade entry, Trade exit, CostModel transactionCostModel, CostModel holdingCostModel) {
         this(validateClosedPosition(entry, exit, transactionCostModel, holdingCostModel));
     }
 
     /**
-     * Constructor for an open position.
+     * 创建未平仓头寸
      *
-     * @param entry                the entry {@link Trade trade}
-     * @param transactionCostModel the cost model for transactions of the asset
-     * @param holdingCostModel     the cost model for holding asset (e.g. borrowing)
+     * @param entry                开仓交易 {@link Trade trade}
+     * @param transactionCostModel 该资产交易的成本模型
+     * @param holdingCostModel     持有资产的成本模型（例如，借款）
      * @since 0.22.2
      */
     public Position(Trade entry, CostModel transactionCostModel, CostModel holdingCostModel) {
@@ -134,23 +125,23 @@ public class Position implements Serializable {
     }
 
     /**
-     * @return the entry {@link Trade trade} of the position
+     * @return 该持仓的开仓交易 {@link Trade trade}
      */
     public Trade getEntry() {
         return entry;
     }
 
     /**
-     * @return the exit {@link Trade trade} of the position
+     * @return 该持仓的平仓交易 {@link Trade trade}
      */
     public Trade getExit() {
         return exit;
     }
 
     /**
-     * Returns the entry-side direction of this position.
+     * 返回该持仓的开仓方向。
      *
-     * @return the entry side, or {@code null} when the position has no entry yet
+     * @return 开仓方向，尚未开仓时返回 {@code null}
      * @since 0.22.4
      */
     public ExecutionSide side() {
@@ -161,13 +152,13 @@ public class Position implements Serializable {
     }
 
     /**
-     * Returns the entry amount of this position.
+     * 返回该持仓的开仓数量。
      *
      * <p>
-     * For aggregated open positions this is the net open amount.
+     * 对于汇总的未平仓头寸，此值为净持仓数量。
      * </p>
      *
-     * @return the entry amount, or {@code null} when the position has no entry yet
+     * @return 持仓数量，尚未开仓时返回 {@code null}
      * @since 0.22.4
      */
     public Num amount() {
@@ -175,15 +166,13 @@ public class Position implements Serializable {
     }
 
     /**
-     * Returns the average entry price of this position.
+     * 返回该持仓的平均开仓价格。
      *
      * <p>
-     * For standard positions this is the entry trade price. For aggregated open
-     * positions this is the weighted average entry price of the net exposure.
+     * 对于标准持仓，这是开仓交易的价格。对于累计未平仓持仓，这是净持仓的加权平均开仓价格。
      * </p>
      *
-     * @return the average entry price, or {@code null} when the position has no
-     *         entry yet
+     * @return 平均开仓价，尚未开仓时返回 {@code null}
      * @since 0.22.4
      */
     public Num averageEntryPrice() {
@@ -191,10 +180,9 @@ public class Position implements Serializable {
     }
 
     /**
-     * Returns the total entry cost of this position.
+     * 返回该持仓的总开仓成本。
      *
-     * @return the total entry cost, or {@code null} when the position has no entry
-     *         yet
+     * @return 开仓总成本，尚未开仓时返回 {@code null}
      * @since 0.22.4
      */
     public Num totalEntryCost() {
@@ -202,13 +190,13 @@ public class Position implements Serializable {
     }
 
     /**
-     * Returns the entry fees currently carried by this position.
+     * 返回当前持仓对应的开仓手续费。
      *
      * <p>
-     * For aggregated open positions this reflects the summed remaining entry fees.
+     * 对于汇总的未平仓头寸，此值为剩余开仓手续费之和。
      * </p>
      *
-     * @return the entry fees, or {@code null} when the position has no entry yet
+     * @return 开仓手续费，尚未开仓时返回 {@code null}
      * @since 0.22.4
      */
     public Num totalFees() {
@@ -230,10 +218,10 @@ public class Position implements Serializable {
     }
 
     /**
-     * Operates the position at the index-th position.
+     * 在指定索引处执行开仓或平仓操作。
      *
-     * @param index the bar index
-     * @return the trade
+     * @param index K 线索引
+     * @return 交易
      * @see #operate(int, Num, Num)
      */
     public Trade operate(int index) {
@@ -241,14 +229,14 @@ public class Position implements Serializable {
     }
 
     /**
-     * Operates the position at the index-th position.
+     * 在指定索引处执行开仓或平仓操作。
      *
-     * @param index  the bar index
-     * @param price  the price
-     * @param amount the amount
-     * @return the trade
-     * @throws IllegalStateException if {@link #isOpened()} and index {@literal <}
-     *                               entry.index
+     * @param index  K 线索引
+     * @param price  价格
+     * @param amount 数量
+     * @return 交易
+     * @throws IllegalStateException 当 {@link #isOpened()} 为真且索引 {@literal <}
+     *                               开仓索引时抛出
      */
     public Trade operate(int index, Num price, Num amount) {
         CostModel effectiveTransactionCostModel = getTransactionCostModel();
@@ -266,10 +254,10 @@ public class Position implements Serializable {
     }
 
     /**
-     * Operates the position with a pre-built trade.
+     * 以预构建的交易记录来操作持仓
      *
-     * @param trade the trade to apply
-     * @return the trade
+     * @param trade 要执行的交易
+     * @return 交易
      * @since 0.22.4
      */
     public Trade operate(Trade trade) {
@@ -299,45 +287,44 @@ public class Position implements Serializable {
     }
 
     /**
-     * @return true if the position is closed, false otherwise
+     * @return 如果已平仓，则为 true；否则为 false
      */
     public boolean isClosed() {
         return (entry != null) && (exit != null);
     }
 
     /**
-     * @return true if the position is opened, false otherwise
+     * @return 如果已开仓且尚未平仓，则为 true；否则为 false
      */
     public boolean isOpened() {
         return (entry != null) && (exit == null);
     }
 
     /**
-     * @return true if the position is new, false otherwise
+     * @return 如果持仓是新的，则返回 true，否则返回 false
      */
     public boolean isNew() {
         return (entry == null) && (exit == null);
     }
 
     /**
-     * @return true if position is closed and {@link #getProfit()} > 0
+     * @return 如果已平仓且 {@link #getProfit()} > 0，则结果为真
      */
     public boolean hasProfit() {
         return getProfit().isPositive();
     }
 
     /**
-     * @return true if position is closed and {@link #getProfit()} {@literal <} 0
+     * @return 如果已平仓且 {@link #getProfit()} {@literal <} 0，则结果为 true
      */
     public boolean hasLoss() {
         return getProfit().isNegative();
     }
 
     /**
-     * Calculates the net profit of the position if it is closed. The net profit
-     * includes any trading costs.
+     * 计算如果平仓，该持仓的净利润。净利润包括所有交易成本。
      *
-     * @return the profit or loss of the position
+     * @return 该持仓的盈亏情况
      */
     public Num getProfit() {
         if (entry == null) {
@@ -351,14 +338,11 @@ public class Position implements Serializable {
     }
 
     /**
-     * Calculates the net profit of the position. If it is open, calculates the
-     * profit until the final bar. The net profit includes any trading costs.
+     * 计算该持仓的净利润。如果持仓处于开放状态，则计算到最后一根 K 线为止的盈利。净利润包括所有交易费用。
      *
-     * @param finalIndex the index of the final bar to be considered (if position is
-     *                   open)
-     * @param finalPrice the price of the final bar to be considered (if position is
-     *                   open)
-     * @return the profit or loss of the position
+     * @param finalIndex 需要考虑的最终一根 K 线的索引（如果尚未平仓）
+     * @param finalPrice 需要考虑的最终一根 K 线的价格（如果尚未平仓）
+     * @return 该持仓的盈亏情况
      */
     public Num getProfit(int finalIndex, Num finalPrice) {
         if (entry == null) {
@@ -370,10 +354,9 @@ public class Position implements Serializable {
     }
 
     /**
-     * Calculates the gross profit of the position if it is closed. The gross profit
-     * excludes any trading costs.
+     * 计算如果平仓，该持仓的毛利润。毛利润不包括任何交易成本。
      *
-     * @return the gross profit of the position
+     * @return 该持仓的毛利润
      */
     public Num getGrossProfit() {
         if (entry == null) {
@@ -387,12 +370,10 @@ public class Position implements Serializable {
     }
 
     /**
-     * Calculates the gross profit of the position. The gross profit excludes any
-     * trading costs.
+     * 计算该持仓的毛利润。毛利润不包括任何交易成本。
      *
-     * @param finalPrice the price of the final bar to be considered (if position is
-     *                   open)
-     * @return the profit or loss of the position
+     * @param finalPrice 需要考虑的最终一根 K 线的价格（如果尚未平仓）
+     * @return 该持仓的盈亏情况
      */
     public Num getGrossProfit(Num finalPrice) {
         if (entry == null) {
@@ -405,7 +386,7 @@ public class Position implements Serializable {
             grossProfit = exit.getValue().minus(entry.getValue());
         }
 
-        // Profits of long position are losses of short
+        // 多头持仓的利润等于空头持仓的损失
         if (entry.isSell()) {
             grossProfit = grossProfit.negate();
         }
@@ -413,10 +394,9 @@ public class Position implements Serializable {
     }
 
     /**
-     * Calculates the gross return of the position if it is closed. The gross return
-     * excludes any trading costs (and includes the base).
+     * 计算已平仓头寸的毛收益增长因子。计算时不扣除交易成本，并包含本金。
      *
-     * @return the gross return of the position in percent
+     * @return 持仓的毛收益增长因子
      * @see #getGrossReturn(Num)
      */
     public Num getGrossReturn() {
@@ -431,12 +411,10 @@ public class Position implements Serializable {
     }
 
     /**
-     * Calculates the gross return of the position, if it exited at the provided
-     * price. The gross return excludes any trading costs (and includes the base).
+     * 计算按指定价格平仓时的毛收益增长因子，包含本金且不扣除交易成本。
      *
-     * @param finalPrice the price of the final bar to be considered (if position is
-     *                   open)
-     * @return the gross return of the position in percent
+     * @param finalPrice 需要考虑的最终一根 K 线的价格（如果尚未平仓）
+     * @return 持仓的毛收益增长因子
      * @see #getGrossReturn(Num, Num)
      */
     public Num getGrossReturn(Num finalPrice) {
@@ -447,13 +425,11 @@ public class Position implements Serializable {
     }
 
     /**
-     * Calculates the gross return of the position. If either the entry or exit
-     * price is {@code NaN}, the close price from given {@code barSeries} is used.
-     * The gross return excludes any trading costs (and includes the base).
+     * 计算持仓的毛收益增长因子。若开仓价或平仓价为 {@code NaN}，则使用给定 {@code barSeries} 中相应 K 线的收盘价。
+     * 结果包含本金，未扣除交易成本。
      *
      * @param barSeries
-     * @return the gross return in percent with entry and exit prices from the
-     *         barSeries
+     * @return 根据开仓价和平仓价计算的毛收益增长因子
      * @see #getGrossReturn(Num, Num)
      */
     public Num getGrossReturn(BarSeries barSeries) {
@@ -463,20 +439,18 @@ public class Position implements Serializable {
     }
 
     /**
-     * Calculates the gross return between entry and exit price in percent. Includes
-     * the base.
+     * 根据开仓价和平仓价计算毛收益增长因子，结果包含本金。
      *
      * <p>
-     * For example:
+     * 例如：
      * <ul>
-     * <li>For buy position with a profit of 4%, it returns 1.04 (includes the base)
-     * <li>For sell position with a loss of 4%, it returns 0.96 (includes the base)
+     * <li>多头持仓盈利 4% 时返回 1.04。
+     * <li>空头持仓亏损 4% 时返回 0.96。
      * </ul>
      *
-     * @param entryPrice the entry price
-     * @param exitPrice  the exit price
-     * @return the gross return in percent between entryPrice and exitPrice
-     *         (includes the base)
+     * @param entryPrice 开仓价
+     * @param exitPrice  平仓价
+     * @return 根据 entryPrice 和 exitPrice 计算的毛收益增长因子
      */
     public Num getGrossReturn(Num entryPrice, Num exitPrice) {
         if (getEntry().isBuy()) {
@@ -488,11 +462,10 @@ public class Position implements Serializable {
     }
 
     /**
-     * Calculates the total cost of the position.
+     * 计算该持仓的总成本。
      *
-     * @param finalIndex the index of the final bar to be considered (if position is
-     *                   open)
-     * @return the cost of the position
+     * @param finalIndex 需要考虑的最终一根 K 线的索引（如果尚未平仓）
+     * @return 持仓成本
      */
     public Num getPositionCost(int finalIndex) {
         Num transactionCost = getTransactionCostModel().calculate(this, finalIndex);
@@ -501,9 +474,9 @@ public class Position implements Serializable {
     }
 
     /**
-     * Calculates the total cost of the closed position.
+     * 计算已平仓头寸的总成本。
      *
-     * @return the cost of the position
+     * @return 持仓成本
      */
     public Num getPositionCost() {
         Num transactionCost = getTransactionCostModel().calculate(this);
@@ -512,28 +485,26 @@ public class Position implements Serializable {
     }
 
     /**
-     * Calculates the holding cost of the closed position.
+     * 计算已平仓头寸的持仓成本。
      *
-     * @return the cost of the position
+     * @return 持仓成本
      */
     public Num getHoldingCost() {
         return getHoldingCostModel().calculate(this);
     }
 
     /**
-     * Calculates the holding cost of the position.
+     * 计算该持仓的持仓成本。
      *
-     * @param finalIndex the index of the final bar to be considered (if position is
-     *                   open)
-     * @return the cost of the position
+     * @param finalIndex 需要考虑的最终一根 K 线的索引（如果尚未平仓）
+     * @return 持仓成本
      */
     public Num getHoldingCost(int finalIndex) {
         return getHoldingCostModel().calculate(this, finalIndex);
     }
 
     /**
-     * @return the transaction cost model, or a retained trade model after
-     *         deserialization, preferring the entry model (otherwise zero)
+     * @return 交易成本模型。反序列化后使用保留的交易成本模型，优先使用开仓交易的模型，均不可用时按零成本计算。
      *
      * @since 0.22.2
      */
@@ -555,12 +526,12 @@ public class Position implements Serializable {
     }
 
     private static boolean hasRestoredDefaultCostModel(Trade trade, CostModel model) {
-        // BaseTrade does not persist its configured model, unlike retained models.
+        // BaseTrade 没有保持其配置好的模型，与保留的模型不同。
         return trade instanceof BaseTrade && model instanceof ZeroCostModel;
     }
 
     /**
-     * @return the holding cost model; after deserialization, recorded costs only
+     * @return 持仓成本模型；在反序列化后，只记录成本。
      *
      * @since 0.22.2
      */
@@ -572,7 +543,7 @@ public class Position implements Serializable {
     }
 
     /**
-     * @return the {@link #startingType}
+     * @return {@link #startingType}
      */
     public TradeType getStartingType() {
         return startingType;
@@ -664,19 +635,19 @@ public class Position implements Serializable {
     }
 
     /**
-     * @return the Num of 0
+     * @return 数字 0 的数量
      */
     private Num zero() {
         return entry.getNetPrice().getNumFactory().zero();
     }
 
     /**
-     * Restores and validates the persisted position.
+     * 恢复并验证已保存的持仓信息。
      *
-     * @param stream the object stream
-     * @throws IOException            if reading fails
-     * @throws ClassNotFoundException if a serialized class is unavailable
-     * @throws InvalidObjectException if the saved position is inconsistent
+     * @param stream 对象流
+     * @throws IOException            如果阅读失败
+     * @throws ClassNotFoundException 如果序列化类不可用
+     * @throws InvalidObjectException 如果保存的持仓不一致
      */
     @Serial
     private void readObject(ObjectInputStream stream) throws IOException, ClassNotFoundException {

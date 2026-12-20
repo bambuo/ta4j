@@ -80,7 +80,7 @@ class NotificationReplayTest {
                 .isTrue();
     }
 
-    // A bar mutated without going through its series, so no revision is published.
+    // 一根 K 线在结束其系列之前就发生了突变，因此没有修订内容被发布。
     private static final class MutableBar implements Bar {
 
         private static final long serialVersionUID = 1L;

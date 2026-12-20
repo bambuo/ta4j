@@ -8,7 +8,7 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Calculates the ratio between the current and the previous close price.
+ * 计算当前收盘价与之前收盘价之间的比例。
  *
  * <pre>
  * ClosePriceRatio = currentBarClosePrice / previousBarClosePrice
@@ -17,29 +17,29 @@ import org.ta4j.core.num.Num;
 public class ClosePriceRatioIndicator extends CachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public ClosePriceRatioIndicator(BarSeries series) {
         super(series);
     }
 
     /**
-     * Calculates the ratio between the current and previous close prices.
+     * 计算当前收盘价与之前收盘价之间的比例。
      *
-     * @param index the index of the current bar
-     * @return the ratio between the close prices
+     * @param index 当前 K 线索引
+     * @return 收盘价之间的比例
      */
     @Override
     protected Num calculate(int index) {
-        // Get the close price of the previous bar
+        // 获取上一个时间段的收盘价
         Num previousBarClosePrice = getBarSeries().getBar(Math.max(0, index - 1)).getClosePrice();
 
-        // Get the close price of the current bar
+        // 获取当前 K 线的收盘价。
         Num currentBarClosePrice = getBarSeries().getBar(index).getClosePrice();
 
-        // Calculate the ratio between the close prices
+        // 计算收盘价之间的比例
         return currentBarClosePrice.dividedBy(previousBarClosePrice);
     }
 

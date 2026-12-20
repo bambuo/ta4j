@@ -7,7 +7,7 @@ import org.ta4j.core.Position;
 import org.ta4j.core.num.Num;
 
 /**
- * Gross profit and loss criterion.
+ * 毛利润与亏损的分析指标。
  */
 public class GrossProfitLossCriterion extends AbstractPnlCriterion {
 

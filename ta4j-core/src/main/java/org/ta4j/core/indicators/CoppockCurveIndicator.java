@@ -9,7 +9,7 @@ import org.ta4j.core.indicators.helpers.SumIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Coppock Curve indicator.
+ * 科波克曲线指标
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:coppock_curve">
@@ -24,7 +24,7 @@ public class CoppockCurveIndicator extends CachedIndicator<Num> {
     private final transient WMAIndicator wma;
 
     /**
-     * Constructor with:
+     * 使用以下默认参数构造指标：
      *
      * <ul>
      * <li>{@code longRoCBarCount} = 14
@@ -32,19 +32,19 @@ public class CoppockCurveIndicator extends CachedIndicator<Num> {
      * <li>{@code wmaBarCount} = 10
      * </ul>
      *
-     * @param indicator the indicator
+     * @param indicator 指标
      */
     public CoppockCurveIndicator(Indicator<Num> indicator) {
         this(indicator, 14, 11, 10);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator        the indicator (usually close price)
-     * @param longRoCBarCount  the time frame for long term RoC
-     * @param shortRoCBarCount the time frame for short term RoC
-     * @param wmaBarCount      the time frame (for WMA)
+     * @param indicator        指标（通常为收盘价）
+     * @param longRoCBarCount  长期 RoC 的时间周期
+     * @param shortRoCBarCount 短期 RoC 的时间周期
+     * @param wmaBarCount      时间周期（适用于 WMA）
      */
     public CoppockCurveIndicator(Indicator<Num> indicator, int longRoCBarCount, int shortRoCBarCount, int wmaBarCount) {
         super(indicator);

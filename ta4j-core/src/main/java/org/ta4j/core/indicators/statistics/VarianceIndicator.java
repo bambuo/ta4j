@@ -15,17 +15,15 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Variance indicator.
+ * 方差指标
  *
  * <p>
- * The default constructor computes <b>sample variance</b> (divisor
- * {@code n - 1}) for rolling windows. Use {@link #ofPopulation(Indicator, int)}
- * (or the {@link SampleType} constructor) when population variance is required.
+ * 默认构造方法会计算滚动窗口的<b>样本方差</b>（除数 {@code n - 1}）。当需要计算总体方差时，请使用
+ * {@link #ofPopulation(Indicator, int)}（或 {@link SampleType} 构造方法）。
  * </p>
  *
  * <p>
- * Sequential requests reuse centered rolling moments when the series state and
- * numeric precision permit; other requests use the window calculation.
+ * 当序列的状态和数值精度允许时，序列请求会重用中心滚动矩；其他请求则使用窗口计算。
  * </p>
  */
 public class VarianceIndicator extends CachedIndicator<Num> {
@@ -44,10 +42,10 @@ public class VarianceIndicator extends CachedIndicator<Num> {
     private transient int rollingUpdates;
 
     /**
-     * Constructor using {@link SampleType#SAMPLE}.
+     * Constructor 使用 {@link SampleType#SAMPLE}。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
+     * @param indicator 指标
+     * @param barCount  计算周期
      * @since 0.22.4
      */
     public VarianceIndicator(Indicator<Num> indicator, int barCount) {
@@ -55,11 +53,11 @@ public class VarianceIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator  the indicator
-     * @param barCount   the time frame
-     * @param sampleType sample/population variance selection
+     * @param indicator  指标
+     * @param barCount   计算周期
+     * @param sampleType 样本/总体方差选择
      * @since 0.22.4
      */
     public VarianceIndicator(Indicator<Num> indicator, int barCount, SampleType sampleType) {
@@ -70,11 +68,11 @@ public class VarianceIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates an indicator using sample variance ({@code n - 1} divisor).
+     * 使用样本方差（{@code n - 1} 除数）创建一个指标。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
-     * @return a sample-variance indicator
+     * @param indicator 指标
+     * @param barCount  计算周期
+     * @return 样本方差指标
      * @since 0.22.4
      */
     public static VarianceIndicator ofSample(Indicator<Num> indicator, int barCount) {
@@ -82,11 +80,11 @@ public class VarianceIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates an indicator using population variance ({@code n} divisor).
+     * 使用总体方差（{@code n} 除数）创建指标。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
-     * @return a population-variance indicator
+     * @param indicator 指标
+     * @param barCount  计算周期
+     * @return 总体方差指标
      * @since 0.22.4
      */
     public static VarianceIndicator ofPopulation(Indicator<Num> indicator, int barCount) {
@@ -142,8 +140,7 @@ public class VarianceIndicator extends CachedIndicator<Num> {
                         .plus(difference.multipliedBy(offset.minus(averageOffset)));
             }
         } catch (ArithmeticException roundingNecessary) {
-            // Contexts such as RoundingMode.UNNECESSARY reject intermediate means
-            // whose final result is still exact.
+            // 像 RoundingMode.UNNECESSARY 这样的上下文会拒绝那些最终结果仍然精确的中间方式。
             return exactVariance(startIndex, index, numberOfObservations, numFactory);
         }
         if (snapshot != null && !terminal && snapshot.revision() >= 0 && Num.isFinite(anchor)
@@ -253,7 +250,7 @@ public class VarianceIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the number of bars in the rolling variance window
+     * @return 滚动方差窗口中的 K 线数量
      * @since 0.29.1
      */
     public int getBarCount() {

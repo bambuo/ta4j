@@ -379,9 +379,9 @@ class AdaptiveZigZagSwingDetectorTest {
                 return detector.detect(series, source.getEndIndex(), ElliottDegree.PRIMARY);
             });
             assertThat(paused.await(5, TimeUnit.SECONDS)).isTrue();
-            // A writer progresses while the detector evaluates its graph unlocked.
+            // 当检测器评估其图表时，作者能够取得进展，而检测器则处于解锁状态。
             threads.submit(() -> appendBar(series, 151.0)).get(2, TimeUnit.SECONDS);
-            // A caller holding the series lock must not wait on the busy detector.
+            // 持有系列锁定的调用者不得等待繁忙检测器。
             Future<SwingDetectorResult> nested = threads.submit(() -> series
                     .withReadLock(() -> detector.detect(series, source.getEndIndex(), ElliottDegree.PRIMARY)));
             assertThat(nested.get(2, TimeUnit.SECONDS)).isEqualTo(expected);
@@ -542,9 +542,7 @@ class AdaptiveZigZagSwingDetectorTest {
         }
 
         private void armDetectorScope() {
-            // Only the detector's own observation scopes re-arm a persistent
-            // mutation, so each detection attempt sees exactly one change while
-            // the indicator graph's internal reads stay stable.
+            // 只有探测器自身的观测范围能够重新激活持续变异，因此每次检测尝试只会发现一次变化，而指标图的内部读数则保持稳定。
             if (StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
                     .walk(frames -> frames.skip(2).findFirst())
                     .map(frame -> frame.getDeclaringClass() == AdaptiveZigZagSwingDetector.class)
@@ -563,7 +561,7 @@ class AdaptiveZigZagSwingDetectorTest {
             if (index == triggerIndex && mutation != null && armed && readScopeDepth == 0) {
                 Runnable action = mutation;
                 if (persistentMutation) {
-                    // Re-armed by the next read scope: one mutation per attempt.
+                    // 在下一个读取范围内重新启用触发器，确保每次尝试只修改一次数据。
                     armed = false;
                 } else {
                     mutation = null;

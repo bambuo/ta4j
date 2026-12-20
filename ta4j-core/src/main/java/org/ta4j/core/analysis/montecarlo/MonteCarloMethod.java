@@ -8,33 +8,23 @@ import java.util.List;
 import org.ta4j.core.num.Num;
 
 /**
- * Swappable Monte Carlo technique producing terminal cumulative log-return
- * samples for one forecast.
+ * 可交换的蒙特卡洛技术为一次预测生成终端累积对数收益率样本。
  *
  * <p>
- * Implementations own only sample generation. Stability gating, historical
- * window assembly, deterministic seeding, terminal value mapping, and forecast
- * quantile assembly remain with the calling simulation engine, so every method
- * shares identical observable semantics.
+ * 实现部分仅负责样本生成。稳定性门控、历史窗口组装、确定性播种、终端值映射以及预测分位数组装等功能仍由调用模拟引擎负责，因此所有方法都具有相同的可观察语义。
  *
  * <p>
- * Contract:
+ * 合约：
  *
  * <ul>
- * <li>Return exactly {@link MonteCarloContext#iterationCount()} samples drawn
- * from the context's random generator only.</li>
- * <li>Every sample must be a finite cumulative log return over
- * {@link MonteCarloContext#horizon()} bars.</li>
- * <li>Return {@code null} when no stable result can be produced; the engine
- * maps this to an unstable forecast.</li>
+ * <li>仅从上下文的随机生成器中抽取恰好 {@link MonteCarloContext#iterationCount()} 个样本。</li>
+ * <li>每个样本必须是 {@link MonteCarloContext#horizon()} 个时间周期内的有限累计对数收益率。</li>
+ * <li>当无法产生稳定的结果时，返回 {@code null}；引擎将这一情况映射为不稳定的预测。</li>
  * </ul>
  *
  * <p>
- * Techniques compose fluently, in the same style as
- * {@link org.ta4j.core.Rule#and(org.ta4j.core.Rule) Rule.and}: each decorator
- * returns a new method honoring the same contract, propagates an unstable inner
- * result, and declares the forecast unstable when the inner technique breaks
- * the contract. For example:
+ * 这些技术运用流畅，与 {@link org.ta4j.core.Rule#and(org.ta4j.core.Rule)
+ * Rule.and}的风格一致：每个装饰器都返回一个新的方法，遵循相同的契约；传播不稳定的内部结果；当内部技术违反契约时，声明预测结果不稳定。例如：
  *
  * <pre>{@code
  * MonteCarloMethod method = new ShockPathMonteCarloMethod(ShockModel.HISTORICAL_BOOTSTRAP, VolatilityUpdateMode.EWMA,
@@ -51,29 +41,26 @@ import org.ta4j.core.num.Num;
 public interface MonteCarloMethod {
 
     /**
-     * Generates terminal cumulative log-return samples for one decision index.
+     * 为一个决策索引生成期末累计对数收益率样本。
      *
-     * @param context validated simulation inputs including the seeded random
-     *                generator
-     * @return exactly {@code context.iterationCount()} finite cumulative log-return
-     *         samples, or {@code null} when no stable result can be produced
+     * @param context 已验证的模拟输入，包括种子随机生成器
+     * @return 当恰好有 {@code context.iterationCount()} 个有限的累积对数收益率样本时，或者当无法产生稳定的结果时，即
+     *         {@code null}。
      * @since 0.24.2
      */
     List<Num> terminalReturns(MonteCarloContext context);
 
     /**
-     * Returns a 50/50 mixture of this technique and {@code other}.
+     * 返回的数据是此技术与 {@code other} 的 50/50 混合体。
      *
      * <p>
-     * This technique draws the leading {@code iterationCount / 2} samples and
-     * {@code other} the remainder; the pooled list concatenates them in that order.
-     * Each component runs on its own generator seeded from two consecutive
-     * {@code nextLong()} draws of the context generator, so component draws never
-     * interleave and each component reproduces its standalone draws at the reduced
-     * count. Iteration counts below 2 yield an unstable result.
+     * 该技术将领先的 {@code iterationCount / 2} 样本提取出来，而将其余部分作为
+     * {@code other}；然后按此顺序将提取出的样本进行合并。 每个组件都运行在其独立的生成器中，该生成器基于上下文生成器的两个连续的
+     * {@code nextLong()}
+     * 抽取结果进行初始化，因此各个组件的抽取结果不会交错在一起，每个组件都会以缩小的数量再现其独立的抽取结果。当迭代次数少于 2 次时，会得到不稳定的结果。
      *
-     * @param other technique pooled with this one
-     * @return pooled technique
+     * @param other 技术方法与这一方法相结合。
+     * @return 合并技术
      * @since 0.26.1
      */
     default MonteCarloMethod pooledWith(MonteCarloMethod other) {
@@ -81,11 +68,9 @@ public interface MonteCarloMethod {
     }
 
     /**
-     * Returns this technique widened when recent realized volatility exceeds the
-     * state volatility, using a 10-bar recent window and a widening factor capped
-     * at 4.
+     * 当最近实现的波动率超过当前状态的波动率时，该技术会得到扩展，使用 10 根 K 线作为最近窗口，并且扩展因子上限为 4。
      *
-     * @return widened technique
+     * @return 扩展技术
      * @see #widenedByRecentVolatility(int, double)
      * @since 0.26.1
      */
@@ -94,27 +79,23 @@ public interface MonteCarloMethod {
     }
 
     /**
-     * Returns this technique widened when recent realized volatility exceeds the
-     * state volatility.
+     * 当最近实现的波动率超过状态波动率时，这种技术的应用范围会扩大。
      *
      * <p>
-     * Samples are rescaled around their own mean:
+     * 样本会围绕其自身的平均值进行重新缩放：
      *
      * <pre>
      * factor = min(maxWiden, max(1, recentRealizedVol / stateVol))
      * path   = mean(samples) + factor * (sample - mean(samples))
      * </pre>
      *
-     * where {@code recentRealizedVol} is the RMS of the trailing
-     * {@code recentBarCount} historical log returns (the whole lookback window when
-     * shorter). Only dispersion changes, never location, and calm regimes
-     * ({@code factor = 1}) are returned unchanged. The widening is deterministic in
-     * the window and draws no randomness.
+     * 其中，{@code recentRealizedVol} 是后验的 {@code recentBarCount}
+     * 历史对数收益率的均方根（在较短的回溯窗口中即为整个回溯窗口）。只有离散度发生变化，而位置始终不变，且平静状态（{@code factor = 1}）保持不变。这种
+     * widening 在窗口内是确定性的，并不具有随机性。
      *
-     * @param recentBarCount trailing window length in bars, must be at least 2
-     * @param maxWiden       upper bound on the widening factor, must be a finite
-     *                       value &gt;= 1
-     * @return widened technique
+     * @param recentBarCount 时间窗口长度以 K 线为单位，必须至少为 2。
+     * @param maxWiden       widen 因子的上限，必须是一个有限值 &gt;= 1
+     * @return 扩展技术
      * @since 0.26.1
      */
     default MonteCarloMethod widenedByRecentVolatility(int recentBarCount, double maxWiden) {
@@ -122,9 +103,9 @@ public interface MonteCarloMethod {
     }
 
     /**
-     * Returns this technique with Student-t tails of 5 degrees of freedom.
+     * 采用学生t 分布，自由度为 5，返回此技术。
      *
-     * @return tail-mixed technique
+     * @return 混合尾部技术
      * @see #withStudentTScaleMixing(int)
      * @since 0.26.1
      */
@@ -133,24 +114,21 @@ public interface MonteCarloMethod {
     }
 
     /**
-     * Returns this technique with Student-t tails obtained by scale mixing.
+     * 通过比例混合，使用学生t 尾分布返回此技术。
      *
      * <p>
-     * Each sample is rescaled around the drift path by an independent mean-one
-     * factor {@code f = sqrt(df / chiSq(df)) / E[sqrt(df / chiSq(df))]}:
+     * 每个样本都通过一个独立的均值为一的因素
+     * {@code f = sqrt(df / chiSq(df)) / E[sqrt(df / chiSq(df))]}，围绕漂移路径进行重新缩放。
      *
      * <pre>
      * path = h * drift + f * (sample - h * drift)
      * </pre>
      *
-     * A gaussian inner technique becomes a Student-t technique with the given
-     * degrees of freedom, up to the mean-one normalization. Lower degrees of
-     * freedom produce heavier tails; large values approach the unchanged inner
-     * technique. One chi-square draw per sample is taken from the context generator
-     * after the inner technique completes.
+     * 高斯内部技术在给定自由度下变为学生t
+     * 技术，直到均值归一化。较低的自由度会产生更重的尾部；大值会接近未改变的内部技术。在内部技术完成之后，从上下文生成器中为每个样本抽取一个卡方值。
      *
-     * @param degreesOfFreedom mixing degrees of freedom, must be &gt;= 2
-     * @return tail-mixed technique
+     * @param degreesOfFreedom 混合的自由度，必须为&gt;=2
+     * @return 混合尾部技术
      * @since 0.26.1
      */
     default MonteCarloMethod withStudentTScaleMixing(int degreesOfFreedom) {

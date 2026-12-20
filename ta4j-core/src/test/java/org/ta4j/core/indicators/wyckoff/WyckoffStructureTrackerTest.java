@@ -19,14 +19,14 @@ public class WyckoffStructureTrackerTest extends AbstractIndicatorTest<BarSeries
     private BarSeries series;
 
     /**
-     * Creates a new WyckoffStructureTrackerTest instance.
+     * 创建一个新的 WyckoffStructureTrackerTest 实例。
      */
     public WyckoffStructureTrackerTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -39,7 +39,7 @@ public class WyckoffStructureTrackerTest extends AbstractIndicatorTest<BarSeries
     }
 
     /**
-     * Verifies that return empty snapshot for indices outside series.
+     * 验证对于系列之外的指数，返回值为空。
      */
     @Test
     public void shouldReturnEmptySnapshotForIndicesOutsideSeries() {
@@ -55,7 +55,7 @@ public class WyckoffStructureTrackerTest extends AbstractIndicatorTest<BarSeries
     }
 
     /**
-     * Verifies that track range and breakouts.
+     * 验证跟踪范围和突破行为。
      */
     @Test
     public void shouldTrackRangeAndBreakouts() {
@@ -77,7 +77,7 @@ public class WyckoffStructureTrackerTest extends AbstractIndicatorTest<BarSeries
     }
 
     /**
-     * Verifies that return empty snapshot when close is na n.
+     * 验证收盘价为 NaN 时返回空快照。
      */
     @Test
     public void shouldReturnEmptySnapshotWhenCloseIsNaN() {
@@ -92,7 +92,7 @@ public class WyckoffStructureTrackerTest extends AbstractIndicatorTest<BarSeries
     }
 
     /**
-     * Verifies that detect breakdown with tolerance and preserve range indices.
+     * 验证能够容忍的击穿情况，并保留区间指数。
      */
     @Test
     public void shouldDetectBreakdownWithToleranceAndPreserveRangeIndices() {
@@ -114,7 +114,7 @@ public class WyckoffStructureTrackerTest extends AbstractIndicatorTest<BarSeries
     }
 
     /**
-     * Verifies that cached snapshots refresh when the forming bar is replaced.
+     * 验证当形成的 K 线被替换时，缓存的快照能够更新。
      */
     @Test
     public void shouldRefreshSnapshotAfterFormingBarReplacement() {
@@ -137,7 +137,7 @@ public class WyckoffStructureTrackerTest extends AbstractIndicatorTest<BarSeries
     }
 
     /**
-     * Verifies that cached snapshots refresh after the retained window rolls.
+     * 验证缓存快照在保留的时间窗口结束后是否会刷新。
      */
     @Test
     public void shouldRefreshSnapshotAfterRollingWindowRemoval() {
@@ -156,7 +156,7 @@ public class WyckoffStructureTrackerTest extends AbstractIndicatorTest<BarSeries
     }
 
     /**
-     * Adds bar.
+     * 添加 K 线。
      */
     private void addBar(BarSeries target, double open, double high, double low, double close) {
         target.barBuilder().openPrice(open).highPrice(high).lowPrice(low).closePrice(close).volume(100).add();

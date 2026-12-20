@@ -7,69 +7,65 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Options controlling how windowed criterion analysis is resolved.
+ * 控制窗口化分析指标分析方式的选项。
  *
  * <p>
- * The default context is conservative and deterministic:
+ * 默认设置较为保守且具有确定性：
  * </p>
  * <ul>
  * <li>{@link MissingHistoryPolicy#STRICT}</li>
  * <li>{@link PositionInclusionPolicy#EXIT_IN_WINDOW}</li>
  * <li>{@link OpenPositionHandling#IGNORE}</li>
- * <li>no explicit anchor/as-of instant</li>
+ * <li>没有明确的锚点/当前状态</li>
  * </ul>
  *
- * @param missingHistoryPolicy    behavior when requested history is unavailable
- * @param positionInclusionPolicy policy used to include closed positions in the
- *                                window
- * @param openPositionHandling    handling strategy for open position at window
- *                                end; reuses the existing shared enum
- *                                {@link OpenPositionHandling} where
- *                                {@link OpenPositionHandling#IGNORE} excludes
- *                                open positions and
- *                                {@link OpenPositionHandling#MARK_TO_MARKET}
- *                                synthesizes window-end valuation
- * @param asOf                    optional anchor/as-of instant; when null, the
- *                                series end is used for lookback windows
+ * @param missingHistoryPolicy    在请求历史数据不可用时的行为
+ * @param positionInclusionPolicy 用于包含平仓的策略
+ * @param openPositionHandling    处理窗口结束时未平仓头寸的策略；重用现有的共享枚举
+ *                                {@link OpenPositionHandling}，其中
+ *                                {@link OpenPositionHandling#IGNORE}
+ *                                排除未平仓头寸，{@link OpenPositionHandling#MARK_TO_MARKET}
+ *                                则进行窗口结束后的估值
+ * @param asOf                    可选锚点/当前状态；当为 null 时，使用序列末尾作为回溯窗口
  * @since 0.22.4
  */
 public record AnalysisContext(MissingHistoryPolicy missingHistoryPolicy,
         PositionInclusionPolicy positionInclusionPolicy, OpenPositionHandling openPositionHandling, Instant asOf) {
 
     /**
-     * Policy for unavailable historical bars.
+     * 针对无法使用的历史 K 线制定相应的策略。
      *
      * @since 0.22.4
      */
     public enum MissingHistoryPolicy {
         /**
-         * Fail fast when requested window references unavailable series history.
+         * 当请求窗口引用不可用的系列历史时，能够快速失败。
          */
         STRICT,
         /**
-         * Intersect the requested window with available series history.
+         * 将请求的窗口与可用的历史数据相交集。
          */
         CLAMP
     }
 
     /**
-     * Policy controlling which closed positions are included in a window.
+     * 政策规定了哪些平仓操作应被纳入窗口中。
      *
      * @since 0.22.4
      */
     public enum PositionInclusionPolicy {
         /**
-         * Include a closed position when its exit index is inside the window.
+         * 当其平仓索引在窗口内时，包含一个已平仓头寸。
          */
         EXIT_IN_WINDOW,
         /**
-         * Include a closed position only when both entry and exit are in the window.
+         * 只有当进入和平仓都在窗口内时，才包含平仓操作。
          */
         FULLY_CONTAINED
     }
 
     /**
-     * Creates a default context.
+     * 创建默认上下文。
      *
      * @since 0.22.4
      */
@@ -78,7 +74,7 @@ public record AnalysisContext(MissingHistoryPolicy missingHistoryPolicy,
     }
 
     /**
-     * Validates the context.
+     * 验证上下文。
      */
     public AnalysisContext {
         Objects.requireNonNull(missingHistoryPolicy, "missingHistoryPolicy");
@@ -87,9 +83,9 @@ public record AnalysisContext(MissingHistoryPolicy missingHistoryPolicy,
     }
 
     /**
-     * Creates a default context.
+     * 创建默认上下文。
      *
-     * @return default window analysis context
+     * @return 默认的窗口分析上下文
      * @since 0.22.4
      */
     public static AnalysisContext defaults() {
@@ -97,10 +93,10 @@ public record AnalysisContext(MissingHistoryPolicy missingHistoryPolicy,
     }
 
     /**
-     * Returns a copy with a different missing-history policy.
+     * 返回一个具有不同缺失历史策略的副本。
      *
-     * @param policy the policy to use
-     * @return updated context
+     * @param policy 使用策略
+     * @return 更新后的上下文
      * @since 0.22.4
      */
     public AnalysisContext withMissingHistoryPolicy(MissingHistoryPolicy policy) {
@@ -109,10 +105,10 @@ public record AnalysisContext(MissingHistoryPolicy missingHistoryPolicy,
     }
 
     /**
-     * Returns a copy with a different position-inclusion policy.
+     * 返回一个具有不同持仓策略的副本。
      *
-     * @param policy the policy to use
-     * @return updated context
+     * @param policy 使用策略
+     * @return 更新后的上下文
      * @since 0.22.4
      */
     public AnalysisContext withPositionInclusionPolicy(PositionInclusionPolicy policy) {
@@ -121,10 +117,10 @@ public record AnalysisContext(MissingHistoryPolicy missingHistoryPolicy,
     }
 
     /**
-     * Returns a copy with a different open-position handling.
+     * 返回一个具有不同开仓处理方式的副本。
      *
-     * @param handling the handling to use
-     * @return updated context
+     * @param handling 使用的处理工具
+     * @return 更新后的上下文
      * @since 0.22.4
      */
     public AnalysisContext withOpenPositionHandling(OpenPositionHandling handling) {
@@ -133,11 +129,10 @@ public record AnalysisContext(MissingHistoryPolicy missingHistoryPolicy,
     }
 
     /**
-     * Returns a copy with a different anchor/as-of instant.
+     * 返回一个具有不同锚点/当前时间的副本。
      *
-     * @param asOf the anchor instant used by lookback windows, or null to use
-     *             series end
-     * @return updated context
+     * @param asOf 回看窗口所使用的锚点时刻，或为空以表示序列结束
+     * @return 更新后的上下文
      * @since 0.22.4
      */
     public AnalysisContext withAsOf(Instant asOf) {

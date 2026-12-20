@@ -38,7 +38,7 @@ import org.ta4j.core.indicators.helpers.ClosePriceIndicator;
 import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 
 /**
- * This class builds a traditional candlestick chart.
+ * 此类用于构建传统的 K 线图。
  */
 public class CandlestickChartWithChopIndicator {
     private static final int CHOP_INDICATOR_TIMEFRAME = 14;
@@ -56,10 +56,10 @@ public class CandlestickChartWithChopIndicator {
     static BarSeries series;
 
     /**
-     * Builds a JFreeChart OHLC dataset from a ta4j bar series.
+     * 从 ta4j 的 K 线序列中构建 JFreeChart OHLC 数据集。
      *
-     * @param series a bar series
-     * @return an Open-High-Low-Close dataset
+     * @param series K 线序列
+     * @return 一个开盘价-最高价-最低价-收盘价的数据集
      */
     private static OHLCDataset createOHLCDataset(BarSeries series) {
         final int nbBars = series.getBarCount();
@@ -85,10 +85,10 @@ public class CandlestickChartWithChopIndicator {
     }
 
     /**
-     * Builds an additional JFreeChart dataset from a ta4j bar series.
+     * 从 ta4j K 线序列中构建另一个 JFreeChart 数据集。
      *
-     * @param series a bar series
-     * @return an additional dataset
+     * @param series K 线序列
+     * @return 额外的数据集
      */
     private static TimeSeriesCollection createAdditionalDataset(BarSeries series) {
         ClosePriceIndicator indicator = new ClosePriceIndicator(series);
@@ -119,8 +119,7 @@ public class CandlestickChartWithChopIndicator {
     }
 
     /**
-     * Displays a chart in a frame. The frame is configured to avoid stealing focus
-     * when launched from tests or scripts.
+     * 在框架中显示图表。该框架被配置为在从测试或脚本中启动时避免焦点被窃取。
      *
      * @param ohlcDataset
      * @param xyDataset
@@ -128,31 +127,31 @@ public class CandlestickChartWithChopIndicator {
      */
     private static void displayChart(XYDataset ohlcDataset, XYDataset xyDataset, XYDataset chopSeries) {
         /*
-         * Create the chart
+         * 创建图表
          */
         CandlestickRenderer renderer = new CandlestickRenderer();
         XYPlot pricePlot = new XYPlot(ohlcDataset, xAxis, new NumberAxis("Price"), renderer);
         renderer.setAutoWidthMethod(CandlestickRenderer.WIDTHMETHOD_SMALLEST);
-        // volume dataset
+        // 成交量数据集
         pricePlot.setDataset(VOLUME_DATASET_INDEX, xyDataset);
         pricePlot.mapDatasetToRangeAxis(VOLUME_DATASET_INDEX, 0);
         // plot.setDomainAxis( xAxis );
         XYLineAndShapeRenderer renderer2 = new XYLineAndShapeRenderer(true, false);
         renderer2.setSeriesPaint(VOLUME_DATASET_INDEX, Color.blue);
         pricePlot.setRenderer(VOLUME_DATASET_INDEX, renderer2);
-        // Misc
+        // 其他
         pricePlot.setRangeGridlinePaint(Color.lightGray);
         pricePlot.setBackgroundPaint(Color.white);
         NumberAxis numberAxis = (NumberAxis) pricePlot.getRangeAxis();
         pricePlot.setDatasetRenderingOrder(DatasetRenderingOrder.FORWARD);
         renderer.setAutoWidthMethod(CandlestickRenderer.WIDTHMETHOD_SMALLEST);
-        // Misc
+        // 其他
         pricePlot.setRangeGridlinePaint(Color.lightGray);
         pricePlot.setBackgroundPaint(Color.white);
         numberAxis.setAutoRangeIncludesZero(false);
         pricePlot.setDatasetRenderingOrder(DatasetRenderingOrder.FORWARD);
-        // secondary study plot
-        indicatorXYPlot = new XYPlot( /* null, xAxis, yAxis, renderer */);
+        // 次要研究图
+        indicatorXYPlot = new XYPlot( /* null、x 轴、y 轴、渲染器 */);
         indicatorXYPlot.setDataset(chopSeries);
         indicatorXYPlot.setRangeAxis(0, new NumberAxis(""));
         indicatorXYPlot.setRenderer(0, new XYLineAndShapeRenderer());
@@ -171,17 +170,17 @@ public class CandlestickChartWithChopIndicator {
         combinedPlot.add(pricePlot, 70);
         combinedPlot.add(indicatorXYPlot, 30);
 
-        // Now create the chart that contains the combinedPlot
+        // 现在创建包含 combinedPlot 的图表。
         combinedChart = new JFreeChart("Bitstamp BTC price with Chop indicator", null, combinedPlot, true);
         combinedChart.setBackgroundPaint(Color.LIGHT_GRAY);
 
-        // combinedChartPanel to contain combinedChart
+        // combinedChartPanel 到包含 combinedChart
         combinedChartPanel = new ChartPanel(combinedChart);
         combinedChartPanel.setLayout(new GridLayout(0, 1));
         combinedChartPanel.setBackground(Color.LIGHT_GRAY);
         combinedChartPanel.setPreferredSize(new Dimension(740, 300));
 
-        // Application frame
+        // 应用框架
         ApplicationFrame frame = new ApplicationFrame("Ta4j example - Candlestick chart");
         frame.setContentPane(combinedChartPanel);
         frame.pack();
@@ -191,7 +190,7 @@ public class CandlestickChartWithChopIndicator {
         frame.setAlwaysOnTop(false);
         frame.setAutoRequestFocus(false);
 
-        // CHOP oscillator upper/lower threshold guidelines
+        // CHOP 振荡器上下阈值标准
         XYLineAnnotation lineAnnotation = new XYLineAnnotation(
                 (double) series.getFirstBar().getBeginTime().toEpochMilli(), CHOP_LOWER_THRESHOLD,
                 (double) series.getLastBar().getEndTime().toEpochMilli(), CHOP_LOWER_THRESHOLD, dashedThinLineStyle,
@@ -208,19 +207,19 @@ public class CandlestickChartWithChopIndicator {
     public static void main(String[] args) {
         series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
         /*
-         * Create the OHLC dataset from the data series
+         * 从数据序列中创建 OHLC 数据集
          */
         OHLCDataset ohlcDataset = createOHLCDataset(series);
         /*
-         * Create volume dataset
+         * 创建成交量数据集
          */
         TimeSeriesCollection xyDataset = createAdditionalDataset(series);
         /*
-         * add the CHOP Indicator
+         * 添加 CHOP 指标
          */
         TimeSeriesCollection chopSeries = createChopDataset(series);
         /*
-         * Display the chart
+         * 显示图表
          */
         displayChart(ohlcDataset, xyDataset, chopSeries);
     }

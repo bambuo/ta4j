@@ -11,16 +11,12 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Detects bearish Renko sequences where price has fallen by a configured number
- * of bricks since the previous close.
+ * 能够检测出价格自上一个收盘点以来已下跌了配置数量的砖块的看跌 Renko 序列。
  *
  * <p>
- * A Renko brick is produced whenever price moves by the configured point size.
- * According to <a href=
- * "https://www.investopedia.com/terms/r/renkochart.asp">Investopedia</a>,
- * consecutive bearish bricks emphasise persistent downward pressure. This
- * indicator signals {@code true} once the number of consecutive bearish bricks
- * equals or exceeds the configured threshold.
+ * 每当价格变动到配置好的点差时，就会生成一块 Renko 砖块。 根据<a href=
+ * "https://www.investopedia.com/terms/r/renkochart.asp">Investopedia</a>，连续的下跌趋势砖块表明持续的下行压力。当连续下跌趋势砖块的数量达到或超过配置的阈值时，该指标会发出
+ * {@code true} 信号。
  *
  * @since 0.19
  */
@@ -30,10 +26,10 @@ public class RenkoDownIndicator extends CachedIndicator<Boolean> {
     private final int brickCount;
 
     /**
-     * Creates an indicator that signals after a single bearish Renko brick.
+     * 创建一个指标，在出现单个下跌的 Renko 砖形走势后发出信号。
      *
-     * @param priceIndicator price series to build bricks from
-     * @param pointSize      the brick size expressed in price units
+     * @param priceIndicator 用于构建砖块的价格序列
+     * @param pointSize      以价格单位表示的砖块大小
      *
      * @since 0.19
      */
@@ -42,12 +38,11 @@ public class RenkoDownIndicator extends CachedIndicator<Boolean> {
     }
 
     /**
-     * Creates an indicator that requires a custom number of consecutive bearish
-     * bricks before signalling.
+     * 创建一个指标，该指标要求在出现连续多个下跌趋势信号后才会发出信号。
      *
-     * @param priceIndicator price series to build bricks from
-     * @param pointSize      the brick size expressed in price units
-     * @param brickCount     number of bearish bricks required to signal
+     * @param priceIndicator 用于构建砖块的价格序列
+     * @param pointSize      以价格单位表示的砖块大小
+     * @param brickCount     发出信号所需的下跌砖块数量
      *
      * @since 0.19
      */

@@ -10,10 +10,9 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * Criterion outside {@code org.ta4j.core.criteria} that records whether
- * deserialization initialized or constructed it. Tests must only reference this
- * class through {@code ExternalCriterionProbe.class} and {@link Probe}, so it
- * stays uninitialized unless deserialization initializes it.
+ * Criterion outside {@code org.ta4j.core.criteria}，用于记录反序列化初始化或构造时的情况。测试只能通过
+ * {@code ExternalCriterionProbe.class} 和 {@link Probe}
+ * 引用此类，因此除非在反序列化过程中初始化，否则它保持未初始化状态。
  */
 public final class ExternalCriterionProbe implements AnalysisCriterion {
 

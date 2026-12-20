@@ -51,7 +51,7 @@ public class MutualInformationIndicatorTest extends AbstractIndicatorTest<Indica
         Indicator<Num> first = indicator(series, 1, 2, 3, 4, 5);
         Indicator<Num> second = indicator(series, 5, 3, 1, 4, 2);
 
-        // A dense histogram would need Integer.MAX_VALUE^2 joint cells here.
+        // 一个密集的直方图在这里需要 Integer.MAX_VALUE^2 个联合单元格。
         MutualInformationIndicator mutualInformation = new MutualInformationIndicator(first, second, 5,
                 Integer.MAX_VALUE);
 
@@ -159,19 +159,19 @@ public class MutualInformationIndicatorTest extends AbstractIndicatorTest<Indica
 
     @Test
     public void nonTerminatingBinWidthReturnsNaN() {
-        // (1 - 0) / 3 has no exact decimal expansion
+        // (1 - 0) / 3 没有精确的小数展开形式
         assertSame(NaN, unlimitedMutualInformation(4, 3, "0", "1", "0", "1").getValue(3));
     }
 
     @Test
     public void nonTerminatingBinCoordinateReturnsNaN() {
-        // the width 3 / 2 = 1.5 is exact, but the coordinate of 1 is 1 / 1.5
+        // 宽度 3/2 等于 1.5，但是坐标 1 的值为 1/1.5。
         assertSame(NaN, unlimitedMutualInformation(3, 2, "0", "1", "3").getValue(2));
     }
 
     @Test
     public void nonTerminatingProbabilityReturnsNaN() {
-        // the width and coordinates are exact, but two of three samples share a bin
+        // 宽度和坐标都是精确的，但三个样本中有两个属于同一个区间。
         assertSame(NaN, unlimitedMutualInformation(3, 2, "0", "0", "1").getValue(2));
     }
 
@@ -182,9 +182,9 @@ public class MutualInformationIndicatorTest extends AbstractIndicatorTest<Indica
         Indicator<Num> binary = indicator(unlimited, series, "0", "0", "1", "1");
         Indicator<Num> alternating = indicator(unlimited, series, "0", "1", "0", "1");
 
-        // every probability ratio is exactly 1, so ln(1) = 0 needs no rounding
+        // 每个概率比率都恰好为 1，因此 ln(1) = 0 无需四舍五入。
         assertNumEquals(0, new MutualInformationIndicator(binary, alternating, 4, 2).getValue(3));
-        // the probabilities are exact, but ln(2) has no exact decimal expansion
+        // 概率值是精确的，但 ln(2)没有精确的十进制展开形式
         assertSame(NaN, new MutualInformationIndicator(binary, binary, 4, 2).getValue(3));
     }
 

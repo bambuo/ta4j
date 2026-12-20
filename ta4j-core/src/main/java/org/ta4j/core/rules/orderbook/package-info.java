@@ -2,19 +2,14 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Ordinary boolean readiness guards for immutable L2 observations. Compose
- * {@link org.ta4j.core.rules.orderbook.OrderBookReadyRule} with existing
- * threshold and price/volume rules; no new rule or strategy framework is
- * required.
+ * 为不可变的L2 观测值提供普通的布尔准备保护。将
+ * {@link org.ta4j.core.rules.orderbook.OrderBookReadyRule}
+ * 与现有的阈值和价格/成交量规则相结合；不需要新的规则或策略框架。
  *
  * <p>
- * Missing measurements follow ordinary boolean semantics: negating an
- * unavailable comparison can yield true. Keep readiness outside the negation,
- * for example {@code ready.and(condition.negation())}. The source owns causal
- * availability and freshness; readiness checks synchronization, normal
- * two-sided quotes and the requested known depth. Locked quotes are valid;
- * complete sides may end before the requested depth without inventing tail
- * liquidity.
+ * 缺失的测量值遵循常规的布尔语义：否定一个不可用的比较结果仍然可以返回真值。例如，将“就绪”状态保留在否定语句之外，即
+ * {@code ready.and(condition.negation())}。来源决定了因果可用性和新鲜度；就绪检查会同步处理双向引用以及所要求的已知深度。被锁定的引用是有效的；
+ * 在要求的深度之前，可能只能完成部分交易，而无法创造尾部流动性。
  *
  * @since 0.28.1
  */

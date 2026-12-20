@@ -48,7 +48,7 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(100, 110, 104.5, 114.95, 100, 95)
                 .build();
-        // Gross returns 1.10, 1.10, 0.95: mu = 1.05, sigma^2 = 0.005.
+        // 总收益率为 1.10、1.10、0.95：mu = 1.05，sigma^2 = 0.005。
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
                 Trade.buyAt(2, series), Trade.sellAt(3, series), Trade.buyAt(4, series), Trade.sellAt(5, series));
 
@@ -93,9 +93,9 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void extremeGrossReturnsScoreZero() {
-        // Both gross returns equal MAX / 1e-300: DoubleNum overflows the
-        // return, the mean becomes non-finite and the criterion scores zero;
-        // DecimalNum stays finite with zero variance (also zero).
+        // 两种毛收益均等于 MAX / 1e-300：DoubleNum 溢出
+        // 返回时，平均值变为非有限值，分析指标分数为零；
+        // DecimalNum 保持有限，且方差为零（即为零）。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1e-300, Double.MAX_VALUE, 1e-300, Double.MAX_VALUE)
                 .build();
@@ -108,9 +108,8 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void wideFiniteDispersionDoesNotOverflowSquaring() {
-        // Gross returns 1e200 and 2e200 with limits 0 and 3e200: population
-        // sigma is 5e199 and Cpk is 1, but each naive squared deviation
-        // overflows DoubleNum; the normalized computation must not collapse.
+        // 毛收益为 1e200 和 2e200，限制为 0 和 3e200：总体标准差 为 5e199，Cpk 为 1，但每个简单的平方偏差
+        // 溢出 DoubleNum; 规范化计算不得崩溃。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 1e200, 2, 4e200).build();
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
                 Trade.buyAt(2, series), Trade.sellAt(3, series));
@@ -136,9 +135,8 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void meanOverflowDoesNotCollapseCapability() {
-        // Gross returns 1e308 and 1.4e308 with limits 0 and 1.7e308: Cpk is
-        // 5/6, but the naive mean sum overflows DoubleNum to infinity; the
-        // decimal-space mean recovery must preserve the score.
+        // 毛收益率 1e308 和 1.4e308，上限分别为 0 和 1.7e308：Cpk 是
+        // 5/6，但简单的平均和会导致 DoubleNum 溢出到无穷大；以十进制表示的平均值恢复必须保持分数不变。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 1e308, 1, 1.4e308).build();
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
                 Trade.buyAt(2, series), Trade.sellAt(3, series));
@@ -149,11 +147,9 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void adjacentMaximumReturnsRecoverOverflowingMeanInDecimal() {
-        // The two finite long returns are adjacent doubles whose sum overflows.
-        // Averaging after normalizing each return by MAX rounds both normalized
-        // values to a mean of 1 and yields the wrong Cpk (about 4.25e15). For two
-        // observations, population sigma is half their absolute difference, so
-        // (x1 + x2) / (3 * |x1 - x2|) independently gives approximately 6.00e15.
+        // 两个有限的长期收益率是相邻的双数，其和溢出。
+        // 在将每个返回值按最大值进行标准化后计算平均值时，两个标准化值都变为均值 1，但得到的 Cpk 值却错误（约为
+        // 4.25e15）。对于两个观测值，总体σ是它们绝对差的一半，因此(x1 + x2) / (3 * |x1 - x2|)的结果大约为 6.00e15。
         double upperReturn = Double.MAX_VALUE;
         double lowerReturn = Math.nextDown(upperReturn);
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
@@ -175,19 +171,16 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
             assertTrue(capability.isGreaterThan(numOf(5.9e15)));
             assertTrue(capability.isLessThan(numOf(6.1e15)));
         } else {
-            // Default DecimalNum precision narrows both input doubles to the same
-            // value before criterion evaluation, so its honest result remains the
-            // zero-dispersion convention rather than entering mean recovery.
+            // 默认 DecimalNum 的精确度在分析指标之前会将两个输入的双精度数转换为相同的值，因此其最终结果仍然遵循零分散规则，而不是进入均值恢复。
             assertTrue(capability.isZero());
         }
     }
 
     @Test
     public void threeSigmaOverflowKeepsFiniteCapability() {
-        // Gross returns 1e307 and 1.7e308 with limits 0 and 1.79e308: mean
-        // 9e307 and sigma 8e307 are finite, but 3 * sigma overflows DoubleNum;
-        // the overflow-safe per-ratio scaling must keep Cpk at 89/240 instead
-        // of collapsing both ratios to zero.
+        // 总收益率为 1e307 到 1.7e308，上限为 0 到 1.79e308：平均值
+        // 9e307 和 sigma 8e307 都是有限的，但是 3 * sigma 会导致溢出，结果为 DoubleNum；
+        // 超出安全范围的每比率缩放必须保持 Cpk 为 89/240，而不是使两个比率都降为零。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 1e307, 1, 1.7e308).build();
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
                 Trade.buyAt(2, series), Trade.sellAt(3, series));
@@ -198,11 +191,10 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void subUnitSigmaKeepsFiniteCapability() {
-        // Gross returns 0.5 and 1.5 with a one-sided lower limit of
-        // -Double.MAX_VALUE: mean 1 and sigma 0.5 push the numerator to MAX,
-        // so dividing by sigma first overflows even though the final Cpk
-        // (MAX / 1.5) is representable; dividing by three first keeps it
-        // finite.
+        // 毛收益为 0.5 和 1.5，并有一个单边下限
+        // -Double.MAX_VALUE: 均值为 1，标准差为 0.5 时，分子会达到最大值，
+        // 所以先除以 sigma，即使最终 Cpk 会溢出
+        // (MAX / 1.5)是可以表示的数值；先将其除以三可以使其保持有限。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 0.5, 1, 1.5).build();
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
                 Trade.buyAt(2, series), Trade.sellAt(3, series));
@@ -219,10 +211,9 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void limitDistanceOverflowKeepsFiniteCapability() {
-        // Gross returns 5e307 and 1.5e308 with a one-sided lower limit of
-        // -1e308: mean 1e308 and sigma 5e307 make mean - lsl overflow to
-        // +Infinity even though the true Cpk is 4/3; the scale-aware
-        // per-ratio form must keep the capability finite.
+        // 毛收益为 5e307，同时达到 1.5e308，且有一个单侧下限为
+        // -1e308：平均值 1e308，标准差 5e307，使得平均值-lsl 溢出
+        // +尽管真实的 Cpk 为 4/3，但规模感知的每比率形式必须保持能力为有限值。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 5e307, 1, 1.5e308).build();
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
                 Trade.buyAt(2, series), Trade.sellAt(3, series));
@@ -236,11 +227,10 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void limitOverflowKeepsFiniteCapability() {
-        // Gross returns 1e307 and 1.7e308 with a one-sided lower limit of
-        // -1e400: DoubleNum converts the limit itself to -Infinity before any
-        // subtraction, collapsing the finite Cpk (about 4.17e91) to
-        // +Infinity; the raw limit must be scaled against the deviation scale
-        // before narrowing.
+        // 毛收益为 1e307 和 1.7e308，单边的下限为
+        // -1e400: DoubleNum 在采取任何行动之前，将限制值直接设置为-Infinity
+        // 将有限的 Cpk（约 4.17e91）缩放到
+        // +无限；在缩小之前，必须根据偏差比例对原始限制进行缩放。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 1e307, 1, 1.7e308).build();
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
                 Trade.buyAt(2, series), Trade.sellAt(3, series));
@@ -255,10 +245,9 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void twoSidedLimitOverflowKeepsFiniteCapability() {
-        // With both limits outside the double range, the upper side is the
-        // binding one and both must be normalized against the deviation scale
-        // before narrowing: Cpk = (1e400 - 9e307) / (1.7e308 * 3 * sigma)
-        // is about 4.17e91, not infinity.
+        // 当两个限制都超出双范围时，上限是限制值，两者都必须根据偏差比例进行归一化。
+        // 在缩小之前：Cpk = (1e400 - 9e307) / (1.7e308 * 3 * sigma)
+        // 数值约为 4.17e91，而非无穷大。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 1e307, 1, 1.7e308).build();
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
                 Trade.buyAt(2, series), Trade.sellAt(3, series));
@@ -273,11 +262,9 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void unrepresentableLimitScalesThroughFullDenominator() {
-        // Gross returns 1 and -1 with a lower limit of -2e308: the limit
-        // overflows DoubleNum, and scaling it by the deviation scale alone
-        // still overflows even though the true Cpk (2e308 / 3, about
-        // 6.67e307) is representable; the raw limit must be divided by the
-        // complete 3 * sigma denominator before narrowing.
+        // 毛收益为 1 和-1，下限为-2e308：这个下限会超出 DoubleNum，即使仅通过偏差比例来缩放，仍然会超出范围，尽管真实的 Cpk 为(2e308
+        // / 3，大约
+        // 6.67e307)是可以表示的；在缩小之前，必须先将原始限制值除以完整的 3*西格玛分母。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2, 1, 2).build();
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
                 Trade.sellAt(2, series), Trade.buyAt(3, series));
@@ -292,11 +279,9 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void subUnitScaleDistanceOverflowFallsBackToProductDenominator() {
-        // Gross returns 0.4 and -0.4 with a lower limit of 1.7e308: the
-        // finite distance divides to -4.25e308 through the sub-unit deviation
-        // scale alone (overflow) even though the full Cpk (-1.7e308 / 1.2)
-        // is representable; the fallback must divide once by the scale * 3 *
-        // scaledSigma product.
+        // 毛收益为 0.4 和-0.4，下限为 1.7e308：即使仅考虑子单位偏差，有限距离也能达到-4.25e308（溢出）。而完整的 Cpk
+        // 值为-1.7e308 / 1.2。
+        // 可以表示；回退值必须除以比例 * 3 * scaledSigma 的乘积。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 1.4, 0.5, 0.7).build();
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
                 Trade.sellAt(2, series), Trade.buyAt(3, series));
@@ -311,12 +296,10 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void hugeOpposingReturnsKeepFiniteCapability() {
-        // Three long positions earning MAX and one short position losing
-        // (2 - MAX) give a mean near MAX / 2 and a population sigma of
-        // sqrt(3) / 2 * MAX. Subtracting the mean from the losing return
-        // overflows DoubleNum (|2 - MAX - MAX / 2| = 1.5 * MAX), so the
-        // deviation pass must scale before subtracting; the true Cpk with
-        // limits 0 and MAX is 1 / (3 * sqrt(3)).
+        // 三个盈利的多头持仓，每个盈利额为 MAX，以及一个亏损的空头持仓，其亏损额为(2 - MAX)。这样的组合产生的平均盈利接近 MAX/2，其标准差为
+        // sqrt(3)/2 * MAX。将平均盈利从亏损收益中减去，即可得到最终的收益。
+        // 溢出 DoubleNum(|2 - MAX - MAX / 2| = 1.5 * MAX)，所以
+        // 偏差值必须经过缩放后，再减去；在 0 和 MAX 的限制下，真实的 Cpk 为 1 / (3 * sqrt(3))。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1, Double.MAX_VALUE, 1, Double.MAX_VALUE, 1, Double.MAX_VALUE, 1, Double.MAX_VALUE)
                 .build();
@@ -334,15 +317,11 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void closeSpecificationDistanceKeepsPositiveCapability() {
-        // Three gross returns at 3.0452032506296296e261 and one at the USL
-        // 3.04520325062963e261: the two differ by only one double ulp
-        // (4.37e245), so dividing each operand by three before subtracting
-        // rounds both to the same value and collapses the upper capability to
-        // zero even though the distance is positive and representable.
-        // Same-sign operands must be subtracted before scaling. DoubleNum
-        // keeps the one-ulp distance and must score a positive capability;
-        // DecimalNum's default 16-digit precision rounds both prices to the
-        // same value, so its honest score is the zero-dispersion zero.
+        // 三个总收入分别为 3.0452032506296296e261 和另一个为 3.04520325062963e261：这两个数值仅相差一个双
+        // ulp（4.37e245），因此在进行减法运算之前，将每个操作数除以三，结果会四舍五入为相同的值。这样一来，即使差值为正且可表示，也能将最高有效位降至零。
+        // 同符号的操作数在缩放之前必须先相减。DoubleNum
+        // 保持一定的最小距离，并且必须获得积极的评分能力；
+        // DecimalNum 的默认 16 位精度会将两个价格四舍五入到相同的值，因此其诚实得分是零分散度零。
         double mean = 3.0452032506296296e261;
         double usl = 3.04520325062963e261;
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
@@ -365,14 +344,10 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void subnormalDispersionKeepsFinitePositiveCapability() {
-        // Four MIN_VALUE gross returns and one 2 * MIN_VALUE return: the mean
-        // (1.2 * MIN_VALUE) and deviation scale are subnormal, so the raw
-        // population sigma underflows to zero under DoubleNum when
-        // materialized and any ratio through it becomes NaN. The normalized
-        // domain must keep the capability finite and positive; the exact
-        // value differs by factory (DoubleNum rounds the mean down to
-        // MIN_VALUE, DecimalNum keeps 1.2 * MIN_VALUE), so only finiteness
-        // and a sensible positive bound are asserted.
+        // 四个 MIN_VALUE 毛收益和一个 2 * MIN_VALUE 收益：平均值（1.2 * MIN_VALUE）和偏差规模均低于正常水平，因此在
+        // DoubleNum 条件下，原始总体的西格玛下限趋近于零，而通过它的任何比率都变为 NaN。标准化后……
+        // 领域必须保持有限且为正的值；具体数值由工厂决定（DoubleNum 将平均值向下取整至 MIN_VALUE，DecimalNum 保留 1.2 *
+        // MIN_VALUE），因此仅要求有限性和一个合理的正值范围。
         double min = Double.MIN_VALUE;
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1, min, 1, min, 1, min, 1, min, 1, 2 * min)
@@ -391,12 +366,10 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void grossReturnRatioOverflowKeepsRepresentableCapability() {
-        // Entry 1e-300 and exit 1e300 / 2e300 produce gross returns 1e600 and
-        // 2e600: both ratios overflow DoubleNum to infinity, but the mean
-        // (1.5e600), dispersion (0.5e600) and one-sided Cpk against LSL 0
-        // (1) are all representable. The decimal-space recovery from the raw
-        // prices must preserve the score instead of zeroing it. DecimalNum
-        // keeps the ratios finite, so its honest score is the same 1.
+        // 进入 1e-300 和平仓 1e300 / 2e300 分别产生总收益 1e600 和 2e600：两个比率都超过 DoubleNum
+        // 的无限大，但平均值（1.5e600）、离散度（0.5e600）以及针对 LSL 0（1）的单向 Cpk
+        // 都是可以表示的。从原始价格开始以小数位进行恢复时，必须保留得分而不是将其归零。DecimalNum
+        // 保持比例有限，因此其真实得分相同，为 1。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1e-300, 1e300, 1e-300, 2e300)
                 .build();
@@ -409,10 +382,8 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void mixedDirectionOverflowingRatiosPreserveCancellationResidual() {
-        // The exact multiplicative returns are 1e309 and 2 - 1e309. Their
-        // mean is 1 and sigma is approximately 1e309, so lower-only Cpk is
-        // approximately 1 / 3e309. Decimal recovery must retain the fixed
-        // short-return base through cancellation before narrowing to DoubleNum.
+        // 精确的乘法返回值分别为 1e309 和 2 - 1e309。它们的平均值为 1，标准差约为 1e309，因此仅下限的 Cpk 约为 1 /
+        // 3e309。十进制恢复必须在缩小到 DoubleNum 之前，通过取消操作来保留固定的短返回基数。
         NumFactory doubleFactory = DoubleNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(doubleFactory)
                 .withData(0.1, 1e308, 0.1, 1e308)
@@ -429,10 +400,8 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void grossReturnRatioUnderflowKeepsRepresentableCapability() {
-        // Entry 1e300 and exits 1e-308 / 2e-308 produce long gross returns
-        // 1e-608 and 2e-608. DoubleNum rounds both ratios to zero, but their
-        // one-sided Cpk against LSL 0 remains 1. DecimalNum keeps the ratios
-        // finite and yields the same score.
+        // Entry 1e300 和 exits 1e-308 / 2e-308 分别产生长期的总收益 1e-608 和 2e-608。DoubleNum
+        // 将这两个比率都舍入到零，但它们对 LSL 0 的单向 Cpk 仍然为 1。DecimalNum 保持这些比率有限，并得出相同的得分。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1e300, 1e-308, 1e300, 2e-308)
                 .build();
@@ -445,10 +414,8 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void shortGrossReturnRatioUnderflowKeepsRepresentableCapability() {
-        // Short entries 1e300 covered at 1e-308 / 2e-308 produce returns
-        // 2 - 1e-608 and 2 - 2e-608. DoubleNum rounds both to 2, but their
-        // one-sided Cpk against USL 2 remains 1. DecimalNum preserves the tiny
-        // ratios and yields the same score.
+        // 短仓开仓 1e300，平仓价格为 1e-308 / 2e-308，产生的收益率分别为 2 - 1e-608 和 2 - 2e-608。DoubleNum
+        // 的四舍五入结果均为 2，但它们对 USL 2 的单边 Cpk 仍为 1。DecimalNum 保留了微小的比例，并得到了相同的评分。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1e300, 1e-308, 1e300, 2e-308)
                 .build();
@@ -461,9 +428,8 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void shortGrossReturnRatioOverflowKeepsRepresentableCapability() {
-        // Short entries at 1e-300 covered at 1e300 / 2e300 produce
-        // multiplicative returns 2 - 1e600 and 2 - 2e600. Both overflow
-        // DoubleNum, while the one-sided Cpk against LSL -3e600 remains 1.
+        // 在 1e-300 的开仓情况下，当开仓幅度达到 1e300/2e300 时，产生的收益为 2 - 1e600 和 2 - 2e600。这两种情况都会导致
+        // DoubleNum 溢出，而针对 LSL -3e600 的单边 Cpk 值仍然为 1。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1e-300, 1e300, 1e-300, 2e300)
                 .build();
@@ -500,15 +466,11 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void limitJustBeyondDoubleRangeKeepsPositiveCapability() {
-        // Gross returns Double.MAX_VALUE and the next double below it with
-        // limits 0 and 1.79769313486231581e308: the USL overflows DoubleNum
-        // by about one ulp of the return scale, and dividing the limit and
-        // the mean by the same deviation scale rounds both quotients to the
-        // same double, collapsing the positive capability to zero; the raw
-        // decimal mean-to-limit distance must be narrowed once against the
-        // complete 3-sigma denominator instead. DecimalNum rounds both
-        // returns to the same 16-digit value, so its honest score is the
-        // zero-dispersion zero.
+        // 双倍的 Gross returns 等于 Double.MAX_VALUE，以及其下方的所有双精度数，这些双精度数的范围限制在 0 到
+        // 1.79769313486231581e308 之间。这种情况下，USL 的溢出会导致 DoubleNum 的返回值超出预期范围大约一个
+        // ulp。通过将这两个限制值以及平均值除以相同的误差范围，可以将这两个商值四舍五入到最接近的整数。
+        // 相同的双精度数值，将正值的能力降为零；原始的小数距离必须缩小，一次面对完整的 3 西格玛分母。DecimalNum 将两次返回值四舍五入到相同的 16
+        // 位数字，因此其真实得分是零离散度。
         double max = Double.MAX_VALUE;
         BigDecimal usl = new BigDecimal("1.79769313486231581E308");
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
@@ -523,9 +485,8 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
         assertTrue(Num.isFinite(capability));
         if (numFactory instanceof DoubleNumFactory) {
             assertTrue(capability.isPositive());
-            // The true Cpk is about 0.26 (a unit-of-one-ulp distance over a
-            // unit-of-one-ulp dispersion); bound it loosely to catch wildly
-            // wrong decimal-space narrowing without replicating internals.
+            // 真正的 Cpk 约为 0.26（一个单位-ulp 距离）
+            // 单位一 ulp 离散度）；将其松散地绑定，以捕捉极其错误的十进制空间缩小现象，而不复制内部结构。
             assertTrue(capability.isGreaterThan(numOf(0.05)));
             assertTrue(capability.isLessThan(numOf(2)));
         } else {
@@ -535,11 +496,9 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void meanSummationIsOrderStableAcrossRecords() {
-        // Gross returns 1e16, 1 and -1e16: a naive left-to-right sum absorbs
-        // the unit return (1e16 + 1 = 1e16) and cancels to zero, collapsing
-        // the capability against a one-sided LSL of 0 to zero; the
-        // compensated summation must recover the unit return and keep the
-        // score positive and identical regardless of the trade order.
+        // 毛收益为 1e16，1 和-1e16：简单的从左到右求和方式能够体现
+        // 单位收益率（1e16 + 1 = 1e16）并抵消为零，导致数据缺失
+        // 针对单边 LSL 从 0 到零的情况；补偿求和必须恢复单位收益率，并且无论交易顺序如何，得分必须保持正值且保持不变。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1, 1e16, 1, 1, 1, -1e16)
                 .build();
@@ -558,10 +517,8 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void scaledVarianceSummationIsOrderStableAcrossRecords() {
-        // Precision-2 DecimalNum retains the ten 0.01 squared deviations
-        // only when they precede the two unit deviations under naive
-        // accumulation. Both records represent the same returns, so Cpk must
-        // be identical regardless of their position order.
+        // Precision-2 DecimalNum 仅在朴素积累条件下，当十个 0.01
+        // 的平方偏差位于两个单位偏差之前时，才会保留这些偏差。由于两个记录代表相同的收益率，因此 Cpk 必须相同，无论它们的顺序如何。
         NumFactory precisionTwo = DecimalNumFactory.getInstance(2);
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(precisionTwo)
                 .withData(1, 10, 1, -10, 1, 1, 1, -1, 1, 1, 1, -1, 1, 1, 1, -1, 1, 1, 1, -1, 1, 1, 1, -1)
@@ -591,10 +548,8 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void coarseFactoryRoundingKeepsPositiveSpecificationGap() {
-        // A precision-2 DecimalNum factory rounds the retained LSL 0.999
-        // onto the mean 1.0, collapsing the positive capability (about
-        // 0.0033) to zero: the raw limit must feed the distance before the
-        // factory narrows it. The two-sided case exercises the USL mirror.
+        // 一家精度为 2 的 DecimalNum 工厂将保留的 LSL 0.999 四舍五入到平均值 1.0，将正能力（约
+        // 0.0033）归零：原始限制必须能够容纳工厂在缩小范围之前的距离。双侧情况涉及美国限制值的镜像处理。
         NumFactory precisionTwo = DecimalNumFactory.getInstance(2);
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(precisionTwo).withData(1, 0.9, 1, 1.1).build();
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
@@ -616,11 +571,9 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void nonzeroRoundedLimitDistanceKeepsRawCapability() {
-        // A precision-2 DecimalNum factory rounds the retained LSL 0.944 to
-        // 0.94 without reaching the mean 1.0: the rounded distance 0.06
-        // scores Cpk about 0.20 while the raw 0.056 distance scores about
-        // 0.19. The finite nonzero branch must recover the raw distance too,
-        // not only the zero-gap branch. The USL 1.056 mirrors the case.
+        // 一个精度为 2 的 DecimalNum 工厂将保留的 LSL 0.944 舍入为 0.94，但并未达到平均值 1.0：舍入后的距离 0.06 的 Cpk
+        // 约为 0.20，而原始距离 0.056 的 Cpk 约为 0.19。有限的非零分支必须恢复原始距离，而不仅仅是零间隙分支。USL 1.056
+        // 的情况也是如此。
         NumFactory precisionTwo = DecimalNumFactory.getInstance(2);
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(precisionTwo).withData(1, 0.9, 1, 1.1).build();
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
@@ -658,12 +611,11 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void oversizedDecimalMeanWithRoundedLimitKeepsPositiveCapability() {
-        // A DecimalNum factory preserves means beyond the double range:
-        // gross returns 1e400 and 1.2e400 have mean 1.1e400, and a retained
-        // LSL written just below that mean rounds onto it at the factory
-        // precision. The zero-gap recovery must stay in decimal space; the
-        // former doubleValue() conversion produced Infinity and
-        // BigDecimal.valueOf(Infinity) threw instead of returning Cpk.
+        // A DecimalNum 工厂的保存能力超过双范围：
+        // gross returns 1e400 和 1.2e400 的平均值为 1.1e400，而保留的 LSL
+        // 在数值上略低于该平均值，因此在工厂中会被四舍五入至该数值。
+        // 精度。零间隙恢复必须保持在小数空间内；之前的 doubleValue()转换产生了 Infinity，而
+        // BigDecimal.valueOf(Infinity)则抛出了 Cpk 而不是返回结果。
         NumFactory large = DecimalNumFactory.getInstance();
         BarSeries series = new BaseBarSeriesBuilder().withNumFactory(large).build();
         series.addBar(new MockBarBuilder(large).closePrice(large.one()).build());
@@ -689,7 +641,7 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
                 .build();
         TradingRecord record = boundedRecord(series, 2, 8);
 
-        // Gross returns [1.2, 1.05]: mean 1.125, sigma 0.075, both limit gaps 0.225.
+        // 毛收益[1.2, 1.05]：平均值 1.125，标准差 0.075，两个限制差距为 0.225。
         assertNumEquals(numFactory.one(), getCriterion(0.9, 1.35).calculate(series, record), 1e-12);
     }
 
@@ -700,7 +652,7 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
                 .build();
         TradingRecord record = boundedRecord(series, 8, 8);
 
-        // The source retains four closed positions, but none belongs to [8, 8].
+        // 源代码中保留了四个已平仓头寸，但没有任何一个属于[8, 8]。
         assertFalse(record.getPositions().isEmpty());
         assertNumEquals(0, getCriterion(0.9, 1.35).calculate(series, record));
     }
@@ -722,8 +674,7 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
     @Test
     @Timeout(value = 10, unit = TimeUnit.SECONDS)
     public void mixedDirectionExtremeLimitDoesNotExpandExactArithmetic() {
-        // Overflowing ratios force the decimal recovery path, where centering the
-        // limit on the mixed-direction return center used to be exact.
+        // 超出范围的比率会迫使采用十进制恢复路径，而之前在混合方向返回中心处对限制的居中处理是精确的。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(0.1, 1e308, 0.1, 1e308)
                 .build();
@@ -747,7 +698,7 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
         TradingRecord reversedRecord = new BaseTradingRecord(Trade.buyAt(0, reversedSeries),
                 Trade.sellAt(1, reversedSeries), Trade.buyAt(2, reversedSeries), Trade.sellAt(3, reversedSeries));
 
-        // Gross returns [1, 3]: mean 2, sigma 1.
+        // 毛收益在[1, 3]范围内：平均值 2，标准差 1。
         assertExactCpk("1", new ProcessCapabilityCriterion(-1).calculate(series, record));
         assertExactCpk("1", new ProcessCapabilityCriterion(-1).calculate(reversedSeries, reversedRecord));
         assertExactCpk("0.5", new ProcessCapabilityCriterion(-1, 3.5).calculate(series, record));
@@ -778,8 +729,7 @@ public class ProcessCapabilityCriterionTest extends AbstractCriterionTest {
         TradingRecord shortRecord = new BaseTradingRecord(Trade.buyAt(0, shortSeries), Trade.sellAt(1, shortSeries),
                 Trade.sellAt(2, shortSeries), Trade.buyAt(3, shortSeries));
 
-        // 2/3, an irrational sqrt(2/3) sigma, a 1/3 short price ratio, and an
-        // exact operand span beyond the digit budget.
+        // 2/3，一个无理数根号 2/3 的西格玛，一个 1/3 的短价格比率，以及一个超出数字预算的精确操作跨度。
         assertEquals(NaN.NaN, new ProcessCapabilityCriterion(0).calculate(series, record));
         assertEquals(NaN.NaN, new ProcessCapabilityCriterion(0).calculate(threeReturns, threeReturnRecord));
         assertEquals(NaN.NaN, new ProcessCapabilityCriterion(0).calculate(shortSeries, shortRecord));

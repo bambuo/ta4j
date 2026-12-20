@@ -184,15 +184,15 @@ public class BinaryOperationIndicatorTest extends AbstractIndicatorTest<BinaryOp
 
         var result = BinaryOperationIndicator.quotient(left, right);
 
-        // Index 0: 10 / 2 = 5 (normal division)
+        // 索引 0：10 / 2 = 5（正常除法）
         assertNumEquals(5, result.getValue(0));
-        // Index 1: 20 / 0 = NaN (division by zero)
+        // 指数 1：20 / 0 = NaN（除以零）
         assertTrue(result.getValue(1).isNaN(), "Expected NaN at index 1 (division by zero)");
-        // Index 2: 30 / 5 = 6 (normal division)
+        // 索引 2：30 / 5 = 6（正常除法）
         assertNumEquals(6, result.getValue(2));
-        // Index 3: 40 / 0 = NaN (division by zero)
+        // 索引 3：40 / 0 = NaN（除以零）
         assertTrue(result.getValue(3).isNaN(), "Expected NaN at index 3 (division by zero)");
-        // Index 4: 50 / 10 = 5 (normal division)
+        // 索引 4：50 / 10 = 5（正常比例）
         assertNumEquals(5, result.getValue(4));
     }
 
@@ -203,7 +203,7 @@ public class BinaryOperationIndicatorTest extends AbstractIndicatorTest<BinaryOp
 
         var result = BinaryOperationIndicator.quotient(indicator, 0);
 
-        // All indexes should be NaN when dividing by zero
+        // 所有指数在除以零时应为 NaN。
         assertTrue(result.getValue(0).isNaN(), "Expected NaN at index 0 (division by zero)");
         assertTrue(result.getValue(1).isNaN(), "Expected NaN at index 1 (division by zero)");
         assertTrue(result.getValue(2).isNaN(), "Expected NaN at index 2 (division by zero)");

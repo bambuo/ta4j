@@ -12,7 +12,7 @@ import org.ta4j.core.indicators.RecursiveCachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * DeMark Reversal Indicator.
+ * DeMark 反转指标。
  *
  * @see <a href=
  *      "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/pivot-points">
@@ -28,14 +28,12 @@ public class DeMarkReversalIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * Calculates the DeMark reversal for the corresponding pivot level.
+     * 计算对应支撑位的 DeMark 反转点。
      *
-     * @param pivotPointIndicator the {@link DeMarkPivotPointIndicator} for this
-     *                            reversal
-     * @param level               the {@link DeMarkPivotLevel} for this reversal
-     *                            (RESISTANT, SUPPORT)
+     * @param pivotPointIndicator 此次反转的 {@link DeMarkPivotPointIndicator}
+     * @param level               此反转的 {@link DeMarkPivotLevel} 值（抵抗位，支撑位）。
      */
     public DeMarkReversalIndicator(DeMarkPivotPointIndicator pivotPointIndicator, DeMarkPivotLevel level) {
         super(pivotPointIndicator.copy());
@@ -58,8 +56,7 @@ public class DeMarkReversalIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Reversal levels reference the same-index pivot value and carry no history
-     * dependence of their own, so the recursive default is opted out.
+     * 反转水平指的是相同的索引枢轴值，并且它们本身没有历史依赖性，因此递归默认设置被禁用。
      *
      * @return {@code false}
      */
@@ -69,12 +66,9 @@ public class DeMarkReversalIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * The underlying pivot look-back spans an unbounded number of bars, so the zero
-     * stable count would retain reversal values that still depend on evicted bars:
-     * the whole cache is discarded on head advance so that every retained index is
-     * recomputed from the bars that remain available. Declaring this through the
-     * explicit policy also resets recursive consumers, which cannot continue a
-     * chain across the rebaselined values.
+     * 基础 pivottable 的回放范围涵盖了无限多根 K 线，因此零稳定计数会保留那些仍然依赖于被移除的 K 线的反转值：
+     * 在窗口起点前移时，整个缓存会被丢弃，因此每个保留的索引都需要从剩余的 K
+     * 线中重新计算。通过明确的政策声明，还可以重置递归消费者，这些消费者无法在重新基准化的数值上继续延续链条。
      *
      * @return {@code true}
      */

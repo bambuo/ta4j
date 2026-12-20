@@ -13,31 +13,25 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Return state enriched with rough-volatility diagnostics and a cumulative
- * horizon variance term structure.
+ * 返回状态包含粗波动诊断信息以及累积的视野方差结构。
  *
  * <p>
- * The common return fields live in {@link #moments()}. For a stable state,
- * {@link #roughnessHurst()} is in {@code (0, 0.5)}, {@link #volOfVol()} is
- * non-negative, and entry {@code h - 1} of {@link #horizonVarianceForecasts()}
- * is the cumulative return variance forecast through horizon {@code h}. An
- * unstable state retains known observation provenance in its moments, uses
- * {@link NaN#NaN} for specialized scalars, and exposes an empty term structure.
+ * 常见的收益率字段位于 {@link #moments()} 中。 为了保持稳定状态，{@link #roughnessHurst()} 处于
+ * {@code (0, 0.5)} 状态，{@link #volOfVol()} 为非负值，而 {@code h - 1} 的开仓点为
+ * {@link #horizonVarianceForecasts()}，{@code h} 为时间范围内的累计收益率方差预测。
+ * 一种不稳定的状态在其存在时保留了已知的观测来源，使用 {@link NaN#NaN} 作为专用标量，并呈现一个空白的术语结构。
  *
- * @param moments                  validated log-return moments
- * @param roughnessHurst           bounded roughness exponent
- * @param volOfVol                 population standard deviation of the rolling
- *                                 log-volatility proxy
- * @param horizonVarianceForecasts cumulative variance forecasts for horizons
- *                                 {@code 1..n}
+ * @param moments                  通过校验的对数收益率统计矩
+ * @param roughnessHurst           有界粗糙度指数
+ * @param volOfVol                 滚动对数波动率代理的标准差
+ * @param horizonVarianceForecasts {@code 1..n} 时间范围内的累积方差预测
  * @since 0.23.1
  */
 public record RoughVolatilityForecastState(ReturnMoments moments, Num roughnessHurst, Num volOfVol,
         List<Num> horizonVarianceForecasts) implements ReturnMomentState {
 
     /**
-     * Creates validated rough-volatility state with defensive numeric
-     * normalization.
+     * 创建具有防御性数值标准化的验证过的粗波动状态。
      *
      * @since 0.23.1
      */
@@ -91,14 +85,13 @@ public record RoughVolatilityForecastState(ReturnMoments moments, Num roughnessH
     }
 
     /**
-     * Creates stable rough-volatility state.
+     * 创建稳定的高波动率状态。
      *
-     * @param moments                  stable log-return moments
-     * @param roughnessHurst           roughness exponent in {@code (0, 0.5)}
-     * @param volOfVol                 finite, non-negative log-volatility proxy
-     *                                 dispersion
-     * @param horizonVarianceForecasts non-empty cumulative variance term structure
-     * @return stable rough-volatility state
+     * @param moments                  稳定的对数收益率统计矩
+     * @param roughnessHurst           {@code (0, 0.5)} 中的粗糙度指数
+     * @param volOfVol                 有限的非负对数波动代理离散度。
+     * @param horizonVarianceForecasts 非空的累积方差结构
+     * @return 稳定的高波动率状态
      * @since 0.23.1
      */
     public static RoughVolatilityForecastState stable(ReturnMoments moments, Num roughnessHurst, Num volOfVol,
@@ -111,12 +104,11 @@ public record RoughVolatilityForecastState(ReturnMoments moments, Num roughnessH
     }
 
     /**
-     * Creates unavailable rough-volatility state while preserving observation
-     * provenance.
+     * 在保留观察来源的同时，创建不可用的粗波动状态。
      *
-     * @param index            source index
-     * @param observationCount observations incorporated by the estimator
-     * @return unstable log-return rough-volatility state
+     * @param index            来源索引
+     * @param observationCount 被估计器纳入的观测值。
+     * @return 不稳定的对数收益率与粗波动率状态
      * @since 0.23.1
      */
     public static RoughVolatilityForecastState unstable(int index, int observationCount) {

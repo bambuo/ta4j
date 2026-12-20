@@ -23,7 +23,7 @@ import org.ta4j.core.num.DoubleNumFactory;
 import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
-/** Kernel-lane contract of {@link MonteCarloPriceForecastIndicator}. */
+/** {@link MonteCarloPriceForecastIndicator} 的核型通道。 */
 public class MonteCarloKernelIndicatorTest {
 
     private static final double DOWN = Math.log(0.9);
@@ -74,8 +74,7 @@ public class MonteCarloKernelIndicatorTest {
                 .build();
         Num[] values = new Num[300];
         Arrays.fill(values, series.numFactory().numOf(UP));
-        // A return source whose unstable prefix is still finite: only the canonical
-        // stability boundary keeps origin 251 out of an accelerated batch.
+        // 一个返回源，其不稳定前缀仍然是有限的：只有规范稳定性边界才能保持 251 这个原始值，使其处于加速状态。
         FixedReturnIndicator returns = new FixedReturnIndicator(series, ReturnRepresentation.LOG, 1, values);
         MonteCarloPriceForecastIndicator forecast = MonteCarloPriceForecastIndicator
                 .builder(new ClosePriceIndicator(series),

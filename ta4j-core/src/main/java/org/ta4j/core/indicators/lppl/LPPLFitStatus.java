@@ -4,21 +4,21 @@
 package org.ta4j.core.indicators.lppl;
 
 /**
- * Outcome of one causal LPPL calibration and evaluation.
+ * 一次因果 LPPL 校准和评估的结果。
  *
  * @since 0.23.1
  */
 public enum LPPLFitStatus {
 
-    /** The configured trailing window is not available. */
+    /** 已配置的 trailing window 不可用。 */
     INSUFFICIENT_DATA,
 
-    /** The source window contains a missing, non-finite, or non-positive price. */
+    /** 源窗口中包含的报价缺失、非有限或非正值。 */
     INVALID_INPUT,
 
-    /** No finite model was produced within the configured optimizer budget. */
+    /** 在配置的优化器预算内，未能生成任何有限的模型。 */
     OPTIMIZER_FAILED,
 
-    /** Finite model parameters and evaluation diagnostics are available. */
+    /** 有限模型参数和评估诊断结果已提供。 */
     VALID
 }

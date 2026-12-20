@@ -17,12 +17,9 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
- * Extracts formatted text data from chart datasets for display in mouseover
- * tooltips.
+ * 从图表数据集中提取格式化文本数据，以便在鼠标悬停时显示在工具提示中。
  * <p>
- * This class handles different dataset types (OHLC, TimeSeries, XYSeries) and
- * formats them appropriately for display. It is designed to be testable
- * independently of the chart display infrastructure.
+ * 这个类处理不同的数据集类型（OHLC、TimeSeries、XYSeries），并适当地格式化它们以便显示。它的设计使得可以独立于图表显示基础设施进行测试。
  *
  * @since 0.19
  */
@@ -33,14 +30,12 @@ public final class ChartDataExtractor {
     private static final String DATE_FORMAT = "yyyy-MM-dd HH:mm:ss";
 
     /**
-     * Extracts formatted text representation of data from a chart dataset at the
-     * specified series and item indices.
+     * 从图表数据集中提取格式化文本表示的数据，位于指定的序列和项目索引位置。
      *
-     * @param dataset     the dataset to extract data from
-     * @param seriesIndex the index of the series within the dataset
-     * @param itemIndex   the index of the item within the series
-     * @return formatted text string, or null if extraction fails or data is not
-     *         available
+     * @param dataset     要提取数据的数据集
+     * @param seriesIndex 数据集内序列的索引
+     * @param itemIndex   系列中项目的索引
+     * @return 格式化文本字符串，如果提取失败或数据不可用时则输出空值
      */
     public String extractDataText(XYDataset dataset, int seriesIndex, int itemIndex) {
         if (dataset instanceof DefaultOHLCDataset ohlcDataset) {

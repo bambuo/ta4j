@@ -41,14 +41,14 @@ public class UpTrendIndicator extends AbstractIndicator<Boolean> {
     @Override
     public Boolean getValue(final int index) {
         Num strength = directionStrengthIndicator.getValue(index);
-        // Advance both direction chains while their current raw inputs still exist.
+        // 在当前的原始输入仍然存在的情况下，同时推进两个方向链。
         minusDIIndicator.getValue(index);
         plusDIIndicator.getValue(index);
         if (index < getCountOfUnstableBars()) {
             return false;
         }
 
-        // calculate trend excluding this bar
+        // 计算趋势，不包括这一根 K 线
         final int previousIndex = index - 1;
         return strength.isGreaterThan(strengthThreshold) && this.minusDIIndicator.getValue(previousIndex)
                 .isLessThan(this.plusDIIndicator.getValue(previousIndex));

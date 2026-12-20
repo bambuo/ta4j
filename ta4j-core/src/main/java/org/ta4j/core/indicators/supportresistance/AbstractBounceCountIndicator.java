@@ -18,13 +18,10 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Base class for support and resistance indicators that tally bounce-offs at
- * turning points.
+ * 这是一种用于识别转折点处反弹的支持与阻力指标的基础类。
  *
  * <p>
- * A bounce is recorded whenever the price direction flips (up-to-down or
- * down-to-up). The class groups these turning-point prices into configurable
- * buckets and returns the representative price of the most frequent bucket.
+ * 每当价格方向发生反转时（从上涨转为下跌，或從下跌轉為上漲），就會記錄一次波動。該類別將這些轉折點價格分為可配置的幾個區間，並返回最常見的區間的代表價格。
  *
  * @since 0.22.3
  */
@@ -37,10 +34,10 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     private transient int lastPrunedCacheBeginIndex;
 
     /**
-     * Constructor using {@link ClosePriceIndicator}.
+     * Constructor 使用 {@link ClosePriceIndicator}。
      *
-     * @param series     the backing bar series
-     * @param bucketSize the absolute bucket size for grouping bounce prices
+     * @param series     支持 K 线序列
+     * @param bucketSize 用于分组反弹价格的绝对桶大小
      * @since 0.22.3
      */
     protected AbstractBounceCountIndicator(BarSeries series, Num bucketSize) {
@@ -48,10 +45,10 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Constructor using a custom price indicator.
+     * 构造方法使用自定义价格指标
      *
-     * @param priceIndicator the price indicator to analyse
-     * @param bucketSize     the absolute bucket size for grouping bounce prices
+     * @param priceIndicator 要分析的价格指标
+     * @param bucketSize     用于分组反弹价格的绝对桶大小
      * @since 0.22.3
      */
     protected AbstractBounceCountIndicator(Indicator<Num> priceIndicator, Num bucketSize) {
@@ -59,12 +56,11 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Constructor with full configuration.
+     * 采用全配置构造方法
      *
-     * @param priceIndicator the price indicator to analyse
-     * @param lookbackCount  the number of bars to evaluate (non-positive for the
-     *                       full history)
-     * @param bucketSize     the absolute bucket size for grouping bounce prices
+     * @param priceIndicator 要分析的价格指标
+     * @param lookbackCount  需要评估的 K 线数量（对于整个历史记录，该数值为非正数）
+     * @param bucketSize     用于分组反弹价格的绝对桶大小
      * @since 0.22.3
      */
     protected AbstractBounceCountIndicator(Indicator<Num> priceIndicator, int lookbackCount, Num bucketSize) {
@@ -98,7 +94,7 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Calculates the indicator value at the requested index.
+     * 在请求的索引处计算指标值。
      */
     @Override
     protected Num calculate(int index) {
@@ -127,10 +123,9 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Returns the unstable warmup covering source indicator warmup plus the
-     * configured look-back window.
+     * 返回包含源指标预热时间以及配置好的回溯窗口的不稳定预热时间。
      *
-     * @return number of unstable bars
+     * @return 不稳定 K 线的数量
      * @since 0.22.3
      */
     @Override
@@ -140,12 +135,10 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Returns the index of the most recent bounce that belongs to the dominant
-     * bucket at the requested bar.
+     * 返回在请求的 K 线中，属于主导桶的最近一次反弹的索引。
      *
-     * @param index the bar index
-     * @return the most recent bounce index or {@code -1} when no bounce is
-     *         available
+     * @param index K 线索引
+     * @return 当没有反弹数据可用时，最新的反弹指数或 {@code -1}
      * @since 0.22.3
      */
     public int getBounceIndex(int index) {
@@ -154,7 +147,7 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Computes start index.
+     * 计算起始索引
      */
     private int computeStartIndex(int index, BarSeries series) {
         if (lookbackCount <= 0) {
@@ -165,7 +158,7 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Implements tally bounces.
+     * 实现计数反弹功能。
      */
     private List<PriceBucket> tallyBounces(int startIndex, int endIndex) {
         List<PriceBucket> buckets = new ArrayList<>();
@@ -217,7 +210,7 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Seeds previous index.
+     * 之前的索引种子。
      */
     private int seedPreviousIndex(int startIndex) {
         for (int i = startIndex - 1; i >= getBarSeries().getBeginIndex(); i--) {
@@ -230,7 +223,7 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Registers bounce.
+     * 记录反弹。
      */
     private void registerBounce(List<PriceBucket> buckets, Num bouncePrice, int bounceIndex) {
         for (PriceBucket bucket : buckets) {
@@ -242,7 +235,7 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Selects best bucket.
+     * 选择最佳桶位。
      */
     private PriceBucket selectBestBucket(List<PriceBucket> buckets) {
         PriceBucket best = null;
@@ -274,24 +267,19 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Indicates whether tied buckets should favour the lower price.
+     * 指示是否将捆绑桶给予较低的价格。
      *
-     * @return {@code true} to prefer lower prices, {@code false} to prefer higher
-     *         prices
+     * @return {@code true} 偏好较低的价格，{@code false} 偏好较高的价格
      * @since 0.22.3
      */
     protected abstract boolean preferLowerPriceOnTie();
 
     /**
-     * Indicates whether a direction change should be tallied as a bounce for this
-     * indicator.
+     * 该目标用于指示是否应将方向变化视为该指标的反弹。
      *
-     * @param previousDirection the direction before the flip ({@code 1} for up,
-     *                          {@code -1} for down)
-     * @param newDirection      the direction after the flip ({@code 1} for up,
-     *                          {@code -1} for down)
-     * @return {@code true} when the flip counts as a bounce, {@code false}
-     *         otherwise
+     * @param previousDirection 翻转前的方向（{@code 1} 表示上涨，{@code -1} 表示下跌）
+     * @param newDirection      翻转后的方向（{@code 1} 表示上涨，{@code -1} 表示下跌）
+     * @return {@code true} 当翻转为一次机会时，{@code false} 否则
      * @since 0.22.3
      */
     protected abstract boolean shouldRecordBounce(int previousDirection, int newDirection);
@@ -304,7 +292,7 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
         private final NumFactory numFactory;
 
         /**
-         * Implements price bucket.
+         * 实施价格区间策略。
          */
         private PriceBucket(Num initialPrice, int initialIndex, NumFactory numFactory) {
             this.anchorPrice = initialPrice;
@@ -315,7 +303,7 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
         }
 
         /**
-         * Implements try include.
+         * 实现尝试包括。
          */
         private boolean tryInclude(Num value, int index, Num bucketSize) {
             if (value.minus(anchorPrice).abs().isLessThanOrEqual(bucketSize)) {
@@ -329,21 +317,21 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
         }
 
         /**
-         * Returns the count.
+         * 返回计数。
          */
         private int getCount() {
             return count;
         }
 
         /**
-         * Returns the representative price.
+         * 返回代表价格。
          */
         private Num getRepresentativePrice() {
             return representativePrice;
         }
 
         /**
-         * Returns the last index.
+         * 返回最后一个索引。
          */
         private int getLastIndex() {
             return lastIndex;
@@ -351,7 +339,7 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Implements bounce index cache.
+     * 实现反弹指数缓存。
      */
     private Map<Integer, Integer> bounceIndexCache() {
         if (bounceIndexCache == null) {
@@ -361,7 +349,7 @@ public abstract class AbstractBounceCountIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Prunes bounce index cache.
+     * 修剪反弹指数缓存。
      */
     private void pruneBounceIndexCache(BarSeries series) {
         int beginIndex = series.getBeginIndex();

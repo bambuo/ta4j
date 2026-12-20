@@ -24,7 +24,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Regression tests for {@link ForceIndexIndicator}.
+ * {@link ForceIndexIndicator} 的回归测试。
  */
 public class ForceIndexIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> {
 
@@ -83,8 +83,8 @@ public class ForceIndexIndicatorTest extends AbstractIndicatorTest<BarSeries, Nu
 
     @Test
     public void matchesSpreadsheetReferenceValuesAcrossBullishBearishAndSidewaysScenarios() {
-        // Spreadsheet references were generated with:
-        // rawForce(i) = (close(i) - close(i-1)) * volume(i)
+        // 电子表格引用已生成：
+        // rawForce(i) = (收盘价(i) - 前一日收盘价(i-1)) * 成交量(i)
         // FI(i) = EMA(rawForce, 3)
         assertScenarioMatches(bullish(numFactory), BULLISH_EXPECTED);
         assertScenarioMatches(bearish(numFactory), BEARISH_EXPECTED);

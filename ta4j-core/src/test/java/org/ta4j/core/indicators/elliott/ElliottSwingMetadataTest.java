@@ -15,7 +15,7 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Tests for {@link ElliottSwingMetadata}.
+ * {@link ElliottSwingMetadata} 的测试。
  */
 class ElliottSwingMetadataTest {
 

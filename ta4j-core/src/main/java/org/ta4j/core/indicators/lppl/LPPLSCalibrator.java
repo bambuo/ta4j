@@ -14,36 +14,32 @@ import org.apache.commons.math3.optim.nonlinear.scalar.noderiv.NelderMeadSimplex
 import org.apache.commons.math3.optim.nonlinear.scalar.noderiv.SimplexOptimizer;
 
 /**
- * Filimonov-Sornette LPPLS calibration of one window and the Filter 1
- * qualification used by {@link LPPLSConfidenceScanIndicator}.
+ * Filimonov-Sornette LPPLS 校准的一个窗口，以及 {@link LPPLSConfidenceScanIndicator} 所使用的
+ * Filter 1 资格认证。
  *
  * <p>
- * Time is normalized so the first window bar is {@code t1 = 0} and the last is
- * {@code t2 = 1} ({@code dt = 1}). Only {@code (tc, m, omega)} are searched;
- * the linear parameters {@code A, B, C1, C2} are solved by ordinary least
- * squares for every candidate. A deterministic grid seeds the search and the
- * best {@value #REFINED_SEEDS} seeds are refined with Nelder-Mead. No random
- * sampling is used, so identical inputs always give identical fits.
+ * 时间被标准化，因此第一个窗口的 K 线是 {@code t1 = 0}，最后一个则是 {@code t2 = 1}（{@code dt = 1}）。只有
+ * {@code (tc, m, omega)} 被搜索到； 线性参数 {@code A, B, C1, C2}
+ * 通过普通最小二乘法为每个候选值求解。确定性网格作为搜索的起始点，而最佳的 {@value #REFINED_SEEDS} 起始点则通过
+ * Nelder-Mead 方法进行优化。没有使用随机采样，因此相同的输入总是产生相同的拟合结果。
  *
  * <p>
- * Because the search admits {@code tc} before {@code t2}, the model uses
- * {@code |tc - t|} (floored at {@value #DISTANCE_FLOOR}), as the reference
- * implementations do.
+ * 因为搜索在 {@code tc} 和 {@code t2} 之前进行，模型使用 {@code |tc - t|}（在
+ * {@value #DISTANCE_FLOOR} 处平铺），就像参考实现那样。
  *
  * <p>
- * All arithmetic is primitive {@code double}: the nonlinear search and the
- * Commons Math optimizer operate on primitive arrays, and the inputs are
- * already compressed to centered log prices.
+ * 所有算术运算都是基础性的 {@code double}：非线性搜索和 Commons Math
+ * 优化器都是基于基础数组进行操作的，而输入数据已经压缩为对数中心化形式。
  */
 final class LPPLSCalibrator {
 
-    /** Search space: {@code tc in [t2 - 0.2dt, t2 + 0.2dt]}. */
+    /** 搜索空间：{@code tc in [t2 - 0.2dt, t2 + 0.2dt]}. */
     static final double SEARCH_MIN_TC = 0.8;
     static final double SEARCH_MAX_TC = 1.2;
-    /** Search space: {@code m in [0, 2]}. */
+    /** 搜索空间：{@code m in [0, 2]}. */
     static final double SEARCH_MIN_M = 0.0;
     static final double SEARCH_MAX_M = 2.0;
-    /** Search space: {@code omega in [1, 50]}. */
+    /** 搜索空间：{@code omega in [1, 50]}. */
     static final double SEARCH_MIN_OMEGA = 1.0;
     static final double SEARCH_MAX_OMEGA = 50.0;
 
@@ -53,7 +49,7 @@ final class LPPLSCalibrator {
     static final int REFINED_SEEDS = 3;
     static final int MAX_REFINEMENT_EVALUATIONS = 300;
 
-    /** Filter 1 (frozen literature values; do not tune on data). */
+    /** 过滤器 1（冻结的文献值；不在数据上进行调整）。 */
     static final double FILTER_MIN_M = 0.01;
     static final double FILTER_MAX_M = 1.2;
     static final double FILTER_MIN_OMEGA = 2.0;
@@ -70,10 +66,10 @@ final class LPPLSCalibrator {
     }
 
     /**
-     * Calibrates one window.
+     * 校准一个窗口。
      *
-     * @param logPrices finite log prices of the window, oldest first
-     * @return the best fit, or {@code null} when no candidate admits a solution
+     * @param logPrices 窗口内有限的对数价格， oldest first
+     * @return 最佳匹配，或者当没有候选方案能够提供解决方案时的 {@code null}
      */
     static Fit fit(double[] logPrices) {
         int n = logPrices.length;
@@ -159,19 +155,17 @@ final class LPPLSCalibrator {
                     new InitialGuess(new double[] { seed.tc(), seed.m(), seed.omega() }),
                     new NelderMeadSimplex(new double[] { 0.02, 0.1, 1.0 }));
         } catch (TooManyEvaluationsException e) {
-            // The tracker keeps the best admissible point seen within the budget.
+            // 跟踪器会记录在预算范围内能看到的最佳可接受点。
         } catch (MathIllegalStateException e) {
-            // Degenerate simplex: fall back to the best point seen so far.
+            // 退化单纯形：退回到迄今为止看到的最佳点。
         }
         return tracker.best;
     }
 
     /**
-     * Solves the linear parameters for one nonlinear point and computes the exact
-     * residual sum of squares.
+     * 解决一个非线性点的线性参数，并计算精确的残差平方和。
      *
-     * @return the fit, or {@code null} outside the search space or when the linear
-     *         system is singular
+     * @return 该拟合结果，或者 {@code null} 超出搜索空间时，或者当线性系统出现奇异性的情况下。
      */
     static Fit solveAt(Workspace workspace, double tc, double m, double omega) {
         if (!(tc >= SEARCH_MIN_TC && tc <= SEARCH_MAX_TC && m >= SEARCH_MIN_M && m <= SEARCH_MAX_M
@@ -209,8 +203,8 @@ final class LPPLSCalibrator {
     }
 
     /**
-     * Accumulates the upper triangle of {@code X'X} (indices 0..9, row-major) and
-     * {@code X'y} (indices 10..13) for the basis {@code [1, p, p cos, p sin]}.
+     * 累积 {@code X'X}（索引 0..9，行优先）和 {@code X'y}（索引 10..13）的上三角区域，作为基础
+     * {@code [1, p, p cos, p sin]}。
      */
     private static void accumulate(double[] y, double[] power, double[] cos, double[] sin, double[] normal) {
         double s00 = 0, s01 = 0, s02 = 0, s03 = 0, s11 = 0, s12 = 0, s13 = 0, s22 = 0, s23 = 0, s33 = 0;
@@ -252,10 +246,9 @@ final class LPPLSCalibrator {
     }
 
     /**
-     * Solves the 4x4 normal equations with a Cholesky factorization.
+     * 通过 Cholesky 分解法求解 4x4 正规方程。
      *
-     * @return {@code [A, B, C1, C2]}, or {@code null} when the system is not
-     *         numerically positive definite
+     * @return {@code [A, B, C1, C2]}，或者当系统数值上不是正定的时候为 {@code null}
      */
     private static double[] solve(double[] normal) {
         double[][] a = { { normal[0], normal[1], normal[2], normal[3] }, { normal[1], normal[4], normal[5], normal[6] },
@@ -316,7 +309,7 @@ final class LPPLSCalibrator {
         return min + (max - min) * (index + 0.5) / steps;
     }
 
-    /** Window inputs shared by every candidate evaluation. */
+    /** 每个候选评估中共享的窗口输入。 */
     static final class Workspace {
 
         final double[] times;
@@ -350,25 +343,25 @@ final class LPPLSCalibrator {
     }
 
     /**
-     * One calibrated window in normalized time ({@code t1 = 0}, {@code t2 = 1}).
+     * 在标准化时间中的一个校准窗口（{@code t1 = 0}, {@code t2 = 1}）。
      *
-     * @param tc    critical time
-     * @param m     power-law exponent
-     * @param omega log-periodic angular frequency
-     * @param a     level
-     * @param b     power-law loading; negative for a positive bubble
-     * @param c1    cosine loading
-     * @param c2    sine loading
-     * @param rss   residual sum of squares
+     * @param tc    关键时间
+     * @param m     幂律指数
+     * @param omega 对数周期角频率
+     * @param a     水平
+     * @param b     幂律加载；负值对应正气泡
+     * @param c1    余弦载荷
+     * @param c2    正弦加载
+     * @param rss   残差平方和
      */
     record Fit(double tc, double m, double omega, double a, double b, double c1, double c2, double rss) {
 
-        /** @return number of log-periodic oscillations between t1 and t2 */
+        /** @return t1 到t2 之间对数周期振荡的次数 */
         double oscillations() {
             return omega / (2.0 * Math.PI) * Math.log(Math.abs(tc) / Math.abs(tc - 1.0));
         }
 
-        /** @return damping ratio {@code m|B| / (omega|C|)} */
+        /** @return 阻尼比 {@code m|B| / (omega|C|)} */
         double damping() {
             return m * Math.abs(b) / (omega * Math.hypot(c1, c2));
         }
@@ -379,10 +372,9 @@ final class LPPLSCalibrator {
         }
 
         /**
-         * Applies Filter 1.
+         * 应用过滤器 1.
          *
-         * @return the qualified bubble type, or {@code null} when the fit does not
-         *         qualify
+         * @return 当拟合不符合标准时，使用 {@code null} 类型的气泡类型。
          */
         LPPLSBubble qualify() {
             if (!(m >= FILTER_MIN_M && m <= FILTER_MAX_M && omega >= FILTER_MIN_OMEGA && omega <= FILTER_MAX_OMEGA

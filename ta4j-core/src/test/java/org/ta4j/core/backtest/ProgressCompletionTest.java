@@ -23,7 +23,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.noOp();
         assertNotNull(callback);
 
-        // Should not throw any exceptions
+        // 不应出现任何异常
         callback.accept(1);
         callback.accept(100);
         callback.accept(1000);
@@ -60,7 +60,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging();
         assertNotNull(callback);
 
-        // Should not throw - should detect ProgressCompletionTest as the caller
+        // 不应抛出异常 - 应检测 ProgressCompletionTest 作为调用者
         callback.accept(1);
         callback.accept(100);
     }
@@ -70,24 +70,24 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging(50);
         assertNotNull(callback);
 
-        // Should not throw - should detect ProgressCompletionTest as the caller
+        // 不应抛出异常 - 应检测 ProgressCompletionTest 作为调用者
         callback.accept(50);
         callback.accept(100);
     }
 
     @Test
     public void loggingWithAutoDetectionDetectsCorrectCaller() {
-        // Test that auto-detection correctly identifies the calling class
+        // 测试自动检测是否正确识别调用类
         Consumer<Integer> callback = ProgressCompletion.logging();
         assertNotNull(callback);
 
-        // Verify it works (doesn't throw)
+        // 验证其是否正常工作（不会抛出异常）
         callback.accept(100);
     }
 
     @Test
     public void loggingWithAutoDetectionFromNestedMethod() {
-        // Test that auto-detection works when called from a nested method
+        // 测试当从嵌套方法调用时，自动检测是否能正常工作
         Consumer<Integer> callback = createCallbackFromNestedMethod();
         assertNotNull(callback);
         callback.accept(100);
@@ -98,7 +98,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging(75);
         assertNotNull(callback);
 
-        // Verify it works with custom interval
+        // 验证其适用于自定义间隔。
         callback.accept(75);
         callback.accept(150);
     }
@@ -108,14 +108,14 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging();
         assertNotNull(callback);
 
-        // Should work with withTotalStrategies
+        // 应适用于 withTotalStrategies
         Consumer<Integer> wrapped = ProgressCompletion.withTotalStrategies(callback, 500);
         assertNotNull(wrapped);
 
-        // Should not throw
+        // 不应出现异常
         wrapped.accept(100);
-        wrapped.accept(250); // 50% milestone
-        wrapped.accept(500); // 100% milestone
+        wrapped.accept(250); // 50% 里程碑
+        wrapped.accept(500); // 100%里程碑
     }
 
     @Test
@@ -123,27 +123,27 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging(50);
         assertNotNull(callback);
 
-        // Should work with withTotalStrategies
+        // 应适用于 withTotalStrategies
         Consumer<Integer> wrapped = ProgressCompletion.withTotalStrategies(callback, 200);
         assertNotNull(wrapped);
 
-        // Should not throw - logs at interval (50, 100, 150, 200) and milestones
-        wrapped.accept(50); // Interval
-        wrapped.accept(100); // Interval and 50% milestone
-        wrapped.accept(150); // Interval and 75% milestone
-        wrapped.accept(200); // Interval and 100% milestone
+        // 不应抛出异常——日志在 50、100、150、200 的间隔处记录，并且还有里程碑。
+        wrapped.accept(50); // 间隔
+        wrapped.accept(100); // 间隔和 50% 里程碑
+        wrapped.accept(150); // 间隔和 75% 里程碑
+        wrapped.accept(200); // 间隔和 100%的里程碑
     }
 
     @Test
     public void loggingWithAutoDetectionInvalidIntervalThrowsException() {
-        // Verify that invalid intervals still throw exceptions with auto-detection
+        // 请验证，无效的区间在自动检测时是否仍然会抛出异常。
         assertThrows(IllegalArgumentException.class, () -> ProgressCompletion.logging(0));
         assertThrows(IllegalArgumentException.class, () -> ProgressCompletion.logging(-1));
     }
 
     @Test
     public void loggingWithAutoDetectionFromHelperClass() {
-        // Test that auto-detection works when called from a helper class
+        // 测试当从辅助类调用时，自动检测功能是否正常工作；
         TestHelper helper = new TestHelper();
         Consumer<Integer> callback = helper.createCallback();
         assertNotNull(callback);
@@ -152,7 +152,7 @@ public class ProgressCompletionTest {
 
     @Test
     public void loggingWithAutoDetectionFromHelperClassWithInterval() {
-        // Test that auto-detection works with interval when called from helper class
+        // 测试当从辅助类调用时，自动检测功能是否能以间隔方式正常工作。
         TestHelper helper = new TestHelper();
         Consumer<Integer> callback = helper.createCallbackWithInterval(25);
         assertNotNull(callback);
@@ -161,14 +161,14 @@ public class ProgressCompletionTest {
     }
 
     /**
-     * Helper method to test auto-detection from nested method calls.
+     * 辅助方法用于测试从嵌套方法调用中的自动检测功能。
      */
     private Consumer<Integer> createCallbackFromNestedMethod() {
         return ProgressCompletion.logging();
     }
 
     /**
-     * Helper class to test auto-detection from different calling contexts.
+     * 辅助类用于从不同的调用上下文进行自动检测。
      */
     private static class TestHelper {
         Consumer<Integer> createCallback() {
@@ -185,7 +185,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.loggingWithMemory();
         assertNotNull(callback);
 
-        // Should not throw - should detect ProgressCompletionTest as the caller
+        // 不应抛出异常 - 应检测 ProgressCompletionTest 作为调用者
         callback.accept(1);
         callback.accept(100);
     }
@@ -195,7 +195,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.loggingWithMemory(50);
         assertNotNull(callback);
 
-        // Should not throw - should detect ProgressCompletionTest as the caller
+        // 不应抛出异常 - 应检测 ProgressCompletionTest 作为调用者
         callback.accept(50);
         callback.accept(100);
     }
@@ -205,7 +205,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.loggingWithMemory("test.logger");
         assertNotNull(callback);
 
-        // Should not throw
+        // 不应出现异常
         callback.accept(1);
         callback.accept(100);
     }
@@ -215,7 +215,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.loggingWithMemory(ProgressCompletionTest.class);
         assertNotNull(callback);
 
-        // Should not throw
+        // 不应出现异常
         callback.accept(1);
         callback.accept(100);
     }
@@ -226,7 +226,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.loggingWithMemory(logger);
         assertNotNull(callback);
 
-        // Should not throw
+        // 不应出现异常
         callback.accept(100);
     }
 
@@ -248,7 +248,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.loggingWithMemory(logger, 50);
         assertNotNull(callback);
 
-        // Should not throw
+        // 不应出现异常
         callback.accept(50);
         callback.accept(100);
     }
@@ -259,7 +259,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.loggingWithMemory(logger, 100);
         ProgressCompletion.withTotalStrategies(callback, 500);
 
-        // Should not throw - logs at 100, 200, 300, etc. with memory stats
+        // 在 100%、200%、300%等百分比时不应产生错误日志，同时需要查看内存统计信息
         callback.accept(100);
         callback.accept(200);
         callback.accept(300);
@@ -268,10 +268,10 @@ public class ProgressCompletionTest {
     @Test
     public void loggingWithMemoryLogsAtPercentageMilestones() {
         Logger logger = LoggerFactory.getLogger("test.logger");
-        Consumer<Integer> callback = ProgressCompletion.loggingWithMemory(logger, 1000); // Large interval
+        Consumer<Integer> callback = ProgressCompletion.loggingWithMemory(logger, 1000); // 大间隔
         ProgressCompletion.withTotalStrategies(callback, 400);
 
-        // Should not throw - logs at 25%, 50%, 75%, 100% with memory stats
+        // 在 25%、50%、75%、100%等百分比时也不应产生错误日志，同样需要查看内存统计信息
         callback.accept(100); // 25%
         callback.accept(200); // 50%
         callback.accept(300); // 75%
@@ -283,10 +283,10 @@ public class ProgressCompletionTest {
         Logger logger = LoggerFactory.getLogger("test.logger");
         Consumer<Integer> callback = ProgressCompletion.loggingWithMemory(logger, 100);
 
-        // Without total, should only log count at intervals with memory stats
+        // 如果没有总数，则应该仅以间隔方式记录计数，同时还需要进行内存统计。
         callback.accept(100);
         callback.accept(200);
-        callback.accept(250); // Should not log (not an interval)
+        callback.accept(250); // 不应记录（非区间）
     }
 
     @Test
@@ -295,7 +295,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.loggingWithMemory(logger, 100);
         ProgressCompletion.withTotalStrategies(callback, 1000);
 
-        // Should not throw - logs percentage with memory stats
+        // 不应抛出异常 - 日志百分比与内存统计
         callback.accept(100);
     }
 
@@ -304,14 +304,14 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.loggingWithMemory();
         assertNotNull(callback);
 
-        // Should work with withTotalStrategies
+        // 应适用于 withTotalStrategies
         Consumer<Integer> wrapped = ProgressCompletion.withTotalStrategies(callback, 500);
         assertNotNull(wrapped);
 
-        // Should not throw - logs with memory stats
+        // 不应产生异常 - 包含内存统计信息的日志
         wrapped.accept(100);
-        wrapped.accept(250); // 50% milestone
-        wrapped.accept(500); // 100% milestone
+        wrapped.accept(250); // 50% 里程碑
+        wrapped.accept(500); // 100%里程碑
     }
 
     @Test
@@ -319,20 +319,20 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.loggingWithMemory(50);
         assertNotNull(callback);
 
-        // Should work with withTotalStrategies
+        // 应适用于 withTotalStrategies
         Consumer<Integer> wrapped = ProgressCompletion.withTotalStrategies(callback, 200);
         assertNotNull(wrapped);
 
-        // Should not throw - logs at interval and milestones with memory stats
-        wrapped.accept(50); // Interval
-        wrapped.accept(100); // Interval and 50% milestone
-        wrapped.accept(150); // Interval and 75% milestone
-        wrapped.accept(200); // Interval and 100% milestone
+        // 不应抛出异常 - 在间隔时记录日志，并带有内存统计的里程碑。
+        wrapped.accept(50); // 间隔
+        wrapped.accept(100); // 间隔和 50% 里程碑
+        wrapped.accept(150); // 间隔和 75% 里程碑
+        wrapped.accept(200); // 间隔和 100%的里程碑
     }
 
     @Test
     public void loggingWithMemoryFromHelperClass() {
-        // Test that memory logging auto-detection works when called from helper class
+        // 测试内存记录自动检测功能在从辅助类调用时是否正常工作。
         MemoryTestHelper helper = new MemoryTestHelper();
         Consumer<Integer> callback = helper.createCallback();
         assertNotNull(callback);
@@ -341,7 +341,7 @@ public class ProgressCompletionTest {
 
     @Test
     public void loggingWithMemoryFromHelperClassWithInterval() {
-        // Test that memory logging auto-detection works with interval from helper class
+        // 测试内存日志记录自动检测功能在辅助类的间隔设置下的效果
         MemoryTestHelper helper = new MemoryTestHelper();
         Consumer<Integer> callback = helper.createCallbackWithInterval(25);
         assertNotNull(callback);
@@ -350,8 +350,7 @@ public class ProgressCompletionTest {
     }
 
     /**
-     * Helper class to test memory logging auto-detection from different calling
-     * contexts.
+     * 辅助类，用于测试不同调用上下文下的内存日志记录自动检测功能。
      */
     private static class MemoryTestHelper {
         Consumer<Integer> createCallback() {
@@ -368,7 +367,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging("test.logger");
         assertNotNull(callback);
 
-        // Should not throw
+        // 不应出现异常
         callback.accept(1);
         callback.accept(100);
     }
@@ -378,7 +377,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging(ProgressCompletionTest.class);
         assertNotNull(callback);
 
-        // Should not throw
+        // 不应出现异常
         callback.accept(1);
         callback.accept(100);
     }
@@ -389,7 +388,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging(logger);
         assertNotNull(callback);
 
-        // Should not throw
+        // 不应出现异常
         callback.accept(100);
     }
 
@@ -411,7 +410,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging(logger, 50);
         assertNotNull(callback);
 
-        // Should not throw
+        // 不应出现异常
         callback.accept(50);
         callback.accept(100);
     }
@@ -422,7 +421,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging(logger, 100);
         ProgressCompletion.withTotalStrategies(callback, 500);
 
-        // Should not throw - logs at 100, 200, 300, etc.
+        // 不应在 100、200、300 等位置产生日志错误。
         callback.accept(100);
         callback.accept(200);
         callback.accept(300);
@@ -431,10 +430,10 @@ public class ProgressCompletionTest {
     @Test
     public void loggingLogsAtPercentageMilestones() {
         Logger logger = LoggerFactory.getLogger("test.logger");
-        Consumer<Integer> callback = ProgressCompletion.logging(logger, 1000); // Large interval
+        Consumer<Integer> callback = ProgressCompletion.logging(logger, 1000); // 大间隔
         ProgressCompletion.withTotalStrategies(callback, 400);
 
-        // Should not throw - logs at 25%, 50%, 75%, 100%
+        // 不应抛出异常 - 日志在 25%、50%、75%、100%处记录
         callback.accept(100); // 25%
         callback.accept(200); // 50%
         callback.accept(300); // 75%
@@ -446,10 +445,10 @@ public class ProgressCompletionTest {
         Logger logger = LoggerFactory.getLogger("test.logger");
         Consumer<Integer> callback = ProgressCompletion.logging(logger, 100);
 
-        // Without total, should only log count at intervals
+        // 如果没有总数，则只应定期记录计数。
         callback.accept(100);
         callback.accept(200);
-        callback.accept(250); // Should not log (not an interval)
+        callback.accept(250); // 不应记录（非区间）
     }
 
     @Test
@@ -458,7 +457,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging(logger, 100);
         ProgressCompletion.withTotalStrategies(callback, 1000);
 
-        // Should not throw
+        // 不应出现异常
         callback.accept(100);
     }
 
@@ -477,7 +476,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> result = ProgressCompletion.withTotalStrategies(originalCallback, 100);
         assertNotNull(result);
 
-        // Should still work
+        // 应该仍然可以正常工作
         result.accept(1);
         assertEquals(1, count.get());
     }
@@ -488,7 +487,7 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging(logger, 100);
         ProgressCompletion.withTotalStrategies(callback, 1);
 
-        // Single strategy - should not throw
+        // 单一策略 - 不应出现异常
         callback.accept(1);
     }
 
@@ -498,21 +497,21 @@ public class ProgressCompletionTest {
         Consumer<Integer> callback = ProgressCompletion.logging(logger, 250);
         ProgressCompletion.withTotalStrategies(callback, 1000);
 
-        // 250 is both an interval (250 % 250 == 0) and 25% milestone
-        // Should not throw
+        // 250 既是一个区间（250 % 250 == 0），也是 25%的里程碑。
+        // 不应出现异常
         callback.accept(250);
     }
 
     @Test
     public void loggingDoesNotLogBetweenMilestones() {
         Logger logger = LoggerFactory.getLogger("test.logger");
-        Consumer<Integer> callback = ProgressCompletion.logging(logger, 1000); // Large interval
+        Consumer<Integer> callback = ProgressCompletion.logging(logger, 1000); // 大间隔
         ProgressCompletion.withTotalStrategies(callback, 400);
 
-        // Should not throw
+        // 不应出现异常
         callback.accept(100); // 25%
-        callback.accept(150); // Between milestones
-        callback.accept(199); // Between milestones
+        callback.accept(150); // 在里程碑之间
+        callback.accept(199); // 在里程碑之间
         callback.accept(200); // 50%
     }
 

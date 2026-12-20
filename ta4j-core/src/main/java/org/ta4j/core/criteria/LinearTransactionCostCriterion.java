@@ -12,11 +12,10 @@ import org.ta4j.core.criteria.pnl.GrossReturnCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * A linear transaction cost criterion.
+ * 线性交易成本分析指标。
  *
  * <p>
- * Calculates the transaction cost according to an initial traded amount and a
- * linear function defined by a and b (a * x + b).
+ * 根据初始交易金额和由a 和b 定义的线性函数（a * x + b）来计算交易成本。
  */
 public class LinearTransactionCostCriterion extends AbstractAnalysisCriterion {
 
@@ -28,31 +27,27 @@ public class LinearTransactionCostCriterion extends AbstractAnalysisCriterion {
     private final GrossReturnCriterion grossReturn;
 
     /**
-     * Constructor. (a * x)
+     * 构造方法。（a * x）
      *
-     * @param initialAmount the initially traded amount
-     * @param a             the a coefficient (e.g. 0.005 for 0.5% per {@link Trade
-     *                      trade})
+     * @param initialAmount 最初交易的金额
+     * @param a             系数（例如，对于 {@link Trade trade} 的 0.5%，系数为 0.005）
      */
     public LinearTransactionCostCriterion(double initialAmount, double a) {
         this(initialAmount, a, 0);
     }
 
     /**
-     * Constructor. (a * x + b)
+     * 构造方法。（a * x + b）
      *
-     * @param initialAmount the initially traded amount
-     * @param a             the a coefficient (e.g. 0.005 for 0.5% per {@link Trade
-     *                      trade})
-     * @param b             the b constant (e.g. 0.2 for $0.2 per {@link Trade
-     *                      trade})
+     * @param initialAmount 最初交易的金额
+     * @param a             系数（例如，对于 {@link Trade trade} 的 0.5%，系数为 0.005）
+     * @param b             b 常数（例如，0.2 表示每 {@link Trade trade} 为 0.2 美元）
      */
     public LinearTransactionCostCriterion(double initialAmount, double a, double b) {
         this.initialAmount = initialAmount;
         this.a = a;
         this.b = b;
-        // Use MULTIPLICATIVE (1-based) for internal calculations since we multiply
-        // amounts
+        // 使用 MULTIPLICATIVE（以 1 为基础）进行内部计算，因为我们是在乘以数值
         grossReturn = new GrossReturnCriterion(ReturnRepresentation.MULTIPLICATIVE);
     }
 
@@ -69,16 +64,16 @@ public class LinearTransactionCostCriterion extends AbstractAnalysisCriterion {
         for (Position position : tradingRecord.getContainedPositions(series)) {
             Num tradeCost = getTradeCost(series, position, tradedAmount);
             totalCosts = totalCosts.plus(tradeCost);
-            // To calculate the new traded amount:
-            // - Remove the cost of the *first* trade
-            // - Multiply by the profit ratio
-            // - Remove the cost of the *second* trade
+            // 计算新的交易金额：
+            // - 去除*首次*交易的成本
+            // - 乘以利润比率
+            // - 扣除第二次交易的成本
             tradedAmount = tradedAmount.minus(getTradeCost(position.getEntry(), tradedAmount));
             tradedAmount = tradedAmount.multipliedBy(grossReturn.calculate(series, position));
             tradedAmount = tradedAmount.minus(getTradeCost(position.getExit(), tradedAmount));
         }
 
-        // Positions still open at the logical end only pay their entry cost
+        // 仍处于开放状态的持仓仅支付其进入成本。
         for (Position openPosition : positionsOpenAtEnd(series, tradingRecord)) {
             totalCosts = totalCosts.plus(getTradeCost(openPosition.getEntry(), tradedAmount));
         }
@@ -86,16 +81,16 @@ public class LinearTransactionCostCriterion extends AbstractAnalysisCriterion {
         return totalCosts;
     }
 
-    /** The lower the criterion value, the better. */
+    /** 分析指标值越低越好。 */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {
         return criterionValue1.isLessThan(criterionValue2);
     }
 
     /**
-     * @param trade        the trade
-     * @param tradedAmount the amount of the trade
-     * @return the absolute trade cost
+     * @param trade        交易
+     * @param tradedAmount 交易额
+     * @return 绝对交易成本
      */
     private Num getTradeCost(Trade trade, Num tradedAmount) {
         final var numFactory = tradedAmount.getNumFactory();
@@ -107,19 +102,19 @@ public class LinearTransactionCostCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * @param series        the bar series
-     * @param position      the position
-     * @param initialAmount the initially traded amount for the position
-     * @return the absolute total cost of all trades in the position
+     * @param series        K 线序列
+     * @param position      持仓
+     * @param initialAmount 该持仓的初始交易金额。
+     * @return 该持仓中所有交易的绝对值总成本
      */
     private Num getTradeCost(BarSeries series, Position position, Num initialAmount) {
         Num totalTradeCost = series.numFactory().zero();
         if (position != null && position.getEntry() != null) {
             totalTradeCost = getTradeCost(position.getEntry(), initialAmount);
             if (position.getExit() != null) {
-                // To calculate the new traded amount:
-                // - Remove the cost of the first trade
-                // - Multiply by the profit ratio
+                // 计算新的交易金额：
+                // - 消除首次交易的成本
+                // - 乘以利润比率
                 Num newTradedAmount = initialAmount.minus(totalTradeCost)
                         .multipliedBy(grossReturn.calculate(series, position));
                 totalTradeCost = totalTradeCost.plus(getTradeCost(position.getExit(), newTradedAmount));

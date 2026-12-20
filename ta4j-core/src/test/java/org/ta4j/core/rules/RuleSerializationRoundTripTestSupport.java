@@ -21,16 +21,12 @@ import org.ta4j.core.serialization.RuleSerialization;
 import org.ta4j.core.serialization.RuleSerializationException;
 
 /**
- * Shared helper for asserting rule serialization/deserialization round-trips.
+ * 用于断言规则序列化/反序列化过程的共享辅助工具。
  * <p>
- * This utility class provides methods to verify that rules can be correctly
- * serialized to {@link ComponentDescriptor} objects and deserialized back to
- * equivalent rules. It performs deep equality checks on the descriptors to
- * ensure that all properties, parameters, and nested components are preserved
- * during the round-trip process.
+ * 这个工具类提供了方法，用于验证规则能否正确地序列化为 {@link ComponentDescriptor}
+ * 对象，并且能够在反序列化过程中恢复相同的规则。它会对描述符进行深度比较，以确保在往返过程中所有属性、参数以及嵌套组件都得到保留。
  * <p>
- * Serialization or deserialization failures are treated as test failures so
- * round-trip coverage cannot silently regress into skipped tests.
+ * 序列化或反序列化失败被视为测试失败，因此往返测试覆盖不能默默地回归到被跳过测试的环节。
  *
  * @since 0.19
  */
@@ -40,34 +36,31 @@ final class RuleSerializationRoundTripTestSupport {
     }
 
     /**
-     * Asserts that a rule can be serialized and deserialized without losing
-     * information.
+     * 断言一条规则可以在不丢失信息的情况下被序列化和反序列化。
      * <p>
-     * This method performs the following steps:
+     * 此方法执行以下步骤：
      * <ol>
-     * <li>Serializes the given rule to a {@link ComponentDescriptor}</li>
-     * <li>Deserializes the descriptor back to a {@link Rule}</li>
-     * <li>Serializes the restored rule to another descriptor</li>
-     * <li>Compares the original and restored descriptors for equality</li>
+     * <li>将给定规则序列化为 {@link ComponentDescriptor} 格式</li>
+     * <li>将描述符反序列化为 {@link Rule} 格式</li>
+     * <li>将恢复的规则序列化到另一个描述符中</li>
+     * <li>比较原始描述符与恢复后的描述符是否相等</li>
      * </ol>
      * <p>
      *
-     * @param series the bar series to use for rule deserialization
-     * @param rule   the rule to test for round-trip serialization
-     * @return the restored rule after deserialization
+     * @param series 用于规则反序列化的 K 线序列
+     * @param rule   用于测试往返序列化规则的规则
+     * @return 反序列化后恢复的规则
      */
     static Rule assertRuleRoundTrips(BarSeries series, Rule rule) {
         return assertRuleRoundTrips(series, rule, RoundTripFlavor.DESCRIPTOR);
     }
 
     /**
-     * Asserts that a rule can be serialized to JSON, deserialized back into a
-     * descriptor, and reconstructed into the original rule.
+     * 断言一条规则可以序列化为 JSON 格式，从 JSON 反序列化为描述符，并重新构建为原始规则。
      *
-     * @param series the bar series to use for rule deserialization
-     * @param rule   the rule to test for round-trip serialization
-     * @return the restored rule after deserialization, or the original rule if
-     *         serialization/deserialization is not supported
+     * @param series 用于规则反序列化的 K 线序列
+     * @param rule   用于测试往返序列化规则的规则
+     * @return 反序列化后的恢复规则，或者如果序列化/反序列化功能不支持，则使用原始规则
      */
     static Rule assertRuleJsonRoundTrips(BarSeries series, Rule rule) {
         return assertRuleRoundTrips(series, rule, RoundTripFlavor.JSON);
@@ -205,12 +198,11 @@ final class RuleSerializationRoundTripTestSupport {
     }
 
     /**
-     * Safely converts a Map<?, ?> to Map<String, Object> by verifying all keys are
-     * Strings and building a new properly-typed map. This avoids unchecked cast
-     * warnings.
+     * 通过将所有键转换为字符串，并构建一个新的具有正确类型的映射，安全地将 Map<?, ?> 转换为 Map<String,
+     * Object>。这样可以避免未检查的类型转换警告。
      *
-     * @param map the map to convert
-     * @return a new Map<String, Object> with the same entries
+     * @param map 要转换的地图
+     * @return 一个新的 Map<String, Object>，具有相同的条目
      */
     private static Map<String, Object> convertToStringObjectMap(Map<?, ?> map) {
         Map<String, Object> result = new LinkedHashMap<>();

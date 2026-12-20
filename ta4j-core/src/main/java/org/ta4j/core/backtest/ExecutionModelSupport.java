@@ -10,11 +10,10 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * Shared helper functions for backtest execution models.
+ * 用于回测执行模型的共享辅助函数。
  *
  * <p>
- * Centralizes common execution concerns such as trade-side resolution and
- * mapping strategy signal bars to concrete execution index/price pairs.
+ * 集中处理常见的执行问题，例如交易端的解算和策略映射，将 K 线信号具体映射到执行索引/价格对上。
  * </p>
  */
 final class ExecutionModelSupport {
@@ -33,9 +32,9 @@ final class ExecutionModelSupport {
             }
             return createExecutionTarget(signalIndex, barSeries.getBar(signalIndex).getClosePrice());
         }
-        // Executing on the next open requires a subsequent bar; using >= keeps the
-        // check exact even when signalIndex is Integer.MAX_VALUE, where signalIndex + 1
-        // would overflow and wrap around to a negative index.
+        // 在下一个开放期间执行操作需要下一根 K 线；使用“>=”符号可以保持之前的记录。
+        // 即使在 signalIndex 为整数时也能进行精确检查。MAX_VALUE 中，当 signalIndex + 1
+        // 的结果超出整数范围时，会将其转换为负索引。
         if (signalIndex >= barSeries.getEndIndex()) {
             return null;
         }

@@ -10,7 +10,7 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Ichimoku clouds: Chikou Span indicator.
+ * Ichimoku 云：当前柱期距指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:ichimoku_cloud">
@@ -18,26 +18,26 @@ import org.ta4j.core.num.Num;
  */
 public class IchimokuChikouSpanIndicator extends CachedIndicator<Num> {
 
-    /** The close price. */
+    /** 收盘价。 */
     private final transient ClosePriceIndicator closePriceIndicator;
 
-    /** The time delay. */
+    /** 时间延迟 */
     private final int timeDelay;
 
     /**
-     * Constructor with {@code barCount} = 26.
+     * 构造方法，{@code barCount} = 26。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public IchimokuChikouSpanIndicator(BarSeries series) {
         this(series, 26);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series    the bar series
-     * @param timeDelay the time delay (usually 26)
+     * @param series    K 线序列
+     * @param timeDelay 时间延迟（通常为 26）
      */
     public IchimokuChikouSpanIndicator(BarSeries series, int timeDelay) {
         super(series);

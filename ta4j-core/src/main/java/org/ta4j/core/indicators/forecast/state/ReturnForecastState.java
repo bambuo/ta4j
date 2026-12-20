@@ -9,15 +9,15 @@ import org.ta4j.core.criteria.ReturnRepresentation;
 import org.ta4j.core.num.Num;
 
 /**
- * Standard return forecast state backed by validated {@link ReturnMoments}.
+ * 标准收益率预测状态由经过验证的 {@link ReturnMoments} 支持。
  *
- * @param moments common return moments
+ * @param moments 共同回归时刻
  * @since 0.22.9
  */
 public record ReturnForecastState(ReturnMoments moments) implements ReturnMomentState {
 
     /**
-     * Creates a return forecast state.
+     * 创建返回预测状态。
      *
      * @since 0.23.1
      */
@@ -26,15 +26,15 @@ public record ReturnForecastState(ReturnMoments moments) implements ReturnMoment
     }
 
     /**
-     * Creates stable return state without accepting redundant volatility.
+     * 在不接受冗余波动的情况下，创建稳定的收益率状态。
      *
-     * @param index            source index
-     * @param observationCount observations incorporated by the estimator
-     * @param representation   return representation
-     * @param mean             finite mean return
-     * @param drift            finite forward drift assumption
-     * @param variance         finite, non-negative return variance
-     * @return stable return state
+     * @param index            来源索引
+     * @param observationCount 被估计器纳入的观测值。
+     * @param representation   收益率表示方式
+     * @param mean             有限的平均收益率
+     * @param drift            有限的前向漂移假设
+     * @param variance         有限的、非负的收益率方差
+     * @return 稳定的收益率状态
      * @since 0.23.1
      */
     public static ReturnForecastState stable(int index, int observationCount, ReturnRepresentation representation,
@@ -44,12 +44,12 @@ public record ReturnForecastState(ReturnMoments moments) implements ReturnMoment
     }
 
     /**
-     * Creates unstable return state.
+     * 创建不稳定的收益率状态。
      *
-     * @param index            source index
-     * @param observationCount observations incorporated by the estimator
-     * @param representation   return representation
-     * @return unstable return state
+     * @param index            来源索引
+     * @param observationCount 被估计器纳入的观测值。
+     * @param representation   收益率表示方式
+     * @return 不稳定收益率状态
      * @since 0.23.1
      */
     public static ReturnForecastState unstable(int index, int observationCount, ReturnRepresentation representation) {

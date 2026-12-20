@@ -7,10 +7,10 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Momentum lifecycle classification for MACD-V values.
+ * MACD-V 值的动量生命周期分类。
  *
  * <p>
- * The default thresholds are:
+ * 默认阈值如下：
  * <ul>
  * <li>{@code macdV > +150}: {@link #HIGH_RISK}</li>
  * <li>{@code +50 <= macdV <= +150}: {@link #RALLYING_OR_RETRACING}</li>
@@ -20,35 +20,34 @@ import org.ta4j.core.num.NumFactory;
  * </ul>
  *
  * <p>
- * Undefined values (for example {@code NaN}) are classified as
- * {@link #UNDEFINED}.
+ * 未定义的值（例如 {@code NaN}）被归类为 {@link #UNDEFINED}。
  *
  * @since 0.22.3
  */
 public enum MACDVMomentumState {
 
-    /** Undefined momentum state (for example warm-up or NaN values). */
+    /** 未定义的动量状态（例如预热或 NaN 值）。 */
     UNDEFINED,
-    /** Positive-extreme momentum zone. */
+    /** 正向极端动量区间。 */
     HIGH_RISK,
-    /** Positive momentum zone above range but below extreme risk. */
+    /** 正动量区间位于范围之上，但低于极端风险。 */
     RALLYING_OR_RETRACING,
-    /** Neutral momentum zone centered around zero. */
+    /** 以零为中心的中性动量区间。 */
     RANGING,
-    /** Negative momentum zone below range but above extreme risk. */
+    /** 负动量区间位于范围之下，但高于极端风险。 */
     REBOUNDING_OR_REVERSING,
-    /** Negative-extreme momentum zone. */
+    /** 负向极端动量区间。 */
     LOW_RISK;
 
     /**
-     * Classifies a MACD-V value using default lifecycle thresholds.
+     * 使用默认的生命周期阈值对 MACD-V 值进行分类。
      *
-     * @param macdV      MACD-V value
-     * @param numFactory numeric factory used to create threshold values
-     * @return momentum state for the provided value
+     * @param macdV      MACD-V 值
+     * @param numFactory 用于创建阈值的数制工厂
+     * @return 提供值对应的动量状态
      *
-     *         Returns {@link #UNDEFINED} when {@code macdV} or {@code numFactory}
-     *         is null/NaN.
+     *         当 {@code macdV} 或 {@code numFactory} 为 null/NaN 时，返回
+     *         {@link #UNDEFINED}。
      * @since 0.22.3
      */
     public static MACDVMomentumState fromMacdV(Num macdV, NumFactory numFactory) {
@@ -77,11 +76,11 @@ public enum MACDVMomentumState {
     }
 
     /**
-     * Classifies a MACD-V value using a custom momentum profile.
+     * 使用自定义动量曲线对 MACD-V 值进行分类。
      *
-     * @param macdV           MACD-V value
-     * @param momentumProfile momentum thresholds profile
-     * @return momentum state for the provided value
+     * @param macdV           MACD-V 值
+     * @param momentumProfile 动量阈值配置文件
+     * @return 提供值对应的动量状态
      * @since 0.22.3
      */
     public static MACDVMomentumState fromMacdV(Num macdV, MACDVMomentumProfile momentumProfile) {

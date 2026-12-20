@@ -1,194 +1,124 @@
 # ta4j-core
 
-`ta4j-core` contains the production API surface for strategy modeling, backtesting, analysis, and live-style record management.
+`ta4j-core` 提供策略建模、回测、分析和实盘交易记录管理所需的核心 API。
 
-## Start here
+## 从这里开始
 
-- Series model: `BarSeries`, `BaseBarSeries`, `ConcurrentBarSeries`
-- Strategy model: `Indicator`, `Rule`, `Strategy`
-- Execution model: `BarSeriesManager`, `BacktestExecutor`, `TradeExecutionModel`
-- Trade/fill model: `TradingRecord`, `BaseTradingRecord`, `Trade`, `TradeFill`
-- Analysis model: `AnalysisCriterion` and criteria packages
+- 行情序列：`BarSeries`、`BaseBarSeries`、`ConcurrentBarSeries`
+- 策略建模：`Indicator`、`Rule`、`Strategy`
+- 执行模型：`BarSeriesManager`、`BacktestExecutor`、`TradeExecutionModel`
+- 交易与成交：`TradingRecord`、`BaseTradingRecord`、`Trade`、`TradeFill`
+- 绩效分析：`AnalysisCriterion` 和 `criteria` 包下的各类分析指标
 
-## Choose the right execution path
+## 选择执行方式
 
-- Single strategy over one series: use `BarSeriesManager`
-- Many candidates, tuning, weighted ranking: use `BacktestExecutor`
-- Broker-confirmed/partial-fill replay: use manual evaluation loop + `BaseTradingRecord.operate(fill)`
+- 在单个序列上运行一个策略，使用 `BarSeriesManager`。
+- 评估多个候选策略、调参或加权排名，使用 `BacktestExecutor`。
+- 回放经纪商确认的成交或部分成交，自行编写评估循环，调用 `BaseTradingRecord.operate(fill)`。
 
-## Live evaluation semantics (important)
+## 实盘评估时使用哪根 K 线
 
-- ta4j evaluates the bar state you provide at the requested index; it does not force closed-candle-only evaluation.
-- If your feed uses `addBar(bar, true)` or equivalent replace-last-bar updates, you are evaluating a live (still-forming) candle.
-- If you evaluate only after adding a completed bar, you are evaluating closed candles.
-- For live execution, call `shouldEnter(index, tradingRecord)` / `shouldExit(index, tradingRecord)` and keep `tradingRecord` synchronized with broker-confirmed fills.
-- Add an integration guard (for example, one entry per bar index) to avoid duplicate orders when a live candle keeps the same rule state across multiple updates.
+- ta4j 直接评估你在指定索引处提供的 K 线，不强制等到收盘。
+- 如果行情源通过 `addBar(bar, true)` 或其他方式替换最后一根 K 线，策略评估的是仍在形成的实时 K 线。
+- 如果每次追加一根完整的 K 线后才评估，策略使用的就是已收盘的 K 线。
+- 实盘中调用 `shouldEnter(index, tradingRecord)` 和 `shouldExit(index, tradingRecord)`，并按经纪商确认的成交同步更新 `tradingRecord`。
+- 同一根实时 K 线多次更新时，规则可能持续成立。请在接入层防止重复下单，例如限制每个 K 线索引最多开仓一次。
 
-## Backtesting a live series
+## 在实时更新的序列上回测
 
-- `BarSeriesManager` and `BacktestExecutor` run on the series you pass, keeping its begin index; they never copy it.
-- A run never trades or prices positions after its window. A signal on the last bar that needs a later bar to fill (for example next-open execution at the end of a walk-forward fold) does not fill, and a position still open at the window end is marked at the last window close or ignored, per the criterion's open-position handling. Walk-forward folds instead always end flat: a position open at a fold's last bar is exited at its close and pays the transaction cost, so fold records can be chained. To end other runs flat the same way, wrap the execution model: `new ExitOnRunEndModel(new TradeOnNextOpenModel())`.
-- A position entered before the analysed window (for example on a rolling series that evicted its entry) is valued at the window's first close by mark-to-market curves, so the window's results cover only what happened inside it.
-- A backtest captures the series window when it starts and runs every strategy over exactly that window. It holds no series lock while strategies run, so a live `ConcurrentBarSeries` keeps accepting writes, and bars appended meanwhile are ignored.
-- `BacktestExecutor` and walk-forward runs throw `IllegalStateException` if bars inside the window are replaced, updated in place (including a forming last bar), or evicted by retention before they finish, rather than return results computed from mixed bar revisions. A rolling series with a maximum bar count evicts on every append.
-- Strategies should decide from values at the evaluated index. Whole-series properties such as `getBarCount()` or `Indicator.isStable()` depend on bars after that index and see bars appended during a backtest.
-- For live data, pause writes during the backtest, or build the strategies on a stable copy, for example `series.getSubSeries(series.getBeginIndex(), series.getEndIndex())`, which also leaves out the forming bar.
-- `BarSeries.withReadLock(...)` is for short, bar-only reads. Do not evaluate indicators or strategies inside it: indicator caches take their own locks and then read bars, so that order can deadlock with other readers once a writer is waiting.
+- `BarSeriesManager` 和 `BacktestExecutor` 直接使用传入的序列，保留起始索引，不复制数据。
+- 回测不会在窗口结束后交易或给持仓估值。最后一根 K 线产生的信号若要等下一根才能成交，例如滚动前推分段末尾按下一根开盘价成交的信号，就不会成交。窗口结束时仍未平仓的头寸，按分析指标的处理规则以窗口最后的收盘价估值或忽略。滚动前推的每个分段则必须以空仓结束，最后一根 K 线仍有持仓时，按其收盘价平仓并计入交易成本，以便串联各段记录。其他回测也可通过 `new ExitOnRunEndModel(new TradeOnNextOpenModel())` 包装成交模型，实现相同的期末平仓逻辑。
+- 若持仓在分析窗口之前建立，例如滚动序列已移除开仓时的 K 线，盯市曲线将按窗口内第一根 K 线的收盘价为其估值，使结果只反映窗口内的变化。
+- 回测启动时确定序列窗口，所有策略都使用同一个窗口。策略运行期间不持有序列锁，因此实时的 `ConcurrentBarSeries` 可以继续接收写入。回测会忽略此时追加的 K 线。
+- 如果回测完成前窗口内的 K 线被替换、原地更新（包括正在形成的最后一根 K 线）或因保留数量限制被移除，`BacktestExecutor` 和滚动前推回测会抛出 `IllegalStateException`，避免返回混用不同数据版本的结果。滚动序列达到容量上限后，每次追加都会移除最早的 K 线。
+- 策略应依据当前评估索引处的值决策。`getBarCount()` 或 `Indicator.isStable()` 等全序列属性可能依赖该索引之后的数据，也能看到回测期间新追加的 K 线。
+- 使用实时数据时，可以在回测期间暂停写入，或在稳定副本上构建策略。例如 `series.getSubSeries(series.getBeginIndex(), series.getEndIndex())` 的结束索引不包含在内，因此也会排除仍在形成的最后一根 K 线。
+- `BarSeries.withReadLock(...)` 仅适用于短时间读取 K 线。不要在其中计算指标或评估策略。指标缓存会先获取自身的锁再读取 K 线，反向获取锁时，一旦有写线程等待，就可能与其他读线程发生死锁。
 
-## Schaff Trend Cycle on a moving series
+## 滚动序列上的沙夫趋势周期
 
-Create `SchaffTrendCycleIndicator` once and read it after each appended bar.
-With enough retained bars for the cycle and warm-up, its MACD, stochastic carry
-and smoothing chain continue across head advances: live and retained values
-match an identically fed unbounded instance. At fixed periods, steady append/read
-work does not grow with `maximumBarCount`.
+只需创建一次 `SchaffTrendCycleIndicator`，每追加一根 K 线后读取其值。只要保留的 K 线足以覆盖计算周期和预热期，即使窗口起点向前移动，MACD、随机指标的延续值和平滑计算也会保持连续。此时实时值和保留区间内的值与接收相同输入的无界实例一致。周期固定时，稳定运行后的追加和读取开销不会随 `maximumBarCount` 增长。
 
-A fresh instance on an already-pruned series seeds from the available history;
-it cannot recover evicted observations. A source that explicitly resets after a
-head advance also resets the composition. Standalone `StochasticIndicator`
-keeps its existing retained-window reset behavior.
+如果在已经截短的序列上新建实例，初值只能根据仍可用的历史数据计算，无法还原已移除的观测值。若源指标在窗口起点移动后显式重置，组合指标也会重置。独立使用的 `StochasticIndicator` 仍沿用原有的保留窗口重置行为。
 
-## Choose a return representation
+## 选择收益率的表示方式
 
-`new PercentageChangeIndicator(close)` reports percentage points. Pass
-`ReturnRepresentation.DECIMAL`, `MULTIPLICATIVE`, or `LOG` to select a decimal
-return, growth factor, or natural log return instead. For a move from 100 to
-110, these outputs are `10`, `0.10`, `1.10`, and `ln(1.10)`, respectively.
-Logarithmic returns use bounded working precision when an unlimited decimal
-context permits rounding.
-Threshold-based constructors still take percentage points regardless of the
-output format. Non-finite inputs or returns that the configured arithmetic
-cannot represent yield `NaN`, including a growth factor that underflows to
-zero. Neither non-finite prices nor unrepresentable threshold comparisons
-replace the baseline. `PercentRankIndicator` still reports a rank from 0 to 100.
+`new PercentageChangeIndicator(close)` 默认以百分数表示涨跌幅。传入 `ReturnRepresentation.DECIMAL`、`MULTIPLICATIVE` 或 `LOG`，可分别获取小数形式的收益率、增长因子或自然对数收益率。价格从 100 涨至 110 时，四种结果依次为 `10`、`0.10`、`1.10` 和 `ln(1.10)`。如果十进制上下文不限制精度但允许舍入，对数收益率会采用有限的工作精度。
 
-`PeriodicalGrowthRateIndicator` counts complete periods in bars, independently
-of the series' numeric precision. Incomplete trailing periods, non-finite
-prices, and unsupported rounding operations yield `NaN`.
-When more bars complete a period, rereading its earlier values reflects
-the completed period.
-`getTotalReturn()` excludes incomplete trailing periods. It returns `NaN`
-if a complete period is undefined or the aggregate underflows or overflows.
-An actual zero growth factor remains zero.
+无论输出格式如何，带阈值的构造方法始终以百分点接收阈值。输入不是有限数，或当前算术配置无法表示收益率时，结果为 `NaN`，包括增长因子下溢为零的情形。非有限价格和无法表示的阈值比较结果都不会替换基准值。`PercentRankIndicator` 仍返回 0 到 100 之间的百分位排名。
 
-## Trace rule decisions
+`PeriodicalGrowthRateIndicator` 按 K 线数量统计完整周期，不受序列数值精度影响。末尾周期不完整、价格非有限或不支持所需的舍入操作时，返回 `NaN`。追加 K 线使周期完整后，重新读取先前的值会反映完整周期的结果。
 
-- To answer "why did this fire?" or "why did this not fire?", enable SLF4J `TRACE` on the relevant `Rule` or `Strategy` logger and run the normal `isSatisfied(...)`, `shouldEnter(...)`, or `shouldExit(...)` call.
-- TRACE logging is the off switch; there is no mutable trace mode to set on shared rule or strategy instances.
-- Default trace output is `Rule.TraceMode.VERBOSE`, which emits the evaluated rule plus child-rule path/depth fields where a composite rule evaluates children.
-- Use `Rule#isSatisfiedWithTraceMode(..., Rule.TraceMode.SUMMARY)` or `Strategy#shouldEnterWithTraceMode(...)` / `shouldExitWithTraceMode(...)` for a one-shot parent summary when child logs would be too noisy.
-- Price and numeric comparison rules include the values they compared, the operator or window, and a short `reason` so a single rule trace line explains the decision.
-- Stop rules include flat `key=value` decision fields such as `currentPrice`, `entryPrice`, `stopPrice`, `side`, trailing extremes, and configured amount or percentage fields.
+`getTotalReturn()` 排除末尾不完整的周期。若任一完整周期的结果未定义，或汇总结果出现上溢或下溢，则返回 `NaN`。实际为零的增长因子仍为零。
 
-## Choose the right series type
+## 追踪规则决策
 
-- Single-threaded backtests and deterministic local runs: `BaseBarSeries`
-- Concurrent ingestion/evaluation pipelines: `ConcurrentBarSeries`
+- 想知道某条规则为何触发或为何没有触发，可为相应的 `Rule` 或 `Strategy` 日志记录器开启 SLF4J `TRACE` 级别，然后照常调用 `isSatisfied(...)`、`shouldEnter(...)` 或 `shouldExit(...)`。
+- 关闭 `TRACE` 日志即可停止追踪。共享规则或策略实例上没有需要设置的可变追踪模式。
+- 默认的 `Rule.TraceMode.VERBOSE` 会输出接受评估的规则。组合规则计算子规则时，还会输出子规则路径和深度。
+- 若子规则日志过多，可调用 `Rule#isSatisfiedWithTraceMode(..., Rule.TraceMode.SUMMARY)` 或 `Strategy#shouldEnterWithTraceMode(...)`、`shouldExitWithTraceMode(...)`，仅为本次评估输出父级摘要。
+- 价格和数值比较规则会记录参与比较的值、运算符或窗口，以及简短的 `reason`，单条日志即可说明决策原因。
+- 止损规则以扁平的 `key=value` 格式记录决策字段，包括 `currentPrice`、`entryPrice`、`stopPrice`、`side`、跟踪极值以及配置的金额或百分比。
 
-## Choose the right numeric model
+## 选择序列类型
 
-- Precision-first workflows: `DecimalNum`
-- Throughput-first workflows with accepted floating-point tradeoffs: `DoubleNum`
+- 单线程回测和可复现的本地运行使用 `BaseBarSeries`。
+- 并发接收行情和评估策略使用 `ConcurrentBarSeries`。
 
-## Combine numeric signals
+## 选择数值模型
 
-Use `BinaryOperationIndicator` for same-series arithmetic. The deprecated `CombineIndicator` also requires a shared backing series; matching index ranges on independent series are not sufficient.
+- 精度优先时使用 `DecimalNum`。
+- 吞吐量优先且能接受浮点误差时使用 `DoubleNum`。
 
-Historical indicator reads can evict newer cached values. A backward jump past the cache capacity restarts the cache at the requested bar; read forward when evaluating consecutive bars.
+## 组合数值信号
 
-## Choose the right correlation metric
+同一序列上的算术运算使用 `BinaryOperationIndicator`。已弃用的 `CombineIndicator` 同样要求各输入共享底层序列。独立序列即使索引范围相同，也不满足要求。
 
-All rolling correlation indicators live under
-`org.ta4j.core.indicators.statistics` and return `NaN` when the requested
-window is not ready or the statistic is undefined.
+读取历史指标值可能使较新的值被移出缓存。向前回溯的距离超过缓存容量时，缓存会从请求的 K 线重新开始构建。评估连续 K 线时，建议按时间先后顺序读取。
 
-| Question | Indicator | Notes |
+## 选择相关性指标
+
+所有滚动相关性指标都位于 `org.ta4j.core.indicators.statistics` 包中。当请求的窗口尚未就绪或统计量未定义时，返回 `NaN`。
+
+| 问题 | 指标 | 说明 |
 | --- | --- | --- |
-| Are two continuous signals linearly related in the same window? | `CorrelationCoefficientIndicator` | Pearson-style baseline for dense, simultaneous numeric series |
-| Is the relationship monotonic but not necessarily linear? | `SpearmanRankCorrelationIndicator` | Uses average ranks for ties before applying Pearson correlation |
-| Do ordered samples agree when ties matter? | `KendallTauIndicator` | Rolling Kendall tau-b with tie correction |
-| Does one signal lead or trail another by a fixed number of bars? | `LaggedCorrelationIndicator` | Positive lag means the first indicator leads the second |
-| Do two signals share non-linear structure? | `DistanceCorrelationIndicator` | Builds centered pairwise distance matrices; `O(window^2)` per calculated index |
-| Does knowing one discretized state reduce uncertainty about another? | `MutualInformationIndicator` | Equal-width bins for v1; reports natural-log mutual information in nats |
-| Does correlation only matter inside a trend, volatility, or custom state? | `RegimeSegmentedCorrelationIndicator` | Filters each rolling window with an `Indicator<Boolean>` regime selector |
+| 两个连续信号在同一窗口中是否线性相关？ | `CorrelationCoefficientIndicator` | 以皮尔逊相关系数为基准，适用于密集且时间对齐的数值序列 |
+| 关系是否单调，但不一定线性？ | `SpearmanRankCorrelationIndicator` | 并列值取平均秩，再对秩计算皮尔逊相关系数 |
+| 有并列值时，有序样本的排序是否一致？ | `KendallTauIndicator` | 滚动计算经并列修正的肯德尔 tau-b |
+| 一个信号是否固定领先或滞后另一个信号若干根 K 线？ | `LaggedCorrelationIndicator` | 正滞后表示第一个指标领先第二个指标 |
+| 两个信号是否存在非线性关联？ | `DistanceCorrelationIndicator` | 构建中心化的两两距离矩阵，每个索引的计算复杂度为 `O(window^2)` |
+| 已知一个离散状态能否降低另一个状态的不确定性？ | `MutualInformationIndicator` | 第一版采用等宽分箱，用自然对数计算互信息，单位为纳特（nat） |
+| 是否仅在特定趋势、波动率或自定义状态下关注相关性？ | `RegimeSegmentedCorrelationIndicator` | 使用 `Indicator<Boolean>` 状态选择器筛选每个滚动窗口 |
 
-## Measure lead/lag, shape, and event dependence
+## 衡量领先与滞后、形状相似性和事件依赖性
 
-Three complementary analyzers under `org.ta4j.core.indicators.statistics` and
-`org.ta4j.core.analysis.event` answer relationship questions the rolling
-indicators leave open:
+`org.ta4j.core.indicators.statistics` 和 `org.ta4j.core.analysis.event` 中有三个互补的分析工具，可回答滚动指标尚未覆盖的问题。
 
-- **Lead/lag structure over a lag range** —
-  `LeadLagCorrelationIndicator` scans an inclusive lag range as a rolling
-  indicator: `getValue(index)` is the selected lag's signed correlation and
-  `getProfile(index)` returns the full `Profile` (one `Point` per lag,
-  undefined lags retained), every lag tying for the best score, and one
-  deterministic selected lag (smallest absolute, then smallest signed). The
-  lag sign convention matches `LaggedCorrelationIndicator`: positive means
-  the first indicator leads the second. The symmetric convenience
-  constructor searches the normal `[-maximumLag, maximumLag]` range;
-  selection policy picks the maximum signed or maximum absolute correlation,
-  and the selected correlation always keeps its original sign.
-- **Shape similarity under time distortion** —
-  `DynamicTimeWarpingDistanceIndicator` computes the minimum-cost monotonic
-  alignment between two rolling windows. The recommended configuration
-  (`DynamicTimeWarpingDistanceIndicator.Config.shapeComparison(radius)`;
-  see `LeadLagDtwEventAnalysisExample`) compares shapes (z-score
-  normalization, squared local distance) inside a bounded Sakoe–Chiba band
-  with path-length normalization; unconstrained warping is an explicit
-  opt-in. A zero radius forces diagonal pointwise alignment; the reported
-  cost is the sum or mean of the local costs, according to path-cost
-  normalization. Complexity is `O(W * min(W, 2r + 1))` time and `O(W)`
-  memory for window `W` and radius `r`.
-- **Continuous predictor vs sparse current-or-future event** —
-  `EventMutualInformationEvaluator` measures how much a continuous indicator
-  state reduces uncertainty about whether a target event occurs in an
-  explicit `[start, end]` bar window ahead of the sample (offset zero
-  labels the sample's own bar; a positive start offset makes the window
-  future-only). It reports raw MI (nats), target
-  entropy, normalized MI (`MI / H(Y)`), event prevalence, and bin
-  diagnostics. Equal-frequency binning never splits tied predictor values;
-  a non-finite sample makes the result undefined instead of silently
-  dropping data, and target windows never cross the evaluation partition
-  boundary (no look-ahead into validation).
+- **一段滞后范围内的领先与滞后关系**。`LeadLagCorrelationIndicator` 在包含两端的滞后区间内滚动扫描。`getValue(index)` 返回选中滞后量对应的带符号相关系数。`getProfile(index)` 返回完整的 `Profile`，每个滞后量对应一个 `Point`，包括未定义的结果。它还列出所有并列最优的滞后量，并按绝对值最小、再按带符号值最小的顺序确定唯一结果。符号约定与 `LaggedCorrelationIndicator` 一致，正值表示第一个指标领先第二个指标。对称区间的便捷构造方法默认搜索 `[-maximumLag, maximumLag]`。选择策略可以按相关系数或其绝对值取最大值，返回的相关系数始终保留原符号。
+- **时间错位下的形状相似性**。`DynamicTimeWarpingDistanceIndicator` 计算两个滚动窗口之间成本最低的单调对齐路径。推荐使用 `DynamicTimeWarpingDistanceIndicator.Config.shapeComparison(radius)`，示例见 `LeadLagDtwEventAnalysisExample`。该配置先做 z 分数标准化，用局部距离的平方比较形状，在有限的 Sakoe–Chiba 带内寻找路径，并按路径长度归一化。无约束的时间规整需要显式启用。半径为零时，只能沿对角线逐点对齐。根据路径成本的归一化方式，结果是局部成本之和或均值。窗口长度为 `W`、半径为 `r` 时，时间复杂度为 `O(W * min(W, 2r + 1))`，空间复杂度为 `O(W)`。
+- **连续预测变量与当前或未来的稀疏事件**。`EventMutualInformationEvaluator` 衡量已知连续指标状态后，目标事件是否发生这一问题的不确定性降低了多少。目标窗口由相对样本的 K 线偏移区间 `[start, end]` 显式指定。偏移为零时包含样本自身所在的 K 线，起始偏移为正时只包含未来 K 线。输出包括原始互信息（纳特）、目标熵、归一化互信息（`MI / H(Y)`）、事件发生比例和分箱诊断。等频分箱不拆分相同的预测值。遇到非有限样本时，结果未定义，样本不会被静默丢弃。目标窗口不得跨越评估分区边界，以免提前读取验证集。
 
-These tools describe association, not causation. The deterministic
-cross-capability demo `ta4jexamples.analysis.LeadLagDtwEventAnalysisExample`
-shows Net Momentum versus close price through all three lenses on a
-committed daily BTC dataset.
+这些工具描述的是关联，不能据此推断因果关系。可复现的综合示例 `ta4jexamples.analysis.LeadLagDtwEventAnalysisExample` 使用仓库中的 BTC 日线数据，从上述三个角度分析净动量与收盘价的关系。
 
-## Choose the right parameter search engine
+## 选择参数搜索引擎
 
-`org.ta4j.core.research.ParameterResearch` runs budget-exact parameter
-searches from one fluent builder: declare typed domains, build a candidate
-per evaluation window, score it with an objective, and rank the top
-candidates against an untouched holdout window. All engines share one
-contract — the evaluation budget is never exceeded, duplicate proposals and
-cache hits are not charged, seeded engines are deterministic, and training
-scores are computed from the training window only. With a holdout window
-configured, `topK` evaluations are reserved from the budget for the holdout
-rebuild, so objective calls across training and holdout stay budget-exact.
+`org.ta4j.core.research.ParameterResearch` 使用同一套流式构建器进行预算受限的参数搜索。先声明带类型的参数取值域，在每个评估窗口构建候选方案，用目标函数评分，再在未参与搜索的留出窗口上对优选方案排名。所有引擎都严格遵守评估预算，重复提案和缓存命中不扣减预算。指定随机种子后结果可复现，训练得分只使用训练窗口中的数据。配置留出窗口后，会预留 `topK` 次评估用于重建候选方案，训练和留出阶段调用目标函数的总次数不会超过预算。
 
-| Situation | Engine | Notes |
+| 场景 | 引擎 | 说明 |
 | --- | --- | --- |
-| Small, enumerable space that must be covered completely | `SearchPlan.grid(maxEvaluations)` | Lazy Cartesian iteration in deterministic order; reports `SEARCH_SPACE_EXHAUSTED` once every combination has been proposed or processed, including those rejected by the normalizer or validator |
-| Large or mixed integer/decimal/boolean/categorical space | `SearchPlan.genetic(maxEvaluations, seed)` | Tournament selection with domain-aware crossover/mutation and elitism; the seeded run-local RNG keeps runs reproducible |
-| Large numeric-only space | `SearchPlan.particleSwarm(maxEvaluations, seed)` | Global-best swarm with velocity clamping; integer dimensions are rounded deterministically, and boolean/categorical domains are rejected before any evaluation |
-| The objective is noisy, the space is trivial, or a single baseline would do | Do not optimize | Search cannot create predictive value; a hand-picked baseline checked on a holdout window is the cheaper honest answer |
+| 搜索空间较小、可枚举且必须完整覆盖 | `SearchPlan.grid(maxEvaluations)` | 按确定顺序惰性遍历笛卡尔积。所有组合均已提出或处理后报告 `SEARCH_SPACE_EXHAUSTED`，包括被规范化器或验证器拒绝的组合 |
+| 搜索空间较大，或包含整数、小数、布尔值和类别等混合类型 | `SearchPlan.genetic(maxEvaluations, seed)` | 采用锦标赛选择、按参数域交叉和变异、精英保留。每次运行有独立的带种子随机数生成器 |
+| 大规模纯数值搜索空间 | `SearchPlan.particleSwarm(maxEvaluations, seed)` | 使用全局最优粒子群算法，限制速度。整数维度按确定规则舍入，布尔和类别参数会在首次评估前被拒绝 |
+| 目标函数噪声大、空间过小或只需一个基准方案 | 不优化 | 搜索无法凭空创造预测能力。手动选取基准并在留出窗口验证，成本更低，结果也更容易解释 |
 
-See `ta4jexamples.backtesting.SimpleMovingAverageRangeBacktest` for a
-backtest-scored workflow and
-`ta4jexamples.research.RelationshipObjectiveSearchExample` for an
-event-synchronization (F1) workflow with a one-line grid/GA/PSO switch.
+`ta4jexamples.backtesting.SimpleMovingAverageRangeBacktest` 演示如何用回测结果评分。`ta4jexamples.research.RelationshipObjectiveSearchExample` 演示如何用事件同步度（F1）评分，只需改动一行即可在网格搜索、遗传算法（GA）和粒子群优化（PSO）之间切换。
 
-## Run Elliott wave pattern research (maintainers)
+## 运行艾略特波浪形态研究（维护者）
 
-The experimental Elliott pattern study (test scope, not public API) has a
-launcher, `ElliottResearch`, that writes one relocatable run directory per run.
-Prerequisites: JDK 25, Maven, and dependencies already cached; the `smoke`
-recipe is offline and finishes in seconds. Run from the repository root.
+实验性艾略特模式研究（测试范围，非公开 API）有一个启动器 `ElliottResearch`，每个运行都会生成一个可重定位的运行目录。
+前提条件：JDK 25、Maven，以及依赖项已缓存；`smoke`配方处于离线状态，操作只需几秒钟即可完成。从仓库根目录运行。
 
-Unix shells:
+Unix shell：
 
 ```bash
 mvn -q -pl ta4j-core test-compile exec:java -Dexec.args="run smoke --out target/elliott-research/smoke"
@@ -196,7 +126,7 @@ mvn -q -pl ta4j-core test-compile exec:java -Dexec.args="summarize target/elliot
 mvn -q -pl ta4j-core test-compile exec:java -Dexec.args="inspect target/elliott-research/smoke '<key from comparisons.csv>'"
 ```
 
-PowerShell (quote the whole `-D` argument):
+PowerShell（引用整个 `-D`参数）：
 
 ```powershell
 mvn -q -pl ta4j-core test-compile exec:java "-Dexec.args=run smoke --out target/elliott-research/smoke"
@@ -204,248 +134,73 @@ mvn -q -pl ta4j-core test-compile exec:java "-Dexec.args=summarize target/elliot
 mvn -q -pl ta4j-core test-compile exec:java "-Dexec.args=inspect target/elliott-research/smoke '<key from comparisons.csv>'"
 ```
 
-Relative paths resolve against the directory you run Maven from, here the
-repository root. Recipes: `smoke` (synthetic,
-real-data trace on by default), `frozen-cf525` (the frozen study over the bundled
-datasets) and `explore --source candles.json --recipe recipe.json` (your own
-daily candles and study settings). Candle starts must share a daily cadence;
-missing whole days are allowed, but intraday or duplicate starts are rejected.
-Recipe asset, partition and detector labels (including robustness detectors) must
-not begin with `=`, `+`, `-`, `@`, tab or carriage return; these prefixes would be
-interpreted as formulas by spreadsheet CSV readers. Control characters and line
-separators are rejected anywhere in these labels before artifacts are created.
-Recipes' `activeRules` order is preserved in execution, individual ablations,
-reports, comparisons and trace evidence.
-Explore partitions must name and chronologically order `calibration`, `validation`
-and `holdout`; permuting those phase names is rejected before creating artifacts.
-`--trace off|real|selected-null-member` with
-`--block L --member M` controls evidence capture; `--overwrite` reuses an existing
-run directory. For `explore --overwrite`, move the source candles and recipe outside
-managed artifact paths first, including paths reached through symbolic links; ordinary
-unmanaged files such as `candles.json` and `recipe.json` inside the run directory are preserved.
-`help` lists every option.
+相对路径是根据运行 Maven 的目录来解析的，这里是仓库根目录。配方：`smoke`（合成数据，默认使用真实数据），`frozen-cf525`（在捆绑的数据集上进行的冷冻研究），`explore --source candles.json --recipe recipe.json`（您自己的日线图和研究设置）。开始使用的日线图必须遵循相同的日线周期；
+允许出现缺失的整天数，但日内或重复的开盘时间将被排除。
+配方资产、分区和检测器标签（包括鲁棒性检测器）不能以 `=`、`+`、`-`、`@`、制表符或回车符开头；这些前缀会被电子表格的 CSV 读取器解释为公式。在这些标签中的任何位置出现控制字符和换行符都会导致数据错误。
+Recipes 的 `activeRules`订单在执行、单独删除、报告、比较以及跟踪证据中都会被保留。
+探索的分区必须命名为 `calibration`、`validation`和 `holdout`，并且按时间顺序排序；在创建结果之前，禁止对这些阶段名称进行排列。
+`--trace off|real|selected-null-member`与 `--block L --member M`控制证据捕获；`--overwrite`重用现有的运行目录。对于 `explore --overwrite`，首先将源 K 线和配方移动到受管理的产物路径之外，包括通过符号链接到达的路径；像 `candles.json`和 `recipe.json`这样的普通非管理文件则保留在运行目录中。
+`help` 列出所有期权。
 
-A run directory holds `run.json` (revision and whether the worktree was dirty,
-recipe, configuration, dataset
-sources and status), `reports/` (one study report per dataset),
-`comparisons.csv` (one row per dataset, section, mode, detector, partition,
-metric and null block length), `coverage.csv`, `summary.md`, `bars/` (one CSV
-of the evaluated price bars per dataset, keyed by the source index the traces
-use), `traces/`
-(JSON lines per as-of bar) and `.run.lock`, which a run holds while it writes so
-a second run into the same directory is refused. `summarize` validates run metadata
-before creating a lock file, then holds the same lock while reading evidence and
-replacing artifacts, refusing while a run is writing.
-Metadata checkpoints and final `run.json` publication replace a completed sibling
-temporary file atomically, preserving the previous valid metadata on write failure.
-When a frozen-study dataset failure is handled and the run continues, any stale or partial
-report file for that dataset is removed; directories at report paths and other completed
-reports are preserved. Fail-fast calls retain checked I/O failures, while a failure in a
-post-write completion callback does not remove the newly completed report.
-Run and summary locks refuse symbolic links at `.run.lock`, including dangling links,
-without creating or locking their targets outside the run directory.
-Completed metadata binds `comparisons.csv` with `comparisonsSha256` and each listed trace
-with its dataset's `traceSha256` map (relative trace path to SHA-256). `summarize` and
-`inspect` verify the relevant digests before treating rows or traces as evidence:
-removing an observation, even from another scope with a repaired footer, cannot silently
-change support. Modified, mixed or older unbound bundles must be regenerated rather than
-paired with the recorded provenance.
-Comparison keys must also be unique: repeated keys are rejected even when their other
-cells agree, rather than letting inspection and summary rebuilding select different rows.
-Both commands require the complete comparison-key inventory derived from `run.json`:
-every completed dataset's configured modes, detectors, partitions, applicable metrics and
-null blocks, with no rows for failed or pending datasets. This check is independent of
-trace capture and precedes key selection; missing or invented rows are a corrupt bundle,
-not an unknown-key lookup. Asset, grammar, ordered rules, policy and requested null-member
-count must also match the recorded family configuration.
-Coverage bar totals and effective date bounds include only the configured partitions,
-never the unrequested intervals between them. If every requested partition is empty,
-coverage has zero bars and no effective dates even when the source has other bars.
-Each comparison sets the observed value against a
-null reference band of member-level 2.5%-97.5% quantiles and an empirical
-reference rank; neither is a confidence interval or a p-value, and partitions
-are never pooled. Rows validate nonnegative, reconciling member counts, finite ordered
-nearest-rank quantiles (including shared positions for small ensembles), the observed-minus-median
-difference, and an empirical rank on the `(valid + 1)` lattice consistent with those quantiles.
-Availability must agree with the observed value, null block and valid-member count;
-undefined observations and all-undefined ensembles remain explicitly unavailable.
-The five rate metrics require nonnegative count support with numerator no greater than
-denominator and an observed value exactly equal to their division. Only `0/0` represents
-an undefined rate; the confirmation-lag and label-stability metrics have no count support.
-`inspect` rebuilds a row's support from its trace and lists
-counterexamples and rule disagreements. Every observation must match its trace
-header's dataset and null-member coordinates and carry a status defined for its
-record kind; required scope labels and as-of timestamps must be nonblank. Kernel
-grammar scopes require topology records, and structural alternative grammar scopes
-require alternative records, so a kind change cannot bypass topology evidence checks.
-Observations
-must have unique, strictly increasing as-of indices within each section, mode, grammar,
-detector and partition; different scopes may be interleaved.
-Topology status, candidate count and direction must agree: `COMPLETE` has one
-candidate and its direction, `AMBIGUOUS` has 2-64 candidates and a null direction,
-and all other states have no candidates. `FORMING` requires a wave direction;
-the remaining states have a null direction.
-`INSUFFICIENT_HISTORY` means fewer than two visible pivots, and ambiguous candidates
-must have distinct keys. A forming span is a grammar-valid, contiguous trailing suffix
-of at least three but fewer than the grammar's full pivot count, ending at the newest
-visible pivot. A shorter valid suffix remains allowed after a disjoint completed window;
-readers do not rerun selection or insist on a different, longer forming span.
-Each candidate's rules must exactly match `activeRules` in order. Inspection also
-binds the selected mode, every real cross-mode disagreement and the selected null member
-to that mode's ordered rule list in `comparisons.csv`.
-Real and null scopes both include the row's detector; a foreign detector cannot contribute
-status tallies, metric values or supporting as-of bars, even when grammar and mode agree.
-Scores are null except for `PASS`, whose recorded score, if present, is in `[0, 1]`.
-Pivots require nonnegative, strictly increasing indices, finite prices and alternating
-high/low types, with confirmation no earlier than the pivot and no later than the
-observation's `asOfIndex`. Candidate placement must match a contiguous window of the
-visible pivot view by index, type and exact numeric price, have the grammar's required number of
-strictly ordered, alternating pivots, the expected origin type for its direction,
-and strictly positive or negative legs in the grammar's declared pattern.
-Candidate keys must
-match the recorded grammar, direction and full
-placement, and evidence versions must match the candidate key and serialized rules.
-Alternative records always have a null direction; change-point-baseline records have
-no visible pivots and bind their recorded status only to its corresponding label.
-All these checks precede scope filtering. Trace capture
-shares the immutable evidence consumed by report metrics rather than reevaluating
-the same candidates.
-Every observation also records the exact label set accumulated by the stability metric,
-including topology candidate spans, forming spans, invalidation reasons and empty sets.
-The reader reconstructs that set from the recorded outcome and candidate identities,
-explicit forming bounds or invalidation explanation; competing grammar labels must match
-their visible-pivot outcome. Duplicate or outcome-inconsistent labels are rejected before
-scope filtering, not merely compared by their resulting stability average.
-For `labelStabilityJaccard`, inspection recomputes the mean Jaccard similarity of adjacent
-label sets (two empty sets have similarity 1), reports the transition count and verifies
-the observed row rather than presenting only unrelated status tallies.
-For `confirmationLagBars`, inspection uses only complete topology candidates, finds their
-placed pivots in the captured visible pivots and averages each candidate's confirmation
-lags before averaging across candidates, matching the producer's weighting. It verifies
-the observed value, identifies the supporting as-of bars and reports a selected null
-member's own mean separately from the ensemble reference.
-For the occupancy, ambiguity and no-match rates, support is counted per as-of observation;
-for evidence pass rate it is counted per rule evaluation on complete candidates, and
-for joint pass rate per complete candidate with active rules. Inspection verifies each
-rate's numerator, denominator and observed value, including unavailable `0/0` rows,
-and refuses mismatches with the recapture diagnostic rather than displaying them as evidence.
-A selected null member reports its own counts and rate (including `0/0 = NaN`), never
-an asserted match against the real-data row or the ensemble reference.
-Rates with no contributing observations, confirmation lag with no complete topology
-candidates (including alternative grammars), and stability with no adjacent observations
-are explicitly unavailable, not numeric matches. A single selected null-member trace
-cannot reconstruct ensemble medians, bands or reference ranks; those remain the
-recorded report's non-inferential reference, not claims about that member's trace.
-All trace indices and coordinates must fit a signed 32-bit integer; the footer count must
-match exactly without numeric narrowing. When the trace is missing,
-truncated or corrupt, inspection exits with status 2 and prints the recapture
-command, quoted for a POSIX shell.
-The command carries `--expect-revision`, `--expect-fingerprint` and, for `explore`,
-`--expect-source-sha256`, so a recapture against different code, a changed configuration
-or edited candles fails instead of tracing different evidence. Revision-bound
-recapture also requires a known revision and clean worktree, so uncommitted changes
-or unverifiable provenance fail before inputs are read or artifacts created.
-Check out the recorded revision in a separate clean worktree before recapturing an archived run.
-If no trace was captured and the calibration tables cover the requested row, `inspect`
-prints its calibration estimates with a "real trace not captured" note and exits with
-status 0. Other detector, H2 and competing rows still require a trace.
-Coverage marks a partition `partial` when it has no bars,
-an internal gap, or missing data at either partition boundary longer than seven
-bar periods, including the outermost requested boundaries; intentionally unrequested
-intervals between partitions do not count.
-`summarize` and `inspect` read only files that
-resolve inside the run directory: a trace name that is absolute or climbs out with
-`..`, or a run file or trace that is a link leaving the directory, is refused
-(`inspect` exits with status 2; `summarize` reports such a trace as not captured),
-and `summary.md` is replaced rather than written through, so a link planted at that
-name never redirects the write. A run directory received from someone else is still
-an untrusted local artifact; read it with the care you give any downloaded file.
+一个运行目录包含以下内容：`run.json`（版本信息以及工作树是否处于脏状态）、配方、配置、数据集源及状态）、`reports/`（每个数据集一份研究报告）、`comparisons.csv`（每个数据集、部分、模式、检测器、分区、指标及空块长度各一行）、`coverage.csv`、`summary.md`、`bars/`（每个数据集的评估价格条数，以源索引为键，对应所使用的跟踪数据）、`traces/`（每个时间条对应的 JSON 行）以及 `.run.lock`，该数字表示在第二次运行进入同一目录时，该运行所持有的内容，以防止重复运行。 `summarize`在创建锁定文件之前验证运行元数据，然后在读取证据和替换文件时保持相同的锁定状态，在运行过程中禁止对锁定文件的修改。
+元数据检查点以及最终的 `run.json`发布会会原子化地替换已完成的临时文件，同时在写入失败的情况下，仍能保留之前有效的元数据。
+当冻结研究数据集的故障得到处理并且运行继续时，该数据集的任何过时或部分报告文件都会被删除；报告路径下的目录以及其他已完成的报告将被保留。快速故障恢复功能会保留已检查过的I/O 失败记录，而写后完成回调中的故障则不会删除新完成的报告。
+在 `.run.lock`中，运行和摘要锁定会拒绝符号链接，包括悬空链接，同时不会在运行目录之外创建或锁定它们的目标。
+已完成的元数据将 `comparisons.csv`与 `comparisonsSha256`绑定，并且每个列出的轨迹都与其数据集的 `traceSha256`映射相关联（相对轨迹路径到 SHA-256）。`summarize`和 `inspect`在将行或轨迹视为证据之前会验证相关的摘要。
+即使从另一个已修复脚标的范围内移除一个观测值，也无法默默地改变支撑位。需要重新生成已修改、混合或较旧的未绑定包，而不是与已记录的来源进行配对。
+比较键必须唯一：即使其他单元格一致，重复的键也会被拒绝，而不是允许检查和摘要重建选择不同的行。
+这两个命令都需要从 `run.json`中派生出的完整比较-关键库存：
+每个已完成的数据集的配置模式、检测器、分区、适用的指标以及空块信息，未成功或待处理的数据集则不包含相关行。 此检查与轨迹捕获独立，并且在关键选择之前进行；缺失或虚构的行属于损坏的数据集，而非未知关键值的查找。 资产、语法、有序规则、政策和请求的空成员计数也必须与记录的家族配置相匹配。
+覆盖 K 线的总数和生效日期的边界仅包括已配置的分区，绝不包括它们之间的未请求区间。如果所有请求的分区都为空，则覆盖 K 线将为零，且即使源数据中有其他 K 线，也不会有生效日期。
+每次比较都会将观测值与一个空参考区间进行比较，该区间的成员级别为 2.5%至 97.5%的分位数，并且还有一个经验性参考等级。这两个参数都不是置信区间或p 值，而且各个分区也不会被合并。 行数需为非负，需对成员数量进行协调，需对最近等级的分位数进行排序（对于数量较少的样本，需考虑共享持仓），需计算观测值减去中位数之间的差异，并需在 `(valid + 1)`格子上对分位数进行实证排序，以与这些分位数保持一致。
+可用性必须与观测值、空块和有效成员计数一致；
+未定义的观察结果以及所有未明确的集合仍然无法获取。
+这五个利率指标需要非负计数支持，分子不超过分母，且观测值精确等于它们的商。只有 `0/0`代表一个未定义的利率；确认延迟和标签稳定性指标没有计数支持。
+`inspect` 从其记录中重建了一行数据的支持情况，并列出反例以及规则不一致的情况。 每个观测数据必须与其轨迹头部的数据集和空成员坐标相匹配，并且必须携带为其记录类型所定义的状态；所需的范围标签和截至时间戳必须不为空。 内核语法范围需要拓扑记录，而结构替代语法范围需要替代记录，因此某种变化无法绕过拓扑验证检查。
+在每一部分、模式、语法、检测器和分区中，观察结果必须具有唯一且严格递增的索引；不同范围的内容可以交错出现。
+拓扑状态、候选数量以及方向必须一致：`COMPLETE`有一个候选对象及其方向，`AMBIGUOUS`有 2-64 个候选对象，但方向为空，而所有其他状态则没有候选对象。`FORMING`需要指定一个波浪方向。
+其余的州没有明确的政策方向。
+`INSUFFICIENT_HISTORY`表示可见的枢轴点少于两个，且歧义候选者必须有不同的键。一个形成性后缀是语法上有效的、连续的尾部后缀，长度至少为三个，但少于该语法规则中完整的枢轴点数量，并终止于最新的可见枢轴点。在不相交的已完成窗口之后，允许使用更短的有效后缀。
+读者不会重新选择或坚持要求更长的形成周期。
+每个候选者的规则必须完全与 `activeRules`中的规则一一对应。检查还涉及所选模式、所有实际的交叉模式差异以及所选空成员，这些都需与 `comparisons.csv`中该模式的排序规则列表相匹配。
+真实波幅和空范围都包含行检测器；即使语法和模式一致，外部检测器也无法提供状态计数、度量值或辅助的 K 线数据。
+除了 `PASS`之外的得分都是空，如果有的话，其记录的得分会在 `[0, 1]`中。
+转折点要求索引为非负且严格递增，价格有限，并且具有高低交替的走势，确认过程不得早于转折点，也不得晚于观察期的 `asOfIndex`。 候选位置必须根据索引、类型和确切的股票价格，与可见的枢轴视图中的连续窗口相匹配。语法要求严格有序的、交替的枢轴点，其方向的预期起源类型，以及语法声明中的模式中的严格正或负分支。
+候选键必须匹配记录的语法、方向和完整位置，而证据版本必须匹配候选键和序列化规则。
+替代记录始终具有空方向；变点基准记录没有可见的枢轴点，其记录状态仅与相应的标签绑定。
+所有这些检查都先于范围过滤进行。追踪捕获的是被报告指标所消耗的不可更改的证据，而不是重新评估相同的候选者。
+每个观测结果还记录了由稳定性指标所累积的精确标签集，包括拓扑候选跨度、形成的跨度、无效原因以及空集合。
+读者根据记录的结果和候选身份，以及明确的形成边界或无效性解释，来重构该集合；竞争性的语法标签必须与其可见的枢轴结果相匹配。在范围过滤之前，重复或结果与不一致的标签会被排除，而不是仅仅通过比较它们的最终稳定性平均值来判定。
+对于 `labelStabilityJaccard`，检查重新计算相邻标签集的平均 Jaccard 相似性（两个空集合的相似性为 1），报告转换次数，并验证观察到的行，而不是仅呈现不相关的状态计数。
+对于 `confirmationLagBars`，检查仅使用完整的拓扑候选者，在捕获的可见枢轴点中找到它们所处的位置，并对每个候选者的确认滞后时间进行平均，然后再对候选者进行平均，以匹配生产者的权重。 它验证观测值，识别作为支撑的截至日期的 K 线，并将选定空成员的平均值与整体参考值分开报告。
+对于占用率、歧义率以及不匹配率，支持数按截至某一观察日的数值来计算。
+作为证据，通过率是根据对全部候选人的每条规则的评估来计算的，而联合通过率则是根据具有活跃规则的全部候选人来计算的。检查环节会验证每个比率的分子、分母和观测值，包括无法使用的 `0/0`行，并拒绝与捕获诊断结果不符的数据，而不是将其作为证据显示出来。
+选定的空成员会报告其自身的计数和比率（包括 `0/0 = NaN`），而不会出现与真实数据行或集成参考中的断言匹配的情况。
+没有有效观测数据的利率、没有完整拓扑候选对象的确认延迟（包括替代语法），以及没有相邻观测数据的稳定性，这些因素都是明确无法获得的，而非数值上的匹配。 单个选定的无成员轨迹无法重建集合中位数、带状图或参考等级；这些仍然是记录报告中的非推理性参考，而非对该成员轨迹的声明。
+所有追踪的索引和坐标必须能够容纳一个带符号的 32 位整数；页脚的计数必须完全匹配，不得有数值缩小的情况。当追踪信息缺失、被截断或损坏时，检查将返回状态 2，并输出“recapture”命令，该命令以 POSIX shell 格式呈现。
+该命令包含 `--expect-revision`、`--expect-fingerprint`，对于 `explore`、`--expect-source-sha256`，则涉及针对不同代码、更改配置或编辑 K 线图的操作，而不是追踪不同的证据。 修订限制的重捕获还需要一个已知的修订记录和干净的工作树，因此未提交的变化或无法验证的出处在输入被读取或创建产物之前就会失败。
+在重新捕获已归档的运行之前，请查看另一个干净的工作树中的记录修订。
+如果没有捕获到任何痕迹，且校准表涵盖了所需的行，`inspect`会打印出其校准估计结果，并附带“未捕获真实痕迹”的注释，然后以状态 0 结束。其他检测器、H2 以及竞争行仍然需要捕获痕迹。
+当覆盖标记所表示的分区在任一边界处没有 K 线、存在内部空白或数据缺失时间超过七个K 周期时，该标记被视为 `partial`。有意未请求的区域位于分区之间，不计入统计范围内。
+`summarize`和 `inspect`仅读取位于运行目录内的只读文件：绝对路径或带有 `..`的链接文件，或者从目录中移出的运行文件或链接文件将被拒绝（`inspect`以状态 2 退出）； `summarize` 报告中的此类痕迹未被捕获，而 `summary.md` 被替换而不是完全删除，因此在该名称处建立的链接永远不会重定向到正确的位置。 从他人那里获得的运行目录仍然是一个不可信任的本地文件；请像对待任何下载的文件一样谨慎地阅读它。
 
-`inspect` also prints a `Replay:` line: the `ElliottReplayInspector` command
-(`ta4j-examples`) that steps through the row's trace bar by bar, showing the
-confirmed pivots, every retained candidate and its rule results exactly as
-recorded for that bar. Runs written before `bars/` existed print why replay is
-unavailable; regenerate them. A run that retained only a `selected-null-member`
-trace prints the command with `--trace selected-null-member`. See
-`ta4j-examples/README.md`.
+`inspect`还会打印一条 `Replay:`记录：`ElliottReplayInspector`命令（`ta4j-examples`）会逐根 K 线进行遍历，显示已确认的转折点、所有保留的候选点及其规则结果，这些结果都是按照该 K 线所记录的内容来显示的。 在 `bars/`出现之前编写的脚本会打印出“为什么重放不可用”；请重新生成这些脚本。 仅保留 `selected-null-member`条记录的运行会使用 `--trace selected-null-member`命令。 参见 `ta4j-examples/README.md`。
 
-A `selected-null-member` trace additionally records each as-of bar of the
-resampled member (`bar`: begin, end, open, high, low, close, volume), because
-those prices exist nowhere else; replay shows them instead of the real series.
+`selected-null-member`记录还额外记录了重新采样成员的每个实时 K 线数据（`bar`：开始、结束、开盘价、最高价、最低价、收盘价、成交量），因为这些价格在其他地方是不存在的；重放则显示这些数据，而不是真实的序列。
 
-Every run also records causal forward-outcome evidence for enrolled `MOTIVE_5`
-events (events enroll once per placement, when it first becomes visible to the
-detector at its decision bar): `events.jsonl` (header, one lifecycle record per
-event, completion footer), `outcomes.csv` (one row per event and horizon with the
-structural label and the price outcome) and `outcomes-summary.csv` (per dataset,
-stream, partition and horizon tallies, comparators and a non-overlapping
-cohort). Horizons are clipped to the partition, so labels never read beyond it
-and unresolved events are censored rather than counted as failures. Structural
-labels are success, invalidated/withdrawn, expired or censored; price outcomes
-report raw and direction-aligned returns, excursions, and target/invalidation
-touch order under the research rule and the released
-`ElliottWaveOutcomeLabeler` same-bar rule. Comparators are the unconditional and
-momentum-matched forward returns on the same tape. Summaries report counts and
-bounds only, never significance, because events overlap. Null-member events are
-included for the member chosen with `--trace selected-null-member`. An `explore`
-recipe may add an optional `"outcomes"` object
-(`{"horizons":[5,20,60],"structuralMode":"all-rules","invalidation":"origin-pivot"}`;
-`structuralMode` is `topology-only`, `all-rules`, or `+<rule>` for a rule in
-`activeRules`, and a mode the run does not evaluate is rejected; `invalidation`
-is `origin-pivot` or `origin-price`); the choices are recorded in `run.json` and
-fixed before labels are read.
+每次运行还会记录已注册 `MOTIVE_5`事件的因果结果证据（每个事件在每次部署时仅记录一次，当其在决策栏中首次对检测器可见时）：`events.jsonl`（标题，每个事件一个生命周期记录，完成部分），`outcomes.csv`（每个事件和时域对应一行，包含结构标签和价格结果），以及 `outcomes-summary.csv`（每个数据集、流、分区和时域的计数，比较项以及不重复的队列）。 边界被限制在分区内，因此标签永远不会超出该分区，而未解决的事件会被屏蔽，而不是被视为失败。 结构标签包括成功、无效/撤销、过期或被审查；价格结果报告了原始数据以及符合方向性的收益率、波动情况，以及根据研究规则发布的 `ElliottWaveOutcomeLabeler`相同 K 线规则下的目标/无效订单。 比较器是指在同一交易日内，无条件且符合动量匹配原则的前向收益率。 摘要仅报告计数和范围，从不报告重要性，因为事件之间存在重叠。 对于用 `--trace selected-null-member`选择的成员，会包含空成员事件。 一个 `explore`配方可以添加一个可选的 `"outcomes"`对象（`{"horizons":[5,20,60],"structuralMode":"all-rules","invalidation":"origin-pivot"}`；
+在 `activeRules`中的规则，如果模式运行未得到评估，则 `structuralMode`被替换为 `topology-only`、`all-rules`或 `+<rule>`；如果 `invalidation`为 `origin-pivot`或 `origin-price`，则选择记录在 `run.json`中，并在读取标签之前进行固定。
 
-The frozen `frozen-cf525` recipe uses its preregistered `classical-all` mode
-for structural completion; `smoke` and the default `explore` configuration
-use `all-rules`. Outcome settings are validated against the selected runner's
-mode names before the run begins.
+冻结的 `frozen-cf525`配方使用其预注册的 `classical-all`模式进行结构完成；`smoke`和默认配置中的 `explore`则使用 `all-rules`。在运行开始之前，会先验证结果设置与所选运行模式名称的一致性。
 
-An `explore` recipe may also add an optional `"calibration"` object
-(`{"horizon":20,"fit":"calibration","validation":"validation","evaluation":"holdout","minGroups":3}`;
-only `horizon` is required and it must be one of `outcomes.horizons`). Without it
-a run is unchanged, every artifact above is identical apart from the fingerprint
-that hashes the recipe. With it the run adds `calibration-tables.json`,
-`calibration-predictions.csv`, `calibration-summary.csv`,
-`calibration-reliability.csv` and an "Outcome calibration" section in `summary.md`.
-`run.json` declares how many records each calibration artifact holds, so `summarize`
-and `inspect` exit with status 2 and ask for a rerun when one is missing, header-only,
-cut short, or a tables file lost a table, instead of reporting "No dataset produced
-calibration evidence". The target is the structural label "the correction completes
-before invalidation within `horizon` bars"; the only feature is the heuristic rule score
-`pass/(pass+fail)` frozen at enrollment (pending, unavailable and not-applicable
-rules are coverage states, not failures), kept as a separate field from the
-estimated probability. The estimator is a five-bin smoothed weighted frequency
-`(S + 1) / (W + 2)` per available-rule mask; each eligible alternative of one
-decision bar weighs `1 / m`, and a bin with fewer than `minGroups` distinct
-decision groups or without both a success and a failure abstains with the exact
-reason and raw support instead of emitting a probability. Fitting is
-chronological: the `validation` table is fitted on the `fit` partition and the
-`evaluation` table on `fit` plus `validation`, and both use only labels whose
-whole window had ended by the cutoff, so a score never uses a table fitted after
-its decision bar. A candidate lineage (the same candidate key) that has any
-fit-stage row is purged from the scored stage and counted in the `purged`
-column of `calibration-summary.csv`, so one lineage never feeds both a table
-and its score. A table is bound to the primary detector's actual
-configuration (factory and parameters, not just its name) and momentum
-lookback in addition to grammar, mode, rules and horizon, and `estimate`
-rejects any other scope. Summaries report coverage, Brier and log-loss against
-the unconditional base rate (reported as differences, never as significance),
-and reliability bins for the group-weighted and non-overlapping-cohort views.
-Estimates are marginal per alternative and are not normalised across
-simultaneous alternatives. `inspect` shows each alternative's decision-time
-estimate and fit support by default only for the scope the table was fitted on
-(the primary detector's H1 `MOTIVE_5` rows); robustness-detector, H2 and
-competing-grammar comparison keys print a "calibration not applicable to this
-scope" line naming the differing field instead. It hides realised outcomes
-unless `--retrospective` is given, and ranks by enrollment order unless
-`--rank probability` asks for the estimate. This is calibration of a heuristic
-score, not a forecast: poor calibration or worse-than-baseline loss are
-reported results, and nothing here claims predictive efficacy.
+一个 `explore`配方还可以添加一个可选的 `"calibration"`对象（`{"horizon":20,"fit":"calibration","validation":"validation","evaluation":"holdout","minGroups":3}`；
+只需要 `horizon`，并且它必须是 `outcomes.horizons`中的一个。如果没有它，运行将保持不变，所有高于此值的参数都相同，除了用于哈希算法的指纹。如果有它，运行会增加 `calibration-tables.json`、`calibration-predictions.csv`、`calibration-summary.csv`、`calibration-reliability.csv`，并且在 `summary.md`中有一个“结果校准”部分。
+`run.json`声明每个校准结果文件包含的记录数量，因此当 `summarize`和 `inspect`返回状态为 2 时，如果缺少某个记录，系统会请求重新运行，而不是报告“未产生任何数据集以作为校准证据”。此外，如果仅包含标题、截断或表格文件中的表格丢失，系统也会请求重新运行。 目标为结构标签“在 `horizon`根 K 线内完成修正，且在无效化之前”，唯一的特征是启发式规则得分 `pass/(pass+fail)`在注册时冻结（待定、不可用及不适用规则属于覆盖状态，而非失败状态），该得分作为单独字段与估计概率分开显示。 估计器是一个五分位、平滑处理过的加权频率 `(S + 1) / (W + 2)`，基于可用的规则掩码；每个符合条件的决策条权重为 `1 / m`，如果某个分位中成功的决策组数量少于 `minGroups`，或者既没有成功也没有失败的决策组，则对该分位进行弃权，并明确说明弃权原因及原始支持度，而不是输出概率。 拟合是按时间顺序进行的：表 `validation`被放置在 `fit`分区上，而表 `evaluation`则被放置在 `fit`和 `validation`的位置上。这两种表格都只使用那些在截止时间之前就已经完成窗口化的标签。因此，评分过程中从未使用过在决策栏之后才被拟合的表格。 任何具有“适配阶段”行的一个候选谱系，将从“得分阶段”中清除，并计入 `calibration-summary.csv`的 `purged`列中，因此一个谱系不会同时出现在表格和其中心。 该表格与主要检测器的实际配置（包括工厂设置和参数，而不仅仅是名称）以及动量回看时间有关，此外还包括语法、模式、规则和视野等要素。而 `estimate`则拒绝任何其他范围。 总结报告中的覆盖范围、Brier 指数和日志损失与无条件基准率相比的差异（以差异形式呈现，而非以显著性表示），以及分组加权和非重叠队列视图的可靠性等级。
+估计值对于每个替代方案来说都是边际的，并且没有在同时存在的替代方案之间进行标准化。 `inspect`默认情况下会显示每个选项的决策时间估计和拟合支持信息，但仅适用于表格所针对的范围（即主要检测器的H1`MOTIVE_5`行）；鲁棒性检测器、H2 和竞争语法比较键则会显示一条“此范围不适用校准”的提示，并注明不同的字段。 除非给出 `--retrospective`，否则它会隐藏已实现的结果；除非 `--rank probability`要求进行估计，否则它会按照注册顺序进行排序。 这是对启发式评分的校准，而非预测：校准不佳或损失超过基线时，会报告相应的结果，但此处并不声称其具有预测性效力。
 
-### Parent/child scale relations (`CF-588`)
+### 父子尺度关系（`CF-588`）
 
-An `explore` recipe may add a `hierarchy` to ask whether a coarse-scale impulse
-is subdivided at a finer scale:
+一个 `explore`的配方可能会添加一个 `hierarchy`，以询问粗级脉冲是否会在更细的尺度上被细分：
 
 ```json
 "hierarchy": {
@@ -458,46 +213,19 @@ is subdivided at a finer scale:
 }
 ```
 
-Scales are ordered coarse to fine (at most three); each `detector` names the
-recipe's primary or a robustness detector; a name used by both must carry one
-identical definition, otherwise the recipe is rejected. `degree` is an optional
-informational label that is recorded as given and never validated or inferred.
-`timeframe` (an ISO-8601 duration) is optional and, when present, must match the
-dataset's bar period; scales are not resampled. The scales share one detector
-replay per detector with the study sections, so enabling a hierarchy does not
-re-run detection. For every completed parent motive leg the run records the
-child pivots strictly inside it and the child grammar they form, tests the
-interior with the wave rules (wave 2 origin, wave 3 not shortest, wave 4
-non-overlap, wave 5 divergence) and stores an edge with a state:
-`contained-only`, `pending-confirmation`, `subdivision-supported`,
-`conflicting-evidence` or `not-nested`. `interiorAnchors: allow-skipped` tolerates
-skipped child anchors; the default `contiguous` does not.
+等级从粗到细排序（最多三个）；每个 `detector`名称指代配方的主要指标或鲁棒性检测器；两个名称都必须具有相同的定义，否则该配方将被拒绝。`degree`是一个可选的补充说明标签，被记录为已提供，但从未经过验证或推断。
+`timeframe`（一个 ISO-8601 持续时间）是可选的，如果存在，必须匹配数据集的 K 线周期；这些刻度不会重新采样。 这些规模在每个检测器中共享一个检测重放，与研究部分一起，因此启用层次结构后，检测不会重复运行。 对于每个已完成的父级推动浪阶段，子级转折点严格位于其内部，子级语法结构也与之相符合。测试内部结构与波浪规则（波浪 2 的起源、波浪 3 不是最短的、波浪 4 不重叠、波浪 5 的 divergence）的一致性，并存储一个与状态相关的边缘。
+`contained-only`、`pending-confirmation`、`subdivision-supported`、`conflicting-evidence`或 `not-nested`。`interiorAnchors: allow-skipped`可以容忍跳过子锚点；默认的 `contiguous`则不允许。
 
-Relations are causal. An edge exists only from the bar where the parent leg and
-every child anchor it uses are confirmed (`availableAt`), and the replayed state at
-any bar equals what a run truncated to that bar would have produced. A parent
-revision or retirement ends its edges with `parent-revised` or `parent-retired`.
-Artifacts are bounded by `edgeCap`; every frame reports retained, omitted and
-unexamined counts. Relations are research evidence only, not trading signals.
+关系是因果关系的。一个边缘只存在于从 K 线开始，直到父级腿和所有子锚点被确认（`availableAt`）的那一刻。在任何 K 线中，重放的状态与仅在该 K 线中产生的结果是一致的。一个父级修订或退市会在 `parent-revised`或 `parent-retired`时结束其边缘。
+Artifacts 被限制在 `edgeCap`以内；每个帧都报告了保留的、省略的以及未审查的计数。这些关系仅作为研究证据，而非交易信号。
 
-Artifacts: `relations/<dataset>.jsonl` (header, `frame` lines, footer with totals)
-and a "Scale relations" section in `summary.md`. Inspect with
-`ElliottResearch relations <runDir> <dataset> [--as-of IDX] [--limit N] [--edge KEY]`
-(exit 2 when the file is missing, incomplete, corrupt or from another run). Replay
-checks integer indices, counters and limits without narrowing, including footer statistics;
-the footer's frame count must match exactly. Opaque edge and candidate references must keep
-their 32-digit lowercase-hex keys and matching `key@hash` versions; this checks
-stored references, not candidate contents absent from the sidecar. Dataset, partition
-and parent/child scale labels must be nonblank JSON strings. Each printed edge
-lists its child pivots with their confirmation bars and every predicate with its
-explanation, and says so when more child pivots exist than the sidecar stores. Runs without a
-`hierarchy` write no `relations/` directory.
+艺术制品：`relations/<dataset>.jsonl`（标题、`frame`行、带有总数的页脚）以及 `summary.md`中的“比例关系”部分。 使用 `ElliottResearch relations <runDir> <dataset> [--as-of IDX] [--limit N] [--edge KEY]`检查文件，如果文件缺失、不完整、损坏或来自其他运行，则显示“exit 2”。 重放功能会检查整数索引、计数器和限制，而不会缩小范围，包括页脚统计信息；
+页脚的帧计数必须完全匹配。 不透明的边和候选引用必须保留其 32 位的小写字母-十六进制键值，以及对应的 `key@hash`版本；这用于检查存储的引用，而不是侧边栏中缺失的候选内容。 数据集、分区以及父子级别的标签必须是非空的 JSON 字符串。 每个打印的边会列出其子枢轴点及其确认条，每个谓词也会附带其说明，当子枢轴点的数量超过侧车的存储能力时，会进行说明。 如果运行过程中没有 `hierarchy`，则不创建 `relations/`目录。
 
-### Corrective families (`CF-589`, experimental)
+### 调整浪形态分类（`CF-589`，实验性）
 
-On top of a `hierarchy`, an `explore` recipe may opt into corrective-family
-experiments. Each profile is a strict, independently selectable hypothesis, not
-a general Elliott law:
+在 `hierarchy`的基础上，`explore`配方可以选择参与修正系列实验。每个案例都是严格且可独立选择的假设，而不是一般的艾略特法则：
 
 ```json
 "families": {
@@ -511,72 +239,25 @@ a general Elliott law:
 }
 ```
 
-`zigzag` expects 5-3-5 child subdivision, `regular-flat` and `expanded-flat` 3-3-5,
-and `contracting-triangle` 3-3-3-3-3 inside a strictly contracting envelope. Only
-`regular-flat` has tolerance bands; they are declared experimental settings, not
-fitted optima, and the declared values are part of the run's identity. The
-profiles judge the candidates of each parent scale with the relation edges to its
-adjacent finer scale, so `families` requires `hierarchy` and the recipe is rejected otherwise.
-It also requires `"interiorAnchors": "contiguous"` (the default): a family child sequence may
-not skip interior pivots, so a recipe that combines `families` with `allow-skipped` is rejected.
-Unsupported variants (diagonals, combinations, running or expanding triangles)
-have no profile and are never approximated by another one.
+`zigzag`预期有 5-3-5 的子细分，`regular-flat`和 `expanded-flat`为 3-3-5，而 `contracting-triangle`则处于严格收缩的包络内，为 3-3-3-3-3。 只有 `regular-flat`具有容忍区间；它们被声明为实验性设置，而非拟合的最优解，并且声明的值属于运行标识的一部分。 这些配置文件通过关系边将每个父尺度的候选者与相邻的更细尺度进行关联，因此 `families`需要 `hierarchy`，否则该配方将被拒绝。
+它还要求满足 `"interiorAnchors": "contiguous"`（默认设置）：家庭子女的序列不得跳过内部转折点，因此将 `families`与 `allow-skipped`结合使用的配方被拒绝。
+不支持的变体（对角线、组合、持续或扩展的三角形）没有明确的形态特征，也无法被其他形态所近似。
 
-Every verdict carries the profile id and revision, the envelope predicates over
-the parent's normalized prices, and for each parent leg the child edges consulted
-(key, version, state, availability bar) with the leg's subdivision state. The
-status is `verified` (envelope and every leg proven), `shape-compatible` (envelope
-passes, subdivision pending or without evidence), `outside-profile` (a statement
-about that profile only) or `unavailable`. A parent that fails its base count is
-never rescued by a family, nothing here forecasts a continuation, and a verdict is
-not a trading signal. Verdicts are causal: they appear only from the bar at which
-the parent and every consulted child edge are available. Compositions are bounded
-by `maxCompositions` and the relations `edgeCap`; frames report when either bound
-truncated the evidence. Verdicts are observed on the real series only, so the file
-states `comparisonStatus: descriptive`: there are no matched real/null comparison
-rows, and verdict counts must not be ranked across profiles or read as efficacy.
+每个判决都带有配置文件 ID 和修订版本信息，信封的定价基于父级的标准化价格，并且对于每个父级条款，都会查询子级边缘的信息（包括键、版本、状态、可用 K 线），以及该条款的细分状态。 状态为 `verified`（信封和所有腿都得到验证）、`shape-compatible`（信封通过，细分情况待定或没有证据）、`outside-profile`（仅关于该轮廓的声明）或 `unavailable`。 如果一家母公司未能达到其基础计数，那么其家族就不会被救助；这里没有任何迹象表明会继续如此，而且判决并不构成交易信号。 判决结果具有因果性：它们仅出现在那些包含父节点和所有被查询子节点的 K 线中。 这些组合受到 `maxCompositions`的约束，而关系 `edgeCap`则定义了它们之间的关联；当任一约束被截断时，框架会报告相关情况。 判决结果仅针对真实系列数据，因此文件声明 `comparisonStatus: descriptive`：没有匹配的真实/空比较行，且判决计数不得跨配置文件进行排序或被视为有效性。
 
-Artifacts: `families/<dataset>.jsonl` and a "Corrective families (experimental)"
-section in `summary.md`. Inspect with
-`ElliottResearch families <runDir> <dataset> [--as-of IDX] [--limit N] [--verdict KEY]`
-(exit 2 when the file is missing, incomplete, corrupt or from another run). The same
-exact integer and footer checks as relations apply to verdicts and their child edges,
-including availability bars, leg indices, composition counts and footer statistics.
-Stored verdict, candidate, child-edge and composition references require 32-digit
-lowercase-hex keys and matching `key@hash` versions where present; these checks do
-not reconstruct candidate contents absent from the sidecar. Dataset, partition,
-coverage-group, profile, profile-revision and parent-scale labels must be nonblank
-JSON strings; profile revisions remain labels, not hashes. Runs without
-`families` write no `families/` directory, and every other artifact is
-byte-identical apart from the recipe fingerprint that covers the declared
-profiles.
+文件结构：`families/<dataset>.jsonl`以及 `summary.md`中的“修正家族（实验性）”部分。 使用 `ElliottResearch families <runDir> <dataset> [--as-of IDX] [--limit N] [--verdict KEY]`检查文件，如果文件缺失、不完整、损坏或来自其他运行，则显示“exit 2”。 与关系相同的整数检查和页脚检查也适用于判决及其子边，包括可用性条、行索引、组成计数和页脚统计信息。
+存储的判决结果、候选内容、子边缘以及组合引用需要 32 位的小写字母-十六进制键，并且需要匹配的 `key@hash`版本；这些检查无法重建在侧边栏中缺失的候选内容。 数据集、分区、覆盖组、配置文件、配置文件修订以及父级标签必须是非空的 JSON 字符串；配置文件修订仍作为标签使用，而非哈希值。 没有 `families`的运行时，也没有 `families/`的目录，除了覆盖已声明配置文件的配方指纹外，其他所有文件都完全相同。
 
-## Companion user guides
+## 配套指南
 
-- Backtesting: https://ta4j.github.io/ta4j-wiki/Backtesting.html
-- Live trading: https://ta4j.github.io/ta4j-wiki/Live-trading.html
-- Risk/criteria: https://ta4j.github.io/ta4j-wiki/Analysis-Criteria-and-Risk-Metrics.html
+- 回测：https://ta4j.github.io/ta4j-wiki/Backtesting.html
+- 实盘交易：https://ta4j.github.io/ta4j-wiki/Live-trading.html
+- 风险与分析指标：https://ta4j.github.io/ta4j-wiki/Analysis-Criteria-and-Risk-Metrics.html
 
-## Borrowing costs and valuation
+## 借贷成本与估值
 
-`LinearBorrowingCostModel(feePerPeriod)` charges entry trade value times index
-distance times `feePerPeriod`. A period is one index step, not a calendar day.
-The rate is supplied in those units: timestamps, later marks, weekends and
-holidays do not change the arithmetic. The default applies only to short
-positions; `LONG_ONLY` and `BOTH` are opt-in alternatives. An open position needs
-an observation index. The price/amount overload returns zero because it cannot
-determine the holding duration.
+`LinearBorrowingCostModel(feePerPeriod)` 的借贷成本等于开仓交易金额乘以索引步数，再乘以 `feePerPeriod`。一个计费周期对应一个索引步长。费率须以此为单位，时间戳、后续估值、周末和节假日都不影响计算。默认只对空头持仓计费，也可显式选择 `LONG_ONLY` 或 `BOTH`。未平仓头寸需要指定观测索引。仅接收价格和数量的重载无法确定持仓时长，因此返回零。
 
-For example, borrowing two assets at an entry price of 100 for four index steps
-at 1% per step costs 8, even if the exit price is 250. A Friday-to-Monday hold
-spanning one index step costs 2 with those same inputs; it does not automatically
-charge for three calendar days. A daily or annual rate must not be substituted
-without choosing the intended time and mark convention. Exchange/instrument
-calendar, mark and rate inputs belong to an explicitly selected holding-cost
-model through the existing `CostModel` seam, rather than a silent change to the
-legacy formula.
+例如，以 100 的开仓价借入两个单位的资产，持有四个索引步长，每步费率为 1%，即使平仓价是 250，借贷成本仍为 8。在相同条件下，如果周五到周一只跨一个索引步长，成本就是 2，不会自动按三个自然日计费。在确定时间和估值约定前，不能直接代入日费率或年费率。若需使用交易所或交易品种的日历、估值价格和费率，应通过现有的 `CostModel` 接口显式选用相应的持仓成本模型，保留原有公式的行为。
 
-Fair-value/NAV marks remain the default and intentionally exclude hypothetical
-exit costs. Accrued borrowing and realized transaction fees are distinct from a
-liquidation estimate. This documentation introduces no liquidation output,
-estimated-exit-fee deduction or default migration.
+默认按公允价值或资产净值（NAV）估值，不计入假设平仓产生的成本。已计提的借贷成本和实际发生的交易手续费应与清算估值区分。本文不引入清算结果、预估平仓费扣减或默认行为变更。

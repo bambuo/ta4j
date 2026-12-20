@@ -95,7 +95,7 @@ class NamedStrategyTest {
 
     @AfterEach
     void tearDown() {
-        // Clean up test fixtures after each test
+        // 在每次测试后清理测试设备。
         NamedStrategy.unregisterImplementation(TestUnregisterStrategy.class);
         NamedStrategy.unregisterImplementation(ConflictingStrategies.First.ConflictingStrategy.class);
         NamedStrategy.unregisterImplementation(ConflictingStrategies.Second.ConflictingStrategy.class);
@@ -125,7 +125,7 @@ class NamedStrategyTest {
 
     @Test
     void unregisterNonRegisteredStrategyReturnsFalse() {
-        // Ensure it's not registered
+        // 确保它未被注册
         NamedStrategy.unregisterImplementation(TestUnregisterStrategy.class);
 
         boolean result = NamedStrategy.unregisterImplementation(TestUnregisterStrategy.class);
@@ -148,7 +148,7 @@ class NamedStrategyTest {
         NamedStrategy.registerImplementation(TestUnregisterStrategy.class);
         NamedStrategy.unregisterImplementation(TestUnregisterStrategy.class);
 
-        // Should be able to register again
+        // 应能够再次注册
         NamedStrategy.registerImplementation(TestUnregisterStrategy.class);
         assertTrue(NamedStrategy.lookup("TestUnregisterStrategy").isPresent());
     }
@@ -163,7 +163,7 @@ class NamedStrategyTest {
         NamedStrategy.registerImplementation(TestUnregisterStrategy.class);
         assertTrue(NamedStrategy.lookup("TestUnregisterStrategy").isPresent());
 
-        // Unregister should only remove if it's the exact same class
+        // 只有在完全相同的类别中，才应执行取消注册操作
         boolean result = NamedStrategy.unregisterImplementation(TestUnregisterStrategy.class);
         assertTrue(result);
         assertFalse(NamedStrategy.lookup("TestUnregisterStrategy").isPresent());
@@ -223,8 +223,7 @@ class NamedStrategyTest {
     }
 
     /**
-     * Test fixture strategy for testing unregister functionality. This class does
-     * NOT have a static initializer to avoid auto-registration.
+     * 测试未注册功能的测试夹具策略。此类没有静态初始化器，以避免自动注册。
      */
     private static final class TestUnregisterStrategy extends NamedStrategy {
 
@@ -238,8 +237,7 @@ class NamedStrategyTest {
     }
 
     /**
-     * Scan-only probe strategy without a static initializer: only the default
-     * package scan registers it, and it is never instantiated.
+     * 仅扫描探针策略，没有静态初始化器：只有默认的包扫描会注册它，并且它永远不会被实例化。
      */
     private static final class ScanOnlyStrategyProbe extends NamedStrategy {
 
@@ -249,9 +247,7 @@ class NamedStrategyTest {
     }
 
     /**
-     * Strategy fixture whose underscore class name violates the compact-label
-     * convention. Package scans must skip it and continue registering valid
-     * classes. It is never instantiated.
+     * 策略配置项，其下划线的类名称违反了简洁标签的规范。包扫描时必须跳过该配置项，继续注册有效的类。该配置项永远不会被实例化。
      */
     private static final class Invalid_Strategy extends NamedStrategy {
 

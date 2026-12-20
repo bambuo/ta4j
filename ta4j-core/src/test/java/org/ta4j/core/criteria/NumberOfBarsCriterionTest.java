@@ -56,8 +56,7 @@ public class NumberOfBarsCriterionTest extends AbstractCriterionTest {
         tradingRecord.enter(3, series.getBar(3).getClosePrice(), series.numFactory().one());
         tradingRecord.exit(5, series.getBar(5).getClosePrice(), series.numFactory().one());
 
-        // The second position is still open at the record end, so only 3 bars are
-        // counted
+        // 第二个持仓仍然保持在历史最低点，因此只计算 3 根 K 线。
         assertNumEquals(3, getCriterion().calculate(series, tradingRecord));
     }
 

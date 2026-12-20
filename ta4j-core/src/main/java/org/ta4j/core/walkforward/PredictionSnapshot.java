@@ -8,20 +8,20 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Prediction capture at one decision index.
+ * 在某一决策索引处进行预测捕捉。
  *
- * @param <P>            prediction payload type
- * @param foldId         decision fold id
- * @param decisionIndex  decision index in the root series
- * @param topPredictions ranked predictions captured for this decision
- * @param metadata       optional metadata and audit tags
+ * @param <P>            预测结果载荷类型
+ * @param foldId         决策折 ID。
+ * @param decisionIndex  根系列中的决策索引
+ * @param topPredictions 为此次决策而捕获的排名预测
+ * @param metadata       可选的元数据与审计标签
  * @since 0.22.4
  */
 public record PredictionSnapshot<P>(String foldId, int decisionIndex, List<RankedPrediction<P>> topPredictions,
         Map<String, String> metadata) {
 
     /**
-     * Creates a validated prediction snapshot.
+     * 创建已验证的预测快照
      */
     public PredictionSnapshot {
         Objects.requireNonNull(foldId, "foldId");
@@ -36,7 +36,7 @@ public record PredictionSnapshot<P>(String foldId, int decisionIndex, List<Ranke
     }
 
     /**
-     * @return stable snapshot key for grouping observations
+     * @return 用于分组观测数据的稳定快照键
      * @since 0.22.4
      */
     public String snapshotKey() {

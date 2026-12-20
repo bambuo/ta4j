@@ -11,25 +11,21 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Stochastic indicator.
+ * 随机指标
  *
  * <p>
- * Calculates the stochastic value of an indicator by comparing its current
- * value to its highest and lowest values over a look-back period. The result is
- * normalized to a 0-100 scale.
+ * 通过比较指标在当前值与其在回顾周期内的最高值和最低值，来计算该指标的随机值。结果被缩放到 0-100 的等级范围内。
  *
  * <p>
- * Formula: {@code (value - lowest) / (highest - lowest) * 100}
+ * 公式：{@code (value - lowest) / (highest - lowest) * 100}
  *
  * <p>
- * This is a generic stochastic calculation that can be applied to any
- * indicator, unlike {@link StochasticOscillatorKIndicator} which compares close
- * prices to high/low prices. This indicator is commonly used in composite
- * indicators like the {@link SchaffTrendCycleIndicator}.
+ * 这是一个通用的随机计算方法，可以应用于任何指标。与 {@link StochasticOscillatorKIndicator}
+ * 相比，后者是将收盘价与最高价/最低价进行比较。该指标常用于复合指标中，例如 {@link SchaffTrendCycleIndicator}。
  *
  * @see <a href=
  *      "https://www.investopedia.com/terms/s/stochasticoscillator.asp">Investopedia:
- *      Stochastic Oscillator</a>
+ *      随机振荡器</a>
  * @since 0.20
  */
 public class StochasticIndicator extends RecursiveCachedIndicator<Num> {
@@ -40,12 +36,11 @@ public class StochasticIndicator extends RecursiveCachedIndicator<Num> {
     private final int lookback;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the base {@link Indicator} to calculate stochastic values
-     *                  for
-     * @param lookback  the look-back period for finding highest and lowest values
-     * @throws IllegalArgumentException if lookback is less than 1
+     * @param indicator 计算基础 {@link Indicator}，用于计算随机值
+     * @param lookback  用于查找最高值和最低值的回溯期
+     * @throws IllegalArgumentException 如果 lookback 小于 1
      */
     public StochasticIndicator(Indicator<Num> indicator, int lookback) {
         this(validatedConfig(indicator, lookback));
@@ -104,15 +99,12 @@ public class StochasticIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Discards the whole cache when the series head advances. The zero-range branch
-     * recurses into earlier results only while the retained window is flat, so any
-     * cached value - recursive or not - is recomputable from the retained window
-     * and the begin-index base case. Keeping only the recursively derived band
-     * would preserve stale results that were computed from evicted bars. After the
-     * eviction the inherited {@link RecursiveCachedIndicator} prefill rebuilds long
-     * flat stretches iteratively instead of recursing.
+     * 当序列头位移动时，会清除整个缓存。
+     * 当保留的窗口是平坦的时，零区间分支只会递归到更早的结果。因此，任何缓存的值——无论是递归的还是非递归的——都可以从保留的窗口和开始索引的基础情况中重新计算出来。
+     * 仅保留递归派生的时间段，可以避免因被移除的 K 线而计算出的过时结果。 在驱逐之后，继承的
+     * {@link RecursiveCachedIndicator} 预填充功能会迭代地重建长时间保持平坦的状态，而不是采用递归方式。
      *
-     * @return {@code true}, evicting every cached entry
+     * @return {@code true}，驱逐所有缓存的条目
      */
     @Override
     protected boolean requiresFullCacheInvalidationAfterHeadAdvance() {

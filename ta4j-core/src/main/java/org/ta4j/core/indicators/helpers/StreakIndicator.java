@@ -10,18 +10,14 @@ import org.ta4j.core.indicators.RecursiveCachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Streak indicator.
+ * 连阳指标。
  *
  * <p>
- * Tracks consecutive up or down movements in the indicator values. Returns
- * positive integers (1, 2, 3, ...) for consecutive up movements, negative
- * integers (-1, -2, -3, ...) for consecutive down movements, and zero when the
- * value doesn't change. Returns NaN during the unstable period (first bar).
+ * 该指标用于追踪指标值连续上涨或下跌的情况。对于连续上涨的情况，返回正整数（1、2、3 等）；对于连续下跌的情况，返回负整数（-1、-2、-3
+ * 等）；如果指标值没有变化，则返回零。在不稳定时期（即第一根 K 线期间），返回 NaN。
  *
  * <p>
- * The streak resets when the direction changes. For example, if the indicator
- * values are [10, 11, 12, 11, 10], the streak values would be [0, 1, 2, -1,
- * -2].
+ * 当方向改变时，连胜记录会重置。例如，如果指标数值为[10, 11, 12, 11, 10]，那么连胜记录的数值将变为[0, 1, 2, -1, -2]。
  *
  * @since 0.20
  */
@@ -30,9 +26,9 @@ public class StreakIndicator extends RecursiveCachedIndicator<Num> {
     private final Indicator<Num> indicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the {@link Indicator} to track streaks for
+     * @param indicator {@link Indicator} 用于追踪异常波动。
      * @since 0.20
      */
     public StreakIndicator(Indicator<Num> indicator) {
@@ -43,7 +39,7 @@ public class StreakIndicator extends RecursiveCachedIndicator<Num> {
     @Override
     protected Num calculate(int index) {
         Num current = indicator.getValue(index);
-        // Return NaN during unstable period
+        // 在不稳定期间返回的 NaN
         if (index < getCountOfUnstableBars()) {
             return NaN;
         }

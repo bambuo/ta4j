@@ -27,30 +27,24 @@ import org.ta4j.core.mocks.MockBarSeriesBuilder;
 import org.ta4j.core.num.DoubleNumFactory;
 
 /**
- * Integration coverage for the CF-453 workflow: Net Momentum zero crossings
- * scored against causal ZigZag swing-confirmation events on a deterministic
- * synthetic series, without any {@link org.ta4j.core.TradingRecord}.
+ * CF-453 工作流的集成覆盖：在确定性合成序列中，净动量零交叉点与因果 ZigZag 确认事件形成对比，但并未出现
+ * {@link org.ta4j.core.TradingRecord} 现象。
  *
  * <p>
- * The ZigZag Boolean indicators mark the confirmation bar (the first bar where
- * the reversal becomes causally known), not the historical pivot bar; all
- * assertions operate on confirmation indexes. On this fixture the momentum
- * battery lags swing-high confirmations by 11 bars and leads swing-low
- * confirmations by 9 bars, so the two workflows exercise the lag and lead sides
- * of the tolerance windows, and the deterministic outcomes are asserted
- * exactly.
+ * ZigZag 布尔指标标记的是确认 K 线（即第一个显示出反转趋势开始迹象的 K 线），而非历史转折点；所有断言均基于确认指数进行运算。
+ * 在这个指标上，累积动量的滞后确认时间比领先确认时间多出 11 根 K 线，而领先确认时间则比滞后确认时间多出 9 根 K
+ * 线。因此，这两种工作流分别体现了滞后和领先方面的容忍窗口，而确定性结果则完全符合预期。
  *
  * <p>
- * Each window is the closed trailing range
- * {@code [index - barCount + 1, index]}; the crossing indicators report 6
- * unstable bars, so the one-shot full-series evaluation uses the stable window
- * {@code [6, BARS - 1]} (barCount 194) instead of starting at bar 0.
+ * 每个窗口都是封闭的 trailing range {@code [index - barCount + 1, index]}；交叉指标显示有 6
+ * 个不稳定的 K 线，因此一次性全序列评估使用稳定的窗口 {@code [6, BARS - 1]}（barCount 194），而不是从第 0 根 K
+ * 线开始。
  */
 @Tag("integration")
 class EventSynchronizationIntegrationTest {
 
     private static final int BARS = 200;
-    /** The crossing indicators' own unstable boundary: momentum unstable 5 + 1. */
+    /** 交叉指标自身的不稳定边界：动量不稳定，5 + 1。 */
     private static final int STABLE_START = 6;
     private static final int FULL_BAR_COUNT = BARS - STABLE_START;
 
@@ -63,8 +57,7 @@ class EventSynchronizationIntegrationTest {
     }
 
     private NetMomentumIndicator momentum(BarSeries series) {
-        // One-bar close change through the momentum battery; deterministic zero
-        // crossings 5 bars after each extreme on the synthetic fixture.
+        // 通过累积动量实现单根 K 线的快速变化；在合成图表上，每次极端行情之后会有 5 根 K 线表示确定的零交叉点。
         ClosePriceIndicator close = new ClosePriceIndicator(series);
         return new NetMomentumIndicator(NumericIndicator.of(close).minus(new PreviousValueIndicator(close, 1)), 5, 0);
     }
@@ -86,8 +79,8 @@ class EventSynchronizationIntegrationTest {
         NetMomentumIndicator momentum = momentum(series);
         ZigZagStateIndicator state = new ZigZagStateIndicator(new ClosePriceIndicator(series), 60);
 
-        // Swing highs: below-zero crossings at 20..180 lag the high confirmations
-        // at 9..189 by exactly 11 bars; the confirmation at 189 is unmatched.
+        // 波动高点：在 20..180 处出现的低于零的穿越，会延迟高点的确认
+        // 在 9.189 的位置，恰好在 11 根 K 线上；而 189 点的确认是没有对手的。
         Result swingHighs = new EventSynchronizationIndicator(highPredictions(momentum),
                 new ZigZagPivotHighIndicator(state), FULL_BAR_COUNT, 5, 12).getResult(BARS - 1);
         assertEquals(STABLE_START, swingHighs.windowStartIndex());
@@ -103,9 +96,8 @@ class EventSynchronizationIntegrationTest {
         assertEquals(0.9, swingHighs.recall().doubleValue(), 1e-12);
         assertEquals(18.0 / 19.0, swingHighs.f1Score().doubleValue(), 1e-12);
 
-        // Swing lows: above-zero crossings at 10..190 lead the low confirmations
-        // at 19..199 by exactly 9 bars; the confirmation at index 3 lies below
-        // the momentum unstable boundary and is outside the evaluated window.
+        // Swing 低点：在 10..190 区间出现零交叉时，低点的确认信号出现。
+        // 在 19..199 处，恰好有 9 根 K 线；索引为 3 的确认点位于动量不稳定边界以下，且不在评估窗口内。
         Result swingLows = new EventSynchronizationIndicator(lowPredictions(momentum),
                 new ZigZagPivotLowIndicator(state), FULL_BAR_COUNT, 12, 5).getResult(BARS - 1);
         assertEquals(10, swingLows.predictedCount());
@@ -121,7 +113,7 @@ class EventSynchronizationIntegrationTest {
         assertEquals(1.0, swingLows.recall().doubleValue(), 1e-12);
         assertEquals(1.0, swingLows.f1Score().doubleValue(), 1e-12);
 
-        // Repeated evaluation is structurally equal (deterministic matching).
+        // 重复评估在结构上是一致的（确定性匹配）。
         Result again = new EventSynchronizationIndicator(highPredictions(momentum), new ZigZagPivotHighIndicator(state),
                 FULL_BAR_COUNT, 5, 12).getResult(BARS - 1);
         assertEquals(swingHighs, again);
@@ -132,9 +124,8 @@ class EventSynchronizationIntegrationTest {
         BarSeries series = sineSeries();
         NetMomentumIndicator momentum = momentum(series);
         ZigZagStateIndicator state = new ZigZagStateIndicator(new ClosePriceIndicator(series), 60);
-        // The fixture places a below-zero crossing at 80/100 and a high
-        // confirmation at 89/109: an 11-bar window would reach across a boundary
-        // at 98 if events were allowed to leak between windows.
+        // 该固定点将零轴交叉点设定在 80/100，并且有一个高确认点出现在 89/109。如果允许事件在窗口之间传递，那么 11 根 K 线窗口将跨越 98
+        // 的边界。
         int boundary = 98;
 
         Result train = new EventSynchronizationIndicator(highPredictions(momentum), new ZigZagPivotHighIndicator(state),
@@ -142,11 +133,9 @@ class EventSynchronizationIntegrationTest {
         Result validation = new EventSynchronizationIndicator(highPredictions(momentum),
                 new ZigZagPivotHighIndicator(state), BARS - 1 - boundary, 5, 12).getResult(BARS - 1);
 
-        // The fixture's deterministic split: the training window holds the
-        // (20..80) x (9..69) pairs and the validation window the (120..180) x
-        // (109..169) pairs (offset -11; the crossing at 100 has no eligible
-        // confirmation inside its 5-bar lead window); nothing crosses the
-        // boundary at 98.
+        // 该测试夹具的确定性分割方式：训练窗口包含 (20..80) x (9..69) 对样本，而验证窗口则包含 (120..180) x
+        // (109..169) 对（偏移 -11；100 点的交叉没有符合条件的
+        // 在 5 根 K 线窗口内确认信号）；没有任何信号突破 98 的边界。
         assertEquals(STABLE_START, train.windowStartIndex());
         assertEquals(boundary, train.windowEndIndex());
         assertEquals(List.of(new Match(20, 9), new Match(40, 29), new Match(60, 49), new Match(80, 69)),

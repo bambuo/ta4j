@@ -2,20 +2,16 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Serialization support for indicators, rules, strategies, and analysis
- * criteria.
+ * 指标、规则、策略和分析指标的序列化支持。
  *
  * <p>
- * Use this package to persist and restore composable ta4j components through
- * descriptor-based JSON contracts. Canonical descriptor JSON is the durable
- * storage form; named shorthand and strategy JSON v2 are compact authoring
- * layers that normalize back to descriptors before reconstruction.
+ * 使用此包可以通过基于描述符的 JSON 合同来持久化和恢复可组合的 ta4j 组件。规范的描述符 JSON 是持久化的存储形式；而简称和策略 JSON
+ * v2 则是紧凑的编写层，在重建之前会将其规范化为描述符。
  * </p>
  *
  * <p>
- * Descriptor parsing treats malformed JSON-looking payloads as syntax errors
- * while preserving plain-text labels for non-JSON inputs. Numeric constructor
- * parameters follow finite JSON-number rules with exact integer conversion.
+ * 描述解析将格式不正确的 JSON 样式的负载视为语法错误，同时保留非 JSON 输入的纯文本标签。数字构造参数遵循有限的 JSON
+ * 数字规则，并进行精确的整数转换。
  * </p>
  */
 package org.ta4j.core.serialization;

@@ -15,23 +15,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A trading strategy that enters and exits positions based on specific days of
- * the week.
+ * 一种基于一周中的特定日期来进出仓位的交易策略。
  *
  * <p>
- * This strategy uses {@link DayOfWeekRule} to determine entry and exit signals
- * based on the day of the week of each bar in the series. The strategy will
- * enter a position when the bar's day of the week matches the specified entry
- * day, and exit when it matches the specified exit day.
+ * 该策略使用 {@link DayOfWeekRule} 来根据序列中每根 K 线的星期几来确定开仓和平仓信号。当 K
+ * 线的星期几与指定的开仓日期匹配时，策略将进入头寸；当星期几与指定的平仓日期匹配时，策略将平仓头寸。
  *
  * <p>
- * The strategy name is automatically generated as
- * {@code "DayOfWeekStrategy_<entryDay>_<exitDay>"} (e.g.,
- * "DayOfWeekStrategy_MONDAY_FRIDAY").
+ * 该策略名称会自动生成为
+ * {@code "DayOfWeekStrategy_<entryDay>_<exitDay>"}（例如：“DayOfWeekStrategy_MONDAY_FRIDAY”）。
  *
  * <p>
- * This strategy is useful for testing day-of-week effects in trading, such as
- * the "Monday effect" or "Friday effect" observed in some markets.
+ * 该策略适用于测试交易日效应，例如在某些市场中观察到的“周一效应”或“周五效应”。
  *
  * @since 0.19
  */
@@ -42,13 +37,12 @@ public class DayOfWeekStrategy extends NamedStrategy {
     }
 
     /**
-     * Constructs a new DayOfWeekStrategy with the specified entry and exit days.
+     * 构建一个具有指定进出仓日期的新 DayOfWeekStrategy。
      *
-     * @param series         the bar series to analyze
-     * @param entryDayOfWeek the day of the week to enter positions
-     * @param exitDayOfWeek  the day of the week to exit positions
-     * @throws IllegalArgumentException if series is null or if entryDayOfWeek
-     *                                  equals exitDayOfWeek
+     * @param series         要分析的 K 线序列
+     * @param entryDayOfWeek 进入持仓的星期几
+     * @param exitDayOfWeek  平仓的日期
+     * @throws IllegalArgumentException 如果系列为空，或者 entryDayOfWeek 等于 exitDayOfWeek
      */
     public DayOfWeekStrategy(BarSeries series, DayOfWeek entryDayOfWeek, DayOfWeek exitDayOfWeek) {
         super(NamedStrategy.buildLabel(DayOfWeekStrategy.class, entryDayOfWeek.name(), exitDayOfWeek.name()),
@@ -57,34 +51,29 @@ public class DayOfWeekStrategy extends NamedStrategy {
     }
 
     /**
-     * Constructs a new DayOfWeekStrategy from string parameters.
+     * 根据字符串参数构建一个新的 DayOfWeekStrategy。
      *
      * <p>
-     * The parameters should be two strings representing the entry and exit days of
-     * the week. Valid values are: MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY,
-     * SATURDAY, SUNDAY (case-sensitive).
+     * 参数应为两个字符串，分别代表交易的进入日和平仓日。有效值包括：MONDAY、TUESDAY、WEDNESDAY、THURSDAY、FRIDAY、SATURDAY、SUNDAY（注意大小写）。
      *
-     * @param series the bar series to analyze
-     * @param params array containing [entryDayOfWeek, exitDayOfWeek] as strings
-     * @throws IllegalArgumentException if params is null, has fewer than 2
-     *                                  elements, or contains invalid day names
+     * @param series 要分析的 K 线序列
+     * @param params 数组包含[entryDayOfWeek, exitDayOfWeek]作为字符串
+     * @throws IllegalArgumentException 如果 params 为 null，元素数量少于 2
+     *                                  个，或者包含无效的日期名称，则执行此操作。
      */
     public DayOfWeekStrategy(BarSeries series, String... params) {
         this(series, parseEntryDayOfWeek(params), parseExitDayOfWeek(params));
     }
 
     /**
-     * Builds all possible strategy permutations for all combinations of entry and
-     * exit days.
+     * 构建所有可能的策略组合，涵盖所有进平仓的日期组合。
      *
      * <p>
-     * This method generates strategies for all pairs of different days of the week
-     * (7 * 6 = 42 total strategies). Strategies where the entry day equals the exit
-     * day are excluded. If any strategy construction fails, a warning is logged and
-     * that strategy is skipped.
+     * 该方法为一周中不同日期的所有货币对生成策略（共 7×6=42
+     * 种策略）。其中，仅排除那些进入日和平仓日相同的策略。如果任何策略的构建失败，系统会记录警告，并跳过该策略。
      *
-     * @param series the bar series to analyze
-     * @return a list of all valid DayOfWeekStrategy permutations
+     * @param series 要分析的 K 线序列
+     * @return 所有有效 DayOfWeekStrategy 排列的列表
      */
     public static List<Strategy> buildAllStrategyPermutations(BarSeries series) {
         List<String[]> permutations = new ArrayList<>();

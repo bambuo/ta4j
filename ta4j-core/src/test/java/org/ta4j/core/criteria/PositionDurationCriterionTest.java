@@ -52,8 +52,7 @@ public class PositionDurationCriterionTest extends AbstractCriterionTest {
         tradingRecord.exit(5, series.getBar(5).getClosePrice(), series.numFactory().one());
         var secondsPerBar = series.getBar(series.getBeginIndex()).getTimePeriod().toSeconds();
 
-        // The second position is still open at the record end, so only the first one
-        // counts
+        // 第二个持仓仍然空缺，因此只有第一个持仓才有效。
         assertNumEquals(secondsPerBar * 1d, getCriterion().calculate(series, tradingRecord));
     }
 

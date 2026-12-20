@@ -13,14 +13,13 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Counts exact directional changes with a guarded sequential checkpoint.
+ * 使用谨慎的顺序检查点来计数精确的方向变化。
  */
 final class TrendStrengthIndicator extends CachedIndicator<Integer> {
     private final Indicator<Num> source;
     private final int barCount;
     private final boolean rising;
-    // The nonterminal anchor exposes source-graph cache invalidation across
-    // appends.
+    // 非终端锚点会导致源图缓存失效，影响后续操作。
     private final ChangeAnchor anchor;
     private final ReentrantLock checkpointLock = new ReentrantLock();
     private volatile long checkpointVersion;
@@ -29,7 +28,7 @@ final class TrendStrengthIndicator extends CachedIndicator<Integer> {
     private volatile int checkpointBegin;
     private volatile int checkpointStart;
     private volatile int checkpointCount;
-    // The outgoing comparison can survive after its source bar is evicted.
+    // 在源 K 线被移除后， outgoing comparison 仍然可以存活。
     private volatile int checkpointFirst;
     private volatile Num checkpointValue;
 
@@ -78,7 +77,7 @@ final class TrendStrengthIndicator extends CachedIndicator<Integer> {
 
     private int cachedOrScan(int index, int begin, boolean terminal) {
         if (terminal) {
-            // The former last-bar value is not stored in the main cache on append.
+            // 在追加操作时，前一个 last-bar 值不会存储在主缓存中。
             getValue(index - 1);
         }
         Integer previous = getCachedValueOrNull(index - 1);
@@ -157,7 +156,7 @@ final class TrendStrengthIndicator extends CachedIndicator<Integer> {
                 || !anchor.reusable(previousIndex - 1)) {
             return null;
         }
-        // The previous terminal lies beyond the old anchor and needs its own check.
+        // 之前的终端位于旧锚点之外，需要单独进行验证。
         Num previous = source.getValue(previousIndex);
         if (!Objects.equals(previousValue, previous)) {
             return null;

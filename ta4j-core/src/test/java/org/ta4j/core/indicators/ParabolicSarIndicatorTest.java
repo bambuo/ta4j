@@ -111,8 +111,7 @@ public class ParabolicSarIndicatorTest extends AbstractIndicatorTest<Indicator<N
         var now = Instant.now();
         var mockBarSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
 
-        // values of removable bars are much higher to be sure that they will not affect
-        // the result.
+        // 可移除 K 线的数值要高得多，以确保它们不会影响最终结果。
         mockBarSeries.barBuilder()
                 .endTime(now.plusSeconds(1))
                 .openPrice(170.1)
@@ -287,18 +286,18 @@ public class ParabolicSarIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
         var sar = new ParabolicSarIndicator(mockBarSeries);
 
-        assertEquals(NaN.NaN, sar.getValue(mockBarSeries.getRemovedBarsCount())); // first bar in series
+        assertEquals(NaN.NaN, sar.getValue(mockBarSeries.getRemovedBarsCount())); // 系列中的第一根 K 线
         assertNumEquals(74.06, sar.getValue(mockBarSeries.getRemovedBarsCount() + 1));
-        assertNumEquals(74.06, sar.getValue(mockBarSeries.getRemovedBarsCount() + 2)); // start with up trend
-        assertNumEquals(74.148396, sar.getValue(mockBarSeries.getRemovedBarsCount() + 3)); // switch to downtrend
-        assertNumEquals(74.23325616000001, sar.getValue(mockBarSeries.getRemovedBarsCount() + 4)); // hold trend...
+        assertNumEquals(74.06, sar.getValue(mockBarSeries.getRemovedBarsCount() + 2)); // 以上升趋势开始
+        assertNumEquals(74.148396, sar.getValue(mockBarSeries.getRemovedBarsCount() + 3)); // 转为下降趋势
+        assertNumEquals(74.23325616000001, sar.getValue(mockBarSeries.getRemovedBarsCount() + 4)); // 持有趋势...
         assertNumEquals(76.2699, sar.getValue(mockBarSeries.getRemovedBarsCount() + 5));
         assertNumEquals(76.22470200000001, sar.getValue(mockBarSeries.getRemovedBarsCount() + 6));
         assertNumEquals(76.11755392, sar.getValue(mockBarSeries.getRemovedBarsCount() + 7));
         assertNumEquals(75.9137006848, sar.getValue(mockBarSeries.getRemovedBarsCount() + 8));
-        assertNumEquals(75.72207864371201, sar.getValue(mockBarSeries.getRemovedBarsCount() + 9)); // switch to up trend
-        assertNumEquals(72.72, sar.getValue(mockBarSeries.getRemovedBarsCount() + 10));// hold trend
-        assertNumEquals(72.8022, sar.getValue(mockBarSeries.getRemovedBarsCount() + 11)); // ??? trend changed?
+        assertNumEquals(75.72207864371201, sar.getValue(mockBarSeries.getRemovedBarsCount() + 9)); // 转向上升趋势
+        assertNumEquals(72.72, sar.getValue(mockBarSeries.getRemovedBarsCount() + 10));// 持有趋势
+        assertNumEquals(72.8022, sar.getValue(mockBarSeries.getRemovedBarsCount() + 11)); // ??? 趋势是否改变？
         assertNumEquals(72.964112, sar.getValue(mockBarSeries.getRemovedBarsCount() + 12));
         assertNumEquals(73.20386528, sar.getValue(mockBarSeries.getRemovedBarsCount() + 13));
         assertNumEquals(73.5131560576, sar.getValue(mockBarSeries.getRemovedBarsCount() + 14));
@@ -313,20 +312,19 @@ public class ParabolicSarIndicatorTest extends AbstractIndicatorTest<Indicator<N
     @Test
     public void startWithDownAndUpTrendTest() {
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
-        // The first daily candle of BTCUSDT in the Binance cryptocurrency exchange. 17
-        // Aug 2017..
+        // 2017 年 8 月 17 日，BTCUSDT 在 Binance 加密货币交易所的第一根日线图。
         series.barBuilder().openPrice(4261.48).closePrice(4285.08).highPrice(4485.39).lowPrice(4200.74).add();
-        // starting with down trend..
+        // 从下降趋势开始..
         series.barBuilder().openPrice(4285.08).closePrice(4108.37).highPrice(4371.52).lowPrice(3938.77).add();
-        // hold trend...
+        // 持有趋势...
         series.barBuilder().openPrice(4108.37).closePrice(4139.98).highPrice(4184.69).lowPrice(3850.00).add();
         series.barBuilder().openPrice(4120.98).closePrice(4086.29).highPrice(4211.08).lowPrice(4032.62).add();
         series.barBuilder().openPrice(4069.13).closePrice(4016.00).highPrice(4119.62).lowPrice(3911.79).add();
         series.barBuilder().openPrice(4016.00).closePrice(4040.00).highPrice(4104.82).lowPrice(3400.00).add();
         series.barBuilder().openPrice(4040.00).closePrice(4114.01).highPrice(4265.80).lowPrice(4013.89).add();
-        // switch to up trend
+        // 转向上升趋势
         series.barBuilder().openPrice(4147.00).closePrice(4316.01).highPrice(4371.68).lowPrice(4085.01).add();
-        // hold trend
+        // 持有趋势
         series.barBuilder().openPrice(4316.01).closePrice(4280.68).highPrice(4453.91).lowPrice(4247.48).add();
         series.barBuilder().openPrice(4280.71).closePrice(4337.44).highPrice(4367.00).lowPrice(4212.41).add();
 
@@ -401,7 +399,7 @@ public class ParabolicSarIndicatorTest extends AbstractIndicatorTest<Indicator<N
                 assertNumEquals(retainedReference.getValue(i - moving.getBeginIndex()), fresh.getValue(i));
                 assertNumEquals(reference.getValue(i), reused.getValue(i));
             }
-            // The head seed is NaN even when the continued chain has a trend.
+            // 即使连续序列有趋势，头部种子仍为 NaN。
             assertEquals(NaN.NaN, fresh.getValue(moving.getBeginIndex()));
             assertNotEquals(NaN.NaN, reused.getValue(moving.getBeginIndex()));
         }

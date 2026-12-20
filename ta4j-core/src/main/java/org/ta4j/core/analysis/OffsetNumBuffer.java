@@ -12,24 +12,18 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.num.Num;
 
 /**
- * Compact, offset-aware storage for {@link Num} values addressed by absolute
- * series indexes.
+ * 针对绝对序列索引处理的 {@link Num} 值的紧凑、具有偏移感知的存储方式。
  *
  * <p>
- * Analysis results are indexed by absolute series index, but the retained
- * window of a {@link BarSeries} may start far from zero (a large
- * {@code beginIndex} after leading-bar removal). Allocating one slot per
- * absolute index ({@code endIndex + 1}) overflows {@code int} arithmetic near
- * {@link Integer#MAX_VALUE} and wastes memory for offset windows. This buffer
- * stores exactly one slot per logical bar of the window
- * {@code [startIndex, endIndex]} and maps absolute indexes to positions with
- * {@code index - startIndex}.
+ * 分析结果按照绝对序列索引进行编号，但 {@link BarSeries} 保留窗口的起点可能远离零点（在去除领先 K 线后会出现较大的
+ * {@code beginIndex}）。 为每个绝对索引（{@code endIndex + 1}）分配一个槽位，会导致 {@code int} 算术在
+ * {@link Integer#MAX_VALUE} 附近溢出，并且会浪费内存用于偏移窗口。 这个缓冲区为窗口
+ * {@code [startIndex, endIndex]} 中的每个逻辑 K 线存储一个槽位，并将绝对索引映射到相应的持仓位置，索引编号为
+ * {@code index - startIndex}。
  *
  * <p>
- * Reads outside the window return the configured {@code neutral} value instead
- * of throwing, so absolute-indexed lookups on offset series never fail.
- * Mutating operations outside the window are ignored, and index ranges are
- * clamped to the window.
+ * 在窗口之外读取数据时，会返回配置的 {@code neutral} 值，而不是抛出异常。因此，对偏移序列的绝对索引查找永远不会失败。
+ * 在窗口之外的变异操作将被忽略，而索引范围将被限制在该窗口内。
  *
  * @since 0.25.1
  */
@@ -42,12 +36,12 @@ final class OffsetNumBuffer {
     private Num baseline;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param startIndex   the first absolute index of the window
-     * @param endIndex     the last absolute index of the window
-     * @param initialValue the value pre-filling the window
-     * @param neutral      the value returned for reads outside the window
+     * @param startIndex   窗口的第一个绝对索引
+     * @param endIndex     窗口的最后一个绝对索引
+     * @param initialValue 预填充窗口的值
+     * @param neutral      对于窗口之外的读取，返回的值将被忽略
      */
     OffsetNumBuffer(int startIndex, int endIndex, Num initialValue, Num neutral) {
         this.startIndex = startIndex;
@@ -66,19 +60,18 @@ final class OffsetNumBuffer {
     }
 
     /**
-     * Returns an independent buffer over the same window holding the same values,
-     * so updates can be staged and published only once they are known valid.
+     * 返回一个与原始窗口中相同值相同的独立缓冲区，因此更新可以分阶段进行，并且只有在确认有效后才会被发布。
      *
-     * @return the copy
+     * @return 副本
      */
     OffsetNumBuffer copy() {
         return new OffsetNumBuffer(this);
     }
 
     /**
-     * Replaces every value with those of a buffer over the same window.
+     * 将每个值替换为同一窗口内缓冲区的相应值。
      *
-     * @param source a buffer {@link #copy() copied} from this one
+     * @param source 来自此缓冲区的 {@link #copy() copied} 缓冲区
      */
     void replaceWith(OffsetNumBuffer source) {
         for (int position = 0; position < values.size(); position++) {
@@ -88,38 +81,37 @@ final class OffsetNumBuffer {
     }
 
     /**
-     * Returns the value entering the window: the initial value, adjusted by any
-     * result carried in from before the window's first slot.
+     * 返回进入窗口的值：初始值，经过窗口前第一个时段中传入的任何结果调整后的数值。
      *
-     * @return the baseline
+     * @return 基线
      */
     Num baseline() {
         return baseline;
     }
 
     /**
-     * Multiplies the baseline, carrying a realized ratio in from before the window.
+     * 将基线值乘以一个系数，该系数包含窗口之前已实现的收益比率。
      *
-     * @param factor the carried ratio
+     * @param factor 持有比率
      */
     void multiplyBaseline(Num factor) {
         baseline = baseline.multipliedBy(factor);
     }
 
     /**
-     * Adds to the baseline, carrying a realized delta in from before the window.
+     * 在基准值的基础上增加，携带了窗口之前已实现的 Delta。
      *
-     * @param delta the carried delta
+     * @param delta 持有 Delta
      */
     void addBaseline(Num delta) {
         baseline = baseline.plus(delta);
     }
 
     /**
-     * Returns a buffer covering no index; every read yields {@code neutral}.
+     * 返回一个不覆盖任何索引的缓冲区；每次读取都会返回 {@code neutral}。
      *
-     * @param neutral the value returned for every read
-     * @return an empty buffer
+     * @param neutral 每次读取时返回的值
+     * @return 空缓冲区
      */
     static OffsetNumBuffer empty(Num neutral) {
         return new OffsetNumBuffer(-1, -1, neutral, neutral);
@@ -142,18 +134,18 @@ final class OffsetNumBuffer {
     }
 
     /**
-     * Returns the number of logical bars covered by the window.
+     * 返回被窗口覆盖的逻辑 K 线的数量。
      *
-     * @return the window size
+     * @return 窗口大小
      */
     int size() {
         return values.size();
     }
 
     /**
-     * Checks whether the buffer is empty.
+     * 检查缓冲区是否为空。
      *
-     * @return {@code true} if the buffer contains no elements
+     * @return 如果缓冲区中没有元素，则输出 {@code true}
      */
     boolean isEmpty() {
         return values.isEmpty();
@@ -164,10 +156,10 @@ final class OffsetNumBuffer {
     }
 
     /**
-     * Checks whether the given absolute index lies within the window.
+     * 检查给定的绝对索引是否位于窗口内。
      *
-     * @param index the absolute index
-     * @return {@code true} when the index is within {@code [startIndex, endIndex]}
+     * @param index 绝对索引
+     * @return {@code true} 当索引在 {@code [startIndex, endIndex]} 范围内时
      */
     boolean contains(int index) {
         long position = (long) index - (long) startIndex;
@@ -175,11 +167,10 @@ final class OffsetNumBuffer {
     }
 
     /**
-     * Returns the value at the given absolute index, or the neutral value when the
-     * index lies outside the window.
+     * 返回给定绝对索引处的值，如果索引位于窗口之外，则返回中性值。
      *
-     * @param index the absolute index
-     * @return the stored or neutral value
+     * @param index 绝对索引
+     * @return 存储或中立值
      */
     Num get(int index) {
         long position = (long) index - (long) startIndex;
@@ -190,10 +181,10 @@ final class OffsetNumBuffer {
     }
 
     /**
-     * Adds the given delta at the index. Indexes outside the window are ignored.
+     * 将给定的 Delta 加到指数上。窗口之外的指数将被忽略。
      *
-     * @param index the absolute index
-     * @param delta the delta to add
+     * @param index 绝对索引
+     * @param delta 需要增加的 Delta 值
      */
     void add(int index, Num delta) {
         long position = (long) index - (long) startIndex;
@@ -204,12 +195,11 @@ final class OffsetNumBuffer {
     }
 
     /**
-     * Adds the given delta over the absolute index range, clamped to the window.
-     * Ranges entirely outside the window are ignored.
+     * 在绝对索引范围内加上给定的 Delta，并限制在该窗口内。 完全在窗口之外的范围将被忽略
      *
-     * @param fromIndex the first absolute index of the range
-     * @param toIndex   the last absolute index of the range
-     * @param delta     the delta to add
+     * @param fromIndex 范围的第一个绝对索引
+     * @param toIndex   范围的最后一个绝对索引
+     * @param delta     需要增加的 Delta 值
      */
     void addRange(int fromIndex, int toIndex, Num delta) {
         long from = Math.max((long) fromIndex, (long) startIndex);
@@ -225,11 +215,10 @@ final class OffsetNumBuffer {
     }
 
     /**
-     * Multiplies the value at the index by the factor. Indexes outside the window
-     * are ignored.
+     * 将索引的值乘以一个因子。窗口之外的索引将被忽略。
      *
-     * @param index  the absolute index
-     * @param factor the factor to multiply by
+     * @param index  绝对索引
+     * @param factor 要乘以的因子
      */
     void multiply(int index, Num factor) {
         long position = (long) index - (long) startIndex;
@@ -240,12 +229,11 @@ final class OffsetNumBuffer {
     }
 
     /**
-     * Multiplies the values over the absolute index range by the factor, clamped to
-     * the window. Ranges entirely outside the window are ignored.
+     * 将绝对索引范围内的数值乘以该因子，结果被限制在窗口内。完全位于窗口之外的范围将被忽略。
      *
-     * @param fromIndex the first absolute index of the range
-     * @param toIndex   the last absolute index of the range
-     * @param factor    the factor to multiply by
+     * @param fromIndex 范围的第一个绝对索引
+     * @param toIndex   范围的最后一个绝对索引
+     * @param factor    要乘以的因子
      */
     void multiplyRange(int fromIndex, int toIndex, Num factor) {
         long from = Math.max((long) fromIndex, (long) startIndex);
@@ -261,10 +249,10 @@ final class OffsetNumBuffer {
     }
 
     /**
-     * Returns the value at the given position within the window.
+     * 返回窗口内给定位置的值。
      *
-     * @param position the zero-based position within the window
-     * @return the value at that position
+     * @param position 窗口内的零基位置
+     * @return 该位置的值
      */
     Num at(int position) {
         return values.get(position);

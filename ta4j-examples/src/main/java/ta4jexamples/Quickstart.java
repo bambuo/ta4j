@@ -32,16 +32,15 @@ import ta4jexamples.charting.workflow.ChartWorkflow;
 import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 
 /**
- * Quickstart example for ta4j.
+ * ta4j 的快速入门示例
  *
- * This class demonstrates how to:
+ * 此类演示了如何：
  * <ul>
- * <li>Load a {@link BarSeries} from a CSV file.</li>
- * <li>Build a trading {@link Strategy} using primitive {@link Rule rules} and
- * indicators.</li>
- * <li>Run a backtest over the series using {@link BarSeriesManager}.</li>
- * <li>Analyze the resulting {@link TradingRecord} with various criteria.</li>
- * <li>Display the results in a generated chart.</li>
+ * <li>从 CSV 文件中加载一个 {@link BarSeries}</li>
+ * <li>使用基础 {@link Rule rules} 和指标构建一个交易 {@link Strategy}。</li>
+ * <li>使用 {@link BarSeriesManager} 对序列进行回测。</li>
+ * <li>根据各种分析指标分析得到的 {@link TradingRecord} 结果。</li>
+ * <li>在生成的图表中显示结果。</li>
  * </ul>
  */
 public class Quickstart {
@@ -54,7 +53,7 @@ public class Quickstart {
         System.out.println("╚══════════════════════════════════════════════════════════════╝");
         System.out.println();
 
-        // Step 1: Load historical price data
+        // 步骤 1：加载历史价格数据
         System.out.println("[1/6] Loading historical Bitcoin price data from Bitstamp...");
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
         if (series == null || series.isEmpty()) {
@@ -67,21 +66,20 @@ public class Quickstart {
         System.out.printf("   [OK] Loaded %d bars of price data%n", series.getBarCount());
         System.out.println();
 
-        // Step 2: Create indicators
+        // 步骤 2：创建指标
         System.out.println("[2/6] Creating technical indicators...");
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
-        SMAIndicator shortSma = new SMAIndicator(closePrice, 50); // 50-period SMA
-        SMAIndicator longSma = new SMAIndicator(closePrice, 200); // 200-period SMA
+        SMAIndicator shortSma = new SMAIndicator(closePrice, 50); // 50 期简单移动平均线
+        SMAIndicator longSma = new SMAIndicator(closePrice, 200); // 200 周期简单移动平均线
         System.out.println("   [OK] Created 50-period and 200-period Simple Moving Averages");
         System.out.println();
 
-        // Step 3: Build trading rules
+        // 步骤 3：构建交易规则
         System.out.println("[3/6] Building trading strategy rules...");
-        // Entry rule: Buy when fast SMA crosses above slow SMA (golden cross)
+        // 开仓规则：当快速 SMA 超过慢速 SMA 时买入（金叉）
         Rule buyingRule = new CrossedUpIndicatorRule(shortSma, longSma);
 
-        // Exit rule: Sell when fast SMA crosses below slow SMA (death cross)
-        // OR take profit at +6% OR cut losses at -5%
+        // 平仓规则：当快速移动平均线低于慢速移动平均线（死亡交叉）时卖出，或在上涨 6%时获利平仓，或在下跌 5%时削减亏损。
         Rule sellingRule = new CrossedDownIndicatorRule(shortSma, longSma)
                 .or(new StopLossRule(closePrice, series.numFactory().numOf(5)))
                 .or(new StopGainRule(closePrice, series.numFactory().numOf(6)));
@@ -90,18 +88,18 @@ public class Quickstart {
         System.out.println("   [OK] Strategy: SMA Crossover with stop-loss and take-profit");
         System.out.println();
 
-        // Step 4: Run backtest
+        // 步骤 4：进行回测
         System.out.println("[4/6] Running backtest on historical data...");
         BarSeriesManager seriesManager = new BarSeriesManager(series);
         TradingRecord tradingRecord = seriesManager.run(strategy);
         System.out.printf("   [OK] Backtest complete: %d trades executed%n", tradingRecord.getPositionCount());
         System.out.println();
 
-        // Step 5: Analyze results
+        // 步骤 5：分析结果
         System.out.println("[5/6] Performance Analysis");
         System.out.println("   ──────────────────────────────────────────");
 
-        // Calculate key metrics
+        // 计算关键指标。
         AnalysisCriterion netReturn = new NetReturnCriterion();
         AnalysisCriterion winningPositionsRatio = new PositionsRatioCriterion(PositionFilter.PROFIT);
         AnalysisCriterion romad = new ReturnOverMaxDrawdownCriterion();
@@ -112,7 +110,7 @@ public class Quickstart {
         Num romadValue = romad.calculate(series, tradingRecord);
         Num vsBuyHold = versusEnterAndHoldCriterion.calculate(series, tradingRecord);
 
-        // Display formatted results
+        // 显示格式化结果
         System.out.printf("   Total Trades:        %d%n", tradingRecord.getPositionCount());
         System.out.printf("   Net Return:          %.2f%%%n",
                 netReturnValue.multipliedBy(series.numFactory().numOf(100)).doubleValue());
@@ -123,7 +121,7 @@ public class Quickstart {
                 vsBuyHold.multipliedBy(series.numFactory().numOf(100)).doubleValue());
         System.out.println();
 
-        // Step 6: Visualize the strategy
+        // 步骤 6：可视化策略
         System.out.println("[6/6] Generating strategy visualization...");
         boolean isHeadless = GraphicsEnvironment.isHeadless();
 
@@ -135,11 +133,11 @@ public class Quickstart {
                 ChartWorkflow chartWorkflow = new ChartWorkflow();
                 JFreeChart chart = chartWorkflow.builder()
                         .withTitle("SMA Crossover Strategy - Quickstart Example")
-                        .withSeries(series) // Price bars (candlesticks)
-                        .withTradingRecordOverlay(tradingRecord) // Trading positions in subchart
-                        .withIndicatorOverlay(shortSma) // Fast SMA overlay
-                        .withIndicatorOverlay(longSma) // Slow SMA overlay
-                        .withSubChart(new NetProfitLossCriterion(), tradingRecord) // Net profit/loss in subchart
+                        .withSeries(series) // 价格条块（K 线图）
+                        .withTradingRecordOverlay(tradingRecord) // 子图表中的交易头寸
+                        .withIndicatorOverlay(shortSma) // 快速 SMA 叠加线
+                        .withIndicatorOverlay(longSma) // 慢速 SMA 叠加线
+                        .withSubChart(new NetProfitLossCriterion(), tradingRecord) // 子图表中的净收益/损失
                         .toChart();
 
                 chartWorkflow.displayChart(chart, "ta4j Quickstart - SMA Crossover Strategy");
@@ -152,7 +150,7 @@ public class Quickstart {
         }
         System.out.println();
 
-        // Summary
+        // 摘要
         System.out.println("╔══════════════════════════════════════════════════════════════╗");
         System.out.println("║                         Summary                              ║");
         System.out.println("╚══════════════════════════════════════════════════════════════╝");

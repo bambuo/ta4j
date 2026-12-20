@@ -16,29 +16,24 @@ import org.ta4j.core.num.NumFactory;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Savitzky-Golay Moving Average (SGMA) Indicator.
+ * Savitzky-Golay 移动平均线（SGMA）指标
  *
  * <p>
- * Fits a least-squares polynomial of degree {@code polynomialOrder} to the
- * trailing {@code barCount} values ending at the requested index and returns
- * the fit evaluated at that index. Only the current and earlier values are
- * read, so the result never depends on later bars. Polynomials up to
- * {@code polynomialOrder} are reproduced exactly; order 0 is a simple moving
- * average.
+ * 该函数使用最高为 {@code polynomialOrder} 的多项式，对从请求索引开始到末尾的 {@code barCount}
+ * 数值进行拟合，并返回该索引处拟合后的数值。由于只读取当前及之前的数据，因此结果不会依赖于之后的数据。最高为 {@code polynomialOrder}
+ * 的多项式可以精确再现；0 阶多项式即为简单移动平均法。
  *
  * <p>
- * Returns {@code NaN} during warm-up, when the window reaches before the first
- * retained bar, and when any value in the window is {@code NaN} or infinite.
- * Coefficients are computed once in {@code double} precision.
+ * 在预热期间返回 {@code NaN}，当窗口在第一个保留的 K 线之前到达时，以及当窗口中的任何值为 {@code NaN} 或无限大时。 系数在
+ * {@code double} 精度时一次性计算。
  */
 public class SGMAIndicator extends CachedIndicator<Num> {
 
     /**
-     * Largest accepted window; the coefficient fit allocates
-     * {@code barCount * (polynomialOrder + 1)} values.
+     * 最大的可接受窗口；系数分配分配 {@code barCount * (polynomialOrder + 1)} 值。
      */
     static final int MAX_BAR_COUNT = 10_001;
-    /** Largest accepted polynomial order. */
+    /** 最大接受的多项式阶数。 */
     static final int MAX_POLYNOMIAL_ORDER = 32;
 
     private final int barCount;
@@ -47,21 +42,19 @@ public class SGMAIndicator extends CachedIndicator<Num> {
     private final transient List<Num> coefficients;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator       an indicator
-     * @param barCount        the trailing window length, odd and at most 10,001
-     * @param polynomialOrder the degree of the fitted polynomial, less than
-     *                        {@code barCount} and at most 32
-     * @throws IllegalArgumentException if a parameter is out of range
+     * @param indicator       指标
+     * @param barCount        后延窗口长度，奇数，且最多为 10,001
+     * @param polynomialOrder 拟合多项式的度数，小于 {@code barCount} 且最多为 32
+     * @throws IllegalArgumentException 如果某个参数超出范围
      */
     public SGMAIndicator(Indicator<Num> indicator, int barCount, int polynomialOrder) {
         this(validatedConfig(indicator, barCount, polynomialOrder));
     }
 
     private SGMAIndicator(Config config) {
-        // Register the source indicator (not just its series) so its rebase
-        // policy participates in cache invalidation after a head advance.
+        // 注册源指标（不仅仅是其系列），使其重新基线策略在窗口起点前移后能够参与缓存失效处理。
         super(config.indicator());
         this.barCount = config.barCount();
         this.indicator = config.indicator();
@@ -140,8 +133,8 @@ public class SGMAIndicator extends CachedIndicator<Num> {
         return getClass().getSimpleName() + " barCount: " + barCount + " polynomialOrder: " + polynomialOrder;
     }
 
-    // Weights are Q R^-T b for the thin Householder QR of a Legendre design on
-    // [-1, 1], where b (every basis polynomial at 1) is all ones.
+    // 权重为Q R^-T b，适用于 Legendre 设计的薄 Householder QR。
+    // [-1, 1]，其中b（每个基多项式在 1 处为全一）即为所有一。
     private static double[] endpointWeights(int barCount, int polynomialOrder) {
         int columns = polynomialOrder + 1;
         if (columns == barCount) {

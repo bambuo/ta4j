@@ -124,10 +124,9 @@ private:
     std::uint64_t state_{};
 };
 
-// MONTE_CARLO_SHOCK_PATHS_V1 path simulation (see org.ta4j.core.indicators.forecast.MonteCarloKernel).
-// One thread simulates one path of decision row decision_offset + blockIdx.y and writes its raw
-// cumulative log-return; core applies the exponential and the terminal guards. Row r samples the
-// shared returns buffer at returns[r .. r + lookback - 1].
+// MONTE_CARLO_SHOCK_PATHS_V1 路径模拟（参见 org.ta4j.core.indicators.forecast.MonteCarloKernel）。
+// 一个线程模拟了决策行 decision_offset + blockIdx.y 的一个路径，并写入其原始数据
+// 累积对数回报；核心函数应用了指数衰减和终端保护机制。第 r 行在 returns[r .. r + lookback - 1]时刻采样共享回报缓冲区。
 __global__ void path_kernel(const double* means, const double* drifts, const double* variances,
                             const double* returns, int lookback, int decision_offset, int from_inclusive,
                             int horizon, int iteration_count, std::int64_t seed, int shock_model,
@@ -213,7 +212,7 @@ std::vector<double> copy_doubles(JNIEnv* environment, jdoubleArray source, jsize
     return values;
 }
 
-}  // namespace
+}  // 命名空间
 
 extern "C" JNIEXPORT jstring JNICALL
 Java_org_ta4j_acceleration_JniCudaNativeBridge_nativeProbe(
@@ -255,8 +254,7 @@ Java_org_ta4j_acceleration_JniCudaNativeBridge_nativeProbe(
             throw std::runtime_error("deterministic RNG self-test mismatch");
         }
 
-        // Forecast self-test: one row with zero variance, drift and normal shocks
-        // must yield a zero cumulative log-return on every path.
+        // 预测自测试：如果一行中方差、漂移和正常冲击都为零，那么每条路径上的累积对数回报必须为零。
         double zero = 0.0;
         device_buffer<double> self_test_state(1);
         device_buffer<double> self_test_samples(2);

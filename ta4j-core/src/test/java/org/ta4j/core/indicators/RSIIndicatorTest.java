@@ -53,9 +53,8 @@ public class RSIIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
 
     @Test
     public void movingSeriesMatchesUnboundedSeriesWhenReadEveryBar() {
-        // #1666: RSI on a moving series must not depend on the maximum bar
-        // count. Its MMAs continue their recurrences across head advances, so a
-        // reader of the latest bar sees the unbounded-series value.
+        // #1666：移动序列中的 RSI 不应依赖于最大 K 线数量。其移动平均线在窗口起点前移期间持续出现重复现象，因此，阅读最新 K
+        // 线时，会看到无限序列的数值。
         double[] closes = { 44.34, 44.09, 44.15, 43.61, 44.33, 44.83, 45.10, 45.42, 45.84, 46.08, 45.89, 46.03, 45.61,
                 46.28, 46.28, 46.00, 46.03, 46.41, 46.22, 45.64, 46.21, 46.25, 45.71, 46.45 };
         BarSeries moving = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
@@ -127,15 +126,13 @@ public class RSIIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
     @Test
     public void usingBarCount14UsingClosePrice() throws Exception {
         Indicator<Num> indicator = getIndicator(new ClosePriceIndicator(data), 14);
-        // With barCount=14, unstable period is 14, so indices 0-13 return NaN
+        // 当 barCount=14 时，不稳定期为 14，因此索引 0-13 将返回 NaN
         for (int i = 0; i < 14; i++) {
             assertEquals(NaN.NaN, indicator.getValue(i));
         }
 
-        // Values after unstable period should be valid (not NaN)
-        // Note: Values will differ from expected because first MMA value after unstable
-        // period
-        // is now initialized to current value, not calculated from previous values
+        // 不稳定期后的数值应仍然有效（不得为 NaN）。注意：由于不稳定期后的第一个 MMA
+        // 值现在是从当前值初始化，而不是从前一个值计算而来，因此数值会与预期有所不同。
         assertThat(indicator.getValue(14).isNaN()).isFalse();
         assertThat(indicator.getValue(15).isNaN()).isFalse();
         assertThat(indicator.getValue(16).isNaN()).isFalse();
@@ -199,57 +196,49 @@ public class RSIIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
 
     @Test
     public void onlineExampleTest() {
-        // from
+        // 从
         // http://cns.bu.edu/~gsc/CN710/fincast/Technical%20_indicators/Relative%20Strength%20Index%20(RSI).htm
-        // which uses a different calculation of RSI than ta4j
+        // 该设置使用了与 ta4j 不同的 RSI 计算方法，
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(46.1250, 47.1250, 46.4375, 46.9375, 44.9375, 44.2500, 44.6250, 45.7500, 47.8125, 47.5625,
                         47.0000, 44.5625, 46.3125, 47.6875, 46.6875, 45.6875, 43.0625, 43.5625, 44.8750, 43.6875)
                 .build();
-        // ta4j RSI uses MMA for average gain and loss
-        // then uses simple division of the two for RS
+        // ta4j RSI 使用 MMA 来计算平均收益和损失，然后使用这两个数值的简单除法运算来计算 RSI
         Indicator<Num> indicator = getIndicator(new ClosePriceIndicator(series), 14);
         Indicator<Num> close = new ClosePriceIndicator(series);
         Indicator<Num> gain = new GainIndicator(close);
         Indicator<Num> loss = new LossIndicator(close);
-        // this site uses SMA for average gain and loss
-        // then uses ratio of MMAs for RS (except for first calculation)
+        // 该网站使用 SMA 作为平均收益和损失，然后使用多个移动平均线的比率作为 RS（第一个计算除外）
         Indicator<Num> avgGain = new SMAIndicator(gain, 14);
         Indicator<Num> avgLoss = new SMAIndicator(loss, 14);
 
-        // With barCount=14, unstable period is 14, so index 14 is first valid value
-        // Note: Values will differ from expected because first MMA value after unstable
-        // period
-        // is now initialized to current value, not calculated from previous values
-        // Just verify that RSI returns a valid value (not NaN) after unstable period
+        // 当 barCount=14 时，不稳定期为 14，因此索引 14 是第一个有效值。注意：由于不稳定期后的第一个 MMA
+        // 值现在初始化为当前值，而不是从前一个值计算而来，因此数值会与预期不同。只需验证 RSI 在不稳定期后返回的有效值（不是 NaN）即可。
         assertThat(indicator.getValue(14).isNaN()).isFalse();
 
-        // The online example uses SMA, but ta4j RSI uses MMA, so values will differ
-        // We can still verify the calculation logic works, but exact values won't match
+        // 在线示例中使用的是 SMA，而 ta4j RSI 则使用 MMA，因此数值会有所不同。我们仍然可以验证计算逻辑是有效的，但具体数值不会完全匹配。
         double onlineRs = avgGain.getValue(14).dividedBy(avgLoss.getValue(14)).doubleValue();
         assertEquals(0.5848, avgGain.getValue(14).doubleValue(), TestUtils.GENERAL_OFFSET);
         assertEquals(0.5446, avgLoss.getValue(14).doubleValue(), TestUtils.GENERAL_OFFSET);
         assertEquals(1.0738, onlineRs, TestUtils.GENERAL_OFFSET);
         double onlineRsi = 100d - (100d / (1d + onlineRs));
-        // difference in RSI values:
+        // RSI 值差异：
         assertEquals(51.779, onlineRsi, 0.001);
-        // ta4j RSI value will differ because it uses MMA instead of SMA
+        // ta4j 的 RSI 值会有所不同，因为它使用的是 MMA 而不是 SMA。
         assertThat(indicator.getValue(14).isNaN()).isFalse();
 
-        // strange, online average gain and loss is not a simple moving average!
-        // but they only use them for the first RS calculation
-        // assertEquals(0.5430, avgGain.getValue(15).doubleValue(),
+        // 奇怪的是，在线平均盈亏并不是一个简单的移动平均线！
+        // 但他们只用于第一次 RS 计算 assertEquals（0.5430，avgGain.getValue(15).doubleValue()）
         // TATestsUtils.GENERAL_OFFSET);
         // assertEquals(0.5772, avgLoss.getValue(15).doubleValue(),
         // TATestsUtils.GENERAL_OFFSET);
-        // second online calculation uses MMAs
-        // MMA of average gain
+        // 第二次在线计算使用平均增益的 MMAs MMA
         double dividend = avgGain.getValue(14)
                 .multipliedBy(series.numFactory().numOf(13))
                 .plus(gain.getValue(15))
                 .dividedBy(series.numFactory().numOf(14))
                 .doubleValue();
-        // MMA of average loss
+        // 平均损失的移动平均线
         double divisor = avgLoss.getValue(14)
                 .multipliedBy(series.numFactory().numOf(13))
                 .plus(loss.getValue(15))
@@ -258,11 +247,9 @@ public class RSIIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         onlineRs = dividend / divisor;
         assertEquals(0.9409, onlineRs, TestUtils.GENERAL_OFFSET);
         onlineRsi = 100d - (100d / (1d + onlineRs));
-        // difference in RSI values:
+        // RSI 值差异：
         assertEquals(48.477, onlineRsi, 0.001);
-        // ta4j RSI value will differ because it uses MMA instead of SMA, and with new
-        // initialization
-        // behavior, values will differ from expected. Just verify it's not NaN.
+        // ta4j 的 RSI 值会有所不同，因为它使用 MMA 而不是 SMA，而且由于新的初始化行为，数值会与预期不同。只需确认它不等于 NaN 即可。
         assertThat(indicator.getValue(15).isNaN()).isFalse();
     }
 }

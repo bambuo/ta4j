@@ -13,7 +13,7 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Keltner Channel (middle line) indicator.
+ * Keltner 通道（中间线）指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:keltner_channels">
@@ -26,20 +26,20 @@ public class KeltnerChannelMiddleIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series      the bar series
-     * @param barCountEMA the bar count for the {@link EMAIndicator}
+     * @param series      K 线序列
+     * @param barCountEMA {@link EMAIndicator} 的 K 线计数
      */
     public KeltnerChannelMiddleIndicator(BarSeries series, int barCountEMA) {
         this(new TypicalPriceIndicator(series), barCountEMA);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator   the {@link Indicator}
-     * @param barCountEMA the bar count for the {@link EMAIndicator}
+     * @param indicator   输入指标 {@link Indicator}
+     * @param barCountEMA {@link EMAIndicator} 的 K 线计数
      */
     public KeltnerChannelMiddleIndicator(Indicator<Num> indicator, int barCountEMA) {
         this(indicator, barCountEMA, new EMAIndicator(indicator, barCountEMA));
@@ -67,7 +67,7 @@ public class KeltnerChannelMiddleIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return {@code true}, because the EMA retains full-history state
+     * @return {@code true}，因为 EMA 保留了完整的历史状态。
      * @since 0.27.1
      */
     @Override
@@ -75,7 +75,7 @@ public class KeltnerChannelMiddleIndicator extends CachedIndicator<Num> {
         return true;
     }
 
-    /** @return the bar count of {@link #emaIndicator} */
+    /** @return {@link #emaIndicator} 的 K 线数量 */
     public int getBarCount() {
         return barCount;
     }

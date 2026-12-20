@@ -11,7 +11,7 @@ import org.ta4j.core.criteria.AbstractAnalysisCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Base class for average profit and loss criteria.
+ * 平均利润和损失分析指标的基准类别。
  */
 public abstract class AbstractAveragePnlCriterion extends AbstractAnalysisCriterion {
 

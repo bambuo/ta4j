@@ -19,10 +19,10 @@ public class DonchianChannelUpperIndicator extends CachedIndicator<Num> {
     private final transient HighestValueIndicator highestPrice;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public DonchianChannelUpperIndicator(BarSeries series, int barCount) {
         super(series);

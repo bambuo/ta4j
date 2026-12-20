@@ -81,11 +81,11 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculatePositionWithDecimal_Profit() {
-        // Test: 100 -> 105 with transaction cost = 1 per trade
-        // Entry: netPrice = 100 + 1/1 = 101, entryValue = 101
-        // Exit: netPrice = 105 - 1/1 = 104, exitValue = 104
-        // Net profit = 104 - 101 = 3
-        // Net return = 3/101 = 0.02970297... rate, 1.02970297... total return
+        // 测试：100 -> 105，每笔交易的交易成本 = 1
+        // 进入：netPrice = 100 + 1/1 = 101，entryValue = 101
+        // 平仓：netPrice = 105 - 1/1 = 104，exitValue = 104
+        // 净利润 = 104 - 101 = 3
+        // 净收益率 = 3/101 = 0.02970297... 比率，1.02970297... 总收益率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -103,11 +103,11 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculatePositionWithMultiplicative_Profit() {
-        // Test: 100 -> 105 with transaction cost = 1 per trade
-        // Entry: netPrice = 100 + 1/1 = 101, entryValue = 101
-        // Exit: netPrice = 105 - 1/1 = 104, exitValue = 104
-        // Net profit = 104 - 101 = 3
-        // Net return = 3/101 = 0.02970297... rate, 1.02970297... total return
+        // 测试：100 -> 105，每笔交易的交易成本 = 1
+        // 进入：netPrice = 100 + 1/1 = 101，entryValue = 101
+        // 平仓：netPrice = 105 - 1/1 = 104，exitValue = 104
+        // 净利润 = 104 - 101 = 3
+        // 净收益率 = 3/101 = 0.02970297... 比率，1.02970297... 总收益率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -125,12 +125,12 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculatePositionWithPercentage_Profit() {
-        // Test: 100 -> 105 with transaction cost = 1 per trade
-        // Entry: netPrice = 100 + 1/1 = 101, entryValue = 101
-        // Exit: netPrice = 105 - 1/1 = 104, exitValue = 104
-        // Net profit = 104 - 101 = 3
-        // Net return = 3/101 = 0.02970297... rate, 1.02970297... total return,
-        // 2.970297...% percentage
+        // 测试：100 -> 105，每笔交易的交易成本 = 1
+        // 进入：netPrice = 100 + 1/1 = 101，entryValue = 101
+        // 平仓：netPrice = 105 - 1/1 = 104，exitValue = 104
+        // 净利润 = 104 - 101 = 3
+        // 净收益率 = 3/101 = 0.02970297... 比率，1.02970297... 总收益率，
+        // 2.970297% 百分比
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -148,12 +148,12 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculatePositionWithLog_Profit() {
-        // Test: 100 -> 105 with transaction cost = 1 per trade
-        // Entry: netPrice = 100 + 1/1 = 101, entryValue = 101
-        // Exit: netPrice = 105 - 1/1 = 104, exitValue = 104
-        // Net profit = 104 - 101 = 3
-        // Net return = 3/101 = 0.02970297... rate, 1.02970297... total return,
-        // ln(1.02970297...) log return
+        // 测试：100 -> 105，每笔交易的交易成本 = 1
+        // 进入：netPrice = 100 + 1/1 = 101，entryValue = 101
+        // 平仓：netPrice = 105 - 1/1 = 104，exitValue = 104
+        // 净利润 = 104 - 101 = 3
+        // 净收益率 = 3/101 = 0.02970297... 比率，1.02970297... 总收益率，
+        // ln(1.02970297...)的对数收益率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -171,11 +171,11 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculatePositionWithDecimal_Loss() {
-        // Test: 100 -> 95 with transaction cost = 1 per trade
-        // Entry: netPrice = 100 + 1/1 = 101, entryValue = 101
-        // Exit: netPrice = 95 - 1/1 = 94, exitValue = 94
-        // Net loss = 94 - 101 = -7
-        // Net return = -7/101 = -0.06930693... rate, 0.93069306... total return
+        // 测试：从 100 降至 95，每笔交易的成本为 1
+        // 进入：netPrice = 100 + 1/1 = 101，entryValue = 101
+        // 平仓条件：netPrice = 95 - 1/1 = 94，exitValue = 94
+        // 净损失 = 94 - 101 = -7
+        // 净收益率 = -7/101 = -0.06930693... 比率，0.93069306... 总收益率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 95)
                 .build();
@@ -193,11 +193,11 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculatePositionWithMultiplicative_Loss() {
-        // Test: 100 -> 95 with transaction cost = 1 per trade
-        // Entry: netPrice = 100 + 1/1 = 101, entryValue = 101
-        // Exit: netPrice = 95 - 1/1 = 94, exitValue = 94
-        // Net loss = 94 - 101 = -7
-        // Net return = -7/101 = -0.06930693... rate, 0.93069306... total return
+        // 测试：从 100 降至 95，每笔交易的成本为 1
+        // 进入：netPrice = 100 + 1/1 = 101，entryValue = 101
+        // 平仓条件：netPrice = 95 - 1/1 = 94，exitValue = 94
+        // 净损失 = 94 - 101 = -7
+        // 净收益率 = -7/101 = -0.06930693... 比率，0.93069306... 总收益率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 95)
                 .build();
@@ -215,7 +215,7 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculatePositionWithDecimal_OpenPosition() {
-        // Open positions should return 0.0 for DECIMAL (neutral)
+        // 未平仓头寸应返回 0.0，表示中性状态
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -231,7 +231,7 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculatePositionWithMultiplicative_OpenPosition() {
-        // Open positions should return 1.0 for MULTIPLICATIVE (neutral)
+        // 未平仓头寸的 MULTIPLICATIVE（中性）参数应返回 1.0。
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -247,13 +247,13 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculateTradingRecordWithDecimal_MultiplePositions() {
-        // Test: 100->105 and 100->110 with transaction cost = 1 per trade
-        // Position 1: entry=101, exit=104, return=3/101=0.02970297...,
-        // total=1.02970297...
-        // Position 2: entry=101, exit=109, return=8/101=0.07920792...,
-        // total=1.07920792...
-        // Combined: 1.02970297... * 1.07920792... = 1.11126360... total return,
-        // 0.11126360... rate
+        // 测试：100->105 和 100->110，每笔交易的交易成本为 1
+        // 持仓 1：开仓价=101，平仓价=104，收益率=3/101=0.02970297...
+        // 总数=1.02970297...
+        // 持仓 2：进入=101，平仓=109，收益率=8/101=0.07920792...
+        // 总计=1.07920792...
+        // 计算结果：1.02970297... * 1.07920792... = 1.11126360... 总收益率，
+        // 0.11126360... 比率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105, 100, 110)
                 .build();
@@ -272,12 +272,12 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculateTradingRecordWithMultiplicative_MultiplePositions() {
-        // Test: 100->105 and 100->110 with transaction cost = 1 per trade
-        // Position 1: entry=101, exit=104, return=3/101=0.02970297...,
-        // total=1.02970297...
-        // Position 2: entry=101, exit=109, return=8/101=0.07920792...,
-        // total=1.07920792...
-        // Combined: 1.02970297... * 1.07920792... = 1.11126360... total return
+        // 测试：100->105 和 100->110，每笔交易的交易成本为 1
+        // 持仓 1：开仓价=101，平仓价=104，收益率=3/101=0.02970297...
+        // 总数=1.02970297...
+        // 持仓 2：进入=101，平仓=109，收益率=8/101=0.07920792...
+        // 总计=1.07920792...
+        // 组合结果：1.02970297... * 1.07920792... = 1.11126360... 总收益率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105, 100, 110)
                 .build();
@@ -296,7 +296,7 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculateTradingRecordWithDecimal_NoPositions() {
-        // No positions should return 0.0 for DECIMAL (neutral)
+        // 没有任何持仓的返回值应为 0.0，表示中性状态。
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -310,7 +310,7 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculateTradingRecordWithMultiplicative_NoPositions() {
-        // No positions should return 1.0 for MULTIPLICATIVE (neutral)
+        // 没有位置应返回 1.0 作为乘法结果（中性）
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -324,13 +324,13 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculateTradingRecordWithDecimal_MixedProfitLoss() {
-        // Test: 100->95 and 100->110 with transaction cost = 1 per trade
-        // Position 1: entry=101, exit=94, return=-7/101=-0.06930693...,
-        // total=0.93069306...
-        // Position 2: entry=101, exit=109, return=8/101=0.07920792...,
-        // total=1.07920792...
-        // Combined: 0.93069306... * 1.07920792... = 1.00435643... total return,
-        // 0.00435643... rate
+        // 测试：100->95 和 100->110，每笔交易的交易成本为 1
+        // 持仓 1：开仓价=101，平仓价=94，收益率=-7/101=-0.06930693...，
+        // 总数=0.93069306...
+        // 持仓 2：进入=101，平仓=109，收益率=8/101=0.07920792...
+        // 总计=1.07920792...
+        // 计算结果：0.93069306... * 1.07920792... = 1.00435643... 总收益率
+        // 0.00435643... 比率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 95, 100, 110)
                 .build();
@@ -349,12 +349,12 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void calculateTradingRecordWithMultiplicative_MixedProfitLoss() {
-        // Test: 100->95 and 100->110 with transaction cost = 1 per trade
-        // Position 1: entry=101, exit=94, return=-7/101=-0.06930693...,
-        // total=0.93069306...
-        // Position 2: entry=101, exit=109, return=8/101=0.07920792...,
-        // total=1.07920792...
-        // Combined: 0.93069306... * 1.07920792... = 1.00435643... total return
+        // 测试：100->95 和 100->110，每笔交易的交易成本为 1
+        // 持仓 1：开仓价=101，平仓价=94，收益率=-7/101=-0.06930693...，
+        // 总数=0.93069306...
+        // 持仓 2：进入=101，平仓=109，收益率=8/101=0.07920792...
+        // 总计=1.07920792...
+        // 组合结果：0.93069306... * 1.07920792... = 1.00435643... 总收益率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 95, 100, 110)
                 .build();
@@ -373,12 +373,11 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void defaultConstructorUsesGlobalDefault() {
-        // Verify that default constructor uses
-        // ReturnRepresentationPolicy.getDefaultRepresentation()
+        // 请确认默认构造方法是否使用了 ReturnRepresentationPolicy.getDefaultRepresentation()。
         var originalDefault = ReturnRepresentationPolicy.getDefaultRepresentation();
 
         try {
-            // Set a known default
+            // 设置已知的默认参数
             ReturnRepresentationPolicy.setDefaultRepresentation(ReturnRepresentation.DECIMAL);
 
             var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
@@ -390,33 +389,33 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
             record.exit(1, series.getBar(1).getClosePrice(), record.getCurrentPosition().getEntry().getAmount());
             var position = record.getLastPosition();
 
-            // Use default constructor
+            // 使用默认构造方法
             var criterion = new NetReturnCriterion();
             var result = criterion.calculate(series, position);
 
-            // Should use DECIMAL (0.02970297..., not 1.02970297...)
+            // 应使用 DECIMAL 类型（0.02970297...，而非 1.02970297...）来表示数据。
             assertNumEquals(0.02970297029702973, result);
 
-            // Change default and verify it's used
+            // 更改默认设置并确认已使用
             ReturnRepresentationPolicy.setDefaultRepresentation(ReturnRepresentation.MULTIPLICATIVE);
             var criterion2 = new NetReturnCriterion();
             var result2 = criterion2.calculate(series, position);
 
-            // Should use MULTIPLICATIVE (1.02970297..., not 0.02970297...)
+            // 应使用乘法（1.02970297…，而不是 0.02970297…）进行计算。
             assertNumEquals(1.0297029702970297, result2);
         } finally {
-            // Restore original default
+            // 恢复默认设置
             ReturnRepresentationPolicy.setDefaultRepresentation(originalDefault);
         }
     }
 
     @Test
     public void explicitRepresentationOverridesDefault() {
-        // Verify that explicit representation in constructor overrides global default
+        // 确认在构造方法重写中显式表示，以覆盖全局默认值。
         var originalDefault = ReturnRepresentationPolicy.getDefaultRepresentation();
 
         try {
-            // Set global default to MULTIPLICATIVE
+            // 将全局默认值设置为乘法
             ReturnRepresentationPolicy.setDefaultRepresentation(ReturnRepresentation.MULTIPLICATIVE);
 
             var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
@@ -428,22 +427,21 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
             record.exit(1, series.getBar(1).getClosePrice(), record.getCurrentPosition().getEntry().getAmount());
             var position = record.getLastPosition();
 
-            // Explicitly use DECIMAL
+            // 明确使用 DECIMAL
             var criterion = new NetReturnCriterion(ReturnRepresentation.DECIMAL);
             var result = criterion.calculate(series, position);
 
-            // Should use explicit DECIMAL (0.02970297...), not default MULTIPLICATIVE
-            // (1.02970297...)
+            // 应使用明确的 DECIMAL (0.02970297...)，而不是默认的 MULTIPLICATIVE (1.02970297...)
             assertNumEquals(0.02970297029702973, result);
         } finally {
-            // Restore original default
+            // 恢复默认设置
             ReturnRepresentationPolicy.setDefaultRepresentation(originalDefault);
         }
     }
 
     @Test
     public void worksWithDecimalNumFactory() {
-        // Verify it works with DecimalNumFactory (not just DoubleNumFactory)
+        // 验证其适用于 DecimalNumFactory 版本（不仅限于 DoubleNumFactory 版本）
         var series = new MockBarSeriesBuilder().withNumFactory(DecimalNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -461,11 +459,11 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void betterThanWorksWithBothRepresentations() {
-        // Verify betterThan() works correctly with both representations
+        // 验证 betterThan()在两种表示方式下都能正确运行
         var criterionRate = new NetReturnCriterion(ReturnRepresentation.DECIMAL);
         var criterionTotal = new NetReturnCriterion(ReturnRepresentation.MULTIPLICATIVE);
 
-        // Both should correctly identify that 0.05 > 0.03 (rate) or 1.05 > 1.03 (total)
+        // 双方应正确识别 0.05 > 0.03（比率）或 1.05 > 1.03（总数）
         var factory = DoubleNumFactory.getInstance();
         assertEquals(true, criterionRate.betterThan(factory.numOf(0.05), factory.numOf(0.03)));
         assertEquals(true, criterionTotal.betterThan(factory.numOf(1.05), factory.numOf(1.03)));
@@ -475,10 +473,9 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void zeroEntryValueReturnsOne() {
-        // Edge case: zero entry value should return 1.0 (neutral) regardless of
-        // representation
+        // 边缘情况：无论如何表示，零进入值应返回 1.0（中性值）。
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance()).withData(0, 105).build();
-        // Create a position with zero entry value by using zero price
+        // 使用零价格创建一个入口值为零的持仓
         var record = new BaseTradingRecord();
         record.enter(0, series.numFactory().zero(), series.numFactory().one());
         record.exit(1, series.getBar(1).getClosePrice(), series.numFactory().one());
@@ -490,20 +487,19 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
         var resultRate = criterionRate.calculate(series, position);
         var resultTotal = criterionTotal.calculate(series, position);
 
-        // When entry value is zero, calculateReturn returns 1.0 (neutral)
-        // DECIMAL: 1.0 -> 0.0, MULTIPLICATIVE: 1.0 -> 1.0
+        // 当输入值为零时，calculateReturn 返回 1.0（中性）。十进制：1.0 -> 0.0，乘法：1.0 -> 1.0
         assertNumEquals(0.0, resultRate);
         assertNumEquals(1.0, resultTotal);
     }
 
     @Test
     public void largePercentageChange() {
-        // Test with large percentage change: 100 -> 200 with transaction cost = 1 per
-        // trade
-        // Entry: netPrice = 100 + 1/1 = 101, entryValue = 101
-        // Exit: netPrice = 200 - 1/1 = 199, exitValue = 199
-        // Net profit = 199 - 101 = 98
-        // Net return = 98/101 = 0.97029702... rate, 1.97029702... total return
+        // 测试具有较大百分比变化的情况：100 -> 200，交易成本=1
+        // 交易
+        // 进入：netPrice = 100 + 1/1 = 101，entryValue = 101
+        // 平仓点：netPrice = 200 - 1/1 = 199，exitValue = 199
+        // 净利润 = 199 - 101 = 98
+        // 净收益率 = 98/101 = 0.97029702... 比率，1.97029702... 总收益率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 200)
                 .build();
@@ -525,11 +521,11 @@ public class NetReturnCriterionTest extends AbstractPnlCriterionTest {
 
     @Test
     public void largeLossPercentageChange() {
-        // Test with large loss: 100 -> 50 with transaction cost = 1 per trade
-        // Entry: netPrice = 100 + 1/1 = 101, entryValue = 101
-        // Exit: netPrice = 50 - 1/1 = 49, exitValue = 49
-        // Net loss = 49 - 101 = -52
-        // Net return = -52/101 = -0.51485148... rate, 0.48514851... total return
+        // 测试大损失情况：100 -> 50，每笔交易的交易成本为 1
+        // 进入：netPrice = 100 + 1/1 = 101，entryValue = 101
+        // 平仓：netPrice = 50 - 1/1 = 49，exitValue = 49
+        // 净损失 = 49 - 101 = -52
+        // 净收益率 = -52/101 = -0.51485148... 比率，0.48514851... 总收益率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 50)
                 .build();

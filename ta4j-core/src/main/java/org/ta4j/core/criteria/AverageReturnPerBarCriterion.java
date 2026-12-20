@@ -15,12 +15,10 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Calculates the average return per bar criterion, honoring the configured
- * return representation.
+ * 根据配置的收益表示法，计算每根 K 线的平均收益分析指标。
  *
  * <p>
- * It uses the following formula to accurately capture the compounding effect of
- * returns over the specified number of bars:
+ * 它使用以下公式来准确捕捉指定数量 K 线周期内的收益复合效应：
  *
  * <pre>
  * AverageReturnPerBar = pow({@link NetReturnCriterion net return}, 1/ {@link NumberOfBarsCriterion number of bars})
@@ -49,9 +47,8 @@ public class AverageReturnPerBarCriterion extends AbstractAnalysisCriterion impl
     @Override
     public Num calculate(BarSeries series, Position position) {
         Num bars = numberOfBars.calculate(series, position);
-        // If a simple division was used (net return/bars), compounding would not be
-        // considered, leading to inaccuracies in the calculation.
-        // Therefore, we need to use "pow" to accurately capture the compounding effect.
+        // 如果采用简单的除法计算（即净收益/K 线），则不会考虑复利因素，这会导致计算结果出现偏差。
+        // 因此，我们需要使用“pow”来准确捕捉复利效应。
         NumFactory numFactory = series.numFactory();
         if (bars.isZero()) {
             return getNeutralValue(numFactory);
@@ -78,12 +75,11 @@ public class AverageReturnPerBarCriterion extends AbstractAnalysisCriterion impl
     }
 
     /**
-     * Converts a total return to the target representation format. Optimized to
-     * avoid unnecessary add/subtract operations where possible.
+     * 将总收益率转换为目标表示格式。在可能的情况下，进行了优化以避免不必要的加/减运算。
      *
-     * @param totalReturn the total return (1-based)
-     * @param numFactory  the number factory
-     * @return the return in the target representation format
+     * @param totalReturn 总收益率（以 1 为基础）
+     * @param numFactory  数值工厂
+     * @return 按目标格式表示的收益率
      */
     private Num convertTotalReturnToRepresentation(Num totalReturn, NumFactory numFactory) {
         if (returnRepresentation == ReturnRepresentation.MULTIPLICATIVE) {
@@ -101,25 +97,25 @@ public class AverageReturnPerBarCriterion extends AbstractAnalysisCriterion impl
         if (returnRepresentation == ReturnRepresentation.LOG) {
             return totalReturn.log();
         }
-        // Fallback to conversion method
+        // 转换为其他方法的备选方案
         return returnRepresentation.toRepresentationFromTotalReturn(totalReturn);
     }
 
     /**
-     * Returns the neutral value (no return) in the target representation format.
+     * 以目标表示格式返回中性值（无返回值）。
      *
-     * @param numFactory the number factory
-     * @return the neutral value in the target representation
+     * @param numFactory 数值工厂
+     * @return 目标表示中的中立值
      */
     private Num getNeutralValue(NumFactory numFactory) {
         if (returnRepresentation == ReturnRepresentation.MULTIPLICATIVE) {
             return numFactory.one();
         }
-        // DECIMAL, PERCENTAGE, and LOG all use 0.0 as neutral
+        // 十进制、百分比和 LOG 都使用 0.0 作为中性值。
         return numFactory.zero();
     }
 
-    /** The higher the criterion value, the better. */
+    /** 分析指标值越高越好。 */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {
         return criterionValue1.isGreaterThan(criterionValue2);

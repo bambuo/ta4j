@@ -94,7 +94,7 @@ public class CompareNumTypes {
 
         final var entry = new IsEqualRule(macdIndicator, macdIndicator2);
         final var exit = new UnderIndicatorRule(new LowPriceIndicator(series), new HighPriceIndicator(series));
-        final var strategy1 = new BaseStrategy(entry, exit); // enter/exit every tick
+        final var strategy1 = new BaseStrategy(entry, exit); // 每笔交易时进入/平仓
 
         final var start = System.currentTimeMillis();
         final var manager = new BarSeriesManager(series);

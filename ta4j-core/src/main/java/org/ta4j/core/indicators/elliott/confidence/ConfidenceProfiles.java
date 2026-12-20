@@ -10,11 +10,10 @@ import org.ta4j.core.indicators.elliott.ScenarioType;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Factory helpers for confidence profiles.
+ * 用于信心档案的辅助工具
  *
  * <p>
- * Use these helpers to build default or scenario-specific profiles without
- * manually wiring each factor and weight.
+ * 使用这些辅助工具来构建默认或特定场景的配置文件，而无需手动配置每个因素及其权重。
  *
  * @since 0.22.2
  */
@@ -24,10 +23,10 @@ public final class ConfidenceProfiles {
     }
 
     /**
-     * Default profile matching the existing confidence weights.
+     * 默认配置与现有的置信度权重相匹配。
      *
-     * @param numFactory numeric factory
-     * @return confidence profile
+     * @param numFactory 数值工厂
+     * @return 置信度配置文件
      * @since 0.22.2
      */
     public static ConfidenceProfile defaultProfile(final NumFactory numFactory) {
@@ -37,10 +36,10 @@ public final class ConfidenceProfiles {
     }
 
     /**
-     * Default model using the same profile for every scenario type.
+     * 默认模型在每个情景类型中使用相同的配置文件。
      *
-     * @param numFactory numeric factory
-     * @return confidence model
+     * @param numFactory 数值工厂
+     * @return 置信度模型
      * @since 0.22.2
      */
     public static ScenarioTypeConfidenceModel defaultModel(final NumFactory numFactory) {
@@ -49,10 +48,10 @@ public final class ConfidenceProfiles {
     }
 
     /**
-     * Pattern-aware model with distinct weights for corrective patterns.
+     * 具有模式感知能力的模型，对不同的纠正模式分别赋予不同的权重。
      *
-     * @param numFactory numeric factory
-     * @return confidence model
+     * @param numFactory 数值工厂
+     * @return 置信度模型
      * @since 0.22.2
      */
     public static ScenarioTypeConfidenceModel patternAwareModel(final NumFactory numFactory) {

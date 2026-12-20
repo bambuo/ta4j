@@ -19,10 +19,9 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Covariance indicator.
+ * 协方差指标。
  * <p>
- * Returns {@link NaN#NaN} for incomplete retained windows and undefined source
- * values.
+ * 对于未完全保留的窗口以及未定义的源值，返回 {@link NaN#NaN}。
  * </p>
  */
 public class CovarianceIndicator extends CachedIndicator<Num> {
@@ -37,12 +36,12 @@ public class CovarianceIndicator extends CachedIndicator<Num> {
     private final transient RunningTotalIndicator productTotal;
 
     /**
-     * Constructor for indicators backed by a shared bar series.
+     * 由共享 K 线序列支持的指标构造方法。
      *
-     * @param series     the bar series underlying both indicators
-     * @param indicator1 the first indicator
-     * @param indicator2 the second indicator
-     * @param barCount   the time frame
+     * @param series     同时包含多个指标的 K 线序列
+     * @param indicator1 第一个指标
+     * @param indicator2 第二个指标
+     * @param barCount   计算周期
      * @since 0.24.3
      */
     public CovarianceIndicator(BarSeries series, Indicator<Num> indicator1, Indicator<Num> indicator2, int barCount) {
@@ -66,11 +65,11 @@ public class CovarianceIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor. The underlying series is the first indicator's series.
+     * 构造者。基础序列是第一个指标序列。
      *
-     * @param indicator1 the first indicator
-     * @param indicator2 the second indicator
-     * @param barCount   the time frame
+     * @param indicator1 第一个指标
+     * @param indicator2 第二个指标
+     * @param barCount   计算周期
      */
     public CovarianceIndicator(Indicator<Num> indicator1, Indicator<Num> indicator2, int barCount) {
         this(indicator1.getBarSeries(), indicator1, indicator2, barCount);
@@ -100,8 +99,7 @@ public class CovarianceIndicator extends CachedIndicator<Num> {
         try {
             return onlineCovariance(startIndex, index, firstAnchor, secondAnchor, numberOfObservations);
         } catch (ArithmeticException roundingNecessary) {
-            // Contexts such as RoundingMode.UNNECESSARY reject intermediate means
-            // whose final result is still exact.
+            // 像 RoundingMode.UNNECESSARY 这样的上下文会拒绝那些最终结果仍然精确的中间方式。
             return exactCovariance(startIndex, index);
         }
     }
@@ -154,8 +152,7 @@ public class CovarianceIndicator extends CachedIndicator<Num> {
             return getBarSeries().numFactory().zero();
         }
         if (covariance instanceof DoubleNum && Math.abs(covariance.doubleValue()) < Double.MIN_NORMAL) {
-            // Products and the final division can underflow into the subnormal range or to
-            // zero.
+            // 产品和最终分量的数值可能低于正常范围，甚至可能降至零。
             return exactBinaryCovariance(startIndex, index);
         }
         return Num.isFinite(covariance) ? covariance : calculateWithoutAnchors(startIndex, index);
@@ -171,8 +168,7 @@ public class CovarianceIndicator extends CachedIndicator<Num> {
                 && !increment.multipliedBy(count).isEqual(difference);
     }
 
-    // Doubles are exact binary fractions, so BigDecimal sums and products of them
-    // are exact.
+    // 双精度数是精确的二进制分数，因此 BigDecimal 对它们的求和与乘积也是精确的。
     private Num exactBinaryCovariance(int startIndex, int index) {
         BigDecimal firstSum = BigDecimal.ZERO;
         BigDecimal secondSum = BigDecimal.ZERO;
@@ -194,9 +190,7 @@ public class CovarianceIndicator extends CachedIndicator<Num> {
         return Double.isFinite(covariance) ? getBarSeries().numFactory().numOf(covariance) : NaN.NaN;
     }
 
-    // A decimal quotient rounded first could land on a binary midpoint. Enough
-    // digits to hold any double midpoint, plus a sticky digit for an inexact
-    // remainder, keep the final binary rounding exact.
+    // 首先四舍五入后的十进制商可能会落在二进制的中点位置。需要足够的数字来容纳任何双中点，再加上一个补零数字以得到精确的余数，从而确保最终的二进制四舍五入结果准确无误。
     private static double nearestDouble(BigDecimal numerator, BigDecimal denominator) {
         BigDecimal quotient = numerator.divide(denominator, MIDPOINT_DIGITS);
         if (quotient.multiply(denominator).compareTo(numerator) != 0) {
@@ -205,8 +199,7 @@ public class CovarianceIndicator extends CachedIndicator<Num> {
         return quotient.doubleValue();
     }
 
-    // Only the final division applies the series context: strict contexts reject
-    // intermediates of results they can represent.
+    // 只有最终的分级才适用系列上下文：严格的上下文会拒绝它们能够表示的中间结果。
     private Num exactCovariance(int startIndex, int index) {
         try {
             return exactCovarianceOrThrow(startIndex, index);
@@ -245,8 +238,7 @@ public class CovarianceIndicator extends CachedIndicator<Num> {
                 .numOf(n.multiply(productSum).subtract(firstSum.multiply(secondSum)).divide(n.multiply(n), context));
     }
 
-    // Anchoring keeps constant windows at zero even when squaring raw values would
-    // overflow the scale.
+    // 即使将原始数值进行平方后会导致数值溢出，固定窗口的值仍保持为零。
     private static BigDecimal offset(BigDecimal value, BigDecimal anchor) {
         BigDecimal offset = value.subtract(anchor);
         return offset.signum() == 0 ? BigDecimal.ZERO : offset;
@@ -287,7 +279,7 @@ public class CovarianceIndicator extends CachedIndicator<Num> {
             }
             observations++;
             Num count = getBarSeries().numFactory().numOf(observations);
-            // Divide first: the difference of opposite extremes can overflow.
+            // 首先进行分割：相反极端的差异可能会导致溢出。
             Num firstDifference = firstValue.minus(firstMean);
             Num secondDifference = secondValue.minus(secondMean);
             boolean firstFinite = Num.isFinite(firstDifference);
@@ -296,14 +288,14 @@ public class CovarianceIndicator extends CachedIndicator<Num> {
                     : firstValue.dividedBy(count).minus(firstMean.dividedBy(count));
             Num secondMeanChange = secondFinite ? secondDifference.dividedBy(count)
                     : secondValue.dividedBy(count).minus(secondMean.dividedBy(count));
-            // A lost mean change only matters once a later observation reuses that mean.
+            // 一个丢失的均值变化只有在后续观测中重新使用该均值时才有意义。
             if (i < index && (lostPrecision(firstMeanChange, firstDifference, count)
                     || lostPrecision(secondMeanChange, secondDifference, count))) {
                 return firstMeanChange instanceof DoubleNum ? exactBinaryCovariance(startIndex, index) : NaN.NaN;
             }
             Num previousWeight = getBarSeries().numFactory().numOf(observations - 1).dividedBy(count);
             Num contribution;
-            // Scale the larger difference first to avoid underflow.
+            // 首先放大较大的差异，以避免数值不足的问题。
             if (secondFinite && (!firstFinite || firstDifference.abs().isGreaterThanOrEqual(secondDifference.abs()))) {
                 contribution = firstMeanChange.multipliedBy(previousWeight).multipliedBy(secondDifference);
             } else if (firstFinite) {

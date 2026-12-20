@@ -13,29 +13,25 @@ import org.ta4j.core.criteria.AbstractEquityCurveSettingsCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Criterion that calculates the <b>maximum absolute drawdown</b> of an equity
- * curve.
+ * 计算权益曲线<b>最大绝对回撤以及</b>的分析指标。
  * <p>
- * The maximum absolute drawdown is the largest observed decline from a
- * cumulative profit peak to a subsequent trough, expressed in absolute terms
- * rather than relative percentage. It is a measure of downside risk and capital
- * exposure during a trading period.
+ * 最大绝对回撤是指从累计盈利峰到后续低谷之间观察到的最大回撤，以绝对数值而非相对百分比表示。它是衡量交易期间下行风险及资本暴露程度的指标。
  *
  * @since 0.19
  */
 public final class MaximumAbsoluteDrawdownCriterion extends AbstractEquityCurveSettingsCriterion {
 
     /**
-     * Constructor using {@link EquityCurveMode#MARK_TO_MARKET} by default.
+     * 默认使用 {@link EquityCurveMode#MARK_TO_MARKET} 作为构建器。
      */
     public MaximumAbsoluteDrawdownCriterion() {
         super();
     }
 
     /**
-     * Constructor using a specific equity curve calculation mode.
+     * 使用特定股票曲线计算模式的构造方法。
      *
-     * @param equityCurveMode the equity curve mode to use for drawdown
+     * @param equityCurveMode 用于绘制回撤的权益曲线模式
      * @since 0.22.2
      */
     public MaximumAbsoluteDrawdownCriterion(EquityCurveMode equityCurveMode) {
@@ -43,9 +39,9 @@ public final class MaximumAbsoluteDrawdownCriterion extends AbstractEquityCurveS
     }
 
     /**
-     * Constructor using the provided open position handling.
+     * 构造方法使用提供的开仓处理方式。
      *
-     * @param openPositionHandling how to handle open positions
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public MaximumAbsoluteDrawdownCriterion(OpenPositionHandling openPositionHandling) {
@@ -53,10 +49,10 @@ public final class MaximumAbsoluteDrawdownCriterion extends AbstractEquityCurveS
     }
 
     /**
-     * Constructor using specific equity curve and open position handling.
+     * 构造方法使用特定的权益曲线和持仓处理。
      *
-     * @param equityCurveMode      the equity curve mode to use for drawdown
-     * @param openPositionHandling how to handle open positions
+     * @param equityCurveMode      用于绘制回撤的权益曲线模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public MaximumAbsoluteDrawdownCriterion(EquityCurveMode equityCurveMode,

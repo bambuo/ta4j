@@ -21,26 +21,26 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Metric evaluated on a set of walk-forward observations.
+ * 在一系列滚动前推的观测数据上进行评估。
  *
- * @param <P> prediction payload type
- * @param <O> realized outcome type
+ * @param <P> 预测结果载荷类型
+ * @param <O> 实现的结果类型
  * @since 0.22.4
  */
 public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkForwardObservation<P, O>>, Num> {
 
     /**
-     * @return unique metric name
+     * @return 唯一的指标名称
      * @since 0.22.4
      */
     @Override
     String name();
 
     /**
-     * Computes metric value for provided observations.
+     * 为提供的观测值计算度量值。
      *
-     * @param observations observations to evaluate
-     * @return metric value, or {@link NaN#NaN} when unavailable
+     * @param observations 需要评估的观测结果
+     * @return 度量值，或当不可用时为 {@link NaN#NaN}
      * @since 0.22.4
      */
     Num compute(List<WalkForwardObservation<P, O>> observations);
@@ -51,13 +51,12 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Groups observations by originating snapshot key while preserving encounter
-     * order.
+     * 根据原始快照键对观测数据进行分组，同时保留相遇顺序。
      *
-     * @param observations observations to group
-     * @param <P>          prediction payload type
-     * @param <O>          realized outcome type
-     * @return snapshot-key grouped observations
+     * @param observations 分组观察结果
+     * @param <P>          预测结果载荷类型
+     * @param <O>          实现的结果类型
+     * @return 快照-键分组观测值
      * @since 0.22.4
      */
     static <P, O> Map<String, List<WalkForwardObservation<P, O>>> groupBySnapshot(
@@ -71,16 +70,15 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Clamps the provided value to {@code [0,1]}.
+     * 将提供的值限制为 {@code [0,1]}
      *
      * <p>
-     * NaN and {@code null} values are returned as {@link NaN#NaN} unchanged
-     * (matching the walk-forward family's convention that undefined values must
-     * never be coerced into a valid-looking zero). To coerce NaN/null to {@code 0}
-     * instead, use {@link #normalizeAndClamp01(Num, NumFactory)}.
+     * NaN 和 {@code null} 的值被保持不变作为 {@link NaN#NaN}
+     * 返回（符合滚动前推系列的规则，即未定义的值永远不能被强制转换为看似有效的零）。若希望将 NaN/空值转换为 {@code 0}，请使用
+     * {@link #normalizeAndClamp01(Num, NumFactory)}。
      *
-     * @param value input value
-     * @return clamped value, or {@link NaN#NaN} when {@code value} is NaN or null
+     * @param value 输入值
+     * @return 固定值，或 {@link NaN#NaN}，当 {@code value} 为 NaN 或为空时
      * @since 0.22.4
      */
     static Num clamp01(Num value) {
@@ -99,12 +97,11 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Normalizes the provided value to the requested factory then clamps to
-     * {@code [0,1]}.
+     * 将提供的值规范化到要求的工厂值，然后限制为 {@code [0,1]}。
      *
-     * @param value   value to normalize and clamp
-     * @param factory target factory
-     * @return normalized and clamped value
+     * @param value   需要规范化和限制的数值
+     * @param factory 目标工厂
+     * @return 标准化并限制的值
      * @since 0.22.4
      */
     static Num normalizeAndClamp01(Num value, NumFactory factory) {
@@ -117,12 +114,11 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Converts a {@link Number} to a normalized and clamped probability in
-     * {@code [0,1]}.
+     * 将 {@link Number} 转换为以 {@code [0,1]} 为单位的标准化且受限的概率。
      *
-     * @param value   numeric value
-     * @param factory target factory
-     * @return normalized and clamped value
+     * @param value   数值类型
+     * @param factory 目标工厂
+     * @return 标准化并限制的值
      * @since 0.22.4
      */
     static Num normalizeAndClamp01(Number value, NumFactory factory) {
@@ -138,10 +134,10 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Clamps a probability to the open interval {@code (0,1)}.
+     * 将概率限制在区间 {@code (0,1)} 内。
      *
-     * @param value probability value
-     * @return value clamped to {@code [epsilon, 1-epsilon]}
+     * @param value 概率值
+     * @return 数值限制为 {@code [epsilon, 1-epsilon]}
      * @since 0.22.4
      */
     static Num clampOpen01(Num value) {
@@ -162,11 +158,11 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Normalizes the value to the requested factory.
+     * 将数值标准化到要求的工厂标准。
      *
-     * @param value   source value
-     * @param factory target factory
-     * @return normalized value
+     * @param value   源值
+     * @param factory 目标工厂
+     * @return 标准化值
      * @since 0.22.4
      */
     static Num normalize(Num value, NumFactory factory) {
@@ -181,12 +177,12 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Resolves metric factory from observations.
+     * 从观测数据中解析出度量工厂
      *
-     * @param observations observations
-     * @param <P>          prediction payload type
-     * @param <O>          outcome type
-     * @return resolved factory, or {@link NaN#NaN} factory fallback
+     * @param observations 观测结果
+     * @param <P>          预测结果载荷类型
+     * @param <O>          结果类型
+     * @return 已解决的工厂问题，或 {@link NaN#NaN} 工厂备用方案
      * @since 0.22.4
      */
     static <P, O> NumFactory resolveFactory(List<WalkForwardObservation<P, O>> observations) {
@@ -200,14 +196,14 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Creates a generic agreement ratio metric at a selected rank.
+     * 在选定的等级创建一个通用的协议比率指标。
      *
-     * @param name               metric name
-     * @param rank               prediction rank to evaluate
-     * @param agreementPredicate agreement predicate for prediction/outcome pairs
-     * @param <P>                prediction payload type
-     * @param <O>                realized outcome type
-     * @return metric implementation
+     * @param name               指标名称
+     * @param rank               用于评估的预测等级
+     * @param agreementPredicate 预测/结果对中的一致性谓词
+     * @param <P>                预测结果载荷类型
+     * @param <O>                实现的结果类型
+     * @return 度量衡实现方式
      * @since 0.22.4
      */
     static <P, O> WalkForwardMetric<P, O> agreement(String name, int rank,
@@ -244,15 +240,15 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Creates a binary F1 score metric for one rank.
+     * 为某一等级创建二进制 F1 评分指标。
      *
-     * @param name                       metric name
-     * @param rank                       prediction rank to evaluate
-     * @param predictedPositivePredicate prediction-side positive predicate
-     * @param actualPositivePredicate    outcome-side positive predicate
-     * @param <P>                        prediction payload type
-     * @param <O>                        realized outcome type
-     * @return metric implementation
+     * @param name                       指标名称
+     * @param rank                       用于评估的预测等级
+     * @param predictedPositivePredicate 预测侧为阳性谓词。
+     * @param actualPositivePredicate    结果侧正向谓词
+     * @param <P>                        预测结果载荷类型
+     * @param <O>                        实现的结果类型
+     * @return 度量衡实现方式
      * @since 0.22.4
      */
     static <P, O> WalkForwardMetric<P, O> binaryF1(String name, int rank,
@@ -300,8 +296,7 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
                 Num recall = factory.numOf(truePositive).dividedBy(recallDenominator);
                 Num denominator = precision.plus(recall);
                 if (denominator.isZero()) {
-                    // No true positives while precision and recall are both
-                    // defined: F1 is a defined zero, not an undefined metric.
+                    // 当精确度和召回率都有明确的定义时，真正的阳性结果数为零，而F1 值则是一个明确的值，而不是一个未定义的指标。
                     return factory.zero();
                 }
                 return factory.two().multipliedBy(precision).multipliedBy(recall).dividedBy(denominator);
@@ -310,15 +305,14 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Creates a Brier score metric for a selected rank.
+     * 为选定的等级创建一个 Brier 评分指标。
      *
-     * @param name                       metric name
-     * @param rank                       prediction rank to evaluate
-     * @param actualProbabilityExtractor outcome to probability mapper in
-     *                                   {@code [0,1]}
-     * @param <P>                        prediction payload type
-     * @param <O>                        realized outcome type
-     * @return metric implementation
+     * @param name                       指标名称
+     * @param rank                       用于评估的预测等级
+     * @param actualProbabilityExtractor {@code [0,1]} 中通往概率映射器的结果
+     * @param <P>                        预测结果载荷类型
+     * @param <O>                        实现的结果类型
+     * @return 度量衡实现方式
      * @since 0.22.4
      */
     static <P, O> WalkForwardMetric<P, O> brierScore(String name, int rank,
@@ -357,16 +351,15 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Creates an expected calibration error metric.
+     * 创建预期校准误差指标
      *
-     * @param name                       metric name
-     * @param rank                       prediction rank to evaluate
-     * @param bins                       number of equal-width probability bins
-     * @param actualProbabilityExtractor outcome to probability mapper in
-     *                                   {@code [0,1]}
-     * @param <P>                        prediction payload type
-     * @param <O>                        realized outcome type
-     * @return metric implementation
+     * @param name                       指标名称
+     * @param rank                       用于评估的预测等级
+     * @param bins                       等宽概率区间的数量
+     * @param actualProbabilityExtractor {@code [0,1]} 中通往概率映射器的结果
+     * @param <P>                        预测结果载荷类型
+     * @param <O>                        实现的结果类型
+     * @return 度量衡实现方式
      * @since 0.22.4
      */
     static <P, O> WalkForwardMetric<P, O> expectedCalibrationError(String name, int rank, int bins,
@@ -426,15 +419,14 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Creates a log-loss metric for one rank.
+     * 为某一排名创建日志损失指标。
      *
-     * @param name                       metric name
-     * @param rank                       prediction rank to evaluate
-     * @param actualProbabilityExtractor outcome to probability mapper in
-     *                                   {@code [0,1]}
-     * @param <P>                        prediction payload type
-     * @param <O>                        realized outcome type
-     * @return metric implementation
+     * @param name                       指标名称
+     * @param rank                       用于评估的预测等级
+     * @param actualProbabilityExtractor {@code [0,1]} 中通往概率映射器的结果
+     * @param <P>                        预测结果载荷类型
+     * @param <O>                        实现的结果类型
+     * @return 度量衡实现方式
      * @since 0.22.4
      */
     static <P, O> WalkForwardMetric<P, O> logLoss(String name, int rank, Function<O, Num> actualProbabilityExtractor) {
@@ -475,14 +467,14 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Creates an NDCG metric at depth {@code k}.
+     * 在深度 {@code k} 处创建 NDCG 指标
      *
-     * @param name              metric name
-     * @param k                 ranking depth
-     * @param relevanceFunction relevance scoring function
-     * @param <P>               prediction payload type
-     * @param <O>               realized outcome type
-     * @return metric implementation
+     * @param name              指标名称
+     * @param k                 排名深度
+     * @param relevanceFunction 相关性评分函数
+     * @param <P>               预测结果载荷类型
+     * @param <O>               实现的结果类型
+     * @return 度量衡实现方式
      * @since 0.22.4
      */
     static <P, O> WalkForwardMetric<P, O> ndcg(String name, int k,
@@ -540,14 +532,14 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Creates a top-k hit-rate metric.
+     * 创建 top-k 命中率指标。
      *
-     * @param name         metric name
-     * @param k            top-k depth
-     * @param hitPredicate hit predicate for prediction/outcome pairs
-     * @param <P>          prediction payload type
-     * @param <O>          realized outcome type
-     * @return metric implementation
+     * @param name         指标名称
+     * @param k            top-k 深度
+     * @param hitPredicate 预测/结果对的相关谓词
+     * @param <P>          预测结果载荷类型
+     * @param <O>          实现的结果类型
+     * @return 度量衡实现方式
      * @since 0.22.4
      */
     static <P, O> WalkForwardMetric<P, O> topKHitRate(String name, int k,
@@ -619,10 +611,10 @@ public interface WalkForwardMetric<P, O> extends NamedScoreFunction<List<WalkFor
     }
 
     /**
-     * Computes base-2 logarithm.
+     * 计算以 2 为底的对数。
      *
-     * @param value input value
-     * @return base-2 logarithm
+     * @param value 输入值
+     * @return 以 2 为底的对数。
      * @since 0.22.4
      */
     static Num log2(Num value) {

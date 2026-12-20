@@ -55,15 +55,15 @@ import org.ta4j.core.rules.XorRule;
 import ta4jtest.external.RuleHolder;
 
 /**
- * Comprehensive tests for rule serialization and deserialization.
+ * 对规则序列化和反序列化的全面测试。
  *
  * <p>
- * This test class consolidates tests for:
+ * 此测试类整合了以下测试：
  * <ul>
- * <li>Nested component extraction in rule serialization</li>
- * <li>Varargs parameter serialization</li>
- * <li>Custom name preservation</li>
- * <li>AndRule-specific serialization scenarios</li>
+ * <li>在规则序列化中提取嵌套组件</li>
+ * <li>Varargs 参数序列化</li>
+ * <li>自定义名称保留</li>
+ * <li>AndRule 特定序列化场景</li>
  * </ul>
  */
 public class RuleSerializationTest {
@@ -142,16 +142,14 @@ public class RuleSerializationTest {
         assertThat(restored.isSatisfied(0)).isFalse();
     }
 
-    // ==================== Nested Components Tests ====================
+    // ========== 嵌套组件测试 ==========
 
     /**
-     * Tests for nested component extraction in rule serialization.
+     * 在规则序列化过程中，测试嵌套组件提取功能。
      *
      * <p>
-     * These tests verify that composite indicators (like {@link CrossIndicator})
-     * stored as fields in rules are correctly "unwrapped" to extract their nested
-     * components via getter methods, so they can be matched against constructor
-     * parameters during deserialization.
+     * 这些测试验证了存储在规则中的复合指标（如 {@link CrossIndicator}）是否能够通过 getter
+     * 方法正确地“解包”以提取其嵌套组件，从而在反序列化过程中能够与构造方法的参数进行匹配。
      */
     @Test
     public void extractNestedComponentsFromCrossIndicatorInCrossedUpRule() {
@@ -164,23 +162,21 @@ public class RuleSerializationTest {
 
         ComponentDescriptor descriptor = RuleSerialization.describe(rule);
 
-        // Verify the rule type is correct
+        // 验证规则类型是否正确
         assertThat(descriptor.getType()).isEqualTo("CrossedUpIndicatorRule");
 
-        // Verify that nested components from CrossIndicator are extracted
-        // The rule stores a CrossIndicator, but the constructor takes two separate
-        // indicators
-        // So we should see both indicators in the components list
+        // 验证从 CrossIndicator 中嵌套的组件是否被提取出来。规则中存储了一个
+        // CrossIndicator，但构造方法需要两个独立的指标。因此，在组件列表中我们应该能看到这两个指标。
         assertThat(descriptor.getComponents()).hasSize(2);
 
-        // Verify both indicators are present (order may vary, so check types)
+        // 验证两个指标都存在（顺序可能不同，因此需检查类型）
         ComponentDescriptor first = descriptor.getComponents().get(0);
         ComponentDescriptor second = descriptor.getComponents().get(1);
 
         assertThat(first.getType()).isEqualTo("SMAIndicator");
         assertThat(second.getType()).isEqualTo("SMAIndicator");
 
-        // Verify the barCount parameters are preserved
+        // 验证 barCount 参数已保存
         boolean foundShort = false;
         boolean foundLong = false;
         for (ComponentDescriptor component : descriptor.getComponents()) {
@@ -210,10 +206,10 @@ public class RuleSerializationTest {
 
         ComponentDescriptor descriptor = RuleSerialization.describe(rule);
 
-        // Verify the rule type is correct
+        // 验证规则类型是否正确
         assertThat(descriptor.getType()).isEqualTo("CrossedDownIndicatorRule");
 
-        // Verify that nested components from CrossIndicator are extracted
+        // 验证从 CrossIndicator 中嵌套的组件是否被提取出来
         assertThat(descriptor.getComponents()).hasSize(2);
         assertThat(descriptor.getComponents().get(0).getType()).isEqualTo("SMAIndicator");
         assertThat(descriptor.getComponents().get(1).getType()).isEqualTo("SMAIndicator");
@@ -228,18 +224,18 @@ public class RuleSerializationTest {
 
         Rule original = new CrossedUpIndicatorRule(shortSma, longSma);
 
-        // Serialize and deserialize
+        // 序列化与反序列化
         ComponentDescriptor descriptor = RuleSerialization.describe(original);
         Rule restored = RuleSerialization.fromDescriptor(series, descriptor);
 
-        // Verify the restored rule is of the correct type
+        // 验证恢复的规则类型是否正确
         assertThat(restored).isInstanceOf(CrossedUpIndicatorRule.class);
 
-        // Verify the rule behaves the same way
+        // 验证该规则是否以相同方式运作
         CrossedUpIndicatorRule originalRule = (CrossedUpIndicatorRule) original;
         CrossedUpIndicatorRule restoredRule = (CrossedUpIndicatorRule) restored;
 
-        // Both should have the same nested indicators accessible via getters
+        // 两者都应具有可通过 getter 访问的相同嵌套指标。
         Indicator<Num> originalLow = originalRule.getLow();
         Indicator<Num> originalUp = originalRule.getUp();
         Indicator<Num> restoredLow = restoredRule.getLow();
@@ -250,7 +246,7 @@ public class RuleSerializationTest {
         assertThat(restoredLow).isNotNull();
         assertThat(restoredUp).isNotNull();
 
-        // Verify the indicators have the same values at various indices
+        // 验证不同指数下指标的值是否相同
         for (int i = 0; i < series.getBarCount(); i++) {
             assertThat(restored.isSatisfied(i)).as("Rule should behave the same at index %d", i)
                     .isEqualTo(original.isSatisfied(i));
@@ -266,14 +262,14 @@ public class RuleSerializationTest {
 
         Rule original = new CrossedDownIndicatorRule(first, second);
 
-        // Serialize and deserialize
+        // 序列化与反序列化
         ComponentDescriptor descriptor = RuleSerialization.describe(original);
         Rule restored = RuleSerialization.fromDescriptor(series, descriptor);
 
-        // Verify the restored rule is of the correct type
+        // 验证恢复的规则类型是否正确
         assertThat(restored).isInstanceOf(CrossedDownIndicatorRule.class);
 
-        // Verify the rule behaves the same way
+        // 验证该规则是否以相同方式运作
         for (int i = 0; i < series.getBarCount(); i++) {
             assertThat(restored.isSatisfied(i)).as("Rule should behave the same at index %d", i)
                     .isEqualTo(original.isSatisfied(i));
@@ -308,7 +304,7 @@ public class RuleSerializationTest {
 
         ComponentDescriptor descriptor = RuleSerialization.describe(rule);
 
-        // Verify nested components are extracted
+        // 验证嵌套组件是否已提取
         assertThat(descriptor.getComponents()).hasSize(2);
         assertThat(descriptor.getComponents().get(0).getType()).isIn("ClosePriceIndicator", "ConstantIndicator");
         assertThat(descriptor.getComponents().get(1).getType()).isIn("ClosePriceIndicator", "ConstantIndicator");
@@ -319,15 +315,14 @@ public class RuleSerializationTest {
         BarSeries series = new MockBarSeriesBuilder().withData(10, 12, 11, 13, 15, 14).build();
         ClosePriceIndicator close = new ClosePriceIndicator(series);
 
-        // Use constructor that takes Number threshold (creates ConstantIndicator
-        // internally)
+        // 使用一个构造方法，该构造方法接受一个数字阈值（内部会创建 ConstantIndicator）
         Rule rule = new CrossedUpIndicatorRule(close, 10);
 
         ComponentDescriptor descriptor = RuleSerialization.describe(rule);
 
-        // Verify nested components are extracted
+        // 验证嵌套组件是否已提取
         assertThat(descriptor.getComponents()).hasSize(2);
-        // One should be ClosePriceIndicator, the other should be ConstantIndicator
+        // 一个应该是 ClosePriceIndicator，另一个应该是 ConstantIndicator
         boolean foundClose = false;
         boolean foundConstant = false;
         for (ComponentDescriptor component : descriptor.getComponents()) {
@@ -347,13 +342,12 @@ public class RuleSerializationTest {
         ClosePriceIndicator close = new ClosePriceIndicator(series);
         Num threshold = series.numFactory().numOf(10);
 
-        // Use constructor that takes Num threshold (creates ConstantIndicator
-        // internally)
+        // 使用构造方法，该构造方法接受一个阈值 Num（内部会创建 ConstantIndicator）
         Rule rule = new CrossedUpIndicatorRule(close, threshold);
 
         ComponentDescriptor descriptor = RuleSerialization.describe(rule);
 
-        // Verify nested components are extracted
+        // 验证嵌套组件是否已提取
         assertThat(descriptor.getComponents()).hasSize(2);
         assertThat(descriptor.getComponents().get(0).getType()).isIn("ClosePriceIndicator", "ConstantIndicator");
         assertThat(descriptor.getComponents().get(1).getType()).isIn("ClosePriceIndicator", "ConstantIndicator");
@@ -370,10 +364,10 @@ public class RuleSerializationTest {
 
         ComponentDescriptor descriptor = RuleSerialization.describe(rule);
 
-        // Verify components are extracted
+        // 验证组件已提取
         assertThat(descriptor.getComponents()).hasSize(2);
 
-        // Round-trip should preserve functionality
+        // 往返操作应保留功能性
         Rule restored = RuleSerialization.fromDescriptor(series, descriptor);
         ComponentDescriptor restoredDescriptor = RuleSerialization.describe(restored);
 
@@ -392,24 +386,24 @@ public class RuleSerializationTest {
 
         org.ta4j.core.Strategy strategy = new org.ta4j.core.BaseStrategy("Test", entry, exit, 1);
 
-        // Serialize strategy
+        // 序列化策略
         ComponentDescriptor strategyDescriptor = strategy.toDescriptor();
 
-        // Verify entry rule has nested components extracted
+        // 验证开仓规则是否包含提取的嵌套组件
         ComponentDescriptor entryDescriptor = strategyDescriptor.getComponents().get(0);
         assertThat(entryDescriptor.getType()).isEqualTo("CrossedUpIndicatorRule");
         assertThat(entryDescriptor.getComponents()).hasSize(2);
 
-        // Verify exit rule has nested components extracted
+        // 验证平仓规则是否包含已提取的嵌套组件
         ComponentDescriptor exitDescriptor = strategyDescriptor.getComponents().get(1);
         assertThat(exitDescriptor.getType()).isEqualTo("CrossedDownIndicatorRule");
         assertThat(exitDescriptor.getComponents()).hasSize(2);
 
-        // Round-trip the strategy
+        // 重复执行策略
         org.ta4j.core.Strategy restoredStrategy = org.ta4j.core.serialization.StrategySerialization
                 .fromDescriptor(series, strategyDescriptor);
 
-        // Verify the restored strategy works correctly
+        // 验证恢复后的策略是否正常工作
         assertThat(restoredStrategy.getName()).isEqualTo("Test");
         assertThat(restoredStrategy.getUnstableBars()).isEqualTo(1);
     }
@@ -488,18 +482,18 @@ public class RuleSerializationTest {
         SMAIndicator sma2 = new SMAIndicator(close, 3);
         SMAIndicator sma3 = new SMAIndicator(close, 4);
 
-        // Create rules with different composite indicators
+        // 创建具有不同复合指标的规则
         Rule rule1 = new CrossedUpIndicatorRule(sma1, sma2);
         Rule rule2 = new CrossedDownIndicatorRule(sma2, sma3);
 
-        // Both should serialize correctly with nested components extracted
+        // 两个元素应正确序列化，嵌套组件需要被提取出来。
         ComponentDescriptor desc1 = RuleSerialization.describe(rule1);
         ComponentDescriptor desc2 = RuleSerialization.describe(rule2);
 
         assertThat(desc1.getComponents()).hasSize(2);
         assertThat(desc2.getComponents()).hasSize(2);
 
-        // Both should round-trip correctly
+        // 两者都应正确往返传输
         Rule restored1 = RuleSerialization.fromDescriptor(series, desc1);
         Rule restored2 = RuleSerialization.fromDescriptor(series, desc2);
 
@@ -507,7 +501,7 @@ public class RuleSerializationTest {
         assertThat(restored2).isInstanceOf(CrossedDownIndicatorRule.class);
     }
 
-    // ==================== Varargs Tests ====================
+    // ========== 可变参数测试 ==========
 
     @Test
     public void serializeAndRebuildNumericVarargs() {
@@ -594,11 +588,11 @@ public class RuleSerializationTest {
     @Test
     public void serializeAndRebuildEnumVarargs() {
         var series = new MockBarSeriesBuilder().build();
-        series.barBuilder().endTime(Instant.parse("2024-01-01T12:00:00Z")).add(); // Monday
-        series.barBuilder().endTime(Instant.parse("2024-01-02T12:00:00Z")).add(); // Tuesday
-        series.barBuilder().endTime(Instant.parse("2024-01-03T12:00:00Z")).add(); // Wednesday
-        series.barBuilder().endTime(Instant.parse("2024-01-04T12:00:00Z")).add(); // Thursday
-        series.barBuilder().endTime(Instant.parse("2024-01-05T12:00:00Z")).add(); // Friday
+        series.barBuilder().endTime(Instant.parse("2024-01-01T12:00:00Z")).add(); // 星期一
+        series.barBuilder().endTime(Instant.parse("2024-01-02T12:00:00Z")).add(); // 星期二
+        series.barBuilder().endTime(Instant.parse("2024-01-03T12:00:00Z")).add(); // 星期三
+        series.barBuilder().endTime(Instant.parse("2024-01-04T12:00:00Z")).add(); // 星期四
+        series.barBuilder().endTime(Instant.parse("2024-01-05T12:00:00Z")).add(); // 星期五
 
         DateTimeIndicator dateTime = new DateTimeIndicator(series, Bar::getEndTime);
         DayOfWeekRule rule = new DayOfWeekRule(dateTime, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY);
@@ -650,7 +644,7 @@ public class RuleSerializationTest {
         assertThat(actual).containsExactlyInAnyOrderElementsOf(expected);
     }
 
-    // ==================== Custom Name Tests ====================
+    // ========== 自定义名称测试 ==========
 
     @Test
     public void preserveCustomNameForSimpleRule() {
@@ -673,14 +667,14 @@ public class RuleSerializationTest {
         exitRule.setName("Exit");
 
         Rule andRule = new AndRule(entryRule, exitRule);
-        // AndRule automatically sets its name based on child names
+        // AndRule 根据子名称自动设置其名称
         String originalName = andRule.getName();
 
         ComponentDescriptor descriptor = RuleSerialization.describe(andRule);
         Rule restored = RuleSerialization.fromDescriptor(series, descriptor);
 
         assertThat(restored.getName()).isEqualTo(originalName);
-        // Verify child rules also preserved their names
+        // 验证子规则时也保留了它们的名称
         AndRule restoredAnd = (AndRule) restored;
         assertThat(restoredAnd.getRule1().getName()).isEqualTo("Entry");
         assertThat(restoredAnd.getRule2().getName()).isEqualTo("Exit");
@@ -755,7 +749,7 @@ public class RuleSerializationTest {
         assertThat(restored.getName()).isEqualTo(originalName);
     }
 
-    // ==================== AndRule-Specific Tests ====================
+    // ========== AndRule-特定测试 ==========
 
     private static Fixture newFixture() {
         BarSeries series = new MockBarSeriesBuilder().withData(10, 12, 11, 13, 15, 14).build();
@@ -793,11 +787,11 @@ public class RuleSerializationTest {
     public void roundTripAndRuleWithIndicatorRules() {
         Fixture fixture = newFixture();
 
-        // Serialize
+        // 序列化。
         ComponentDescriptor descriptor = RuleSerialization.describe(fixture.andRule());
         ComponentDescriptor parsed = ComponentSerialization.parse(ComponentSerialization.toJson(descriptor));
 
-        // Deserialize
+        // 反序列化
         Rule restored = RuleSerialization.fromDescriptor(fixture.series(), parsed);
 
         assertThat(restored).isInstanceOf(AndRule.class);
@@ -808,11 +802,11 @@ public class RuleSerializationTest {
     public void roundTripAndRuleFromJson() {
         Fixture fixture = newFixture();
 
-        // Serialize to JSON
+        // 序列化为 JSON
         ComponentDescriptor descriptor = RuleSerialization.describe(fixture.andRule());
         String json = ComponentSerialization.toJson(descriptor);
 
-        // Deserialize from JSON
+        // 从 JSON 中反序列化。
         ComponentDescriptor parsed = ComponentSerialization.parse(json);
         Rule restored = RuleSerialization.fromDescriptor(fixture.series(), parsed);
 
@@ -850,7 +844,7 @@ public class RuleSerializationTest {
                 .isEqualTo(fixture.strategy().shouldEnter(3, originalRecord));
     }
 
-    // ==================== VoteRule Rule-Array Tests ====================
+    // ========== VoteRule 规则数组测试 ==========
 
     @Test
     @SuppressWarnings("unchecked")
@@ -1106,7 +1100,7 @@ public class RuleSerializationTest {
 
     private static final AtomicInteger STATIC_INITIALIZER_PROBE_RUNS = new AtomicInteger();
 
-    /** Not a rule or enum; descriptor resolution must never initialize it. */
+    /** 这不是规则或枚举；描述符解析绝不能对其进行初始化。 */
     @Test
     public void untrustedDescriptorRejectsRuleOutsideTa4jWithoutInitializingIt() {
         BarSeries series = new MockBarSeriesBuilder().withData(1, 2, 3).build();
@@ -1144,7 +1138,7 @@ public class RuleSerializationTest {
             assertThat(restored.isSatisfied(2)).isTrue();
             assertThat(restored.isSatisfied(3)).isFalse();
 
-            // Only the package-private no-arg constructor matches a bare type.
+            // 只有 package-private no-arg 构造方法与裸类型匹配。
             assertThat(RuleSerialization.fromDescriptor(series, ComponentDescriptor.typeOnly(type.getName())))
                     .isExactlyInstanceOf(type);
 
@@ -1195,8 +1189,7 @@ public class RuleSerializationTest {
     @Test
     public void untrustedDescriptorCannotUseNonPublicConstructors() {
         BarSeries series = new MockBarSeriesBuilder().withData(1, 2, 3).build();
-        // The private constructor skips the validation the public constructor
-        // performs and wraps an arbitrary rule.
+        // 私有构造方法跳过了公共构造方法所执行的验证步骤，并封装了一个任意的规则。
         ComponentDescriptor descriptor = ComponentDescriptor.builder()
                 .withType("org.ta4j.core.rules.elliott.ElliottScenarioTimeStopRule")
                 .addComponent(RuleSerialization.describe(BooleanRule.TRUE))

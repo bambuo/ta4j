@@ -14,37 +14,23 @@ import java.util.TreeMap;
 import org.ta4j.core.BarSeries;
 
 /**
- * Classifies how legs of parent-scale candidates relate to the confirmed pivot
- * tape of the next finer declared scale at one as-of cursor.
+ * 在光标当前位置，对父级候选对象的各个层级与下一个更细定义的等级中已确认的枢轴线之间的关系进行分类。
  *
  * <p>
- * The tape must already be causal: it is the child scale's confirmed pivots as
- * known at the cursor, so a relation never uses evidence that was not yet
- * confirmed. Anchors match only by exact pivot index, type, and price; nothing
- * is ever snapped to a nearest pivot. Every valid child decomposition is kept
- * as its own edge; none is preferred by score.
+ * 该图表必须已经是因果关系的：这是儿童比例法确定的转折点，如光标所示，因此关系从不使用尚未确认的证据。锚点仅通过精确的转折点索引、类型和价格进行匹配；没有任何东西会被自动匹配到最近的转折点。每个有效的子分解都作为自己的边界保留；没有任何一个被分数所优先选择。
  *
  * <p>
- * Decision table for a parent leg from anchor {@code a} to anchor {@code b}
- * with {@code inside} the child pivots strictly between them:
+ * 决策表用于描述从锚点 {@code a} 到锚点 {@code b} 的父级分支，其中 {@code inside} 作为子分支，严格位于这两个锚点之间：
  * <ul>
- * <li>a child pivot at {@code a} or {@code b}'s index that differs in type or
- * price: {@code not-nested};</li>
- * <li>no child grammar declared for the leg: {@code contained-only} when child
- * pivots lie inside;</li>
- * <li>both anchors exact: every grammar-satisfying ordered decomposition is an
- * edge ({@code subdivision-supported}, or {@code conflicting-evidence} /
- * {@code pending-confirmation} / {@code contained-only} when a rule fails, is
- * pending, or is unavailable); with no valid decomposition the leg is
- * {@code not-nested} when nothing lies inside and {@code conflicting-evidence}
- * otherwise;</li>
- * <li>start anchor exact, child tape not yet past {@code b}: {@code
- * pending-confirmation} while the prefix is still consistent, else
- * {@code conflicting-evidence};</li>
- * <li>start anchor exact but the tape continues past {@code b} without an exact
- * end anchor: {@code not-nested};</li>
- * <li>start anchor absent with child pivots inside:
- * {@code contained-only}.</li>
+ * <li>在 {@code a} 或 {@code b} 的索引处出现的子枢轴，其类型或价格有所不同：{@code not-nested}；</li>
+ * <li>未为该条款声明儿童语法：{@code contained-only} 当子枢轴位于内部时；</li>
+ * <li>两个锚点均满足：每个符合语法规则的有序分解都对应一个边（{@code subdivision-supported}，或者当规则失效、处于待定状态或不可用时，为
+ * {@code conflicting-evidence}/{@code pending-confirmation}/{@code contained-only}）；如果没有有效的分解，则边为
+ * {@code not-nested}，因为内部没有任何元素；否则为 {@code conflicting-evidence}。</li>
+ * <li>当起始锚点精确无误，子磁带尚未超过 {@code b}: {@code pending-confirmation} 时，前缀仍然一致，否则为
+ * {@code conflicting-evidence}；</li>
+ * <li>起始锚点位置准确，但带状区域在 {@code b} 之后继续延伸，没有明确的结束锚点：{@code not-nested}；</li>
+ * <li>起始锚点缺失，且内部存在子枢轴点： {@code contained-only}.</li>
  * </ul>
  */
 final class ScaleRelationExtractor {
@@ -62,14 +48,14 @@ final class ScaleRelationExtractor {
         }
     };
 
-    /** Stable identity of candidates, shared with the observation trace. */
+    /** 候选项的稳定身份，与观察轨迹共享。 */
     interface Identity {
         String key(TopologyCandidate candidate);
 
         String version(TopologyCandidate candidate, List<RuleEvidence> evidence);
     }
 
-    /** A parent-scale candidate with its identity. */
+    /** 具有唯一标识的父级候选者。 */
     record Parent(TopologyCandidate candidate, String key, String version) {
         Parent {
             Objects.requireNonNull(candidate, "candidate");
@@ -79,11 +65,11 @@ final class ScaleRelationExtractor {
     }
 
     /**
-     * Edges found for one parent/child scale pair.
+     * 为某个父/子比例对找到的边缘。
      *
-     * @param edges                      edges in deterministic order
-     * @param legsChecked                parent legs examined
-     * @param decompositionLegsTruncated legs whose search hit a bound
+     * @param edges                      按确定性顺序排列的边界。
+     * @param legsChecked                已检查的父级条款
+     * @param decompositionLegsTruncated 搜索结果中的持仓数量
      */
     record Result(List<ScaleRelation.Edge> edges, int legsChecked, int decompositionLegsTruncated) {
         Result {
@@ -99,15 +85,15 @@ final class ScaleRelationExtractor {
     }
 
     /**
-     * Extracts the relations of one adjacent scale pair.
+     * 提取一对相邻刻度之间的关系。
      *
-     * @param parentScale parent (coarser) scale
-     * @param childScale  child (finer) scale
-     * @param parents     parent candidates available at the cursor
-     * @param childTape   child confirmed pivots at the cursor, ordered
-     * @param series      series the rules read
-     * @return deterministic edges and bookkeeping
-     * @throws IllegalArgumentException when the scales are the same or reversed
+     * @param parentScale 父级（更粗略的）比例
+     * @param childScale  子（更细）级别
+     * @param parents     光标处可用的父候选者
+     * @param childTape   在光标处确认了子账户的 pivots，已排序
+     * @param series      系列规则说明
+     * @return 确定性的边缘和记账
+     * @throws IllegalArgumentException 当比例相同或相反时
      */
     Result extract(final ScaleRelation.Scale parentScale, final ScaleRelation.Scale childScale,
             final List<Parent> parents, final List<ConfirmedPivot> childTape, final BarSeries series) {
@@ -141,7 +127,7 @@ final class ScaleRelationExtractor {
         return new Result(edges, legs, truncatedLegs);
     }
 
-    /** @return whether the leg's decomposition search was truncated */
+    /** @return 该分支的分解搜索是否被截断 */
     private boolean relateLeg(final ScaleRelation.Scale parentScale, final ScaleRelation.Scale childScale,
             final Parent parent, final int leg, final List<ConfirmedPivot> tape, final BarSeries series,
             final List<ScaleRelation.Edge> out) {
@@ -195,8 +181,7 @@ final class ScaleRelationExtractor {
         }
         if (!endExact) {
             if (tapeReachedEnd) {
-                // The child tape moved past the parent end without a pivot on
-                // it: the fine scale does not share that anchor. Never snap.
+                // 儿童胶带在没有任何支点的情况下从母端移动过去：精细的尺度并不与那个支点相连。切勿折断。
                 out.add(context.edge(ScaleRelation.State.NOT_NESTED, grammars.get(0), inside, anchorPredicates, null,
                         null, List.of()));
                 return false;
@@ -211,8 +196,7 @@ final class ScaleRelationExtractor {
             final Decompositions found = decompositions(grammar, atA, inside, atB);
             truncated |= found.truncated();
             if (found.candidates().isEmpty() && found.truncated()) {
-                // The bounded search stopped before it could examine every
-                // sequence, so "no valid sequence" has not been established.
+                // 有限制的搜索在未能检查完所有序列之前就停止了，因此“没有有效的序列”这一结论尚未确定。
                 final List<ScaleRelation.Predicate> predicates = new ArrayList<>(anchorPredicates);
                 predicates.add(new ScaleRelation.Predicate("interior-shape", EvidenceState.UNAVAILABLE,
                         "bounded " + grammar + " search over " + inside.size()
@@ -239,9 +223,7 @@ final class ScaleRelationExtractor {
     }
 
     /**
-     * The child pivots the anchor and absence predicates read: whatever sits on
-     * either parent anchor, plus the first pivot past the parent end that proves a
-     * missing end anchor.
+     * 该工具将锚点进行旋转，缺失条件的解读如下：任何位于任一父锚点上的数值，加上第一个经过父端点的旋转后的数值，即构成缺失端点的锚点。
      */
     private static List<ConfirmedPivot> anchorWitnesses(final List<ConfirmedPivot> tape, final ConfirmedPivot a,
             final ConfirmedPivot b) {
@@ -367,7 +349,7 @@ final class ScaleRelationExtractor {
         return new Decompositions(search.found, search.truncated);
     }
 
-    /** Bounded ordered-subsequence search over the interior pivots. */
+    /** 在内部枢轴点上进行有界有序序列搜索。 */
     private final class Search {
         private final TopologyGrammar grammar;
         private final ConfirmedPivot a;
@@ -440,7 +422,7 @@ final class ScaleRelationExtractor {
         return null;
     }
 
-    /** Probes whether a pivot prefix is consistent with a grammar prefix. */
+    /** 检查枢轴前缀是否与语法前缀一致。 */
     private boolean anyDirectionMatchesPrefix(final TopologyGrammar grammar, final List<ConfirmedPivot> prefix) {
         for (final WaveDirection direction : WaveDirection.values()) {
             if (analyzer.matchesPartialShape(grammar, direction, prefix)) {
@@ -473,7 +455,7 @@ final class ScaleRelationExtractor {
         return pivot.pivotIndex() + ":" + pivot.type() + ":" + pivot.price();
     }
 
-    /** Position of the tape pivot at an exact bar index, or -1. */
+    /** 在某一确切的 K 线索引处，即纸带枢轴的位置，或者为-1。 */
     private static int positionOf(final List<ConfirmedPivot> tape, final int pivotIndex) {
         int low = 0;
         int high = tape.size() - 1;
@@ -492,7 +474,7 @@ final class ScaleRelationExtractor {
         return -1;
     }
 
-    /** Tape pivots strictly between two bar indices, via interval lookup. */
+    /** 枢轴点严格位于两根 K 线索引之间，通过区间查找确定。 */
     private static List<ConfirmedPivot> interior(final List<ConfirmedPivot> tape, final int fromIndex,
             final int toIndex) {
         int low = 0;
@@ -534,16 +516,15 @@ final class ScaleRelationExtractor {
         }
 
         /**
-         * Builds an edge.
+         * 构建边界。
          *
-         * @param state        relation state
-         * @param grammar      tested child grammar, or {@code null}
-         * @param used         child pivots the edge relies on besides the anchor
-         *                     witnesses
-         * @param predicates   tested predicates
-         * @param childKey     child candidate key, or {@code null}
-         * @param childVersion child candidate version, or {@code null}
-         * @param fullSequence complete child sequence when one exists, else empty
+         * @param state        关系状态
+         * @param grammar      测试子语法，或 {@code null}
+         * @param used         子枢轴点依赖于除锚点见证之外的其他因素。
+         * @param predicates   测试谓词
+         * @param childKey     子候选键，或 {@code null}
+         * @param childVersion 候选子版本，或 {@code null}
+         * @param fullSequence 当存在完整子序列时，否则为空
          */
         ScaleRelation.Edge edge(final ScaleRelation.State state, final TopologyGrammar grammar,
                 final List<ConfirmedPivot> used, final List<ScaleRelation.Predicate> predicates, final String childKey,

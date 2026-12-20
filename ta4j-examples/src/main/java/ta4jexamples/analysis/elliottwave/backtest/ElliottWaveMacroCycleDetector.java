@@ -21,33 +21,26 @@ import org.ta4j.core.indicators.elliott.ElliottWaveAnalysisRunner;
 import org.ta4j.core.indicators.elliott.ElliottWaveAnalysisResult;
 
 /**
- * Infers broad macro-cycle anchors directly from a series-wide Elliott swing
- * set.
+ * 从整个艾略特波浪体系中直接推断出宏观周期的基本点。
  *
  * <p>
- * This detector is the anchor-free path for {@link ElliottWaveMacroCycleDemo}.
- * It runs the same full-history core analysis profile used by the BTC macro
- * demo, then collapses the processed swing pivots into major cycle turns by
- * keeping only all-time-high peaks that are followed by severe drawdowns before
- * the next higher high. The detector keeps the deepest corrective low inside
- * that regime, then rejects short-lived crashes that never mature into broad
- * macro cycles. The resulting top/bottom chain is converted into an
- * {@link ElliottWaveAnchorCalibrationHarness.AnchorRegistry} so the existing
- * historical chart and JSON report flow can be reused unchanged.
+ * 这个检测器是 {@link ElliottWaveMacroCycleDemo} 的无锚路径。 它运行与 BTC
+ * 宏观演示中使用的相同全历史核心分析配置文件，然后将处理过的波段转折点划分为主要周期转折点，仅保留那些在下一个更高高点之前出现严重下跌的极端高点。
+ * 该检测器将最深的回调低点保留在该区间内，然后拒绝那些未能成熟为广泛宏观周期的短暂下跌。 将生成的顶底连线性结构转换为
+ * {@link ElliottWaveAnchorCalibrationHarness.AnchorRegistry} 格式，以便现有的历史图表和 JSON
+ * 报告能够保持不变地被重复使用。
  *
  * <p>
- * The heuristic is intentionally simple:
+ * 启发式方法设计得相当简单：
  * <ul>
- * <li>build a full-history orthodox swing map with no curated anchors</li>
- * <li>track each new all-time-high pivot</li>
- * <li>keep only peaks that lead to a material trough before the next higher
- * high</li>
+ * <li>构建完整的历史正统波段图，无需选择特定锚点。</li>
+ * <li>跟踪每个新的历史最高点转折点</li>
+ * <li>仅保留在下一个更高高点出现之前导致明显低点的峰值。</li>
  * </ul>
  *
  * <p>
- * For BTC full-history runs this naturally recovers the committed 2011, 2013,
- * 2017, and 2021 macro tops plus their following corrective lows closely enough
- * to compare against the truth-set registry.
+ * 对于 BTC 的完整历史数据，系统能够自然地恢复 2011 年、2013 年、2017 年和 2021
+ * 年的宏观高点，以及随后的回调低点，这些点与真实值记录中的数值能够充分对比。
  *
  * @since 0.22.7
  */
@@ -63,10 +56,10 @@ final class ElliottWaveMacroCycleDetector {
     }
 
     /**
-     * Infers a macro-cycle anchor registry for the supplied series.
+     * 为所提供的序列推断出一个宏观周期锚点注册表。
      *
-     * @param series series to analyze
-     * @return inferred anchor registry
+     * @param series 需要分析的系列
+     * @return 推断的锚点注册表
      * @since 0.22.7
      */
     static ElliottWaveAnchorCalibrationHarness.AnchorRegistry inferAnchorRegistry(final BarSeries series) {

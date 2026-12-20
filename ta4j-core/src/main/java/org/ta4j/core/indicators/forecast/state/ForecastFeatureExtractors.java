@@ -11,11 +11,10 @@ import org.ta4j.core.criteria.ReturnRepresentation;
 import org.ta4j.core.num.Num;
 
 /**
- * Named, representation-bound feature extractors for return-moment models.
+ * 名为“表示绑定特征提取器”，用于回归时刻模型。
  *
  * <p>
- * Values are raw and unscaled. Distance and regression consumers remain
- * responsible for fitting and applying their own training-only standardization.
+ * 数值是原始的，未经缩放。距离和回归消费者仍需负责拟合和应用他们自己的仅训练标准。
  *
  * @since 0.23.1
  */
@@ -25,11 +24,11 @@ public final class ForecastFeatureExtractors {
     }
 
     /**
-     * Extracts {@code [mean, volatility]}.
+     * 提取自 {@code [mean, volatility]}。
      *
-     * @param representation required return representation
-     * @param <S>            state type
-     * @return two-feature extractor
+     * @param representation 要求使用的收益率表示方式
+     * @param <S>            状态类型
+     * @return 双特征提取器
      * @since 0.23.1
      */
     public static <S extends ReturnMomentState> ForecastFeatureExtractor<S> meanVolatility(
@@ -42,11 +41,11 @@ public final class ForecastFeatureExtractors {
     }
 
     /**
-     * Extracts {@code [drift, volatility]}.
+     * 提取自 {@code [drift, volatility]}。
      *
-     * @param representation required return representation
-     * @param <S>            state type
-     * @return two-feature extractor
+     * @param representation 要求使用的收益率表示方式
+     * @param <S>            状态类型
+     * @return 双特征提取器
      * @since 0.23.1
      */
     public static <S extends ReturnMomentState> ForecastFeatureExtractor<S> driftVolatility(
@@ -59,11 +58,11 @@ public final class ForecastFeatureExtractors {
     }
 
     /**
-     * Extracts {@code [mean, drift, variance]} without duplicating dispersion.
+     * 提取 {@code [mean, drift, variance]}，但不复制分散度。
      *
-     * @param representation required return representation
-     * @param <S>            state type
-     * @return three-feature extractor
+     * @param representation 要求使用的收益率表示方式
+     * @param <S>            状态类型
+     * @return 三特征提取器
      * @since 0.23.1
      */
     public static <S extends ReturnMomentState> ForecastFeatureExtractor<S> meanDriftVariance(
@@ -77,15 +76,12 @@ public final class ForecastFeatureExtractors {
     }
 
     /**
-     * Extracts the rough-volatility default shape
-     * {@code [mean, volatility, roughness_hurst, vol_of_vol]}.
+     * 提取粗波动度的默认形态 {@code [mean, volatility, roughness_hurst, vol_of_vol]}。
      *
      * <p>
-     * Return location and volatility use raw log-return units. Hurst and vol-of-vol
-     * are dimensionless because vol-of-vol is measured from the logarithmic
-     * volatility proxy.
+     * 收益率位置和波动率使用原始对数收益率单位来表示。Hurst 系数和波动率指标是无量纲的，因为波动率指标是通过对数波动率代理来衡量的。
      *
-     * @return four-feature rough-volatility extractor
+     * @return 四特征波动率提取器
      * @since 0.23.1
      */
     public static ForecastFeatureExtractor<RoughVolatilityForecastState> roughVolatility() {
@@ -121,19 +117,16 @@ public final class ForecastFeatureExtractors {
     }
 
     /**
-     * Extracts the online change-point default shape
-     * {@code [mean, volatility, recent_change_probability, most_likely_run_length]}.
+     * 提取在线变化点默认形状
+     * {@code [mean, volatility, recent_change_probability, most_likely_run_length]}。
      *
      * <p>
-     * Return location and volatility use raw log-return units. Recent change
-     * probability is a probability in {@code [0, 1]}, and most likely run length is
-     * measured in observations.
+     * 收益率位置和波动率使用原始对数收益率单位来表示。最近的变化概率以 {@code [0, 1]} 为单位，而最可能的运行长度则以观测值为单位进行测量。
      *
      * <p>
-     * This convenience is bound to the default recent-change window of five. Use
-     * {@link #changePoint(int)} for a differently configured estimator.
+     * 此便利性与默认的近期变更窗口的五个元素相关联。使用 {@link #changePoint(int)} 可以配置不同的估计器。
      *
-     * @return four-feature online change-point extractor for window five
+     * @return 第五个窗口的四特征在线变化点提取器
      * @since 0.23.1
      */
     public static ForecastFeatureExtractor<OnlineChangePointForecastState> changePoint() {
@@ -141,13 +134,10 @@ public final class ForecastFeatureExtractors {
     }
 
     /**
-     * Extracts the online change-point shape for a specific recent-change window.
-     * The extractor rejects states produced with a different window so persisted
-     * feature rows cannot silently mix incompatible probability meanings.
+     * 提取特定最近变化窗口中的在线变化点形态。 该提取器会拒绝使用不同窗口生成的状态，因此保留下来的特征行无法混合不兼容的概率含义。
      *
-     * @param recentChangeWindow inclusive run-length boundary represented by the
-     *                           probability feature
-     * @return four-feature online change-point extractor bound to the window
+     * @param recentChangeWindow 由概率特征表示的包含性运行长度边界。
+     * @return 与窗口绑定的四特征在线变化点提取器
      * @since 0.23.1
      */
     public static ForecastFeatureExtractor<OnlineChangePointForecastState> changePoint(int recentChangeWindow) {

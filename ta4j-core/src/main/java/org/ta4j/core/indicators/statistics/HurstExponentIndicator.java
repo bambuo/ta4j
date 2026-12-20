@@ -15,25 +15,19 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Estimates the rolling Hurst exponent of a numeric indicator using a
- * log-variogram regression.
+ * 利用对数变距模型回归，估计数值指标的滚动赫斯特指数。
  *
  * <p>
- * For each lag, this indicator calculates the mean squared difference across
- * the configured rolling window, then regresses the logarithm of that variogram
- * against the logarithm of the lag. Half of the fitted slope is returned and
- * bounded to the theoretical interval {@code [0, 1]}.
+ * 对于每个滞后期，该指标会计算在配置的滚动窗口内的平均平方差异，然后将该变异图的对数与该滞后的对数进行回归分析。拟合得到的斜率的一半被返回，并且被限制在区间
+ * {@code [0, 1]} 内。
  *
  * <p>
- * The default maximum lag is ten, or {@code barCount - 1} for shorter windows.
- * Use the explicit maximum-lag constructor when a different lag range is
- * required. A result is unavailable until the full window is stable, and any
- * non-finite source value makes the affected window unavailable.
+ * 默认的最大延迟为十，在较短的时间窗口中也可表示为 {@code barCount - 1}。
+ * 当需要不同的滞后范围时，请使用显式的最大滞后构造方法。在完整窗口稳定之前，结果无法获得，且任何非有限源值都会导致受影响的窗口无法使用。
  *
  * <p>
- * Rolling differences and variograms remain in the source {@link Num} type.
- * Conversion to {@code double} is limited to the logarithmic regression
- * boundary required by Commons Math.
+ * 滚动差异和变异图仍然保留在源 {@link Num} 类型中。 转换为 {@code double} 仅限于由 Commons Math
+ * 所要求的对数回归边界内。
  *
  * @since 0.23.1
  */
@@ -47,10 +41,10 @@ public final class HurstExponentIndicator extends CachedIndicator<Num> {
     private final int maximumLag;
 
     /**
-     * Creates a close-price Hurst exponent indicator using the default maximum lag.
+     * 使用默认的最大延迟时间，创建一个收盘价赫斯特指数指标。
      *
-     * @param series   bar series
-     * @param barCount rolling observation count, at least three
+     * @param series   K 线序列
+     * @param barCount 滚动观察次数，至少三次
      * @since 0.23.1
      */
     public HurstExponentIndicator(BarSeries series, int barCount) {
@@ -58,12 +52,11 @@ public final class HurstExponentIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a close-price Hurst exponent indicator.
+     * 创建一个收盘价赫斯特指数指标。
      *
-     * @param series     bar series
-     * @param barCount   rolling observation count, at least three
-     * @param maximumLag largest regression lag, from two through
-     *                   {@code barCount - 1}
+     * @param series     K 线序列
+     * @param barCount   滚动观察次数，至少三次
+     * @param maximumLag 最大回归滞后，从 2 开始到 {@code barCount - 1} 为止
      * @since 0.23.1
      */
     public HurstExponentIndicator(BarSeries series, int barCount, int maximumLag) {
@@ -71,10 +64,10 @@ public final class HurstExponentIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a Hurst exponent indicator using the default maximum lag.
+     * 使用默认的最大延迟时间，创建一个 Hurst 指数指标。
      *
-     * @param indicator numeric source
-     * @param barCount  rolling observation count, at least three
+     * @param indicator 数字来源
+     * @param barCount  滚动观察次数，至少三次
      * @since 0.23.1
      */
     public HurstExponentIndicator(Indicator<Num> indicator, int barCount) {
@@ -82,12 +75,11 @@ public final class HurstExponentIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a Hurst exponent indicator.
+     * 创建 Hurst 指数指标。
      *
-     * @param indicator  numeric source
-     * @param barCount   rolling observation count, at least three
-     * @param maximumLag largest regression lag, from two through
-     *                   {@code barCount - 1}
+     * @param indicator  数字来源
+     * @param barCount   滚动观察次数，至少三次
+     * @param maximumLag 最大回归滞后，从 2 开始到 {@code barCount - 1} 为止
      * @since 0.23.1
      */
     public HurstExponentIndicator(Indicator<Num> indicator, int barCount, int maximumLag) {

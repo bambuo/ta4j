@@ -25,7 +25,7 @@ public class CCIIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
     private BarSeries series;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
      * @param numFactory
      */
@@ -51,14 +51,14 @@ public class CCIIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
     public void getValueWhenBarCountIs20() {
         var cci = new CCIIndicator(series, 20);
 
-        // Incomplete time frame
+        // 不完整的时间周期
         assertNumEquals(0, cci.getValue(0));
         assertNumEquals(-66.6667, cci.getValue(1));
         assertNumEquals(-100d, cci.getValue(2));
         assertNumEquals(14.365, cci.getValue(10));
         assertNumEquals(54.2544, cci.getValue(11));
 
-        // Complete time frame
+        // 完整的时间周期
         double[] results20to30 = { 101.9185, 31.1946, 6.5578, 33.6078, 34.9686, 13.6027, -10.6789, -11.471, -29.2567,
                 -128.6, -72.7273 };
         for (int i = 0; i < results20to30.length; i++) {

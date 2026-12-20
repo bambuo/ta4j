@@ -91,7 +91,7 @@ public class NetProfitLossPercentageCriterionTest extends AbstractPnlCriterionTe
         record.operate(Trade.sellAt(6, series, numFactory.one()));
         record.operate(Trade.buyAt(7, series, numFactory.one()));
         record.operate(Trade.sellAt(9, series, numFactory.one()));
-        // Selected profit 25 divided by selected entry values 100 + 100.
+        // 选定的收益 25 除以选定的进入价值 100 + 100。
         assertNumEquals(0.125, getCriterion().calculate(series, record));
     }
 

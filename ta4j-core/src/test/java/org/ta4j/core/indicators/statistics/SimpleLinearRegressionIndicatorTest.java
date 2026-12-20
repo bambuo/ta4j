@@ -94,17 +94,17 @@ public class SimpleLinearRegressionIndicatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void anchorsWindowAtBeginIndexAfterRemoval() {
-        // Evict the first four closes (1..4) so beginIndex = 4; the retained closes
-        // [5,6,7,8,9,10] live at absolute indices 4..9 exactly on the line y = x + 1.
+        // 提取前四个收盘价（1..4），使得 beginIndex = 4；保留的收盘价
+        // [5,6,7,8,9,10] 在 y = x + 1 的直线上，绝对索引为 4..9。
         BarSeries pruned = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
                 .withMaxBarCount(6)
                 .build();
         var reg = new SimpleLinearRegressionIndicator(new ClosePriceIndicator(pruned), 6);
 
-        // Window [4..4] has a single retained observation -> not enough for a line
+        // 窗口[4..4]只有一个保留的观测值 -> 不足以构成一条记录
         assertTrue(reg.getValue(4).isNaN());
-        // Windows [4..7], [4..8] and [4..9] all lie exactly on y = x + 1
+        // 窗口[4..7]、[4..8]和[4..9]都恰好位于y = x + 1 上
         assertNumEquals(8, reg.getValue(7));
         assertNumEquals(9, reg.getValue(8));
         assertNumEquals(10, reg.getValue(9));
@@ -145,8 +145,8 @@ public class SimpleLinearRegressionIndicatorTest extends AbstractIndicatorTest<I
     }
 
     /**
-     * @param values values
-     * @return a simple linear regression based on provided values
+     * @param values 数值
+     * @return 基于提供的数据进行简单的线性回归分析
      */
     private static SimpleRegression buildSimpleRegression(double... values) {
         SimpleRegression simpleReg = new SimpleRegression();

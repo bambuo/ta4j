@@ -14,7 +14,7 @@ import org.ta4j.core.rules.AbstractRule;
 import org.ta4j.core.rules.RiskRewardRatioRule;
 
 /**
- * Checks that the base scenario offers a minimum risk/reward ratio.
+ * 检查基础情景是否提供最低的风险收益比。
  *
  * @since 0.22.2
  */
@@ -23,13 +23,12 @@ public class ElliottScenarioRiskRewardRule extends AbstractRule {
     private final Rule riskRewardRule;
 
     /**
-     * Creates a risk/reward rule using a numeric threshold.
+     * 使用数字阈值创建风险收益规则。
      *
-     * @param scenarioIndicator indicator supplying scenario sets
-     * @param priceIndicator    reference price indicator
-     * @param bullish           {@code true} for bullish evaluation, {@code false}
-     *                          for bearish
-     * @param minRiskReward     minimum acceptable risk/reward ratio
+     * @param scenarioIndicator 提供情景集合的指标
+     * @param priceIndicator    参考价指标
+     * @param bullish           {@code true} 表示按看涨方向评估，{@code false} 表示按看跌方向评估
+     * @param minRiskReward     可接受的最低风险收益比
      * @since 0.22.2
      */
     public ElliottScenarioRiskRewardRule(final Indicator<ElliottScenarioSet> scenarioIndicator,
@@ -39,13 +38,12 @@ public class ElliottScenarioRiskRewardRule extends AbstractRule {
     }
 
     /**
-     * Creates a risk/reward rule using a Num threshold.
+     * 使用 Num 阈值创建风险收益规则。
      *
-     * @param scenarioIndicator indicator supplying scenario sets
-     * @param priceIndicator    reference price indicator
-     * @param bullish           {@code true} for bullish evaluation, {@code false}
-     *                          for bearish
-     * @param minRiskReward     minimum acceptable risk/reward ratio
+     * @param scenarioIndicator 提供情景集合的指标
+     * @param priceIndicator    参考价指标
+     * @param bullish           {@code true} 表示按看涨方向评估，{@code false} 表示按看跌方向评估
+     * @param minRiskReward     可接受的最低风险收益比
      * @since 0.22.2
      */
     public ElliottScenarioRiskRewardRule(final Indicator<ElliottScenarioSet> scenarioIndicator,

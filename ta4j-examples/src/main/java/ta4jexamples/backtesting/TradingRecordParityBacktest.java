@@ -31,18 +31,15 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.rules.FixedRule;
 
 /**
- * Example demonstrating execution engine parity across different execution
- * models.
+ * 展示不同执行模型下执行引擎一致性的示例。
  *
- * This backtest asserts that strategies yield identical results when run
- * through:
+ * 此回测表明，当这些策略被执行时，它们会产生相同的结果。
  * <ul>
- * <li>{@link BarSeriesManager} (standard simulation)</li>
- * <li>{@link BacktestExecutor} (batch/parallel simulation)</li>
- * <li>Manual iterative loops (mimicking live/paper trading)</li>
+ * <li>{@link BarSeriesManager}（标准模拟）</li>
+ * <li>{@link BacktestExecutor}（批量/并行模拟）</li>
+ * <li>手动迭代循环（模拟实时/模拟交易）</li>
  * </ul>
- * It ensures the default {@link BaseTradingRecord} acts as a unified record
- * model.
+ * 它确保了默认的 {@link BaseTradingRecord} 能够作为统一的记录模型。
  */
 public class TradingRecordParityBacktest {
 

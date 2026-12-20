@@ -16,7 +16,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Unit tests for {@link FractalDetectionHelper}.
+ * {@link FractalDetectionHelper} 的单元测试
  */
 public class FractalDetectionHelperTest extends AbstractIndicatorTest<Indicator<Boolean>, Boolean> {
 

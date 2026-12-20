@@ -13,7 +13,7 @@ import org.ta4j.core.indicators.helpers.HighestValueIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Aroon up indicator.
+ * Aroon 上升指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:aroon">chart_school:technical_indicators:aroon</a>
@@ -27,18 +27,17 @@ public class AroonUpIndicator extends CachedIndicator<Num> {
     private final transient Num barCountNum;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param highPriceIndicator the indicator for the high price (default
-     *                           {@link HighPriceIndicator})
-     * @param barCount           the time frame
+     * @param highPriceIndicator 高价的指标（默认 {@link HighPriceIndicator}）
+     * @param barCount           计算周期
      */
     public AroonUpIndicator(Indicator<Num> highPriceIndicator, int barCount) {
         super(highPriceIndicator);
         this.barCount = barCount;
         this.highPriceIndicator = highPriceIndicator;
         this.barCountNum = getBarSeries().numFactory().numOf(barCount);
-        // + 1 needed for last possible iteration in loop
+        // 循环中的最后一次迭代需要+1。
         this.highestHighPriceIndicator = new HighestValueIndicator(highPriceIndicator, barCount + 1);
         this.extremeIndexIndicator = barCount > 0 && barCount < Integer.MAX_VALUE
                 ? new AroonExtremeIndexIndicator(highPriceIndicator, barCount, true)
@@ -46,11 +45,10 @@ public class AroonUpIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Default Constructor with {@code highPriceIndicator} =
-     * {@link HighPriceIndicator}.
+     * 默认构造方法，{@code highPriceIndicator} = {@link HighPriceIndicator}。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public AroonUpIndicator(BarSeries series, int barCount) {
         this(new HighPriceIndicator(series), barCount);

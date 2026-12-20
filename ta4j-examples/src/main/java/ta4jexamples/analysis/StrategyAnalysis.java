@@ -23,8 +23,7 @@ import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 import ta4jexamples.strategies.MovingMomentumStrategy;
 
 /**
- * This class displays analysis criterion values after running a trading
- * strategy over a bar series.
+ * 在运行交易策略后，该类别会显示分析指标的值，这些值对应于 K 线序列。
  */
 public class StrategyAnalysis {
 
@@ -32,16 +31,16 @@ public class StrategyAnalysis {
 
     public static void main(String[] args) {
 
-        // Getting the bar series
+        // 获取 K 线序列
         var series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
-        // Building the trading strategy
+        // 构建交易策略
         var strategy = MovingMomentumStrategy.buildStrategy(series);
-        // Running the strategy
+        // 运行策略
         var seriesManager = new BarSeriesManager(series);
         var tradingRecord = seriesManager.run(strategy);
 
         /*
-         * Analysis criteria
+         * 分析指标
          */
 
         var grossReturn = new GrossReturnCriterion().calculate(series, tradingRecord);

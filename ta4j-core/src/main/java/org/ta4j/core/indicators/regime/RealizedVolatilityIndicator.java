@@ -17,18 +17,15 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Per-bar realized volatility: the root mean square of the one-bar log returns
- * over a trailing window.
+ * 每根 K 线实现的波动率：在最近一个窗口内，每根 K 线对数收益率的均方根值。
  *
  * <pre>
  * RV[i] = sqrt(mean(r[i - barCount + 1 .. i]^2)),  r[k] = ln(price[k] / price[k - 1])
  * </pre>
  *
  * <p>
- * The returns are not demeaned, as is usual for realized volatility, and the
- * value is not annualized. Values are {@code NaN} during warm-up (the first
- * {@code barCount} bars) and when the window holds an undefined return. Each
- * bar costs O(1) for sequential reads.
+ * 收益并不像实现波动率那样被低估，其数值也没有进行年化处理。在升温阶段（前 {@code barCount} 个时间段）以及窗口内出现未定义的收益时，数值为
+ * {@code NaN}。每个时间段的读取成本为O(1)。
  *
  * @since 0.30.2
  */
@@ -40,10 +37,10 @@ public class RealizedVolatilityIndicator extends CachedIndicator<Num> {
     private final transient SMAIndicator meanSquaredReturn;
 
     /**
-     * Creates realized volatility of close prices.
+     * 创建实际实现的收盘价波动率。
      *
-     * @param series   bar series
-     * @param barCount number of one-bar returns in the window (at least 1)
+     * @param series   K 线序列
+     * @param barCount 窗口中单根 K 线收益率的样本数（至少为 1）
      * @since 0.30.2
      */
     public RealizedVolatilityIndicator(BarSeries series, int barCount) {
@@ -51,10 +48,10 @@ public class RealizedVolatilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates realized volatility of a price indicator.
+     * 创建价格指标的已实现波动率
      *
-     * @param priceIndicator positive price source
-     * @param barCount       number of one-bar returns in the window (at least 1)
+     * @param priceIndicator 正向价格来源
+     * @param barCount       窗口中单根 K 线收益率的样本数（至少为 1）
      * @since 0.30.2
      */
     public RealizedVolatilityIndicator(Indicator<Num> priceIndicator, int barCount) {
@@ -92,7 +89,7 @@ public class RealizedVolatilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the price source
+     * @return 价格来源
      * @since 0.30.2
      */
     public Indicator<Num> getPriceIndicator() {
@@ -100,7 +97,7 @@ public class RealizedVolatilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the number of one-bar returns in the window
+     * @return 窗口中一次 K 线返回的次数
      * @since 0.30.2
      */
     public int getBarCount() {

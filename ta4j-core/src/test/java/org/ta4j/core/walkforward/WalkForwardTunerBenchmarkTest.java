@@ -16,7 +16,7 @@ import org.ta4j.core.num.DoubleNumFactory;
 import org.ta4j.core.num.Num;
 
 /**
- * Benchmark for patchCalibrationMetrics method in WalkForwardTuner.
+ * 作为 WalkForwardTuner 中 patchCalibrationMetrics 方法的基准。
  */
 @Tag("benchmark")
 class WalkForwardTunerBenchmarkTest {
@@ -35,12 +35,12 @@ class WalkForwardTunerBenchmarkTest {
         metricMap.put("agreement_horizon_1", numFactory.one());
         metricMap.put("return_horizon_1", numFactory.one());
 
-        // Dummy score values
+        // 虚拟评分值
         Num brier = numFactory.numOf(0.1);
         Num logLoss = numFactory.numOf(0.2);
         Num ece = numFactory.numOf(0.05);
 
-        // Warmup
+        // 预热期
         for (int i = 0; i < 1_000_000; i++) {
             WalkForwardTuner.patchCalibrationMetrics(metricMap, brier, logLoss, ece);
         }

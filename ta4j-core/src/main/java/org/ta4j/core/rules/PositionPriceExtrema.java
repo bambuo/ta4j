@@ -19,7 +19,7 @@ import org.ta4j.core.indicators.helpers.OpenPriceIndicator;
 import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
-/** Position-scoped extrema; changing positions discards the prior window. */
+/** 按持仓分别维护的极值。持仓变化时丢弃原有窗口。 */
 final class PositionPriceExtrema {
     private record Window(int entry, boolean maximum, Values values) {
     }
@@ -71,7 +71,7 @@ final class PositionPriceExtrema {
             this.entry = entry;
             this.maximum = maximum;
             Class<?> sourceType = source.getClass();
-            // Subclasses and arbitrary sources can rebase when the head moves.
+            // 子类与任意来源在头部移动时可以进行重新配置。
             this.pointwiseBarSource = sourceType == ClosePriceIndicator.class || sourceType == HighPriceIndicator.class
                     || sourceType == LowPriceIndicator.class || sourceType == OpenPriceIndicator.class;
             this.skipNull = skipNull;
@@ -101,8 +101,7 @@ final class PositionPriceExtrema {
             if (!skipNull && terminal && expected == index - 2) {
                 Objects.requireNonNull(previous);
             }
-            // The result cache must discard the old window on a head advance,
-            // but its deque can retain still-valid inputs from a raw source.
+            // 结果缓存必须在窗口起点前移时丢弃旧的窗口，但其队列仍可以保留来自原始数据源的仍然有效的输入。
             boolean independentHeadAdvance = pointwiseBarSource
                     && changes.removedThroughIndex() > expectedRemovedThrough && sameSeriesState(snapshot, changes);
             if (expected >= 0 && expectedRevision >= 0 && changes.revision() >= 0

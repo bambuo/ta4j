@@ -17,7 +17,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Tests for {@link ElliottWaveFacade}.
+ * {@link ElliottWaveFacade} 的测试。
  */
 class ElliottWaveFacadeTest {
 
@@ -116,7 +116,7 @@ class ElliottWaveFacadeTest {
         var suite = ElliottWaveFacade.fractal(series, 1, ElliottDegree.MINOR);
         var swing = suite.swing();
 
-        // Accessors return owned copies that preserve the same swing values.
+        // 访问器返回拥有的副本，这些副本会保留相同的波段值。
         assertEquivalentSwingCopy(suite.phase().getSwingIndicator(), swing, series.getEndIndex());
         assertEquivalentSwingCopy(suite.ratio().getSwingIndicator(), swing, series.getEndIndex());
         assertEquivalentSwingCopy(suite.channel().getSwingIndicator(), swing, series.getEndIndex());
@@ -136,16 +136,15 @@ class ElliottWaveFacadeTest {
         var suite = ElliottWaveFacade.fractal(series, 1, ElliottDegree.MINOR, Optional.of(customTolerance),
                 Optional.empty());
 
-        // Phase indicator should use custom validator with custom tolerance
+        // 阶段指标应使用具有自定义容忍度的自定义验证器
         assertThat(suite.phase()).isNotNull();
         assertThat(suite.phase().getValue(series.getEndIndex())).isNotNull();
     }
 
     /**
-     * Regression test: a custom {@code fibTolerance} configured on the facade must
-     * also reach {@link ElliottWaveFacade#scenarios()}, not only {@code phase()}.
-     * Previously {@code scenarios()} always built a default-tolerance validator,
-     * silently discarding the configured tolerance.
+     * 回归测试：在界面上配置的自定义 {@code fibTolerance} 也必须达到
+     * {@link ElliottWaveFacade#scenarios()}，而不仅仅是 {@code phase()}。
+     * 之前，{@code scenarios()} 总是会构建一个默认容忍度的验证器，默默地丢弃了配置的容忍度。
      */
     @Test
     void customFibToleranceShouldBeUsedByScenarios() {
@@ -163,9 +162,7 @@ class ElliottWaveFacadeTest {
     }
 
     /**
-     * Sanity counterpart: with no custom tolerance, the same borderline wave-two
-     * retracement keeps zero Fibonacci confidence under the default {@code 0.05}
-     * tolerance.
+     * sanity 对应：在没有自定义容忍度的情况下，相同的第二波回调边界在默认 {@code 0.05} 容忍度下将保持零斐波那契置信度。
      */
     @Test
     void defaultFibToleranceGivesZeroFibonacciConfidenceForBorderlineScenario() {
@@ -196,10 +193,10 @@ class ElliottWaveFacadeTest {
         var basicCount = suite.waveCount();
         var filteredCount = suite.filteredWaveCount();
 
-        // Filtered count should use compressor and may differ from basic count
+        // 过滤后的计数应使用压缩器，并可能与基本计数有所不同
         assertThat(filteredCount).isNotNull();
         assertThat(basicCount).isNotNull();
-        // Filtered count should be less than or equal to basic count
+        // 过滤后的计数应小于或等于基本计数
         assertThat(filteredCount.getValue(series.getEndIndex()))
                 .isLessThanOrEqualTo(basicCount.getValue(series.getEndIndex()));
     }

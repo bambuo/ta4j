@@ -19,14 +19,12 @@ import org.ta4j.core.num.DoubleNumFactory;
 import org.ta4j.core.num.Num;
 
 /**
- * Regression instrument for the CF-454 event-MI baseline performance: 10,000
- * and 100,000 bars with event prevalence near 1%, 5%, and 20%, under 8, 16, and
- * 32 predictor bins with both binning strategies.
+ * CF-454 事件的回归分析工具——基线性能测试：在 10,000 和 100,000 根 K 线中，事件发生率分别接近 1%、5%和 20%，在
+ * 8、16 和 32 个预测区间下，采用两种分箱策略进行测试。
  *
  * <p>
- * This is not a brittle wall-clock assertion: it verifies result correctness at
- * scale and records evaluation time for the log. Excluded from the default and
- * full gates via the {@code benchmark} tag.
+ * 这并非一种简单的时钟断言：它能够在大规模情况下验证结果的正确性，并记录日志的评估时间。通过 {@code benchmark}
+ * 标签，该功能被排除在默认和完全启用功能之外。
  * </p>
  */
 @Tag("benchmark")

@@ -71,22 +71,22 @@ class ElliottScenarioGeneratorTest {
         assertThat(set.isEmpty()).isFalse();
         assertThat(set.barIndex()).isEqualTo(10);
 
-        // Should find at least one impulse scenario
+        // 应至少找到一个上涨情景
         boolean hasImpulse = set.all().stream().anyMatch(s -> s.type() == ScenarioType.IMPULSE);
         assertThat(hasImpulse).isTrue();
     }
 
     @Test
     void generatesCorrectiveScenarios() {
-        // Create swings that could be interpreted as corrective
+        // 产生的波动可以被视为修正性波动
         List<ElliottSwing> swings = List.of(
-                new ElliottSwing(0, 5, numFactory.numOf(120), numFactory.numOf(100), ElliottDegree.MINOR), // A down
-                new ElliottSwing(5, 10, numFactory.numOf(100), numFactory.numOf(115), ElliottDegree.MINOR), // B up
-                new ElliottSwing(10, 15, numFactory.numOf(115), numFactory.numOf(90), ElliottDegree.MINOR)); // C down
+                new ElliottSwing(0, 5, numFactory.numOf(120), numFactory.numOf(100), ElliottDegree.MINOR), // A 波下降
+                new ElliottSwing(5, 10, numFactory.numOf(100), numFactory.numOf(115), ElliottDegree.MINOR), // B 上升
+                new ElliottSwing(10, 15, numFactory.numOf(115), numFactory.numOf(90), ElliottDegree.MINOR)); // C 波下降
 
         ElliottScenarioSet set = generator.generate(swings, ElliottDegree.MINOR, null);
 
-        // Should find corrective scenarios
+        // 应寻找修正行情
         boolean hasCorrective = set.all().stream().anyMatch(s -> s.type().isCorrective());
         assertThat(hasCorrective).isTrue();
     }
@@ -368,13 +368,13 @@ class ElliottScenarioGeneratorTest {
 
     @Test
     void prunesLowConfidenceScenarios() {
-        // Use a high minimum confidence threshold
+        // 使用较高的最小置信度阈值
         ElliottScenarioGenerator strictGenerator = new ElliottScenarioGenerator(numFactory, 0.9, 5);
 
         List<ElliottSwing> swings = createAlternatingSwings();
         ElliottScenarioSet set = strictGenerator.generate(swings, ElliottDegree.MINOR, null);
 
-        // All scenarios should meet the minimum threshold
+        // 所有情景都应满足最低阈值
         for (ElliottScenario scenario : set.all()) {
             assertThat(scenario.confidenceScore().doubleValue()).isGreaterThan(0.89);
         }
@@ -413,16 +413,15 @@ class ElliottScenarioGeneratorTest {
 
     @Test
     void invalidStructureRejected() {
-        // Create swings where wave 2 retraces below wave 1 start (invalid for bullish)
+        // 在波浪 2 的回撤低于波浪 1 开始的位置创建交易信号（对于看涨行情无效）
         List<ElliottSwing> invalidSwings = List.of(
-                new ElliottSwing(0, 5, numFactory.numOf(100), numFactory.numOf(120), ElliottDegree.MINOR), // Wave 1 up
-                new ElliottSwing(5, 10, numFactory.numOf(120), numFactory.numOf(90), ElliottDegree.MINOR)); // Wave 2
-                                                                                                            // below
-                                                                                                            // start
+                new ElliottSwing(0, 5, numFactory.numOf(100), numFactory.numOf(120), ElliottDegree.MINOR), // 第一阶段增长
+                new ElliottSwing(5, 10, numFactory.numOf(120), numFactory.numOf(90), ElliottDegree.MINOR)); // 第二阶段
+                                                                                                            // 低于起始点
 
         ElliottScenarioSet set = generator.generate(invalidSwings, ElliottDegree.MINOR, null);
 
-        // Should not have a high-confidence impulse scenario starting at index 0
+        // 不应该出现以 0 指数为起点的高置信度脉冲行情
         boolean hasValidImpulse = set.all()
                 .stream()
                 .filter(s -> s.type() == ScenarioType.IMPULSE && s.startIndex() == 0)
@@ -487,10 +486,10 @@ class ElliottScenarioGeneratorTest {
 
         ElliottScenarioSet set = generator.generate(swings, ElliottDegree.MINOR, null);
 
-        // Base case scenario should have targets
+        // 基本情景应设定目标
         if (set.base().isPresent()) {
             ElliottScenario baseCase = set.base().get();
-            // Scenarios beyond wave 1 should have targets
+            // 第一波之外的场景应该有目标
             if (baseCase.waveCount() >= 2) {
                 assertThat(baseCase.fibonacciTargets()).isNotEmpty();
             }
@@ -504,7 +503,7 @@ class ElliottScenarioGeneratorTest {
         ElliottScenarioSet set = generator.generate(swings, ElliottDegree.MINOR, null);
 
         for (ElliottScenario scenario : set.all()) {
-            // Scenarios with swings should have invalidation levels
+            // 具有波动的场景应该具有无效水平
             if (scenario.waveCount() > 0) {
                 assertThat(scenario.invalidationPrice()).isNotNull();
             }
@@ -603,8 +602,7 @@ class ElliottScenarioGeneratorTest {
         assertThat(pivots.getLast().index()).isEqualTo(swingCount * 5);
         assertThat(pivots).isSortedAccordingTo(
                 java.util.Comparator.comparingInt(ElliottScenarioGenerator.SwingPivotPoint::index));
-        // Each generation pass selects pivots once per starting point, so reading
-        // the whole segment here would make generation quadratic in swing count.
+        // 每一代处理过程中，每个起点会选择一次枢轴点，因此在这里读取整个段时，处理的次数将是波段的二次方。
         assertThat(reads.get()).isLessThanOrEqualTo(16);
         assertThat(generator.decompositionPivots(swings.subList(0, 15)))
                 .isEqualTo(generator.extractPivots(swings.subList(0, 15)));
@@ -617,7 +615,7 @@ class ElliottScenarioGeneratorTest {
     }
 
     private List<ElliottSwing> createAlternatingSwings() {
-        // Create properly alternating swings for impulse detection
+        // 为脉冲检测创建适当的交替波动
         return List.of(new ElliottSwing(0, 5, numFactory.numOf(100), numFactory.numOf(120), ElliottDegree.MINOR),
                 new ElliottSwing(5, 10, numFactory.numOf(120), numFactory.numOf(110), ElliottDegree.MINOR),
                 new ElliottSwing(10, 15, numFactory.numOf(110), numFactory.numOf(140), ElliottDegree.MINOR),

@@ -18,11 +18,9 @@ import org.ta4j.core.num.NumFactory;
 import org.ta4j.core.num.Num;
 
 /**
- * Immutable, serializable L2 snapshot with numerically unique, best-first
- * sides. Construction normalizes unordered input without changing
- * locked/crossed quotes. Uses identity equality, like other core backing
- * objects; no equality contract across arbitrary OrderBook implementations is
- * implied.
+ * 不可变、可序列化的L2
+ * 快照，具有数值唯一性、最佳优先性。该构造方式能够规范化无序输入，同时不会改变锁定/交叉引用。使用身份相等性，与其他核心支持对象相同；不暗示在任意
+ * OrderBook 实现中需要定义相等性契约。
  *
  * @since 0.27.1
  */
@@ -37,14 +35,11 @@ public final class BaseOrderBook implements OrderBook {
     private final List<OrderBookLevel> asks;
 
     /**
-     * @param numFactory owning factory; compatibility follows NumFactory.produces
-     *                   (numeric implementation, not identical decimal precision);
-     *                   values are retained without conversion
-     * @param metadata   immutable observation identity, availability and coverage
-     * @param bids       unordered bid levels with positive amounts
-     * @param asks       unordered ask levels with positive amounts
-     * @throws IllegalArgumentException for duplicate numeric prices, zero amounts
-     *                                  or incompatible numeric values
+     * @param numFactory 拥有工厂；兼容性遵循 NumFactory.产生（数字实现，并非相同的十进制精度）； 数值在无需转换的情况下被保留。
+     * @param metadata   不可变的观察标识、可用性和覆盖范围
+     * @param bids       具有正金额的无序买卖报价水平
+     * @param asks       具有正金额的无序卖价水平
+     * @throws IllegalArgumentException 对于重复的数字价格、零金额或不兼容的数字值
      * @since 0.27.1
      */
     public BaseOrderBook(NumFactory numFactory, Metadata metadata, List<OrderBookLevel> bids,
@@ -56,10 +51,10 @@ public final class BaseOrderBook implements OrderBook {
     }
 
     /**
-     * Materializes an immutable snapshot of an external implementation.
+     * 呈现了外部实现的不可更改的快照。
      * 
-     * @param book source that obeys the immutable OrderBook contract
-     * @return the source if already a BaseOrderBook, otherwise a detached snapshot
+     * @param book 遵守不可更改的 OrderBook 协议的来源
+     * @return 如果源文件已经是 BaseOrderBook 格式，则使用分离的快照；否则使用原始文件。
      * @since 0.27.1
      */
     public static BaseOrderBook copyOf(OrderBook book) {

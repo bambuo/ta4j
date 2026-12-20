@@ -13,7 +13,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for {@link ElliottDegree}.
+ * {@link ElliottDegree} 的测试。
  */
 class ElliottDegreeTest {
 
@@ -57,12 +57,12 @@ class ElliottDegreeTest {
 
     @Test
     void navigationChain_shouldWork() {
-        // Navigate down two levels from INTERMEDIATE
+        // 从“INTERMEDIATE”级别向下导航两个级别
         ElliottDegree start = ElliottDegree.INTERMEDIATE;
         ElliottDegree twoLower = start.lowerDegree().lowerDegree();
         assertThat(twoLower).isEqualTo(ElliottDegree.MINUTE);
 
-        // Navigate back up
+        // 返回上一级
         ElliottDegree backUp = twoLower.higherDegree().higherDegree();
         assertThat(backUp).isEqualTo(start);
     }

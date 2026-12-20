@@ -6,19 +6,18 @@ package ta4jexamples.datasources.http;
 import java.net.http.HttpResponse;
 
 /**
- * Default implementation of {@link HttpResponseWrapper} that delegates to a
- * {@link HttpResponse}.
+ * 将 {@link HttpResponseWrapper} 的默认实现委托给 {@link HttpResponse}。
  *
- * @param <T> the response body type
+ * @param <T> 响应体类型
  */
 public class DefaultHttpResponseWrapper<T> implements HttpResponseWrapper<T> {
 
     private final HttpResponse<T> httpResponse;
 
     /**
-     * Creates a new wrapper around the specified HttpResponse.
+     * 为指定的 HttpResponse 创建一个新的包装层。
      *
-     * @param httpResponse the HttpResponse to wrap
+     * @param httpResponse HttpResponse 到结束
      */
     public DefaultHttpResponseWrapper(HttpResponse<T> httpResponse) {
         this(new ResponseConfig<>(validatedHttpResponse(httpResponse)));

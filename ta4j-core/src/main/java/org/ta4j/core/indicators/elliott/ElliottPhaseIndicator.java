@@ -11,22 +11,18 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Tracks the current Elliott wave phase by reusing cached swing history.
+ * 通过重用缓存的波动历史记录，追踪当前艾略特波浪阶段。
  *
  * <p>
- * The indicator produces {@link ElliottPhase} values representing the latest
- * impulsive or corrective wave. Helper accessors expose the impulse and
- * corrective segments so that trading rules can assert higher level structure
- * before acting.
+ * 该指标会生成 {@link ElliottPhase}
+ * 值，代表最新的冲动性或修正性波动。辅助属性可以揭示冲动性和修正性阶段，从而使交易规则在采取行动之前能够明确更高层次的结构。
  *
  * <p>
- * Use this indicator when you need a single, deterministic phase label per bar
- * (for rules or visual overlays). For multiple alternative interpretations, use
- * {@link ElliottScenarioIndicator} instead.
+ * 在您需要为每根 K 线提供一个明确的阶段标签时，可以使用此指标（适用于规则或可视化界面）。如果有多重不同的解释方式，请使用
+ * {@link ElliottScenarioIndicator}。
  *
  * <p>
- * A phase depends only on the swing snapshot at the requested index. Historical
- * phases are evaluated on demand, without prefilling unrelated earlier bars.
+ * 一个阶段仅取决于请求索引时的波段快照。历史阶段可根据需求进行评估，无需预先填充不相关的早期 K 线。
  *
  * @since 0.22.0
  */
@@ -39,7 +35,7 @@ public class ElliottPhaseIndicator extends CachedIndicator<ElliottPhase> {
     private static final int CORRECTION_LENGTH = 3;
 
     /**
-     * @param swingIndicator swing source used for detecting Elliott phases
+     * @param swingIndicator 用于检测艾略特阶段的分振源
      * @since 0.22.0
      */
     public ElliottPhaseIndicator(final ElliottSwingIndicator swingIndicator) {
@@ -47,8 +43,8 @@ public class ElliottPhaseIndicator extends CachedIndicator<ElliottPhase> {
     }
 
     /**
-     * @param swingIndicator     swing source used for detecting Elliott phases
-     * @param fibonacciValidator validator responsible for Fibonacci conformance
+     * @param swingIndicator     用于检测艾略特阶段的分振源
+     * @param fibonacciValidator 负责斐波那契一致性验证的验证器
      * @since 0.22.0
      */
     public ElliottPhaseIndicator(final ElliottSwingIndicator swingIndicator,
@@ -100,8 +96,8 @@ public class ElliottPhaseIndicator extends CachedIndicator<ElliottPhase> {
     }
 
     /**
-     * @param index bar index
-     * @return immutable impulse swings considered for the phase at {@code index}
+     * @param index K 线索引
+     * @return 在 {@code index} 阶段，考虑不可改变的波动趋势
      * @since 0.22.0
      */
     public List<ElliottSwing> impulseSwings(final int index) {
@@ -113,8 +109,8 @@ public class ElliottPhaseIndicator extends CachedIndicator<ElliottPhase> {
     }
 
     /**
-     * @param index bar index
-     * @return immutable corrective swings considered for the phase at {@code index}
+     * @param index K 线索引
+     * @return 在 {@code index} 阶段考虑不可改变的修正波动。
      * @since 0.22.0
      */
     public List<ElliottSwing> correctiveSwings(final int index) {
@@ -131,8 +127,8 @@ public class ElliottPhaseIndicator extends CachedIndicator<ElliottPhase> {
     }
 
     /**
-     * @param index bar index
-     * @return {@code true} once five waves are confirmed
+     * @param index K 线索引
+     * @return {@code true}：一旦确认了五个波段
      * @since 0.22.0
      */
     public boolean isImpulseConfirmed(final int index) {
@@ -144,9 +140,8 @@ public class ElliottPhaseIndicator extends CachedIndicator<ElliottPhase> {
     }
 
     /**
-     * @param index bar index
-     * @return {@code true} once the corrective sequence satisfies A-B-C
-     *         requirements
+     * @param index K 线索引
+     * @return {@code true} 当修正序列满足A-B-C 要求时
      * @since 0.22.0
      */
     public boolean isCorrectiveConfirmed(final int index) {
@@ -158,7 +153,7 @@ public class ElliottPhaseIndicator extends CachedIndicator<ElliottPhase> {
     }
 
     /**
-     * @return underlying swing indicator used for phase detection
+     * @return 用于相位检测的底层波段指标
      * @since 0.22.0
      */
     public ElliottSwingIndicator getSwingIndicator() {
@@ -176,7 +171,7 @@ public class ElliottPhaseIndicator extends CachedIndicator<ElliottPhase> {
 
     private CycleAssessment assessCycle(final ElliottSwingMetadata metadata) {
         int startIndex = 0;
-        int maxIterations = metadata.size(); // Prevent infinite loops
+        int maxIterations = metadata.size(); // 防止无限循环
         int iterations = 0;
         while (true) {
             if (iterations++ >= maxIterations) {

@@ -29,7 +29,7 @@ public class HeikinAshiBarBuilderTest extends AbstractIndicatorTest<BarSeries, N
                 numFactory.numOf(100), numFactory.numOf(110), numFactory.numOf(95), numFactory.numOf(105),
                 numFactory.numOf(10), numFactory.numOf(1000), 1);
 
-        // No previous HA data: should return bar as-is.
+        // 没有之前的 HA 数据：应返回原始 K 线。
         var resultBar = unit.timePeriod(inputBar.getTimePeriod())
                 .endTime(inputBar.getEndTime())
                 .openPrice(inputBar.getOpenPrice())
@@ -46,7 +46,7 @@ public class HeikinAshiBarBuilderTest extends AbstractIndicatorTest<BarSeries, N
         assertEquals(inputBar.getLowPrice(), resultBar.getLowPrice());
         assertEquals(inputBar.getClosePrice(), resultBar.getClosePrice());
 
-        // Setup for second bar with previous HA data
+        // 基于之前的 HA 数据，准备绘制第二根 K 线
         var builderWithPrevious = new HeikinAshiBarBuilder().previousHeikinAshiOpenPrice(numFactory.numOf(100))
                 .previousHeikinAshiClosePrice(numFactory.numOf(105))
                 .timePeriod(inputBar.getTimePeriod())
@@ -61,7 +61,7 @@ public class HeikinAshiBarBuilderTest extends AbstractIndicatorTest<BarSeries, N
 
         var haBar = builderWithPrevious.build();
 
-        // Heikin-Ashi formula checks
+        // Heikin-Aashi 公式检查
         var haCloseExpected = (numFactory.numOf(100)
                 .plus(numFactory.numOf(110))
                 .plus(numFactory.numOf(95))

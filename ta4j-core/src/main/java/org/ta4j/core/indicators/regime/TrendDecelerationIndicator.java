@@ -16,30 +16,27 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Trend deceleration: the slope of the rolling regression slope of log price,
- * signed so that a trend losing steepness is positive.
+ * 趋势减缓：对数价格滚动回归斜率的坡度，其符号使得趋势失去陡峭性时结果为正。
  *
  * <pre>
- * slope[i]        = OLS slope of ln(price) over bars i - n + 1 .. i
- * acceleration[i] = OLS slope of slope over bars i - n + 1 .. i
+ * slope[i]        = 在 K 线区间 i - n + 1 .. i 内对 ln(price) 做普通最小二乘回归得到的斜率
+ * acceleration[i] = 在 K 线区间 i - n + 1 .. i 内对 slope 做普通最小二乘回归得到的斜率
  * value[i]        = -sign(slope[i]) * acceleration[i]
  * </pre>
  *
  * <p>
- * Positive values mean the current trend, up or down, is flattening; negative
- * values mean it is steepening. Log prices keep the value comparable across
- * assets and price levels (units: log return per bar, per bar). The default
- * window is 20 bars. Values are {@code NaN} during warm-up ({@code 2 * (n - 1)}
- * bars), on a flat slope and on non-positive prices. Sequential reads cost O(1)
- * per bar where {@link SimpleLinearRegressionIndicator} can use its rolling
- * path (typical windows and precisions); otherwise a bar costs O(n).
+ * 正值表示当前趋势，无论是上涨还是下跌，都趋于平缓；负值则表示趋势正在加剧。 对数价格使得不同资产及其价格水平之间的价值具有可比性（单位：每根 K
+ * 线对应的对数收益率）。 默认窗口为 20 根 K 线在预热期，数值为 {@code NaN}（{@code 2 * (n - 1)} 根 K
+ * 线），且价格处于平坦的斜坡上，同时价格为负值。 每根 K 线的顺序读取成本为O(1)，其中
+ * {@link SimpleLinearRegressionIndicator} 可以使用其滚动路径（典型的窗口和精度）；否则，每根 K
+ * 线的读取成本为O(n)。
  *
  * @since 0.30.2
  */
 @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Fail-fast parameter validation is a documented constructor contract; subclassing remains supported.")
 public class TrendDecelerationIndicator extends CachedIndicator<Num> {
 
-    /** Default regression window. */
+    /** 默认回归窗口 */
     public static final int DEFAULT_BAR_COUNT = 20;
 
     private final Indicator<Num> priceIndicator;
@@ -48,9 +45,9 @@ public class TrendDecelerationIndicator extends CachedIndicator<Num> {
     private final transient SimpleLinearRegressionIndicator acceleration;
 
     /**
-     * Creates trend deceleration of close prices with a 20-bar window.
+     * 在 20 根 K 线窗口内，创建关闭价格的趋势减缓现象。
      *
-     * @param series bar series
+     * @param series K 线序列
      * @since 0.30.2
      */
     public TrendDecelerationIndicator(BarSeries series) {
@@ -58,10 +55,10 @@ public class TrendDecelerationIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates trend deceleration of a price indicator.
+     * 创建价格指标的趋势减缓功能。
      *
-     * @param priceIndicator positive price source
-     * @param barCount       regression window for both slopes (at least 2)
+     * @param priceIndicator 正向价格来源
+     * @param barCount       两个斜率的回归窗口（至少 2）
      * @since 0.30.2
      */
     public TrendDecelerationIndicator(Indicator<Num> priceIndicator, int barCount) {
@@ -90,10 +87,10 @@ public class TrendDecelerationIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the regression slope of log price at an index.
+     * 返回对数价格与索引的回归斜率
      *
-     * @param index bar index
-     * @return slope in log return per bar, or {@code NaN} during warm-up
+     * @param index K 线索引
+     * @return 每根 K 线中的对数收益率斜率，或在预热期间为 {@code NaN}
      * @since 0.30.2
      */
     public Num slope(int index) {
@@ -114,7 +111,7 @@ public class TrendDecelerationIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the price source
+     * @return 价格来源
      * @since 0.30.2
      */
     public Indicator<Num> getPriceIndicator() {
@@ -122,7 +119,7 @@ public class TrendDecelerationIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the regression window
+     * @return 回归窗口。
      * @since 0.30.2
      */
     public int getBarCount() {
@@ -134,7 +131,7 @@ public class TrendDecelerationIndicator extends CachedIndicator<Num> {
         return getClass().getSimpleName() + " barCount: " + barCount;
     }
 
-    /** Natural log of a positive price; {@code NaN} otherwise. */
+    /** 正价格的自然对数；否则为 {@code NaN} */
     private static final class LogPrice extends CachedIndicator<Num> {
 
         private final Indicator<Num> price;

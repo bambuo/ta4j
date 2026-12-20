@@ -19,18 +19,12 @@ import org.ta4j.core.indicators.statistics.event.EventSynchronizationIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Objective functions integrating the advanced relationship metrics (event
- * synchronization, lead/lag correlation, dynamic time warping, and event mutual
- * information) with the unified parameter search workflow.
+ * 将高级关系指标（事件同步、领先/滞后相关性、动态时间扭曲以及事件互信息）与统一的参数搜索工作流相结合的客观函数。
  *
  * <p>
- * The searched indicator arrives from the workflow's candidate factory; each
- * factory only takes the {@link Function} that builds the reference (or target)
- * indicator from a window sub-series. Reference builders are applied to exactly
- * the evaluation window's sub-series, so no evaluation can read bars outside
- * its window (leakage isolation). Undefined results are reported as failed
- * evaluations with a factual reason instead of silently ranking {@code NaN}
- * values.
+ * 被搜索的指标从工作流中的候选工厂中传来；每个工厂只处理构建参考（或目标）指标的 {@link Function}，该指标来自一个窗口子系列。
+ * 引用构建器仅应用于评估窗口的子序列，因此没有任何评估能够读取其窗口之外的 K 线。 未定义的结果会被报告为失败的评估，并附带一个实际原因，而不是默默地排名
+ * {@code NaN} 值。
  * </p>
  *
  * @since 0.24.2
@@ -41,17 +35,14 @@ final class RelationshipObjectives {
     }
 
     /**
-     * Maximizes the event-synchronization F1 score between a predicted event stream
-     * and a reference event stream over a rolling window.
+     * 在滚动窗口内，最大化预测事件流与参考事件流之间的事件同步F1 分数。
      *
-     * @param referenceBuilder builds the reference-event indicator from a window
-     *                         sub-series
-     * @param barCount         rolling window size in bars
-     * @param toleranceBars    symmetric event-matching tolerance in bars,
-     *                         {@code >= 0}
-     * @return objective function over the predicted-event indicator
-     * @throws NullPointerException     if the reference builder is null
-     * @throws IllegalArgumentException if {@code barCount <= 0} or
+     * @param referenceBuilder 构建基于窗口子序列的参考事件指标
+     * @param barCount         以 K 线表示的滚动窗口大小
+     * @param toleranceBars    K 线中的对称事件匹配容差，{@code >= 0}
+     * @return 在预测事件指标上定义目标函数
+     * @throws NullPointerException     如果引用构建器为 null
+     * @throws IllegalArgumentException 如果 {@code barCount <= 0} 或
      *                                  {@code toleranceBars < 0}
      * @since 0.24.2
      */
@@ -88,24 +79,21 @@ final class RelationshipObjectives {
     }
 
     /**
-     * Maximizes the absolute lead/lag correlation between a searched indicator and
-     * a reference indicator over a rolling window.
+     * 最大化搜索指标与参考指标在滚动窗口中的绝对领先/滞后相关性。
      *
      * <p>
-     * The lag is selected by
+     * 滞后值由
      * {@link LeadLagCorrelationIndicator.LagSelectionPolicy#MAXIMUM_ABSOLUTE_CORRELATION}
-     * and the score is the absolute value of that correlation; the signed
-     * correlation is reported in the {@code selectedCorrelation} metric.
+     * 选择，其得分是该相关性的绝对值；有符号的相关性在 {@code selectedCorrelation} 指标中有所报告。
      * </p>
      *
-     * @param referenceBuilder builds the reference indicator from a window
-     *                         sub-series
-     * @param barCount         aligned-sample window size in bars
-     * @param minimumLag       inclusive lower lag bound
-     * @param maximumLag       inclusive upper lag bound
-     * @return objective function over the searched indicator
-     * @throws NullPointerException     if the reference builder is null
-     * @throws IllegalArgumentException if {@code barCount < 2} or
+     * @param referenceBuilder 构建基于窗口子序列的参考指标
+     * @param barCount         以 K 线表示的 K 线中的对齐样本窗口大小
+     * @param minimumLag       包含性的较低延迟界限
+     * @param maximumLag       包含性的上界限制
+     * @return 搜索指标的目标函数
+     * @throws NullPointerException     如果引用构建器为 null
+     * @throws IllegalArgumentException 如果 {@code barCount < 2} 或
      *                                  {@code minimumLag > maximumLag}
      * @since 0.24.2
      */
@@ -161,17 +149,14 @@ final class RelationshipObjectives {
     }
 
     /**
-     * Minimizes the dynamic time warping distance between a searched indicator and
-     * a reference indicator over a rolling window.
+     * 最小化搜索指标与参考指标在滚动窗口期间的动态时间扭曲距离。
      *
-     * @param referenceBuilder builds the reference indicator from a window
-     *                         sub-series
-     * @param barCount         rolling window size in bars
-     * @param config           distance configuration
-     * @return objective function over the searched indicator
-     * @throws NullPointerException     if the reference builder or the config is
-     *                                  null
-     * @throws IllegalArgumentException if {@code barCount < 2}
+     * @param referenceBuilder 构建基于窗口子序列的参考指标
+     * @param barCount         以 K 线表示的滚动窗口大小
+     * @param config           距离配置
+     * @return 搜索指标的目标函数
+     * @throws NullPointerException     如果引用构建器或配置为 null
+     * @throws IllegalArgumentException 如果 {@code barCount < 2}
      * @since 0.24.2
      */
     static ParameterResearch.ObjectiveFunction<Indicator<Num>> dynamicTimeWarpingDistance(
@@ -201,16 +186,13 @@ final class RelationshipObjectives {
     }
 
     /**
-     * Maximizes the mutual information between a searched continuous predictor and
-     * a Boolean event target over an explicit bar window.
+     * 在指定的 K 线窗口内，最大化搜索到的连续预测变量与布尔事件目标之间的互信息。
      *
-     * @param targetBuilder builds the Boolean event-target indicator from a window
-     *                      sub-series
-     * @param config        binning and target-window configuration
-     * @param useNormalized whether to score the normalized mutual information
-     *                      instead of the raw mutual information in nats
-     * @return objective function over the predictor indicator
-     * @throws NullPointerException if the target builder or the config is null
+     * @param targetBuilder 从窗口子序列构建布尔事件目标指标
+     * @param config        分箱和目标窗口配置
+     * @param useNormalized 是否使用归一化的互信息而不是原始互信息来评分
+     * @return 预测指标上的目标函数
+     * @throws NullPointerException 如果目标构建器或配置为空
      * @since 0.24.2
      */
     static ParameterResearch.ObjectiveFunction<Indicator<Num>> eventMutualInformation(

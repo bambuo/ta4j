@@ -21,14 +21,14 @@ public class BandIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
     private BarSeries series;
 
     /**
-     * Creates a new BandIndicatorTest instance.
+     * 创建一个新的 BandIndicatorTest 实例。
      */
     public BandIndicatorTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -38,7 +38,7 @@ public class BandIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
     }
 
     /**
-     * Verifies that compute upper and lower bands.
+     * 验证计算上下带的范围。
      */
     @Test
     public void shouldComputeUpperAndLowerBands() {
@@ -57,7 +57,7 @@ public class BandIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
     }
 
     /**
-     * Verifies that propagate na nfrom inputs.
+     * 验证输入中的 NaN 会传播到结果。
      */
     @Test
     public void shouldPropagateNaNFromInputs() {
@@ -69,7 +69,7 @@ public class BandIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
     }
 
     /**
-     * Verifies that round trip serialize and deserialize.
+     * 验证往返序列化与反序列化功能是否正常。
      */
     @Test
     public void shouldRoundTripSerializeAndDeserialize() {

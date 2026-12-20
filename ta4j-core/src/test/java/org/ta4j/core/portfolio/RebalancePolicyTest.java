@@ -45,7 +45,7 @@ public class RebalancePolicyTest {
     @Test
     public void driftBandComparesAchievedWithTargetWeightsIncludingCash() {
         NumFactory num = TEN_BARS.numFactory();
-        // One ALPHA unit at price 1 plus 1 cash: 50% invested against a 60% target.
+        // 在价格 1 的基础上增加 1 个 ALPHA 单位，同时投入 50%的资金，目标为 60%。
         RebalancePolicy.Context context = context(TEN_BARS, 0, num.one(), num.one());
 
         assertNumEquals(0.5, context.getAssetWeight("ALPHA"));
@@ -69,8 +69,7 @@ public class RebalancePolicyTest {
 
     @Test
     public void firstBarOfMonthUsesAlignedTimestampsAndMidnightBarEnds() {
-        // Daily bars ending at midnight: the bar ending 2026-02-01T00:00 covers January
-        // 31.
+        // 午夜结束的日线：2026-02-01T00:00 结束的日线涵盖 1 月 31 日。
         PortfolioSeries dailyBars = new PortfolioSeries(dailySeries("2026-01-30T00:00:00Z", 5));
 
         assertEquals(List.of(0, 3), selected(RebalancePolicy.firstBarOf(ChronoUnit.MONTHS, ZoneOffset.UTC), dailyBars));
@@ -92,7 +91,7 @@ public class RebalancePolicyTest {
         return indexes;
     }
 
-    /** ALPHA holds {@code units} at the bar's close price with a 60% target. */
+    /** ALPHA 在 K 线收盘时持有 {@code units}，目标持仓比例为 60%。 */
     private static RebalancePolicy.Context context(PortfolioSeries series, int index, Num units, Num cash) {
         Num price = series.getClosePrice(series.getAssets().getFirst(), index);
         Num value = cash.plus(price.multipliedBy(units));

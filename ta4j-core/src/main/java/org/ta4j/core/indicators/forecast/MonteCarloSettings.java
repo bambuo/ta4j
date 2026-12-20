@@ -8,18 +8,16 @@ import java.util.Objects;
 import java.util.TreeSet;
 
 /**
- * Technique-independent Monte Carlo forecast settings.
+ * 与技术无关的蒙特卡洛预测设置。
  *
  * <p>
- * Every forecast simulates {@code iterationCount} paths of {@code horizon}
- * steps and holds one terminal value per path, so both settings are bounded: at
- * most {@value #MAX_HORIZON} bars, {@value #MAX_ITERATION_COUNT} paths and
- * {@value #MAX_PATH_STEPS} simulated steps per forecast.
+ * 每个预测都模拟了 {@code iterationCount} 条路径，每条路径包含 {@code horizon}
+ * 个步骤，并且每条路径都包含一个终止值。因此，这两种设置都是有限制的：最多 {@value #MAX_HORIZON} 根 K
+ * 线、{@value #MAX_ITERATION_COUNT} 条路径以及 {@value #MAX_PATH_STEPS} 个模拟步骤/预测。
  *
  * <p>
- * Method-specific configuration lives on the
- * {@link org.ta4j.core.analysis.montecarlo.MonteCarloMethod MonteCarloMethod}
- * implementation chosen by the caller.
+ * 特定方法配置保存在调用者选择的 {@link org.ta4j.core.analysis.montecarlo.MonteCarloMethod
+ * MonteCarloMethod}实现中。
  */
 record MonteCarloSettings(int horizon, int iterationCount, int lookbackBarCount, long seed,
         List<Double> quantileProbabilities) {

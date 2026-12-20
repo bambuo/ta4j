@@ -14,23 +14,20 @@ import org.ta4j.core.num.Num;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 
 /**
- * Complete output bundle from a walk-forward engine run.
+ * 从“滚动前推”引擎运行中得到完整的输出包。
  *
- * @param <P>                    prediction payload type
- * @param <O>                    realized outcome type
- * @param config                 run configuration
- * @param splits                 fold definitions
- * @param snapshots              captured prediction snapshots
- * @param observationsByHorizon  observations grouped by horizon
- * @param globalMetricsByHorizon metric map grouped by horizon then metric name
- * @param foldMetricsByHorizon   metric map grouped by horizon, fold id, and
- *                               metric name
- * @param leakageAudit           leakage audit traces
- * @param runtimeReport          runtime summary
- * @param manifest               reproducibility manifest
- * @param foldFailures           per-fold execution failures encountered during
- *                               the run; healthy folds remain fully represented
- *                               in the other components
+ * @param <P>                    预测结果载荷类型
+ * @param <O>                    实现的结果类型
+ * @param config                 运行配置
+ * @param splits                 折定义
+ * @param snapshots              捕获预测快照
+ * @param observationsByHorizon  按时间范围分组的观察结果
+ * @param globalMetricsByHorizon 按时间范围分组的度量图，然后是度量名称
+ * @param foldMetricsByHorizon   按时间范围、折 ID 和指标名称进行分组的指标映射
+ * @param leakageAudit           泄漏审计痕迹
+ * @param runtimeReport          运行摘要
+ * @param manifest               可重复性声明
+ * @param foldFailures           在运行过程中遇到的每折执行失败情况；健康的折痕在其他组件中仍然得到完整体现。
  * @since 0.22.4
  */
 public record WalkForwardRunResult<P, O>(WalkForwardConfig config, List<WalkForwardSplit> splits,
@@ -41,18 +38,17 @@ public record WalkForwardRunResult<P, O>(WalkForwardConfig config, List<WalkForw
         List<FoldFailure> foldFailures) {
 
     /**
-     * Creates a validated run result with no recorded fold failures.
+     * 创建一个经过验证的运行结果，没有记录到失败次数。
      *
-     * @param config                 run configuration
-     * @param splits                 fold definitions
-     * @param snapshots              captured prediction snapshots
-     * @param observationsByHorizon  observations grouped by horizon
-     * @param globalMetricsByHorizon metric map grouped by horizon then metric name
-     * @param foldMetricsByHorizon   metric map grouped by horizon, fold id, and
-     *                               metric name
-     * @param leakageAudit           leakage audit traces
-     * @param runtimeReport          runtime summary
-     * @param manifest               reproducibility manifest
+     * @param config                 运行配置
+     * @param splits                 折定义
+     * @param snapshots              捕获预测快照
+     * @param observationsByHorizon  按时间范围分组的观察结果
+     * @param globalMetricsByHorizon 按时间范围分组的度量图，然后是度量名称
+     * @param foldMetricsByHorizon   按时间范围、折 ID 和指标名称进行分组的指标映射
+     * @param leakageAudit           泄漏审计痕迹
+     * @param runtimeReport          运行摘要
+     * @param manifest               可重复性声明
      * @since 0.22.4
      */
     public WalkForwardRunResult(WalkForwardConfig config, List<WalkForwardSplit> splits,
@@ -66,7 +62,7 @@ public record WalkForwardRunResult<P, O>(WalkForwardConfig config, List<WalkForw
     }
 
     /**
-     * Creates a validated run result.
+     * 创建经过验证的运行结果。
      */
     public WalkForwardRunResult {
         Objects.requireNonNull(config, "config");
@@ -90,10 +86,10 @@ public record WalkForwardRunResult<P, O>(WalkForwardConfig config, List<WalkForw
     }
 
     /**
-     * Gets global metrics for a single horizon.
+     * 获取单个时域的全局指标
      *
-     * @param horizonBars horizon in bars
-     * @return metrics map
+     * @param horizonBars 以 K 线数量表示的预测期
+     * @return 指标映射
      * @since 0.22.4
      */
     public Map<String, Num> globalMetricsForHorizon(int horizonBars) {
@@ -101,10 +97,10 @@ public record WalkForwardRunResult<P, O>(WalkForwardConfig config, List<WalkForw
     }
 
     /**
-     * Gets fold metrics for a single horizon.
+     * 获取单个时域的折指标。
      *
-     * @param horizonBars horizon in bars
-     * @return fold metric map
+     * @param horizonBars 以 K 线数量表示的预测期
+     * @return 各折的指标映射
      * @since 0.22.4
      */
     public Map<String, Map<String, Num>> foldMetricsForHorizon(int horizonBars) {
@@ -112,7 +108,7 @@ public record WalkForwardRunResult<P, O>(WalkForwardConfig config, List<WalkForw
     }
 
     /**
-     * @return holdout split, if present
+     * @return 持有股份拆分，如存在
      * @since 0.22.4
      */
     public Optional<WalkForwardSplit> holdoutSplit() {
@@ -120,20 +116,18 @@ public record WalkForwardRunResult<P, O>(WalkForwardConfig config, List<WalkForw
     }
 
     /**
-     * Audit record capturing decision and evaluation-window boundaries for leakage
-     * checks.
+     * 审计记录，记录决策和评估窗口的边界，以便进行泄漏检查。
      *
-     * @param foldId            fold id
-     * @param decisionIndex     prediction decision index
-     * @param visibleStartIndex lower bound of visible series for prediction
-     * @param visibleEndIndex   upper bound of visible series for prediction
-     * @param labelStartIndex   start index of realized label window
-     * @param labelEndIndex     end index of realized label window
-     * @param horizonBars       horizon in bars
-     * @param withinFoldBounds  whether the label window is fully inside the fold
-     *                          test
-     * @param holdout           whether the snapshot belongs to holdout
-     * @param note              diagnostic note
+     * @param foldId            折 ID。
+     * @param decisionIndex     预测决策索引
+     * @param visibleStartIndex 用于预测的可见序列的下限。
+     * @param visibleEndIndex   用于预测的可见序列的上限。
+     * @param labelStartIndex   实现标签窗口的起始索引
+     * @param labelEndIndex     实现标签窗口的结束索引。
+     * @param horizonBars       以 K 线数量表示的预测期
+     * @param withinFoldBounds  标签窗口是否完全位于折测试范围内。
+     * @param holdout           该快照是否属于持有期
+     * @param note              诊断说明
      * @since 0.22.4
      */
     public record LeakageAudit(String foldId, int decisionIndex, int visibleStartIndex, int visibleEndIndex,
@@ -142,21 +136,18 @@ public record WalkForwardRunResult<P, O>(WalkForwardConfig config, List<WalkForw
     }
 
     /**
-     * Records one fold whose execution failed while other independent folds
-     * completed successfully. Failed folds are isolated: their absence never
-     * invalidates the healthy folds' snapshots, observations, metrics, or runtime
-     * details carried in the same result.
+     * 记录了一组执行失败的折，而其他独立的折则成功完成。失败的折被隔离：它们的缺失并不会影响同一结果中携带的健康折的快照、观察结果、指标或运行细节。
      *
-     * @param foldId    fold identifier
-     * @param foldOrder zero-based fold order in split iteration order
-     * @param message   human-readable failure description
-     * @param cause     underlying failure cause
+     * @param foldId    折标识符
+     * @param foldOrder 零基拆分订单，按迭代顺序执行
+     * @param message   易于理解的错误描述。
+     * @param cause     潜在的故障原因
      * @since 0.24.2
      */
     public record FoldFailure(String foldId, int foldOrder, String message, Throwable cause) {
 
         /**
-         * Creates a validated fold failure record.
+         * 创建一个经过验证的失败记录。
          *
          * @since 0.24.2
          */
@@ -172,9 +163,9 @@ public record WalkForwardRunResult<P, O>(WalkForwardConfig config, List<WalkForw
         }
 
         /**
-         * Exposes the captured failure cause for diagnostics.
+         * 为诊断提供捕获的失败原因。
          *
-         * @return the captured failure cause
+         * @return 捕获的失败原因
          * @since 0.24.2
          */
         @Override

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Validates the Linux OpenCL acceleration classifier inside a PoCL container.
-# Usage: validate-opencl-linux.sh <repo-root> <x86_64|aarch64> [--benchmark]
-# Exit code is non-zero on any failure.
+# 在PoCL容器内部验证Linux OpenCL加速分类器。
+# 用法：validate-opencl-linux.sh <repo-root> <x86_64|aarch64> [--benchmark]
+# 任何失败情况下，退出代码均为非零。
 set -euo pipefail
 
 usage() {

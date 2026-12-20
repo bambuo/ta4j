@@ -26,13 +26,10 @@ import ta4jexamples.datasources.YahooFinanceHttpBarSeriesDataSource;
 import ta4jexamples.datasources.YahooFinanceHttpBarSeriesDataSource.YahooFinanceInterval;
 
 /**
- * Produces a complete anonymous portfolio analytics report from adjusted YTD
- * market data.
+ * 从调整后的年度市场数据中生成一份完整的匿名投资组合分析报告。
  *
  * <p>
- * The report contains annotated price and return heatmaps, complete-linkage
- * dendrograms, equal-weight and minimum-variance allocations, CSV tables, HTML,
- * and a prompt for optional external AI analysis.
+ * 该报告包含注释的价格和收益热力图、完全关联树状图、等权重分配和最小方差分配、CSV 表格、HTML 格式，以及用于可选的外部 AI 分析的提示。
  * </p>
  *
  * @since 0.25.1
@@ -57,8 +54,7 @@ public final class DiversifiedPortfolioAnalysis {
             equalInputs.add(new WeightedValue<>(asset, series.numFactory().one()));
         }
         PortfolioAllocation equalWeight = new PortfolioAllocation(equalInputs);
-        // Ledoit-Wolf shrinkage is the default covariance estimate; it keeps the
-        // short year-to-date window from over-concentrating the allocation.
+        // Ledoit-Wolf 收缩法是一种默认的协方差估计方法；它避免了由于年度数据集中导致分配过度集中的问题。
         PortfolioAllocation minimumVariance = new MinimumVarianceOptimizer(series).optimize();
         double maximumAssetWeight = 0.25;
         PortfolioAllocation cappedMinimumVariance = new MinimumVarianceOptimizer(series, maximumAssetWeight).optimize();

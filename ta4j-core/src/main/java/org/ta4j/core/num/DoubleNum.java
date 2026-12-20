@@ -9,15 +9,14 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 
 /**
- * Representation of {@link Double}. High performance, lower precision.
+ * {@link Double} 的表示形式：高性能，但精度较低。
  *
  * *
  * <p>
- * It uses a precision of up to {@value #EPS} decimal places.
+ * 它使用的精度可达 {@value #EPS} 位小数。
  *
  * <p>
- * <b>API note:</b> The delegate should never become a NaN value. No self NaN
- * checks are provided.
+ * <b>API 说明：</b> 该委托对象不应成为 NaN 类型的值。不提供任何自 NaN 检查。
  * </p>
  */
 public class DoubleNum implements Num {
@@ -32,7 +31,7 @@ public class DoubleNum implements Num {
     public static final DoubleNum HUNDRED = DoubleNum.valueOf(100);
     public static final DoubleNum THOUSAND = DoubleNum.valueOf(1000);
 
-    private final static double EPS = 0.00001; // precision
+    private final static double EPS = 0.00001; // 精确度
     private final double delegate;
 
     private DoubleNum(final double val) {
@@ -40,78 +39,76 @@ public class DoubleNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code String}.
+     * 返回给定 {@code String} 的 {@code Num} 版本
      *
-     * @param val the number
-     * @return the {@code Num}
+     * @param val 数值
+     * @return {@code Num}
      */
     public static DoubleNum valueOf(final String val) {
         return new DoubleNum(Double.parseDouble(val));
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code Number}.
+     * 返回给定 {@code Number} 的 {@code Num} 版本
      *
-     * @param val the number
-     * @return the {@code Num}
+     * @param val 数值
+     * @return {@code Num}
      */
     public static DoubleNum valueOf(final Number val) {
         return new DoubleNum(val.doubleValue());
     }
 
     /**
-     * Returns a {@code DoubleNum} version of the given {@code DecimalNum}.
+     * 返回给定 {@code DecimalNum} 的 {@code DoubleNum} 版本
      *
      * <p>
-     * <b>Warning:</b> The {@code Num} returned may have inaccuracies.
+     * <b>警告：</b> 返回的 {@code Num} 可能存在不准确之处。
      *
-     * @param val the number
-     * @return the {@code Num} whose value is equal to or approximately equal to the
-     *         value of {@code val}.
+     * @param val 数值
+     * @return {@code Num} 的值等于或近似等于 {@code val} 的值。
      */
     public static DoubleNum valueOf(final DecimalNum val) {
         return valueOf(val.toString());
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code int}.
+     * 返回给定 {@code int} 的 {@code Num} 版本
      *
-     * @param val the number
-     * @return the {@code Num}
+     * @param val 数值
+     * @return {@code Num}
      */
     public static DoubleNum valueOf(final int val) {
         return new DoubleNum(val);
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code long}.
+     * 返回给定 {@code long} 的 {@code Num} 版本
      *
-     * @param val the number
-     * @return the {@code Num}
+     * @param val 数值
+     * @return {@code Num}
      */
     public static DoubleNum valueOf(final long val) {
         return new DoubleNum(val);
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code short}.
+     * 返回给定 {@code short} 的 {@code Num} 版本
      *
-     * @param val the number
-     * @return the {@code Num}
+     * @param val 数值
+     * @return {@code Num}
      */
     public static DoubleNum valueOf(final short val) {
         return new DoubleNum(val);
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code float}.
+     * 返回给定 {@code float} 的 {@code Num} 版本
      *
      * <p>
-     * <b>Warning:</b> The {@code Num} returned may have inaccuracies.
+     * <b>警告：</b> 返回的 {@code Num} 可能存在不准确之处。
      *
-     * @param val the number
-     * @return the {@code Num} whose value is equal to or approximately equal to the
-     *         value of {@code val}.
+     * @param val 数值
+     * @return {@code Num} 的值等于或近似等于 {@code val} 的值。
      */
     public static DoubleNum valueOf(final float val) {
         return new DoubleNum(val);

@@ -34,8 +34,7 @@ public class RunWindowBarSeriesTest {
         AtomicBoolean armed = new AtomicBoolean();
         AtomicInteger outermostLeases = new AtomicInteger();
         AtomicReference<Runnable> writer = new AtomicReference<>();
-        // Lets a feed writer slip in before the second outermost read lease of an
-        // armed call, i.e. between two reads that were not taken under one lease.
+        // 允许在武装呼叫的最外层读取租约之前的第二个读取租约中插入一个 feed writer，即在不属于同一个读取租约的两个读取之间。
         ReentrantReadWriteLock lock = new ReentrantReadWriteLock() {
             private final ReadLock interleavingReadLock = new ReadLock(this) {
                 @Override
@@ -64,8 +63,7 @@ public class RunWindowBarSeriesTest {
         List<Bar> bars = window.getBarData();
         armed.set(false);
 
-        // Bars and removal count come from one snapshot, so a concurrent append
-        // that evicts the first bar cannot shift the cut off the run window's end.
+        // K 线和移除计数来自同一个快照，因此，在运行窗口末端同时进行的追加操作不会改变运行窗口的截止时间。
         assertEquals(windowBars, bars);
     }
 
@@ -79,8 +77,7 @@ public class RunWindowBarSeriesTest {
         BarSeriesChangeSnapshot snapshot = window.getBarSeriesChangeSnapshot(revision);
         BarSeriesChangeSnapshot source = delegate.getBarSeriesChangeSnapshot(revision);
 
-        // The source knows exactly which bar changed, where a coarse default would
-        // report the whole history as changed from index 0.
+        // 源系统能够准确识别具体是哪一根 K 线发生了变化，而粗略的默认方式则会将整个历史数据中的所有 K 线都视为发生了变化，从索引 0 开始。
         assertEquals(new BarSeriesChangeSnapshot(source.revision(), 1, source.removedThroughIndex(),
                 source.maximumBarCount(), 3), snapshot);
     }

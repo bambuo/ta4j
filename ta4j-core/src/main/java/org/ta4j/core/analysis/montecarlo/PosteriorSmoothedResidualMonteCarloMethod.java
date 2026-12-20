@@ -16,24 +16,21 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Posterior parameter uncertainty over another technique's residual shape,
- * behind
- * {@link NormalInverseGammaForecastMethod#overResiduals(MonteCarloMethod)}.
+ * 在另一种技术的残差形状方面的后验参数不确定性，位于
+ * {@link NormalInverseGammaForecastMethod#overResiduals(MonteCarloMethod)} 之后。
  *
  * <p>
- * The residual technique is read as constant-volatility paths
- * {@code h * drift + volatility * shocks}; each sample is standardized back to
- * {@code shocks} and re-composed with one posterior draw {@code (mu, sigma)}
- * from {@link NormalInverseGammaForecastMethod#posterior(MonteCarloContext)}
- * and {@link NormalInverseGammaForecastMethod#drawParameters}:
+ * 这种残差技术被理解为恒定波动路径 {@code h * drift + volatility * shocks}；每个样本都被标准化回
+ * {@code shocks}，并通过从
+ * {@link NormalInverseGammaForecastMethod#posterior(MonteCarloContext)} 和
+ * {@link NormalInverseGammaForecastMethod#drawParameters} 中抽取的后验分布
+ * {@code (mu, sigma)} 进行重新组合：
  *
  * <pre>
  * path = h * mu + sigma * (sample - h * drift) / volatility
  * </pre>
  *
- * The forecast is unstable when the residual technique breaks the seam contract
- * or the posterior cannot be fitted. A zero-scale posterior produces the
- * deterministic posterior-mean terminal return.
+ * 当残差技术打破接缝合约或后验无法拟合时，预测结果不稳定。零级后验会产生确定性的后验均值终端收益率。
  */
 final class PosteriorSmoothedResidualMonteCarloMethod implements MonteCarloMethod {
 
@@ -99,8 +96,7 @@ final class PosteriorSmoothedResidualMonteCarloMethod implements MonteCarloMetho
             }
             Num residualPath = residualSample.minus(driftPath).dividedBy(volatility);
             if (!Num.isFinite(residualPath)) {
-                // Finite endpoints can overflow before division makes the
-                // standardized difference representable. Narrow only afterwards.
+                // 有限端点在除法运算无法表示标准化差异之前可能会溢出。之后则仅限窄范围。
                 BigDecimal difference = residualSample.bigDecimalValue()
                         .subtract(drift.bigDecimalValue().multiply(BigDecimal.valueOf(context.horizon())));
                 residualPath = numFactory

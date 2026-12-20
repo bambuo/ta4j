@@ -9,48 +9,39 @@ import org.ta4j.core.serialization.ComponentDescriptor;
 import org.ta4j.core.serialization.StrategySerialization;
 
 /**
- * A {@code Strategy} (also called "trading strategy") is a pair of
- * complementary (entry and exit) {@link Rule rules}. It may recommend to enter
- * or to exit. Recommendations are based respectively on the entry rule or on
- * the exit rule.
+ * {@code Strategy}（交易策略）由两条相互配合的 {@link Rule 规则} 组成。开仓规则决定是否建议开仓，平仓规则决定是否建议平仓。
  *
  * <p>
- * In ta4j, a strategy is evaluated bar by bar during a backtest (via
- * {@code BarSeriesManager} or {@code BacktestExecutor}) or in real-time. It
- * signals {@code shouldEnter} or {@code shouldExit} based on the current index
- * and trading record. Strategies can be composed using logical operators like
- * {@link #and(Strategy)} or {@link #or(Strategy)}.
+ * ta4j 通过 {@code BarSeriesManager} 或 {@code BacktestExecutor} 在回测中逐根 K
+ * 线评估策略，也支持实时评估。策略根据当前索引和交易记录，通过 {@code shouldEnter} 或 {@code shouldExit}
+ * 给出开仓或平仓信号。可用 {@link #and(Strategy)}、{@link #or(Strategy)} 等逻辑运算组合策略。
  * </p>
  *
  * <p>
- * Live-evaluation reminder: ta4j evaluates whatever bar state you provide at
- * {@code index}. If your integration replaces the last bar as new ticks arrive,
- * strategy decisions are evaluated against that still-forming bar (live
- * candle). If your integration evaluates only after appending a finished bar,
- * decisions are based on closed candles.
+ * 实盘评估时，ta4j 使用调用方在 {@code index} 处提供的 K 线状态。若每收到一笔行情就替换最后一根 K 线，策略会依据仍在形成的实时 K
+ * 线做出判断。若只在追加完整 K 线后评估，则依据已收盘的 K 线做出判断。
  * </p>
  */
 public interface Strategy {
 
     /**
-     * @return the name of the strategy
+     * @return 策略名称
      */
     String getName();
 
     /**
-     * @return the entry rule
+     * @return 开仓规则
      */
     Rule getEntryRule();
 
     /**
-     * Returns the starting trade type for this strategy.
+     * 返回此策略的开仓交易类型。
      *
      * <p>
-     * Defaults to {@link TradeType#BUY} (long-only). Override when the strategy is
-     * meant to run in short-only mode.
+     * 默认为 {@link TradeType#BUY}（仅做多）。只做空的策略应重写此方法。
      * </p>
      *
-     * @return starting trade type
+     * @return 开仓交易类型
      * @since 0.22.2
      */
     default TradeType getStartingType() {
@@ -58,68 +49,63 @@ public interface Strategy {
     }
 
     /**
-     * @return the exit rule
+     * @return 平仓规则
      */
     Rule getExitRule();
 
     /**
-     * @param strategy the other strategy
-     * @return the AND combination of two {@link Strategy strategies}
+     * @param strategy 另一个策略
+     * @return 两个 {@link Strategy 策略} 按逻辑与组合后的策略
      */
     Strategy and(Strategy strategy);
 
     /**
-     * @param strategy the other strategy
-     * @return the OR combination of two {@link Strategy strategies}
+     * @param strategy 另一个策略
+     * @return 两个 {@link Strategy 策略} 按逻辑或组合后的策略
      */
     Strategy or(Strategy strategy);
 
     /**
-     * @param name         the name of the strategy
-     * @param strategy     the other strategy
-     * @param unstableBars the number of first bars in a bar series that this
-     *                     strategy ignores
-     * @return the AND combination of two {@link Strategy strategies}
+     * @param name         策略名称
+     * @param strategy     另一个策略
+     * @param unstableBars 策略从序列起始处忽略的 K 线数量
+     * @return 两个 {@link Strategy 策略} 按逻辑与组合后的策略
      */
     Strategy and(String name, Strategy strategy, int unstableBars);
 
     /**
-     * @param name         the name of the strategy
-     * @param strategy     the other strategy
-     * @param unstableBars the number of first bars in a bar series that this
-     *                     strategy ignores
-     * @return the OR combination of two {@link Strategy strategies}
+     * @param name         策略名称
+     * @param strategy     另一个策略
+     * @param unstableBars 策略从序列起始处忽略的 K 线数量
+     * @return 两个 {@link Strategy 策略} 按逻辑或组合后的策略
      */
     Strategy or(String name, Strategy strategy, int unstableBars);
 
     /**
-     * @return the opposite of the {@link Strategy strategy}
+     * @return {@link Strategy strategy} 的相反情况
      */
     Strategy opposite();
 
     /**
-     * @param unstableBars the number of first bars in a bar series that this
-     *                     strategy ignores
+     * @param unstableBars 策略从序列起始处忽略的 K 线数量
      */
     void setUnstableBars(int unstableBars);
 
     /**
-     * @return unstableBars the number of first bars in a bar series that this
-     *         strategy ignores
+     * @return unstableBars 该策略忽略的 K 线序列中第一根 K 线的数量
      */
     int getUnstableBars();
 
     /**
-     * @param index a bar index
-     * @return true if this strategy is unstable at the provided index, false
-     *         otherwise (stable)
+     * @param index K 线索引
+     * @return 如果在该索引下该策略不稳定，则返回 true；否则返回 false（稳定）。
      */
     boolean isUnstableAt(int index);
 
     /**
-     * @param index         the bar index
-     * @param tradingRecord the potentially needed trading history
-     * @return true to recommend a trade, false otherwise (no recommendation)
+     * @param index         K 线索引
+     * @param tradingRecord 可能需要的交易历史记录
+     * @return 真实推荐一种交易，虚假则不予推荐
      */
     default boolean shouldOperate(int index, TradingRecord tradingRecord) {
         Position position = tradingRecord.getCurrentPosition();
@@ -133,14 +119,12 @@ public interface Strategy {
 
     /**
      * <p>
-     * <b>Implementation note:</b> This overload ignores trading state. In live
-     * execution, prefer {@link #shouldEnter(int, TradingRecord)} so rules can see
-     * open positions and avoid repeated entry signals while a position is already
-     * open.
+     * <b>实施说明：</b> 这种重载方式忽略了交易状态。在实时执行中，建议使用
+     * {@link #shouldEnter(int, TradingRecord)}，这样规则可以查看未平仓头寸，避免在持仓已打开时再次发出开仓信号。
      * </p>
      *
-     * @param index the bar index
-     * @return true to recommend to enter, false otherwise
+     * @param index K 线索引
+     * @return true 表示推荐进入，false 则表示不推荐
      */
     default boolean shouldEnter(int index) {
         return shouldEnter(index, (TradingRecord) null);
@@ -148,28 +132,25 @@ public interface Strategy {
 
     /**
      * <p>
-     * <b>Implementation note:</b> Use this overload for live systems so entry
-     * decisions include the current position state. After broker-confirmed fills,
-     * keep {@code tradingRecord} synchronized with executed fills.
+     * <b>实施说明：</b> 适用于实时系统，因此进入决策应包含当前持仓状态。在经纪商确认成交后，保持 {@code tradingRecord}
+     * 与已执行的交易同步。
      * </p>
      *
-     * @param index         the bar index
-     * @param tradingRecord the potentially needed trading history
-     * @return true to recommend to enter, false otherwise
+     * @param index         K 线索引
+     * @param tradingRecord 可能需要的交易历史记录
+     * @return true 表示推荐进入，false 则表示不推荐
      */
     default boolean shouldEnter(int index, TradingRecord tradingRecord) {
         return !isUnstableAt(index) && getEntryRule().isSatisfied(index, tradingRecord);
     }
 
     /**
-     * Evaluates the entry rule once with the supplied trace detail. Implementations
-     * that do not support scoped tracing may ignore {@code traceMode} and delegate
-     * to {@link #shouldEnter(int, TradingRecord)}.
+     * 根据提供的跟踪细节，对开仓规则进行一次评估。不支持范围跟踪的实现方式可能会忽略 {@code traceMode}，并将任务委托给
+     * {@link #shouldEnter(int, TradingRecord)} 来处理。
      *
-     * @param index     the bar index
-     * @param traceMode trace detail for this evaluation only; {@code null} uses
-     *                  {@link Rule.TraceMode#VERBOSE}
-     * @return true to recommend to enter, false otherwise
+     * @param index     K 线索引
+     * @param traceMode 仅此评估的跟踪详情；{@code null} 使用 {@link Rule.TraceMode#VERBOSE}
+     * @return true 表示推荐进入，false 则表示不推荐
      * @since 0.22.7
      */
     default boolean shouldEnterWithTraceMode(int index, Rule.TraceMode traceMode) {
@@ -177,15 +158,13 @@ public interface Strategy {
     }
 
     /**
-     * Evaluates the entry rule once with the supplied trace detail. Implementations
-     * that do not support scoped tracing may ignore {@code traceMode} and delegate
-     * to {@link #shouldEnter(int, TradingRecord)}.
+     * 根据提供的跟踪细节，对开仓规则进行一次评估。不支持范围跟踪的实现方式可能会忽略 {@code traceMode}，并将任务委托给
+     * {@link #shouldEnter(int, TradingRecord)} 来处理。
      *
-     * @param index         the bar index
-     * @param tradingRecord the potentially needed trading history
-     * @param traceMode     trace detail for this evaluation only; {@code null} uses
-     *                      {@link Rule.TraceMode#VERBOSE}
-     * @return true to recommend to enter, false otherwise
+     * @param index         K 线索引
+     * @param tradingRecord 可能需要的交易历史记录
+     * @param traceMode     仅此评估的跟踪详情；{@code null} 使用 {@link Rule.TraceMode#VERBOSE}
+     * @return true 表示推荐进入，false 则表示不推荐
      * @since 0.22.7
      */
     default boolean shouldEnterWithTraceMode(int index, TradingRecord tradingRecord, Rule.TraceMode traceMode) {
@@ -193,31 +172,29 @@ public interface Strategy {
     }
 
     /**
-     * @param index the bar index
-     * @return true to recommend to exit, false otherwise
+     * @param index K 线索引
+     * @return 为推荐平仓，则返回 true，否则返回 false
      */
     default boolean shouldExit(int index) {
         return shouldExit(index, (TradingRecord) null);
     }
 
     /**
-     * @param index         the bar index
-     * @param tradingRecord the potentially needed trading history
-     * @return true to recommend to exit, false otherwise
+     * @param index         K 线索引
+     * @param tradingRecord 可能需要的交易历史记录
+     * @return 为推荐平仓，则返回 true，否则返回 false
      */
     default boolean shouldExit(int index, TradingRecord tradingRecord) {
         return !isUnstableAt(index) && getExitRule().isSatisfied(index, tradingRecord);
     }
 
     /**
-     * Evaluates the exit rule once with the supplied trace detail. Implementations
-     * that do not support scoped tracing may ignore {@code traceMode} and delegate
-     * to {@link #shouldExit(int, TradingRecord)}.
+     * 根据提供的跟踪细节，对平仓规则进行一次评估。不支持范围跟踪的实现方式可能会忽略 {@code traceMode}，并将任务委托给
+     * {@link #shouldExit(int, TradingRecord)} 来处理。
      *
-     * @param index     the bar index
-     * @param traceMode trace detail for this evaluation only; {@code null} uses
-     *                  {@link Rule.TraceMode#VERBOSE}
-     * @return true to recommend to exit, false otherwise
+     * @param index     K 线索引
+     * @param traceMode 仅此评估的跟踪详情；{@code null} 使用 {@link Rule.TraceMode#VERBOSE}
+     * @return 为推荐平仓，则返回 true，否则返回 false
      * @since 0.22.7
      */
     default boolean shouldExitWithTraceMode(int index, Rule.TraceMode traceMode) {
@@ -225,15 +202,13 @@ public interface Strategy {
     }
 
     /**
-     * Evaluates the exit rule once with the supplied trace detail. Implementations
-     * that do not support scoped tracing may ignore {@code traceMode} and delegate
-     * to {@link #shouldExit(int, TradingRecord)}.
+     * 根据提供的跟踪细节，对平仓规则进行一次评估。不支持范围跟踪的实现方式可能会忽略 {@code traceMode}，并将任务委托给
+     * {@link #shouldExit(int, TradingRecord)} 来处理。
      *
-     * @param index         the bar index
-     * @param tradingRecord the potentially needed trading history
-     * @param traceMode     trace detail for this evaluation only; {@code null} uses
-     *                      {@link Rule.TraceMode#VERBOSE}
-     * @return true to recommend to exit, false otherwise
+     * @param index         K 线索引
+     * @param tradingRecord 可能需要的交易历史记录
+     * @param traceMode     仅此评估的跟踪详情；{@code null} 使用 {@link Rule.TraceMode#VERBOSE}
+     * @return 为推荐平仓，则返回 true，否则返回 false
      * @since 0.22.7
      */
     default boolean shouldExitWithTraceMode(int index, TradingRecord tradingRecord, Rule.TraceMode traceMode) {
@@ -241,16 +216,12 @@ public interface Strategy {
     }
 
     /**
-     * Serializes {@code this} strategy into a JSON payload that captures its
-     * metadata and rule descriptors.
+     * 将 {@code this} 策略序列化为 JSON 格式，包含其元数据和规则描述。
      *
-     * @return JSON description of the strategy
-     * @throws NullPointerException  if the strategy or any of its components are
-     *                               {@code null}
-     * @throws IllegalStateException if serialization fails due to an internal error
-     *                               during JSON generation
-     * @throws RuntimeException      if serialization fails due to an I/O error or
-     *                               other runtime exception during JSON processing
+     * @return 策略的 JSON 描述
+     * @throws NullPointerException  如果该策略或其任何组成部分处于 {@code null} 状态
+     * @throws IllegalStateException 如果由于 JSON 生成过程中的内部错误导致序列化失败
+     * @throws RuntimeException      如果因I/O 错误或运行时异常在 JSON 处理过程中序列化失败，请继续。
      * @since 0.19
      */
     default String toJson() {
@@ -258,10 +229,9 @@ public interface Strategy {
     }
 
     /**
-     * Serializes {@code this} strategy into the compact opt-in strategy JSON v2
-     * authoring form using ta4j's default named asset registry.
+     * 将 {@code this} 策略序列化为紧凑的 opt-in 策略 JSON v2 格式，使用 ta4j 的默认命名资产注册表进行编写。
      *
-     * @return compact JSON v2 payload
+     * @return 紧凑型 JSON v2 负载
      * @since 0.23.1
      */
     default String toCompactJson() {
@@ -269,11 +239,10 @@ public interface Strategy {
     }
 
     /**
-     * Serializes {@code this} strategy into the compact opt-in strategy JSON v2
-     * authoring form using the supplied named asset registry.
+     * 将 {@code this} 策略序列化为紧凑的选入式策略 JSON v2 编写格式，使用提供的命名资产注册表。
      *
-     * @param registry named asset registry
-     * @return compact JSON v2 payload
+     * @param registry 命名资产注册表
+     * @return 紧凑型 JSON v2 负载
      * @since 0.23.1
      */
     default String toCompactJson(NamedAssetRegistry registry) {
@@ -281,12 +250,10 @@ public interface Strategy {
     }
 
     /**
-     * Renders {@code this} strategy as a compact named shorthand expression using
-     * ta4j's default named asset registry.
+     * 使用 ta4j 的默认命名资产注册表，将 {@code this} 策略表示为一个简洁的命名简写表达式。
      *
-     * @return compact strategy shorthand expression
-     * @throws IllegalArgumentException if no registered shorthand can represent the
-     *                                  strategy
+     * @return 紧凑策略的简写表达
+     * @throws IllegalArgumentException 如果无法用已注册的简写方式表示该策略
      * @since 0.23.1
      */
     default String toExpression() {
@@ -294,13 +261,11 @@ public interface Strategy {
     }
 
     /**
-     * Renders {@code this} strategy as a compact named shorthand expression using
-     * the supplied named asset registry.
+     * 将 Renders {@code this} 策略以简洁的命名方式呈现，使用提供的命名资产注册表。
      *
-     * @param registry named asset registry
-     * @return compact strategy shorthand expression
-     * @throws IllegalArgumentException if no registered shorthand can represent the
-     *                                  strategy
+     * @param registry 命名资产注册表
+     * @return 紧凑策略的简写表达
+     * @throws IllegalArgumentException 如果无法用已注册的简写方式表示该策略
      * @since 0.23.1
      */
     default String toExpression(NamedAssetRegistry registry) {
@@ -308,15 +273,11 @@ public interface Strategy {
     }
 
     /**
-     * Converts {@code this} strategy into a structured descriptor that can be
-     * embedded inside other component metadata.
+     * 将 {@code this} 策略转换为一个结构化的描述符，可以嵌入到其他组件元数据内部。
      *
-     * @return component descriptor for the strategy
-     * @throws NullPointerException     if the strategy or any of its rules are
-     *                                  {@code null}
-     * @throws IllegalArgumentException if rule serialization fails due to
-     *                                  unsupported constructor signatures or
-     *                                  invalid rule configurations
+     * @return 策略的组件描述
+     * @throws NullPointerException     如果该策略或其任何规则为 {@code null}
+     * @throws IllegalArgumentException 如果规则序列化因不支持的构造方法签名或无效的规则配置而失败
      * @since 0.19
      */
     default ComponentDescriptor toDescriptor() {
@@ -324,25 +285,17 @@ public interface Strategy {
     }
 
     /**
-     * Reconstructs a strategy instance from its serialized representation.
+     * 从序列化的表示形式重构策略实例。
      *
-     * @param series backing series to attach to the reconstructed strategy; must
-     *               not be {@code null}
-     * @param json   serialized strategy payload generated by {@link #toJson()} or
-     *               an opt-in {@code version: 2} authoring envelope; must not be
-     *               {@code null} and must be valid strategy JSON
-     * @return reconstructed strategy instance with entry and exit rules restored
-     *         from the canonical descriptor form
-     * @throws NullPointerException     if {@code series} or {@code json} is
+     * @param series 将支持序列附加到重建的策略中；不得为 {@code null}
+     * @param json   由 {@link #toJson()} 或选择性的 {@code version: 2} 创作工具生成的序列化策略负载；不能是
+     *               {@code null}，并且必须是有效的策略 JSON 格式。
+     * @return 从规范描述形式中恢复出具有进入和平仓规则的重建策略实例
+     * @throws NullPointerException     如果 {@code series} 或 {@code json} 等于
      *                                  {@code null}
-     * @throws IllegalArgumentException if the JSON payload is malformed, missing
-     *                                  required component descriptors (entry/exit
-     *                                  rules), contains incompatible component
-     *                                  types, or fails validation during
-     *                                  deserialization
-     * @throws IllegalStateException    if strategy construction fails due to
-     *                                  missing constructors, instantiation errors,
-     *                                  or unresolved component dependencies
+     * @throws IllegalArgumentException 如果 JSON
+     *                                  负载格式错误、缺少必需的组件描述符（进入/平仓规则）、包含不兼容的组件类型，或者在反序列化过程中验证失败
+     * @throws IllegalStateException    如果由于缺少构造方法、实例化错误或未解决的组件依赖关系而导致策略构建失败
      * @since 0.19
      */
     static Strategy fromJson(BarSeries series, String json) {
@@ -350,13 +303,12 @@ public interface Strategy {
     }
 
     /**
-     * Reconstructs a strategy from canonical JSON or the opt-in strategy JSON v2
-     * authoring form using the supplied named asset registry.
+     * 根据提供的命名资产注册表，从规范 JSON 或可选的策略 JSON v2 创作表单中重构策略。
      *
-     * @param series   backing series to attach to the reconstructed strategy
-     * @param json     canonical or v2 JSON payload
-     * @param registry named asset registry
-     * @return reconstructed strategy
+     * @param series   支持系列，用于附加到重建的策略中
+     * @param json     规范或v2 JSON 有效载荷
+     * @param registry 命名资产注册表
+     * @return 重建策略
      * @since 0.23.1
      */
     static Strategy fromJson(BarSeries series, String json, NamedAssetRegistry registry) {
@@ -364,12 +316,11 @@ public interface Strategy {
     }
 
     /**
-     * Reconstructs a strategy from a compact named strategy expression using ta4j's
-     * default named asset registry.
+     * 该工具使用 ta4j 的默认命名资产注册表，从简洁的命名策略表达式中重构策略。
      *
-     * @param series     backing series to attach to the reconstructed strategy
-     * @param expression shorthand expression
-     * @return reconstructed strategy
+     * @param series     支持系列，用于附加到重建的策略中
+     * @param expression 简写表达式
+     * @return 重建策略
      * @since 0.23.1
      */
     static Strategy fromExpression(BarSeries series, String expression) {
@@ -377,13 +328,12 @@ public interface Strategy {
     }
 
     /**
-     * Reconstructs a strategy from a compact named strategy expression using the
-     * supplied named asset registry.
+     * 根据提供的命名策略表达式，从压缩的命名策略表达式中重构策略。
      *
-     * @param series     backing series to attach to the reconstructed strategy
-     * @param expression shorthand expression
-     * @param registry   named asset registry
-     * @return reconstructed strategy
+     * @param series     支持系列，用于附加到重建的策略中
+     * @param expression 简写表达式
+     * @param registry   命名资产注册表
+     * @return 重建策略
      * @since 0.23.1
      */
     static Strategy fromExpression(BarSeries series, String expression, NamedAssetRegistry registry) {

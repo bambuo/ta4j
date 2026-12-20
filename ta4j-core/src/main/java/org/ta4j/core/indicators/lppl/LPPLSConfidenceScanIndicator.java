@@ -13,61 +13,51 @@ import org.ta4j.core.indicators.helpers.ClosePriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * LPPLS Confidence scan: fits the log-periodic power law singularity model to
- * every window ending at the current bar and counts the qualified fits.
+ * LPPLS 置信度扫描：将对数周期幂律奇异性模型应用于每个以当前 K 线为结束窗口的数据，并统计符合该模型的窗口数量。
  *
  * <p>
- * The model is
+ * 模型为
  *
  * <pre>
  * ln p(t) = A + B (tc - t)^m + C1 (tc - t)^m cos(omega ln(tc - t)) + C2 (tc - t)^m sin(omega ln(tc - t))
  * </pre>
  *
- * calibrated with the Filimonov-Sornette method: only {@code (tc, m, omega)}
- * are searched, over {@code tc in [t2 - 0.2dt, t2 + 0.2dt]},
- * {@code m in [0, 2]} and {@code omega in [1, 50]}, and {@code A, B, C1, C2}
- * are solved by ordinary least squares for every candidate. A deterministic 15
- * x 8 x 12 grid seeds the search and the best 3 seeds are refined with
- * Nelder-Mead.
+ * 采用 Filimonov-Sornette 方法进行校准：仅搜索 {@code (tc, m, omega)}，在
+ * {@code tc in [t2 - 0.2dt, t2 + 0.2dt]}、{@code m in [0, 2]} 和
+ * {@code omega in [1, 50]} 上，而 {@code A, B, C1, C2} 则通过普通最小二乘法进行求解。一个确定的 15 x 8
+ * x 12 网格作为搜索的起始点，而最佳的 3 个起始点则通过 Nelder-Mead 方法进行细化。
  *
  * <p>
- * A fit qualifies (Filter 1) when {@code m in [0.01, 1.2]},
- * {@code omega in [2, 25]}, {@code tc in [t2 - 0.05dt, t2 + 0.1dt]}, it
- * completes at least 2.5 oscillations and its damping {@code m|B| / (omega|C|)}
- * is at least 0.8. {@code B < 0} marks a positive bubble and {@code B > 0} a
- * negative bubble. These bounds are the published values and are intentionally
- * not configurable.
+ * 当
+ * {@code m in [0.01, 1.2]}、{@code omega in [2, 25]}、{@code tc in [t2 - 0.05dt, t2 + 0.1dt]}
+ * 满足时，且其完成至少 2.5 次振荡，并且其阻尼系数 {@code m|B| / (omega|C|)} 至少为 0.8，则满足“适合”条件（Filter
+ * 1）。{@code B < 0} 表示正泡沫，{@code B > 0} 表示负泡沫。这些界限是已发布的数值，且并非可配置的。
  *
  * <p>
- * At index {@code t2} the scan reads only bars {@code t2 - maxWindow + 1}
- * through {@code t2}, so it has no look-ahead. Each bar costs one calibration
- * per window, so compute it on daily or 4-hour closes and let faster strategies
- * read the latest value; do not run it on intraday bars. Use
- * {@link #shortScale(BarSeries)} or {@link #longScale(BarSeries)} for the
- * standard window ranges, and share one scan between
- * {@link LPPLSConfidenceIndicator} and
- * {@link LPPLSCriticalTimeProximityIndicator} so each bar is calibrated once.
+ * 在索引 {@code t2} 处，扫描只显示了 {@code t2 - maxWindow + 1} 到 {@code t2} 的 K
+ * 线，因此没有领先迹象。 每根 K 线在每个窗口中需要一次校准，因此应在每日或 4 小时收盘时进行计算，让更快的策略读取最新值；不要在内日 K
+ * 线上运行此功能。 使用 {@link #shortScale(BarSeries)} 或 {@link #longScale(BarSeries)}
+ * 作为标准窗口范围，并将一次扫描在 {@link LPPLSConfidenceIndicator} 和
+ * {@link LPPLSCriticalTimeProximityIndicator} 之间共享，以便每根 K 线都能得到一次校准。
  *
  * <p>
- * Bars before the largest window is available, and windows containing a
- * missing, non-finite or non-positive price, return
- * {@link LPPLSConfidence#undefined()}.
+ * 如果可用的最大窗口前的 K 线，以及包含缺失、非有限或非正值价格的窗口，请返回 {@link LPPLSConfidence#undefined()}。
  *
  * @since 0.30.2
  */
 public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSConfidence> {
 
-    /** Smallest short-scale window, in bars. */
+    /** 最小的短窗口，以 K 线表示。 */
     public static final int SHORT_MIN_WINDOW = 40;
-    /** Largest short-scale window, in bars. */
+    /** 最大的短期窗口，以 K 线表示。 */
     public static final int SHORT_MAX_WINDOW = 120;
-    /** Short-scale window step, in bars. */
+    /** 以 K 线为单位表示的短周期窗口步长 */
     public static final int SHORT_WINDOW_STEP = 4;
-    /** Smallest long-scale window, in bars. */
+    /** 最小的长周期窗口，以 K 线表示。 */
     public static final int LONG_MIN_WINDOW = 125;
-    /** Largest long-scale window, in bars. */
+    /** 最大的长尺度窗口，以 K 线表示。 */
     public static final int LONG_MAX_WINDOW = 750;
-    /** Long-scale window step, in bars. */
+    /** 以 K 线为单位的长周期窗口步长 */
     public static final int LONG_WINDOW_STEP = 5;
 
     static final int MINIMUM_WINDOW = 10;
@@ -80,12 +70,12 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     private final int windowStep;
 
     /**
-     * Creates a scan over close prices.
+     * 对近期价格进行扫描
      *
-     * @param series     underlying bar series
-     * @param minWindow  smallest window, in bars
-     * @param maxWindow  largest window, in bars
-     * @param windowStep window size increment, in bars
+     * @param series     基础 K 线序列
+     * @param minWindow  以 K 线表示的最小窗口
+     * @param maxWindow  最大的窗口，以 K 线表示
+     * @param windowStep 窗口大小增量，以 K 线表示
      * @since 0.30.2
      */
     public LPPLSConfidenceScanIndicator(BarSeries series, int minWindow, int maxWindow, int windowStep) {
@@ -93,14 +83,13 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     }
 
     /**
-     * Creates a scan over a positive price source.
+     * 在积极的价格来源上进行扫描。
      *
-     * @param priceIndicator positive price source
-     * @param minWindow      smallest window, in bars (at least 10)
-     * @param maxWindow      largest window, in bars (at most 5,000)
-     * @param windowStep     window size increment, in bars
-     * @throws IllegalArgumentException when the windows are out of range or would
-     *                                  scan more than 1,000 windows
+     * @param priceIndicator 正向价格来源
+     * @param minWindow      最小窗口，以 K 线显示（至少 10 个）
+     * @param maxWindow      最大的窗口，以 K 线形式显示（最多 5,000 个）
+     * @param windowStep     窗口大小增量，以 K 线表示
+     * @throws IllegalArgumentException 当窗口超出范围或需要扫描超过 1,000 个窗口时
      * @since 0.30.2
      */
     public LPPLSConfidenceScanIndicator(Indicator<Num> priceIndicator, int minWindow, int maxWindow, int windowStep) {
@@ -122,8 +111,8 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     }
 
     /**
-     * @param series underlying bar series
-     * @return the short-scale scan: windows of 40 to 120 bars, step 4
+     * @param series 基础 K 线序列
+     * @return 短周期扫描：40 至 120 根 K 线窗口，步长 4
      * @since 0.30.2
      */
     public static LPPLSConfidenceScanIndicator shortScale(BarSeries series) {
@@ -131,8 +120,8 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     }
 
     /**
-     * @param series underlying bar series
-     * @return the long-scale scan: windows of 125 to 750 bars, step 5
+     * @param series 基础 K 线序列
+     * @return 长周期扫描：125 至 750 根 K 线窗口，步长 5
      * @since 0.30.2
      */
     public static LPPLSConfidenceScanIndicator longScale(BarSeries series) {
@@ -163,7 +152,7 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
         double[] positiveOffsets = new double[windowCount];
         double[] negativeOffsets = new double[windowCount];
         for (int ordinal = 0; ordinal < windowCount; ordinal++) {
-            // Derived from the ordinal so a large step cannot overflow the loop.
+            // 该残差基于序数，因此较大的步长不会使循环溢出。
             int window = minWindow + ordinal * windowStep;
             double[] windowPrices = Arrays.copyOfRange(logPrices, logPrices.length - window, logPrices.length);
             LPPLSCalibrator.Fit fit = LPPLSCalibrator.fit(windowPrices);
@@ -182,12 +171,10 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     }
 
     /**
-     * Reads the largest window from one consistent snapshot of the series. When
-     * bars are pruned or history is revised during the read, the read is retried a
-     * bounded number of times; after that, or when a source value is transient, the
-     * result is marked transient so it is not cached.
+     * 从该序列的一个一致快照中读取最大窗口的数据。在读取过程中，如果 K
+     * 线被修剪或历史记录被修改，则会重试有限次数；之后，或者当某个源值处于临时状态时，结果会被标记为临时状态，因此不会被缓存。
      *
-     * @return centered log prices, or {@code null} when no defined window exists
+     * @return 以对数价格为中心，或者当不存在定义的窗口时使用 {@code null}。
      */
     private double[] readLogPrices(int startIndex, int index) {
         BarSeries series = getBarSeries();
@@ -215,10 +202,8 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     }
 
     /**
-     * Reads the largest window as log prices centered on the current bar. The
-     * centering keeps the least-squares system well conditioned for any price
-     * level; it shifts only {@code A}. Prices convert to {@code double} after the
-     * logarithm because the calibration is primitive-only.
+     * 读取最大的窗口，以以当前 K 线为中心的对数价格。这种居中方式可以使得最小二乘法在任何价格水平下都能保持良好的条件；它只会在 {@code A}
+     * 处发生移动。由于校准是仅基于原生的，因此价格在取对数后会转换为 {@code double}。
      */
     private double[] centeredLogPrices(int startIndex, int index) {
         Num reference = readNonTransient(priceIndicator::getValue, index);
@@ -241,8 +226,7 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     }
 
     /**
-     * @return {@code ln(value / reference)}, or {@code NaN} when the active decimal
-     *         context cannot represent the ratio or its logarithm
+     * @return {@code ln(value / reference)}，或 {@code NaN}，当活跃的小数上下文无法表示该比例或其对数时
      */
     private static double logRatio(Num value, Num reference) {
         try {
@@ -251,7 +235,7 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
                 return ratio.log().doubleValue();
             }
         } catch (ArithmeticException unrepresentableRatio) {
-            // Fall through to the difference of logarithms.
+            // 转换为对数的差值。
         }
         try {
             return value.log().minus(reference.log()).doubleValue();
@@ -271,7 +255,7 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     }
 
     /**
-     * @return number of windows scanned per bar
+     * @return 每根 K 线中扫描的窗口数量
      * @since 0.30.2
      */
     public int windowCount() {
@@ -279,8 +263,7 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     }
 
     /**
-     * @return source unstable bars plus the bars before the largest window fills,
-     *         capped at {@link Integer#MAX_VALUE}
+     * @return 来源：不稳定时期的 K 线，加上最大窗口之前的 K 线，上限为 {@link Integer#MAX_VALUE}
      * @since 0.30.2
      */
     @Override
@@ -289,7 +272,7 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     }
 
     /**
-     * @return source price indicator
+     * @return 源价格指标
      * @since 0.30.2
      */
     public Indicator<Num> getPriceIndicator() {
@@ -297,7 +280,7 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     }
 
     /**
-     * @return smallest window, in bars
+     * @return 以 K 线表示的最小窗口
      * @since 0.30.2
      */
     public int getMinWindow() {
@@ -305,7 +288,7 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     }
 
     /**
-     * @return largest window, in bars
+     * @return 最大的窗口，以 K 线表示
      * @since 0.30.2
      */
     public int getMaxWindow() {
@@ -313,7 +296,7 @@ public final class LPPLSConfidenceScanIndicator extends CachedIndicator<LPPLSCon
     }
 
     /**
-     * @return window size increment, in bars
+     * @return 窗口大小增量，以 K 线表示
      * @since 0.30.2
      */
     public int getWindowStep() {

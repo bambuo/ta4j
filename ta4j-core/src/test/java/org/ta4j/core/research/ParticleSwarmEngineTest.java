@@ -25,11 +25,8 @@ class ParticleSwarmEngineTest {
 
     @Test
     void particleSwarmContinuesThroughTransientCollisions() {
-        // With inertia disabled and unit attraction weights the movement is
-        // fully scripted. The first post-observation projection collides with
-        // the two already-seen points; the engine must keep moving until a
-        // particle reaches the unseen middle point instead of declaring
-        // convergence on the first cached batch.
+        // 在惯性被禁用且单元吸引力权重的情况下，运动是完全由脚本控制的。第一个观测后投影与……相撞
+        // 这两个已经看到的点；引擎必须持续运行，直到一个粒子到达未被看到的中间点，而不是在第一个缓存批次时就宣告收敛。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 1, 3)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> b.score().compareTo(a.score());
         ParticleSwarmEngine engine = new ParticleSwarmEngine(specs, new SwarmSettings(2, 0.0, 1.0, 1.0, 1.0),
@@ -62,11 +59,8 @@ class ParticleSwarmEngineTest {
 
     @Test
     void movedBatchesCountOnceAgainstIterationLimit() {
-        // Each swarm update advances the iteration tracker exactly once: the
-        // launch batch is counted when it is finalized and every subsequent
-        // move when it runs, so maxIterations(3) yields the launch batch plus
-        // two moved batches instead of terminating one batch early on a
-        // double-counted update.
+        // 每次集群更新都会使迭代跟踪器向前推进一次：当启动批次确定后，该批次会被计入；而在每次后续移动时，也会将该批次计入。因此，maxIterations(3)
+        // 会显示启动批次加上两个移动批次，而不是在重复计数的更新中提前终止一个批次。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 1, 6)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> b.score().compareTo(a.score());
         ParticleSwarmEngine engine = new ParticleSwarmEngine(specs, new SwarmSettings(2, 0.0, 1.0, 1.0, 1.0),
@@ -98,9 +92,8 @@ class ParticleSwarmEngineTest {
 
     @Test
     void finalizeObservedIsIdempotent() {
-        // A repeated finalizeObserved() call must be a no-op: re-running the
-        // iteration would double-count completeIteration() and advance the
-        // stagnation streak twice for the same batch.
+        // 重复的 finalizeObserved()调用必须是一个无操作：重新运行迭代会重复计算
+        // completeIteration()，并且同一批次的停滞时间会翻倍。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 1, 2)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> b.score().compareTo(a.score());
         ParticleSwarmEngine engine = new ParticleSwarmEngine(specs, new SwarmSettings(2, 0.0, 1.0, 1.0, 1.0),
@@ -125,12 +118,10 @@ class ParticleSwarmEngineTest {
 
     @Test
     void finalBatchIsFinalizedBeforeTheIterationCapFires() {
-        // When the last move exhausts the iteration cap, the pending batch
-        // must still be finalized: its evaluations are the run's final
-        // observations, and skipping the finalize would drop them from
-        // pbest/gbest and the stagnation streak. A final batch that fails to
-        // improve therefore reports NO_IMPROVEMENT (not ITERATION_LIMIT)
-        // when the no-improvement limit is configured.
+        // 当最后的移动使迭代次数达到上限时，待处理的批次仍必须完成：其评估结果将是运行的最终观测结果，而跳过“finalize”步骤会导致这些结果从
+        // pbest/gbest 中移除，并引发停滞现象。因此，如果最终批次未能取得改进，则报告结果为 NO_IMPROVEMENT（而非
+        // ITERATION_LIMIT）
+        // 当未改善限制被配置时。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 1, 4)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> b.score().compareTo(a.score());
         ParticleSwarmEngine engine = new ParticleSwarmEngine(specs, new SwarmSettings(2, 0.0, 1.0, 1.0, 1.0),
@@ -153,12 +144,9 @@ class ParticleSwarmEngineTest {
 
     @Test
     void invalidEvaluationsDoNotAdvanceTheStagnationStreak() {
-        // A batch whose candidates are all invalid carries no ranking
-        // evidence: it neither improves nor declines the best valid score,
-        // so it must not advance the stagnation streak and terminate the run
-        // with NO_IMPROVEMENT while unseen candidates remain. The sweep keeps
-        // exploring the declared space, ending with SEARCH_SPACE_EXHAUSTED
-        // only when every cell has been proposed.
+        // 如果一批候选项全部无效，则没有排名证据：它既不会提升也不会降低最佳有效分数，因此不应推进停滞 streak，也不应在未发现的候选项仍然存在时以
+        // NO_IMPROVEMENT 结束运行。扫描过程会持续探索已声明的空间，最终以 SEARCH_SPACE_EXHAUSTED 结束。
+        // 仅当每个单元格都被提出时
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 1, 4)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> b.score().compareTo(a.score());
         ParticleSwarmEngine engine = new ParticleSwarmEngine(specs, new SwarmSettings(2, 0.0, 1.0, 1.0, 1.0),
@@ -174,17 +162,14 @@ class ParticleSwarmEngineTest {
         observeFailed(engine, second);
         assertThat(engine.propose(2)).isEmpty();
         assertThat(engine.terminationReason()).isEqualTo(TerminationReason.SEARCH_SPACE_EXHAUSTED);
-        // Launch + the two sweep moves that explored the remaining cells; the
-        // final move that proposed nothing new still counts as one update.
+        // 启动+探索剩余单元格的两个扫描动作；最后那个没有提出任何新意的动作仍然算作一次更新。
         assertThat(engine.iterationsCompleted()).isEqualTo(3);
     }
 
     @Test
     void zeroCapacityProposeFinalizesButSkipsMoveAndIteration() {
-        // An exhausted budget still asks the engine for a zero-sized batch:
-        // the pending observations must be finalized, but the swarm must not
-        // move and the iteration tracker must not advance for a request that
-        // cannot contribute any proposal.
+        // 一个耗尽的预算仍然向引擎请求一个零大小的批次：
+        // 待处理的观察结果必须得到最终确定，但群体不得移动，且迭代跟踪器不得推进，除非该请求能够提出任何可行的建议。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 1, 2)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> b.score().compareTo(a.score());
         ParticleSwarmEngine engine = new ParticleSwarmEngine(specs, new SwarmSettings(2, 0.0, 1.0, 1.0, 1.0),
@@ -205,14 +190,13 @@ class ParticleSwarmEngineTest {
 
     @Test
     void gbestTracksRankingTieBreakImprovements() {
-        // Two particles share the same primary score but one was repaired:
-        // the ranking prefers the unrepaired candidate, so the global best
-        // must move to it even though scoreIsBetter() alone sees a tie.
-        // Fully scripted: particle 0 lands on 3.0 ("a=3", repaired) and
-        // particle 1 on 7.0 ("a=7", unrepaired, lower score). After the
-        // second batch, particle 1 reaches "a=6" with the same score as
-        // particle 0 but without repairs, so the gbest must jump to 6.0;
-        // the next move from 6.0 then discovers the unseen "a=4".
+        // 两个粒子具有相同的初级得分，但其中一个已经进行了修复：
+        // 排名更倾向于未修复的候选项，因此即使 scoreIsBetter()单独来看结果会平局，全局最佳结果仍必须移动到该候选项名下。
+        // 完全脚本化：粒子 0 落在 3.0 位置（"a=3"，已修复）
+        // 粒子 1 在 7.0 位置（"a=7"，未修复，得分较低）。之后
+        // 第二批中，粒子 1 的得分与“a=6”相同。
+        // 粒子 0，但无需修复，因此 gbest 必须升级到 6.0；
+        // 从 6.0 开始，下一步会发现未显示的“a=4”。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 1, 7)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> {
             int byScore = b.score().compareTo(a.score());
@@ -255,9 +239,9 @@ class ParticleSwarmEngineTest {
 
     @Test
     void particleSwarmRejectsOverflowingDomainSpans() {
-        // A finite bound pair whose span overflows double precision used to
-        // turn the first position draw into infinity and poison the swarm;
-        // the plan must fail at engine construction instead.
+        // 一个有限边界对，其跨度溢出双精度使用过
+        // 将第一个位置转化为无限，并毒害群体；
+        // 该计划必须在引擎构建阶段失败
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.decimal("a", -1.7e308, 1.7e308, 1e300)));
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -268,10 +252,8 @@ class ParticleSwarmEngineTest {
 
     @Test
     void particleSwarmRejectsOverflowingDerivedScales() {
-        // Finite domain spans can still overflow the derived update terms
-        // when the weights or the clamp factor are huge; the engine must
-        // reject the plan instead of projecting NaN positions onto index
-        // zero via the clamp.
+        // 有限域跨度仍然会超出派生更新项
+        // 当权重或限制因子非常大时，引擎必须拒绝该计划，而不是通过限制因子将 NaN 个位置投影到索引零上。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.decimal("a", 0, 1e154, 1e150)));
 
         assertThrows(IllegalArgumentException.class,
@@ -284,9 +266,7 @@ class ParticleSwarmEngineTest {
 
     @Test
     void particleSwarmAcceptsRepresentableExtremeWeights() {
-        // Huge weights over a tiny span: each move() contribution stays
-        // finite on its own even though the naive sum of the scales would
-        // overflow, so this representable plan must be accepted.
+        // 巨大的重量分布在极小的跨度上：尽管简单的累加会超出范围，但每个 move()的贡献本身都是有限的，因此这种可表示的计划必须被接受。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.decimal("a", 0, 1e-300, 1e-300)));
 
         assertDoesNotThrow(
@@ -296,10 +276,7 @@ class ParticleSwarmEngineTest {
 
     @Test
     void particleSwarmCountsStallMovesAgainstTheIterationLimit() {
-        // All-zero scripted draws pin both particles to index zero, so every
-        // batch after the first stalls on already-proposed points. Each retry
-        // move must consume an iteration, and the engine must stop at the
-        // iteration limit instead of burning the whole stall budget.
+        // 全零脚本的抽卡将粒子固定在索引零位置，因此第一批之后的每一批操作都会在已分配的点位停止。每次重试操作必须消耗一次迭代，而引擎必须在迭代限制处停止，而不是耗尽整个等待预算。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 0, 1)));
         ParticleSwarmEngine engine = new ParticleSwarmEngine(specs, new SwarmSettings(2, 0.5, 0.5, 0.5, 0.2),
                 new ScriptedRandom(0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d), (a, b) -> 0,
@@ -320,12 +297,9 @@ class ParticleSwarmEngineTest {
 
     @Test
     void particleSwarmSuppressesCognitivePullWithoutValidPersonalBest() {
-        // Particle A launches on index 0, where the objective fails, so its
-        // pbest snapshot still holds the invalid launch point while the
-        // validated personal best stays absent. Without gating, the cognitive
-        // term drags A back toward index 0 on every move and it reaches
-        // index 3; with the gate, only the social pull toward B's valid
-        // global best at index 10 acts and A reaches index 4.
+        // 粒子A 在索引 0 上启动，而目标在那里失败，因此其 pbest
+        // 快照仍然保留着无效的启动点，而经过验证的个人最佳值则不在那里。如果没有门控机制，认知项会在每次移动时都将A 拉回到索引 0，而它最终会到达……
+        // 索引为 3；与门相连时，只有指向B 的社交影响力在索引 10 处有效，而A 在索引 4 处达到该位置。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 0, 10)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> b.score().compareTo(a.score());
         ParticleSwarmEngine engine = new ParticleSwarmEngine(specs, new SwarmSettings(2, 0.0, 0.5, 0.5, 0.2),
@@ -348,11 +322,9 @@ class ParticleSwarmEngineTest {
 
     @Test
     void collidingParticlesKeepPerOccurrenceOutcomes() {
-        // Both particles project onto the single grid cell, so the launch batch
-        // carries one raw id twice. A raw-id-keyed outcome map would let the
-        // second observation overwrite the first, leaking particle 1's score
-        // into particle 0's personal best and flipping the global best; outcomes
-        // must be keyed by occurrence instead.
+        // 这两个粒子都投影到单个网格单元上，因此发射批次会携带一个原始 ID 两次。一个以原始 ID
+        // 为键的结果映射表会允许第二次观测结果覆盖第一次观测结果，从而泄露粒子 1 的得分。
+        // 将 0 粒子的个人最佳成绩与全局最佳成绩进行对比；结果必须以出现次数为依据。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 0, 0)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> b.score().compareTo(a.score());
         ParticleSwarmEngine engine = new ParticleSwarmEngine(specs, new SwarmSettings(2, 0.0, 1.0, 1.0, 1.0),
@@ -371,12 +343,9 @@ class ParticleSwarmEngineTest {
     }
 
     /**
-     * Deterministic {@link Random} feeding one scripted {@code nextDouble()} draw
-     * per call. It is seeded explicitly so that any unscripted primitive would
-     * still produce a reproducible sequence, and {@code nextInt(int)} is scripted
-     * too: particle-swarm engines draw it to seed the start cursor of particles
-     * with no validated personal best, and an unseeded fallback would silently
-     * break determinism.
+     * 确定性 {@link Random} 通过一个脚本化的 {@code nextDouble()}
+     * 绘制来驱动。它被明确地初始化，以便任何未脚本化的原始数据仍然能够产生可重复的序列。{@code nextInt(int)}
+     * 也被脚本化：粒子群引擎将其用于初始化粒子的起始光标，而无需经过验证的个人最佳值。如果没有初始化，则会导致确定性机制无声地失效。
      */
     private static final class ScriptedRandom extends Random {
 
@@ -401,8 +370,8 @@ class ParticleSwarmEngineTest {
             if (bound <= 0) {
                 throw new IllegalArgumentException("bound must be positive");
             }
-            // nextDouble() draws can be exactly 1.0 in the scripted feeds:
-            // clamp so the result stays within Random's [0, bound) contract.
+            // 在脚本化的数据中，nextDouble()的绘制值可以精确到 1.0。
+            // 限制结果，使其始终保持在 Random 的[0, bound)范围内。
             return Math.min(bound - 1, (int) Math.floor(nextDouble() * bound));
         }
     }

@@ -55,7 +55,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 105).build();
         var position = new Position(Trade.buyAt(0, series), Trade.sellAt(1, series));
 
-        // buy and hold of GrossReturnCriterion
+        // 买入并持有 GrossReturnCriterion
         var buyAndHoldReturn = getCriterion(new GrossReturnCriterion());
         assertNumEquals(1.05, buyAndHoldReturn.calculate(series, position));
 
@@ -65,7 +65,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
         var buyAndHoldReturnDecimal = getCriterion(new GrossReturnCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(0.05, buyAndHoldReturnDecimal.calculate(series, position));
 
-        // sell and hold of GrossReturnCriterion
+        // 卖出并持有 GrossReturnCriterion
         var sellAndHoldReturn = getCriterion(TradeType.SELL, new GrossReturnCriterion());
         assertNumEquals(0.95, sellAndHoldReturn.calculate(series, position));
 
@@ -77,7 +77,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
                 new GrossReturnCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(-0.05, sellAndHoldReturnDecimal.calculate(series, position));
 
-        // buy and hold of PnlPercentageCriterion
+        // 买入并持有 PnlPercentageCriterion
         var buyAndHoldPnlPercentage = getCriterion(new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(0.05, buyAndHoldPnlPercentage.calculate(series, position));
 
@@ -89,7 +89,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
                 new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(0.05, buyAndHoldPnlPercentageDecimal.calculate(series, position));
 
-        // sell and hold of PnlPercentageCriterion
+        // 卖出并持有 PnlPercentageCriterion
         var sellAndHoldPnlPercentageDecimal = getCriterion(TradeType.SELL,
                 new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(-0.05, sellAndHoldPnlPercentageDecimal.calculate(series, position));
@@ -107,7 +107,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
     public void calculateWithNoPositions() {
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 95, 100, 80, 85, 70).build();
 
-        // buy and hold of GrossReturnCriterion
+        // 买入并持有 GrossReturnCriterion
         var buyAndHoldReturn = getCriterion(new GrossReturnCriterion());
         assertNumEquals(0.7, buyAndHoldReturn.calculate(series, new BaseTradingRecord()));
 
@@ -117,7 +117,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
         var buyAndHoldReturnDecimal = getCriterion(new GrossReturnCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(-0.30, buyAndHoldReturnDecimal.calculate(series, new BaseTradingRecord()));
 
-        // sell and hold of GrossReturnCriterion
+        // 卖出并持有 GrossReturnCriterion
         var sellAndHoldReturn = getCriterion(TradeType.SELL, new GrossReturnCriterion());
         assertNumEquals(1.3, sellAndHoldReturn.calculate(series, new BaseTradingRecord()));
 
@@ -129,7 +129,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
                 new GrossReturnCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(0.30, sellAndHoldReturnDecimal.calculate(series, new BaseTradingRecord()));
 
-        // buy and hold of NetProfitLossPercentageCriterion
+        // 买入并持有 NetProfitLossPercentageCriterion
         var buyAndHoldPnlPercentage = getCriterion(new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(-0.30, buyAndHoldPnlPercentage.calculate(series, new BaseTradingRecord()));
 
@@ -141,7 +141,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
                 new NetProfitLossPercentageCriterion(ReturnRepresentation.MULTIPLICATIVE));
         assertNumEquals(0.7, buyAndHoldPnlPercentageMultiplicative.calculate(series, new BaseTradingRecord()));
 
-        // sell and hold of NetProfitLossPercentageCriterion
+        // 卖出并持有 NetProfitLossPercentageCriterion
         var sellAndHoldPnlPercentage = getCriterion(TradeType.SELL,
                 new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(0.30, sellAndHoldPnlPercentage.calculate(series, new BaseTradingRecord()));
@@ -163,7 +163,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
         var tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(2, series),
                 Trade.buyAt(3, series), Trade.sellAt(5, series));
 
-        // buy and hold of GrossReturnCriterion
+        // 买入并持有 GrossReturnCriterion
         var buyAndHoldReturn = getCriterion(new GrossReturnCriterion());
         assertNumEquals(1.05, buyAndHoldReturn.calculate(series, tradingRecord));
 
@@ -173,7 +173,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
         var buyAndHoldReturnDecimal = getCriterion(new GrossReturnCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(0.05, buyAndHoldReturnDecimal.calculate(series, tradingRecord));
 
-        // sell and hold of GrossReturnCriterion
+        // 卖出并持有 GrossReturnCriterion
         var sellAndHoldReturn = getCriterion(TradeType.SELL, new GrossReturnCriterion());
         assertNumEquals(0.95, sellAndHoldReturn.calculate(series, tradingRecord));
 
@@ -185,7 +185,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
                 new GrossReturnCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(-0.05, sellAndHoldReturnDecimal.calculate(series, tradingRecord));
 
-        // buy and hold of NetProfitLossPercentageCriterion
+        // 买入并持有 NetProfitLossPercentageCriterion
         var buyAndHoldPnlPercentage = getCriterion(new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(0.05, buyAndHoldPnlPercentage.calculate(series, tradingRecord));
 
@@ -197,7 +197,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
                 new NetProfitLossPercentageCriterion(ReturnRepresentation.MULTIPLICATIVE));
         assertNumEquals(1.05, buyAndHoldPnlPercentageMultiplicative.calculate(series, tradingRecord));
 
-        // sell and hold of NetProfitLossPercentageCriterion
+        // 卖出并持有 NetProfitLossPercentageCriterion
         var sellAndHoldPnlPercentage = getCriterion(TradeType.SELL,
                 new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(-0.05, sellAndHoldPnlPercentage.calculate(series, tradingRecord));
@@ -217,7 +217,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
         var tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
                 Trade.buyAt(2, series), Trade.sellAt(5, series));
 
-        // buy and hold of GrossReturnCriterion
+        // 买入并持有 GrossReturnCriterion
         var buyAndHoldReturn = getCriterion(new GrossReturnCriterion());
         assertNumEquals(0.7, buyAndHoldReturn.calculate(series, tradingRecord));
 
@@ -227,7 +227,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
         var buyAndHoldReturnDecimal = getCriterion(new GrossReturnCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(-0.30, buyAndHoldReturnDecimal.calculate(series, tradingRecord));
 
-        // sell and hold of GrossReturnCriterion
+        // 卖出并持有 GrossReturnCriterion
         var sellAndHoldReturn = getCriterion(TradeType.SELL, new GrossReturnCriterion());
         assertNumEquals(1.3, sellAndHoldReturn.calculate(series, tradingRecord));
 
@@ -239,7 +239,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
                 new GrossReturnCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(0.30, sellAndHoldReturnDecimal.calculate(series, tradingRecord));
 
-        // buy and hold of NetProfitLossPercentageCriterion
+        // 买入并持有 NetProfitLossPercentageCriterion
         var buyAndHoldPnlPercentage = getCriterion(new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(-0.30, buyAndHoldPnlPercentage.calculate(series, tradingRecord));
 
@@ -251,7 +251,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
                 new NetProfitLossPercentageCriterion(ReturnRepresentation.MULTIPLICATIVE));
         assertNumEquals(0.7, buyAndHoldPnlPercentageMultiplicative.calculate(series, tradingRecord));
 
-        // sell and hold of NetProfitLossPercentageCriterion
+        // 卖出并持有 NetProfitLossPercentageCriterion
         var sellAndHoldPnlPercentage = getCriterion(TradeType.SELL,
                 new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL));
         assertNumEquals(0.30, sellAndHoldPnlPercentage.calculate(series, tradingRecord));
@@ -271,12 +271,11 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
                 .withData(100, 105, 110, 100, 95, 105)
                 .build();
 
-        // 2 winning positions
+        // 2 个盈利持仓
         var tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(2, series),
                 Trade.buyAt(3, series), Trade.sellAt(5, series));
 
-        // buy and hold with amount of 10 (which means the pnl is 10 times higher than
-        // amount of 1)
+        // 以 10 倍的金额进行买入并持有（这意味着利润是 1 倍金额的 10 倍）
         var buyAndHoldPnl = new EnterAndHoldCriterion(TradeType.BUY, new NetProfitLossCriterion(),
                 BigDecimal.valueOf(10));
         var buyAndHoldPnlValue = buyAndHoldPnl.calculate(series, tradingRecord);
@@ -286,7 +285,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
     @Test
     public void betterThan() {
 
-        // buy and hold of GrossReturnCriterion
+        // 买入并持有 GrossReturnCriterion
         var buyAndHoldReturn = getCriterion(new GrossReturnCriterion());
         assertTrue(buyAndHoldReturn.betterThan(numOf(1.3), numOf(1.1)));
         assertFalse(buyAndHoldReturn.betterThan(numOf(0.6), numOf(0.9)));
@@ -299,7 +298,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
         assertTrue(buyAndHoldReturnDecimal.betterThan(numOf(0.3), numOf(0.1)));
         assertFalse(buyAndHoldReturnDecimal.betterThan(numOf(-0.4), numOf(-0.1)));
 
-        // sell and hold of GrossReturnCriterion
+        // 卖出并持有 GrossReturnCriterion
         var sellAndHoldReturn = getCriterion(TradeType.SELL, new GrossReturnCriterion());
         assertTrue(sellAndHoldReturn.betterThan(numOf(1.3), numOf(1.1)));
         assertFalse(sellAndHoldReturn.betterThan(numOf(0.6), numOf(0.9)));
@@ -314,7 +313,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
         assertTrue(sellAndHoldReturnDecimal.betterThan(numOf(0.3), numOf(0.1)));
         assertFalse(sellAndHoldReturnDecimal.betterThan(numOf(-0.4), numOf(-0.1)));
 
-        // buy and hold of PnlPercentageCriterion
+        // 买入并持有 PnlPercentageCriterion
         var buyAndHoldPnlPercentage = getCriterion(new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL));
         assertTrue(buyAndHoldPnlPercentage.betterThan(numOf(0.3), numOf(0.1)));
         assertFalse(buyAndHoldPnlPercentage.betterThan(numOf(-0.4), numOf(-0.1)));
@@ -329,7 +328,7 @@ public class EnterAndHoldCriterionTest extends AbstractCriterionTest {
         assertTrue(buyAndHoldPnlPercentageMultiplicative.betterThan(numOf(1.3), numOf(1.1)));
         assertFalse(buyAndHoldPnlPercentageMultiplicative.betterThan(numOf(0.6), numOf(0.9)));
 
-        // sell and hold of PnlPercentageCriterion
+        // 卖出并持有 PnlPercentageCriterion
         var sellAndHoldPnlPercentage = getCriterion(TradeType.SELL,
                 new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL));
         assertTrue(sellAndHoldPnlPercentage.betterThan(numOf(0.3), numOf(0.1)));

@@ -13,7 +13,7 @@ import org.ta4j.core.indicators.helpers.LowestValueIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Aroon down indicator.
+ * Aroon 下降指标
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:aroon">chart_school:technical_indicators:aroon</a>
@@ -27,18 +27,17 @@ public class AroonDownIndicator extends CachedIndicator<Num> {
     private final transient Num barCountNum;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param lowPriceIndicator the indicator for the low price (default
-     *                          {@link LowPriceIndicator})
-     * @param barCount          the time frame
+     * @param lowPriceIndicator 低价格指标（默认 {@link LowPriceIndicator}）
+     * @param barCount          计算周期
      */
     public AroonDownIndicator(Indicator<Num> lowPriceIndicator, int barCount) {
         super(lowPriceIndicator);
         this.barCount = barCount;
         this.lowPriceIndicator = lowPriceIndicator;
         this.barCountNum = getBarSeries().numFactory().numOf(barCount);
-        // + 1 needed for last possible iteration in loop
+        // 循环中的最后一次迭代需要+1。
         this.lowestLowPriceIndicator = new LowestValueIndicator(lowPriceIndicator, barCount + 1);
         this.extremeIndexIndicator = barCount > 0 && barCount < Integer.MAX_VALUE
                 ? new AroonExtremeIndexIndicator(lowPriceIndicator, barCount, false)
@@ -46,11 +45,10 @@ public class AroonDownIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Default Constructor with {@code lowPriceIndicator} =
-     * {@link LowPriceIndicator}.
+     * 默认构造方法，{@code lowPriceIndicator} = {@link LowPriceIndicator}。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public AroonDownIndicator(BarSeries series, int barCount) {
         this(new LowPriceIndicator(series), barCount);

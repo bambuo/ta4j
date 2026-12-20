@@ -20,45 +20,35 @@ import ta4jexamples.charting.replay.ReplayArtifact.PriceBar;
 import ta4jexamples.charting.replay.ReplayTraceIndex.Family;
 
 /**
- * Immutable, as-observed semantic state of one replay cursor.
+ * 不可变，即一个重放光标所观察到的语义状态。
  *
  * <p>
- * The frame is the single source for the chart, the evidence text and the JSON
- * export, so the three can only disagree if this projection is wrong. It is
- * built from one recorded as-of record and the bars up to the cursor; nothing
- * after the cursor can reach it. Pivots whose confirmation index lies after the
- * cursor are dropped and counted in {@link #suppressedFuture()}, which stays
- * zero for artifacts produced by the research recorder.
+ * 该框架是图表、文本和 JSON 导出文件的单一来源，因此三者只有在此投影有误时才会产生分歧。 它由一个记录为“截至记录时”的图表以及光标位置以上的 K
+ * 线组成；光标之后的部分无法影响到它。 那些确认指数位于光标之后的枢转点将被删除，并在 {@link #suppressedFuture()}
+ * 中计数，而由研究记录器产生的数据则保持为零。
  *
- * @param comparisonKey     the {@code comparisons.csv} key the replay was
- *                          opened from
- * @param family            recorded stream (section, mode, grammar, detector,
- *                          partition)
- * @param activeRules       rule ids active in the recorded mode
- * @param cursor            as-of bar index
- * @param asOfTime          recorded as-of timestamp
- * @param kind              record kind ({@code topology} or
- *                          {@code alternative})
- * @param status            recorded topology/alternative status
- * @param direction         recorded direction or empty
- * @param windowStart       first visible bar index
- * @param pivots            confirmed pivots, oldest first
- * @param candidates        every retained alternative in recorded order
- * @param labels            recorded observation labels
- * @param overlayCap        maximum simultaneous overlays
- * @param overlayed         number of candidates drawn
- * @param truncated         number of candidates not drawn because of the cap
- * @param axis              price bounds of the visible window
- * @param suppressedFuture  pivot/placement points removed by the causality
- *                          guard
- * @param clippedPoints     overlay points left of the visible window
- * @param initial           whether this is the first record of the recorded
- *                          stream, so there is no earlier record to compare
- *                          with
- * @param transition        whether this record differs from the previous
- *                          recorded one; always false for the initial record
- * @param selectedCandidate selected candidate key or empty
- * @param ruleEvidenceHint  pointer for modes that evaluate no rules or empty
+ * @param comparisonKey     {@code comparisons.csv} 键，重放功能是从这里开启的
+ * @param family            记录流（部分、模式、语法、检测器、分区）
+ * @param activeRules       在记录模式下生效的规则 ID
+ * @param cursor            截至 K 线索引
+ * @param asOfTime          记录的时间戳
+ * @param kind              记录类型（{@code topology} 或 {@code alternative}）
+ * @param status            记录的拓扑/替代状态
+ * @param direction         记录的方向或空白
+ * @param windowStart       第一个可见的 K 线索引
+ * @param pivots            已确认的枢轴点，按最旧的顺序排列
+ * @param candidates        按记录顺序保留的每个替代选项
+ * @param labels            记录的观察标签
+ * @param overlayCap        最大同时显示层数
+ * @param overlayed         被选中的候选者数量
+ * @param truncated         因上限限制而未能决出的候选项数量
+ * @param axis              可见窗口的价格范围
+ * @param suppressedFuture  由因果保护机制移除的支撑/定位点。
+ * @param clippedPoints     可见窗口左侧的叠加点
+ * @param initial           这是记录流中的第一个记录，因此没有更早的记录可供比较。
+ * @param transition        该记录是否与之前的记录有所不同；对于初始记录，始终为 false
+ * @param selectedCandidate 选定的候选键或空
+ * @param ruleEvidenceHint  用于评估无规则或为空模式的指针
  */
 record ReplayFrame(String comparisonKey, Family family, List<String> activeRules, int cursor, String asOfTime,
         String kind, String status, String direction, int windowStart, List<Pivot> pivots, List<Candidate> candidates,
@@ -67,25 +57,25 @@ record ReplayFrame(String comparisonKey, Family family, List<String> activeRules
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
-    /** A pivot visible at the cursor. */
+    /** 光标处可见的枢轴点。 */
     record Pivot(int index, String price, String type, int confirmationIndex, boolean newlyConfirmed,
             boolean inWindow) {
     }
 
-    /** One leg endpoint of a candidate. */
+    /** 候选者的一个腿部端点。 */
     record Point(int index, String price, String type, boolean inWindow) {
     }
 
-    /** One rule evaluation recorded for a candidate. */
+    /** 已记录了一个候选者的一个规则评估。 */
     record Rule(String id, String state, String score, List<String> observations, String explanation) {
     }
 
-    /** One retained alternative at the cursor. */
+    /** 光标处保留的替代选项 */
     record Candidate(int ordinal, String candidateKey, String version, String direction, List<Point> placement,
             List<Rule> rules, boolean overlayed, boolean selected) {
     }
 
-    /** Price bounds derived from the visible window only. */
+    /** 价格范围仅来源于可见窗口。 */
     record Axis(String low, String high) {
     }
 
@@ -97,25 +87,22 @@ record ReplayFrame(String comparisonKey, Family family, List<String> activeRules
     }
 
     /**
-     * Projects one recorded as-of record into a frame.
+     * 将已记录的项目放入一个框架中。
      *
-     * @param comparisonKey    the comparison key being replayed
-     * @param family           the family the record belongs to
-     * @param activeRules      the rules active in the recorded mode
-     * @param record           the recorded as-of record
-     * @param bars             all retained bars of the dataset; only
-     *                         {@code [windowStart, cursor]} is read
-     * @param initial          whether the record is the first of its stream
-     * @param transition       whether the record differs from its predecessor;
-     *                         never true for an initial record
-     * @param selected         selected candidate key or empty
-     * @param window           visible bar count
-     * @param cap              maximum simultaneous overlays
-     * @param ruleEvidenceHint pointer shown when the mode evaluates no rules
-     * @param firstBar         first bar index with retained prices (0 for real
-     *                         traces; later for null members, which record bars
-     *                         only from the first as-of)
-     * @return the frame
+     * @param comparisonKey    比较键被重新加载
+     * @param family           记录所属的家族。
+     * @param activeRules      在录制模式下生效的规则
+     * @param record           按记录时间记录
+     * @param bars             数据集中所有保留的 K 线；仅读取 {@code [windowStart, cursor]}
+     * @param initial          该记录是否是其系列中的第一个版本。
+     * @param transition       该记录是否与其前一个记录有所不同； 对于初始记录来说，这永远不会成立
+     * @param selected         选定的候选键或空
+     * @param window           可见的 K 线数量
+     * @param cap              最大同时显示层数
+     * @param ruleEvidenceHint 当模式不执行任何规则时显示的指针
+     * @param firstBar         保留价格的第一根 K 线索引（对于真实记录为 0；对于空成员则后续使用，这些成员仅记录从第一个时间点的 K
+     *                         线）
+     * @return 框架
      */
     static ReplayFrame project(final String comparisonKey, final Family family, final List<String> activeRules,
             final JsonObject record, final List<PriceBar> bars, final boolean initial, final boolean transition,
@@ -192,7 +179,7 @@ record ReplayFrame(String comparisonKey, Family family, List<String> activeRules
                 ruleEvidenceHint);
     }
 
-    /** Selected candidate first, then recorded order, until the cap is filled. */
+    /** 首先选择候选者，然后记录订单，直到达到上限。 */
     private static List<Integer> overlaySlots(final JsonArray candidates, final String selected, final int cap) {
         final List<Integer> slots = new ArrayList<>();
         for (int i = 0; i < candidates.size() && slots.size() < cap; i++) {
@@ -225,17 +212,16 @@ record ReplayFrame(String comparisonKey, Family family, List<String> activeRules
     }
 
     /**
-     * @return the candidate with the given key, if present at this cursor
+     * @return 如果在此光标处存在给定的关键字，则处理该关键字。
      */
     java.util.Optional<Candidate> candidate(final String candidateKey) {
         return candidates.stream().filter(candidate -> candidate.candidateKey().equals(candidateKey)).findFirst();
     }
 
     /**
-     * Serialises the frame with a fixed field order so equal frames are
-     * byte-identical.
+     * 以固定的字段顺序序列化帧，使得相等的帧在字节层面上是相同的。
      *
-     * @return pretty-printed JSON ending in a newline
+     * @return 以换行符结尾的漂亮打印 JSON 格式
      */
     String toSemanticJson() {
         final JsonObject root = new JsonObject();
@@ -328,7 +314,7 @@ record ReplayFrame(String comparisonKey, Family family, List<String> activeRules
     }
 
     /**
-     * @return SHA-256 of {@link #toSemanticJson()}
+     * @return SHA-256 的 {@link #toSemanticJson()} 值
      */
     String digest() {
         return ReplayArtifact.sha256(toSemanticJson().getBytes(StandardCharsets.UTF_8));

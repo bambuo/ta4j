@@ -12,14 +12,12 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Test-only {@link Num} backed by a {@code float} delegate, mirroring
- * {@link org.ta4j.core.num.DoubleNum} with single-precision arithmetic.
+ * 仅用于测试，{@link Num} 由 {@code float} 代表支持，采用单精度算术进行
+ * {@link org.ta4j.core.num.DoubleNum} 的镜像处理。
  *
  * <p>
- * The ta4j core ships no float-backed {@code Num}; this implementation exists
- * to exercise the primitive-backed accumulation guards in
- * {@link DynamicTimeWarpingSupport}, whose overflow ceiling must match the
- * delegate domain.
+ * ta4j 的核心版本不提供以浮点数为基础的 {@code Num}；此实现旨在利用基于原语的积累保护机制，在
+ * {@link DynamicTimeWarpingSupport} 中，其溢出上限必须与委托域相匹配。
  */
 class FloatNum implements Num {
 
@@ -223,11 +221,8 @@ class FloatNum implements Num {
         if (!(obj instanceof final FloatNum floatNumObj)) {
             return false;
         }
-        // Exact comparison: tolerance would break the equals/hashCode
-        // contract (distinct values comparing equal while Float.hashCode
-        // stays distinct) and NaN would never equal itself. Float.compare
-        // treats all NaN bit patterns as one canonical value, matching
-        // Float.hashCode.
+        // 精确比较：容差会导致 equals/hashCode 合同被打破（相同的值在 Float.hashCode 中仍然可以区分），而 NaN
+        // 永远不会等于自身。Float.compare 将所有 NaN 位模式视为一个规范值，这与 Float.hashCode 的匹配方式一致。
         return Float.compare(this.delegate, floatNumObj.delegate) == 0;
     }
 

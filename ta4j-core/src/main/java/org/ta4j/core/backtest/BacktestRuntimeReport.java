@@ -15,8 +15,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Captures runtime statistics collected while executing strategies with the
- * {@link BacktestExecutor}.
+ * 捕获在执行策略时收集的运行时统计信息，{@link BacktestExecutor} 表示特定条件。
  *
  * @since 0.19
  */
@@ -24,8 +23,7 @@ public record BacktestRuntimeReport(Duration overallRuntime, Duration minStrateg
         Duration averageStrategyRuntime, Duration medianStrategyRuntime, List<StrategyRuntime> strategyRuntimes) {
 
     /**
-     * Exclusion strategy for JSON serialization that excludes the strategyRuntimes
-     * field.
+     * 用于 JSON 序列化的排除策略，该策略会排除 strategyRuntimes 字段。
      */
     private static final ExclusionStrategy STRATEGY_RUNTIMES_EXCLUSION = new ExclusionStrategy() {
         @Override
@@ -40,25 +38,23 @@ public record BacktestRuntimeReport(Duration overallRuntime, Duration minStrateg
     };
 
     /**
-     * Constructor that ensures {@link #strategyRuntimes} is non-null.
+     * 确保 {@link #strategyRuntimes} 不为空的构造方法。
      *
-     * @param overallRuntime         total wall clock time to execute all strategies
-     * @param minStrategyRuntime     minimum runtime measured for a single strategy
-     * @param maxStrategyRuntime     maximum runtime measured for a single strategy
-     * @param averageStrategyRuntime average runtime measured for the executed
-     *                               strategies
-     * @param medianStrategyRuntime  median runtime measured for the executed
-     *                               strategies
-     * @param strategyRuntimes       individual runtime per evaluated strategy
+     * @param overallRuntime         执行所有策略所需的总时间
+     * @param minStrategyRuntime     单个策略的最小运行时间
+     * @param maxStrategyRuntime     单个策略的最大运行时间
+     * @param averageStrategyRuntime 执行策略的平均运行时间
+     * @param medianStrategyRuntime  执行策略的平均运行时间
+     * @param strategyRuntimes       每个评估策略下的单独运行时间。
      */
     public BacktestRuntimeReport {
         strategyRuntimes = List.copyOf(Objects.requireNonNull(strategyRuntimes, "strategyRuntimes must not be null"));
     }
 
     /**
-     * Creates an empty runtime report.
+     * 创建空的运行时报告。
      *
-     * @return runtime report with zeroed statistics
+     * @return 带有已清零统计数据的运行报告
      * @since 0.19
      */
     public static BacktestRuntimeReport empty() {
@@ -67,9 +63,9 @@ public record BacktestRuntimeReport(Duration overallRuntime, Duration minStrateg
     }
 
     /**
-     * Provides the number of strategies that were evaluated.
+     * 提供了被评估的策略数量。
      *
-     * @return strategy runtime count
+     * @return 策略运行次数
      * @since 0.19
      */
     public int strategyCount() {
@@ -77,11 +73,10 @@ public record BacktestRuntimeReport(Duration overallRuntime, Duration minStrateg
     }
 
     /**
-     * Returns a JSON string representation of this {@code BacktestRuntimeReport}
-     * instance. The JSON format includes runtime statistics but excludes the
-     * detailed strategy runtimes list.
+     * 返回此 {@code BacktestRuntimeReport} 实例的 JSON 字符串表示形式。JSON
+     * 格式包含运行时的统计信息，但不包括详细的策略运行时间列表。
      *
-     * @return a JSON string representing the current state of this report
+     * @return 一个 JSON 字符串，代表此报告的当前状态。
      */
     @Override
     public String toString() {
@@ -92,16 +87,16 @@ public record BacktestRuntimeReport(Duration overallRuntime, Duration minStrateg
     }
 
     /**
-     * Records the runtime for an individual strategy evaluation.
+     * 记录单个策略评估的运行时间。
      *
-     * @param strategy strategy instance that was evaluated
-     * @param runtime  elapsed time for the evaluation
+     * @param strategy 被评估的策略实例
+     * @param runtime  评估的经过时间
      * @since 0.19
      */
     public record StrategyRuntime(Strategy strategy, Duration runtime) {
 
         /**
-         * Creates a strategy runtime snapshot.
+         * 创建策略运行快照。
          *
          * @since 0.19
          */

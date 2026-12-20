@@ -22,37 +22,32 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Computes the Calmar ratio.
+ * 计算 Calmar 比率。
  *
  * <p>
- * <b>Definition.</b> The Calmar ratio is defined as:
+ * <b>定义.</b> Calmar 比率定义为：
  *
  * <pre>
  * Calmar = annualizedReturn / maximumDrawdown
  * </pre>
  *
- * where annualized return is calculated as CAGR over the evaluated time range.
+ * 年化收益率是通过评估时间段内的复合年增长率来计算的。
  *
  * <p>
- * <b>Implementation details.</b> This criterion reuses existing analysis
- * utilities:
+ * <b>实施细节。</b> 此分析指标重用了现有的分析工具。
  * <ul>
- * <li>{@link CashFlow} to reuse the existing compounded equity curve and derive
- * CAGR from the equity entering the evaluated window
- * ({@link CashFlow#getBaselineValue()}) to its end equity, annualized over the
- * time between the window's first and last bar closes.</li>
- * <li>{@link Drawdown} for denominator calculation on that same curve.</li>
+ * <li>{@link CashFlow}
+ * 重复使用现有的复合股票曲线，并从进入评估窗口的股票价格（{@link CashFlow#getBaselineValue()}）到最终股票价格期间，在窗口开始和结束的时期内，按年化方式计算复合增长率。</li>
+ * <li>{@link Drawdown} 用于在同一曲线上计算分母</li>
  * </ul>
  *
  * <p>
- * <b>Open positions:</b> When using {@link EquityCurveMode#MARK_TO_MARKET}, the
- * {@link OpenPositionHandling} setting controls whether open positions
- * contribute to both return and drawdown. {@link EquityCurveMode#REALIZED}
- * always ignores open positions regardless of the requested handling.
+ * <b>未平仓头寸：</b> 使用 {@link EquityCurveMode#MARK_TO_MARKET}
+ * 时，{@link OpenPositionHandling}
+ * 设置决定了未平仓头寸是否同时带来收益和亏损。{@link EquityCurveMode#REALIZED} 无论要求如何处理，都会忽略未平仓头寸。
  *
  * <p>
- * If maximum drawdown is zero, this implementation returns annualized return
- * directly to avoid division by zero.
+ * 如果最大回撤为零，此实现直接将年化收益率返回，以避免除以零的情况。
  *
  * @see <a href=
  *      "https://www.investopedia.com/terms/c/calmarratio.asp">https://www.investopedia.com/terms/c/calmarratio.asp</a>
@@ -61,15 +56,14 @@ import java.util.Optional;
 public class CalmarRatioCriterion extends AbstractEquityCurveSettingsCriterion {
 
     /**
-     * Analyses attempted before giving up on a series that keeps evicting the
-     * window.
+     * 在放弃一个系列之前，进行了分析，该系列不断驱逐窗口。
      */
     private static final int MAX_ATTEMPTS = 8;
 
     private final ReturnRepresentation returnRepresentation;
 
     /**
-     * Constructor using {@link EquityCurveMode#MARK_TO_MARKET} by default.
+     * 默认使用 {@link EquityCurveMode#MARK_TO_MARKET} 作为构建器。
      *
      * @since 0.22.5
      */
@@ -78,10 +72,9 @@ public class CalmarRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor with explicit ratio return representation.
+     * 以明确的比例表示返回值。
      *
-     * @param returnRepresentation the return representation for the final criterion
-     *                             value
+     * @param returnRepresentation 最终分析指标值采用的收益率表示方式
      * @since 0.22.5
      */
     public CalmarRatioCriterion(ReturnRepresentation returnRepresentation) {
@@ -89,9 +82,9 @@ public class CalmarRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor using a specific equity curve calculation mode.
+     * 使用特定股票曲线计算模式的构造方法。
      *
-     * @param equityCurveMode the equity curve mode to use
+     * @param equityCurveMode 要使用的权益曲线模式
      * @since 0.22.5
      */
     public CalmarRatioCriterion(EquityCurveMode equityCurveMode) {
@@ -99,9 +92,9 @@ public class CalmarRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor using the provided open position handling.
+     * 构造方法使用提供的开仓处理方式。
      *
-     * @param openPositionHandling how to handle open positions
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.5
      */
     public CalmarRatioCriterion(OpenPositionHandling openPositionHandling) {
@@ -109,11 +102,10 @@ public class CalmarRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor with explicit ratio return representation.
+     * 以明确的比例表示返回值。
      *
-     * @param returnRepresentation the return representation for the final criterion
-     *                             value
-     * @param equityCurveMode      the equity curve mode to use
+     * @param returnRepresentation 最终分析指标值采用的收益率表示方式
+     * @param equityCurveMode      要使用的权益曲线模式
      * @since 0.22.5
      */
     public CalmarRatioCriterion(ReturnRepresentation returnRepresentation, EquityCurveMode equityCurveMode) {
@@ -121,10 +113,10 @@ public class CalmarRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor using specific equity curve and open position handling.
+     * 构造方法使用特定的权益曲线和持仓处理。
      *
-     * @param equityCurveMode      the equity curve mode to use
-     * @param openPositionHandling how to handle open positions
+     * @param equityCurveMode      要使用的权益曲线模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.5
      */
     public CalmarRatioCriterion(EquityCurveMode equityCurveMode, OpenPositionHandling openPositionHandling) {
@@ -132,12 +124,11 @@ public class CalmarRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor using explicit ratio return representation and position settings.
+     * Constructor 使用明确的比率收益率表示方式和持仓设置。
      *
-     * @param returnRepresentation the return representation for the final criterion
-     *                             value
-     * @param equityCurveMode      the equity curve mode to use
-     * @param openPositionHandling how to handle open positions
+     * @param returnRepresentation 最终分析指标值采用的收益率表示方式
+     * @param equityCurveMode      要使用的权益曲线模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.5
      */
     public CalmarRatioCriterion(ReturnRepresentation returnRepresentation, EquityCurveMode equityCurveMode,
@@ -181,14 +172,12 @@ public class CalmarRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Returns the ratio, or {@code null} when a bar at either end of the cash flow
-     * was evicted or given a different time after the analysis started.
+     * 在现金流的任一端点的 K 线被清算或在不同时间被处理之后，返回该比率，即 {@code null}。
      */
     private Num calculateTradingRecord(BarSeries series, TradingRecord tradingRecord) {
         NumFactory numFactory = series.numFactory();
         Num zero = numFactory.zero();
-        // Bar times are captured before the curve so they can be verified against
-        // it afterwards: annualizing reads nothing else from the series.
+        // K 线的时间间隔在曲线图绘制之前就已经被记录下来，之后可以通过曲线图进行验证：年度化处理后，从数据序列中无法获取其他信息。
         EndTimes endTimes = series.withReadLock(() -> EndTimes.capture(series));
         CashFlow cashFlow = new CashFlow(series, tradingRecord, equityCurveMode, openPositionHandling);
         Integer explicitStartIndex = tradingRecord.getStartIndex();
@@ -212,9 +201,8 @@ public class CalmarRatioCriterion extends AbstractEquityCurveSettingsCriterion {
 
     private Num annualizedReturn(BarSeries series, CashFlow cashFlow, EndTimes endTimes, int beginIndex, int endIndex) {
         Num one = series.numFactory().one();
-        // The captured times are used only if the series still holds them at both
-        // ends of the curve; a bar replaced, or evicted, since they were captured
-        // may disagree with the curve, so the analysis runs again.
+        // 如果数据序列仍然保留这些时间，则仅会使用这些时间。
+        // 曲线的末端；由于被捕获后，某根 K 线被替换或移除，因此分析结果可能会与曲线不符，所以需要重新进行分析。
         Num years = series
                 .withReadLock(() -> endTimes.isCurrentAt(series, beginIndex) && endTimes.isCurrentAt(series, endIndex)
                         ? BarSeriesUtils.deltaYears(endTimes.at(beginIndex), endTimes.at(endIndex), series.numFactory())
@@ -225,8 +213,7 @@ public class CalmarRatioCriterion extends AbstractEquityCurveSettingsCriterion {
         if (years.isZero()) {
             return series.numFactory().zero();
         }
-        // The CAGR starts from the equity entering the window: a result realized on
-        // its first bar (a pre-window position exiting there) belongs to the window.
+        // 复合增长率从股票进入窗口时开始计算：首次出现的 K 线所实现的结果（即窗口前的持仓）属于该窗口。
         Num startValue = beginIndex == cashFlow.getBeginIndex() ? cashFlow.getBaselineValue()
                 : cashFlow.getValue(beginIndex - 1);
         if (startValue.isNaN() || startValue.isZero()) {
@@ -250,14 +237,14 @@ public class CalmarRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * End times of the bars retained when an analysis started.
+     * 在开始分析时，保留 K 线的结束时间。
      *
-     * @param beginIndex the index of the first captured time
-     * @param times      the captured end times
+     * @param beginIndex 首次捕获时间的索引
+     * @param times      捕获的结束时间
      */
     private record EndTimes(int beginIndex, Instant[] times) {
 
-        /** Captures the retained bars' end times; runs inside the series read scope. */
+        /** 捕获保留 K 线的结束时间；在系列读取范围内运行。 */
         static EndTimes capture(BarSeries series) {
             if (series.isEmpty()) {
                 return new EndTimes(0, new Instant[0]);
@@ -275,8 +262,7 @@ public class CalmarRatioCriterion extends AbstractEquityCurveSettingsCriterion {
         }
 
         /**
-         * @return whether {@code index} was captured and the series still retains it
-         *         with the same end time; runs inside the series read scope
+         * @return 是否捕获到 {@code index}，以及该系列是否仍然保留它，且结束时间相同；运行在系列读取范围内
          */
         boolean isCurrentAt(BarSeries series, int index) {
             return index >= beginIndex && index - beginIndex < times.length && index >= series.getBeginIndex()

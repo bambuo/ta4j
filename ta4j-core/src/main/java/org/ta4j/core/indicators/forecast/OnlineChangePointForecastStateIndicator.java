@@ -19,20 +19,17 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Estimates log-return regime moments and run-length uncertainty with Bayesian
- * online change-point detection.
+ * 采用贝叶斯在线变点检测技术，估计对数收益率各状态的统计矩和游程长度的不确定性。
  *
  * <p>
- * The shortest operator path uses an expected regime length of 100
- * observations, retains run lengths through 252, reports the top five
- * hypotheses, and becomes stable after 20 consecutive valid observations:
+ * 最短的操作路径使用 100 个观测值的预期长度，保留到 252 个观测值的运行长度，报告前五个假设，并在连续 20 个有效观测值后保持稳定：
  *
  * <pre>{@code
  * OnlineChangePointForecastStateIndicator states = new OnlineChangePointForecastStateIndicator(logReturns);
  * }</pre>
  *
  * <p>
- * Advanced construction keeps assumptions explicit:
+ * 高级构造方式明确指定了假设条件：
  *
  * <pre>{@code
  * OnlineChangePointForecastStateIndicator states = OnlineChangePointForecastStateIndicator.builder(logReturns)
@@ -45,35 +42,26 @@ import org.ta4j.core.num.NumFactory;
  * }</pre>
  *
  * <p>
- * The filter uses a constant hazard, a Normal-Inverse-Gamma conjugate model,
- * Student-t predictive densities, and log-space normalization. In the
- * untruncated constant-hazard filter, the posterior probability of run length
- * zero equals that hazard. Hard tail truncation and renormalization can
- * increase it slightly, but it still is not a responsive change signal.
- * Therefore, {@link OnlineChangePointForecastState#recentChangeProbability()}
- * reports posterior mass over run lengths zero through the configured recent
- * window. A non-finite input resets the filter, and the full valid-run warm-up
- * is required again.
+ * 该过滤器采用了恒定风险、正常-逆伽马共轭模型、学生t
+ * 分布预测密度以及对数空间归一化方法。在未截断的恒定风险过滤器中，零运行长度的后验概率等于该风险。硬尾截断和重新归一化可以略微提高这一概率，但它仍然不是响应性变化的信号。
+ * 因此，{@link OnlineChangePointForecastState#recentChangeProbability()}
+ * 报告了在配置的最新窗口期间，超过零运行长度的后期质量。非有限输入会重置过滤器，需要再次进行完整的有效运行预热。
  *
  * <p>
- * Following the Adams-MacKay indexing convention, run length zero has prior
- * sufficient statistics and an empty associated run. The current observation is
- * incorporated into growth components only; this keeps the component parameters
- * aligned with the predictive probabilities used by the recurrence.
+ * 根据 Adams-MacKay
+ * 的索引约定，空运行长具有预先确定的统计信息，并且有一个空的关联运行。当前观测值仅被纳入增长组件中；这样可以使组件参数与递归过程中使用的预测概率保持一致。
  *
  * <p>
- * The posterior for every evaluated bar is cached with one component per
- * retained run length, so memory grows with evaluated bars times
- * {@code maximumRunLength + 1}. The run length is therefore limited to 10,000;
- * use a series {@code maximumBarCount} to bound the number of cached bars on
- * long or live histories.
+ * 每个被评估的 K 线的后验概率被缓存，每个保留的运行长度对应一个组件，因此内存需求随着被评估的 K 线数量与
+ * {@code maximumRunLength + 1} 的乘积而增长。因此，运行长度被限制为 10,000。 使用
+ * {@code maximumBarCount} 系列来限制缓存的 K 线在长周期或实时历史数据中的数量。
  *
  * @since 0.23.1
  */
 public final class OnlineChangePointForecastStateIndicator extends AbstractIndicator<OnlineChangePointForecastState>
         implements ReturnForecastStateIndicator<OnlineChangePointForecastState> {
 
-    /** Largest accepted {@code maximumRunLength}. */
+    /** 最大接受的 {@code maximumRunLength} */
     static final int MAX_RUN_LENGTH = 10_000;
 
     private final ReturnIndicator returnIndicator;
@@ -90,9 +78,9 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
     private transient volatile PosteriorModel posteriorModel;
 
     /**
-     * Creates online change-point state with operator defaults.
+     * 采用默认操作符，创建在线变点状态。
      *
-     * @param returnIndicator log-return source
+     * @param returnIndicator 对数收益率数据源
      * @since 0.23.1
      */
     public OnlineChangePointForecastStateIndicator(ReturnIndicator returnIndicator) {
@@ -131,10 +119,10 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
     }
 
     /**
-     * Starts an advanced online change-point builder.
+     * 启动一个高级的在线变点构建器。
      *
-     * @param returnIndicator log-return source
-     * @return builder with operator defaults
+     * @param returnIndicator 对数收益率数据源
+     * @return 具有操作符默认值的构建器
      * @since 0.23.1
      */
     public static Builder builder(ReturnIndicator returnIndicator) {
@@ -162,10 +150,9 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
     }
 
     /**
-     * Returns the inclusive run-length boundary represented by each state's recent
-     * change probability.
+     * 返回每个状态的最新变化概率所代表的包含性运行长度边界。
      *
-     * @return configured recent-change window
+     * @return 配置最近变化窗口
      * @since 0.23.1
      */
     public int getRecentChangeWindow() {
@@ -173,10 +160,9 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
     }
 
     /**
-     * Returns the largest retained run length, which bounds how much posterior
-     * state each evaluation step allocates.
+     * 返回最大的保留长度，该长度决定了每次评估步骤分配的后验状态范围。
      *
-     * @return largest retained run length
+     * @return 最大保留运行长度
      * @since 0.29.1
      */
     public int getMaximumRunLength() {
@@ -184,11 +170,10 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
     }
 
     /**
-     * Returns state at the requested source index.
+     * 返回请求源索引处的状态。
      *
-     * @param index source index
-     * @return stable state when the valid-run warm-up and numeric checks pass;
-     *         otherwise unavailable state
+     * @param index 来源索引
+     * @return 在有效运行预热和数值检查通过时进入稳定状态； 否则无法获取的状态
      * @since 0.23.1
      */
     @Override
@@ -220,9 +205,7 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
      * {@inheritDoc}
      *
      * <p>
-     * The posterior is rebuilt from the retained window whenever the series head
-     * advances, so previously published states change and dependent forecasts must
-     * be recomputed.
+     * 每当序列的头部向前移动时，后验分布就会从保留的窗口中重新构建，因此之前已发布的状态会发生变化，必须重新计算相关的预测值。
      *
      * @since 0.24.2
      */
@@ -330,7 +313,7 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
     }
 
     /**
-     * Builder for advanced online change-point assumptions.
+     * 用于高级在线变点假设的构建器。
      *
      * @since 0.23.1
      */
@@ -352,10 +335,10 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
         }
 
         /**
-         * Sets the constant-hazard expected regime length.
+         * 设置恒定风险预期模式的长度。
          *
-         * @param value finite expected observations greater than one
-         * @return this builder
+         * @param value 有限的预期观测值大于一
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder expectedRunLength(double value) {
@@ -364,10 +347,10 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
         }
 
         /**
-         * Sets the largest retained run length.
+         * 设置最大保留长度。
          *
-         * @param value positive retained run length, at most 10,000
-         * @return this builder
+         * @param value 正保留运行长度，最多为 10,000
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder maximumRunLength(int value) {
@@ -376,10 +359,10 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
         }
 
         /**
-         * Sets the number of posterior summaries exposed in stable state.
+         * 设置在稳定状态下暴露的后验摘要的数量。
          *
-         * @param value positive count no larger than the complete posterior shape
-         * @return this builder
+         * @param value 正值不超过完整的后验形状
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder topRunLengthCount(int value) {
@@ -388,11 +371,10 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
         }
 
         /**
-         * Sets the consecutive valid observations required for stable state.
+         * 设定稳定状态所需的连续有效观测值。
          *
-         * @param value positive warm-up count whose combination with the source warm-up
-         *              fits in an {@code int}
-         * @return this builder
+         * @param value 与源预热时间组合符合 {@code int} 的积极预热次数
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder minimumObservationCount(int value) {
@@ -401,10 +383,10 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
         }
 
         /**
-         * Sets the inclusive run-length boundary used by recent change probability.
+         * 设定了最近变化概率所使用的包含性运行长度边界。
          *
-         * @param value positive boundary no larger than the maximum run length
-         * @return this builder
+         * @param value 正值边界不超过最大运行长度。
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder recentChangeWindow(int value) {
@@ -413,10 +395,10 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
         }
 
         /**
-         * Sets the Normal-Inverse-Gamma prior mean.
+         * 设置 Normal-Inverse-Gamma 先验均值的参数。
          *
-         * @param value finite prior mean
-         * @return this builder
+         * @param value 有限的先验均值
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder priorMean(double value) {
@@ -425,10 +407,10 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
         }
 
         /**
-         * Sets the positive prior precision of the mean.
+         * 设定均值的正先验精度。
          *
-         * @param value finite positive precision
-         * @return this builder
+         * @param value 有限的精确性
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder priorMeanPrecision(double value) {
@@ -437,11 +419,10 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
         }
 
         /**
-         * Sets the Inverse-Gamma shape.
+         * 设置逆伽马形状。
          *
-         * @param value finite shape greater than one that produces a representable
-         *              predictive density
-         * @return this builder
+         * @param value 大于一且能产生可表示的预测密度的有限形状
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder priorShape(double value) {
@@ -450,11 +431,10 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
         }
 
         /**
-         * Sets the positive Inverse-Gamma scale.
+         * 设置正向逆伽马尺度。
          *
-         * @param value finite positive scale that produces representable prior variance
-         *              and predictive density
-         * @return this builder
+         * @param value 具有可表示的先验方差和预测密度的有限正规模
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder priorScale(double value) {
@@ -463,9 +443,9 @@ public final class OnlineChangePointForecastStateIndicator extends AbstractIndic
         }
 
         /**
-         * Builds the configured state estimator.
+         * 构建配置好的状态估计器。
          *
-         * @return online change-point indicator
+         * @return 在线变化点指标
          * @since 0.23.1
          */
         public OnlineChangePointForecastStateIndicator build() {

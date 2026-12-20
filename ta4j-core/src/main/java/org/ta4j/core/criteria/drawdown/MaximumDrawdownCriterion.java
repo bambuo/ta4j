@@ -19,18 +19,16 @@ import org.ta4j.core.criteria.AbstractEquityCurveSettingsCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Maximum drawdown criterion, returned in decimal format.
+ * 最大回撤分析指标，以小数形式返回
  *
  * <p>
- * The maximum drawdown measures the largest loss. Its value can be within the
- * range of [0,1], e.g. a maximum drawdown of {@code +1} (= +100%) means a total
- * loss, a maximum drawdown of {@code 0} (= 0%) means no loss at all.
+ * 最大回撤衡量的是最大损失。其值可以在[0,1]的范围内，例如，最大回撤为 {@code +1}（= +100%）意味着全部损失，而最大回撤为
+ * {@code 0}（= 0%）则意味着没有损失。
  *
  * <p>
- * <b>Open positions:</b> When using {@link EquityCurveMode#MARK_TO_MARKET}, the
- * {@link OpenPositionHandling} setting controls whether open positions
- * contribute to the drawdown. {@link EquityCurveMode#REALIZED} always ignores
- * open positions regardless of the requested handling.
+ * <b>未平仓头寸：</b> 使用 {@link EquityCurveMode#MARK_TO_MARKET}
+ * 时，{@link OpenPositionHandling}
+ * 设置决定了未平仓头寸对亏损的贡献程度。{@link EquityCurveMode#REALIZED} 会忽略未平仓头寸，无论要求如何处理。
  *
  * <pre>{@code
  * MaximumDrawdownCriterion markToMarket = new MaximumDrawdownCriterion(EquityCurveMode.MARK_TO_MARKET,
@@ -45,16 +43,16 @@ import org.ta4j.core.num.Num;
 public class MaximumDrawdownCriterion extends AbstractEquityCurveSettingsCriterion {
 
     /**
-     * Constructor using {@link EquityCurveMode#MARK_TO_MARKET} by default.
+     * 默认使用 {@link EquityCurveMode#MARK_TO_MARKET} 作为构建器。
      */
     public MaximumDrawdownCriterion() {
         super();
     }
 
     /**
-     * Constructor using a specific equity curve calculation mode.
+     * 使用特定股票曲线计算模式的构造方法。
      *
-     * @param equityCurveMode the equity curve mode to use for drawdown
+     * @param equityCurveMode 用于绘制回撤的权益曲线模式
      * @since 0.22.2
      */
     public MaximumDrawdownCriterion(EquityCurveMode equityCurveMode) {
@@ -62,9 +60,9 @@ public class MaximumDrawdownCriterion extends AbstractEquityCurveSettingsCriteri
     }
 
     /**
-     * Constructor using the provided open position handling.
+     * 构造方法使用提供的开仓处理方式。
      *
-     * @param openPositionHandling how to handle open positions
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public MaximumDrawdownCriterion(OpenPositionHandling openPositionHandling) {
@@ -72,10 +70,10 @@ public class MaximumDrawdownCriterion extends AbstractEquityCurveSettingsCriteri
     }
 
     /**
-     * Constructor using specific equity curve and open position handling.
+     * 构造方法使用特定的权益曲线和持仓处理。
      *
-     * @param equityCurveMode      the equity curve mode to use for drawdown
-     * @param openPositionHandling how to handle open positions
+     * @param equityCurveMode      用于绘制回撤的权益曲线模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public MaximumDrawdownCriterion(EquityCurveMode equityCurveMode, OpenPositionHandling openPositionHandling) {
@@ -136,7 +134,7 @@ public class MaximumDrawdownCriterion extends AbstractEquityCurveSettingsCriteri
     }
 
     /**
-     * The lower the criterion value, the better.
+     * 分析指标值越低越好。
      */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {

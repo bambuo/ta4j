@@ -280,7 +280,7 @@ class TradingChartFactoryConcurrentCaptureTest {
     }
 
     /**
-     * Mutates after the first unlocked bar read, or immediately after a read lease.
+     * 在第一个解锁的 K 线被读取后，或在一个读取租约结束后立即进行变异。
      */
     private static final class Interleaving {
         private final ConcurrentBarSeries source = series();

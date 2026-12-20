@@ -58,22 +58,22 @@ public class StreakIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     @Test
     public void streakUsingClosePrice() {
         var streak = new StreakIndicator(new ClosePriceIndicator(data));
-        // First bar: NaN (unstable period)
+        // 第一根 K 线：NaN（不稳定期）
         assertNumEquals(NaN.NaN, streak.getValue(0));
-        // Up streak: 1, 2
+        // 上涨趋势：1，2
         assertNumEquals(1, streak.getValue(1));
         assertNumEquals(2, streak.getValue(2));
-        // Down streak: -1, -2, -3
+        // 下跌趋势： -1, -2, -3
         assertNumEquals(-1, streak.getValue(3));
         assertNumEquals(-2, streak.getValue(4));
         assertNumEquals(-3, streak.getValue(5));
         assertNumEquals(-4, streak.getValue(6));
-        // Up streak: 1, 2, 3
+        // 上升趋势：1, 2, 3
         assertNumEquals(1, streak.getValue(7));
         assertNumEquals(2, streak.getValue(8));
-        // No change: 0
+        // 无变化：0
         assertNumEquals(0, streak.getValue(9));
-        // Up streak: 1, 2, 3
+        // 上升趋势：1, 2, 3
         assertNumEquals(1, streak.getValue(10));
         assertNumEquals(2, streak.getValue(11));
         assertNumEquals(3, streak.getValue(12));
@@ -83,12 +83,12 @@ public class StreakIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     public void streakResetsOnDirectionChange() {
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10, 11, 12, 11, 10).build();
         var streak = new StreakIndicator(new ClosePriceIndicator(series));
-        // First bar: NaN (unstable period)
+        // 第一根 K 线：NaN（不稳定期）
         assertNumEquals(NaN.NaN, streak.getValue(0));
-        // Up streak
+        // 持续上涨
         assertNumEquals(1, streak.getValue(1));
         assertNumEquals(2, streak.getValue(2));
-        // Resets to -1 when direction changes
+        // 当方向改变时，重置为-1
         assertNumEquals(-1, streak.getValue(3));
         assertNumEquals(-2, streak.getValue(4));
     }
@@ -97,16 +97,16 @@ public class StreakIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     public void streakHandlesNoChange() {
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10, 10, 10, 11, 11, 12).build();
         var streak = new StreakIndicator(new ClosePriceIndicator(series));
-        // First bar: NaN (unstable period)
+        // 第一根 K 线：NaN（不稳定期）
         assertNumEquals(NaN.NaN, streak.getValue(0));
-        // No change: zeros
+        // 无变化：零
         assertNumEquals(0, streak.getValue(1));
         assertNumEquals(0, streak.getValue(2));
-        // Up streak starts
+        // 上涨趋势开始
         assertNumEquals(1, streak.getValue(3));
-        // No change: resets to 0
+        // 无变化：重置为 0
         assertNumEquals(0, streak.getValue(4));
-        // Up streak starts again
+        // 上涨趋势再次开始
         assertNumEquals(1, streak.getValue(5));
     }
 
@@ -114,7 +114,7 @@ public class StreakIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     public void streakWithSingleBar() {
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10).build();
         var streak = new StreakIndicator(new ClosePriceIndicator(series));
-        // First bar: NaN (unstable period)
+        // 第一根 K 线：NaN（不稳定期）
         assertNumEquals(NaN.NaN, streak.getValue(0));
     }
 
@@ -122,7 +122,7 @@ public class StreakIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     public void streakWithTwoBars() {
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10, 11).build();
         var streak = new StreakIndicator(new ClosePriceIndicator(series));
-        // First bar: NaN (unstable period)
+        // 第一根 K 线：NaN（不稳定期）
         assertNumEquals(NaN.NaN, streak.getValue(0));
         assertNumEquals(1, streak.getValue(1));
     }
@@ -131,7 +131,7 @@ public class StreakIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     public void streakWithAlternatingValues() {
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10, 11, 10, 11, 10, 11).build();
         var streak = new StreakIndicator(new ClosePriceIndicator(series));
-        // First bar: NaN (unstable period)
+        // 第一根 K 线：NaN（不稳定期）
         assertNumEquals(NaN.NaN, streak.getValue(0));
         assertNumEquals(1, streak.getValue(1));
         assertNumEquals(-1, streak.getValue(2));
@@ -144,7 +144,7 @@ public class StreakIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     public void streakWithLongUpStreak() {
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10, 11, 12, 13, 14, 15, 16).build();
         var streak = new StreakIndicator(new ClosePriceIndicator(series));
-        // First bar: NaN (unstable period)
+        // 第一根 K 线：NaN（不稳定期）
         assertNumEquals(NaN.NaN, streak.getValue(0));
         assertNumEquals(1, streak.getValue(1));
         assertNumEquals(2, streak.getValue(2));
@@ -158,7 +158,7 @@ public class StreakIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     public void streakWithLongDownStreak() {
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(16, 15, 14, 13, 12, 11, 10).build();
         var streak = new StreakIndicator(new ClosePriceIndicator(series));
-        // First bar: NaN (unstable period)
+        // 第一根 K 线：NaN（不稳定期）
         assertNumEquals(NaN.NaN, streak.getValue(0));
         assertNumEquals(-1, streak.getValue(1));
         assertNumEquals(-2, streak.getValue(2));
@@ -184,7 +184,7 @@ public class StreakIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         int unstableBars = streak.getCountOfUnstableBars();
         assertThat(unstableBars).isEqualTo(1);
 
-        // All indices before unstable period should return NaN
+        // 在不稳定时期之前的所有指数应返回 NaN
         for (int i = 0; i < unstableBars; i++) {
             assertThat(streak.getValue(i).isNaN()).isTrue();
         }

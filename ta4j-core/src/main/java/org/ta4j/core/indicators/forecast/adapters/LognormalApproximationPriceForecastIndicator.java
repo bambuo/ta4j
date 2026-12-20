@@ -22,15 +22,11 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Fits a coherent lognormal price approximation from cumulative log-return
- * moments.
+ * 根据累计对数收益率统计矩，拟合出一个一致的对数正态分布价格近似模型。
  *
  * <p>
- * This is a summary-only approximation, not an empirical path transform. Mean,
- * median, standard deviation, and every retained quantile are derived from one
- * fitted lognormal distribution. Use
- * {@link org.ta4j.core.indicators.forecast.MonteCarloPriceForecastIndicator}
- * when Monte Carlo terminal paths are available.
+ * 这是一份仅包含摘要的近似结果，而非经验性路径转换。均值、中位数、标准差以及所有保留的分位数都来自一个拟合的对数正态分布。当蒙特卡洛终端路径可用时，请使用
+ * {@link org.ta4j.core.indicators.forecast.MonteCarloPriceForecastIndicator}。
  *
  * @since 0.23.1
  */
@@ -38,7 +34,7 @@ public final class LognormalApproximationPriceForecastIndicator extends CachedIn
         implements ForecastProjectionIndicator {
 
     /**
-     * Analytic support identifier emitted by this adapter.
+     * 此适配器发出的分析支持标识符。
      *
      * @since 0.23.1
      */
@@ -53,10 +49,10 @@ public final class LognormalApproximationPriceForecastIndicator extends CachedIn
     private final List<Double> quantileProbabilities;
 
     /**
-     * Creates an approximation using the source forecast's quantile probabilities.
+     * 使用源预测的分位数概率来创建近似结果。
      *
-     * @param priceIndicator              price source
-     * @param logReturnForecastProjection cumulative log-return forecast source
+     * @param priceIndicator              价格来源
+     * @param logReturnForecastProjection 累计对数收益率预测源
      * @since 0.23.1
      */
     public LognormalApproximationPriceForecastIndicator(Indicator<Num> priceIndicator,
@@ -72,11 +68,11 @@ public final class LognormalApproximationPriceForecastIndicator extends CachedIn
     }
 
     /**
-     * Returns an advanced builder with explicit optional quantiles.
+     * 返回一个具有明确可选分位数的高级构建器。
      *
-     * @param priceIndicator              price source
-     * @param logReturnForecastProjection cumulative log-return forecast source
-     * @return approximation builder
+     * @param priceIndicator              价格来源
+     * @param logReturnForecastProjection 累计对数收益率预测源
+     * @return 近似值构建器
      * @since 0.23.1
      */
     public static Builder builder(Indicator<Num> priceIndicator,
@@ -225,7 +221,7 @@ public final class LognormalApproximationPriceForecastIndicator extends CachedIn
     }
 
     /**
-     * Builder for explicit approximation quantiles.
+     * 用于显式近似分位点的构建器。
      *
      * @since 0.23.1
      */
@@ -241,11 +237,10 @@ public final class LognormalApproximationPriceForecastIndicator extends CachedIn
         }
 
         /**
-         * Sets optional quantile probabilities. Endpoint probabilities are accepted but
-         * omitted because a lognormal distribution has unbounded tails.
+         * 设置可选的分位数概率。端点概率是可以接受的，但由于对数正态分布具有无界尾部，因此省略了这些概率。
          *
-         * @param probabilities probabilities in {@code [0, 1]}
-         * @return this builder
+         * @param probabilities {@code [0, 1]} 中的概率
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder quantiles(double... probabilities) {
@@ -262,9 +257,9 @@ public final class LognormalApproximationPriceForecastIndicator extends CachedIn
         }
 
         /**
-         * Builds the analytic approximation.
+         * 构建分析近似。
          *
-         * @return configured approximation
+         * @return 配置好的近似值
          * @since 0.23.1
          */
         public LognormalApproximationPriceForecastIndicator build() {

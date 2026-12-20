@@ -34,7 +34,7 @@ import org.ta4j.core.analysis.elliott.ElliottResearchCalibration.Settings;
 import org.ta4j.core.analysis.elliott.ElliottResearchCalibration.Weighted;
 
 /**
- * Behavioural tests for the outcome-calibration baseline.
+ * 结果校准基线的行为测试。
  */
 class ElliottResearchCalibrationTest {
 
@@ -51,7 +51,7 @@ class ElliottResearchCalibrationTest {
     }
 
     /**
-     * A fully observed row: label known and window ended 30 bars after enrollment.
+     * 完全观察到的行：在注册后，已知标签且窗口在 30 根 K 线后结束。
      */
     private static Row labeled(final int enrollIndex, final String key, final int pass, final int fail,
             final Outcome outcome) {
@@ -85,9 +85,9 @@ class ElliottResearchCalibrationTest {
     void fitReadsOnlyLabelsWhoseWindowEndedByTheCutoff() {
         final List<Row> rows = new ArrayList<>();
         rows.add(labeled(10, "in", 1, 0, Outcome.SUCCESS));
-        // window ends at 130 > cutoff 100: a later outcome must not shape the table
+        // 窗口结束于 130，截止点 100：后续的结果不得影响表格的布局。
         rows.add(row("calibration", 90, "late-window", 1, 0, Outcome.FAILURE, 95, 130));
-        // label known only after the cutoff
+        // 标签仅在截止日期后已知
         rows.add(row("calibration", 20, "late-label", 1, 0, Outcome.FAILURE, 120, 40));
         rows.add(row("validation", 30, "other-partition", 1, 0, Outcome.FAILURE, 40, 50));
         rows.add(labeled(40, "censored", 1, 0, Outcome.CENSORED));
@@ -172,19 +172,19 @@ class ElliottResearchCalibrationTest {
     @Test
     void supportedBinGivesSmoothedProbabilityAndWeakBinsAbstainWithReasons() {
         final List<Row> rows = new ArrayList<>();
-        // bin 4 (pass only): 2 successes, 2 failures in 4 distinct groups -> (2 + 1) /
+        // bin 4（仅通过一次）：2 次成功，2 次失败，共 4 个不同的测试组 -> (2 + 1) /
         // (4 + 2)
         rows.add(labeled(1, "a", 1, 0, Outcome.SUCCESS));
         rows.add(labeled(2, "b", 1, 0, Outcome.SUCCESS));
         rows.add(labeled(3, "c", 1, 0, Outcome.FAILURE));
         rows.add(labeled(4, "d", 1, 0, Outcome.FAILURE));
-        // bin 0 (fail only): failures only
+        // 二进制 0（仅限失败）：仅显示失败情况
         rows.add(labeled(5, "e", 0, 1, Outcome.FAILURE));
         rows.add(labeled(6, "f", 0, 1, Outcome.FAILURE));
-        // bin 2 (1 pass of 2): successes only in enough groups
+        // 二进制 2（2 次遍历中的 1 次）：仅在足够的组中成功。
         rows.add(labeled(7, "g", 1, 1, Outcome.SUCCESS));
         rows.add(labeled(8, "h", 1, 1, Outcome.SUCCESS));
-        // bin 3 (3 of 4): a single group
+        // bin 3（4 个中的 3 个）：一个单一组
         rows.add(labeled(9, "i", 3, 1, Outcome.SUCCESS));
         final Calibrator table = Calibrator.fit("validation", IDENTITY, PROVENANCE, 2, rows, List.of("calibration"),
                 100);

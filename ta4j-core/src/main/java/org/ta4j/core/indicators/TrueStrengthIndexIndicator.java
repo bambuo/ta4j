@@ -12,15 +12,14 @@ import org.ta4j.core.indicators.numeric.UnaryOperationIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * True strength index (TSI) indicator.
+ * 真实强度指数（TSI）指标
  *
  * <p>
- * This oscillator double smooths price changes to quantify trend direction and
- * momentum.
+ * 这个振荡器能够平滑价格变化，以量化趋势方向和动量。
  *
  * @see <a href=
  *      "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/true-strength-index">
- *      StockCharts: True Strength Index (TSI)</a>
+ *      StockCharts：真实强度指数（TSI）</a>
  * @since 0.20
  */
 public class TrueStrengthIndexIndicator extends CachedIndicator<Num> {
@@ -35,9 +34,9 @@ public class TrueStrengthIndexIndicator extends CachedIndicator<Num> {
     private final int secondSmoothingPeriod;
 
     /**
-     * Constructor using the common (25, 13) smoothing periods.
+     * 构造方法使用常见的(25, 13)平滑周期。
      *
-     * @param indicator the {@link Indicator} containing the price series
+     * @param indicator 包含价格序列的 {@link Indicator}
      * @since 0.20
      */
     public TrueStrengthIndexIndicator(Indicator<Num> indicator) {
@@ -45,12 +44,11 @@ public class TrueStrengthIndexIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator             the {@link Indicator} containing the price
-     *                              series
-     * @param firstSmoothingPeriod  the long look-back period (commonly 25)
-     * @param secondSmoothingPeriod the short look-back period (commonly 13)
+     * @param indicator             包含价格序列的 {@link Indicator}
+     * @param firstSmoothingPeriod  长期回顾周期（通常为 25）
+     * @param secondSmoothingPeriod 较短的回顾周期（通常为 13 天）。
      * @since 0.20
      */
     public TrueStrengthIndexIndicator(Indicator<Num> indicator, int firstSmoothingPeriod, int secondSmoothingPeriod) {
@@ -117,7 +115,7 @@ public class TrueStrengthIndexIndicator extends CachedIndicator<Num> {
 
     @Override
     public int getCountOfUnstableBars() {
-        // Unstable period is the sum of both smoothing periods
+        // 不稳定期是两个平滑期的总和
         return firstSmoothingPeriod + secondSmoothingPeriod;
     }
 

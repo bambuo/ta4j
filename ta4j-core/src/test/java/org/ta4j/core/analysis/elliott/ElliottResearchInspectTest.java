@@ -31,9 +31,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Behavioural tests for the Elliott research {@code inspect} command: each
- * recorded ratio, label, lag and rule is reconstructed from the trace and the
- * metadata it is bound to.
+ * Elliott 研究 {@code inspect} 命令的行为测试：每个记录的比率、标签、滞后和规则都是从与之关联的记录和元数据中重建出来的。
  */
 class ElliottResearchInspectTest {
 
@@ -71,8 +69,7 @@ class ElliottResearchInspectTest {
     @Test
     public void completeTraceBytesAreBoundToMetadataBeforeAnyScopeIsEvidence() throws Exception {
         final List<String> damages = List.of("selected-observation", "other-observation", "labels", "missing-digest");
-        // Each damage corrupts one trace, alternating between the real and the
-        // null-member trace.
+        // 每次伤害会破坏一条痕迹，这条痕迹在真实成员痕迹和空成员痕迹之间交替出现。
         for (int index = 0; index < damages.size(); index++) {
             final boolean nullMember = index % 2 == 1;
             final String damage = damages.get(index);
@@ -221,8 +218,7 @@ class ElliottResearchInspectTest {
                     valid.out());
             final Path copy = work.resolve("ratio-" + scopeMetric.replace('|', '-'));
             copyTree(smokeRun, copy);
-            // Every metric is refused for one rotating change; the first unavailable
-            // (zero-denominator) row branches differently and is refused for all three.
+            // 每个指标在第一次旋转变更时都会被拒绝；第一个不可用的（零分母）行会以不同的方式分支，并且所有三个指标都会被拒绝。
             final List<String> refused = "validation|evidencePassRate".equals(scopeMetric) ? changes
                     : List.of(changes.get(index % changes.size()));
             for (final String changed : refused) {

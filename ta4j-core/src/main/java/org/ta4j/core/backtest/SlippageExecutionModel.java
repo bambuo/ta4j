@@ -11,11 +11,10 @@ import org.ta4j.core.backtest.TradeExecutionModel.ExecutionTarget;
 import org.ta4j.core.num.Num;
 
 /**
- * Execution model that applies configurable slippage to each trade.
+ * 一种执行模型，对每笔交易都应用可配置的滑点机制。
  *
  * <p>
- * Buy orders are filled at a worse price ({@code +slippage}), while sell orders
- * are filled at a worse price ({@code -slippage}).
+ * 买入订单以更低的价格被成交（{@code +slippage}），而卖出订单也以更低的价格被成交（{@code -slippage}）。
  * </p>
  *
  * @since 0.22.4
@@ -26,9 +25,9 @@ public class SlippageExecutionModel implements TradeExecutionModel {
     private final PriceSource priceSource;
 
     /**
-     * Creates a slippage execution model based on next-bar open prices.
+     * 基于下一根 K 线的开盘价来创建滑点执行模型。
      *
-     * @param slippageRatio slippage ratio (for example 0.001 for 10 bps)
+     * @param slippageRatio 滑点比例（例如，对于 10 个基点，为 0.001）
      * @since 0.22.4
      */
     public SlippageExecutionModel(Num slippageRatio) {
@@ -36,10 +35,10 @@ public class SlippageExecutionModel implements TradeExecutionModel {
     }
 
     /**
-     * Creates a slippage execution model.
+     * 创建滑点执行模型
      *
-     * @param slippageRatio slippage ratio in [0,1)
-     * @param priceSource   base price source
+     * @param slippageRatio 滑点比例在[0,1)之间
+     * @param priceSource   基础价格来源
      * @since 0.22.4
      */
     public SlippageExecutionModel(Num slippageRatio, PriceSource priceSource) {
@@ -65,7 +64,7 @@ public class SlippageExecutionModel implements TradeExecutionModel {
     }
 
     /**
-     * @return configured slippage ratio
+     * @return 配置滑点比例
      * @since 0.22.4
      */
     public Num getSlippageRatio() {
@@ -73,7 +72,7 @@ public class SlippageExecutionModel implements TradeExecutionModel {
     }
 
     /**
-     * @return configured base execution price source
+     * @return 配置基础执行价格来源
      * @since 0.22.4
      */
     public PriceSource getPriceSource() {

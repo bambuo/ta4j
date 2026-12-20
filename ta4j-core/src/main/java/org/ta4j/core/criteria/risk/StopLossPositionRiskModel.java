@@ -10,18 +10,15 @@ import org.ta4j.core.rules.StopLossPriceModel;
 import org.ta4j.core.rules.StopLossRule;
 
 /**
- * Computes per-trade risk using a stop-loss price model.
+ * 使用止损价模型计算每笔交易的风险。
  *
  * <p>
- * The risk amount is derived from the stop price calculated by the supplied
- * {@link StopLossPriceModel} (for example, {@link StopLossRule} or
- * {@code FixedAmountStopLossRule}) and then multiplied by position size to
- * yield a monetary exposure.
+ * 风险金额是根据提供的 {@link StopLossPriceModel}（例如 {@link StopLossRule} 或
+ * {@code FixedAmountStopLossRule}）计算出的止损价，再乘以持仓规模，以得出相应的货币敞口。
  *
  * <p>
- * See
- * <a href="https://www.investopedia.com/terms/s/stop-lossorder.asp">Stop-loss
- * orders</a> for background on stop-loss concepts.
+ * 请参阅<a href=
+ * "https://www.investopedia.com/terms/s/stop-lossorder.asp">止损订单和</a>以了解止损概念的背景信息。
  *
  * @since 0.22.3
  */
@@ -30,19 +27,18 @@ public final class StopLossPositionRiskModel implements PositionRiskModel {
     private final StopLossPriceModel stopLossModel;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param lossPercentage stop-loss percentage from entry price (for example,
-     *                       {@code 5} for 5%)
+     * @param lossPercentage 从开仓价格开始的止损百分比（例如，{@code 5} 表示 5%）
      */
     public StopLossPositionRiskModel(Number lossPercentage) {
         this(fixedPercentageModel(lossPercentage));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param stopLossModel stop-loss price model to use for risk calculations
+     * @param stopLossModel 用于风险计算的止损价模型
      * @since 0.22.3
      */
     public StopLossPositionRiskModel(StopLossPriceModel stopLossModel) {
@@ -53,16 +49,14 @@ public final class StopLossPositionRiskModel implements PositionRiskModel {
     }
 
     /**
-     * Computes monetary risk for a position as absolute price distance to stop
-     * times position amount.
+     * 计算一个持仓的货币风险，即绝对价格距离到止损时间与持仓金额的比值。
      *
      * <p>
-     * This method returns zero when the position context is missing or unusable
-     * (missing entry, NaN values, zero amount, or unavailable stop price).
+     * 当持仓上下文缺失或无法使用（缺少输入数据、NaN 值、金额为零或无法使用的止价）时，该方法返回零。
      *
-     * @param series   the bar series, must not be {@code null}
-     * @param position the position to evaluate
-     * @return monetary risk amount for the position
+     * @param series   K 线序列，不得为 {@code null}
+     * @param position 需要评估的持仓
+     * @return 该持仓的货币风险金额
      * @since 0.22.3
      */
     @Override
@@ -88,10 +82,10 @@ public final class StopLossPositionRiskModel implements PositionRiskModel {
     }
 
     /**
-     * Creates a stop-loss model from a fixed percentage.
+     * 根据指定的百分比创建止损模型。
      *
-     * @param lossPercentage fixed stop-loss percentage
-     * @return a stop-loss model based on the provided percentage
+     * @param lossPercentage 固定止损百分比
+     * @return 基于提供的百分比的止损模型
      */
     private static StopLossPriceModel fixedPercentageModel(Number lossPercentage) {
         if (lossPercentage == null) {

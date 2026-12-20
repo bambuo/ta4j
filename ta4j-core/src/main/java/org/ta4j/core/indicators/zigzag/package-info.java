@@ -2,15 +2,12 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * ZigZag and swing-segmentation indicators.
+ * ZigZag 和波段分割指标
  *
  * <p>
- * Use this package to compress price action into structural swing points for
- * pattern and trendline workflows.
- * {@link org.ta4j.core.indicators.zigzag.ZigZagStateIndicator} accepts separate
- * high/low sources for OHLC-aware pivots and anchors dynamic reversal
- * thresholds at the candidate extreme, so later volatility changes cannot move
- * the confirmation boundary.
+ * 使用此工具包将价格走势压缩为结构性波段拐点，以便用于模式和趋势线分析。
+ * {@link org.ta4j.core.indicators.zigzag.ZigZagStateIndicator} 允许在 OHLC 感知的
+ * pivots 和动态反转阈值中采用不同的高低值来源，因此后续的波动变化不能改变确认边界。
  * </p>
  */
 package org.ta4j.core.indicators.zigzag;

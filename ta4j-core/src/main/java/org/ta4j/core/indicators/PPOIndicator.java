@@ -10,8 +10,7 @@ import org.ta4j.core.indicators.averages.EMAIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Percentage price oscillator (PPO) indicator (also called "MACD Percentage
- * Price Oscillator (MACD-PPO)").
+ * 百分比价格振荡器（PPO）指标（也称为“MACD 百分比价格振荡器（MACD-PPO）”）。
  *
  * @see <a href=
  *      "https://www.investopedia.com/terms/p/ppo.asp">https://www.investopedia.com/terms/p/ppo.asp</a>
@@ -23,25 +22,25 @@ public class PPOIndicator extends CachedIndicator<Num> {
     private final transient EMAIndicator longTermEma;
 
     /**
-     * Constructor with:
+     * 使用以下默认参数构造指标：
      *
      * <ul>
      * <li>{@code shortBarCount} = 12
      * <li>{@code longBarCount} = 26
      * </ul>
      *
-     * @param indicator the indicator
+     * @param indicator 指标
      */
     public PPOIndicator(Indicator<Num> indicator) {
         this(validatedConfig(indicator, 12, 26));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator     the indicator
-     * @param shortBarCount the short time frame
-     * @param longBarCount  the long time frame
+     * @param indicator     指标
+     * @param shortBarCount 短期时间周期
+     * @param longBarCount  长期框架
      */
     public PPOIndicator(Indicator<Num> indicator, int shortBarCount, int longBarCount) {
         this(validatedConfig(indicator, shortBarCount, longBarCount));

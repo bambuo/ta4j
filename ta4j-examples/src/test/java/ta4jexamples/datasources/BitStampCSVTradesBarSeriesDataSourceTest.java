@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for the {@link BitStampCsvTradesFileBarSeriesDataSource} class.
+ * 对 {@link BitStampCsvTradesFileBarSeriesDataSource} 类进行单元测试。
  */
 public class BitStampCSVTradesBarSeriesDataSourceTest {
 
@@ -62,9 +62,8 @@ public class BitStampCSVTradesBarSeriesDataSourceTest {
 
     @Test
     public void testLoadSeriesWithStandardNamingPattern() {
-        // Test loading Bitstamp BTC data using domain-driven interface with standard
-        // naming pattern
-        // Pattern: Bitstamp-{ticker}-{interval}-{startDate}_{endDate}.csv
+        // 使用具有标准命名模式的领域驱动接口对 Bitstamp BTC 数据进行测试加载
+        // 格式：Bitstamp-{ticker}-{interval}-{startDate}_{endDate}.csv
         String expectedFile = "Bitstamp-BTC-USD-PT5M-20131125_20131201.csv";
         InputStream resourceStream = getClass().getClassLoader().getResourceAsStream(expectedFile);
         assumeTrue(resourceStream != null, "File " + expectedFile + " does not exist");
@@ -82,7 +81,7 @@ public class BitStampCSVTradesBarSeriesDataSourceTest {
 
     @Test
     public void testLoadSeriesWithDirectFilename() {
-        // Test loading by direct filename (backward compatibility)
+        // 通过直接文件名进行测试（向后兼容性）
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource
                 .loadBitstampSeries("Bitstamp-BTC-USD-PT5M-20131125_20131201.csv");
 
@@ -92,7 +91,7 @@ public class BitStampCSVTradesBarSeriesDataSourceTest {
 
     @Test
     public void testLoadSeriesWithDefaultFile() {
-        // Test loading default Bitstamp file
+        // 测试加载默认的 Bitstamp 文件
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
 
         assertNotNull(series, "Should load default Bitstamp series");
@@ -114,7 +113,7 @@ public class BitStampCSVTradesBarSeriesDataSourceTest {
     public void testLoadSeriesWithInvalidDateRange() {
         BitStampCsvTradesFileBarSeriesDataSource dataSource = new BitStampCsvTradesFileBarSeriesDataSource();
         Instant start = Instant.parse("2013-12-01T23:59:59Z");
-        Instant end = Instant.parse("2013-11-25T00:00:00Z"); // End before start
+        Instant end = Instant.parse("2013-11-25T00:00:00Z"); // 在开始之前结束
 
         assertThrows(IllegalArgumentException.class, () -> {
             dataSource.loadSeries("BTC-USD", Duration.ofMinutes(5), start, end);
@@ -166,13 +165,13 @@ public class BitStampCSVTradesBarSeriesDataSourceTest {
 
     @Test
     public void testGetSourceNameUsedInFileSearchPattern() {
-        // Verify that getSourceName() is used in file search patterns
+        // 验证 getSourceName()在文件搜索模式中的使用
         BitStampCsvTradesFileBarSeriesDataSource dataSource = new BitStampCsvTradesFileBarSeriesDataSource();
         String sourceName = dataSource.getSourceName();
         assertFalse(sourceName.isEmpty(), "Source name should not be empty");
         assertEquals("Bitstamp", sourceName, "Source name should be 'Bitstamp'");
 
-        // Test that file search uses the source name prefix
+        // 测试文件搜索是否使用源名称前缀
         Instant start = Instant.parse("2013-11-25T00:00:00Z");
         Instant end = Instant.parse("2013-12-01T23:59:59Z");
         String expectedFile = "Bitstamp-BTC-USD-PT5M-20131125_20131201.csv";
@@ -186,14 +185,11 @@ public class BitStampCSVTradesBarSeriesDataSourceTest {
 
     @Test
     public void testLoadSeriesWithMismatchedIntervalReturnsNull() {
-        // Test that when requesting a different interval than what's in the file,
-        // null is returned (file search won't find files with mismatched intervals).
+        // 测试当请求的时间间隔与文件中的时间间隔不同时，是否会返回空值（文件搜索将无法找到时间间隔不匹配的文件）。
         //
-        // Note: The fix in filterAndAggregateSeries ensures that if a file is ever
-        // found but has a mismatched interval, a warning will be logged instead of
-        // failing silently. However, the current file search logic prevents this
-        // scenario from occurring through the public API, so we test the expected
-        // behavior (null return) rather than the warning.
+        // 注意：在 filterAndAggregateSeries 中的修复措施确保，如果某个文件曾经
+        // 如果找到但存在不匹配的区间，将会记录警告，而不是静默失败。然而，当前的文件搜索逻辑可以防止这种情况通过公共 API
+        // 发生，因此我们测试的是预期的行为（返回空值），而不是警告。
         String expectedFile = "Bitstamp-BTC-USD-PT5M-20131125_20131201.csv";
         InputStream resourceStream = getClass().getClassLoader().getResourceAsStream(expectedFile);
         assumeTrue(resourceStream != null, "File " + expectedFile + " does not exist");
@@ -202,12 +198,11 @@ public class BitStampCSVTradesBarSeriesDataSourceTest {
         Instant start = Instant.parse("2013-11-25T00:00:00Z");
         Instant end = Instant.parse("2013-12-01T23:59:59Z");
 
-        // First verify the file can be loaded with matching interval
+        // 首先验证文件可以通过匹配间隔加载。
         BarSeries seriesWithMatchingInterval = dataSource.loadSeries("BTC-USD", Duration.ofMinutes(5), start, end);
         assertNotNull(seriesWithMatchingInterval, "File should be loadable with matching 5-minute interval");
 
-        // Request 1-hour bars - file search won't find the 5-minute file, so returns
-        // null
+        // 请求 1 小时 K 线 - 文件搜索无法找到 5 分钟的文件，因此返回为空。
         BarSeries series = dataSource.loadSeries("BTC-USD", Duration.ofHours(1), start, end);
         assertNull(series, "Should return null when no file matches the requested interval");
     }

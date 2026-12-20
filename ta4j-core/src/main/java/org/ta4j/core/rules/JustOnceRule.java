@@ -9,10 +9,10 @@ import org.ta4j.core.Rule;
 import org.ta4j.core.TradingRecord;
 
 /**
- * A one-shot rule.
+ * 一次性规则
  *
  * <p>
- * Satisfied when the rule is satisfied for the first time, then never again.
+ * 如果规则首次得到满足，则视为满足，否则不再满足。
  */
 public class JustOnceRule extends AbstractRule {
 
@@ -20,23 +20,22 @@ public class JustOnceRule extends AbstractRule {
     private boolean satisfied = false;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
      * <p>
-     * Satisfied when the given {@code rule} is satisfied the first time, then never
-     * again.
+     * 当给定的 {@code rule} 首次得到满足时，会感到满意，但之后就不会再满意了。
      *
-     * @param rule the rule that should be satisfied only the first time
+     * @param rule 仅在第一时间需要满足的规则
      */
     public JustOnceRule(Rule rule) {
         this.rule = Objects.requireNonNull(rule, "rule cannot be null");
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
      * <p>
-     * Satisfied at the first check, then never again.
+     * 首次检查后满意，则不再进行
      */
     public JustOnceRule() {
         this.rule = null;

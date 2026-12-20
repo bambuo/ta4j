@@ -10,24 +10,19 @@ import org.ta4j.core.indicators.averages.EMAIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Schaff Trend Cycle (STC) indicator.
+ * Schaff 趋势周期（STC）指标。
  *
  * <p>
- * Combines MACD momentum with a stochastic calculation to accelerate trend
- * detection.
+ * 将 MACD 动量与随机计算相结合，以加速趋势检测。
  *
  * <p>
- * When read on every appended bar of a bounded series with sufficient retained
- * history for the cycle and warm-up, the complete chain continues across head
- * advances. Retained results include previously observed history, including the
- * stochastic stages' last non-flat value. At fixed periods, normal append/read
- * work is independent of the retention capacity. A fresh instance or a chain
- * invalidated by an explicitly resetting source instead seeds from available
- * history; removed bars are never reconstructed.
+ * 在具有足够保留的历史数据的有界序列的每个附加 K 线上阅读时，完整的链条在窗口起点前移期间持续存在。
+ * 保留的结果包括之前观察到的历史数据，包括随机阶段的最后一个非平坦值。 在固定的时间间隔内，正常的追加/读取操作与存储能力无关。
+ * 一个新的实例或链条，由明确重置的源头所无效化，实际上是从现有历史数据中衍生出来的；被移除的 K 线永远无法重建。
  *
  * @see <a href=
  *      "https://www.investopedia.com/articles/forex/10/schaff-trend-cycle-indicator.asp">
- *      Investopedia: Schaff Trend Cycle Indicator</a>
+ *      Investopedia：沙夫趋势周期指标</a>
  * @since 0.20
  */
 public class SchaffTrendCycleIndicator extends CachedIndicator<Num> {
@@ -40,10 +35,10 @@ public class SchaffTrendCycleIndicator extends CachedIndicator<Num> {
     private final transient EMAIndicator stcSmoothed;
 
     /**
-     * Constructor with common parameterization ({@code fast}=23, {@code slow}=50,
-     * {@code cycleLength}=10, {@code smoothingPeriod}=3).
+     * 构造方法采用常见的参数化方式（{@code fast}=23, {@code slow}=50, {@code cycleLength}=10,
+     * {@code smoothingPeriod}=3）。
      *
-     * @param indicator the base {@link Indicator}
+     * @param indicator 基础 {@link Indicator}
      * @since 0.20
      */
     public SchaffTrendCycleIndicator(Indicator<Num> indicator) {
@@ -51,14 +46,13 @@ public class SchaffTrendCycleIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator       the base {@link Indicator}
-     * @param fastPeriod      the fast EMA period (MACD short period)
-     * @param slowPeriod      the slow EMA period (MACD long period)
-     * @param cycleLength     the stochastic look-back length
-     * @param smoothingPeriod the EMA smoothing period applied to the stochastic
-     *                        calculations
+     * @param indicator       基础 {@link Indicator}
+     * @param fastPeriod      快速 EMA 周期（MACD 短周期）
+     * @param slowPeriod      缓慢的 EMA 周期（MACD 长期周期）
+     * @param cycleLength     随机指标回溯长度
+     * @param smoothingPeriod 应用于随机指标计算的 EMA 平滑期。
      * @since 0.20
      */
     public SchaffTrendCycleIndicator(Indicator<Num> indicator, int fastPeriod, int slowPeriod, int cycleLength,
@@ -103,10 +97,10 @@ public class SchaffTrendCycleIndicator extends CachedIndicator<Num> {
 
     @Override
     public int getCountOfUnstableBars() {
-        // The indicator chain is:
-        // MACD (slowPeriod) -> Stochastic (cycleLength) -> EMA (smoothingPeriod) ->
-        // Stochastic (cycleLength) -> EMA (smoothingPeriod)
-        // Unstable periods are additive through the chain
+        // 指标链为：
+        // MACD (slowPeriod) -> 随机指标 (cycleLength) -> 指数移动平均线 (smoothingPeriod) ->
+        // 随机（cycleLength） -> EMA（smoothingPeriod）
+        // 不稳定期会不断叠加
         return slowPeriod + cycleLength + smoothingPeriod + cycleLength + smoothingPeriod;
     }
 
@@ -120,8 +114,7 @@ public class SchaffTrendCycleIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Keeps the stochastic flat-range carry within this continued composition.
-     * Standalone stochastic indicators retain their retained-window reset policy.
+     * 将随机波动的平段趋势保持在这个持续的构成中。 独立随机指标保持其保留窗口重置策略。
      */
     private static final class ContinuedStochasticIndicator extends StochasticIndicator {
 

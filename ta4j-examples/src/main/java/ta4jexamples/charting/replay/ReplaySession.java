@@ -22,27 +22,25 @@ import ta4jexamples.charting.replay.ReplayTraceIndex.Entry;
 import ta4jexamples.charting.replay.ReplayTraceIndex.Family;
 
 /**
- * Cursor over the recorded as-of stream behind one comparison row.
+ * 光标在某一比较行后面的记录流上移动。
  *
  * <p>
- * A session never replays detection: it only moves between records that the
- * research recorder already wrote, so every frame shows what was knowable at
- * that bar and nothing later. Every navigation method returns the new
- * {@link ReplayFrame}; the selected candidate key survives navigation, even
- * when the candidate is absent at the new cursor.
+ * 会话不会重复显示检测：它只会在研究记录器已经记录过的记录之间移动，因此每个帧都显示的是在那根 K
+ * 线时刻可以获取的信息，而不会显示之后的内容。每个导航方法都会返回新的
+ * {@link ReplayFrame}；即使候选键在新光标处不存在，选定的候选键在导航过程中仍然会保留。
  */
 final class ReplaySession {
 
-    /** Default visible bar count. */
+    /** 默认可见 K 线数量 */
     static final int DEFAULT_WINDOW = 120;
-    /** Default maximum simultaneous candidate overlays. */
+    /** 默认的最大同时存在的候选项叠加层数。 */
     static final int DEFAULT_OVERLAY_CAP = 8;
-    /** Most recent records inspected by {@link #candidateTimeline(String)}. */
+    /** {@link #candidateTimeline(String)} 已检查的最新记录。 */
     static final int TIMELINE_LOOKBACK = 5_000;
 
     private static final int FRAME_CACHE_SIZE = 32;
 
-    /** One distinct recorded version of a candidate. */
+    /** 一个候选者的独特记录版本。 */
     record TimelineEntry(int asOfIndex, String version, boolean present) {
     }
 
@@ -91,16 +89,15 @@ final class ReplaySession {
     }
 
     /**
-     * Opens a session on the comparison row {@code key}.
+     * 在比较行 {@code key} 上打开一个会话。
      *
-     * @param artifact   the run bundle
-     * @param key        comparison key from {@code comparisons.csv}
-     * @param traceMode  {@link ReplayArtifact#TRACE_MODE_REAL} or
+     * @param artifact   运行包
+     * @param key        比较键来自 {@code comparisons.csv}
+     * @param traceMode  {@link ReplayArtifact#TRACE_MODE_REAL} 或
      *                   {@link ReplayArtifact#TRACE_MODE_NULL_MEMBER}
-     * @param window     visible bar count
-     * @param overlayCap maximum simultaneous candidate overlays
-     * @return a session positioned on the default cursor (first ambiguous record,
-     *         else first record)
+     * @param window     可见的 K 线数量
+     * @param overlayCap 最大同时存在的候选覆盖项
+     * @return 在默认光标处定位的会话（即第一个不确定的记录，否则为第一个记录）
      */
     static ReplaySession open(final ReplayArtifact artifact, final String key, final String traceMode, final int window,
             final int overlayCap) {
@@ -156,10 +153,8 @@ final class ReplaySession {
     }
 
     /**
-     * Maps a comparison row to the stream the producer records for its null
-     * ensemble member: section {@code null}, with the grammar name as mode except
-     * for H2 ablation modes, which keep their own name. Competing and robustness
-     * rows have no null-member counterpart.
+     * 将比较行映射到生产者为其空集合成员记录的数据流中：{@code null} 部分，语法名称与模式相同，除了H2
+     * 消融模式，它们保留了自己的名称。竞争性和鲁棒性行没有对应的空成员。
      */
     private static Family nullFamily(final ComparisonRow row) {
         if (!"h1".equals(row.section()) && !"h2".equals(row.section())) {
@@ -184,7 +179,7 @@ final class ReplaySession {
         }
     }
 
-    /** The member's own prices, exactly as the producer recorded them. */
+    /** 成员自己的价格，与生产者记录的完全一致。 */
     private static List<PriceBar> recordedBars(final List<Entry> entries, final String traceFile) {
         final List<PriceBar> recorded = new ArrayList<>(entries.size());
         final int first = entries.getFirst().asOfIndex();
@@ -213,19 +208,16 @@ final class ReplaySession {
     }
 
     /**
-     * Status the research recorder writes for an ambiguous record: the
-     * {@code TopologyStatus} name on {@code topology} records, and the lowercase
-     * outcome {@code StudyRunner} passes to the observer on {@code alternative}
-     * records (the competing {@code 3+3}/{@code 5+5} grammars). Neither side
-     * exposes a shared constant, so both producer spellings are matched exactly.
+     * 状态记录器为模糊记录所写：{@code TopologyStatus} 名称出现在 {@code topology} 记录中，小写结果
+     * {@code StudyRunner} 则被传递到 {@code alternative} 记录中的观察者那里（竞争性的
+     * {@code 3+3}/{@code 5+5} 语法）。双方都没有公开相同的常量，因此两个生产者的拼写完全一致。
      */
     private static boolean isAmbiguous(final String status) {
         return "AMBIGUOUS".equals(status) || "ambiguous".equals(status);
     }
 
     /**
-     * First ambiguous record, else the first one carrying 2+ candidates, else the
-     * first.
+     * 首先是一个模糊的记录，否则是第一个带有 2 个以上候选项的记录，否则就是第一个。
      */
     private int defaultPosition() {
         for (int i = 0; i < entries.size(); i++) {
@@ -302,7 +294,7 @@ final class ReplaySession {
     }
 
     /**
-     * @return the frame at the current cursor
+     * @return 当前光标所在的框架。
      */
     ReplayFrame frame() {
         final String cacheKey = position + "|" + selected;
@@ -321,10 +313,10 @@ final class ReplaySession {
     }
 
     /**
-     * Moves to the latest recorded as-of at or before {@code asOfIndex}.
+     * 移动到截至或早于 {@code asOfIndex} 的最新记录位置。
      *
-     * @param asOfIndex a bar index
-     * @return the frame at the new cursor
+     * @param asOfIndex K 线索引
+     * @return 新光标处的框架
      */
     ReplayFrame seek(final int asOfIndex) {
         if (asOfIndex < firstAsOf()) {
@@ -346,10 +338,10 @@ final class ReplaySession {
     }
 
     /**
-     * Moves to the latest recorded as-of whose bar had ended by {@code instant}.
+     * 移动到最新记录中，该记录是在 {@code instant} 之前的 K 线结束时的状态。
      *
-     * @param instant a point in time
-     * @return the frame at the new cursor
+     * @param instant 某个时间点
+     * @return 新光标处的框架
      */
     ReplayFrame seek(final Instant instant) {
         int found = -1;
@@ -372,10 +364,10 @@ final class ReplaySession {
     }
 
     /**
-     * Steps to the adjacent recorded as-of.
+     * 相邻记录的步骤。
      *
-     * @param delta {@code -1} or {@code +1} records
-     * @return the frame at the new cursor; unchanged at either end
+     * @param delta {@code -1} 或 {@code +1} 记录
+     * @return 新光标所在的位置；两端均保持不变
      */
     ReplayFrame stepBar(final int delta) {
         position = Math.max(0, Math.min(entries.size() - 1, position + delta));
@@ -383,13 +375,10 @@ final class ReplaySession {
     }
 
     /**
-     * Steps to the next ({@code +}) or previous ({@code -}) record whose state
-     * differs from its predecessor. The first record of the stream has no
-     * predecessor, so it is an initial state and never a transition target.
+     * 前往下一个（{@code +}）或上一个（{@code -}）记录，其状态与前一个记录不同。流中的第一个记录没有前驱记录，因此它是一个初始状态，永远不会成为过渡目标。
      *
-     * @param direction positive forward, negative backward
-     * @return the frame at the new cursor; unchanged when no transition exists in
-     *         that direction
+     * @param direction 正向交易，反向回撤
+     * @return 新光标所在的位置保持不变；如果在该方向上不存在过渡，则保持不变。
      */
     ReplayFrame stepTransition(final int direction) {
         if (direction > 0) {
@@ -411,10 +400,10 @@ final class ReplaySession {
     }
 
     /**
-     * Selects a candidate by key or by 1-based ordinal at the current cursor.
+     * 通过键或基于 1 的序贯号来选择候选者，当前光标所在的位置为选择位置。
      *
-     * @param keyOrOrdinal a {@code candidateKey} or ordinal
-     * @return the frame with the selection applied
+     * @param keyOrOrdinal 一个 {@code candidateKey} 或序数
+     * @return 应用了选择的框架
      */
     ReplayFrame select(final String keyOrOrdinal) {
         final ReplayFrame current = frame();
@@ -435,11 +424,10 @@ final class ReplaySession {
     }
 
     /**
-     * Selects a candidate key without requiring it at the current cursor, so a
-     * recorded key can be followed across bars.
+     * 选择了一个不在当前光标位置的候选键，因此可以在 K 线之间跟随已记录的键。
      *
-     * @param key the candidate key
-     * @return the current frame
+     * @param key 候选键
+     * @return 当前帧
      */
     ReplayFrame follow(final String key) {
         selected = Objects.requireNonNull(key, "key");
@@ -447,7 +435,7 @@ final class ReplaySession {
     }
 
     /**
-     * @return the frame with no candidate selected
+     * @return 未选择任何候选者的框架
      */
     ReplayFrame clearSelection() {
         selected = "";
@@ -455,18 +443,15 @@ final class ReplaySession {
     }
 
     /**
-     * Lists the distinct recorded versions of a candidate up to the cursor, newest
-     * last. A revised candidate keeps its key but changes its version, so earlier
-     * versions stay readable without any recomputation.
+     * 列出候选者直到光标位置的各个已记录版本，最新版本在最后。经过修订的候选者会保留其关键部分，但会改变版本，因此早期版本仍然可以阅读，无需重新计算。
      *
      * <p>
-     * Only the most recent {@link #TIMELINE_LOOKBACK} records are inspected, and
-     * the record just before that window seeds the comparison, so the window start
-     * never reports a change that did not happen. {@link #timelineStartAsOf()}
-     * tells whether and where earlier history was left out.
+     * 只检查最新的 {@link #TIMELINE_LOOKBACK}
+     * 记录，并且比较的是该窗口之前的记录，因此窗口开始时间永远不会报告未发生的变化。{@link #timelineStartAsOf()}
+     * 则表明之前的历史记录是否被遗漏，以及遗漏的位置。
      *
-     * @param candidateKey the candidate key
-     * @return changes of presence/version, oldest first
+     * @param candidateKey 候选键
+     * @return 存在/版本的变化，最早的在前
      */
     List<TimelineEntry> candidateTimeline(final String candidateKey) {
         return candidateTimeline(candidateKey, TIMELINE_LOOKBACK);
@@ -490,9 +475,8 @@ final class ReplaySession {
     }
 
     /**
-     * @return the as-of index of the oldest record {@link #candidateTimeline}
-     *         inspects, or {@code -1} when it covers the whole stream up to the
-     *         cursor
+     * @return 最老记录 {@link #candidateTimeline} 的当前索引，或者当它覆盖到光标所在位置的所有数据时的 {@code -1}
+     *         索引。
      */
     int timelineStartAsOf() {
         return timelineStartAsOf(TIMELINE_LOOKBACK);
@@ -524,10 +508,8 @@ final class ReplaySession {
     }
 
     /**
-     * Bars of a null ensemble member. Members are regenerated resampled tapes whose
-     * prices exist only in the trace, so this list holds just the bars the trace
-     * recorded, addressed by their bar index; indices before {@code firstBar} are
-     * not retained.
+     * 空集合成员的 K 线。这些成员是重新生成的重采样磁带，其价格仅存在于 trace 中，因此该列表仅包含 trace 中记录的 K 线，通过 K
+     * 线索引进行标识；{@code firstBar} 之前的索引不会被保留。
      */
     private static final class RecordedBars extends AbstractList<PriceBar> {
         private final int firstBar;

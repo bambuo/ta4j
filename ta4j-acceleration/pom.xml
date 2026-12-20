@@ -65,7 +65,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <!-- Keep the parent instrumentation flags and grant this native-provider fork JNI access. -->
+                    <!-- 保留父级工具标志，并授予此原生提供程序分支的JNI访问权限。 -->
                     <argLine>
                         @{argLine}
                         --enable-native-access=ALL-UNNAMED
@@ -75,7 +75,7 @@
                     </argLine>
                 </configuration>
             </plugin>
-            <!-- Override parent: header lives in parent dir (avoids CWD dependency when building from workspace root) -->
+            <!-- 覆盖父级：标题位于父目录中（在从工作区根目录构建时避免CWD依赖） -->
             <plugin>
                 <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>

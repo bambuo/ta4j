@@ -601,9 +601,7 @@ public class AnalogReturnProjectionIndicatorTest
     }
 
     /**
-     * The projection must register both its state source and its return source as
-     * dependencies so cross-series rebaselines inside non-restarting state
-     * indicators (for example Kalman plus Stochastic) propagate into its cache.
+     * 该投影必须将其状态源和返回源作为依赖项进行注册，因此，在非重启状态指标中（例如卡尔曼加标和随机指标），跨序列的基准线会传播到其缓存中。
      */
     @Test
     public void constructorRegistersStateAndReturnIndicatorsAsDependencies() {

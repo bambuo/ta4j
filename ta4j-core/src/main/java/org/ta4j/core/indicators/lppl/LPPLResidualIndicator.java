@@ -15,19 +15,16 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.serialization.ComponentDescriptor;
 
 /**
- * Causal normalized LPPL prediction residual in the range {@code [-1, 1]}.
+ * 因果归一化的 LPPL 预测残差在 {@code [-1, 1]} 范围内。
  *
  * <p>
- * At index {@code t}, the model is calibrated only through {@code t - 1}. The
- * returned value is the observed-minus-predicted log-price residual at
- * {@code t}, normalized by the maximum absolute residual across that fixed
- * fitted trajectory. Positive values are above the LPPL path and negative
- * values are below it. The value is not, by itself, a valuation judgment or a
- * crash forecast.
+ * 在指数 {@code t} 时，模型仅通过 {@code t - 1} 进行校准。返回的值是在 {@code t}
+ * 时观察到的与预测的对数价格残差，该值通过该固定拟合轨迹中的最大绝对残差进行归一化。正值表示位于 LPPL
+ * 路径之上，负值则表示位于其下方。该值本身并不构成估值判断或市场崩溃的预测。
  *
  * <p>
- * Warm-up bars, invalid prices, failed optimizations, and fits that do not pass
- * the profile's quality filters return {@link org.ta4j.core.num.NaN#NaN}.
+ * 预热数据、无效价格、失败的优化结果，以及不符合配置文件质量过滤条件的拟合结果，都会返回
+ * {@link org.ta4j.core.num.NaN#NaN}。
  *
  * @since 0.23.1
  */
@@ -50,9 +47,9 @@ public final class LPPLResidualIndicator extends CachedIndicator<Num> {
     private final transient Indicator<LPPLFit> fitIndicator;
 
     /**
-     * Creates an LPPL residual over close prices using default settings.
+     * 使用默认设置，根据收盘价创建一个 LPPL 残差。
      *
-     * @param series underlying bar series
+     * @param series 基础 K 线序列
      * @since 0.23.1
      */
     public LPPLResidualIndicator(BarSeries series) {
@@ -60,10 +57,10 @@ public final class LPPLResidualIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates an LPPL residual over close prices.
+     * 基于收盘价创建 LPPL 残差。
      *
-     * @param series  underlying bar series
-     * @param profile calibration profile
+     * @param series  基础 K 线序列
+     * @param profile 校准曲线
      * @since 0.23.1
      */
     public LPPLResidualIndicator(BarSeries series, LPPLCalibrationProfile profile) {
@@ -71,10 +68,9 @@ public final class LPPLResidualIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates an LPPL residual over a custom positive price source using default
-     * settings.
+     * 使用默认设置，在自定义的正价格源上创建一个 LPPL 残差。
      *
-     * @param priceIndicator positive price source
+     * @param priceIndicator 正向价格来源
      * @since 0.23.1
      */
     public LPPLResidualIndicator(Indicator<Num> priceIndicator) {
@@ -82,10 +78,10 @@ public final class LPPLResidualIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates an LPPL residual over a custom positive price source.
+     * 在自定义正值源上创建了一个 LPPL 残差。
      *
-     * @param priceIndicator positive price source
-     * @param profile        calibration profile
+     * @param priceIndicator 正向价格来源
+     * @param profile        校准曲线
      * @since 0.23.1
      */
     public LPPLResidualIndicator(Indicator<Num> priceIndicator, LPPLCalibrationProfile profile) {
@@ -134,7 +130,7 @@ public final class LPPLResidualIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return source price indicator
+     * @return 源价格指标
      * @since 0.23.1
      */
     public Indicator<Num> getPriceIndicator() {
@@ -142,15 +138,13 @@ public final class LPPLResidualIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the diagnostic indicator used by this residual indicator.
+     * 返回此残差指标所使用的诊断指标。
      *
      * <p>
-     * The returned view delegates to the exact cached component used by
-     * {@link #getValue(int)}. Reuse it when both the numeric residual and fit
-     * diagnostics are needed to avoid calibrating the same index twice. The view
-     * does not expose the mutable cache itself.
+     * 返回的视图委托给 {@link #getValue(int)}
+     * 所使用的精确缓存组件。在需要同时处理数值残差和拟合诊断时，重复使用该视图，以避免对相同的索引进行两次校准。该视图不暴露可变的缓存本身。
      *
-     * @return backing LPPL fit indicator
+     * @return 支持 LPPL 的拟合指标
      * @since 0.23.1
      */
     public Indicator<LPPLFit> getFitIndicator() {
@@ -184,7 +178,7 @@ public final class LPPLResidualIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return immutable calibration profile
+     * @return 不可更改的校准曲线
      * @since 0.23.1
      */
     public LPPLCalibrationProfile getProfile() {
@@ -192,7 +186,7 @@ public final class LPPLResidualIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return unstable bar count from the underlying causal fit indicator
+     * @return 从潜在的因果拟合指标中获取不稳定的 K 线数量
      * @since 0.23.1
      */
     @Override

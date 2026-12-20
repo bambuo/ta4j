@@ -13,7 +13,7 @@ import org.ta4j.core.num.Num;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for {@link ChannelBoundaryIndicator}.
+ * {@link ChannelBoundaryIndicator} 的单元测试
  */
 class ChannelBoundaryIndicatorTest {
 

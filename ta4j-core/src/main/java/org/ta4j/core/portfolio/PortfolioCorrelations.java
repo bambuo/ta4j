@@ -27,13 +27,9 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Portfolio-level correlation analytics for one aligned
- * {@link PortfolioSeries}.
- *
+ * 对已对齐的 {@link PortfolioSeries} 进行投资组合层面的相关性分析。
  * <p>
- * Price, one-bar simple-return, and one-bar log-return matrices reuse ta4j's
- * rolling statistics indicators. Matrix values retain the portfolio numeric
- * factory and deterministic asset order.
+ * 收盘价、单根 K 线简单收益率和单根 K 线对数收益率的相关矩阵均复用 ta4j 的滚动统计指标。矩阵沿用投资组合的数值工厂和固定的资产顺序。
  * </p>
  *
  * @since 0.25.1
@@ -43,9 +39,9 @@ public final class PortfolioCorrelations {
     private final PortfolioSeries series;
 
     /**
-     * Creates correlation analytics for a portfolio series.
+     * 为投资组合序列创建相关性分析器。
      *
-     * @param series aligned portfolio series with at least two assets
+     * @param series 至少包含两项资产且已对齐的投资组合序列
      * @since 0.25.1
      */
     public PortfolioCorrelations(PortfolioSeries series) {
@@ -56,7 +52,7 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * @return analyzed portfolio series
+     * @return 用于分析的投资组合序列
      * @since 0.25.1
      */
     public PortfolioSeries getPortfolioSeries() {
@@ -64,9 +60,9 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Builds a population close-price matrix over the full aligned history.
+     * 使用全部对齐的历史数据，按总体公式构建收盘价相关矩阵。
      *
-     * @return final close-price correlation matrix
+     * @return 最后一根对齐 K 线处的收盘价相关矩阵
      * @since 0.25.1
      */
     public CorrelationMatrix getPriceMatrix() {
@@ -74,10 +70,10 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Builds a population close-price matrix ending at the final aligned bar.
+     * 以最后一根对齐的 K 线为窗口终点，按总体公式构建收盘价相关矩阵。
      *
-     * @param barCount number of close-price observations
-     * @return final close-price correlation matrix
+     * @param barCount 收盘价观测数
+     * @return 最后一根对齐 K 线处的收盘价相关矩阵
      * @since 0.25.1
      */
     public CorrelationMatrix getPriceMatrix(int barCount) {
@@ -85,11 +81,11 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Builds a population close-price matrix at an aligned index.
+     * 在指定的对齐索引处，按总体公式构建收盘价相关矩阵。
      *
-     * @param index    aligned portfolio index
-     * @param barCount number of close-price observations
-     * @return close-price correlation matrix
+     * @param index    投资组合序列对齐后的索引
+     * @param barCount 收盘价观测数
+     * @return 收盘价相关矩阵
      * @since 0.25.1
      */
     public CorrelationMatrix getPriceMatrix(int index, int barCount) {
@@ -97,12 +93,12 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Builds a close-price matrix at an aligned index.
+     * 在指定的对齐索引处构建收盘价相关矩阵。
      *
-     * @param index      aligned portfolio index
-     * @param barCount   number of close-price observations
-     * @param sampleType sample or population normalization
-     * @return close-price correlation matrix
+     * @param index      投资组合序列对齐后的索引
+     * @param barCount   收盘价观测数
+     * @param sampleType 归一化方式，按样本或总体计算
+     * @return 收盘价相关矩阵
      * @since 0.25.1
      */
     public CorrelationMatrix getPriceMatrix(int index, int barCount, SampleType sampleType) {
@@ -110,9 +106,9 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Builds a population simple-return matrix over all available one-bar returns.
+     * 使用所有可用的单根 K 线简单收益率，按总体公式构建相关矩阵。
      *
-     * @return final simple-return correlation matrix
+     * @return 最后一根对齐 K 线处的简单收益率相关矩阵
      * @since 0.25.1
      */
     public CorrelationMatrix getSimpleReturnMatrix() {
@@ -120,10 +116,10 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Builds a population simple-return matrix ending at the final aligned bar.
+     * 以最后一根对齐的 K 线为窗口终点，按总体公式构建简单收益率相关矩阵。
      *
-     * @param barCount number of one-bar simple returns
-     * @return final simple-return correlation matrix
+     * @param barCount 单根 K 线简单收益率的观测数
+     * @return 最后一根对齐 K 线处的简单收益率相关矩阵
      * @since 0.25.1
      */
     public CorrelationMatrix getSimpleReturnMatrix(int barCount) {
@@ -131,11 +127,11 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Builds a population simple-return matrix at an aligned index.
+     * 在指定的对齐索引处，按总体公式构建简单收益率相关矩阵。
      *
-     * @param index    aligned portfolio index
-     * @param barCount number of one-bar simple returns
-     * @return simple-return correlation matrix
+     * @param index    投资组合序列对齐后的索引
+     * @param barCount 单根 K 线简单收益率的观测数
+     * @return 简单收益率相关矩阵
      * @since 0.25.1
      */
     public CorrelationMatrix getSimpleReturnMatrix(int index, int barCount) {
@@ -143,17 +139,15 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Builds a simple-return matrix at an aligned index.
-     *
+     * 在指定的对齐索引处构建简单收益率相关矩阵。
      * <p>
-     * Simple returns are decimal returns:
-     * {@code close[index] / close[index - 1] - 1}.
+     * 简单收益率用小数表示，计算公式为 {@code close[index] / close[index - 1] - 1}。
      * </p>
      *
-     * @param index      aligned portfolio index
-     * @param barCount   number of one-bar simple returns
-     * @param sampleType sample or population normalization
-     * @return simple-return correlation matrix
+     * @param index      投资组合序列对齐后的索引
+     * @param barCount   单根 K 线简单收益率的观测数
+     * @param sampleType 归一化方式，按样本或总体计算
+     * @return 简单收益率相关矩阵
      * @since 0.25.1
      */
     public CorrelationMatrix getSimpleReturnMatrix(int index, int barCount, SampleType sampleType) {
@@ -163,9 +157,9 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Builds a population log-return matrix over all available one-bar returns.
+     * 使用所有可用的单根 K 线对数收益率，按总体公式构建相关矩阵。
      *
-     * @return final log-return correlation matrix
+     * @return 最后一根对齐 K 线处的对数收益率相关矩阵
      * @since 0.25.1
      */
     public CorrelationMatrix getLogReturnMatrix() {
@@ -173,10 +167,10 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Builds a population log-return matrix ending at the final aligned bar.
+     * 以最后一根对齐的 K 线为窗口终点，按总体公式构建对数收益率相关矩阵。
      *
-     * @param barCount number of one-bar log returns
-     * @return final log-return correlation matrix
+     * @param barCount 单根 K 线对数收益率的观测数
+     * @return 最后一根对齐 K 线处的对数收益率相关矩阵
      * @since 0.25.1
      */
     public CorrelationMatrix getLogReturnMatrix(int barCount) {
@@ -184,11 +178,11 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Builds a population log-return matrix at an aligned index.
+     * 在指定的对齐索引处，按总体公式构建对数收益率相关矩阵。
      *
-     * @param index    aligned portfolio index
-     * @param barCount number of one-bar log returns
-     * @return log-return correlation matrix
+     * @param index    投资组合序列对齐后的索引
+     * @param barCount 单根 K 线对数收益率的观测数
+     * @return 对数收益率相关矩阵
      * @since 0.25.1
      */
     public CorrelationMatrix getLogReturnMatrix(int index, int barCount) {
@@ -196,12 +190,12 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Builds a log-return matrix at an aligned index.
+     * 在指定的对齐索引处构建对数收益率统计矩阵。
      *
-     * @param index      aligned portfolio index
-     * @param barCount   number of one-bar log returns
-     * @param sampleType sample or population normalization
-     * @return log-return correlation matrix
+     * @param index      投资组合序列对齐后的索引
+     * @param barCount   单根 K 线对数收益率的观测数
+     * @param sampleType 归一化方式，按样本或总体计算
+     * @return 对数收益率相关矩阵
      * @since 0.25.1
      */
     public CorrelationMatrix getLogReturnMatrix(int index, int barCount, SampleType sampleType) {
@@ -322,7 +316,7 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Immutable correlation matrix for one aligned portfolio index.
+     * 对应投资组合中某个对齐索引的不可变相关矩阵。
      *
      * @since 0.25.1
      */
@@ -348,7 +342,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return assets in deterministic portfolio order
+         * @return 按投资组合中固定顺序排列的资产
          * @since 0.25.1
          */
         public List<String> getAssets() {
@@ -356,7 +350,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return aligned portfolio index at which the matrix was evaluated
+         * @return 计算矩阵时使用的投资组合对齐索引
          * @since 0.25.1
          */
         public int getIndex() {
@@ -364,7 +358,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return observation count in the rolling correlation window
+         * @return 滚动相关窗口内的观测数
          * @since 0.25.1
          */
         public int getBarCount() {
@@ -372,7 +366,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return first index with a full transform and correlation window
+         * @return 首次具备完整数据变换窗口和相关性计算窗口的索引
          * @since 0.25.1
          */
         public int getCountOfUnstableBars() {
@@ -380,7 +374,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return sample or population normalization
+         * @return 归一化方式，按样本或总体计算
          * @since 0.25.1
          */
         public SampleType getSampleType() {
@@ -388,7 +382,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return whether the evaluated index has a full correlation window
+         * @return 计算所用的索引处是否具备完整的相关性计算窗口
          * @since 0.25.1
          */
         public boolean isStable() {
@@ -396,7 +390,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return immutable symmetric matrix values
+         * @return 不可变的对称矩阵数据
          * @since 0.25.1
          */
         public Map<String, Map<String, Num>> getValues() {
@@ -404,11 +398,11 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * Returns the correlation coefficient for two assets.
+         * 返回两项资产之间的相关系数。
          *
-         * @param firstAsset  row asset
-         * @param secondAsset column asset
-         * @return correlation coefficient
+         * @param firstAsset  行资产
+         * @param secondAsset 列对应的资产
+         * @return 相关系数
          * @since 0.25.1
          */
         public Num getCoefficient(String firstAsset, String secondAsset) {
@@ -422,7 +416,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return unique off-diagonal pairs in portfolio order
+         * @return 投资组合中唯一的非对角线配对。
          * @since 0.25.1
          */
         public List<CorrelationPair> getPairs() {
@@ -430,14 +424,14 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * Performs Euclidean complete-linkage clustering over the matrix rows.
+         * 对矩阵行进行欧几里得完全链接聚类。
          *
          * <p>
-         * This matches {@code scipy.cluster.hierarchy.linkage(matrix,
-         * method="complete")} for finite correlation matrices.
+         * 这与 {@code scipy.cluster.hierarchy.linkage(matrix, method="complete")}
+         * 中关于有限相关矩阵的匹配情况一致。
          * </p>
          *
-         * @return deterministic complete-linkage hierarchy
+         * @return 确定性完全链接层次结构
          * @since 0.25.1
          */
         public CorrelationHierarchy completeLinkage() {
@@ -540,7 +534,7 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * Immutable complete-linkage hierarchy for a correlation matrix.
+     * 用于相关性矩阵的不可变完整链接层次结构。
      *
      * @since 0.25.1
      */
@@ -559,7 +553,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return assets in original matrix order
+         * @return 原始矩阵顺序中的资产
          * @since 0.25.1
          */
         public List<String> getAssets() {
@@ -567,7 +561,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return linkage merges in construction order
+         * @return 链接在构建顺序中合并。
          * @since 0.25.1
          */
         public List<ClusterMerge> getMerges() {
@@ -575,7 +569,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return assets in deterministic dendrogram leaf order
+         * @return 资产在确定性树状图中的层次顺序。
          * @since 0.25.1
          */
         public List<String> getLeafOrder() {
@@ -583,7 +577,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return root cluster index
+         * @return 根集群索引
          * @since 0.25.1
          */
         public int getRootClusterIndex() {
@@ -602,7 +596,7 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * One complete-linkage hierarchy merge.
+     * 完整的链接层次结构合并。
      *
      * @since 0.25.1
      */
@@ -621,7 +615,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return left child cluster index
+         * @return 左子集群索引
          * @since 0.25.1
          */
         public int getLeftClusterIndex() {
@@ -629,7 +623,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return right child cluster index
+         * @return 右子群索引
          * @since 0.25.1
          */
         public int getRightClusterIndex() {
@@ -637,7 +631,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return complete-linkage distance
+         * @return 完全链接距离
          * @since 0.25.1
          */
         public Num getDistance() {
@@ -645,7 +639,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return number of leaves in the merged cluster
+         * @return 合并后的簇中的叶节点数量
          * @since 0.25.1
          */
         public int getSize() {
@@ -654,7 +648,7 @@ public final class PortfolioCorrelations {
     }
 
     /**
-     * One unique off-diagonal portfolio correlation.
+     * 一个独特的非对角线投资组合相关性。
      *
      * @since 0.25.1
      */
@@ -671,7 +665,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return first asset
+         * @return 首个资产
          * @since 0.25.1
          */
         public String getFirstAsset() {
@@ -679,7 +673,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return second asset
+         * @return 第二资产
          * @since 0.25.1
          */
         public String getSecondAsset() {
@@ -687,7 +681,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return correlation coefficient
+         * @return 相关系数
          * @since 0.25.1
          */
         public Num getCoefficient() {
@@ -695,7 +689,7 @@ public final class PortfolioCorrelations {
         }
 
         /**
-         * @return absolute coefficient magnitude
+         * @return 绝对系数大小
          * @since 0.25.1
          */
         public Num getAbsoluteCoefficient() {

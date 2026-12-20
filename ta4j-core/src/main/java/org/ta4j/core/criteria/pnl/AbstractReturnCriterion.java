@@ -16,35 +16,32 @@ import org.ta4j.core.num.NumFactory;
 import java.util.Optional;
 
 /**
- * Base class for return based criteria.
+ * 基于收益率的分析指标的基础类别。
  * <p>
- * Handles calculation of the aggregated return across positions and the output
- * {@link ReturnRepresentation representation}. Internally the criterion works
- * with total returns (a neutral value of {@code 1.0}). The representation is
- * applied before values are returned to callers.
+ * 负责计算各持仓之间的累计收益率，并输出到 {@link ReturnRepresentation
+ * representation}中。在内部，该分析指标以总收益率为基础（{@code 1.0} 表示中性值）。在将数值返回给调用者之前，会先应用该表示方法。
  */
 public abstract class AbstractReturnCriterion extends AbstractAnalysisCriterion implements ReturnCriterion {
 
     /**
-     * Output representation used for this criterion.
+     * 用于此分析指标的输出表示方式。
      */
     protected final ReturnRepresentation returnRepresentation;
 
     /**
-     * Constructor with {@link ReturnRepresentationPolicy#getDefaultRepresentation()
-     * global default representation}.
+     * {@link ReturnRepresentationPolicy#getDefaultRepresentation() global default
+     * representation}的构造者。
      */
     protected AbstractReturnCriterion() {
         this(ReturnRepresentationPolicy.getDefaultRepresentation());
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param addBase whether to include the base percentage
-     * @deprecated Use {@link #AbstractReturnCriterion(ReturnRepresentation)} to
-     *             express the desired return output. This constructor will be
-     *             removed in a future release.
+     * @param addBase 是否包含基础百分比
+     * @deprecated 使用 {@link #AbstractReturnCriterion(ReturnRepresentation)}
+     *             来表示期望的收益率输出。这个构造方法将在未来的版本中移除。
      */
     @Deprecated(since = "0.24.0")
     protected AbstractReturnCriterion(boolean addBase) {
@@ -52,9 +49,9 @@ public abstract class AbstractReturnCriterion extends AbstractAnalysisCriterion 
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param returnRepresentation the return representation to use
+     * @param returnRepresentation 要使用的收益率表示方式
      */
     protected AbstractReturnCriterion(ReturnRepresentation returnRepresentation) {
         this.returnRepresentation = returnRepresentation;
@@ -68,20 +65,19 @@ public abstract class AbstractReturnCriterion extends AbstractAnalysisCriterion 
     @Override
     public Num calculate(BarSeries series, Position position) {
         if (position.isClosed()) {
-            // Optimize single position calculation by avoiding unnecessary conversions
-            // Calculate total return once, then convert directly to target representation
+            // 通过避免不必要的转换来优化单位置计算，一次性计算总收益率，然后直接转换为目标表示形式
             var totalReturn = calculateReturn(series, position);
             return convertTotalReturnToRepresentation(totalReturn);
         }
-        // Open position: return neutral value directly in target representation
+        // 持仓：直接在目标表示中返回中性值。
         return getNeutralValue(series.numFactory());
     }
 
     /**
-     * Converts a total return to the target representation format
+     * 将总收益率转换为目标表示格式
      *
-     * @param totalReturn the total return (1-based)
-     * @return the return in the target representation format
+     * @param totalReturn 总收益率（以 1 为基础）
+     * @return 按目标格式表示的收益率
      */
     private Num convertTotalReturnToRepresentation(Num totalReturn) {
         if (returnRepresentation == ReturnRepresentation.MULTIPLICATIVE) {
@@ -100,21 +96,21 @@ public abstract class AbstractReturnCriterion extends AbstractAnalysisCriterion 
         if (returnRepresentation == ReturnRepresentation.LOG) {
             return totalReturn.log();
         }
-        // Fallback to conversion method
+        // 转换为其他方法的备选方案
         return returnRepresentation.toRepresentationFromTotalReturn(totalReturn);
     }
 
     /**
-     * Returns the neutral value (no return) in the target representation format.
+     * 以目标表示格式返回中性值（无返回值）。
      *
-     * @param numFactory the number factory
-     * @return the neutral value in the target representation
+     * @param numFactory 数值工厂
+     * @return 目标表示中的中立值
      */
     private Num getNeutralValue(NumFactory numFactory) {
         if (returnRepresentation == ReturnRepresentation.MULTIPLICATIVE) {
             return numFactory.one();
         }
-        // DECIMAL, PERCENTAGE, and LOG all use 0.0 as neutral
+        // 十进制、百分比和 LOG 都使用 0.0 作为中性值。
         return numFactory.zero();
     }
 
@@ -134,11 +130,11 @@ public abstract class AbstractReturnCriterion extends AbstractAnalysisCriterion 
     }
 
     /**
-     * Calculates the return of the given closed position including the base.
+     * 计算给定已平仓头寸的收益，包括基础收益。
      *
-     * @param series   the bar series
-     * @param position the closed position
-     * @return the total return of the position (1-based)
+     * @param series   K 线序列
+     * @param position 已平仓头寸
+     * @return 持仓的总收益率（以 1 为基础）
      */
     protected abstract Num calculateReturn(BarSeries series, Position position);
 }

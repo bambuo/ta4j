@@ -266,8 +266,7 @@ class MetalAccelerationProviderTest {
     public void fp32InputRoundingCounterexampleIsDeclinedAtAMicroTolerance() throws Exception {
         useLibraryFile();
         MetalAccelerationProvider provider = new MetalAccelerationProvider(loaderWith(true), new FakeBridge());
-        // One decision, horizon 1, standardized empirical: mean 32 and history
-        // 32.0000015 narrow to the same float, a relative price error of 1.5e-6.
+        // 一个决策，范围 1，标准化经验值：平均值 32，历史数据 32.0000015，收敛到相同的浮点数，相对价格误差为 1.5e-6。
         KernelRequest tight = singleRow(1e-6d, MonteCarloKernel.SHOCK_STANDARDIZED_EMPIRICAL,
                 MonteCarloKernel.VOLATILITY_CONSTANT, 32d, 1d, 32.0000015d);
         KernelRequest loose = singleRow(1e-3d, MonteCarloKernel.SHOCK_STANDARDIZED_EMPIRICAL,
@@ -316,7 +315,7 @@ class MetalAccelerationProviderTest {
             @Override
             public MetalEvaluationResult evaluate(NativeForecastRequest request) {
                 evaluations.incrementAndGet();
-                // Row r of the chunk samples the shared returns [r, r + lookback).
+                // 第 r 行中的样本采样了时间段[r, r+lookback]内的共享收益率。
                 int base = request.fromInclusive() - 10;
                 assertThat(request.historicalReturns()).hasSize(request.decisionCount() + 3);
                 assertThat(request.historicalReturns()[0]).isEqualTo(base);
@@ -568,7 +567,7 @@ class MetalAccelerationProviderTest {
         for (int index = 0; index < returns.length; index++) {
             returns[index] = index;
         }
-        // Bootstrap shocks with a loose tolerance keep the fp32 bound satisfiable.
+        // 具有宽松容忍度的 Bootstrap 冲击能够保持 fp32 界限的满足性。
         return request(determinism, tolerance, MonteCarloKernel.SHOCK_HISTORICAL_BOOTSTRAP,
                 MonteCarloKernel.VOLATILITY_CONSTANT, 2, lookback, iterations, means, new double[decisions], returns);
     }

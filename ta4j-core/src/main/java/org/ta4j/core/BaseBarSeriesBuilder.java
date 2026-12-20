@@ -12,11 +12,11 @@ import org.ta4j.core.num.DecimalNumFactory;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * A builder to build a new {@link BaseBarSeries}.
+ * 一个用于建造新的 {@link BaseBarSeries} 的建造者。
  */
 public class BaseBarSeriesBuilder implements BarSeriesBuilder {
 
-    /** The {@link #name} for an unnamed bar series. */
+    /** 未命名的 K 线序列的 {@link #name}。 */
     private static final String UNNAMED_SERIES_NAME = "unnamed_series";
 
     private List<Bar> bars;
@@ -28,7 +28,7 @@ public class BaseBarSeriesBuilder implements BarSeriesBuilder {
     private NumFactory numFactory = DecimalNumFactory.getInstance();
     private BarBuilderFactory barBuilderFactory = new TimeBarBuilderFactory();
 
-    /** Constructor to build a {@code BaseBarSeries}. */
+    /** 构造方法用于构建 {@code BaseBarSeries}。 */
     public BaseBarSeriesBuilder() {
         initValues();
     }
@@ -44,8 +44,7 @@ public class BaseBarSeriesBuilder implements BarSeriesBuilder {
     /**
      * {@inheritDoc}
      *
-     * @throws ArithmeticException if the configured begin index and bars would
-     *                             exceed {@link Integer#MAX_VALUE}
+     * @throws ArithmeticException 如果配置的开始索引和 K 线超过 {@link Integer#MAX_VALUE}
      */
     @Override
     public BaseBarSeries build() {
@@ -56,11 +55,11 @@ public class BaseBarSeriesBuilder implements BarSeriesBuilder {
             endIndex = Math.addExact(beginIndex, bars.size() - 1);
 
             if (!isNumFactoryAssigned) {
-                // use numFactory derived from bars instead of default numFactory
+                // 使用从 K 线派生的 numFactory，而不是默认的 numFactory
                 numFactory = bars.getFirst().numFactory();
             }
 
-            // check if each bar has the same numFactory as the series numFactory
+            // 检查每根 K 线是否具有与系列 numFactory 相同的 numFactory 值。
             for (var bar : bars) {
                 if (bar.getClosePrice() != null) {
                     if (!numFactory.produces(bar.getClosePrice())) {
@@ -76,18 +75,16 @@ public class BaseBarSeriesBuilder implements BarSeriesBuilder {
         var series = new BaseBarSeries(name == null ? UNNAMED_SERIES_NAME : name, bars, beginIndex, endIndex,
                 beginIndex < 0 ? 0 : beginIndex, constrained, numFactory, barBuilderFactory);
         series.setMaximumBarCount(maxBarCount);
-        initValues(); // reinitialize values for next series
+        initValues(); // 重新初始化下一系列的值。
         return series;
     }
 
     /**
-     * @param constrained to set
+     * @param constrained 设置
      * @return {@code this}
      *
-     * @deprecated Constrained mode is being derived from max-bar-count
-     *             configuration instead of being set directly. Prefer configuring
-     *             retention via {@link #withMaxBarCount(int)} (or omit it for the
-     *             default constrained behavior).
+     * @deprecated 受限模式是从最大 K 线数配置中派生出来的，而不是直接设置的。建议通过 {@link #withMaxBarCount(int)}
+     *             配置限制参数（或省略该参数以实现默认的受限行为）。
      */
     @Deprecated(since = "0.22.2")
     public BaseBarSeriesBuilder setConstrained(boolean constrained) {
@@ -96,14 +93,14 @@ public class BaseBarSeriesBuilder implements BarSeriesBuilder {
     }
 
     /**
-     * @param numFactory to set {@link BaseBarSeries#numFactory()} (by default, uses
-     *                   either {@link DecimalNumFactory} or {@code numFactory}
-     *                   derived from {@link #bars})
+     * @param numFactory 设置 {@link BaseBarSeries#numFactory()}（默认情况下，使用从
+     *                   {@link #bars} 派生出的 {@link DecimalNumFactory} 或
+     *                   {@code numFactory}）
      * @return {@code this}
      */
     public BaseBarSeriesBuilder withNumFactory(NumFactory numFactory) {
         if (numFactory != null) {
-            // user has explicitly assigned a numFactory
+            // 用户已明确分配了一个 numFactory
             isNumFactoryAssigned = true;
         }
         this.numFactory = numFactory;
@@ -111,7 +108,7 @@ public class BaseBarSeriesBuilder implements BarSeriesBuilder {
     }
 
     /**
-     * @param name to set {@link BaseBarSeries#getName()}
+     * @param name 设置 {@link BaseBarSeries#getName()}
      * @return {@code this}
      */
     public BaseBarSeriesBuilder withName(String name) {
@@ -120,10 +117,9 @@ public class BaseBarSeriesBuilder implements BarSeriesBuilder {
     }
 
     /**
-     * @param bars to set {@link BaseBarSeries#getBarData()}; If {@link #numFactory}
-     *             is not assigned by {@link #withNumFactory(NumFactory)},
-     *             {@link #numFactory} defaults to the {@code numFactory} of the
-     *             {@code bars}.
+     * @param bars 要设置 {@link BaseBarSeries#getBarData()}；如果 {@link #numFactory} 没有由
+     *             {@link #withNumFactory(NumFactory)} 赋值，那么 {@link #numFactory}
+     *             将默认为 {@code bars} 的 {@code numFactory}。
      * @return {@code this}
      */
     public BaseBarSeriesBuilder withBars(List<Bar> bars) {
@@ -132,9 +128,9 @@ public class BaseBarSeriesBuilder implements BarSeriesBuilder {
     }
 
     /**
-     * Sets the absolute index assigned to the first supplied bar.
+     * 设置传入的第一根 K 线所对应的绝对索引。
      *
-     * @param beginIndex non-negative first bar index
+     * @param beginIndex 非负第一根 K 线索引
      * @return {@code this}
      * @since 0.22.9
      */
@@ -147,7 +143,7 @@ public class BaseBarSeriesBuilder implements BarSeriesBuilder {
     }
 
     /**
-     * @param maxBarCount to set {@link BaseBarSeries#getMaximumBarCount()}
+     * @param maxBarCount 设置 {@link BaseBarSeries#getMaximumBarCount()}
      * @return {@code this}
      */
     public BaseBarSeriesBuilder withMaxBarCount(int maxBarCount) {
@@ -156,8 +152,8 @@ public class BaseBarSeriesBuilder implements BarSeriesBuilder {
     }
 
     /**
-     * @param barBuilderFactory to build bars with the same datatype as series (by
-     *                          default, uses {@link TimeBarBuilderFactory})
+     * @param barBuilderFactory 用于构建与系列具有相同数据类型的 K 线（默认情况下，使用
+     *                          {@link TimeBarBuilderFactory}）。
      *
      * @return {@code this}
      */

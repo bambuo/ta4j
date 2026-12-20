@@ -14,9 +14,7 @@ final class OpenClNativeLibrary {
     }
 
     /**
-     * Answers whether a packaged OpenCL library exists for this platform without
-     * extracting or loading native code. Assessment calls this so library presence
-     * never initializes the native lane.
+     * 判断是否存在适用于该平台的 OpenCL 库包，无需提取或加载原生代码。评估要求该库的存在不会初始化原生通道。
      */
     static boolean packagedResourcePresent() {
         String resource = platformResource();

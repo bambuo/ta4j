@@ -12,20 +12,20 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Validates holdout metrics for release sign-off decisions.
+ * 验证保留指标以做出发布批准决策。
  *
  * @since 0.22.4
  */
 public final class WalkForwardHoldoutValidator {
 
     /**
-     * Validates holdout metrics for the run's primary horizon.
+     * 验证本次运行的主要时间范围内的持有指标。
      *
-     * @param runResult           run result containing fold metrics
-     * @param candidateId         candidate id for reporting
-     * @param minimumMetricValues minimum thresholds (metric {@code >= min})
-     * @param maximumMetricValues maximum thresholds (metric {@code <= max})
-     * @return holdout validation report
+     * @param runResult           包含分折指标的运行结果。
+     * @param candidateId         报告的候选对象 ID
+     * @param minimumMetricValues 最低阈值（度量单位 {@code >= min}）
+     * @param maximumMetricValues 最大阈值（度量单位 {@code <= max}）
+     * @return 持有期验证报告
      * @since 0.22.4
      */
     public Report validate(WalkForwardRunResult<?, ?> runResult, String candidateId,
@@ -72,13 +72,13 @@ public final class WalkForwardHoldoutValidator {
     }
 
     /**
-     * Holdout validation summary for a tuned candidate.
+     * 针对调整后的候选者进行保留样本验证总结。
      *
-     * @param candidateId  candidate id
-     * @param horizonBars  horizon used for validation
-     * @param metricValues holdout metric values
-     * @param passed       whether all guardrails passed
-     * @param notes        validation notes and guardrail violations
+     * @param candidateId  候选 ID
+     * @param horizonBars  用于验证的视野
+     * @param metricValues 保留指标值
+     * @param passed       是否所有安全限制都得到满足
+     * @param notes        验证说明及护栏违规情况
      * @since 0.22.4
      */
     public record Report(String candidateId, int horizonBars, Map<String, Num> metricValues, boolean passed,

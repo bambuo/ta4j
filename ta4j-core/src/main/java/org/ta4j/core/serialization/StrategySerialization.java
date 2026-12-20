@@ -48,21 +48,16 @@ import org.ta4j.core.rules.UnderIndicatorRule;
 import org.ta4j.core.strategy.named.NamedStrategy;
 
 /**
- * Serializes and deserializes {@link Strategy} instances into structured
- * {@link ComponentDescriptor} payloads.
+ * 将 {@link Strategy} 实例序列化为和反序列化为结构化的 {@link ComponentDescriptor} 载荷。
  * <p>
- * Deserialization also accepts an opt-in {@code version: 2} authoring envelope
- * and normalizes it back into the canonical descriptor representation before
- * reconstruction.
+ * 序列化过程还接受一个可选的 {@code version: 2} 编写信封，并在重建之前将其标准化为规范的描述符表示形式。
  * <p>
- * <b>Trust boundary.</b> Payloads are untrusted by default:
- * {@link #fromJson(BarSeries, String)} and
- * {@link #fromDescriptor(BarSeries, ComponentDescriptor)} only construct
- * strategy and rule types that ta4j ships (under {@code org.ta4j.core}), reject
- * other fully qualified class names before they are loaded, and only infer
- * public constructors. Use {@link #fromTrustedJson(BarSeries, String)} or
- * {@link #fromTrustedDescriptor(BarSeries, ComponentDescriptor)} for custom
- * types described by data your own code controls.
+ * <b>信任边界。</b> 默认情况下，负载不可信任： {@link #fromJson(BarSeries, String)} 和
+ * {@link #fromDescriptor(BarSeries, ComponentDescriptor)} 仅构建由 ta4j
+ * 承载的策略和规则类型（在 {@code org.ta4j.core} 下），在加载之前会拒绝其他完全限定的类名，并且仅推断公共构造方法。 使用
+ * {@link #fromTrustedJson(BarSeries, String)} 或
+ * {@link #fromTrustedDescriptor(BarSeries, ComponentDescriptor)}
+ * 表示由自己代码控制的自定义类型。
  *
  * @since 0.19
  */
@@ -95,21 +90,20 @@ public final class StrategySerialization {
     }
 
     /**
-     * Serializes a {@link Strategy} to a JSON payload.
+     * 将 {@link Strategy} 序列化为 JSON 负载。
      *
-     * @param strategy strategy instance
-     * @return JSON representation
+     * @param strategy 策略实例
+     * @return JSON 表示形式
      */
     public static String toJson(Strategy strategy) {
         return ComponentSerialization.toJson(describe(strategy));
     }
 
     /**
-     * Serializes a {@link Strategy} to the compact opt-in strategy JSON v2 form
-     * using the default named asset registry.
+     * 将 {@link Strategy} 序列化到紧凑的 opt-in 策略 JSON v2 表单中，使用默认的命名资产注册表。
      *
-     * @param strategy strategy instance
-     * @return compact JSON v2 representation
+     * @param strategy 策略实例
+     * @return 紧凑的 JSON v2 表示形式。
      * @since 0.23.1
      */
     public static String toCompactJson(Strategy strategy) {
@@ -117,12 +111,11 @@ public final class StrategySerialization {
     }
 
     /**
-     * Serializes a {@link Strategy} to the compact opt-in strategy JSON v2 form
-     * using the supplied named asset registry.
+     * 将 {@link Strategy} 序列化到名为“短式表达”的 JSON v2 策略格式中，使用提供的名为“资产注册表”的数据结构。
      *
-     * @param strategy strategy instance
-     * @param registry named asset registry
-     * @return compact JSON v2 representation
+     * @param strategy 策略实例
+     * @param registry 命名资产注册表
+     * @return 紧凑的 JSON v2 表示形式。
      * @since 0.23.1
      */
     public static String toCompactJson(Strategy strategy, NamedAssetRegistry registry) {
@@ -150,11 +143,10 @@ public final class StrategySerialization {
     }
 
     /**
-     * Renders a strategy as a compact named shorthand expression using ta4j's
-     * default named asset registry.
+     * 将策略以简洁的命名简写形式呈现，使用 ta4j 的默认命名资产注册表。
      *
-     * @param strategy strategy instance
-     * @return compact strategy shorthand expression
+     * @param strategy 策略实例
+     * @return 紧凑策略的简写表达
      * @since 0.23.1
      */
     public static String toExpression(Strategy strategy) {
@@ -162,12 +154,11 @@ public final class StrategySerialization {
     }
 
     /**
-     * Renders a strategy as a compact named shorthand expression using the supplied
-     * named asset registry.
+     * 使用提供的命名资产注册表，将策略以简洁的命名简式表达形式呈现。
      *
-     * @param strategy strategy instance
-     * @param registry named asset registry
-     * @return compact strategy shorthand expression
+     * @param strategy 策略实例
+     * @param registry 命名资产注册表
+     * @return 紧凑策略的简写表达
      * @since 0.23.1
      */
     public static String toExpression(Strategy strategy, NamedAssetRegistry registry) {
@@ -180,12 +171,11 @@ public final class StrategySerialization {
     }
 
     /**
-     * Builds a strategy from compact named shorthand using ta4j's default named
-     * asset registry.
+     * 使用 ta4j 的默认命名资产注册表，从简洁的命名简写中构建策略。
      *
-     * @param series     backing series to attach to the reconstructed strategy
-     * @param expression shorthand expression
-     * @return reconstructed strategy
+     * @param series     支持系列，用于附加到重建的策略中
+     * @param expression 简写表达式
+     * @return 重建策略
      * @since 0.23.1
      */
     public static Strategy fromExpression(BarSeries series, String expression) {
@@ -193,13 +183,12 @@ public final class StrategySerialization {
     }
 
     /**
-     * Builds a strategy from compact named shorthand using the supplied named asset
-     * registry.
+     * 根据提供的命名资源库，构建相应的策略。
      *
-     * @param series     backing series to attach to the reconstructed strategy
-     * @param expression shorthand expression
-     * @param registry   named asset registry
-     * @return reconstructed strategy
+     * @param series     支持系列，用于附加到重建的策略中
+     * @param expression 简写表达式
+     * @param registry   命名资产注册表
+     * @return 重建策略
      * @since 0.23.1
      */
     public static Strategy fromExpression(BarSeries series, String expression, NamedAssetRegistry registry) {
@@ -210,10 +199,10 @@ public final class StrategySerialization {
     }
 
     /**
-     * Converts a {@link Strategy} into a {@link ComponentDescriptor} hierarchy.
+     * 将 {@link Strategy} 转换为 {@link ComponentDescriptor} 的层次结构
      *
-     * @param strategy strategy instance
-     * @return descriptor representing the strategy
+     * @param strategy 策略实例
+     * @return 代表该策略的描述符
      */
     public static ComponentDescriptor describe(Strategy strategy) {
         Objects.requireNonNull(strategy, "strategy");
@@ -253,26 +242,24 @@ public final class StrategySerialization {
     }
 
     /**
-     * Rebuilds a strategy from a JSON payload.
+     * 从 JSON 负载中重建策略
      *
-     * @param series bar series to attach to the strategy
-     * @param json   canonical JSON representation generated by
-     *               {@link #toJson(Strategy)} or an opt-in {@code version: 2}
-     *               authoring payload
-     * @return reconstructed strategy
+     * @param series 要附加到策略中的 K 线序列
+     * @param json   由 {@link #toJson(Strategy)} 或可选的 {@code version: 2} 编写器生成的规范
+     *               JSON 表示形式
+     * @return 重建策略
      */
     public static Strategy fromJson(BarSeries series, String json) {
         return fromJson(series, json, NamedAssetRegistry.defaultRegistry());
     }
 
     /**
-     * Rebuilds a strategy from canonical descriptor JSON or an opt-in
-     * {@code version: 2} authoring payload using the supplied named asset registry.
+     * 根据提供的命名资产注册表，从规范描述 JSON 或可选的 {@code version: 2} 创作负载中重建策略。
      *
-     * @param series   bar series to attach to the strategy
-     * @param json     canonical or v2 JSON payload
-     * @param registry named asset registry
-     * @return reconstructed strategy
+     * @param series   要附加到策略中的 K 线序列
+     * @param json     规范或v2 JSON 有效载荷
+     * @param registry 命名资产注册表
+     * @return 重建策略
      * @since 0.23.1
      */
     public static Strategy fromJson(BarSeries series, String json, NamedAssetRegistry registry) {
@@ -286,16 +273,14 @@ public final class StrategySerialization {
     }
 
     /**
-     * Rebuilds any strategy, including custom strategy and rule types outside ta4j,
-     * from canonical or {@code version: 2} JSON that the caller trusts.
+     * 从调用者信任的规范或 {@code version: 2} JSON 格式中重建任何策略，包括自定义策略和规则类型，这些策略位于 ta4j 之外。
      * <p>
-     * Named classes are initialized and their constructors, including non-public
-     * ones, are invoked. Only pass JSON that your own code produced or otherwise
-     * controls; use {@link #fromJson(BarSeries, String)} for external input.
+     * 命名类被初始化，包括非公共构造方法的构造方法也被调用。只需传递你自己代码生成的或能够控制的 JSON 数据；对于外部输入，请使用
+     * {@link #fromJson(BarSeries, String)}。
      *
-     * @param series bar series to attach to the strategy
-     * @param json   trusted canonical or v2 JSON payload
-     * @return reconstructed strategy
+     * @param series 要附加到策略中的 K 线序列
+     * @param json   可信的规范或v2 JSON 格式的数据
+     * @return 重建策略
      * @since 0.30.2
      */
     public static Strategy fromTrustedJson(BarSeries series, String json) {
@@ -303,14 +288,13 @@ public final class StrategySerialization {
     }
 
     /**
-     * Rebuilds any strategy from trusted canonical or {@code version: 2} JSON using
-     * the supplied named asset registry. See
-     * {@link #fromTrustedJson(BarSeries, String)} for the trust requirements.
+     * 使用提供的命名资产注册表，从可信的规范或 {@code version: 2} JSON 格式的策略中重建策略。有关信任要求，请参阅
+     * {@link #fromTrustedJson(BarSeries, String)}。
      *
-     * @param series   bar series to attach to the strategy
-     * @param json     trusted canonical or v2 JSON payload
-     * @param registry named asset registry
-     * @return reconstructed strategy
+     * @param series   要附加到策略中的 K 线序列
+     * @param json     可信的规范或v2 JSON 格式的数据
+     * @param registry 命名资产注册表
+     * @return 重建策略
      * @since 0.30.2
      */
     public static Strategy fromTrustedJson(BarSeries series, String json, NamedAssetRegistry registry) {
@@ -318,13 +302,12 @@ public final class StrategySerialization {
     }
 
     /**
-     * Rebuilds any strategy, including custom strategy and rule types outside ta4j,
-     * from a descriptor tree that the caller trusts. See
-     * {@link #fromTrustedJson(BarSeries, String)} for the trust requirements.
+     * 从描述符树中重建任何策略，包括不在 ta4j 中的自定义策略和规则类型，该描述符树由调用者信任。有关信任要求，请参见
+     * {@link #fromTrustedJson(BarSeries, String)}。
      *
-     * @param series     bar series to attach to the strategy
-     * @param descriptor trusted descriptor describing the strategy
-     * @return reconstructed strategy
+     * @param series     要附加到策略中的 K 线序列
+     * @param descriptor 描述策略的受信任描述符
+     * @return 重建策略
      * @since 0.30.2
      */
     public static Strategy fromTrustedDescriptor(BarSeries series, ComponentDescriptor descriptor) {
@@ -336,8 +319,7 @@ public final class StrategySerialization {
         if (json == null || json.trim().isEmpty()) {
             return null;
         }
-        // Detect the envelope on the parsed object, not the raw text: a key spelled
-        // with JSON escapes (for example "\u0076ersion") is still "version".
+        // 检测解析对象中的包封装，而不是原始文本：使用 JSON 转义序列（例如 "\u0076ersion"）拼写的关键字仍然为 "version"。
         JsonElement root;
         try {
             root = JsonParser.parseString(json);
@@ -767,18 +749,15 @@ public final class StrategySerialization {
     }
 
     /**
-     * Rebuilds a strategy from a descriptor tree.
+     * 从描述树中重建策略
      * <p>
-     * If the specified strategy type cannot be resolved or instantiated, an
-     * exception is thrown naming the requested type; no silent {@link BaseStrategy}
-     * substitution is performed.
+     * 如果指定的策略类型无法解析或实例化，将会抛出一个异常，并提示所请求的类型；此时不会执行任何隐式的 {@link BaseStrategy} 替换操作。
      *
-     * @param series     bar series to attach to the strategy
-     * @param descriptor descriptor describing the strategy
-     * @return reconstructed strategy
-     * @throws IllegalArgumentException if the descriptor type cannot be resolved
-     * @throws IllegalStateException    if the resolved type has no suitable
-     *                                  constructor or an unavailable dependency
+     * @param series     要附加到策略中的 K 线序列
+     * @param descriptor 描述策略的描述符
+     * @return 重建策略
+     * @throws IllegalArgumentException 如果描述符类型无法解析
+     * @throws IllegalStateException    如果解析的类型没有合适的构造方法，或者存在无法使用的依赖项
      */
     public static Strategy fromDescriptor(BarSeries series, ComponentDescriptor descriptor) {
         Objects.requireNonNull(series, "series");
@@ -796,12 +775,8 @@ public final class StrategySerialization {
                 return instantiateNamedStrategy(series, descriptor, strategyType);
             }
 
-            // Create a Strategy-level context that contains all Strategy components
-            // This allows rule deserialization to resolve Strategy-level indicators and
-            // rules
-            // For now, pass null as parent context - rule components contain all their
-            // dependencies
-            // and don't need Strategy-level resolution during constructor matching
+            // 创建一个策略级上下文，其中包含所有策略组件。这允许规则反序列化时解析策略级指标和规则。目前，将 null
+            // 作为父上下文——规则组件包含其所有依赖项，在构造方法匹配过程中不需要进行策略级解析。
             Rule entryRule = instantiateRule(series, extractChild(descriptor, ENTRY_LABEL), null);
             Rule exitRule = instantiateRule(series, extractChild(descriptor, EXIT_LABEL), null);
 
@@ -979,13 +954,13 @@ public final class StrategySerialization {
             throw new IllegalArgumentException("Rule descriptor cannot be null");
         }
 
-        // Check if this is a rule by type name (contains "Rule")
+        // 检查这是否是类型名称规则（包含“Rule”）
         String type = descriptor.getType();
         if (type != null && type.contains("Rule")) {
             return RuleSerialization.fromDescriptor(series, descriptor, parentContext);
         }
 
-        // Legacy check for __args (for backwards compatibility)
+        // 对 __args 进行传统检查（用于向后兼容）
         if (descriptor.getParameters().containsKey(ARGS_KEY)) {
             return RuleSerialization.fromDescriptor(series, descriptor, parentContext);
         }
@@ -1026,7 +1001,7 @@ public final class StrategySerialization {
             factory.setAccessible(true);
             return Optional.of((Rule) factory.invoke(null, series, descriptor));
         } catch (NoSuchMethodException ex) {
-            // ignore and try the next option
+            // 忽略并尝试下一个选项
         } catch (IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to invoke factory on rule type: " + ruleType.getName(), ex);
         }
@@ -1036,7 +1011,7 @@ public final class StrategySerialization {
             factory.setAccessible(true);
             return Optional.of((Rule) factory.invoke(null, descriptor));
         } catch (NoSuchMethodException ex) {
-            // ignore and try next
+            // 忽略，尝试下一个
         } catch (IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to invoke factory on rule type: " + ruleType.getName(), ex);
         }
@@ -1079,7 +1054,7 @@ public final class StrategySerialization {
             constructor.setAccessible(true);
             return Optional.of(constructor.newInstance(series, descriptor));
         } catch (NoSuchMethodException ex) {
-            // ignore
+            // 忽略
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to construct rule: " + ruleType.getName(), ex);
         }
@@ -1089,7 +1064,7 @@ public final class StrategySerialization {
             constructor.setAccessible(true);
             return Optional.of(constructor.newInstance(descriptor));
         } catch (NoSuchMethodException ex) {
-            // ignore
+            // 忽略
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to construct rule: " + ruleType.getName(), ex);
         }
@@ -1099,7 +1074,7 @@ public final class StrategySerialization {
             constructor.setAccessible(true);
             return Optional.of(constructor.newInstance());
         } catch (NoSuchMethodException ex) {
-            // ignore
+            // 忽略
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to construct rule: " + ruleType.getName(), ex);
         }
@@ -1108,9 +1083,8 @@ public final class StrategySerialization {
     }
 
     /**
-     * Resolves a descriptor strategy type without initializing non-strategy
-     * classes. A missing class and a class that does not implement {@link Strategy}
-     * produce the same failure so descriptor input cannot probe the classpath.
+     * 解决了一个描述符策略类型，但没有初始化非策略类。缺少一个类，以及一个未实现 {@link Strategy}
+     * 的类，都会导致同样的错误，因此描述符输入无法探测类路径。
      */
     private static Class<? extends Strategy> resolveStrategyClass(String type) {
         if (type == null || type.isBlank()) {
@@ -1124,40 +1098,36 @@ public final class StrategySerialization {
     }
 
     /**
-     * Attempts to instantiate a strategy of the specified type using various
-     * constructor patterns.
+     * 尝试使用不同的构造模式来实例化指定类型的策略。
      * <p>
-     * This method tries multiple constructor signatures in order:
+     * 此方法会按顺序尝试多个构造方法签名。
      * <ol>
-     * <li>{@code (String, Rule, Rule, int, TradeType)} - name, entry, exit,
-     * unstableBars, startingType</li>
-     * <li>{@code (String, Rule, Rule, TradeType)} - name, entry, exit, startingType
-     * (unstableBars set via setter)</li>
-     * <li>{@code (Rule, Rule, int, TradeType)} - entry, exit, unstableBars,
-     * startingType</li>
-     * <li>{@code (Rule, Rule, TradeType)} - entry, exit, startingType (unstableBars
-     * set via setter)</li>
-     * <li>{@code (String, Rule, Rule, int)} - name, entry, exit, unstableBars</li>
-     * <li>{@code (String, Rule, Rule)} - name, entry, exit (unstableBars set via
-     * setter)</li>
-     * <li>{@code (Rule, Rule, int)} - entry, exit, unstableBars</li>
-     * <li>{@code (Rule, Rule)} - entry, exit (unstableBars set via setter)</li>
+     * <li>{@code (String, Rule, Rule, int, TradeType)} -
+     * 名称、开仓点、平仓点、unstableBars、startingType</li>
+     * <li>{@code (String, Rule, Rule, TradeType)} - 名称、进入、平仓、startingType（通过 setter
+     * 设置 unstableBars）</li>
+     * <li>{@code (Rule, Rule, int, TradeType)} -
+     * 进入、平仓，unstableBars、startingType</li>
+     * <li>{@code (Rule, Rule, TradeType)} - 开仓，平仓，startingType（通过 setter 方法设置
+     * unstableBars）</li>
+     * <li>{@code (String, Rule, Rule, int)} - 名称，进入，平仓，unstableBars</li>
+     * <li>{@code (String, Rule, Rule)} - 名称、开仓点、平仓点（unstableBars 通过设置器进行设置）</li>
+     * <li>{@code (Rule, Rule, int)} - 进入、平仓，unstableBars</li>
+     * <li>{@code (Rule, Rule)} - 开仓点，平仓点（unstableBars 通过设置器设置）</li>
      * </ol>
-     * <strong>Failure Behavior:</strong> If none of the above constructors are
-     * found, an {@link IllegalStateException} is thrown naming the requested type,
-     * instead of silently substituting a {@link BaseStrategy} whose type and
-     * type-specific behavior differ from the declared strategy.
+     * <strong>失败行为：</strong> 如果找不到上述任何构造方法，则会抛出
+     * {@link IllegalStateException}，并指定所请求的类型，而不是默默地替换一个
+     * {@link BaseStrategy}，后者的类型及其特定行为与声明中的策略不同。
      * <p>
      *
-     * @param strategyType the class of strategy to instantiate
-     * @param name         strategy name (may be null)
-     * @param entryRule    entry rule (required)
-     * @param exitRule     exit rule (required)
-     * @param unstableBars number of unstable bars
-     * @param startingType strategy entry trade type
-     * @return instantiated strategy
-     * @throws IllegalStateException if no suitable constructor is found for the
-     *                               requested type
+     * @param strategyType 要实例化的策略类别
+     * @param name         策略名称（可能为空）
+     * @param entryRule    开仓规则（必填）。
+     * @param exitRule     平仓规则（必填）
+     * @param unstableBars 不稳定 K 线的数量
+     * @param startingType 策略开仓交易类型
+     * @return 实例化策略。
+     * @throws IllegalStateException 如果没有找到适用于所请求类型的合适构造方法
      */
     private static Strategy instantiateStrategy(Class<? extends Strategy> strategyType, String name, Rule entryRule,
             Rule exitRule, int unstableBars, TradeType startingType) {
@@ -1167,7 +1137,7 @@ public final class StrategySerialization {
             constructor.setAccessible(true);
             return constructor.newInstance(name, entryRule, exitRule, unstableBars, startingType);
         } catch (NoSuchMethodException ex) {
-            // ignore and try the next options
+            // 忽略并尝试下一个选项
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to construct strategy: " + strategyType.getName(), ex);
         }
@@ -1180,7 +1150,7 @@ public final class StrategySerialization {
             strategy.setUnstableBars(unstableBars);
             return strategy;
         } catch (NoSuchMethodException ex) {
-            // ignore and try the next options
+            // 忽略并尝试下一个选项
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to construct strategy: " + strategyType.getName(), ex);
         }
@@ -1191,7 +1161,7 @@ public final class StrategySerialization {
             constructor.setAccessible(true);
             return constructor.newInstance(entryRule, exitRule, unstableBars, startingType);
         } catch (NoSuchMethodException ex) {
-            // ignore and try the next options
+            // 忽略并尝试下一个选项
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to construct strategy: " + strategyType.getName(), ex);
         }
@@ -1204,7 +1174,7 @@ public final class StrategySerialization {
             strategy.setUnstableBars(unstableBars);
             return strategy;
         } catch (NoSuchMethodException ex) {
-            // ignore and try the next options
+            // 忽略并尝试下一个选项
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to construct strategy: " + strategyType.getName(), ex);
         }
@@ -1215,7 +1185,7 @@ public final class StrategySerialization {
             constructor.setAccessible(true);
             return constructor.newInstance(name, entryRule, exitRule, unstableBars);
         } catch (NoSuchMethodException ex) {
-            // ignore and try the next options
+            // 忽略并尝试下一个选项
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to construct strategy: " + strategyType.getName(), ex);
         }
@@ -1228,7 +1198,7 @@ public final class StrategySerialization {
             strategy.setUnstableBars(unstableBars);
             return strategy;
         } catch (NoSuchMethodException ex) {
-            // ignore
+            // 忽略
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to construct strategy: " + strategyType.getName(), ex);
         }
@@ -1240,7 +1210,7 @@ public final class StrategySerialization {
             Strategy strategy = constructor.newInstance(entryRule, exitRule, unstableBars);
             return strategy;
         } catch (NoSuchMethodException ex) {
-            // ignore
+            // 忽略
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to construct strategy: " + strategyType.getName(), ex);
         }
@@ -1253,13 +1223,12 @@ public final class StrategySerialization {
             strategy.setUnstableBars(unstableBars);
             return strategy;
         } catch (NoSuchMethodException ex) {
-            // ignore
+            // 忽略
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException ex) {
             throw new IllegalStateException("Failed to construct strategy: " + strategyType.getName(), ex);
         }
 
-        // Fail loud: silently substituting BaseStrategy for the declared type
-        // would change the strategy's type and type-specific behavior
+        // 失败的声音：默默地用 BaseStrategy 替换声明的类型，将会改变策略的类型以及类型特定的行为。
         throw new IllegalStateException("No suitable constructor found for strategy type: " + strategyType.getName());
     }
 
@@ -1330,8 +1299,7 @@ public final class StrategySerialization {
     }
 
     /**
-     * Rejects a constructor that inferred reconstruction may not use for untrusted
-     * descriptors, so the caller tries its next candidate.
+     * 拒绝了一个构造方法，该构造方法推断出的重建方法不得用于不受信任的描述符，因此调用者尝试下一个候选方案。
      */
     private static <T> Constructor<T> inferable(Constructor<T> constructor) throws NoSuchMethodException {
         if (!DescriptorTrust.mayInvoke(constructor)) {

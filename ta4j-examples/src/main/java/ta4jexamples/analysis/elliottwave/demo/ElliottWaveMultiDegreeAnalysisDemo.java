@@ -19,13 +19,10 @@ import org.ta4j.core.analysis.elliott.swing.SwingDetectors;
 import ta4jexamples.analysis.elliottwave.support.OssifiedElliottWaveSeriesLoader;
 
 /**
- * Demonstrates multi-degree Elliott Wave analysis, validating scenarios across
- * neighboring degrees and re-ranking base-degree outcomes.
+ * 展示了多阶艾略特波浪分析，对相邻阶数的情景进行验证，并对基础阶数的结果进行重新排序。
  *
  * <p>
- * This demo uses an ossified BTC-USD dataset from classpath resources and runs
- * an auto-selected base-degree analysis, plus one supporting degree higher and
- * lower.
+ * 这个演示使用了来自 classpath 资源的固定化的 BTC-USD 数据集，并进行了自动选择的基度分析，以及一个支持度更高或更低的分析。
  *
  * @since 0.22.4
  */

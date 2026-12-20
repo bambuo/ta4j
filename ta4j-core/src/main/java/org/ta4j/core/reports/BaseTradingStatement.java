@@ -12,8 +12,7 @@ import org.ta4j.core.num.Num;
 import java.util.Map;
 
 /**
- * Base implementation of {@link TradingStatement} containing position
- * statistics, performance metrics, trading record, and strategy.
+ * {@link TradingStatement} 的基实现包含持仓统计、绩效指标、交易记录以及策略信息。
  *
  * @since 0.19
  */
@@ -26,14 +25,12 @@ public class BaseTradingStatement implements TradingStatement {
     private final Map<AnalysisCriterion, Num> criterionScores;
 
     /**
-     * Constructs a trading statement with strategy, trading record, position
-     * statistics, and performance report.
+     * 构建一个包含策略、交易记录、持仓统计和业绩报告的交易报告。
      *
-     * @param strategy            the trading strategy used to generate the
-     *                            statement
-     * @param tradingRecord       the record of all trading operations
-     * @param positionStatsReport the report containing position-related statistics
-     * @param performanceReport   the report containing performance metrics
+     * @param strategy            用于生成该语句的交易策略
+     * @param tradingRecord       所有交易操作的记录
+     * @param positionStatsReport 包含与持仓相关的统计信息的报告
+     * @param performanceReport   包含绩效指标的报告
      */
     public BaseTradingStatement(Strategy strategy, TradingRecord tradingRecord, PositionStatsReport positionStatsReport,
             BasePerformanceReport performanceReport) {
@@ -41,16 +38,13 @@ public class BaseTradingStatement implements TradingStatement {
     }
 
     /**
-     * Constructs a trading statement with strategy, trading record, position
-     * statistics, performance report, and optional criterion scores.
+     * 构建一个包含策略、交易记录、持仓统计、业绩报告以及可选的指标得分的交易报告。
      *
-     * @param strategy            the trading strategy used to generate the
-     *                            statement
-     * @param tradingRecord       the record of all trading operations
-     * @param positionStatsReport the report containing position-related statistics
-     * @param performanceReport   the report containing performance metrics
-     * @param criterionScores     optional map of criterion scores (may be null or
-     *                            empty)
+     * @param strategy            用于生成该语句的交易策略
+     * @param tradingRecord       所有交易操作的记录
+     * @param positionStatsReport 包含与持仓相关的统计信息的报告
+     * @param performanceReport   包含绩效指标的报告
+     * @param criterionScores     可选的分析指标评分表（可能为空或为空）
      */
     public BaseTradingStatement(Strategy strategy, TradingRecord tradingRecord, PositionStatsReport positionStatsReport,
             BasePerformanceReport performanceReport, Map<AnalysisCriterion, Num> criterionScores) {
@@ -63,13 +57,11 @@ public class BaseTradingStatement implements TradingStatement {
     }
 
     /**
-     * Constructs a trading statement with strategy, position statistics, and
-     * performance report. The trading record is set to null.
+     * 构建一个包含策略、持仓统计和业绩报告的交易记录。该交易记录被设置为空。
      *
-     * @param strategy            the trading strategy used to generate the
-     *                            statement
-     * @param positionStatsReport the report containing position-related statistics
-     * @param performanceReport   the report containing performance metrics
+     * @param strategy            用于生成该语句的交易策略
+     * @param positionStatsReport 包含与持仓相关的统计信息的报告
+     * @param performanceReport   包含绩效指标的报告
      */
     public BaseTradingStatement(Strategy strategy, PositionStatsReport positionStatsReport,
             BasePerformanceReport performanceReport) {
@@ -77,18 +69,18 @@ public class BaseTradingStatement implements TradingStatement {
     }
 
     /**
-     * Returns the trading strategy.
+     * 返回交易策略。
      *
-     * @return the strategy used to generate this statement
+     * @return 用于生成此语句的策略
      */
     public Strategy getStrategy() {
         return strategy;
     }
 
     /**
-     * Returns the position statistics report.
+     * 返回持仓统计报告。
      *
-     * @return the position statistics report
+     * @return 持仓统计报告
      */
     @Override
     public PositionStatsReport getPositionStatsReport() {
@@ -96,9 +88,9 @@ public class BaseTradingStatement implements TradingStatement {
     }
 
     /**
-     * Returns the performance report.
+     * 返回性能报告。
      *
-     * @return the performance report
+     * @return 业绩报告
      */
     @Override
     public BasePerformanceReport getPerformanceReport() {
@@ -106,9 +98,9 @@ public class BaseTradingStatement implements TradingStatement {
     }
 
     /**
-     * Returns the trading record.
+     * 返回交易记录。
      *
-     * @return the trading record, or null if not provided
+     * @return 交易记录，或未提供则填为空
      */
     @Override
     public TradingRecord getTradingRecord() {

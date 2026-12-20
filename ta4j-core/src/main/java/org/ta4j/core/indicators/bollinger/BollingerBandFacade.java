@@ -10,14 +10,10 @@ import org.ta4j.core.indicators.numeric.NumericIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * A facade to create the 3 Bollinger Band indicators. A simple moving average
- * of close price is used as the middle band. The BB bandwidth and %B indicators
- * can also be created on demand.
+ * 用于创建 3 条布林带指标的框架。使用收盘价的简单移动平均线作为中间带。根据需要，也可以创建 BB 带宽和%B 指标。
  *
  * <p>
- * This class creates lightweight "fluent" numeric indicators. These objects are
- * not cached, although they may be wrapped around cached objects. Overall there
- * is less caching and probably better performance.
+ * 这个类会创建轻量级的“流畅”数值指标。这些对象不会被缓存，尽管它们可能会与已缓存的对象进行封装。总体而言，这种处理方式减少了缓存需求，可能还会提升性能。
  */
 public class BollingerBandFacade {
 
@@ -27,11 +23,11 @@ public class BollingerBandFacade {
     private final NumericIndicator lower;
 
     /**
-     * Create the BollingerBands facade based on the close price of a bar series
+     * 基于一根 K 线序列的收盘价创建 BollingerBands 面板
      *
-     * @param barSeries a bar series
-     * @param barCount  the number of periods used for the indicators
-     * @param k         the multiplier used to calculate the upper and lower bands
+     * @param barSeries K 线序列
+     * @param barCount  用于这些指标的周期数量
+     * @param k         用于计算上下通道的乘数
      */
     public BollingerBandFacade(BarSeries barSeries, int barCount, Number k) {
         this.price = NumericIndicator.of(new ClosePriceIndicator(barSeries));
@@ -42,11 +38,11 @@ public class BollingerBandFacade {
     }
 
     /**
-     * Create the BollingerBands facade based on the provided indicator
+     * 根据提供的指标创建 BollingerBands 界面
      *
-     * @param indicator an indicator
-     * @param barCount  the number of periods used for the indicators
-     * @param k         the multiplier used to calculate the upper and lower bands
+     * @param indicator 指标
+     * @param barCount  用于这些指标的周期数量
+     * @param k         用于计算上下通道的乘数
      */
     public BollingerBandFacade(Indicator<Num> indicator, int barCount, Number k) {
         this.price = NumericIndicator.of(indicator);
@@ -57,49 +53,45 @@ public class BollingerBandFacade {
     }
 
     /**
-     * A fluent BB middle band
+     * 流畅的 BB 中轨
      *
-     * @return a NumericIndicator wrapped around a cached SMAIndicator of close
-     *         price.
+     * @return a NumericIndicator 围绕一个缓存的 SMA 指标，该指标以收盘价作为基准。
      */
     public NumericIndicator middle() {
         return middle;
     }
 
     /**
-     * A fluent BB upper band
+     * 流畅的 BB 上带
      *
-     * @return an object that calculates the sum of BB middle and a multiple of
-     *         standard deviation.
+     * @return 这是一个用于计算 BB 中间值与标准差倍数的和的对象。
      */
     public NumericIndicator upper() {
         return upper;
     }
 
     /**
-     * A fluent BB lower band
+     * 流畅的 BB 下轨
      *
-     * @return an object that calculates the difference between BB middle and a
-     *         multiple of standard deviation.
+     * @return 一个用于计算 BB 中间值与标准差倍数之间差异的对象。
      */
     public NumericIndicator lower() {
         return lower;
     }
 
     /**
-     * A fluent BB Bandwidth indicator
+     * 流畅的 BB 带宽指标
      *
-     * @return an object that calculates BB bandwidth from BB upper, lower and
-     *         middle
+     * @return 一个对象从 BB 的上限、下限和中位值计算 BB 带宽。
      */
     public NumericIndicator bandwidth() {
         return upper.minus(lower).dividedBy(middle).multipliedBy(100);
     }
 
     /**
-     * A fluent %B indicator
+     * 一个流畅的 %B 指标。
      *
-     * @return an object that calculates %B from close price, BB upper and lower
+     * @return 一个对象，用于根据收盘价、BB 上下界计算%B 值
      */
     public NumericIndicator percentB() {
         return price.minus(lower).dividedBy(upper.minus(lower));

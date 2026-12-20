@@ -10,12 +10,11 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.utils.DeprecationNotifier;
 
 /**
- * Deprecated simulated-trade compatibility facade.
+ * 已弃用的模拟交易兼容性接口。
  *
  * <p>
- * Use {@link BaseTrade} or the static factory methods on {@link Trade} for new
- * code. This type remains available in the 0.22.x line so existing backtest
- * integrations can migrate without a hard patch-line break.
+ * 使用 {@link BaseTrade} 或在 {@link Trade} 上使用静态工厂方法来处理新代码。这种类型在 0.22.x
+ * 版本中仍然可用，因此现有的回测集成可以迁移，而无需进行重大的补丁更新。
  * </p>
  *
  * @since 0.22.2
@@ -27,11 +26,11 @@ public class SimulatedTrade extends BaseTrade {
     private static final long serialVersionUID = -905474949010114150L;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param index  the index the trade is executed
-     * @param series the bar series
-     * @param type   the trade type
+     * @param index  执行交易时的 K 线索引
+     * @param series K 线序列
+     * @param type   交易类型
      * @since 0.22.2
      */
     protected SimulatedTrade(int index, BarSeries series, Trade.TradeType type) {
@@ -39,12 +38,12 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param index  the index the trade is executed
-     * @param series the bar series
-     * @param type   the trade type
-     * @param amount the trade amount
+     * @param index  执行交易时的 K 线索引
+     * @param series K 线序列
+     * @param type   交易类型
+     * @param amount 交易数量
      * @since 0.22.2
      */
     protected SimulatedTrade(int index, BarSeries series, Trade.TradeType type, Num amount) {
@@ -52,13 +51,13 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param index                the index the trade is executed
-     * @param series               the bar series
-     * @param type                 the trade type
-     * @param amount               the trade amount
-     * @param transactionCostModel the cost model for trade execution cost
+     * @param index                执行交易时的 K 线索引
+     * @param series               K 线序列
+     * @param type                 交易类型
+     * @param amount               交易数量
+     * @param transactionCostModel 交易执行的成本模型
      * @since 0.22.2
      */
     protected SimulatedTrade(int index, BarSeries series, Trade.TradeType type, Num amount,
@@ -68,11 +67,11 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param index         the index the trade is executed
-     * @param type          the trade type
-     * @param pricePerAsset the trade price per asset
+     * @param index         执行交易时的 K 线索引
+     * @param type          交易类型
+     * @param pricePerAsset 每单位资产的成交价
      * @since 0.22.2
      */
     protected SimulatedTrade(int index, Trade.TradeType type, Num pricePerAsset) {
@@ -80,12 +79,12 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param index         the index the trade is executed
-     * @param type          the trade type
-     * @param pricePerAsset the trade price per asset
-     * @param amount        the trade amount
+     * @param index         执行交易时的 K 线索引
+     * @param type          交易类型
+     * @param pricePerAsset 每单位资产的成交价
+     * @param amount        交易数量
      * @since 0.22.2
      */
     protected SimulatedTrade(int index, Trade.TradeType type, Num pricePerAsset, Num amount) {
@@ -93,13 +92,13 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param index                the index the trade is executed
-     * @param type                 the trade type
-     * @param pricePerAsset        the trade price per asset
-     * @param amount               the trade amount
-     * @param transactionCostModel the cost model for trade execution
+     * @param index                执行交易时的 K 线索引
+     * @param type                 交易类型
+     * @param pricePerAsset        每单位资产的成交价
+     * @param amount               交易数量
+     * @param transactionCostModel 交易执行的成本模型
      * @since 0.22.2
      */
     protected SimulatedTrade(int index, Trade.TradeType type, Num pricePerAsset, Num amount,
@@ -109,9 +108,9 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * @param index  the index the trade is executed
-     * @param series the bar series
-     * @return a BUY trade
+     * @param index  执行交易时的 K 线索引
+     * @param series K 线序列
+     * @return 买入交易
      * @since 0.22.2
      */
     public static SimulatedTrade buyAt(int index, BarSeries series) {
@@ -119,11 +118,11 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * @param index                the index the trade is executed
-     * @param price                the trade price per asset
-     * @param amount               the trade amount
-     * @param transactionCostModel the cost model for trade execution
-     * @return a BUY trade
+     * @param index                执行交易时的 K 线索引
+     * @param price                每单位资产的成交价
+     * @param amount               交易数量
+     * @param transactionCostModel 交易执行的成本模型
+     * @return 买入交易
      * @since 0.22.2
      */
     public static SimulatedTrade buyAt(int index, Num price, Num amount, CostModel transactionCostModel) {
@@ -131,10 +130,10 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * @param index  the index the trade is executed
-     * @param price  the trade price per asset
-     * @param amount the trade amount
-     * @return a BUY trade
+     * @param index  执行交易时的 K 线索引
+     * @param price  每单位资产的成交价
+     * @param amount 交易数量
+     * @return 买入交易
      * @since 0.22.2
      */
     public static SimulatedTrade buyAt(int index, Num price, Num amount) {
@@ -142,10 +141,10 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * @param index  the index the trade is executed
-     * @param series the bar series
-     * @param amount the trade amount
-     * @return a BUY trade
+     * @param index  执行交易时的 K 线索引
+     * @param series K 线序列
+     * @param amount 交易数量
+     * @return 买入交易
      * @since 0.22.2
      */
     public static SimulatedTrade buyAt(int index, BarSeries series, Num amount) {
@@ -153,11 +152,11 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * @param index                the index the trade is executed
-     * @param series               the bar series
-     * @param amount               the trade amount
-     * @param transactionCostModel the cost model for trade execution
-     * @return a BUY trade
+     * @param index                执行交易时的 K 线索引
+     * @param series               K 线序列
+     * @param amount               交易数量
+     * @param transactionCostModel 交易执行的成本模型
+     * @return 买入交易
      * @since 0.22.2
      */
     public static SimulatedTrade buyAt(int index, BarSeries series, Num amount, CostModel transactionCostModel) {
@@ -165,9 +164,9 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * @param index  the index the trade is executed
-     * @param series the bar series
-     * @return a SELL trade
+     * @param index  执行交易时的 K 线索引
+     * @param series K 线序列
+     * @return a SELL 交易
      * @since 0.22.2
      */
     public static SimulatedTrade sellAt(int index, BarSeries series) {
@@ -175,10 +174,10 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * @param index  the index the trade is executed
-     * @param price  the trade price per asset
-     * @param amount the trade amount
-     * @return a SELL trade
+     * @param index  执行交易时的 K 线索引
+     * @param price  每单位资产的成交价
+     * @param amount 交易数量
+     * @return a SELL 交易
      * @since 0.22.2
      */
     public static SimulatedTrade sellAt(int index, Num price, Num amount) {
@@ -186,11 +185,11 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * @param index                the index the trade is executed
-     * @param price                the trade price per asset
-     * @param amount               the trade amount
-     * @param transactionCostModel the cost model for trade execution
-     * @return a SELL trade
+     * @param index                执行交易时的 K 线索引
+     * @param price                每单位资产的成交价
+     * @param amount               交易数量
+     * @param transactionCostModel 交易执行的成本模型
+     * @return a SELL 交易
      * @since 0.22.2
      */
     public static SimulatedTrade sellAt(int index, Num price, Num amount, CostModel transactionCostModel) {
@@ -198,10 +197,10 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * @param index  the index the trade is executed
-     * @param series the bar series
-     * @param amount the trade amount
-     * @return a SELL trade
+     * @param index  执行交易时的 K 线索引
+     * @param series K 线序列
+     * @param amount 交易数量
+     * @return a SELL 交易
      * @since 0.22.2
      */
     public static SimulatedTrade sellAt(int index, BarSeries series, Num amount) {
@@ -209,11 +208,11 @@ public class SimulatedTrade extends BaseTrade {
     }
 
     /**
-     * @param index                the index the trade is executed
-     * @param series               the bar series
-     * @param amount               the trade amount
-     * @param transactionCostModel the cost model for trade execution
-     * @return a SELL trade
+     * @param index                执行交易时的 K 线索引
+     * @param series               K 线序列
+     * @param amount               交易数量
+     * @param transactionCostModel 交易执行的成本模型
+     * @return a SELL 交易
      * @since 0.22.2
      */
     public static SimulatedTrade sellAt(int index, BarSeries series, Num amount, CostModel transactionCostModel) {

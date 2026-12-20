@@ -15,13 +15,12 @@ import org.ta4j.core.walkforward.RankedPrediction;
 import org.ta4j.core.walkforward.WalkForwardMetric;
 
 /**
- * Elliott-specific prediction provider for generic walk-forward engines.
+ * 适用于通用滚动前推引擎的 Elliott 特定预测提供程序。
  *
  * <p>
- * This adapter runs
- * {@link org.ta4j.core.indicators.elliott.ElliottWaveAnalysisRunner} on a
- * prefix-selected series and maps ranked base scenarios to
- * {@link RankedPrediction} rows.
+ * 这个适配器在预选的系列上运行
+ * {@link org.ta4j.core.indicators.elliott.ElliottWaveAnalysisRunner}，并将排名靠前的基础场景映射到
+ * {@link RankedPrediction} 行中。
  *
  * @since 0.22.4
  */

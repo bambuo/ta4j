@@ -58,9 +58,7 @@ public class CalmarRatioCriterionTest extends AbstractCriterionTest {
         AtomicBoolean armed = new AtomicBoolean();
         AtomicInteger outermostLeases = new AtomicInteger();
         AtomicReference<Runnable> writer = new AtomicReference<>();
-        // Lets a feed writer replace the last bar before the fifth outermost read
-        // lease of the armed calculation: after the cash flow was built from the
-        // original bar, before the bar times used for annualizing are read.
+        // 让一个数据输入工具替换武装计算的第五个最外层读取租约之前的最后一根 K 线：在从原始 K 线构建出现金流之后，在用于年度化的 K 线时间之前进行读取。
         ReentrantReadWriteLock lock = new ReentrantReadWriteLock() {
             private final ReadLock replacingReadLock = new ReadLock(this) {
                 @Override
@@ -80,8 +78,7 @@ public class CalmarRatioCriterionTest extends AbstractCriterionTest {
         };
         BarSeries yearly = buildYearlySeries("calmar-replaced-last-bar", new double[] { 100d, 80d, 120d });
         ConcurrentBarSeries series = ConstrainedSeriesSupport.seriesWithReadWriteLock(yearly, lock);
-        // The replacement moves both the close and the end time, so the return and
-        // the elapsed years disagree unless both come from the same bar.
+        // 替换操作会改变收盘时间和结束时间，因此返回时间和经过的年数会不一致，除非这两个时间都来自同一个时间段。
         Bar replacement = series.barBuilder()
                 .timePeriod(Duration.ofDays(365))
                 .endTime(yearly.getLastBar().getEndTime().plus(Duration.ofDays(3 * 365)))

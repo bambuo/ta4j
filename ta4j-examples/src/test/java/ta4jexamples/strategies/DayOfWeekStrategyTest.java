@@ -29,11 +29,9 @@ public class DayOfWeekStrategyTest {
         NumFactory numFactory = DecimalNumFactory.getInstance();
         series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
 
-        // Create bars for each day of the week starting from Monday
-        // 2019-09-16 is a Monday
-        // Note: DateTimeIndicator default constructor uses Bar::getBeginTime
-        // We set beginTime explicitly to match the day we want to test
-        // Use Duration.between to calculate the exact timePeriod
+        // 为 2019-09-16 开始的每周的每一天创建 K 线。注意：DateTimeIndicator 默认构造方法使用
+        // Bar::getBeginTime。我们明确设置 beginTime 以匹配我们想要测试的具体日期。使用 Duration.between 来计算精确的
+        // timePeriod。
         Instant mondayBegin = Instant.parse("2019-09-16T00:00:00Z");
         Instant mondayEnd = Instant.parse("2019-09-16T23:59:59Z");
         series.barBuilder()
@@ -41,7 +39,7 @@ public class DayOfWeekStrategyTest {
                 .beginTime(mondayBegin)
                 .endTime(mondayEnd)
                 .closePrice(100d)
-                .add(); // Monday
+                .add(); // 星期一
         Instant tuesdayBegin = Instant.parse("2019-09-17T00:00:00Z");
         Instant tuesdayEnd = Instant.parse("2019-09-17T23:59:59Z");
         series.barBuilder()
@@ -49,7 +47,7 @@ public class DayOfWeekStrategyTest {
                 .beginTime(tuesdayBegin)
                 .endTime(tuesdayEnd)
                 .closePrice(101d)
-                .add(); // Tuesday
+                .add(); // 星期二
         Instant wednesdayBegin = Instant.parse("2019-09-18T00:00:00Z");
         Instant wednesdayEnd = Instant.parse("2019-09-18T23:59:59Z");
         series.barBuilder()
@@ -57,7 +55,7 @@ public class DayOfWeekStrategyTest {
                 .beginTime(wednesdayBegin)
                 .endTime(wednesdayEnd)
                 .closePrice(102d)
-                .add(); // Wednesday
+                .add(); // 星期三
         Instant thursdayBegin = Instant.parse("2019-09-19T00:00:00Z");
         Instant thursdayEnd = Instant.parse("2019-09-19T23:59:59Z");
         series.barBuilder()
@@ -65,7 +63,7 @@ public class DayOfWeekStrategyTest {
                 .beginTime(thursdayBegin)
                 .endTime(thursdayEnd)
                 .closePrice(103d)
-                .add(); // Thursday
+                .add(); // 星期四
         Instant fridayBegin = Instant.parse("2019-09-20T00:00:00Z");
         Instant fridayEnd = Instant.parse("2019-09-20T23:59:59Z");
         series.barBuilder()
@@ -73,7 +71,7 @@ public class DayOfWeekStrategyTest {
                 .beginTime(fridayBegin)
                 .endTime(fridayEnd)
                 .closePrice(104d)
-                .add(); // Friday
+                .add(); // 星期五
         Instant saturdayBegin = Instant.parse("2019-09-21T00:00:00Z");
         Instant saturdayEnd = Instant.parse("2019-09-21T23:59:59Z");
         series.barBuilder()
@@ -81,7 +79,7 @@ public class DayOfWeekStrategyTest {
                 .beginTime(saturdayBegin)
                 .endTime(saturdayEnd)
                 .closePrice(105d)
-                .add(); // Saturday
+                .add(); // 星期六
         Instant sundayBegin = Instant.parse("2019-09-22T00:00:00Z");
         Instant sundayEnd = Instant.parse("2019-09-22T23:59:59Z");
         series.barBuilder()
@@ -89,7 +87,7 @@ public class DayOfWeekStrategyTest {
                 .beginTime(sundayBegin)
                 .endTime(sundayEnd)
                 .closePrice(106d)
-                .add(); // Sunday
+                .add(); // 星期日
     }
 
     @Test
@@ -174,13 +172,13 @@ public class DayOfWeekStrategyTest {
         DayOfWeekStrategy strategy = new DayOfWeekStrategy(series, DayOfWeek.MONDAY, DayOfWeek.FRIDAY);
         TradingRecord tradingRecord = new BaseTradingRecord();
 
-        // Index 0 is Monday - entry rule should be satisfied
+        // 索引 0 为星期一——应满足开仓规则
         assertTrue(strategy.getEntryRule().isSatisfied(0, tradingRecord));
 
-        // Index 1 is Tuesday - entry rule should not be satisfied
+        // 索引 1 为星期二 - 不应满足开仓规则
         assertFalse(strategy.getEntryRule().isSatisfied(1, tradingRecord));
 
-        // Index 4 is Friday - entry rule should not be satisfied (it's exit day)
+        // 索引 4 为星期五——不符合开仓规则（今天是平仓日）
         assertFalse(strategy.getEntryRule().isSatisfied(4, tradingRecord));
     }
 
@@ -189,13 +187,13 @@ public class DayOfWeekStrategyTest {
         DayOfWeekStrategy strategy = new DayOfWeekStrategy(series, DayOfWeek.MONDAY, DayOfWeek.FRIDAY);
         TradingRecord tradingRecord = new BaseTradingRecord();
 
-        // Index 0 is Monday - exit rule should not be satisfied
+        // 索引 0 对应周一 - 不应满足平仓规则
         assertFalse(strategy.getExitRule().isSatisfied(0, tradingRecord));
 
-        // Index 4 is Friday - exit rule should be satisfied
+        // 索引 4 是星期五——应满足平仓规则
         assertTrue(strategy.getExitRule().isSatisfied(4, tradingRecord));
 
-        // Index 1 is Tuesday - exit rule should not be satisfied
+        // 索引 1 对应星期二——不应满足平仓规则。
         assertFalse(strategy.getExitRule().isSatisfied(1, tradingRecord));
     }
 
@@ -204,15 +202,15 @@ public class DayOfWeekStrategyTest {
         List<Strategy> strategies = DayOfWeekStrategy.buildAllStrategyPermutations(series);
 
         assertNotNull(strategies);
-        // Should have 7 * 6 = 42 strategies (all combinations except where entry ==
-        // exit)
+        // 应该有 7 * 6 = 42 种策略（所有组合，除了进入的时间点）
+        // 平仓)
         assertEquals(42, strategies.size());
 
-        // Verify all strategies have unique names
+        // 验证所有策略具有唯一的名称
         long uniqueNames = strategies.stream().map(Strategy::getName).distinct().count();
         assertEquals(42, uniqueNames);
 
-        // Verify all strategies are DayOfWeekStrategy instances
+        // 验证所有策略都是 DayOfWeekStrategy 实例
         for (Strategy strategy : strategies) {
             assertTrue(strategy instanceof DayOfWeekStrategy);
             assertNotNull(strategy.getName());
@@ -224,7 +222,7 @@ public class DayOfWeekStrategyTest {
     public void testBuildAllStrategyPermutationsNoDuplicateEntryExit() {
         List<Strategy> strategies = DayOfWeekStrategy.buildAllStrategyPermutations(series);
 
-        // Verify no strategy has the same entry and exit day
+        // 验证没有策略具有相同的进入和平仓日期
         for (Strategy strategy : strategies) {
             String name = strategy.getName();
             String[] parts = name.split("_");
@@ -251,9 +249,9 @@ public class DayOfWeekStrategyTest {
         assertEquals("DayOfWeekStrategy_SATURDAY_SUNDAY", strategy.getName());
 
         TradingRecord tradingRecord = new BaseTradingRecord();
-        // Index 5 is Saturday
+        // 索引 5 表示星期六
         assertTrue(strategy.getEntryRule().isSatisfied(5, tradingRecord));
-        // Index 6 is Sunday
+        // 索引 6 是星期日
         assertTrue(strategy.getExitRule().isSatisfied(6, tradingRecord));
     }
 
@@ -285,7 +283,7 @@ public class DayOfWeekStrategyTest {
             new DayOfWeekStrategy(null, DayOfWeek.MONDAY, DayOfWeek.FRIDAY);
             fail("Expected NullPointerException or IllegalArgumentException for null series");
         } catch (Exception e) {
-            // Expected - either NullPointerException or IllegalArgumentException
+            // 预期结果 - 只能是 NullPointerException 或 IllegalArgumentException
             assertTrue(e instanceof NullPointerException || e instanceof IllegalArgumentException);
         }
     }

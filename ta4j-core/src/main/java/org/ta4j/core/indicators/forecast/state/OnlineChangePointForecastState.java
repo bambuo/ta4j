@@ -17,36 +17,29 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Log-return state enriched with Bayesian run-length uncertainty.
+ * 对数收益率状态，通过贝叶斯运行长度不确定性进行增强。
  *
  * <p>
- * {@link #recentChangeProbability()} is the complete posterior mass assigned to
- * run lengths from zero through {@link #recentChangeWindow()}, inclusive. The
- * ordered {@link #topRunLengths()} list retains complete-posterior
- * probabilities and is not renormalized as a subset. Common moments match the
- * first, most likely component. Posterior-mass invariants account for the
- * owning {@link NumFactory}'s decimal quantization without accepting
- * differences larger than that representation can explain.
+ * {@link #recentChangeProbability()} 是分配给从零到 {@link #recentChangeWindow()}
+ * 的所有运行长度的完整后验质量，包括这些运行长度。 排序后的 {@link #topRunLengths()}
+ * 列表保留了完全后验概率，并且不会作为子集进行重新归一化。 常见的时刻与第一个、最有可能的相关因素相匹配。 后质量不变量考虑了拥有
+ * {@link NumFactory} 的十进制量化，而不接受超出该表示法所能解释范围的差异。
  *
  * <p>
- * An unstable state retains known consecutive-observation provenance, uses
- * {@link NaN#NaN} for its probability, {@code -1} for its run length, and an
- * empty posterior list.
+ * 一种不稳定的状态保留了已知的连续观测来源，使用 {@link NaN#NaN} 表示其概率，使用 {@code -1} 表示其运行长度，并且后验列表为空。
  *
- * @param moments                 validated log-return moments for the most
- *                                likely component
- * @param recentChangeWindow      inclusive run-length boundary represented by
- *                                the recent-change probability
- * @param recentChangeProbability posterior mass inside the recent-change window
- * @param mostLikelyRunLength     maximum-a-posteriori run length
- * @param topRunLengths           probability-descending posterior summaries
+ * @param moments                 针对最可能的成分，已验证的对数收益率统计矩
+ * @param recentChangeWindow      由最近变更概率表示的包含性运行长度边界。
+ * @param recentChangeProbability 最近变化窗口内的后验质量
+ * @param mostLikelyRunLength     最大后验长度
+ * @param topRunLengths           概率递减的后验总结
  * @since 0.23.1
  */
 public record OnlineChangePointForecastState(ReturnMoments moments, int recentChangeWindow, Num recentChangeProbability,
         int mostLikelyRunLength, List<RunLengthPosterior> topRunLengths) implements ReturnMomentState {
 
     /**
-     * Creates validated change-point state with defensive numeric normalization.
+     * 采用防御性数值标准化方法，创建经过验证的变点状态。
      *
      * @since 0.23.1
      */
@@ -171,14 +164,14 @@ public record OnlineChangePointForecastState(ReturnMoments moments, int recentCh
     }
 
     /**
-     * Creates stable online change-point state.
+     * 创建稳定的在线变点状态
      *
-     * @param moments                 stable MAP component moments
-     * @param recentChangeWindow      inclusive recent-change run-length boundary
-     * @param recentChangeProbability posterior mass in the recent-change window
-     * @param mostLikelyRunLength     MAP run length
-     * @param topRunLengths           ordered posterior summaries
-     * @return stable state
+     * @param moments                 稳定的 MAP 组件矩
+     * @param recentChangeWindow      包含最近更改的运行长度边界
+     * @param recentChangeProbability 最近变化窗口中的后验质量
+     * @param mostLikelyRunLength     MAP 运行长度
+     * @param topRunLengths           有序的后验总结
+     * @return 稳定状态
      * @since 0.23.1
      */
     public static OnlineChangePointForecastState stable(ReturnMoments moments, int recentChangeWindow,
@@ -192,12 +185,12 @@ public record OnlineChangePointForecastState(ReturnMoments moments, int recentCh
     }
 
     /**
-     * Creates unavailable state while preserving valid-run provenance.
+     * 在保留有效运行来源的同时，创建不可用状态。
      *
-     * @param index              source index
-     * @param observationCount   consecutive valid observations since the last reset
-     * @param recentChangeWindow inclusive recent-change run-length boundary
-     * @return unstable log-return change-point state
+     * @param index              来源索引
+     * @param observationCount   自上次重置以来连续有效的观测值
+     * @param recentChangeWindow 包含最近更改的运行长度边界
+     * @return 不稳定的对数收益率变化点状态
      * @since 0.23.1
      */
     public static OnlineChangePointForecastState unstable(int index, int observationCount, int recentChangeWindow) {

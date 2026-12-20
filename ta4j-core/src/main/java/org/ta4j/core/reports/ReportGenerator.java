@@ -8,18 +8,18 @@ import org.ta4j.core.Strategy;
 import org.ta4j.core.TradingRecord;
 
 /**
- * Generic interface for generating trading reports.
+ * 用于生成交易报告的通用接口。
  *
- * @param <T> type of report to be generated
+ * @param <T> 要生成的报告类型
  */
 public interface ReportGenerator<T> {
 
     /**
-     * Generates a report based on the {@code tradingRecord}.
+     * 根据 {@code tradingRecord} 生成报告。
      *
-     * @param tradingRecord the trading record (not null)
-     * @param series        the bar series (not null)
-     * @return generated report
+     * @param tradingRecord 交易记录（不为空）
+     * @param series        K 线序列（非空）
+     * @return 生成的报告
      */
     T generate(Strategy strategy, TradingRecord tradingRecord, BarSeries series);
 }

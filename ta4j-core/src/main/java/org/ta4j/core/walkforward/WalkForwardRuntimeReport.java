@@ -8,21 +8,21 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Runtime statistics for one walk-forward execution.
+ * 一次滚动前推执行的运行时统计数据。
  *
- * @param overallRuntime     total runtime
- * @param minFoldRuntime     minimum fold runtime
- * @param maxFoldRuntime     maximum fold runtime
- * @param averageFoldRuntime average fold runtime
- * @param medianFoldRuntime  median fold runtime
- * @param foldRuntimes       per-fold runtime details
+ * @param overallRuntime     总运行时间
+ * @param minFoldRuntime     单折最短运行时间
+ * @param maxFoldRuntime     单折最长运行时间
+ * @param averageFoldRuntime 单折平均运行时间
+ * @param medianFoldRuntime  中位数运行时间
+ * @param foldRuntimes       每折运行时间详情
  * @since 0.22.4
  */
 public record WalkForwardRuntimeReport(Duration overallRuntime, Duration minFoldRuntime, Duration maxFoldRuntime,
         Duration averageFoldRuntime, Duration medianFoldRuntime, List<FoldRuntime> foldRuntimes) {
 
     /**
-     * Creates a validated runtime report.
+     * 创建一份经过验证的运行时报告。
      */
     public WalkForwardRuntimeReport {
         Objects.requireNonNull(overallRuntime, "overallRuntime");
@@ -39,7 +39,7 @@ public record WalkForwardRuntimeReport(Duration overallRuntime, Duration minFold
     }
 
     /**
-     * @return empty runtime report
+     * @return 空运行时间报告
      * @since 0.22.4
      */
     public static WalkForwardRuntimeReport empty() {
@@ -48,17 +48,17 @@ public record WalkForwardRuntimeReport(Duration overallRuntime, Duration minFold
     }
 
     /**
-     * Per-snapshot runtime detail.
+     * 每个快照运行时间细节。
      *
-     * @param decisionIndex   decision index processed for the snapshot
-     * @param runtime         snapshot runtime
-     * @param predictionCount number of ranked predictions retained
+     * @param decisionIndex   针对快照处理过的决策索引
+     * @param runtime         快照运行时间。
+     * @param predictionCount 保留的排名预测数量
      * @since 0.22.4
      */
     public record SnapshotRuntime(int decisionIndex, Duration runtime, int predictionCount) {
 
         /**
-         * Creates a validated snapshot runtime.
+         * 创建已验证的快照运行环境。
          */
         public SnapshotRuntime {
             Objects.requireNonNull(runtime, "runtime");
@@ -73,17 +73,16 @@ public record WalkForwardRuntimeReport(Duration overallRuntime, Duration minFold
     }
 
     /**
-     * Per-fold runtime detail.
+     * 每折运行时间详情。
      *
-     * @param foldId                 fold id
-     * @param runtime                fold runtime
-     * @param snapshotCount          number of decision snapshots processed in the
-     *                               fold
-     * @param minSnapshotRuntime     minimum snapshot runtime in the fold
-     * @param maxSnapshotRuntime     maximum snapshot runtime in the fold
-     * @param averageSnapshotRuntime average snapshot runtime in the fold
-     * @param medianSnapshotRuntime  median snapshot runtime in the fold
-     * @param snapshotRuntimes       per-snapshot runtime details in decision order
+     * @param foldId                 折 ID。
+     * @param runtime                单折运行时间
+     * @param snapshotCount          该折中处理的决策快照数量
+     * @param minSnapshotRuntime     该折内单个快照的最短处理时间
+     * @param maxSnapshotRuntime     该折内单个快照的最长处理时间
+     * @param averageSnapshotRuntime 该折内单个快照的平均处理时间
+     * @param medianSnapshotRuntime  文件夹中的中位数快照运行时间
+     * @param snapshotRuntimes       每个快照的运行时详细信息，按决策顺序排列
      * @since 0.22.4
      */
     public record FoldRuntime(String foldId, Duration runtime, int snapshotCount, Duration minSnapshotRuntime,
@@ -91,7 +90,7 @@ public record WalkForwardRuntimeReport(Duration overallRuntime, Duration minFold
             List<SnapshotRuntime> snapshotRuntimes) {
 
         /**
-         * Creates a fold runtime with empty snapshot timing detail.
+         * 创建单折运行时间记录，快照耗时明细为空。
          *
          * @since 0.22.4
          */
@@ -100,7 +99,7 @@ public record WalkForwardRuntimeReport(Duration overallRuntime, Duration minFold
         }
 
         /**
-         * Creates a validated fold runtime.
+         * 创建经过校验的单折运行时间记录。
          */
         public FoldRuntime {
             Objects.requireNonNull(foldId, "foldId");

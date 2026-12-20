@@ -59,8 +59,8 @@ public class ProcessCapabilityPositionSizerTest {
         FixedIndicator<Num> statistic = new FixedIndicator<>(series, numOf(0), numOf(5), numOf(15));
         PositionSizer sizer = new ProcessCapabilityPositionSizer(statistic, 100, 10);
 
-        // amount = baseAmount / (1 + max(0, statistic) / controlLimit), evaluated
-        // at the entry index rather than the signal index.
+        // amount = baseAmount / (1 + max(0, statistic) / controlLimit)，计算结果
+        // 在输入索引处，而不是在信号索引处。
         assertNumEquals(100, sizer.amount(context(series, 0, 0)));
         assertNumEquals(200.0 / 3.0, sizer.amount(context(series, 1, 1)));
         assertNumEquals(40, sizer.amount(context(series, 0, 2)));
@@ -81,9 +81,8 @@ public class ProcessCapabilityPositionSizerTest {
         FixedIndicator<Num> statistic = new FixedIndicator<>(series, numOf(0), numOf(Double.MAX_VALUE));
         PositionSizer sizer = new ProcessCapabilityPositionSizer(statistic, 100, Double.MIN_NORMAL);
 
-        // DoubleNum: statistic / controlLimit overflows to infinity, collapsing
-        // the damped amount to zero; the sizer floors it at the factory epsilon
-        // instead of failing the backtest with a non-positive amount.
+        // DoubleNum: 统计数据 / controlLimit 无限延伸，逐渐崩溃
+        // 衰减量降至零；在工厂阶段，调整器会将其调整到工厂预设的 epsilon 值，而不是在回测中输出一个非正值。
         assertNumEquals(numFactory.epsilon(), sizer.amount(context(series, 1, 1)));
     }
 
@@ -93,8 +92,7 @@ public class ProcessCapabilityPositionSizerTest {
         FixedIndicator<Num> statistic = new FixedIndicator<>(series, numOf(0), numOf(Double.MAX_VALUE));
         PositionSizer sizer = new ProcessCapabilityPositionSizer(statistic, Double.MIN_NORMAL, Double.MIN_NORMAL);
 
-        // The damped amount underflows to zero, but the epsilon floor must
-        // never exceed the configured base amount.
+        // 衰减后的数值会趋于零，但 epsilon 的下限绝不能超过配置的基础数值。
         assertNumEquals(Double.MIN_NORMAL, sizer.amount(context(series, 1, 1)));
     }
 
@@ -107,8 +105,7 @@ public class ProcessCapabilityPositionSizerTest {
             PositionSizer sizer = new ProcessCapabilityPositionSizer(statistic, 100, new BigDecimal("1e400"));
             PositionSizer bigIntegerSizer = new ProcessCapabilityPositionSizer(statistic, 100, BigInteger.TEN.pow(400));
 
-            // DecimalNum carries 1e400 exactly; the denominator 1 + 5/1e400
-            // rounds back to 1, leaving the full base amount.
+            // DecimalNum 正好等于 1e400；分母 1 + 5/1e400 四舍五入后等于 1，从而保留了完整的基数金额。
             assertNumEquals(100, sizer.amount(context(series, 1, 1)));
             assertNumEquals(100, bigIntegerSizer.amount(context(series, 1, 1)));
         });
@@ -116,12 +113,9 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void limitOutsideCapabilityFactoryRangeSizesAgainstContextFactory() {
-        // A control limit representable only by the sizing context (a
-        // DecimalNum context carries 1e400) must be accepted even when the
-        // capability factory (DoubleNum) cannot represent it: the configured
-        // limit is retained losslessly and coerced through the context factory
-        // at sizing time instead of being validated against the capability
-        // factory's range in the constructor.
+        // 即使能力工厂（DoubleNum）无法表示某个控制限，也必须接受只能通过尺寸上下文来表示的控制限（DecimalNum 上下文携带
+        // 1e400）。在这种情况下，配置好的限号将无损保留，并在尺寸确定时通过上下文工厂进行转换，而不是与能力进行验证。
+        // 工厂在构造方法中的范围。
         BarSeries capabilitySeries = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(1, 2)
                 .build();
@@ -131,17 +125,14 @@ public class ProcessCapabilityPositionSizerTest {
 
         runWithNumFactory(DECIMAL_NUM_FACTORY, () -> {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2).build();
-            // DecimalNum divides the statistic ratio 1/1e400 exactly; the
-            // denominator 1 + 1e-400 rounds back to 1, leaving the full base
-            // amount.
+            // DecimalNum 将统计比率 1/1e400 精确整除；分母 1 + 1e-400 四舍五入后等于 1，从而保留了完整的基数。
             assertNumEquals(numFactory.numOf(100), sizer.amount(context(series, 1, 1)));
         });
     }
 
     @Test
     public void coercesStatisticIntoContextFactory() {
-        // A DecimalNum capability statistic consumed in a DoubleNum backtest
-        // context must be coerced instead of mixing factories.
+        // 在 DoubleNum 回测环境中使用的 DecimalNum 能力统计数据必须被强制使用，而不是混合使用不同的工厂。
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> decimalStatistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(5));
@@ -156,12 +147,10 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void coercesValuesIntoExactContextFactoryConfiguration() {
-        // NumFactory.produces() matches on the implementation class, so a
-        // DecimalNum statistic and base amount pass the guard even when the
-        // backtest context uses a DecimalNumFactory with a different
-        // precision. Both values must round through the context factory's
-        // exact configuration instead of leaking the indicator's precision
-        // into the sizing arithmetic.
+        // 在实现类中存在 NumFactory.produces()次匹配，因此即使回测上下文使用具有不同精度的
+        // DecimalNumFactory，DecimalNum
+        // 个统计数据和基础金额也能通过校验。这两个值必须通过上下文工厂的精确配置进行四舍五入，而不是泄露指标的精度。
+        // 进入尺寸计算系统。
         NumFactory precisionTenFactory = DecimalNumFactory.getInstance(10);
         NumFactory precisionOneFactory = DecimalNumFactory.getInstance(1);
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(precisionTenFactory).withData(1, 2).build();
@@ -171,21 +160,17 @@ public class ProcessCapabilityPositionSizerTest {
 
         runWithNumFactory(precisionOneFactory, () -> {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2).build();
-            // Precision 1 rounds the statistic ratio 1/3 to 0.3, the base
-            // amount 0.16 to 0.2, and the denominator 1 + 0.3 back to 1:
-            // amount = 0.2 * 1 / 1 = 0.2. The indicator's precision-10
-            // arithmetic would instead give 0.16 * 1 / 1.333333333 = 0.12.
+            // 精度将统计比率 1/3 调整为 0.3，基础数值 0.16 调整为 0.2，分母 1+0.3 恢复为 1：
+            // amount = 0.2 * 1 / 1 = 0.2。指标的精度为 10
+            // 算术运算结果为 0.16 * 1 / 1.333333333 = 0.12。
             assertNumEquals(0.2, sizer.amount(context(series, 1, 1)));
         });
     }
 
     @Test
     public void coarseIndicatorFactoryStandardizesAtDestinationPrecision() {
-        // A precision-1 capability factory computes 1 / 3 as 0.3 before the
-        // precision-10 context ever sees the ratio, damping a base of 100 to
-        // about 76.923. Coercing the operands into the context first keeps
-        // the ratio at the destination precision: precision-10 arithmetic
-        // evaluates 100 / (1 + 1/3) as 75.00000002.
+        // 一个精度为 1 的计算工厂在精度为 10 的上下文中计算出 1/3 的结果为 0.3，而 100 的分母则被缩小到约
+        // 76.923。通过将操作数强制纳入该上下文，可以使结果在目标精度下保持：精度为 10 的计算会将 100/(1+1/3)计算为 75.00000002。
         NumFactory precisionOneFactory = DecimalNumFactory.getInstance(1);
         NumFactory precisionTenFactory = DecimalNumFactory.getInstance(10);
         BarSeries indicatorSeries = new MockBarSeriesBuilder().withNumFactory(precisionOneFactory)
@@ -219,9 +204,8 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void controlLimitSurvivesCoarseCapabilityFactoryRounding() {
-        // A precision-1 capability factory collapses the configured limit
-        // 3.14159 to 3; sizing must coerce the lossless raw limit through the
-        // context factory, matching a precision-10 indicator's result exactly.
+        // 精度-1 的能力工厂会折已配置的限制
+        // 3.14159 到 3；尺寸调整必须通过上下文工厂来强制处理无损耗的极限值，使其结果与精度为 10 的指标结果完全匹配。
         NumFactory precisionOneFactory = DecimalNumFactory.getInstance(1);
         NumFactory precisionTenFactory = DecimalNumFactory.getInstance(10);
         BarSeries coarseSeries = new MockBarSeriesBuilder().withNumFactory(precisionOneFactory).withData(1, 2).build();
@@ -241,10 +225,9 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void lossyContextCoercionFallsBackToRawControlLimit() {
-        // A precision-1 capability factory rounds the configured limit 3.14159
-        // to 3; when the context coercion of the statistic saturates (1e400 in
-        // a DoubleNum context), the fallback ratio must divide the lossless raw
-        // forms so the damped amount reflects 3.14159, not the rounded 3.
+        // 精度为 1 的功能工厂会四舍五入配置的限制值，即 3.14159。
+        // 当统计数据的上下文强制条件满足时（在 DoubleNum 上下文中为 1e400），回退比率必须使无损耗的原始形式能够反映出
+        // 3.14159，而不是四舍五入后的 3。
         NumFactory precisionOneFactory = DecimalNumFactory.getInstance(1);
         BarSeries indicatorSeries = new MockBarSeriesBuilder().withNumFactory(precisionOneFactory)
                 .withData(1, 2)
@@ -266,8 +249,9 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void recoveredQuotientUnderflowingTheContextFactoryFloorsAtEpsilon() {
-        // 1e160 / 1e-160 overflows double; the decimal-damped quotient (~1e-50)
-        // underflows a float-backed context to zero and floors at epsilon.
+        // 1e160 / 1e-160
+        // 的溢出会超出双精度数的限制；而十进制格式的、经过阻尼处理的商（~1e-50）则会导致以浮点数为基础的环境中的数值降为零，并且会将其舍入到 epsilon
+        // 值。
         NumFactory doubleNumFactory = DoubleNumFactory.getInstance();
         BarSeries indicatorSeries = new MockBarSeriesBuilder().withNumFactory(doubleNumFactory).withData(1, 2).build();
         FixedIndicator<Num> statistic = new FixedIndicator<>(indicatorSeries, doubleNumFactory.numOf(0),
@@ -284,9 +268,8 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void positiveOverflowCoercionSaturatesToEpsilonFloor() {
-        // A DecimalNum statistic of 1e400 is finite in its own factory but
-        // overflows to +Infinity when coerced into a DoubleNum context: the
-        // sizer saturates to the epsilon floor instead of failing open.
+        // 一个 DecimalNum 统计量为 1e400，在其自身工厂中是一个有限值，但当强制转换为 DoubleNum
+        // 上下文时，会溢出到+无穷大：尺寸调整器会饱和到 epsilon 的 floors，而不是正常崩溃。
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> decimalStatistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(new BigDecimal("1e400")));
@@ -300,11 +283,10 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void exactDecimalCoercionPreservesRatioOutsideDoubleRange() {
-        // A finite DecimalNum statistic of 1e400 coerced into a distinct
-        // DecimalNumFactory context keeps its magnitude: the representable
-        // damped amount 100 / (1 + 1e400) = 1e-398 must be returned instead
-        // of the double-overflow epsilon floor, which only applies to
-        // double-backed contexts.
+        // 一个有限的 DecimalNum 统计数据 1e400 在转换到不同的 DecimalNumFactory
+        // 上下文中时，其数值特性保持不变：可表示性依然存在。
+        // 衰减量 100 / (1 + 1e400) = 1e-398 必须返回
+        // 双溢出艾普索尔地板，仅适用于双支持的上下文。
         NumFactory precisionFiftyFactory = DecimalNumFactory.getInstance(50);
         NumFactory precisionThirtyFactory = DecimalNumFactory.getInstance(30);
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(precisionFiftyFactory)
@@ -316,19 +298,16 @@ public class ProcessCapabilityPositionSizerTest {
 
         runWithNumFactory(precisionThirtyFactory, () -> {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2).build();
-            // Both operands underflow the double representation, so the exact
-            // BigDecimal value is what discriminates from the epsilon floor.
+            // 两个操作数都采用双精度浮点表示，因此，确切的 BigDecimal 值是与 epsilon 舍入值相区别的。
             assertNumEquals(numFactory.numOf(new BigDecimal("1e-398")), sizer.amount(context(series, 1, 1)), 0);
         });
     }
 
     @Test
     public void configuredBaseAmountSurvivesCapabilityFactoryPrecision() {
-        // The constructor must retain the configured base amount losslessly:
-        // a precision-1 capability factory rounds 1.2345 to 1, and coercing
-        // that already-rounded copy into a precision-10 context would
-        // permanently lose the configured digits. The raw snapshot must
-        // round through the context factory instead.
+        // 构造方法必须无损地保留已配置的基准损失量：
+        // 一个精度为 1 的功能工厂会将 1.2345 四舍五入到 1，而将其四舍五入后的结果强制转换为精度为 10
+        // 的上下文会导致已四舍五入的数字永久丢失。因此，必须通过在上下文工厂中进行四舍五入来处理原始数值。
         NumFactory precisionOneFactory = DecimalNumFactory.getInstance(1);
         NumFactory precisionTenFactory = DecimalNumFactory.getInstance(10);
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(precisionOneFactory).withData(1, 2).build();
@@ -338,18 +317,15 @@ public class ProcessCapabilityPositionSizerTest {
 
         runWithNumFactory(precisionTenFactory, () -> {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2).build();
-            // A zero statistic is exactly safe and returns the full base
-            // amount unchanged, so the assertion isolates the base-amount
-            // coercion.
+            // 零统计值完全安全，并且会返回完整的基数，不会发生变化。因此，该断言隔离了基数强制性的影响。
             assertNumEquals(numFactory.numOf(new BigDecimal("1.2345")), sizer.amount(context(series, 1, 1)), 0);
         });
     }
 
     @Test
     public void integralBaseAmountsConvertWithoutDoubleRounding() {
-        // Long.MAX_VALUE and a large BigInteger convert directly to
-        // BigDecimal, so no precision is lost through a doubleValue() round
-        // trip (which would round Long.MAX_VALUE up by one ulp).
+        // Long.MAX_VALUE 和较大的 BigInteger 可以直接转换为 BigDecimal，因此通过 doubleValue
+        // 的往返操作不会损失任何精度（这会使 Long.MAX_VALUE 向上取整一个 ulp）。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> statistic = new FixedIndicator<>(series, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(0));
@@ -358,8 +334,7 @@ public class ProcessCapabilityPositionSizerTest {
                 new BigInteger("10000000000000000000000001"), 10);
 
         runWithNumFactory(DECIMAL_NUM_FACTORY, () -> {
-            // Zero statistics are exactly safe and return the full base amount
-            // unchanged, isolating the conversion.
+            // 零统计结果完全安全，会返回完整的基数数值，不会进行任何转换。
             assertNumEquals(numFactory.numOf(BigDecimal.valueOf(Long.MAX_VALUE)),
                     longSizer.amount(context(series, 1, 1)), 0);
             assertNumEquals(numFactory.numOf(new BigDecimal("10000000000000000000000001")),
@@ -369,12 +344,9 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void overflowingBaseAmountSaturatesInsteadOfEpsilonFallback() {
-        // DoubleNumFactory converts an oversized BigDecimal base amount to
-        // positive infinity; the same-factory fast path must not publish
-        // that non-finite value. The true damped amount (1e400 / 1.5) lies
-        // beyond the primitive double range, so the sizer saturates at the
-        // factory ceiling instead of damping the lossy capped base or
-        // falling back to the epsilon floor.
+        // DoubleNumFactory 将超大的 BigDecimal 基础数量转换为
+        // 正无穷；相同的工厂快速路径不得发布该非有限值。真正的衰减量（1e400 /
+        // 1.5）超出了原始双精度数的范围，因此调整器在工厂上限处饱和，而不是对已限定的基数进行衰减或回落到 epsilon 下限。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2).build();
         FixedIndicator<Num> statistic = new FixedIndicator<>(series, numOf(0), numOf(5));
         PositionSizer sizer = new ProcessCapabilityPositionSizer(statistic, new BigDecimal("1e400"), 10);
@@ -385,10 +357,8 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void positiveUnderflowingBaseAmountSaturatesToEpsilonFloor() {
-        // A DecimalNum base amount of 1e-400 is positive in its own factory
-        // but underflows to zero when coerced into a DoubleNum context: the
-        // sizer saturates it to the context epsilon instead of returning zero
-        // and aborting BarSeriesManager validation.
+        // 一个 DecimalNum 基量的 1e-400 在其自身工厂中是正的，但在强制转换为 DoubleNum
+        // 上下文时却会降为零：尺寸调整器将其饱和度调整到上下文的 epsilon，而不是返回零并终止 BarSeriesManager 验证过程。
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> decimalStatistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(5));
@@ -404,10 +374,8 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void zeroStatisticReturnsFullBaseAmountDespiteUnderflowedControlLimit() {
-        // A DecimalNum control limit of 1e-400 underflows to zero in a
-        // DoubleNum context; a zero statistic is exactly safe and must size
-        // at the full base amount rather than falling through a NaN ratio to
-        // the epsilon fallback.
+        // 在A DecimalNum 控制限下，1e-400 的下限降至零。
+        // DoubleNum 上下文；零统计值绝对是安全的，必须以完整的基准量来呈现，而不是通过 NaN 比例降至 epsilon 回退值。
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> decimalStatistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(0));
@@ -421,10 +389,8 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void positiveOverflowingBaseAmountSaturatesToMaxFiniteValue() {
-        // A DecimalNum base amount of 1e400 is positive in its own factory
-        // but overflows to +Infinity when coerced into a DoubleNum context:
-        // the sizer saturates it to the largest finite context value instead
-        // of returning infinity and aborting BarSeriesManager validation.
+        // A DecimalNum 基础数量为 1e400 时，在其自身环境中是正值，但当强制转换为 DoubleNum 上下文时，会溢出至+无穷大：
+        // 该尺寸设置会将其饱和度设置为最大的有限值，而不是返回无穷大并终止 BarSeriesManager 验证过程。
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> decimalStatistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(1));
@@ -440,11 +406,9 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void underflowedPositiveStatisticKeepsExactRatio() {
-        // A positive DecimalNum statistic of 1e-400 underflows to zero in a
-        // DoubleNum context; with the control limit also 1e-400 the true
-        // standardized ratio is exactly 1, so the sizer must size at half
-        // the base amount instead of mistaking the coerced zero for an
-        // exactly safe process and returning the full amount.
+        // 一个正的 DecimalNum 统计值，为 1e-400，会降至零。
+        // DoubleNum 上下文；控制限为 1e-400 时，真实的标准化比率恰好为
+        // 1，因此尺寸设定器必须以基础量的一半来设定尺寸，而不是将强制的零误认为完全安全的参数，从而导致返回完整的尺寸。
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> decimalStatistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(new BigDecimal("1e-400")));
@@ -458,8 +422,8 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void negativeOverflowCoercionFailsOpen() {
-        // A DecimalNum statistic of -1e400 coerces to -Infinity in a DoubleNum
-        // context: max(0, -Inf) would be zero, so the sizer fails open.
+        // 在 DoubleNum 上下文中，一个 DecimalNum 统计值为-1e400 会被强制为-Infinity：max(0,
+        // -Inf)将为零，因此尺寸调整功能会失败。
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> decimalStatistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(new BigDecimal("-1e400")));
@@ -473,10 +437,8 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void floatBackedContextSaturatesOverflowingSafePathAmount() {
-        // A float-backed context factory overflows a coerced 1e39 base amount
-        // to a non-finite value; the safe path returns it unchanged, so the
-        // final double-range cap must saturate at the float ceiling instead
-        // of handing BarSeriesManager a non-finite amount.
+        // 一个带有浮点数的上下文工厂溢出了一个强制为 1e39 基本数量
+        // 对于非有限值，安全路径会将其原封不动地返回，因此最终的双范围上限必须达到浮点数的上限，而不是给 BarSeriesManager 一个非有限的数量。
         NumFactory floatBackedFactory = floatBackedFactory();
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> statistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0), NaN.NaN);
@@ -491,11 +453,9 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void narrowContextPreservesRepresentableDampedQuotient() {
-        // A DecimalNum statistic/controlLimit ratio of 1e39 is finite as a
-        // primitive double but overflows a float-backed context factory. The
-        // damped quotient (baseAmount 1e38 over the 1e39 ratio) is
-        // representable, so the sizer must compute it in double space and
-        // coerce the result instead of collapsing to the context epsilon.
+        // A DecimalNum 的统计数据/controlLimit 比率为
+        // 1e39，作为原始双精度数，该比值是有限的，但在基于浮点的上下文工厂中会发生溢出。阻尼商（baseAmount 为 1e38 除以 1e39
+        // 的比率）是可以表示的，因此尺寸计算程序必须以双精度空间进行计算并强制转换结果，而不是简化为上下文的 epsilon 值。
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> statistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(new BigDecimal("1e39")));
@@ -508,10 +468,8 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void overflowingBaseDampsInDoubleSpaceInsteadOfPublishingNonFiniteAmount() {
-        // A DecimalNum base amount of 1e39 overflows a float-backed context
-        // factory to a non-finite value, but the damped quotient (1e39 / 6) is
-        // representable: the sizer must compute it in double space and coerce
-        // the result instead of publishing a non-finite amount.
+        // 一个 DecimalNum 基量的 1e39 超出了基于浮点的上下文工厂的表示范围，导致结果变为非有限数值。但阻尼商（1e39 /
+        // 6）是可以表示的：尺寸计算器必须以双倍空间格式计算该结果，并对结果进行强制类型转换，而不是输出一个非有限数值。
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> statistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(5));
@@ -526,10 +484,8 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void overflowingBaseBeyondDoubleRangeSaturatesAtContextCeiling() {
-        // A DecimalNum base of 1e400 overflows both the float-backed context
-        // factory and the primitive double range, so the true damped quotient
-        // is beyond the factory ceiling: the sizer must saturate at the float
-        // ceiling instead of publishing a non-finite amount.
+        // 一个 DecimalNum 的 1e400
+        // 基数既超出了基于浮点数的上下文工厂的范围，也超出了原始双精度数的范围，因此实际的阻尼商超出了工厂的上限：尺寸调整器必须达到浮点数的上限，而不是输出一个非有限的数量。
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> statistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(5));
@@ -544,11 +500,9 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void coarseDecimalContextSaturatesBeyondDoubleRangeAtTrueCeiling() {
-        // A precision-2 DecimalNum context rounds Double.MAX_VALUE
-        // (1.7977e308) up to 1.8e308, whose doubleValue is non-finite, so the
-        // largest context value that still round-trips to a finite double is
-        // 1.7e308. The saturated amount must publish that ceiling instead of
-        // the conservative 9.0e307 a Double.MAX_VALUE / 2 fallback yields.
+        // 一个精度为 2 的 DecimalNum 上下文会将双精度数 MAX_VALUE（1.7977e308）舍入到 1.8e308，而 doubleValue
+        // 是非有限的，因此仍然能舍入到有限双精度数的最大上下文值为 1.7e308。饱和值必须采用这个上限，而不是保守的 9.0e307，这是
+        // Double.MAX_VALUE/2 回退方案所给出的结果。
         NumFactory precisionTwoFactory = DecimalNumFactory.getInstance(2);
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> statistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
@@ -564,11 +518,9 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void overflowingIndicatorRatioRecomputesInWiderContextFactory() {
-        // DoubleNum cannot represent Double.MAX_VALUE / Double.MIN_VALUE (the
-        // true ratio is about 3.6e631), so the standardized statistic
-        // overflows the indicator's factory. A DecimalNum context can hold the
-        // ratio: the sizer must re-derive it in the context factory and return
-        // the representable damped amount instead of the epsilon floor.
+        // DoubleNum 无法表示 Double 类型。MAX_VALUE/DoubleMIN_VALUE（实际比例约为
+        // 3.6e631），因此标准化后的统计数据会超出指标的极限值。DecimalNum
+        // 上下文可以包含该比例：尺寸调整器必须在上下文工厂中重新计算该比例，并返回可表示的数值，而不是使用 epsilon 舍入方式。
         BarSeries indicatorSeries = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(1, 2)
                 .build();
@@ -589,11 +541,8 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void dampedQuotientRecoversFromExactDecimalsWhenRatioExceedsDoubleRange() {
-        // A DecimalNum base of 1e400 and a statistic of 1e400 with a control
-        // limit of 1 standardize to a ratio beyond the primitive double range,
-        // but the damped quotient 1e400 / (1 + 1e400) is about 1: the sizer
-        // must divide the exact decimal forms before narrowing to the
-        // double-backed context instead of collapsing to the epsilon floor.
+        // 一个十进制基数为 1e400，统计量为 1e400，控制限值为 1，这些数值在原始双精度数范围内可以标准化，但阻尼后的商 1e400 / (1 +
+        // 1e400) 约等于 1：调整器必须在缩小到双精度数范围之前，将精确的小数形式进行转换，而不是直接转换为 epsilon 下限。
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> statistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(new BigDecimal("1e400")));
@@ -610,12 +559,10 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void oversizedBaseWithFiniteRatioDampsInDecimalSpaceBeforeNarrowing() {
-        // A DecimalNum base of 1e400 with a finite standardized ratio of 1e100
-        // in a DoubleNum context: the coerced base saturates at
-        // Double.MAX_VALUE, whose damping (MAX_VALUE / (1 + 1e100), about
-        // 1.8e208) is far below the true quotient 1e400 / (1 + 1e100), about
-        // 1e300. The sizer must divide the lossless decimal forms before
-        // narrowing the result.
+        // 在 DoubleNum 上下文中，一个 DecimalNum 的基数为 1e400，具有 1e100 的有限标准化比例：强制转换后的基数在
+        // Double.MAX_VALUE 处饱和，其阻尼系数（MAX_VALUE / (1 + 1e100)）约为 1.8e208，远小于实际商 1e400 /
+        // (1 + 1e100)，约为 1e300。在之前，必须先对无损耗的十进制形式进行划分。
+        // 缩小结果范围
         BarSeries decimalSeries = new MockBarSeriesBuilder().withNumFactory(DECIMAL_NUM_FACTORY).withData(1, 2).build();
         FixedIndicator<Num> statistic = new FixedIndicator<>(decimalSeries, DECIMAL_NUM_FACTORY.numOf(0),
                 DECIMAL_NUM_FACTORY.numOf(new BigDecimal("1e100")));
@@ -632,13 +579,10 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void overflowingRatioWithOversizedBaseDampsBeforeFlooring() {
-        // statistic == Double.MAX_VALUE over controlLimit ==
-        // Double.MIN_VALUE overflows both factories (the ratio is about
-        // 3.67e631), but the damped quotient base / (1 + ratio) is about
-        // 2.73e-232: representable. The sizer must divide the lossless
-        // decimal forms of all three operands instead of flooring at the
-        // context epsilon; with a still-larger base the quotient overflows
-        // and the honest result saturates at the factory ceiling.
+        // 统计数据 == 双数.MAX_VALUE 超过 controlLimit ==
+        // 双 MIN_VALUE 溢出了两个工厂（比例约为 3.67e631），但衰减后的商基数/（1 + 比例）约为
+        // 2.73e-232：可以表示。调整器必须分割所有三个操作数的无损耗十进制形式，而不是在最低位进行舍入。
+        // 上下文为 epsilon；当基数更大时，商会溢出，而真实结果会在工厂的极限值处饱和。
         BarSeries doubleSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2).build();
         FixedIndicator<Num> statistic = new FixedIndicator<>(doubleSeries, numOf(0), numOf(Double.MAX_VALUE));
         PositionSizer sizer = new ProcessCapabilityPositionSizer(statistic, new BigDecimal("1e400"), Double.MIN_VALUE);
@@ -666,10 +610,8 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void decimalSafePathSaturatesBaseAmountBeyondDoubleRange() {
-        // A DecimalNum base amount of 1e400 is positive in its own factory and
-        // the safe path returns it unchanged, but its doubleValue() is
-        // infinity: the final cap must saturate at the double ceiling for
-        // BarSeriesManager's double-based validation.
+        // A DecimalNum 基础数量为 1e400，在其自身工厂中为正，安全路径会将其保持不变，但其 doubleValue()为无穷大：最终上限必须在
+        // BarSeriesManager 的基于双倍的验证中达到双顶限。
         runWithNumFactory(DECIMAL_NUM_FACTORY, () -> {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2).build();
             FixedIndicator<Num> statistic = new FixedIndicator<>(series, numFactory.numOf(0), NaN.NaN);
@@ -684,10 +626,9 @@ public class ProcessCapabilityPositionSizerTest {
 
     @Test
     public void decimalDampedPathSaturatesAmountBeyondDoubleRange() {
-        // With baseAmount and controlLimit both 1e400 in a BigDecimal-backed
-        // context the damped amount stays at 1e400: Num-finite, but its
-        // doubleValue() is infinity, so the final cap must saturate at the
-        // double ceiling for BarSeriesManager's double-based validation.
+        // 在 baseAmount 和 controlLimit 都为 1e400 的 BigDecimal 支持上下文中，衰减后的数值仍保持为
+        // 1e400：Num-finite，但其 doubleValue()为无穷大，因此最终上限必须在 BarSeriesManager
+        // 的基于双倍的验证中达到双顶限。
         runWithNumFactory(DECIMAL_NUM_FACTORY, () -> {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2).build();
             FixedIndicator<Num> statistic = new FixedIndicator<>(series, numFactory.numOf(0), numFactory.numOf(5));
@@ -860,9 +801,7 @@ public class ProcessCapabilityPositionSizerTest {
     }
 
     /**
-     * A float-range factory: magnitudes above the float ceiling coerce to a
-     * non-finite value and subnormal magnitudes to zero, mimicking a float-backed
-     * context in an otherwise double-based test suite.
+     * 一个浮点数范围的工厂：超过浮点数上限的数值会被强制转换为非有限值，而低于下限的数值则会被转换为零，从而模拟了在基于双精度数的测试套件中由浮点数支持的环境。
      */
     private NumFactory floatBackedFactory() {
         return new NumFactory() {

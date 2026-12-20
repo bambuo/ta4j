@@ -23,10 +23,8 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Verifies the Student-t scale mixing decorator: centered samples are rescaled
- * around the drift path with mean-1 scale draws, very high degrees of freedom
- * stay finite, cross-factory inner samples are coerced without throwing, and
- * the seam null/wrong-count contract is honored.
+ * 验证 Student-t 混合装饰器：以均值-1
+ * 的缩放比例对居中样本进行重新缩放，极高自由度的情况仍能保持有限，跨工厂内部样本在强制转换时不会抛出异常，并且满足接缝空值/错误计数合同。
  */
 public class StudentTScaleMixingMonteCarloMethodTest {
 
@@ -34,7 +32,7 @@ public class StudentTScaleMixingMonteCarloMethodTest {
 
     @Test
     public void scaledSamplesRemainCenteredOnDriftPath() {
-        // Zero-drift; the mean-1 scale preserves the sample mean.
+        // 零漂移；均值-1 的刻度保留了样本均值。
         MonteCarloMethod inner = fixedSamples(-1.0d, 0.5d, 1.5d);
         MonteCarloMethod method = new StudentTScaleMixingMonteCarloMethod(inner, 5);
 
@@ -57,15 +55,14 @@ public class StudentTScaleMixingMonteCarloMethodTest {
         List<Num> samples = method.terminalReturns(context(4, 1, window(0.01d, -0.01d, 0.01d), moments(0d), 7L));
 
         assertEquals(1, samples.size());
-        // The scale draw is concentrated near 1; allow a small tolerance.
+        // 比例图在 1 附近集中；允许一定的容差。
         TestUtils.assertNumEquals(FACTORY.numOf(0.5d), samples.get(0), 0.5d);
     }
 
     @Test
     public void veryHighDegreesOfFreedomStayFinite() {
-        // df = 300 previously overflowed the Lanczos gamma -> NaN scale mean and
-        // thereby NaN samples (instability). The log-space computation keeps the
-        // mean finite, so all samples must be finite.
+        // df = 300，之前溢出了 Lanczos 伽马 -> NaN 比例均值
+        // 因此，有 NaN 个样本（不稳定性）。对数空间计算保持均值为有限，因此所有样本必须都是有限的。
         MonteCarloMethod inner = fixedSamples(0.5d);
         MonteCarloMethod method = new StudentTScaleMixingMonteCarloMethod(inner, 300);
 
@@ -80,9 +77,8 @@ public class StudentTScaleMixingMonteCarloMethodTest {
     @Test
     public void foreignFactoryInnerSamplesAreCoercedWithoutThrowing() {
         NumFactory decimalFactory = DecimalNumFactory.getInstance();
-        // Inner returns DoubleNum samples while context and moments use DecimalNum;
-        // the decorator must coerce through the context factory instead of
-        // throwing a ClassCastException.
+        // 内部收益率为 DoubleNum 样本，而上下文和矩分析则使用 DecimalNum；
+        // 装饰器必须通过上下文工厂进行强制转换，而不是抛出 ClassCastException 错误。
         MonteCarloMethod inner = context -> {
             List<Num> samples = new ArrayList<>(1);
             samples.add(FACTORY.numOf(0.5d));

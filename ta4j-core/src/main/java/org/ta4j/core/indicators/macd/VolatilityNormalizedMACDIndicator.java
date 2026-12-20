@@ -22,18 +22,17 @@ import org.ta4j.core.rules.CrossedUpIndicatorRule;
 import org.ta4j.core.rules.MomentumStateRule;
 
 /**
- * Volatility-normalized MACD (MACD-V) indicator.
+ * 波动率归一化的 MACD（MACD-V）指标。
  *
  * <p>
- * This implementation follows the volatility-normalized formulation where the
- * EMA spread is divided by average true range (ATR) and scaled:
+ * 此实现遵循波动率归一化公式，即 EMA 价差除以平均真实波幅（ATR），并进行缩放：
  *
  * <pre>
  * MACD-V = ((EMA(fast) - EMA(slow)) / ATR(atrPeriod)) * scale
  * </pre>
  *
- * Typical defaults are {@code fast=12}, {@code slow=26}, {@code atrPeriod=26},
- * {@code signal=9}, and {@code scale=100}.
+ * 典型的默认值为 {@code fast=12}、{@code slow=26}、{@code atrPeriod=26}、{@code signal=9}
+ * 和 {@code scale=100}。
  *
  * @see <a href=
  *      "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/macd-v">
@@ -60,7 +59,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     private final transient ATRIndicator averageTrueRange;
 
     /**
-     * Constructor with defaults:
+     * 默认设置的构造方法：
      *
      * <ul>
      * <li>{@code fastBarCount} = 12
@@ -70,7 +69,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
      * <li>{@code scaleFactor} = 100
      * </ul>
      *
-     * @param series the bar series
+     * @param series K 线序列
      * @since 0.22.3
      */
     public VolatilityNormalizedMACDIndicator(BarSeries series) {
@@ -79,7 +78,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor with defaults:
+     * 默认设置的构造方法：
      *
      * <ul>
      * <li>{@code fastBarCount} = 12
@@ -89,7 +88,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
      * <li>{@code scaleFactor} = 100
      * </ul>
      *
-     * @param priceIndicator the price indicator
+     * @param priceIndicator 价格指标
      * @since 0.22.3
      */
     public VolatilityNormalizedMACDIndicator(Indicator<Num> priceIndicator) {
@@ -98,12 +97,12 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series         the bar series
-     * @param fastBarCount   fast EMA period (normally 12)
-     * @param slowBarCount   slow EMA period (normally 26)
-     * @param signalBarCount default signal EMA period (normally 9)
+     * @param series         K 线序列
+     * @param fastBarCount   快速 EMA 周期（通常为 12）
+     * @param slowBarCount   慢速 EMA 周期（通常为 26）
+     * @param signalBarCount 默认的信号 EMA 周期（通常为 9）
      * @since 0.22.3
      */
     public VolatilityNormalizedMACDIndicator(BarSeries series, int fastBarCount, int slowBarCount, int signalBarCount) {
@@ -112,12 +111,12 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator the price indicator
-     * @param fastBarCount   fast EMA period (normally 12)
-     * @param slowBarCount   slow EMA period (normally 26)
-     * @param signalBarCount default signal EMA period (normally 9)
+     * @param priceIndicator 价格指标
+     * @param fastBarCount   快速 EMA 周期（通常为 12）
+     * @param slowBarCount   慢速 EMA 周期（通常为 26）
+     * @param signalBarCount 默认的信号 EMA 周期（通常为 9）
      * @since 0.22.3
      */
     public VolatilityNormalizedMACDIndicator(Indicator<Num> priceIndicator, int fastBarCount, int slowBarCount,
@@ -127,14 +126,14 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Fully-specified constructor.
+     * 完全指定的构造方法
      *
-     * @param series         the bar series
-     * @param fastBarCount   fast EMA period
-     * @param slowBarCount   slow EMA period
-     * @param atrBarCount    ATR period
-     * @param signalBarCount default signal EMA period
-     * @param scaleFactor    scalar multiplier (typically 100)
+     * @param series         K 线序列
+     * @param fastBarCount   快速 EMA 周期
+     * @param slowBarCount   慢速 EMA 周期
+     * @param atrBarCount    ATR 周期
+     * @param signalBarCount 默认信号 EMA 周期
+     * @param scaleFactor    标量乘数（通常为 100）
      * @since 0.22.3
      */
     public VolatilityNormalizedMACDIndicator(BarSeries series, int fastBarCount, int slowBarCount, int atrBarCount,
@@ -143,14 +142,14 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Fully-specified constructor.
+     * 完全指定的构造方法
      *
-     * @param priceIndicator the price indicator
-     * @param fastBarCount   fast EMA period
-     * @param slowBarCount   slow EMA period
-     * @param atrBarCount    ATR period
-     * @param signalBarCount default signal EMA period
-     * @param scaleFactor    scalar multiplier (typically 100)
+     * @param priceIndicator 价格指标
+     * @param fastBarCount   快速 EMA 周期
+     * @param slowBarCount   慢速 EMA 周期
+     * @param atrBarCount    ATR 周期
+     * @param signalBarCount 默认信号 EMA 周期
+     * @param scaleFactor    标量乘数（通常为 100）
      * @since 0.22.3
      */
     public VolatilityNormalizedMACDIndicator(Indicator<Num> priceIndicator, int fastBarCount, int slowBarCount,
@@ -212,7 +211,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return source price indicator
+     * @return 源价格指标
      * @since 0.22.3
      */
     public Indicator<Num> getPriceIndicator() {
@@ -220,7 +219,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return configured fast EMA period
+     * @return 配置的快速 EMA 周期
      * @since 0.22.3
      */
     public int getFastBarCount() {
@@ -228,7 +227,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return configured slow EMA period
+     * @return 配置慢速 EMA 周期
      * @since 0.22.3
      */
     public int getSlowBarCount() {
@@ -236,7 +235,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return configured ATR period
+     * @return 配置的 ATR 周期
      * @since 0.22.3
      */
     public int getAtrBarCount() {
@@ -244,7 +243,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return configured default signal period
+     * @return 默认信号周期
      * @since 0.22.3
      */
     public int getDefaultSignalBarCount() {
@@ -252,7 +251,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return configured scale factor
+     * @return 配置的比例因子
      * @since 0.22.3
      */
     public Num getScaleFactor() {
@@ -287,7 +286,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return fast EMA indicator
+     * @return 快速 EMA 指标
      * @since 0.22.3
      */
     public EMAIndicator getFastEma() {
@@ -295,7 +294,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return slow EMA indicator
+     * @return 慢速 EMA 指标
      * @since 0.22.3
      */
     public EMAIndicator getSlowEma() {
@@ -303,7 +302,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return ATR indicator used for normalization
+     * @return 用于标准化的 ATR 指标。
      * @since 0.22.3
      */
     public ATRIndicator getAtrIndicator() {
@@ -311,7 +310,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return signal line using the configured default signal period
+     * @return 使用配置的默认信号周期生成信号线。
      * @since 0.22.3
      */
     public EMAIndicator getSignalLine() {
@@ -319,8 +318,8 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param signalBarCount signal line period
-     * @return signal line for this MACD-V indicator
+     * @param signalBarCount 信号线周期
+     * @return 此 MACD-V 指标的信号线
      * @since 0.22.3
      */
     public EMAIndicator getSignalLine(int signalBarCount) {
@@ -329,8 +328,8 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param signalLineFactory signal-line factory
-     * @return signal line using default signal period and custom factory
+     * @param signalLineFactory 信号线工厂
+     * @return 使用默认的信号周期和自定义工厂生成信号线
      * @since 0.22.3
      */
     public Indicator<Num> getSignalLine(BiFunction<Indicator<Num>, Integer, Indicator<Num>> signalLineFactory) {
@@ -338,10 +337,9 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param signalBarCount    signal line period
-     * @param signalLineFactory factory that creates a signal-line indicator from
-     *                          {@code (this, signalBarCount)}
-     * @return custom signal line indicator
+     * @param signalBarCount    信号线周期
+     * @param signalLineFactory 从 {@code (this, signalBarCount)} 创建信号线指标的工厂
+     * @return 自定义信号线指标
      * @since 0.22.3
      */
     public Indicator<Num> getSignalLine(int signalBarCount,
@@ -359,8 +357,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return histogram using the configured default signal period and default
-     *         polarity ({@link MACDHistogramMode#MACD_MINUS_SIGNAL})
+     * @return 使用配置的默认信号周期和默认极性（{@link MACDHistogramMode#MACD_MINUS_SIGNAL}）进行直方图绘制
      * @since 0.22.3
      */
     public NumericIndicator getHistogram() {
@@ -368,8 +365,8 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param signalBarCount signal line period
-     * @return histogram as {@code macdV - signal}
+     * @param signalBarCount 信号线周期
+     * @return 以 {@code macdV - signal} 表示的直方图
      * @since 0.22.3
      */
     public NumericIndicator getHistogram(int signalBarCount) {
@@ -377,8 +374,8 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param histogramMode histogram polarity mode
-     * @return histogram using default signal period and provided polarity
+     * @param histogramMode 直方图极性模式
+     * @return 使用默认的信号周期和提供的极性生成直方图。
      * @since 0.22.3
      */
     public NumericIndicator getHistogram(MACDHistogramMode histogramMode) {
@@ -386,9 +383,9 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param signalBarCount signal line period
-     * @param histogramMode  histogram polarity mode
-     * @return histogram for the configured polarity
+     * @param signalBarCount 信号线周期
+     * @param histogramMode  直方图极性模式
+     * @return 配置极性的直方图
      * @since 0.22.3
      */
     public NumericIndicator getHistogram(int signalBarCount, MACDHistogramMode histogramMode) {
@@ -400,9 +397,8 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param signalLineFactory factory that creates a signal-line indicator
-     * @return histogram using default signal period, default polarity, and custom
-     *         signal-line factory
+     * @param signalLineFactory 创建信号线指标的工厂。
+     * @return 使用默认的信号周期、默认的符号以及自定义的信号线生成器来生成直方图
      * @since 0.22.3
      */
     public NumericIndicator getHistogram(BiFunction<Indicator<Num>, Integer, Indicator<Num>> signalLineFactory) {
@@ -410,9 +406,9 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param signalBarCount    signal line period
-     * @param signalLineFactory factory that creates a signal-line indicator
-     * @return histogram using custom signal-line factory and default polarity
+     * @param signalBarCount    信号线周期
+     * @param signalLineFactory 创建信号线指标的工厂。
+     * @return 使用自定义信号线生成器和默认极性进行直方图绘制。
      * @since 0.22.3
      */
     public NumericIndicator getHistogram(int signalBarCount,
@@ -421,10 +417,10 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param signalBarCount    signal line period
-     * @param signalLineFactory factory that creates a signal-line indicator
-     * @param histogramMode     histogram polarity mode
-     * @return histogram with custom signal-line factory and polarity
+     * @param signalBarCount    信号线周期
+     * @param signalLineFactory 创建信号线指标的工厂。
+     * @param histogramMode     直方图极性模式
+     * @return 具有自定义信号线生成器和极性的直方图
      * @since 0.22.3
      */
     public NumericIndicator getHistogram(int signalBarCount,
@@ -437,7 +433,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return this MACD-V line
+     * @return 此 MACD-V 线
      * @since 0.22.3
      */
     public VolatilityNormalizedMACDIndicator getMacdV() {
@@ -445,11 +441,10 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Bundles MACD, signal, and histogram values for a bar index using default
-     * signal period and default histogram polarity.
+     * 使用默认的信号周期和默认的直方图极性，将 MACD、信号线和直方图值打包成一根 K 线索引。
      *
-     * @param index bar index
-     * @return line values bundle
+     * @param index K 线索引
+     * @return 线值组合
      * @since 0.22.3
      */
     public MACDLineValues getLineValues(int index) {
@@ -457,12 +452,11 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Bundles MACD, signal, and histogram values for a bar index using default
-     * histogram polarity.
+     * 使用默认的历史柱状极性，将 MACD、信号和直方图值合并为一根 K 线索引。
      *
-     * @param index          bar index
-     * @param signalBarCount signal period
-     * @return line values bundle
+     * @param index          K 线索引
+     * @param signalBarCount 信号周期
+     * @return 线值组合
      * @since 0.22.3
      */
     public MACDLineValues getLineValues(int index, int signalBarCount) {
@@ -470,12 +464,12 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Bundles MACD, signal, and histogram values for a bar index.
+     * 将 MACD、信号和直方图值组合成一根 K 线索引。
      *
-     * @param index          bar index
-     * @param signalBarCount signal period
-     * @param histogramMode  histogram polarity
-     * @return line values bundle
+     * @param index          K 线索引
+     * @param signalBarCount 信号周期
+     * @param histogramMode  直方图极性
+     * @return 线值组合
      * @since 0.22.3
      */
     public MACDLineValues getLineValues(int index, int signalBarCount, MACDHistogramMode histogramMode) {
@@ -486,14 +480,13 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Bundles MACD, signal, and histogram values for a bar index with a custom
-     * signal-line factory.
+     * 为具有自定义信号线工厂的 K 线索引，打包 MACD、信号和直方图值。
      *
-     * @param index             bar index
-     * @param signalBarCount    signal period
-     * @param signalLineFactory signal-line factory
-     * @param histogramMode     histogram polarity
-     * @return line values bundle
+     * @param index             K 线索引
+     * @param signalBarCount    信号周期
+     * @param signalLineFactory 信号线工厂
+     * @param histogramMode     直方图极性
+     * @return 线值组合
      * @since 0.22.3
      */
     public MACDLineValues getLineValues(int index, int signalBarCount,
@@ -507,10 +500,10 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Classifies the current MACD-V value using the default momentum profile.
+     * 使用默认的动量曲线对当前的 MACD-V 值进行分类。
      *
-     * @param index bar index
-     * @return momentum state for {@code getValue(index)}
+     * @param index K 线索引
+     * @return {@code getValue(index)} 的动能状态
      * @since 0.22.3
      */
     public MACDVMomentumState getMomentumState(int index) {
@@ -518,11 +511,11 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Classifies the current MACD-V value using a custom momentum profile.
+     * 使用自定义的动量曲线对当前的 MACD-V 值进行分类处理。
      *
-     * @param index           bar index
-     * @param momentumProfile momentum profile
-     * @return momentum state for {@code getValue(index)}
+     * @param index           K 线索引
+     * @param momentumProfile 动量曲线
+     * @return {@code getValue(index)} 的动能状态
      * @since 0.22.3
      */
     public MACDVMomentumState getMomentumState(int index, MACDVMomentumProfile momentumProfile) {
@@ -534,7 +527,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return momentum-state indicator using the default profile
+     * @return 使用默认配置文件的动量状态指标
      * @since 0.22.3
      */
     public MACDVMomentumStateIndicator getMomentumStateIndicator() {
@@ -542,8 +535,8 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param momentumProfile momentum profile
-     * @return momentum-state indicator using a custom profile
+     * @param momentumProfile 动量曲线
+     * @return 使用自定义配置的自然对数动量状态指标
      * @since 0.22.3
      */
     public MACDVMomentumStateIndicator getMomentumStateIndicator(MACDVMomentumProfile momentumProfile) {
@@ -551,8 +544,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return rule that is satisfied when MACD-V crosses above the default signal
-     *         line
+     * @return 当 MACD-V 交叉超过默认信号线时，满足该规则。
      * @since 0.22.3
      */
     public Rule crossedUpSignal() {
@@ -560,8 +552,8 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param signalBarCount signal period
-     * @return rule that is satisfied when MACD-V crosses above the signal line
+     * @param signalBarCount 信号周期
+     * @return 当 MACD-V 穿越信号线时，满足的规则
      * @since 0.22.3
      */
     public Rule crossedUpSignal(int signalBarCount) {
@@ -569,9 +561,9 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param signalBarCount    signal period
-     * @param signalLineFactory signal-line factory
-     * @return rule that is satisfied when MACD-V crosses above a custom signal line
+     * @param signalBarCount    信号周期
+     * @param signalLineFactory 信号线工厂
+     * @return 当 MACD-V 交叉超过自定义信号线时满足的规则
      * @since 0.22.3
      */
     public Rule crossedUpSignal(int signalBarCount,
@@ -580,8 +572,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return rule that is satisfied when MACD-V crosses below the default signal
-     *         line
+     * @return 当 MACD-V 交叉低于默认信号线时，满足该规则。
      * @since 0.22.3
      */
     public Rule crossedDownSignal() {
@@ -589,8 +580,8 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param signalBarCount signal period
-     * @return rule that is satisfied when MACD-V crosses below the signal line
+     * @param signalBarCount 信号周期
+     * @return 当 MACD-V 穿越信号线下方时，满足的规则
      * @since 0.22.3
      */
     public Rule crossedDownSignal(int signalBarCount) {
@@ -598,9 +589,9 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param signalBarCount    signal period
-     * @param signalLineFactory signal-line factory
-     * @return rule that is satisfied when MACD-V crosses below a custom signal line
+     * @param signalBarCount    信号周期
+     * @param signalLineFactory 信号线工厂
+     * @return 当 MACD-V 交叉低于自定义信号线时满足的规则
      * @since 0.22.3
      */
     public Rule crossedDownSignal(int signalBarCount,
@@ -609,9 +600,8 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param expectedState expected momentum state
-     * @return rule that is satisfied when the default-profile momentum state
-     *         matches the expected state
+     * @param expectedState 预期的动量状态
+     * @return 当默认配置模型的动量状态与预期状态相匹配时满足的规则
      * @since 0.22.3
      */
     public Rule inMomentumState(MACDVMomentumState expectedState) {
@@ -619,10 +609,9 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param momentumProfile momentum profile
-     * @param expectedState   expected momentum state
-     * @return rule that is satisfied when the momentum state matches the expected
-     *         state
+     * @param momentumProfile 动量曲线
+     * @param expectedState   预期的动量状态
+     * @return 当动量状态与预期状态一致时满足的规则。
      * @since 0.22.3
      */
     public Rule inMomentumState(MACDVMomentumProfile momentumProfile, MACDVMomentumState expectedState) {
@@ -655,7 +644,7 @@ public class VolatilityNormalizedMACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Retains the historical state consumed by the EMA and ATR branches.
+     * 保留由 EMA 和 ATR 分支所消耗的历史状态。
      *
      * @return {@code true}
      * @since 0.27.1

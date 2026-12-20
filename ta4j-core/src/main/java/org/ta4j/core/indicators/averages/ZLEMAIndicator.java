@@ -8,7 +8,7 @@ import org.ta4j.core.indicators.RecursiveCachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Zero-lag exponential moving average indicator.
+ * 零延迟指数移动平均线指标。
  *
  * @see <a href=
  *      "http://www.fmlabs.com/reference/default.htm?url=ZeroLagExpMA.htm">
@@ -23,10 +23,10 @@ public class ZLEMAIndicator extends RecursiveCachedIndicator<Num> {
     private final int lag;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the {@link Indicator}
-     * @param barCount  the time frame
+     * @param indicator 输入指标 {@link Indicator}
+     * @param barCount  计算周期
      */
     public ZLEMAIndicator(Indicator<Num> indicator, int barCount) {
         super(indicator);
@@ -40,11 +40,11 @@ public class ZLEMAIndicator extends RecursiveCachedIndicator<Num> {
     @Override
     protected Num calculate(int index) {
         if (index <= getBarSeries().getBeginIndex()) {
-            // A bounded series can discard the preceding recursive value.
+            // 有界序列可以丢弃之前的递归值。
             return indicator.getValue(index);
         }
         if (index + 1 < barCount) {
-            // Starting point of the ZLEMA
+            // ZLEMA 的起始点
             return new SMAIndicator(indicator, barCount).getValue(index);
         }
         Num zlemaPrev = getValue(index - 1);

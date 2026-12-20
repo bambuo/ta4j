@@ -17,7 +17,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromTotalReturn_Multiplicative() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(1.12); // +12% gain
+        Num totalReturn = factory.numOf(1.12); // +12% 收益
 
         Num result = ReturnRepresentation.MULTIPLICATIVE.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(1.12, result);
@@ -26,7 +26,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromTotalReturn_Decimal() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(1.12); // +12% gain
+        Num totalReturn = factory.numOf(1.12); // +12% 收益
 
         Num result = ReturnRepresentation.DECIMAL.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(0.12, result);
@@ -35,7 +35,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromRateOfReturn_Multiplicative() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num rateOfReturn = factory.numOf(0.12); // +12% gain
+        Num rateOfReturn = factory.numOf(0.12); // +12% 收益
 
         Num result = ReturnRepresentation.MULTIPLICATIVE.toRepresentationFromRateOfReturn(rateOfReturn);
         assertNumEquals(1.12, result);
@@ -44,7 +44,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromRateOfReturn_Decimal() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num rateOfReturn = factory.numOf(0.12); // +12% gain
+        Num rateOfReturn = factory.numOf(0.12); // +12% 收益
 
         Num result = ReturnRepresentation.DECIMAL.toRepresentationFromRateOfReturn(rateOfReturn);
         assertNumEquals(0.12, result);
@@ -53,7 +53,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromLogReturn_Multiplicative() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num logReturn = factory.numOf(Math.log(1.12)); // log of +12% gain
+        Num logReturn = factory.numOf(Math.log(1.12)); // +12%的涨幅记录
 
         Num result = ReturnRepresentation.MULTIPLICATIVE.toRepresentationFromLogReturn(logReturn);
         assertNumEquals(1.12, result);
@@ -62,7 +62,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromLogReturn_Decimal() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num logReturn = factory.numOf(Math.log(1.12)); // log of +12% gain
+        Num logReturn = factory.numOf(Math.log(1.12)); // +12%的涨幅记录
 
         Num result = ReturnRepresentation.DECIMAL.toRepresentationFromLogReturn(logReturn);
         assertNumEquals(0.12, result);
@@ -118,7 +118,7 @@ public class ReturnRepresentationTest {
         NumFactory factory = DoubleNumFactory.getInstance();
         Num original = factory.numOf(1.12);
 
-        // Convert to decimal and back
+        // 转换为小数并反向转换
         Num rateOfReturn = ReturnRepresentation.MULTIPLICATIVE.toRateOfReturn(original);
         Num backToMultiplicative = ReturnRepresentation.DECIMAL.toTotalReturn(rateOfReturn);
 
@@ -130,7 +130,7 @@ public class ReturnRepresentationTest {
         NumFactory factory = DoubleNumFactory.getInstance();
         Num original = factory.numOf(0.1200000000000001);
 
-        // Convert to multiplicative and back
+        // 转换为乘法后，再转换回来。
         Num totalReturn = ReturnRepresentation.DECIMAL.toTotalReturn(original);
         Num backToDecimal = ReturnRepresentation.MULTIPLICATIVE.toRateOfReturn(totalReturn);
 
@@ -145,14 +145,14 @@ public class ReturnRepresentationTest {
         Num result = ReturnRepresentation.DECIMAL.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(0.12, result);
 
-        // Verify it uses the same factory
+        // 验证它使用的是相同的工厂
         assertEquals(factory.getClass(), result.getNumFactory().getClass());
     }
 
     @Test
     public void negativeReturns() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(0.85); // -15% loss
+        Num totalReturn = factory.numOf(0.85); // -15% 损失
 
         Num decimalResult = ReturnRepresentation.DECIMAL.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(-0.15, decimalResult);
@@ -164,7 +164,7 @@ public class ReturnRepresentationTest {
     @Test
     public void zeroReturn() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(1.0); // 0% change
+        Num totalReturn = factory.numOf(1.0); // 0% 变化
 
         Num decimalResult = ReturnRepresentation.DECIMAL.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(0.0, decimalResult);
@@ -176,7 +176,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromTotalReturn_Percentage() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(1.05); // +5% gain
+        Num totalReturn = factory.numOf(1.05); // +5% 收益
 
         Num result = ReturnRepresentation.PERCENTAGE.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(5.0, result);
@@ -185,7 +185,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromTotalReturn_Percentage_100PercentGain() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(2.0); // +100% gain
+        Num totalReturn = factory.numOf(2.0); // +100%的涨幅
 
         Num result = ReturnRepresentation.PERCENTAGE.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(100.0, result);
@@ -194,7 +194,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromTotalReturn_Percentage_Negative() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(0.85); // -15% loss
+        Num totalReturn = factory.numOf(0.85); // -15% 损失
 
         Num result = ReturnRepresentation.PERCENTAGE.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(-15.0, result);
@@ -203,7 +203,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromRateOfReturn_Percentage() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num rateOfReturn = factory.numOf(0.05); // +5% gain
+        Num rateOfReturn = factory.numOf(0.05); // +5% 收益
 
         Num result = ReturnRepresentation.PERCENTAGE.toRepresentationFromRateOfReturn(rateOfReturn);
         assertNumEquals(5.0, result);
@@ -212,7 +212,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromRateOfReturn_Percentage_Negative() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num rateOfReturn = factory.numOf(-0.15); // -15% loss
+        Num rateOfReturn = factory.numOf(-0.15); // -15% 损失
 
         Num result = ReturnRepresentation.PERCENTAGE.toRepresentationFromRateOfReturn(rateOfReturn);
         assertNumEquals(-15.0, result);
@@ -221,7 +221,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromLogReturn_Percentage() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num logReturn = factory.numOf(Math.log(1.12)); // log of +12% gain
+        Num logReturn = factory.numOf(Math.log(1.12)); // +12%的涨幅记录
 
         Num result = ReturnRepresentation.PERCENTAGE.toRepresentationFromLogReturn(logReturn);
         assertNumEquals(12.0, result);
@@ -230,7 +230,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toTotalReturn_Percentage() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num representedReturn = factory.numOf(5.0); // 5% gain
+        Num representedReturn = factory.numOf(5.0); // 5%的涨幅
 
         Num result = ReturnRepresentation.PERCENTAGE.toTotalReturn(representedReturn);
         assertNumEquals(1.05, result);
@@ -239,7 +239,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toTotalReturn_Percentage_100PercentGain() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num representedReturn = factory.numOf(100.0); // 100% gain
+        Num representedReturn = factory.numOf(100.0); // 100%收益。
 
         Num result = ReturnRepresentation.PERCENTAGE.toTotalReturn(representedReturn);
         assertNumEquals(2.0, result);
@@ -248,7 +248,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toTotalReturn_Percentage_Negative() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num representedReturn = factory.numOf(-15.0); // -15% loss
+        Num representedReturn = factory.numOf(-15.0); // -15% 损失
 
         Num result = ReturnRepresentation.PERCENTAGE.toTotalReturn(representedReturn);
         assertNumEquals(0.85, result);
@@ -257,7 +257,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRateOfReturn_Percentage() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num representedReturn = factory.numOf(5.0); // 5% gain
+        Num representedReturn = factory.numOf(5.0); // 5%的涨幅
 
         Num result = ReturnRepresentation.PERCENTAGE.toRateOfReturn(representedReturn);
         assertNumEquals(0.05, result);
@@ -266,7 +266,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRateOfReturn_Percentage_Negative() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num representedReturn = factory.numOf(-15.0); // -15% loss
+        Num representedReturn = factory.numOf(-15.0); // -15% 损失
 
         Num result = ReturnRepresentation.PERCENTAGE.toRateOfReturn(representedReturn);
         assertNumEquals(-0.15, result);
@@ -275,9 +275,9 @@ public class ReturnRepresentationTest {
     @Test
     public void roundTripConversion_Percentage() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num original = factory.numOf(5.000000000000004); // 5% gain
+        Num original = factory.numOf(5.000000000000004); // 5%的涨幅
 
-        // Convert to total return and back
+        // 转换为总收益率再返回
         Num totalReturn = ReturnRepresentation.PERCENTAGE.toTotalReturn(original);
         Num backToPercentage = ReturnRepresentation.PERCENTAGE.toRepresentationFromTotalReturn(totalReturn);
 
@@ -287,9 +287,9 @@ public class ReturnRepresentationTest {
     @Test
     public void roundTripConversion_Percentage_FromTotalReturn() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num original = factory.numOf(1.05); // +5% gain as total return
+        Num original = factory.numOf(1.05); // +5%的收益作为总收益率
 
-        // Convert to percentage and back
+        // 转换为百分比并反向转换。
         Num percentage = ReturnRepresentation.PERCENTAGE.toRepresentationFromTotalReturn(original);
         Num backToTotal = ReturnRepresentation.PERCENTAGE.toTotalReturn(percentage);
 
@@ -299,9 +299,9 @@ public class ReturnRepresentationTest {
     @Test
     public void roundTripConversion_Percentage_FromRateOfReturn() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num original = factory.numOf(0.05); // +5% gain as rate of return
+        Num original = factory.numOf(0.05); // +5%的收益作为收益率
 
-        // Convert to percentage and back
+        // 转换为百分比并反向转换。
         Num percentage = ReturnRepresentation.PERCENTAGE.toRepresentationFromRateOfReturn(original);
         Num backToRate = ReturnRepresentation.PERCENTAGE.toRateOfReturn(percentage);
 
@@ -311,19 +311,19 @@ public class ReturnRepresentationTest {
     @Test
     public void percentageWorksWithDecimalNumFactory() {
         NumFactory factory = DecimalNumFactory.getInstance();
-        Num totalReturn = factory.numOf(1.05); // +5% gain
+        Num totalReturn = factory.numOf(1.05); // +5% 收益
 
         Num result = ReturnRepresentation.PERCENTAGE.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(5.0, result);
 
-        // Verify it uses the same factory
+        // 验证它使用的是相同的工厂
         assertEquals(factory.getClass(), result.getNumFactory().getClass());
     }
 
     @Test
     public void percentageNegativeReturns() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(0.85); // -15% loss
+        Num totalReturn = factory.numOf(0.85); // -15% 损失
 
         Num percentageResult = ReturnRepresentation.PERCENTAGE.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(-15.0, percentageResult);
@@ -335,7 +335,7 @@ public class ReturnRepresentationTest {
     @Test
     public void percentageZeroReturn() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(1.0); // 0% change
+        Num totalReturn = factory.numOf(1.0); // 0% 变化
 
         Num percentageResult = ReturnRepresentation.PERCENTAGE.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(0.0, percentageResult);
@@ -347,7 +347,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromTotalReturn_Log() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(1.12); // +12% gain
+        Num totalReturn = factory.numOf(1.12); // +12% 收益
 
         Num result = ReturnRepresentation.LOG.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(Math.log(1.12), result);
@@ -356,7 +356,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromTotalReturn_Log_100PercentGain() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(2.0); // +100% gain
+        Num totalReturn = factory.numOf(2.0); // +100%的涨幅
 
         Num result = ReturnRepresentation.LOG.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(Math.log(2.0), result);
@@ -365,7 +365,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromTotalReturn_Log_Negative() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(0.85); // -15% loss
+        Num totalReturn = factory.numOf(0.85); // -15% 损失
 
         Num result = ReturnRepresentation.LOG.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(Math.log(0.85), result);
@@ -374,7 +374,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromRateOfReturn_Log() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num rateOfReturn = factory.numOf(0.12); // +12% gain
+        Num rateOfReturn = factory.numOf(0.12); // +12% 收益
 
         Num result = ReturnRepresentation.LOG.toRepresentationFromRateOfReturn(rateOfReturn);
         assertNumEquals(Math.log(1.12), result);
@@ -383,7 +383,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromRateOfReturn_Log_Negative() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num rateOfReturn = factory.numOf(-0.15); // -15% loss
+        Num rateOfReturn = factory.numOf(-0.15); // -15% 损失
 
         Num result = ReturnRepresentation.LOG.toRepresentationFromRateOfReturn(rateOfReturn);
         assertNumEquals(Math.log(0.85), result);
@@ -392,7 +392,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRepresentationFromLogReturn_Log() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num logReturn = factory.numOf(Math.log(1.12)); // log of +12% gain
+        Num logReturn = factory.numOf(Math.log(1.12)); // +12%的涨幅记录
 
         Num result = ReturnRepresentation.LOG.toRepresentationFromLogReturn(logReturn);
         assertNumEquals(Math.log(1.12), result);
@@ -401,7 +401,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toTotalReturn_Log() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num logReturn = factory.numOf(Math.log(1.12)); // log of +12% gain
+        Num logReturn = factory.numOf(Math.log(1.12)); // +12%的涨幅记录
 
         Num result = ReturnRepresentation.LOG.toTotalReturn(logReturn);
         assertNumEquals(1.12, result);
@@ -410,7 +410,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toTotalReturn_Log_100PercentGain() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num logReturn = factory.numOf(Math.log(2.0)); // log of +100% gain
+        Num logReturn = factory.numOf(Math.log(2.0)); // +100% 收益记录
 
         Num result = ReturnRepresentation.LOG.toTotalReturn(logReturn);
         assertNumEquals(2.0, result);
@@ -419,7 +419,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toTotalReturn_Log_Negative() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num logReturn = factory.numOf(Math.log(0.85)); // log of -15% loss
+        Num logReturn = factory.numOf(Math.log(0.85)); // -15% 损失的记录
 
         Num result = ReturnRepresentation.LOG.toTotalReturn(logReturn);
         assertNumEquals(0.85, result);
@@ -428,7 +428,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRateOfReturn_Log() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num logReturn = factory.numOf(Math.log(1.12)); // log of +12% gain
+        Num logReturn = factory.numOf(Math.log(1.12)); // +12%的涨幅记录
 
         Num result = ReturnRepresentation.LOG.toRateOfReturn(logReturn);
         assertNumEquals(0.12, result);
@@ -437,7 +437,7 @@ public class ReturnRepresentationTest {
     @Test
     public void toRateOfReturn_Log_Negative() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num logReturn = factory.numOf(Math.log(0.85)); // log of -15% loss
+        Num logReturn = factory.numOf(Math.log(0.85)); // -15% 损失的记录
 
         Num result = ReturnRepresentation.LOG.toRateOfReturn(logReturn);
         assertNumEquals(-0.15, result);
@@ -446,9 +446,9 @@ public class ReturnRepresentationTest {
     @Test
     public void roundTripConversion_Log() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num original = factory.numOf(Math.log(1.12)); // log of +12% gain
+        Num original = factory.numOf(Math.log(1.12)); // +12%的涨幅记录
 
-        // Convert to total return and back
+        // 转换为总收益率再返回
         Num totalReturn = ReturnRepresentation.LOG.toTotalReturn(original);
         Num backToLog = ReturnRepresentation.LOG.toRepresentationFromTotalReturn(totalReturn);
 
@@ -458,9 +458,9 @@ public class ReturnRepresentationTest {
     @Test
     public void roundTripConversion_Log_FromTotalReturn() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num original = factory.numOf(1.12); // +12% gain as total return
+        Num original = factory.numOf(1.12); // +12%的收益作为总收益率
 
-        // Convert to log and back
+        // 将数据转换为对数形式并反向转换
         Num logReturn = ReturnRepresentation.LOG.toRepresentationFromTotalReturn(original);
         Num backToTotal = ReturnRepresentation.LOG.toTotalReturn(logReturn);
 
@@ -470,9 +470,9 @@ public class ReturnRepresentationTest {
     @Test
     public void roundTripConversion_Log_FromRateOfReturn() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num original = factory.numOf(0.1200000000000001); // +12% gain as rate of return
+        Num original = factory.numOf(0.1200000000000001); // +12%的收益作为收益率
 
-        // Convert to log and back
+        // 将数据转换为对数形式并反向转换
         Num logReturn = ReturnRepresentation.LOG.toRepresentationFromRateOfReturn(original);
         Num backToRate = ReturnRepresentation.LOG.toRateOfReturn(logReturn);
 
@@ -482,19 +482,19 @@ public class ReturnRepresentationTest {
     @Test
     public void logWorksWithDecimalNumFactory() {
         NumFactory factory = DecimalNumFactory.getInstance();
-        Num totalReturn = factory.numOf(1.12); // +12% gain
+        Num totalReturn = factory.numOf(1.12); // +12% 收益
 
         Num result = ReturnRepresentation.LOG.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(Math.log(1.12), result);
 
-        // Verify it uses the same factory
+        // 验证它使用的是相同的工厂
         assertEquals(factory.getClass(), result.getNumFactory().getClass());
     }
 
     @Test
     public void logNegativeReturns() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(0.85); // -15% loss
+        Num totalReturn = factory.numOf(0.85); // -15% 损失
 
         Num logResult = ReturnRepresentation.LOG.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(Math.log(0.85), logResult);
@@ -506,7 +506,7 @@ public class ReturnRepresentationTest {
     @Test
     public void logZeroReturn() {
         NumFactory factory = DoubleNumFactory.getInstance();
-        Num totalReturn = factory.numOf(1.0); // 0% change
+        Num totalReturn = factory.numOf(1.0); // 0% 变化
 
         Num logResult = ReturnRepresentation.LOG.toRepresentationFromTotalReturn(totalReturn);
         assertNumEquals(0.0, logResult);

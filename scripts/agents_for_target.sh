@@ -8,7 +8,7 @@ if [ -z "$target_glob" ]; then
 fi
 
 workspace_root() {
-  # Prefer git root if available
+  # 如果可用，优先使用git根目录
   if command -v git >/dev/null 2>&1; then
     root="$(git rev-parse --show-toplevel 2>/dev/null || true)"
     if [ -n "$root" ]; then
@@ -17,7 +17,7 @@ workspace_root() {
     fi
   fi
 
-  # Otherwise, walk up looking for common project sentinels
+  # 否则，继续寻找共同的项目指标
   d="$PWD"
   while [ "$d" != "/" ]; do
     if [ -d "$d/.git" ] || \
@@ -33,24 +33,21 @@ workspace_root() {
     d="$(dirname "$d")"
   done
 
-  # Fallback: current directory
+  # 回退：当前目录
   echo "$PWD"
 }
 
 root="$(workspace_root)"
 
-# Find matches under root, including hidden and ignored files,
-# so AGENTS candidates are discovered even in filtered directories.
+# 在根目录下查找匹配项，包括隐藏和被忽略的文件，这样即使在过滤过的目录中也能发现AGENTS候选文件。
 if command -v rg >/dev/null 2>&1; then
   file_listing() {
     rg --files --no-ignore --hidden -g "$target_glob" "$root" 2>/dev/null
   }
 else
-  # Portable fallback: BSD and GNU find both support -name and -path glob matching.
-  # MSYS/Git Bash find emits backslash separators; normalize them so the
-  # upward AGENTS.md walk sees ordinary slash-separated paths.
-  # Path-shaped targets (containing "/") preserve the rg path-input contract
-  # including recursive glob expressions (such as "**").
+  # 可移植的替代方案：BSD和GNU的find都支持-name和-path类型的glob匹配。
+  # MSYS/Git Bash的find命令会输出反斜杠分隔符；请对其进行规范化处理，使AGENTS.md文件中的路径能够以标准的斜杠分隔方式显示。
+  # 路径形式的目标（包含“/”符号）会保留包括递归全局表达式在内的rg路径输入约定（例如“**”）。
   file_listing() {
     case "$target_glob" in
       */*)
@@ -114,7 +111,7 @@ file_listing \
     [ -z "$file" ] && continue
     dir="$(dirname "$file")"
 
-    # Walk upward from the target's directory to the workspace root
+    # 从目标的目录向上移动到工作区根目录
     while :; do
       agents="$dir/AGENTS.md"
       if [ -f "$agents" ]; then

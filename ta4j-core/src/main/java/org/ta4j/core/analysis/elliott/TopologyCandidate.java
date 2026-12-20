@@ -9,19 +9,15 @@ import java.util.Objects;
 import org.ta4j.core.num.Num;
 
 /**
- * One bounded, deterministic topology candidate: a contiguous window of
- * confirmed pivots evaluated against a grammar and direction.
+ * 一个具有确定性的有界拓扑候选：一段连续的已确认转折点，通过语法和方向进行评估。
  *
  * <p>
- * All leg arithmetic stays in the series' own {@link Num} domain so
- * {@code DecimalNum} precision survives every decision comparison; callers that
- * render observations may still narrow to {@code double} for display.
+ * 所有腿部计算都保留在系列自身的 {@link Num} 域中，因此 {@code DecimalNum} 的精度在每次决策比较中都能得到保留；调用者可以在
+ * {@code double} 域中进一步细化观察结果。
  *
- * @param grammar   grammar the window was evaluated against
- * @param direction declared trend direction of the hypothesis
- * @param pivots    contiguous confirmed pivots; {@code grammar.legCount() + 1}
- *                  entries with strictly increasing indices and alternating
- *                  types
+ * @param grammar   语法该窗口的评估对象是
+ * @param direction 假设的声明趋势方向。
+ * @param pivots    连续确认的转折点；{@code grammar.legCount() + 1} 条目，其指数呈严格递增趋势，且类型交替
  */
 record TopologyCandidate(TopologyGrammar grammar, WaveDirection direction, List<ConfirmedPivot> pivots) {
 
@@ -50,21 +46,21 @@ record TopologyCandidate(TopologyGrammar grammar, WaveDirection direction, List<
     }
 
     /**
-     * @return price of the pivot at the start of leg {@code legIndex}
+     * @return {@code legIndex} 阶段支撑点的价格
      */
     Num legStartPrice(final int legIndex) {
         return pivots.get(legIndex).price();
     }
 
     /**
-     * @return price of the pivot at the end of leg {@code legIndex}
+     * @return 第 {@code legIndex} 阶段结束时枢轴点的价格
      */
     Num legEndPrice(final int legIndex) {
         return pivots.get(legIndex + 1).price();
     }
 
     /**
-     * @return signed size of leg {@code legIndex}; positive in trend direction
+     * @return 腿部 {@code legIndex} 的签名大小；趋势为正
      */
     Num legSize(final int legIndex) {
         final Num size = legEndPrice(legIndex).minus(legStartPrice(legIndex));
@@ -72,14 +68,14 @@ record TopologyCandidate(TopologyGrammar grammar, WaveDirection direction, List<
     }
 
     /**
-     * @return index of the first bar spanned by this candidate
+     * @return 该候选指标所覆盖的第一根 K 线的索引
      */
     int startBarIndex() {
         return pivots.get(0).pivotIndex();
     }
 
     /**
-     * @return index of the last bar spanned by this candidate
+     * @return 该候选项覆盖的最后一根 K 线的索引
      */
     int endBarIndex() {
         return pivots.get(pivots.size() - 1).pivotIndex();

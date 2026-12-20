@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Route ta4j correctness events and apply scoped, idempotent GitHub actions."""
+"""路由ta4j，正确处理事件，并应用具有范围的、幂等的GitHub操作。"""
 
 import argparse
 import base64
@@ -141,7 +141,7 @@ def facts(item):
 
 
 def from_relay(run, signal, item):
-    """Use a relay artifact only as a hint tied to GitHub's own run and PR."""
+    """仅将中继构建产物作为与GitHub自身运行和PR相关的提示。"""
     current = facts(item)
     source_repo = (run.get("head_repository") or {}).get("id")
     return (run["event"] == "pull_request" and run["conclusion"] == "success"
@@ -301,7 +301,7 @@ def discoverable(item):
 
 
 def merged_backlog(since, checkpointed):
-    """Eligible merges without checkpoints, with merge and last-update timestamps."""
+    """符合条件的合并操作，无需检查点，且合并和最后更新时间戳已设置。"""
     found = {}
     for page in range(1, DISCOVERY_PAGES + 1):
         batch = api("issues?" + urlencode({"state": "closed", "since": since, "sort": "updated",

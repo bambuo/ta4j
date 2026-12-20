@@ -59,9 +59,8 @@ class WalkForwardConfigAndSplitterTest {
 
     @Test
     void configHashIsCollisionSafeAndDeterministic() {
-        // These two distinct configurations share the same 32-bit canonical
-        // String.hashCode (1586966012), so the previous truncated hash conflated
-        // their experiment identities; the SHA-256 digest must not.
+        // 这两种不同的配置共享相同的 32 位规范字符串 hashCode（1586966012），因此之前的截断哈希值被合并了。
+        // 他们的实验身份；SHA-256 摘要不得为空。
         WalkForwardConfig configA = new WalkForwardConfig(80, 21, 49, 0, 4, 0, 5, List.of(3), 2, List.of(1), 7L);
         WalkForwardConfig configB = new WalkForwardConfig(80, 90, 60, 2, 10, 0, 5, List.of(3), 2, List.of(1), 7L);
 

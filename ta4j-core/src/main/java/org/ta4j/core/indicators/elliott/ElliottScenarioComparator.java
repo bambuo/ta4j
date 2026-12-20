@@ -12,12 +12,10 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Utility for comparing and analyzing Elliott wave scenarios.
+ * 用于比较和分析艾略特波型场景的工具。
  *
  * <p>
- * Use this helper when you need to quantify divergence between scenarios,
- * compute shared invalidation levels, or derive consensus metrics across a
- * scenario set for reporting or strategy logic.
+ * 在您需要量化不同情景之间的差异、计算共享的无效等级，或在一组情景中推导出用于报告或策略逻辑的共识指标时，可以使用这个辅助工具。
  *
  * @since 0.22.0
  */
@@ -26,9 +24,9 @@ public final class ElliottScenarioComparator {
     private final NumFactory numFactory;
 
     /**
-     * Creates a comparator using the specified factory.
+     * 使用指定的工厂方法创建比较器。
      *
-     * @param numFactory factory for numeric operations
+     * @param numFactory 数值运算工厂
      * @since 0.22.0
      */
     public ElliottScenarioComparator(final NumFactory numFactory) {
@@ -36,19 +34,19 @@ public final class ElliottScenarioComparator {
     }
 
     /**
-     * Calculates a divergence score between two scenarios (0.0 - 1.0).
+     * 计算两种情景之间的 divergence 分数（0.0 - 1.0）。
      *
      * <p>
-     * Higher scores indicate more divergent interpretations. The score considers:
+     * 更高的分数表示不同的解释更为多样化。评分考虑因素包括：
      * <ul>
-     * <li>Phase difference (impulsive vs corrective)</li>
-     * <li>Direction (bullish vs bearish)</li>
-     * <li>Structure type</li>
+     * <li>阶段差异（冲动型与修正型）</li>
+     * <li>方向（看涨 vs 看跌）</li>
+     * <li>结构类型。</li>
      * </ul>
      *
-     * @param scenario1 first scenario
-     * @param scenario2 second scenario
-     * @return divergence score (0.0 = identical, 1.0 = completely divergent)
+     * @param scenario1 第一种情景
+     * @param scenario2 第二种情景
+     * @return divergence 得分（0.0 = 相同，1.0 = 完全不同）
      * @since 0.22.0
      */
     public Num divergenceScore(final ElliottScenario scenario1, final ElliottScenario scenario2) {
@@ -58,27 +56,26 @@ public final class ElliottScenarioComparator {
 
         double score = 0.0;
 
-        // Phase divergence (0.0 - 0.4)
+        // 阶段 divergence（0.0 - 0.4）
         if (scenario1.currentPhase() != scenario2.currentPhase()) {
             score += 0.2;
-            // Extra penalty for impulse vs corrective mismatch
+            // 对于冲动型与修正型市场的不匹配，将额外施加惩罚
             if (scenario1.currentPhase().isImpulse() != scenario2.currentPhase().isImpulse()) {
                 score += 0.2;
             }
         }
 
-        // Direction divergence (0.0 - 0.3)
-        // Only compare direction if both scenarios have a known direction
+        // 方向发散（0.0 - 0.3） 只有当两种情景的方向都已知时，才比较方向
         if (scenario1.hasKnownDirection() && scenario2.hasKnownDirection()) {
             if (scenario1.isBullish() != scenario2.isBullish()) {
                 score += 0.3;
             }
         } else {
-            // Unknown direction counts as partial divergence
+            // 未知方向被视为部分背离
             score += 0.15;
         }
 
-        // Type divergence (0.0 - 0.3)
+        // 类型差异（0.0 - 0.3）
         if (scenario1.type() != scenario2.type()) {
             score += 0.15;
             if (scenario1.type().isImpulse() != scenario2.type().isImpulse()) {
@@ -90,18 +87,14 @@ public final class ElliottScenarioComparator {
     }
 
     /**
-     * Finds the shared invalidation price across scenarios with consistent
-     * direction.
+     * 在具有一致方向的多种情况下，找到共同的无效价格。
      *
      * <p>
-     * For bullish scenarios, returns the lowest (most conservative) invalidation.
-     * For bearish scenarios, returns the highest (most conservative) invalidation.
-     * If scenarios have mixed directions (bullish and bearish), returns NaN since
-     * their invalidation levels are not comparable.
+     * 对于看涨情景，返回最低（最保守的）无效值。 在熊市情景中，返回最高（最保守的）无效值。 如果情景具有相反的方向（看涨和看跌），则自无效水平以来的收益
+     * NaN 无法进行比较。
      *
-     * @param scenarios collection of scenarios to analyze
-     * @return shared invalidation price, or NaN if no valid invalidations or mixed
-     *         directions
+     * @param scenarios 一系列用于分析的情景。
+     * @return 如果没有有效的无效值或方向混合，则使用 NaN 表示共同的无效价格
      * @since 0.22.0
      */
     public Num sharedInvalidation(final Collection<ElliottScenario> scenarios) {
@@ -110,7 +103,7 @@ public final class ElliottScenarioComparator {
         }
 
         Num sharedInvalidation = null;
-        Boolean sharedDirection = null; // true = bullish, false = bearish
+        Boolean sharedDirection = null; // true 表示看涨，false 表示看跌
 
         for (final ElliottScenario scenario : scenarios) {
             final Num invalidation = scenario.invalidationPrice();
@@ -118,7 +111,7 @@ public final class ElliottScenarioComparator {
                 continue;
             }
 
-            // Skip scenarios without a known direction
+            // 跳过没有已知方向的场景
             if (!scenario.hasKnownDirection()) {
                 continue;
             }
@@ -126,16 +119,14 @@ public final class ElliottScenarioComparator {
             final boolean bullish = scenario.isBullish();
 
             if (sharedDirection == null) {
-                // First valid scenario establishes the direction
+                // 第一个有效的场景确定了方向
                 sharedDirection = bullish;
                 sharedInvalidation = invalidation;
             } else if (sharedDirection != bullish) {
-                // Mixed directions - invalidation prices are not comparable
+                // 混合方向——无效价格无法比较
                 return NaN;
             } else {
-                // Same direction - compute shared invalidation
-                // For bullish: take the lower (more conservative stop-loss)
-                // For bearish: take the higher (more conservative stop-loss)
+                // 同向——计算共同无效区间。对于看涨行情：采用较低的（更保守的止损点）；对于看跌行情：采用较高的（更保守的止损点）。
                 if (bullish) {
                     sharedInvalidation = sharedInvalidation.min(invalidation);
                 } else {
@@ -148,10 +139,10 @@ public final class ElliottScenarioComparator {
     }
 
     /**
-     * Determines the consensus phase across high-confidence scenarios.
+     * 确定高置信度情景之间的共识阶段。
      *
-     * @param scenarios collection of scenarios
-     * @return agreed-upon phase, or NONE if no consensus
+     * @param scenarios 场景集
+     * @return 已达成共识的阶段，或如果没有共识则设为 NONE
      * @since 0.22.0
      */
     public ElliottPhase consensusPhase(final Collection<ElliottScenario> scenarios) {
@@ -169,7 +160,7 @@ public final class ElliottScenarioComparator {
             if (consensus == null) {
                 consensus = scenario.currentPhase();
             } else if (consensus != scenario.currentPhase()) {
-                return ElliottPhase.NONE; // No consensus
+                return ElliottPhase.NONE; // 没有共识
             }
         }
 
@@ -177,10 +168,10 @@ public final class ElliottScenarioComparator {
     }
 
     /**
-     * Calculates the average confidence across all scenarios.
+     * 计算所有情景中的平均置信度。
      *
-     * @param scenarios collection of scenarios
-     * @return average confidence (0.0 - 1.0)
+     * @param scenarios 场景集
+     * @return 平均置信度（0.0 - 1.0）
      * @since 0.22.0
      */
     public Num averageConfidence(final Collection<ElliottScenario> scenarios) {
@@ -203,10 +194,10 @@ public final class ElliottScenarioComparator {
     }
 
     /**
-     * Checks whether all high-confidence scenarios agree on direction.
+     * 检查所有高置信度情景在方向上是否一致。
      *
-     * @param scenarios collection of scenarios
-     * @return {@code true} if all high-confidence scenarios are same direction
+     * @param scenarios 场景集
+     * @return 如果所有高置信度情景的方向一致，则输出 {@code true}。
      * @since 0.22.0
      */
     public boolean hasDirectionalConsensus(final Collection<ElliottScenario> scenarios) {
@@ -221,7 +212,7 @@ public final class ElliottScenarioComparator {
                 continue;
             }
 
-            // Skip scenarios without a known direction
+            // 跳过没有已知方向的场景
             if (!scenario.hasKnownDirection()) {
                 continue;
             }
@@ -239,15 +230,13 @@ public final class ElliottScenarioComparator {
     }
 
     /**
-     * Computes the bounds (min, max) of all primary targets across scenarios.
+     * 计算所有主要目标在各种情景下的范围（最小值、最大值）。
      *
      * <p>
-     * This returns the span of primary target prices, useful for understanding the
-     * range of potential targets. Note: this is the global min/max, not the
-     * intersection of per-scenario target ranges.
+     * 这返回了主要目标价格的范围，有助于了解潜在目标的范围。注意：这是全局最小值/最大值，而不是每个情景目标范围的交集。
      *
-     * @param scenarios collection of scenarios
-     * @return array of [min, max] for target bounds, or empty if no valid targets
+     * @param scenarios 场景集
+     * @return 目标范围的数组，格式为[最小值, 最大值]，如果没有有效目标，则数组为空。
      * @since 0.22.0
      */
     public Num[] commonTargetRange(final Collection<ElliottScenario> scenarios) {
@@ -281,11 +270,11 @@ public final class ElliottScenarioComparator {
     }
 
     /**
-     * Generates a human-readable comparison summary.
+     * 生成易于理解的比较摘要
      *
-     * @param scenario1 first scenario
-     * @param scenario2 second scenario
-     * @return comparison summary string
+     * @param scenario1 第一种情景
+     * @param scenario2 第二种情景
+     * @return 比较摘要字符串
      * @since 0.22.0
      */
     public String compareSummary(final ElliottScenario scenario1, final ElliottScenario scenario2) {

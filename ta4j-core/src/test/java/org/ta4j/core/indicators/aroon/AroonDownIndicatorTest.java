@@ -26,7 +26,7 @@ public class AroonDownIndicatorTest extends AbstractIndicatorTest<Indicator<Num>
 
     @BeforeEach
     public void init() {
-        // FB, daily, Sept 19, 2017
+        // FB, 每日, 2017 年 9 月 19 日
         data = new MockBarSeriesBuilder().withNumFactory(numFactory).withName("Aroon data").build();
         data.barBuilder().openPrice(168.28).highPrice(169.87).lowPrice(167.15).closePrice(169.64).volume(0).add();
         data.barBuilder().openPrice(168.84).highPrice(169.36).lowPrice(168.20).closePrice(168.71).volume(0).add();

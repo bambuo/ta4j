@@ -26,7 +26,7 @@ import org.ta4j.core.num.NumFactory;
 public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>, Num> {
 
     /**
-     * Pattern index: bars 0-9 adaptive baseline, 10-12 pattern.
+     * K 线形态的索引分布：第 0 至 9 根用于自适应基准，第 10 至 12 根构成形态。
      */
     private static final int PATTERN_INDEX = 12;
 
@@ -38,9 +38,9 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
     public void matchesValidThreeWhiteSoldiers() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 15, 18, 18, 14.9); // index 10: first soldier
-        addBar(series, 16.5, 20, 20, 16); // index 11: second soldier, open inside the first body
-        addBar(series, 18, 22, 22, 17.9); // index 12: third soldier, open inside the second body
+        addBar(series, 15, 18, 18, 14.9); // index 10: 第一个士兵
+        addBar(series, 16.5, 20, 20, 16); // 索引 11：第二士兵，开盘价位于第一波上涨区间之内
+        addBar(series, 18, 22, 22, 17.9); // 索引 12：第三名士兵，开盘位于第二实体内部
 
         assertTrue(new ThreeWhiteSoldiersIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -49,9 +49,9 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
     public void firstSoldierMustBeBullish() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 15, 14, 15.2, 13.8); // index 10: first soldier, bearish, short upper shadow
-        addBar(series, 14.5, 16.5, 16.5, 14); // open inside the first body [14, 15]
-        addBar(series, 15.5, 17, 17, 15.1); // open inside the second body [14.5, 16.5]
+        addBar(series, 15, 14, 15.2, 13.8); // 索引 10：第一名士兵，熊势，上影较短
+        addBar(series, 14.5, 16.5, 16.5, 14); // 开盘价在第一个交易区间内[14, 15]
+        addBar(series, 15.5, 17, 17, 15.1); // 开盘价在第二个区间[14.5, 16.5]内
 
         assertFalse(new ThreeWhiteSoldiersIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -60,7 +60,7 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
     public void firstSoldierMustHaveShortUpperShadow() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 15, 18, 19, 14.9); // index 10: upper shadow 1.0, above 0.1 x 4.0
+        addBar(series, 15, 18, 19, 14.9); // 索引 10：上影线 1.0，高于 0.1 x 4.0
         addBar(series, 16.5, 20, 20, 16);
         addBar(series, 18, 22, 22, 17.9);
 
@@ -72,7 +72,7 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
         addBar(series, 15, 18, 18, 14.9);
-        addBar(series, 18.5, 20, 20, 16); // index 11: open above the first body high 18
+        addBar(series, 18.5, 20, 20, 16); // 索引 11：开盘价高于第一个交易日的较高点 18
         addBar(series, 18, 22, 22, 17.9);
 
         assertFalse(new ThreeWhiteSoldiersIndicator(series).getValue(PATTERN_INDEX));
@@ -83,8 +83,8 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
         addBar(series, 15, 18, 18, 14.9);
-        addBar(series, 16.5, 17.5, 17.5, 16); // index 11: close not above 18
-        addBar(series, 17, 17.8, 17.8, 16.9); // open inside the second body [16.5, 17.5]
+        addBar(series, 16.5, 17.5, 17.5, 16); // 索引 11：收盘价不超过 18
+        addBar(series, 17, 17.8, 17.8, 16.9); // 开盘价在第二个区间[16.5, 17.5]内
 
         assertFalse(new ThreeWhiteSoldiersIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -95,7 +95,7 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
         addBaselineBars(series, 10);
         addBar(series, 15, 18, 18, 14.9);
         addBar(series, 16.5, 20, 20, 16);
-        addBar(series, 20.5, 22, 22, 17.9); // index 12: open above the second body high 20
+        addBar(series, 20.5, 22, 22, 17.9); // 索引 12：开盘价高于第二波体高点的 20 倍
 
         assertFalse(new ThreeWhiteSoldiersIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -106,7 +106,7 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
         addBaselineBars(series, 10);
         addBar(series, 15, 18, 18, 14.9);
         addBar(series, 16.5, 20, 20, 16);
-        addBar(series, 18, 19.5, 19.5, 17.9); // index 12: close not above 20
+        addBar(series, 18, 19.5, 19.5, 17.9); // 索引 12：收盘价不超过 20
 
         assertFalse(new ThreeWhiteSoldiersIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -117,7 +117,7 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
         addBaselineBars(series, 10);
         addBar(series, 15, 18, 18, 14.9);
         addBar(series, 16.5, 20, 20, 16);
-        addBar(series, 18, 22, 22.6, 17.9); // index 12: upper shadow 0.6, above the 0.372 threshold
+        addBar(series, 18, 22, 22.6, 17.9); // index 12: 上影长度达到 0.6，超过 0.372 的阈值
 
         assertFalse(new ThreeWhiteSoldiersIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -126,7 +126,7 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
     public void shortShadowBoundaryIsInclusive() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 15, 18, 18.4, 14.9); // index 10: upper shadow exactly 0.4 = 0.1 x range 4
+        addBar(series, 15, 18, 18.4, 14.9); // 索引 10：上影长度恰好为 0.4，即 0.1 x 范围 4
         addBar(series, 16.5, 20, 20, 16);
         addBar(series, 18, 22, 22, 17.9);
 
@@ -135,14 +135,13 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void signedZeroOpenAtBodyBottomCountsAsContainment() {
-        // The first body bottom is +0.0 and the second soldier opens at -0.0:
-        // numerically equal endpoints must count as containment, which
-        // DoubleNum would otherwise reject because it orders -0.0 below +0.0.
+        // 第一个主体的底部为+0.0，第二个主体从-0.0 开始：
+        // 数值相等的端点必须被视为包含关系，否则 DoubleNum 会拒绝这种排序，因为-0.0 会排在+0.0 的下方。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 0.0, 5, 5, -0.0); // index 10: first soldier, body bottom +0.0
-        addBar(series, -0.0, 6, 6, -1); // index 11: second soldier opens at -0.0
-        addBar(series, 0.5, 7, 7, 0); // index 12: third soldier inside the second body
+        addBar(series, 0.0, 5, 5, -0.0); // 索引 10：第一名士兵，实体下沿 +0.0
+        addBar(series, -0.0, 6, 6, -1); // 索引 11：第二个士兵的开启价格为 -0.0
+        addBar(series, 0.5, 7, 7, 0); // 指数 12：第三支线位于第二实体内
 
         assertTrue(new ThreeWhiteSoldiersIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -152,8 +151,8 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
         addBar(series, 15, 18, 18, 14.9);
-        addBar(series, 16.5, 20, 20, 16); // index 11: second, open inside the first body
-        addBar(series, 16.5, 22, 22, 16.5); // index 12: third, open exactly at the second body low 16.5
+        addBar(series, 16.5, 20, 20, 16); // 索引 11：开盘价位于第一波体内部
+        addBar(series, 16.5, 22, 22, 16.5); // 索引 12：第三，开盘价正好位于第二波下跌的低点 16.5 处。
 
         assertTrue(new ThreeWhiteSoldiersIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -162,7 +161,7 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
     public void contextBeforeBaselineDoesNotChangeResult() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
-            addBar(series, 50, 100, 120, 40); // free context: outside pattern and baseline windows
+            addBar(series, 50, 100, 120, 40); // 自由上下文：外部模式与基线窗口
         }
         addBaselineBars(series, 5);
         addBar(series, 15, 18, 18, 14.9);
@@ -179,7 +178,7 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
         addBar(series, 15, 18, 18, 14.9);
         addBar(series, 16.5, 20, 20, 16);
         addBar(series, 18, 22, 22, 17.9);
-        addBar(series, 50, 100, 120, 40); // outside the pattern window
+        addBar(series, 50, 100, 120, 40); // 超出模式窗口
 
         assertTrue(new ThreeWhiteSoldiersIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -188,9 +187,9 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
     public void falseBeforeWarmUpBoundaryAndTrueAtBoundary() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 5);
-        addBar(series, 15, 18, 18, 14.9); // index 5: first soldier
-        addBar(series, 16.5, 20, 20, 16); // index 6: second soldier
-        addBar(series, 18, 22, 22, 17.9); // index 7: third soldier
+        addBar(series, 15, 18, 18, 14.9); // 索引 5：第一名士兵
+        addBar(series, 16.5, 20, 20, 16); // 索引 6：第二名士兵
+        addBar(series, 18, 22, 22, 17.9); // 索引 7：第三名士兵
 
         ThreeWhiteSoldiersIndicator indicator = new ThreeWhiteSoldiersIndicator(series);
         assertEquals(7, indicator.getCountOfUnstableBars());
@@ -203,11 +202,11 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
     @Test
     public void matchesWithNonZeroBeginIndexAtWarmUpBoundary() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
-        addBaselineBars(series, 10); // indexes 0-9, evicted
-        addBaselineBars(series, 5); // indexes 10-14: baseline of the retained series
-        addBar(series, 15, 18, 18, 14.9); // index 15: first soldier
-        addBar(series, 16.5, 20, 20, 16); // index 16: second soldier
-        addBar(series, 18, 22, 22, 17.9); // index 17: third soldier
+        addBaselineBars(series, 10); // 指数范围 0-9，被驱逐
+        addBaselineBars(series, 5); // 索引 10-14：保留序列的基线
+        addBar(series, 15, 18, 18, 14.9); // 索引 15：第一名士兵
+        addBar(series, 16.5, 20, 20, 16); // 索引 16：第二名士兵
+        addBar(series, 18, 22, 22, 17.9); // 索引 17：第三名士兵
         addBaselineBars(series, 2);
         series.setMaximumBarCount(10);
 
@@ -230,9 +229,8 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
         addBar(series, 15, 18, 18, 14.9);
         addBar(series, 16.5, 20, 20, 16);
         series.addBar(new NonFiniteBar(series.getBar(series.getEndIndex()).getEndTime(), doubleFactory.numOf(18),
-                doubleFactory.numOf(Double.NaN), doubleFactory.numOf(17.9), doubleFactory.numOf(22))); // index 12:
-                                                                                                       // third soldier
-                                                                                                       // with NaN high
+                doubleFactory.numOf(Double.NaN), doubleFactory.numOf(17.9), doubleFactory.numOf(22))); // 索引 12：
+                                                                                                       // 第 NaN 高的第三名士兵
 
         assertFalse(new ThreeWhiteSoldiersIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -244,7 +242,7 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
         addBaselineBars(series, 10);
         series.addBar(new NonFiniteBar(series.getBar(series.getEndIndex()).getEndTime().minus(Duration.ofHours(12)),
                 doubleFactory.numOf(Double.NEGATIVE_INFINITY), doubleFactory.numOf(18), doubleFactory.numOf(14.9),
-                doubleFactory.numOf(18))); // index 10: first soldier with infinite open
+                doubleFactory.numOf(18))); // 索引 10：第一个具有无限开仓的士兵
         addBar(series, 16.5, 20, 20, 16);
         addBar(series, 18, 22, 22, 17.9);
 
@@ -255,10 +253,9 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
     public void nullHighOnSoldierIsNotSoldiersRatherThanThrowing() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 15, 18, 18, 14.9); // index 10: first soldier
-        addBar(series, 16.5, 20, 20, 16); // index 11: second soldier
-        // index 12: third soldier without a high endpoint; the upper-shadow
-        // indicator would dereference the null high before the non-finite guard.
+        addBar(series, 15, 18, 18, 14.9); // index 10: 第一个士兵
+        addBar(series, 16.5, 20, 20, 16); // 索引 11：第二名士兵
+        // 索引 12：第三名士兵没有高端点；上影指标将在非有限保护区内引用空高。
         series.barBuilder().openPrice(18).closePrice(22).highPrice((Num) null).lowPrice(17.9).add();
 
         assertFalse(new ThreeWhiteSoldiersIndicator(series).getValue(PATTERN_INDEX));
@@ -273,7 +270,7 @@ public class ThreeWhiteSoldiersIndicatorTest extends AbstractIndicatorTest<Indic
 
     private void addBaselineBars(BarSeries series, int count) {
         for (int i = 0; i < count; i++) {
-            addBar(series, 10, 12, 13, 9); // bullish, body 2, range 4
+            addBar(series, 10, 12, 13, 9); // 看涨，阳线 2，区间 4
         }
     }
 

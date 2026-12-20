@@ -52,19 +52,18 @@ public class TMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
 
     @Test
     public void testTMAIndicator() {
-        // Create a BarSeries with mock data
+        // 创建一个 BarSeries，使用模拟数据
 
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
                 .build();
 
-        // Create the TMAIndicator with a bar count of 3
+        // 创建一根 K 线数等于 3 的 TMAIndicator。
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
         TMAIndicator tma = new TMAIndicator(closePrice, 3);
         int unstableBars = tma.getCountOfUnstableBars();
 
-        // Validate TMA values
-        // Use manually calculated TMA values for verification
+        // 验证 TMA 值使用手动计算的 TMA 值进行验证
         for (int i = 0; i < unstableBars; i++) {
             assertNumEquals(NaN.NaN, tma.getValue(i));
         }

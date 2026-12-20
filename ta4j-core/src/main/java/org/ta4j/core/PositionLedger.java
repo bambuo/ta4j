@@ -6,12 +6,11 @@ package org.ta4j.core;
 import java.util.List;
 
 /**
- * Deprecated compatibility view of closed and open positions.
- *
+ * 已弃用的兼容视图，包含已平仓和未平仓头寸。
  * <p>
- * Use {@link TradingRecord#getPositions()},
- * {@link TradingRecord#getOpenPositions()}, and
- * {@link TradingRecord#getCurrentPosition()} directly in new code.
+ * 新代码应直接使用
+ * {@link TradingRecord#getPositions()}、{@link TradingRecord#getOpenPositions()}
+ * 和 {@link TradingRecord#getCurrentPosition()}。
  * </p>
  *
  * @since 0.22.2
@@ -20,19 +19,19 @@ import java.util.List;
 public interface PositionLedger {
 
     /**
-     * @return the recorded closed positions
+     * @return 已记录的已平仓头寸
      * @since 0.22.2
      */
     List<Position> getPositions();
 
     /**
-     * @return open positions
+     * @return 未平仓头寸
      * @since 0.22.2
      */
     List<Position> getOpenPositions();
 
     /**
-     * @return the aggregated net open position
+     * @return 汇总后的净持仓
      * @since 0.22.2
      */
     Position getNetOpenPosition();

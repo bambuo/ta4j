@@ -98,7 +98,7 @@ public class VWMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
                     if (index < 14) {
                         assertNumEquals(Double.NaN, actual);
                     } else {
-                        // Linear ramp: EMA lag tends to (1-alpha)/alpha = 6.5.
+                        // 线性斜坡：EMA 滞后趋势通常遵循(1-α)/α = 6.5 的规律。
                         double expected = 100 + index - 6.5 + 6.5 * Math.pow(13d / 15, index - 14);
                         assertNumEquals(expected, actual);
                     }

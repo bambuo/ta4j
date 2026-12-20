@@ -23,76 +23,62 @@ import org.ta4j.core.walkforward.AnchoredExpandingWalkForwardSplitter;
 import org.ta4j.core.walkforward.WalkForwardConfig;
 
 /**
- * A manager for {@link BarSeries} objects used for backtesting. Allows to run a
- * {@link Strategy trading strategy} over the managed bar series.
+ * 用于回测的 {@link BarSeries} 对象的管理器。允许在管理的 K 线序列上运行 {@link Strategy trading
+ * strategy}。
  *
  * <p>
- * The manager borrows the caller's {@link BarSeries} without copying it:
- * strategies, indicators, execution models, and position sizing all observe the
- * same instance, so signals and fills read the same bars. The manager never
- * modifies the series.
+ * 管理者借出调用者的 {@link BarSeries}，但不复制它： 策略、指标、执行模型以及持仓规模都遵循相同的模式，因此信号和成交情况在 K
+ * 线图表上呈现为相同的形态。管理者从不修改这些模式。
  * </p>
  *
  * <p>
- * A run covers the bounds captured when it starts and never trades outside
- * them: execution models and position sizing see the series only up to the
- * run's last index, so a signal on that bar that needs a later bar to fill does
- * not fill, and a position still open at the end stays open for criteria to
- * mark to market or ignore (see
- * {@link org.ta4j.core.analysis.OpenPositionHandling}); wrap the execution
- * model in an {@link ExitOnRunEndModel} to close it at the last close instead.
- * Walk-forward folds always end flat this way. Bars after the window, whether
- * retained past a constrained series' logical end or appended by a live feed,
- * are never used. The manager holds no lock while strategies run, so a live
- * {@link org.ta4j.core.ConcurrentBarSeries} keeps accepting writes and reads
- * from other threads, and bars replaced or evicted inside the run's bounds are
- * observed as they change. Use {@link BacktestExecutor} when a result must be
- * tied to one unchanged window: it fails if the window changes.
+ * 一个交易区间包括其开始时的边界，并且不会超出这些边界进行交易：执行模型和持仓规模仅显示到该交易区间的最后一个索引，因此，如果某个信号需要在之后的一根 K
+ * 线上得到确认，则不会得到确认，而结束时仍然开放的持仓将根据相关分析指标被标记为已上市或忽略（参见
+ * {@link org.ta4j.core.analysis.OpenPositionHandling}）；将执行模型用
+ * {@link ExitOnRunEndModel} 封装，以便在最后一个交易日关闭。 滚动前推的方式总是以这种方式将折部分平展结束。 在窗口之后的 K
+ * 线，无论是被保留在受限序列的逻辑末尾，还是被实时数据补充，都不会被使用。 在策略运行期间，管理员不会持有任何锁，因此一个活跃的
+ * {@link org.ta4j.core.ConcurrentBarSeries} 会持续接收来自其他线程的读写操作，并且在运行范围内，被替换或移除的 K
+ * 线会在其变化时被观察到。 当结果必须与一个不变的窗口相关联时，使用 {@link BacktestExecutor}：如果窗口发生变化，则会出现错误。
  * </p>
  *
  * <p>
- * Default {@code run(...)} overloads create a fresh trading record through this
- * manager's configured {@link TradingRecordFactory}. Existing behavior remains
- * unchanged by default ({@link BaseTradingRecord}), while callers can inject a
- * custom record implementation for unified backtest/live execution paths.
+ * 默认情况下，{@code run(...)} 重载会通过此管理器配置的 {@link TradingRecordFactory}
+ * 创建一个新的交易记录。默认情况下，现有行为保持不变（{@link BaseTradingRecord}），而调用者可以注入自定义记录实现，以实现统一的回测/实时执行路径。
  * </p>
  *
  * <p>
- * Use this class as the default backtest entrypoint when you are evaluating one
- * strategy over one series. For large strategy batches with ranking and runtime
- * telemetry, switch to {@link BacktestExecutor}.
+ * 在评估一个策略在一个系列中的表现时，请将此类作为默认的回测入口。对于具有排名和运行时遥测的大型策略批量处理，请切换到
+ * {@link BacktestExecutor}。
  * </p>
  */
 public class BarSeriesManager {
 
-    /** The logger */
+    /** 记录器 */
     private static final Logger log = LoggerFactory.getLogger(BarSeriesManager.class);
 
-    /** Default trading record factory. */
+    /** 默认的交易记录工厂 */
     private static final TradingRecordFactory DEFAULT_TRADING_RECORD_FACTORY = (tradeType, startIndex, endIndex,
             transactionCostModel, holdingCostModel) -> new BaseTradingRecord(tradeType, startIndex, endIndex,
                     transactionCostModel, holdingCostModel);
 
-    /** The managed bar series */
+    /** 管理型 K 线序列 */
     private final BarSeries barSeries;
 
-    /** The trading cost models */
+    /** 交易成本模型 */
     private final CostModel transactionCostModel;
     private final CostModel holdingCostModel;
 
-    /** The trade execution model to use */
+    /** 要使用的成交模型 */
     private final TradeExecutionModel tradeExecutionModel;
 
-    /** The trading record factory used by default run overloads. */
+    /** 默认使用的交易记录生成工具出现运行过载问题。 */
     private final TradingRecordFactory tradingRecordFactory;
 
     /**
-     * Factory for creating trading records for backtest runs.
+     * 用于为回测运行创建交易记录的工厂
      *
      * <p>
-     * Implementations must return a fresh mutable {@link TradingRecord} for each
-     * invocation. Reusing the same instance across runs causes state leakage
-     * between executions.
+     * 实现必须每次调用时返回一个新的可变的 {@link TradingRecord}。在多个运行过程中重复使用同一个实例会导致状态在多个执行过程中泄漏。
      * </p>
      *
      * @since 0.22.4
@@ -100,14 +86,14 @@ public class BarSeriesManager {
     @FunctionalInterface
     public interface TradingRecordFactory {
         /**
-         * Creates a trading record.
+         * 创建交易记录。
          *
-         * @param tradeType            strategy entry type
-         * @param startIndex           run start index (already clamped)
-         * @param endIndex             run end index (already clamped)
-         * @param transactionCostModel transaction cost model
-         * @param holdingCostModel     holding cost model
-         * @return a new trading record instance for the run
+         * @param tradeType            策略进入类型
+         * @param startIndex           运行起始索引（已固定）
+         * @param endIndex             运行结束索引（已锁定）
+         * @param transactionCostModel 交易成本模型
+         * @param holdingCostModel     持仓成本模型
+         * @return 针对该运行的新交易记录实例。
          * @since 0.22.4
          */
         TradingRecord create(TradeType tradeType, int startIndex, int endIndex, CostModel transactionCostModel,
@@ -115,19 +101,19 @@ public class BarSeriesManager {
     }
 
     /**
-     * Constructor with {@link #tradeExecutionModel} = {@link TradeOnNextOpenModel}.
+     * 构造方法，{@link #tradeExecutionModel} = {@link TradeOnNextOpenModel}。
      *
-     * @param barSeries the bar series to be managed
+     * @param barSeries 需要管理的 K 线序列
      */
     public BarSeriesManager(BarSeries barSeries) {
         this(barSeries, new ZeroCostModel(), new ZeroCostModel(), new TradeOnNextOpenModel());
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries           the bar series to be managed
-     * @param tradeExecutionModel the trade execution model to use
+     * @param barSeries           需要管理的 K 线序列
+     * @param tradeExecutionModel 要使用的成交模型
      * @since 0.22.4
      */
     public BarSeriesManager(BarSeries barSeries, TradeExecutionModel tradeExecutionModel) {
@@ -135,12 +121,11 @@ public class BarSeriesManager {
     }
 
     /**
-     * Constructor with {@link #tradeExecutionModel} = {@link TradeOnNextOpenModel}.
+     * 构造方法，{@link #tradeExecutionModel} = {@link TradeOnNextOpenModel}。
      *
-     * @param barSeries            the bar series to be managed
-     * @param transactionCostModel the cost model for transactions of the asset
-     * @param holdingCostModel     the cost model for holding the asset (e.g.
-     *                             borrowing)
+     * @param barSeries            需要管理的 K 线序列
+     * @param transactionCostModel 该资产交易的成本模型
+     * @param holdingCostModel     持有资产的成本模型（例如） 借款)
      */
     public BarSeriesManager(BarSeries barSeries, CostModel transactionCostModel, CostModel holdingCostModel) {
         this(barSeries, transactionCostModel, holdingCostModel, new TradeOnNextOpenModel(),
@@ -148,12 +133,12 @@ public class BarSeriesManager {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries            the bar series to be managed
-     * @param transactionCostModel the cost model for transactions of the asset
-     * @param holdingCostModel     the cost model for holding asset (e.g. borrowing)
-     * @param tradeExecutionModel  the trade execution model to use
+     * @param barSeries            需要管理的 K 线序列
+     * @param transactionCostModel 该资产交易的成本模型
+     * @param holdingCostModel     持有资产的成本模型（例如，借款）
+     * @param tradeExecutionModel  要使用的成交模型
      */
     public BarSeriesManager(BarSeries barSeries, CostModel transactionCostModel, CostModel holdingCostModel,
             TradeExecutionModel tradeExecutionModel) {
@@ -161,13 +146,13 @@ public class BarSeriesManager {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries            the bar series to be managed
-     * @param transactionCostModel the cost model for transactions of the asset
-     * @param holdingCostModel     the cost model for holding asset (e.g. borrowing)
-     * @param tradeExecutionModel  the trade execution model to use
-     * @param tradingRecordFactory factory for default run overloads
+     * @param barSeries            需要管理的 K 线序列
+     * @param transactionCostModel 该资产交易的成本模型
+     * @param holdingCostModel     持有资产的成本模型（例如，借款）
+     * @param tradeExecutionModel  要使用的成交模型
+     * @param tradingRecordFactory 默认运行过载的工厂设置
      * @since 0.22.4
      */
     @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "The manager borrows the caller's live series so "
@@ -188,9 +173,8 @@ public class BarSeriesManager {
     }
 
     /**
-     * Returns a manager over the same series, cost models and record factory whose
-     * runs end flat: its execution model is wrapped in an {@link ExitOnRunEndModel}
-     * unless it already is one.
+     * 返回一个具有相同系列、成本模型和记录工厂的经理，其运行以平铺方式结束：除非它本身已经是平铺模式，否则其执行模型会被封装在
+     * {@link ExitOnRunEndModel} 中。
      */
     BarSeriesManager exitingOnRunEnd() {
         if (tradeExecutionModel instanceof ExitOnRunEndModel) {
@@ -201,7 +185,7 @@ public class BarSeriesManager {
     }
 
     /**
-     * @return the managed bar series
+     * @return 管理型 K 线序列
      */
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Returns the borrowed caller series by contract; see "
             + "the class Javadoc ownership note.")
@@ -210,81 +194,79 @@ public class BarSeriesManager {
     }
 
     /**
-     * @return the transaction cost model
+     * @return 交易成本模型
      */
     public CostModel getTransactionCostModel() {
         return transactionCostModel;
     }
 
     /**
-     * @return the holding cost model
+     * @return 持仓成本模型
      */
     public CostModel getHoldingCostModel() {
         return holdingCostModel;
     }
 
     /**
-     * Runs the provided strategy over the managed series.
+     * 在管理的序列上执行提供的策略。
      *
-     * Opens the position with the strategy {@link TradeType starting type}.
+     * 使用策略 {@link TradeType starting type} 打开持仓
      *
-     * @return the trading record coming from the run
+     * @return 来自该运行过程的交易记录
      */
     public TradingRecord run(Strategy strategy) {
         return run(strategy, strategy.getStartingType());
     }
 
     /**
-     * Runs the provided strategy over the managed series (from startIndex to
-     * finishIndex).
+     * 在管理过的序列中运行所提供的策略（从 startIndex 到 finishIndex）。
      *
-     * Opens the position with the strategy {@link TradeType starting type}.
+     * 使用策略 {@link TradeType starting type} 打开持仓
      *
-     * @param strategy    the trading strategy to execute (read-only)
-     * @param startIndex  the start index for the run (included)
-     * @param finishIndex the finish index for the run (included)
-     * @return a new trading record populated with the run's trades
+     * @param strategy    要执行的交易策略（只读）
+     * @param startIndex  该运行过程的起始索引（包括在内）
+     * @param finishIndex 运行的完成索引（包括在内）
+     * @return 一个新的交易记录，包含了该运行中的交易
      */
     public TradingRecord run(Strategy strategy, int startIndex, int finishIndex) {
         return run(strategy, strategy.getStartingType(), barSeries.numFactory().one(), startIndex, finishIndex);
     }
 
     /**
-     * Runs the provided strategy over the managed series.
+     * 在管理的序列上执行提供的策略。
      *
-     * Opens the position with a trade of {@link TradeType tradeType}.
+     * 以 {@link TradeType tradeType} 的订单打开持仓。
      *
-     * @param strategy  the trading strategy to execute (read-only)
-     * @param tradeType the {@link TradeType} used to open the position
-     * @return a new trading record populated with the run's trades
+     * @param strategy  要执行的交易策略（只读）
+     * @param tradeType 第 {@link TradeType} 个用于开仓
+     * @return 一个新的交易记录，包含了该运行中的交易
      */
     public TradingRecord run(Strategy strategy, TradeType tradeType) {
         return run(strategy, tradeType, barSeries.numFactory().one());
     }
 
     /**
-     * Runs the provided strategy over the managed series (from startIndex to
-     * finishIndex).
+     * 在管理过的序列中运行所提供的策略（从 startIndex 到 finishIndex）。
      *
-     * Opens the position with a trade of {@link TradeType tradeType}.
+     * 以 {@link TradeType tradeType} 的订单打开持仓。
      *
-     * @param strategy    the trading strategy
-     * @param tradeType   the {@link TradeType} used to open the position
-     * @param startIndex  the start index for the run (included)
-     * @param finishIndex the finish index for the run (included)
-     * @return the trading record coming from the run
+     * @param strategy    交易策略
+     * @param tradeType   第 {@link TradeType} 个用于开仓
+     * @param startIndex  该运行过程的起始索引（包括在内）
+     * @param finishIndex 运行的完成索引（包括在内）
+     * @return 来自该运行过程的交易记录
      */
     public TradingRecord run(Strategy strategy, TradeType tradeType, int startIndex, int finishIndex) {
         return run(strategy, tradeType, barSeries.numFactory().one(), startIndex, finishIndex);
     }
 
     /**
-     * Runs the provided strategy over the managed series.
+     * 在管理的序列上执行提供的策略。
      *
-     * @param strategy  the trading strategy
-     * @param tradeType the {@link TradeType} used to open the position
-     * @param amount    the amount used to open/close the trades
-     * @return the trading record coming from the run
+     * @param strategy  交易策略
+     * @param tradeType 第 {@link TradeType} 个用于开仓
+     * @param amount    用于开仓/平仓的金额
+     * @return 来自该运行过程的交易记录
      */
     public TradingRecord run(Strategy strategy, TradeType tradeType, Num amount) {
         Bounds bounds = currentBounds();
@@ -292,15 +274,14 @@ public class BarSeriesManager {
     }
 
     /**
-     * Runs the provided strategy over the managed series (from startIndex to
-     * finishIndex).
+     * 在管理过的序列中运行所提供的策略（从 startIndex 到 finishIndex）。
      *
-     * @param strategy    the trading strategy
-     * @param tradeType   the {@link TradeType} used to open the trades
-     * @param amount      the amount used to open/close the trades
-     * @param startIndex  the start index for the run (included)
-     * @param finishIndex the finish index for the run (included)
-     * @return the trading record coming from the run
+     * @param strategy    交易策略
+     * @param tradeType   使用 {@link TradeType} 来开启交易
+     * @param amount      用于开仓/平仓的金额
+     * @param startIndex  该运行过程的起始索引（包括在内）
+     * @param finishIndex 运行的完成索引（包括在内）
+     * @return 来自该运行过程的交易记录
      */
     public TradingRecord run(Strategy strategy, TradeType tradeType, Num amount, int startIndex, int finishIndex) {
         Bounds window = clampToCurrentBounds(startIndex, finishIndex);
@@ -309,13 +290,12 @@ public class BarSeriesManager {
     }
 
     /**
-     * Runs the provided strategy over the managed series using a dynamic entry
-     * position sizer.
+     * 使用动态仓位计算器（用于开仓），在所管理的 K 线序列上运行指定策略。
      *
-     * @param strategy      strategy to execute
-     * @param tradeType     the {@link TradeType} used to open the position
-     * @param positionSizer dynamic entry position sizer
-     * @return the trading record coming from the run
+     * @param strategy      待执行的策略
+     * @param tradeType     第 {@link TradeType} 个用于开仓
+     * @param positionSizer 动态仓位计算器（用于开仓）
+     * @return 来自该运行过程的交易记录
      * @since 0.22.9
      */
     public TradingRecord run(Strategy strategy, TradeType tradeType, PositionSizer positionSizer) {
@@ -324,12 +304,11 @@ public class BarSeriesManager {
     }
 
     /**
-     * Runs the provided strategy over the managed series using a dynamic entry
-     * position sizer.
+     * 使用动态仓位计算器（用于开仓），在所管理的 K 线序列上运行指定策略。
      *
-     * @param strategy      strategy to execute
-     * @param positionSizer dynamic entry position sizer
-     * @return the trading record coming from the run
+     * @param strategy      待执行的策略
+     * @param positionSizer 动态仓位计算器（用于开仓）
+     * @return 来自该运行过程的交易记录
      * @since 0.22.9
      */
     public TradingRecord run(Strategy strategy, PositionSizer positionSizer) {
@@ -338,15 +317,13 @@ public class BarSeriesManager {
     }
 
     /**
-     * Runs the provided strategy over the managed series (from startIndex to
-     * finishIndex) using the strategy starting type and a dynamic entry position
-     * sizer.
+     * 使用提供的策略类型以及动态入口持仓设定器，在管理的时间序列（从 startIndex 到 finishIndex）中执行该策略。
      *
-     * @param strategy      strategy to execute
-     * @param positionSizer dynamic entry position sizer
-     * @param startIndex    the start index for the run (included)
-     * @param finishIndex   the finish index for the run (included)
-     * @return the trading record coming from the run
+     * @param strategy      待执行的策略
+     * @param positionSizer 动态仓位计算器（用于开仓）
+     * @param startIndex    该运行过程的起始索引（包括在内）
+     * @param finishIndex   运行的完成索引（包括在内）
+     * @return 来自该运行过程的交易记录
      * @since 0.22.9
      */
     public TradingRecord run(Strategy strategy, PositionSizer positionSizer, int startIndex, int finishIndex) {
@@ -355,15 +332,14 @@ public class BarSeriesManager {
     }
 
     /**
-     * Runs the provided strategy over the managed series (from startIndex to
-     * finishIndex) using a dynamic entry position sizer.
+     * 使用动态开仓持仓确定器，在管理的序列中（从 startIndex 到 finishIndex）执行提供的策略。
      *
-     * @param strategy      strategy to execute
-     * @param tradeType     the {@link TradeType} used to open the position
-     * @param positionSizer dynamic entry position sizer
-     * @param startIndex    the start index for the run (included)
-     * @param finishIndex   the finish index for the run (included)
-     * @return the trading record coming from the run
+     * @param strategy      待执行的策略
+     * @param tradeType     第 {@link TradeType} 个用于开仓
+     * @param positionSizer 动态仓位计算器（用于开仓）
+     * @param startIndex    该运行过程的起始索引（包括在内）
+     * @param finishIndex   运行的完成索引（包括在内）
+     * @return 来自该运行过程的交易记录
      * @since 0.22.9
      */
     public TradingRecord run(Strategy strategy, TradeType tradeType, PositionSizer positionSizer, int startIndex,
@@ -374,18 +350,16 @@ public class BarSeriesManager {
     }
 
     /**
-     * Runs the provided strategy over the managed series using the supplied trading
-     * record.
+     * 使用提供的交易记录，在管理的序列上运行所提供的策略。
      *
      * <p>
-     * This allows callers to backtest with alternate {@link TradingRecord}
-     * implementations (for example a lot-aware {@code BaseTradingRecord}) while
-     * reusing {@link BarSeriesManager}'s execution loop.
+     * 这允许调用者使用不同的 {@link TradingRecord} 实现方式进行回测（例如，具有批量感知功能的
+     * {@code BaseTradingRecord}），同时复用 {@link BarSeriesManager} 的执行循环。
      * </p>
      *
-     * @param strategy      the trading strategy
-     * @param tradingRecord the trading record instance to mutate
-     * @return the supplied trading record after execution
+     * @param strategy      交易策略
+     * @param tradingRecord 需要修改的交易记录实例
+     * @return 执行后的提供交易记录
      * @since 0.22.4
      */
     public TradingRecord run(Strategy strategy, TradingRecord tradingRecord) {
@@ -393,13 +367,12 @@ public class BarSeriesManager {
     }
 
     /**
-     * Runs the provided strategy over the managed series using the supplied trading
-     * record.
+     * 使用提供的交易记录，在管理的序列上运行所提供的策略。
      *
-     * @param strategy      the trading strategy
-     * @param tradingRecord the trading record instance to mutate
-     * @param amount        the amount used to open/close the trades
-     * @return the supplied trading record after execution
+     * @param strategy      交易策略
+     * @param tradingRecord 需要修改的交易记录实例
+     * @param amount        用于开仓/平仓的金额
+     * @return 执行后的提供交易记录
      * @since 0.22.4
      */
     public TradingRecord run(Strategy strategy, TradingRecord tradingRecord, Num amount) {
@@ -408,23 +381,20 @@ public class BarSeriesManager {
     }
 
     /**
-     * Runs the provided strategy over the managed series using the supplied trading
-     * record (from startIndex to finishIndex).
+     * 使用提供的交易记录（从 startIndex 到 finishIndex），在管理的序列上执行所提供的策略。
      *
      * <p>
-     * <strong>Thread safety:</strong> This {@code BarSeriesManager.run(...)}
-     * overload mutates the supplied {@link TradingRecord}. Callers must ensure
-     * exclusive access to that record, or synchronize externally, while the run is
-     * executing. Concurrent reads or writes against the same {@link TradingRecord}
-     * during execution lead to undefined behavior.
+     * <strong>线程安全：</strong> 这个 {@code BarSeriesManager.run(...)} 重载会修改提供的
+     * {@link TradingRecord}。调用者必须确保在该记录访问期间具有独占访问权限，或者在程序执行过程中进行外部同步。在程序执行过程中对同一个
+     * {@link TradingRecord} 进行并发读写会导致未定义的行为。
      * </p>
      *
-     * @param strategy      the trading strategy
-     * @param tradingRecord the trading record instance to mutate
-     * @param amount        the amount used to open/close the trades
-     * @param startIndex    the start index for the run (included)
-     * @param finishIndex   the finish index for the run (included)
-     * @return the supplied trading record after execution
+     * @param strategy      交易策略
+     * @param tradingRecord 需要修改的交易记录实例
+     * @param amount        用于开仓/平仓的金额
+     * @param startIndex    该运行过程的起始索引（包括在内）
+     * @param finishIndex   运行的完成索引（包括在内）
+     * @return 执行后的提供交易记录
      * @since 0.22.4
      */
     public TradingRecord run(Strategy strategy, TradingRecord tradingRecord, Num amount, int startIndex,
@@ -434,13 +404,12 @@ public class BarSeriesManager {
     }
 
     /**
-     * Runs the provided strategy over the managed series using a dynamic entry
-     * position sizer and a supplied trading record.
+     * 使用动态开仓持仓确定器和提供的交易记录，在管理的序列上执行所提供的策略。
      *
-     * @param strategy      strategy to execute
-     * @param tradingRecord the trading record instance to mutate
-     * @param positionSizer dynamic entry position sizer
-     * @return the supplied trading record after execution
+     * @param strategy      待执行的策略
+     * @param tradingRecord 需要修改的交易记录实例
+     * @param positionSizer 动态仓位计算器（用于开仓）
+     * @return 执行后的提供交易记录
      * @since 0.22.9
      */
     public TradingRecord run(Strategy strategy, TradingRecord tradingRecord, PositionSizer positionSizer) {
@@ -449,16 +418,14 @@ public class BarSeriesManager {
     }
 
     /**
-     * Runs the provided strategy over the managed series (from startIndex to
-     * finishIndex) using a supplied trading record and dynamic entry position
-     * sizer.
+     * 使用提供的交易记录以及动态开仓持仓指标，在管理的序列中（从 startIndex 到 finishIndex）执行所提供的策略。
      *
-     * @param strategy      strategy to execute
-     * @param tradingRecord the trading record instance to mutate
-     * @param positionSizer dynamic entry position sizer
-     * @param startIndex    the start index for the run (included)
-     * @param finishIndex   the finish index for the run (included)
-     * @return the supplied trading record after execution
+     * @param strategy      待执行的策略
+     * @param tradingRecord 需要修改的交易记录实例
+     * @param positionSizer 动态仓位计算器（用于开仓）
+     * @param startIndex    该运行过程的起始索引（包括在内）
+     * @param finishIndex   运行的完成索引（包括在内）
+     * @return 执行后的提供交易记录
      * @since 0.22.9
      */
     public TradingRecord run(Strategy strategy, TradingRecord tradingRecord, PositionSizer positionSizer,
@@ -467,8 +434,7 @@ public class BarSeriesManager {
     }
 
     /**
-     * Reads the logical bounds under one read scope so a concurrent eviction or
-     * append cannot pair a begin index with a different revision's end index.
+     * 在一个读取范围内读取逻辑边界，以防止并发的驱逐或追加操作将开始索引与不同修订版本的结束索引配对。
      */
     private Bounds currentBounds() {
         return barSeries.withReadLock(() -> new Bounds(barSeries.getBeginIndex(), barSeries.getEndIndex()));
@@ -478,10 +444,8 @@ public class BarSeriesManager {
     }
 
     /**
-     * Clamps a requested run window to the current series bounds. Default runs
-     * create their record and iterate with this one window, so a bar appended or
-     * evicted while the record is created cannot give the record and the run
-     * different windows.
+     * 将请求的运行窗口限制在当前序列的边界内。默认的运行时，会创建记录并在这个窗口内迭代，因此，在创建记录时，被添加或移除的 K
+     * 线可能会导致记录和运行出现不同的窗口。
      */
     private Bounds clampToCurrentBounds(int startIndex, int finishIndex) {
         Bounds bounds = currentBounds();
@@ -498,12 +462,11 @@ public class BarSeriesManager {
     }
 
     /**
-     * Executes walk-forward testing for one strategy using the strategy starting
-     * trade type and unit amount.
+     * 执行针对一种策略的滚动前推测试，使用该策略的起始交易类型和单位金额。
      *
-     * @param strategy strategy to execute
-     * @param config   walk-forward configuration
-     * @return walk-forward execution result
+     * @param strategy 待执行的策略
+     * @param config   滚动前推配置
+     * @return 滚动前推执行结果
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutionResult runWalkForward(Strategy strategy, WalkForwardConfig config) {
@@ -513,13 +476,12 @@ public class BarSeriesManager {
     }
 
     /**
-     * Executes walk-forward testing for one strategy using the provided entry trade
-     * type and unit amount.
+     * 使用提供的开仓交易类型和单位金额，对一个策略执行滚动前推的测试。
      *
-     * @param strategy  strategy to execute
-     * @param tradeType trade type used to open positions
-     * @param config    walk-forward configuration
-     * @return walk-forward execution result
+     * @param strategy  待执行的策略
+     * @param tradeType 开仓交易类型
+     * @param config    滚动前推配置
+     * @return 滚动前推执行结果
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutionResult runWalkForward(Strategy strategy, TradeType tradeType,
@@ -529,13 +491,13 @@ public class BarSeriesManager {
     }
 
     /**
-     * Executes walk-forward testing for one strategy with explicit amount.
+     * 执行带明确金额的滚动前推测试。
      *
-     * @param strategy  strategy to execute
-     * @param tradeType trade type used to open positions
-     * @param amount    amount used to open/close trades
-     * @param config    walk-forward configuration
-     * @return walk-forward execution result
+     * @param strategy  待执行的策略
+     * @param tradeType 开仓交易类型
+     * @param amount    用于开仓/平仓的金额
+     * @param config    滚动前推配置
+     * @return 滚动前推执行结果
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutionResult runWalkForward(Strategy strategy, TradeType tradeType, Num amount,
@@ -544,14 +506,13 @@ public class BarSeriesManager {
     }
 
     /**
-     * Executes walk-forward testing for one strategy using the provided entry trade
-     * type and dynamic entry position sizer.
+     * 使用提供的开仓交易类型和动态未平仓头寸规划器，对一个策略执行滚动前推的测试。
      *
-     * @param strategy      strategy to execute
-     * @param tradeType     trade type used to open positions
-     * @param positionSizer dynamic entry position sizer
-     * @param config        walk-forward configuration
-     * @return walk-forward execution result
+     * @param strategy      待执行的策略
+     * @param tradeType     开仓交易类型
+     * @param positionSizer 动态仓位计算器（用于开仓）
+     * @param config        滚动前推配置
+     * @return 滚动前推执行结果
      * @since 0.22.9
      */
     public StrategyWalkForwardExecutionResult runWalkForward(Strategy strategy, TradeType tradeType,
@@ -560,13 +521,12 @@ public class BarSeriesManager {
     }
 
     /**
-     * Executes walk-forward testing for one strategy with a dynamic entry position
-     * sizer.
+     * 对一个策略执行滚动前推的测试，该策略采用动态未平仓头寸器。
      *
-     * @param strategy      strategy to execute
-     * @param positionSizer dynamic entry position sizer
-     * @param config        walk-forward configuration
-     * @return walk-forward execution result
+     * @param strategy      待执行的策略
+     * @param positionSizer 动态仓位计算器（用于开仓）
+     * @param config        滚动前推配置
+     * @return 滚动前推执行结果
      * @since 0.22.9
      */
     public StrategyWalkForwardExecutionResult runWalkForward(Strategy strategy, PositionSizer positionSizer,
@@ -576,15 +536,14 @@ public class BarSeriesManager {
     }
 
     /**
-     * Executes walk-forward testing for one strategy with optional per-fold
-     * progress updates.
+     * 执行一种策略的滚动前推测试，可选择性地提供每个折阶段的进展更新。
      *
-     * @param strategy         strategy to execute
-     * @param tradeType        trade type used to open positions
-     * @param amount           amount used to open/close trades
-     * @param config           walk-forward configuration
-     * @param progressCallback optional callback receiving completed fold count
-     * @return walk-forward execution result
+     * @param strategy         待执行的策略
+     * @param tradeType        开仓交易类型
+     * @param amount           用于开仓/平仓的金额
+     * @param config           滚动前推配置
+     * @param progressCallback 可选的回调函数，接收已完成的折数
+     * @return 滚动前推执行结果
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutionResult runWalkForward(Strategy strategy, TradeType tradeType, Num amount,
@@ -595,15 +554,14 @@ public class BarSeriesManager {
     }
 
     /**
-     * Executes walk-forward testing for one strategy with dynamic entry amount
-     * provider and optional per-fold progress updates.
+     * 执行针对一种策略的滚动前推测试，该策略使用动态开仓量提供程序，并且可以选择每轮进展更新。
      *
-     * @param strategy         strategy to execute
-     * @param tradeType        trade type used to open positions
-     * @param positionSizer    dynamic entry position sizer
-     * @param config           walk-forward configuration
-     * @param progressCallback optional callback receiving completed fold count
-     * @return walk-forward execution result
+     * @param strategy         待执行的策略
+     * @param tradeType        开仓交易类型
+     * @param positionSizer    动态仓位计算器（用于开仓）
+     * @param config           滚动前推配置
+     * @param progressCallback 可选的回调函数，接收已完成的折数
+     * @return 滚动前推执行结果
      * @since 0.22.9
      */
     public StrategyWalkForwardExecutionResult runWalkForward(Strategy strategy, TradeType tradeType,
@@ -625,20 +583,15 @@ public class BarSeriesManager {
     }
 
     /**
-     * Runs the strategy over {@code [startIndex, finishIndex]}, clamped to the
-     * series bounds when the run starts. Execution models and sizing see the series
-     * only through that window, so no trade is ever placed after it: a position
-     * still open at the window end stays open for criteria to handle through their
-     * open-position policy, instead of being closed with prices the window never
-     * saw.
+     * 在 {@code [startIndex, finishIndex]}
+     * 期间运行策略，在运行开始时限制策略在序列边界内执行。执行模型和规模仅在那个窗口期间对序列可见，因此在窗口结束后的任何时间都不会进行任何交易：在窗口结束处仍然开放的持仓将根据其未平仓头寸政策继续保留，而不是以窗口从未见过的价格关闭。
      */
     private TradingRecord run(Strategy strategy, TradingRecord tradingRecord, int startIndex, int finishIndex,
             AmountResolver amountResolver, boolean skipZeroEntries) {
         Objects.requireNonNull(strategy, "strategy");
         Objects.requireNonNull(tradingRecord, "tradingRecord");
         Objects.requireNonNull(amountResolver, "amountResolver");
-        // Both bounds come from one read scope, so an eviction between them
-        // cannot pair a stale begin with a newer end.
+        // 两个边界都来自同一个读取范围，因此它们之间的移除操作无法将一个过期的开始值与一个更新的结束值配对。
         Bounds bounds = currentBounds();
         int runBeginIndex = Math.max(startIndex, bounds.begin());
         int runEndIndex = Math.min(finishIndex, bounds.end());
@@ -656,7 +609,7 @@ public class BarSeriesManager {
                     lastProcessedIndex = i;
                     runSeries.markBarProcessed();
                     tradeExecutionModel.onBar(i, tradingRecord, runSeries);
-                    // For each bar between both indexes...
+                    // 在这两个索引之间的每个时间段……
                     if (strategy.shouldOperate(i, tradingRecord)) {
                         Num amount = amountResolver.amount(i, runSeries);
                         if (skipZeroEntries && tradingRecord.isClosed() && amount.isZero()) {
@@ -676,7 +629,7 @@ public class BarSeriesManager {
         }
     }
 
-    /** Resolves the amount for an operation at an index of the run window. */
+    /** 解决了在运行窗口的索引下操作的金额问题。 */
     @FunctionalInterface
     private interface AmountResolver {
         Num amount(int index, BarSeries runSeries);

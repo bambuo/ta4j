@@ -17,15 +17,11 @@ import org.ta4j.core.indicators.elliott.ElliottRatio.RatioType;
 import org.ta4j.core.num.Num;
 
 /**
- * Aggregates Fibonacci ratio and channel alignment checks into a confluence
- * score suitable for trading rules.
+ * 将斐波那契比率和通道对齐检查结果汇总到适合交易规则的汇合评分中。
  *
  * <p>
- * The score increases when the current price is near multiple Fibonacci
- * retracement/extension levels and aligned with the projected Elliott channel.
- * Use this indicator to filter entries to areas where multiple Elliott
- * relationships agree, typically alongside {@link ElliottRatioIndicator} and
- * {@link ElliottChannelIndicator}.
+ * 当当前价格接近多个斐波那契回调/延伸水平，并且与预测的艾略特通道一致时，得分会增加。 使用此指标来过滤那些多个艾略特关系一致的条目，通常结合
+ * {@link ElliottRatioIndicator} 和 {@link ElliottChannelIndicator} 一起使用。
  *
  * @since 0.22.0
  */
@@ -44,12 +40,11 @@ public class ElliottConfluenceIndicator extends CachedIndicator<Num> {
     private final Num minimumScore;
 
     /**
-     * Builds an indicator with default Fibonacci levels, 0.05 absolute tolerance
-     * and a minimum score of 2.
+     * 构建一个具有默认斐波那契级别的指标，绝对容差为 0.05，最小得分至少为 2。
      *
-     * @param priceIndicator   price reference (typically close price)
-     * @param ratioIndicator   ratio detector
-     * @param channelIndicator channel detector
+     * @param priceIndicator   价格参考（通常为收盘价）
+     * @param ratioIndicator   比率检测器
+     * @param channelIndicator 通道检测器
      * @since 0.22.0
      */
     public ElliottConfluenceIndicator(final Indicator<Num> priceIndicator, final ElliottRatioIndicator ratioIndicator,
@@ -58,16 +53,16 @@ public class ElliottConfluenceIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Builds an indicator using custom ratios, tolerances and minimum score.
+     * 使用自定义比例、公差和最小得分来构建指标。
      *
-     * @param priceIndicator    price reference (typically close price)
-     * @param ratioIndicator    ratio detector
-     * @param channelIndicator  channel detector
-     * @param retracementLevels retracement targets to inspect
-     * @param extensionLevels   extension targets to inspect
-     * @param ratioTolerance    absolute tolerance around ratio targets
-     * @param channelTolerance  absolute tolerance applied to channel containment
-     * @param minimumScore      minimum confluence score considered a match
+     * @param priceIndicator    价格参考（通常为收盘价）
+     * @param ratioIndicator    比率检测器
+     * @param channelIndicator  通道检测器
+     * @param retracementLevels 需要检查的反弹目标
+     * @param extensionLevels   需要检查的扩展目标
+     * @param ratioTolerance    比例目标周围的绝对容忍度
+     * @param channelTolerance  应用于通道包容的绝对容忍度。
+     * @param minimumScore      被视为匹配的最小融合得分
      * @since 0.22.0
      */
     public ElliottConfluenceIndicator(final Indicator<Num> priceIndicator, final ElliottRatioIndicator ratioIndicator,
@@ -185,9 +180,8 @@ public class ElliottConfluenceIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param index bar index
-     * @return {@code true} when the cached confluence score meets or exceeds the
-     *         configured minimum score
+     * @param index K 线索引
+     * @return {@code true} 当缓存的关联得分达到或超过配置的最低得分时
      * @since 0.22.0
      */
     public boolean isConfluent(final int index) {

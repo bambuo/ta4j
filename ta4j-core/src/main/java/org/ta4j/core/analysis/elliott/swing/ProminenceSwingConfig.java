@@ -4,23 +4,18 @@
 package org.ta4j.core.analysis.elliott.swing;
 
 /**
- * Configuration for causal price-prominence swing detection.
+ * 因果价格突出性波段检测的配置。
  *
  * <p>
- * Prominence measures how far a candidate peak or trough stands above or below
- * the surrounding local baselines. The search is bounded by
- * {@code lookbackBars}; {@code confirmationBars} controls how much right-side
- * evidence is required before a candidate is reported. Near the start of a
- * series, detection uses the available partial baseline once at least one bar
- * is present on each side of the candidate; {@code lookbackBars} is an upper
- * bound, not a required warm-up window.
+ * 显著性衡量候选峰值或谷底相对于周围局部基线的高度，即高于或低于该基线。 搜索范围被限制在 {@code lookbackBars} 以内；
+ * {@code confirmationBars} 控制在报告候选项之前需要多少右侧证据。 在系列分析的初始阶段，检测会在候选对象的两侧各出现至少一根 K
+ * 线时，使用现有的部分基线进行识别； {@code lookbackBars} 是一个上限，而不是必需的预热窗口。
  *
- * @param lookbackBars     maximum bars searched on either side for the local
- *                         baseline
- * @param confirmationBars required bars after the candidate
- * @param allowedEqualBars maximum additional equal bars in a plateau
- * @param atrPeriod        ATR period used by the default prominence threshold
- * @param minAtrProminence minimum prominence as an ATR multiple
+ * @param lookbackBars     在两侧的最大 K 线中寻找局部基线。
+ * @param confirmationBars 候选者之后所需的 K 线
+ * @param allowedEqualBars 高原区的最大额外 K 线
+ * @param atrPeriod        默认的重要性阈值所使用的 ATR 周期
+ * @param minAtrProminence 作为 ATR 倍数的最小突出度
  * @since 0.23.1
  */
 public record ProminenceSwingConfig(int lookbackBars, int confirmationBars, int allowedEqualBars, int atrPeriod,
@@ -51,10 +46,9 @@ public record ProminenceSwingConfig(int lookbackBars, int confirmationBars, int 
     }
 
     /**
-     * Returns the balanced default profile.
+     * 返回平衡默认配置。
      *
-     * @return 20-bar bounded search, three confirmation bars, and one-ATR minimum
-     *         prominence
+     * @return 20 根 K 线限制区间搜索，三个确认 K 线，以及一个 ATR 最小 prominence
      * @since 0.23.1
      */
     public static ProminenceSwingConfig defaults() {

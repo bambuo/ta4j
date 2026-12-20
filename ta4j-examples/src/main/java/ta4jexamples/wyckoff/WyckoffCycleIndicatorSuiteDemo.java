@@ -15,21 +15,20 @@ import org.ta4j.core.indicators.wyckoff.WyckoffPhase;
 import ta4jexamples.datasources.CsvFileBarSeriesDataSource;
 
 /**
- * Demonstrates Wyckoff cycle indicator-suite and one-shot analysis entry
- * points.
+ * 演示 Wyckoff 周期指标套件和一次性分析入场点。
  */
 public final class WyckoffCycleIndicatorSuiteDemo {
 
     private static final Logger LOG = LogManager.getLogger(WyckoffCycleIndicatorSuiteDemo.class);
 
     /**
-     * Creates a new WyckoffCycleIndicatorSuiteDemo instance.
+     * 创建一个新的 WyckoffCycleIndicatorSuiteDemo 实例。
      */
     private WyckoffCycleIndicatorSuiteDemo() {
     }
 
     /**
-     * Executes the demo entry point.
+     * 执行演示性进入点
      */
     public static void main(String[] args) {
         BarSeries series = CsvFileBarSeriesDataSource.loadSeriesFromFile();

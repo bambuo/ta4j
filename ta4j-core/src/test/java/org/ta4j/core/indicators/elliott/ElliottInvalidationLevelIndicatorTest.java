@@ -25,7 +25,7 @@ class ElliottInvalidationLevelIndicatorTest {
 
         Num invalidation = indicator.getValue(0);
 
-        // With no scenarios, invalidation returns NaN - check via Num API
+        // 没有情景时，无效化返回 NaN - 通过 Num API 检查
         assertThat(Num.isNaNOrNull(invalidation)).isTrue();
     }
 
@@ -39,7 +39,7 @@ class ElliottInvalidationLevelIndicatorTest {
 
         Num invalidation = indicator.getValue(series.getEndIndex());
 
-        // Should be primary scenario's invalidation or NaN
+        // 应该是主要情景的无效化或 NaN
         assertThat(invalidation).isNotNull();
     }
 
@@ -64,10 +64,9 @@ class ElliottInvalidationLevelIndicatorTest {
         ElliottInvalidationLevelIndicator indicator = new ElliottInvalidationLevelIndicator(scenarioIndicator,
                 ElliottInvalidationLevelIndicator.InvalidationMode.CONSERVATIVE);
 
-        // Bearish invalidation levels (105, 108) and a bullish level (100):
-        // folding them under the first scenario's direction used to return 100.
-        // Per-direction folds with a close reference of 103 must select the
-        // tightest bearish level 105 (distance 2 vs distance 3 for bullish).
+        // 空头确认失效水平（105, 108）和看涨水平（100）：
+        // 在第一个场景的指导下，将它们折叠起来，通常用于返回 100。
+        // 当方向性指标接近 103 时，必须选择最紧的下跌级别 105（对于看涨情况，选择距离 2 与距离 3 之间的差值）。
         NumFactory numFactory = series.numFactory();
         ElliottScenarioSet set = ElliottScenarioSet.of(List.of(scenario("bearish-tight", false, 105, 0.9, numFactory),
                 scenario("bullish", true, 100, 0.85, numFactory),
@@ -86,9 +85,9 @@ class ElliottInvalidationLevelIndicatorTest {
         ElliottInvalidationLevelIndicator indicator = new ElliottInvalidationLevelIndicator(scenarioIndicator,
                 ElliottInvalidationLevelIndicator.InvalidationMode.AGGRESSIVE);
 
-        // Folding all scenarios under the first scenario's direction used to
+        // 将所有情景都置于第一个情景的指挥下
         // return 100; per-direction folds with a close reference of 103 must
-        // select the widest bearish level 108 (distance 5 vs distance 3).
+        // 选择最宽的下跌级别 108（距离 5 与距离 3）。
         NumFactory numFactory = series.numFactory();
         ElliottScenarioSet set = ElliottScenarioSet.of(List.of(scenario("bullish", true, 100, 0.9, numFactory),
                 scenario("bearish-tight", false, 105, 0.85, numFactory),
@@ -119,7 +118,7 @@ class ElliottInvalidationLevelIndicatorTest {
         ElliottScenarioIndicator scenarioIndicator = new ElliottScenarioIndicator(swingIndicator);
         ElliottInvalidationLevelIndicator indicator = new ElliottInvalidationLevelIndicator(scenarioIndicator);
 
-        // Check returns boolean without throwing
+        // 检查返回结果是否为布尔值，且不会抛出异常
         boolean invalidated = indicator.isInvalidated(series.getEndIndex(), series.numFactory().numOf(50));
 
         assertThat(invalidated).isIn(true, false);
@@ -134,7 +133,7 @@ class ElliottInvalidationLevelIndicatorTest {
 
         Num distance = indicator.distanceToInvalidation(series.getEndIndex(), series.numFactory().numOf(120));
 
-        // Returns a valid distance or NaN
+        // 返回一个有效距离或 NaN
         assertThat(distance).isNotNull();
     }
 
@@ -145,20 +144,18 @@ class ElliottInvalidationLevelIndicatorTest {
         ElliottScenarioSet set = ElliottScenarioSet.of(List.of(scenario("bullish", true, 100, 0.9, numFactory),
                 scenario("bearish-tight", false, 105, 0.85, numFactory)), 0);
 
-        // CONSERVATIVE selects the bearish level 105, which sits above the close
-        // of 103: the distance is 2, not the -2 derived from the primary
-        // scenario's bullish direction.
+        // 保守派选择了 105 这个下跌水平，该水平高于 103 的收盘点：两者之间的差距是 2，而不是从主要情景的看涨方向得出的-2。
         ElliottInvalidationLevelIndicator conservative = new ElliottInvalidationLevelIndicator(
                 new StubScenarioIndicator(set, series),
                 ElliottInvalidationLevelIndicator.InvalidationMode.CONSERVATIVE);
         assertThat(conservative.distanceToInvalidation(0, numFactory.numOf(103))).isEqualTo(numFactory.numOf(2));
 
-        // PRIMARY uses the bullish primary level 100 below the price: distance 3.
+        // PRIMARY 使用看涨的主要水平 100，低于当前价格：距离 3。
         ElliottInvalidationLevelIndicator primary = new ElliottInvalidationLevelIndicator(
                 new StubScenarioIndicator(set, series), ElliottInvalidationLevelIndicator.InvalidationMode.PRIMARY);
         assertThat(primary.distanceToInvalidation(0, numFactory.numOf(103))).isEqualTo(numFactory.numOf(3));
 
-        // Degenerate: the selected bearish level equals the current price.
+        // 退化：选定的空头水平等于当前价格。
         ElliottScenarioSet equalSet = ElliottScenarioSet.of(List.of(scenario("bullish", true, 100, 0.9, numFactory),
                 scenario("bearish-equal", false, 103, 0.85, numFactory)), 0);
         ElliottInvalidationLevelIndicator equal = new ElliottInvalidationLevelIndicator(
@@ -171,9 +168,7 @@ class ElliottInvalidationLevelIndicatorTest {
     void distanceToInvalidationReportsNegativeWhenSelectedSideIsCrossed() {
         BarSeries series = seriesWithClose(103);
         NumFactory numFactory = series.numFactory();
-        // Single bullish scenario: both folded modes select its level 100. With
-        // the price at 90 the bullish boundary has been crossed, so the distance
-        // must be negative (-10) instead of being re-read as a bearish +10.
+        // 单一看涨情景：两种折叠模式都选择其等级为 100。当价格为 90 时，已经突破了看涨的边界，因此差值必须是负数（-10），而不是重新解读为看跌的+10。
         ElliottScenarioSet set = ElliottScenarioSet.of(List.of(scenario("bullish", true, 100, 0.9, numFactory)), 0);
 
         ElliottInvalidationLevelIndicator conservative = new ElliottInvalidationLevelIndicator(
@@ -239,8 +234,7 @@ class ElliottInvalidationLevelIndicatorTest {
     }
 
     /**
-     * Stub scenario indicator serving a fixed scenario set, preserving the set
-     * across the defensive copy made by {@link ElliottInvalidationLevelIndicator}.
+     * 固定场景设置下的 Stub 场景指标，保留在 {@link ElliottInvalidationLevelIndicator} 生成的防御副本中。
      */
     private static final class StubScenarioIndicator extends ElliottScenarioIndicator {
 

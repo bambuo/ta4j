@@ -8,24 +8,24 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Cross indicator.
+ * 交叉指标。
  *
  * <p>
- * Boolean indicator that monitors the crossing of two indicators.
+ * 一个布尔指标，用于监控两个指标的交叉情况。
  */
 public class CrossIndicator extends CachedIndicator<Boolean> {
 
-    /** Upper indicator */
+    /** 上轨指标 */
     private final Indicator<Num> up;
 
-    /** Lower indicator */
+    /** 下轨指标 */
     private final Indicator<Num> low;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param up  the upper indicator
-     * @param low the lower indicator
+     * @param up  上方的指标
+     * @param low 下方的指标
      */
     public CrossIndicator(Indicator<Num> up, Indicator<Num> low) {
         super(up.getBarSeries(), up, low);
@@ -57,12 +57,12 @@ public class CrossIndicator extends CachedIndicator<Boolean> {
         return unstableBoundary + 1;
     }
 
-    /** @return the initial lower indicator */
+    /** @return 初始下界指标 */
     public Indicator<Num> getLow() {
         return low;
     }
 
-    /** @return the initial upper indicator */
+    /** @return 初始上界指标 */
     public Indicator<Num> getUp() {
         return up;
     }

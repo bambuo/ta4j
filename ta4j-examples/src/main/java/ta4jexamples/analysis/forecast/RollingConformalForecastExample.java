@@ -19,13 +19,10 @@ import org.ta4j.core.indicators.helpers.LogReturnIndicator;
 import ta4jexamples.datasources.JsonFileBarSeriesDataSource;
 
 /**
- * Runs an analog return forecast and rolling conformal calibration over an
- * ossified BTC-USD daily series.
+ * 在固定的 BTC-USD 日线图上，运行模拟收益率预测和滚动的符合性校准。
  *
  * <p>
- * The example keeps modeling and calibration separate: analog neighbors form
- * the empirical base distribution, while the conformal wrapper uses only
- * matured five-day forecast errors to widen its tails.
+ * 该示例将建模和校准分开处理：模拟邻居构成经验基础分布，而共形包装器则仅使用成熟的五天预测误差来扩展其尾部。
  *
  * @since 0.23.1
  */
@@ -38,10 +35,9 @@ public final class RollingConformalForecastExample {
     }
 
     /**
-     * Loads the committed BTC series and reports the latest base and calibrated
-     * return forecasts.
+     * 加载已提交的 BTC 系列数据，并报告最新的基础值和校准后的收益率预测。
      *
-     * @param args ignored
+     * @param args 忽略
      */
     public static void main(String[] args) {
         BarSeries series = Objects.requireNonNull(JsonFileBarSeriesDataSource.DEFAULT_INSTANCE.loadSeries(BTC_RESOURCE),

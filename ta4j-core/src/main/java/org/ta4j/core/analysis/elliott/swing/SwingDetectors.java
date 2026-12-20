@@ -7,11 +7,10 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Factory helpers for common swing detector configurations.
+ * 适用于常见波段检测器配置的工厂辅助工具。
  *
  * <p>
- * Use these factories to quickly wire up swing detection without manually
- * instantiating each detector or configuration class.
+ * 使用这些工厂可以快速连接波段检测功能，而无需手动实例化每个检测器或配置类。
  *
  * @since 0.22.2
  */
@@ -21,10 +20,10 @@ public final class SwingDetectors {
     }
 
     /**
-     * Builds a fractal swing detector with symmetric lookback/lookforward.
+     * 构建具有对称回顾/回顾功能的分形波动探测器。
      *
-     * @param window lookback/lookforward window
-     * @return fractal swing detector
+     * @param window 回顾/前瞻窗口
+     * @return 分形波段检测器
      * @since 0.22.2
      */
     public static SwingDetector fractal(final int window) {
@@ -32,12 +31,12 @@ public final class SwingDetectors {
     }
 
     /**
-     * Builds a fractal swing detector with explicit window lengths.
+     * 通过明确的时间窗口长度，构建分形波动检测器。
      *
-     * @param lookbackLength    lookback window
-     * @param lookforwardLength lookforward window
-     * @param allowedEqualBars  allowed equal-value bars
-     * @return fractal swing detector
+     * @param lookbackLength    回溯窗口
+     * @param lookforwardLength 展望窗口
+     * @param allowedEqualBars  允许等值 K 线
+     * @return 分形波段检测器
      * @since 0.22.2
      */
     public static SwingDetector fractal(final int lookbackLength, final int lookforwardLength,
@@ -46,10 +45,10 @@ public final class SwingDetectors {
     }
 
     /**
-     * Builds an adaptive ZigZag swing detector.
+     * 构建自适应 ZigZag 波段检测器。
      *
-     * @param config adaptive config
-     * @return adaptive ZigZag detector
+     * @param config 自适应配置
+     * @return 自适应 ZigZag 检测器
      * @since 0.22.2
      */
     public static SwingDetector adaptiveZigZag(final AdaptiveZigZagConfig config) {
@@ -57,10 +56,10 @@ public final class SwingDetectors {
     }
 
     /**
-     * Builds a causal rolling-slope detector with balanced defaults.
+     * 构建一个具有平衡默认设置的因果滚动斜率检测器。
      *
-     * @param window bars in each regression window
-     * @return slope-change detector
+     * @param window 每个回归窗口中的 K 线。
+     * @return 斜率变化检测器
      * @since 0.22.9
      */
     public static SwingDetector slopeChange(final int window) {
@@ -68,10 +67,10 @@ public final class SwingDetectors {
     }
 
     /**
-     * Builds a causal rolling-slope swing detector.
+     * 构建一种因果性滚动趋势波动检测器
      *
-     * @param config slope-change configuration
-     * @return slope-change detector
+     * @param config 斜率变化配置
+     * @return 斜率变化检测器
      * @since 0.22.9
      */
     public static SwingDetector slopeChange(final SlopeChangeConfig config) {
@@ -79,9 +78,9 @@ public final class SwingDetectors {
     }
 
     /**
-     * Builds a bounded price-prominence detector with balanced defaults.
+     * 构建一个具有平衡默认设置的有限价格差异检测器。
      *
-     * @return prominence detector
+     * @return 显著性检测器
      * @since 0.23.1
      */
     public static SwingDetector prominence() {
@@ -89,10 +88,10 @@ public final class SwingDetectors {
     }
 
     /**
-     * Builds a bounded price-prominence detector.
+     * 构建一个有界的价格-突出度检测器。
      *
-     * @param config prominence configuration
-     * @return prominence detector
+     * @param config 突出度配置
+     * @return 显著性检测器
      * @since 0.23.1
      */
     public static SwingDetector prominence(final ProminenceSwingConfig config) {
@@ -100,11 +99,11 @@ public final class SwingDetectors {
     }
 
     /**
-     * Builds a composite detector with the given policy.
+     * 构建一个具有给定策略的复合检测器。
      *
-     * @param policy    composite policy
-     * @param detectors detectors to combine
-     * @return composite swing detector
+     * @param policy    综合政策
+     * @param detectors 检测器组合使用
+     * @return 复合波段检测器
      * @since 0.22.2
      */
     public static SwingDetector composite(final CompositeSwingDetector.Policy policy,
@@ -113,12 +112,12 @@ public final class SwingDetectors {
     }
 
     /**
-     * Builds a tolerant multi-detector consensus.
+     * 构建一个容忍性的多检测器共识。
      *
-     * @param indexTolerance maximum bar distance within a pivot cluster
-     * @param requiredVotes  detector quorum
-     * @param detectors      detectors to combine
-     * @return tolerant composite detector
+     * @param indexTolerance 枢轴集群内的最大 K 线距离
+     * @param requiredVotes  检测器仲裁组
+     * @param detectors      检测器组合使用
+     * @return 可容忍的复合检测器
      * @since 0.22.9
      */
     public static SwingDetector consensus(final int indexTolerance, final int requiredVotes,

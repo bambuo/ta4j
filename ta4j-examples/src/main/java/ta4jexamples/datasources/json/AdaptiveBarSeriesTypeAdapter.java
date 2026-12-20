@@ -20,36 +20,27 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * A TypeAdapter implementation for deserializing JSON data into BarSeries
- * objects. This adapter supports multiple JSON formats by detecting the
- * structure of the input data. It currently handles two formats:
+ * A TypeAdapter 实现用于将 JSON 数据反序列化为 BarSeries 对象。该适配器通过检测输入数据的结构来支持多种 JSON
+ * 格式。目前它支持两种格式：
  * <ul>
- * <li><strong>Coinbase format:</strong> identified by the presence of a
- * "candles" array. The "start" field represents the start of the candle period,
- * and the end time is calculated as start + duration. This adapter can be used
- * for both Coinbase API responses (where the interval is known) and Coinbase
- * JSON files (where the interval can be inferred from the data).</li>
- * <li><strong>Binance format:</strong> identified by the presence of an "ohlc"
- * array</li>
+ * <li><strong>Coinbase 格式：</strong>由“K 线图”数组标识。其中，“开始”字段表示 K
+ * 线图时期的起始时间，结束时间则计算为起始时间加上持续时间。此适配器可用于 Coinbase API 的响应（其中时间间隔是已知的），也可用于
+ * Coinbase JSON 文件（其中时间间隔可以从数据中推断出来）。</li>
+ * <li><strong>币安格式：</strong> 通过包含 "ohlc" 数组进行识别</li>
  * </ul>
  * <p>
- * The adapter parses the JSON input and converts it into a BaseBarSeries
- * instance populated with the appropriate bar data. The bar data is sorted by
- * timestamp for the Coinbase format to ensure chronological order.
+ * 该适配器解析 JSON 输入，并将其转换为一个 BaseBarSeries 实例，该实例包含相应的 K 线数据。K 线数据按照时间戳进行排序，以便符合
+ * Coinbase 的格式要求，从而确保时间顺序的合理性。
  * <p>
- * For Coinbase format, the adapter provides a static helper method
- * {@link #parseCoinbaseFormat(JsonObject, String, Duration)} that can be used
- * directly when parsing Coinbase data, allowing you to specify a known interval
- * (for API responses) or let it be inferred (for JSON files).
+ * 对于 Coinbase 格式，适配器提供了一个静态辅助方法
+ * {@link #parseCoinbaseFormat(JsonObject, String, Duration)}，在解析 Coinbase
+ * 数据时可以直接使用该方法，允许您指定一个已知的间隔（用于 API 响应）或让系统自动推断（用于 JSON 文件）。
  * <p>
- * Write operations are not supported by this adapter and will throw an
- * exception.
+ * 此适配器不支持写入操作，将会抛出异常。
  * <p>
- * The adapter uses internal lightweight data classes to temporarily hold the
- * parsed JSON data before converting it into the final BarSeries format.
+ * 该适配器使用内部轻量级数据类来临时存储解析后的 JSON 数据，然后再将其转换为最终的 BarSeries 格式。
  * <p>
- * Logging is implemented to track which format is being parsed during
- * deserialization.
+ * 实现了日志记录功能，以跟踪在反序列化过程中正在解析的格式。
  *
  * @since 0.19
  */
@@ -59,20 +50,17 @@ public class AdaptiveBarSeriesTypeAdapter extends TypeAdapter<BarSeries> {
 
     @Override
     public void write(JsonWriter out, BarSeries value) throws IOException {
-        // Not implemented for this use case
+        // 对于此用例，该功能尚未实现。
         throw new UnsupportedOperationException("Write operation not supported");
     }
 
     /**
-     * Reads a BarSeries from the provided JsonReader by detecting the format based
-     * on available fields. The method parses the JSON input and delegates to
-     * appropriate parsing methods depending on whether the root object contains
-     * "candles" or "ohlc" fields.
+     * 通过检测提供的 JsonReader 中的 BarSeries 格式来读取它。该方法解析 JSON
+     * 输入，并根据根对象包含“candles”或“ohlc”字段，将任务委托给相应的解析方法。
      *
-     * @param in the JsonReader to read the JSON data from
-     * @return the parsed BarSeries object
-     * @throws JsonParseException if the JSON format is unknown or neither "candles"
-     *                            nor "ohlc" fields are found
+     * @param in 读取 JSON 数据的范围从 JsonReader 开始
+     * @return 解析后的 BarSeries 对象
+     * @throws JsonParseException 如果 JSON 格式未知，或者没有发现“candles”或“ohlc”字段
      * @since 0.19
      */
     @Override
@@ -80,7 +68,7 @@ public class AdaptiveBarSeriesTypeAdapter extends TypeAdapter<BarSeries> {
         JsonElement json = JsonParser.parseReader(in);
         JsonObject root = json.getAsJsonObject();
 
-        // Detect format based on available fields
+        // 根据可用字段检测格式
         if (root.has("candles")) {
             return parseCoinbaseFormat(root);
         } else if (root.has("ohlc")) {
@@ -91,43 +79,33 @@ public class AdaptiveBarSeriesTypeAdapter extends TypeAdapter<BarSeries> {
     }
 
     /**
-     * Parses a JSON object in Coinbase format into a BarSeries. The input JSON is
-     * expected to contain a "candles" array where each element represents a bar
-     * with start time, open, high, low, close, and volume values.
+     * 将 Coinbase 格式中的 JSON 对象解析为 BarSeries 格式。输入的 JSON 应包含“candles”数组，其中每个元素代表一根 K
+     * 线，包含开始时间、开盘价、最高价、最低价、收盘价和成交量值。
      * <p>
-     * Note: Coinbase API's "start" field represents the start of the time interval
-     * for the candle. The end time is calculated as start + duration. This method
-     * infers the duration from the data. For cases where the interval is known, use
-     * {@link #parseCoinbaseFormat(JsonObject, String, Duration)} instead.
+     * 注意：Coinbase API 的“start”字段表示 K
+     * 线图的时间间隔的起始时间。结束时间则通过起始时间加上持续时间来计算。此方法根据数据推断出持续时间。如果已知时间间隔，请使用
+     * {@link #parseCoinbaseFormat(JsonObject, String, Duration)}。
      *
-     * @param root the JsonObject representing the root of the JSON data in Coinbase
-     *             format
-     * @return a BarSeries populated with data parsed from the Coinbase format JSON
+     * @param root JsonObject 代表 Coinbase 格式中 JSON 数据的根节点
+     * @return a BarSeries 包含从 Coinbase 格式 JSON 中解析出的数据
      */
     private BarSeries parseCoinbaseFormat(JsonObject root) {
         return parseCoinbaseFormat(root, "CoinbaseData", null);
     }
 
     /**
-     * Parses a JSON object in Coinbase format into a BarSeries with a known
-     * interval and series name. The input JSON is expected to contain a "candles"
-     * array where each element represents a bar with start time, open, high, low,
-     * close, and volume values.
+     * 将 Coinbase 格式的 JSON 对象解析为 BarSeries 格式，并指定已知的间隔和序列名称。输入的 JSON
+     * 应包含“candles”数组，其中每个元素代表一根 K 线，包含开始时间、开盘价、最高价、最低价、收盘价和成交量值。
      * <p>
-     * Note: Coinbase API's "start" field represents the start of the time interval
-     * for the candle. The end time is calculated as start + duration. This method
-     * uses the provided interval directly instead of inferring it from the data.
+     * 注意：Coinbase API 的“start”字段表示 K
+     * 线图的时间间隔的起始时间。结束时间则通过起始时间加上持续时间来计算。此方法直接使用提供的间隔，而不是从数据中推断出来。
      * <p>
-     * This method can be used for both API responses (where the interval is known)
-     * and JSON files (where the interval can be inferred or provided).
+     * 这种方法可以用于 API 响应（其中间隔是已知的）和 JSON 文件（其中间隔可以推断或提供）。
      *
-     * @param root          the JsonObject representing the root of the JSON data in
-     *                      Coinbase format
-     * @param seriesName    the name to use for the BarSeries
-     * @param knownInterval the known bar interval (if null, will be inferred from
-     *                      the data by calculating the difference between
-     *                      consecutive start times)
-     * @return a BarSeries populated with data parsed from the Coinbase format JSON
+     * @param root          JsonObject 代表 Coinbase 格式中 JSON 数据的根节点
+     * @param seriesName    BarSeries 使用的名称
+     * @param knownInterval 已知的 K 线间隔（如果为空，则通过计算连续开始时间之间的差值来从数据中推断出来）
+     * @return a BarSeries 包含从 Coinbase 格式 JSON 中解析出的数据
      */
     public static BarSeries parseCoinbaseFormat(JsonObject root, String seriesName, Duration knownInterval) {
         LOG.trace("Parsing Coinbase format");
@@ -142,7 +120,7 @@ public class AdaptiveBarSeriesTypeAdapter extends TypeAdapter<BarSeries> {
         for (JsonElement candle : candles) {
             JsonObject candleObj = candle.getAsJsonObject();
 
-            // Skip candles with null or missing required fields
+            // 跳过具有空或缺失必要字段的 K 线图
             if (candleObj.get("start") == null || candleObj.get("start").isJsonNull() || candleObj.get("open") == null
                     || candleObj.get("open").isJsonNull() || candleObj.get("high") == null
                     || candleObj.get("high").isJsonNull() || candleObj.get("low") == null
@@ -151,13 +129,13 @@ public class AdaptiveBarSeriesTypeAdapter extends TypeAdapter<BarSeries> {
                 continue;
             }
 
-            // Handle null volume by defaulting to "0"
+            // 默认情况下将成交量设置为“0”，以处理零成交量情况
             String volume = "0";
             if (candleObj.get("volume") != null && !candleObj.get("volume").isJsonNull()) {
                 volume = candleObj.get("volume").getAsString();
             }
 
-            // Validate timestamp format before creating CoinbaseBar
+            // 在创建 CoinbaseBar 之前验证时间戳格式
             String startStr = candleObj.get("start").getAsString();
             try {
                 Long.parseLong(startStr);
@@ -171,29 +149,28 @@ public class AdaptiveBarSeriesTypeAdapter extends TypeAdapter<BarSeries> {
                             candleObj.get("low").getAsString(), candleObj.get("close").getAsString(), volume));
         }
 
-        // Sort by timestamp (ascending order)
+        // 按时间戳排序（升序）
         barList.sort(Comparator.comparingLong(CoinbaseBar::getStartTime));
 
-        // Build series
+        // 构建系列
         BaseBarSeries series = new BaseBarSeriesBuilder().withName(seriesName).build();
         Duration lastDuration = knownInterval;
         for (int i = 0; i < barList.size(); i++) {
             CoinbaseBar bar = barList.get(i);
-            // Coinbase "start" field is the start of the candle period
+            // Coinbase 的“开始”字段表示 K 线图的起始时间
             Instant startTime = bar.getStartInstant();
             Duration duration;
             if (knownInterval != null) {
                 duration = knownInterval;
             } else {
-                // Infer duration from data by calculating the difference between consecutive
-                // start times
+                // 通过计算连续开始时间之间的差值来推断持续时间
                 Instant previousStart = i > 0 ? barList.get(i - 1).getStartInstant() : null;
                 Instant currentStart = bar.getStartInstant();
                 Instant nextStart = i + 1 < barList.size() ? barList.get(i + 1).getStartInstant() : null;
                 duration = inferDuration(previousStart, currentStart, nextStart, lastDuration);
                 lastDuration = duration;
             }
-            // End time is start time + duration
+            // 结束时间等于开始时间加上持续时间。
             Instant endTime = startTime.plus(duration);
             bar.addToSeries(series, endTime, duration);
         }
@@ -202,14 +179,11 @@ public class AdaptiveBarSeriesTypeAdapter extends TypeAdapter<BarSeries> {
     }
 
     /**
-     * Parses a JSON object in Binance format into a BarSeries. The input JSON is
-     * expected to contain an "ohlc" array where each element represents a bar with
-     * end time, open price, high price, low price, close price, volume, and amount
-     * values.
+     * 将 Binance 格式的 JSON 对象解析为 BarSeries 格式。输入的 JSON 应包含“ohlc”数组，其中每个元素代表一根 K
+     * 线，包含结束时间、开盘价、最高价、最低价、收盘价、成交量以及数量值。
      *
-     * @param root the JsonObject representing the root of the JSON data in Binance
-     *             format
-     * @return a BarSeries populated with data parsed from the Binance format JSON
+     * @param root JsonObject 代表 Binance 格式 JSON 数据的根节点
+     * @return a BarSeries 包含从 Binance 格式 JSON 中解析出的数据
      */
     private BarSeries parseBinanceFormat(JsonObject root) {
         LOG.trace("Parsing Binance format");
@@ -269,7 +243,7 @@ public class AdaptiveBarSeriesTypeAdapter extends TypeAdapter<BarSeries> {
         return Duration.ofSeconds(1);
     }
 
-    // Lightweight data classes for internal use only
+    // 仅用于内部使用的轻量级数据类别
     private record CoinbaseBar(String start, String open, String high, String low, String close, String volume) {
 
         public long getStartTime() {

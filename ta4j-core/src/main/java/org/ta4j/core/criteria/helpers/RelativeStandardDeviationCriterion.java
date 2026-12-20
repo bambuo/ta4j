@@ -11,11 +11,10 @@ import org.ta4j.core.criteria.AbstractAnalysisCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Standard deviation criterion in percentage (also known as Coefficient of
- * Variation (CV)).
+ * 标准差分析指标百分比（也称为变异系数（CV））。
  *
  * <p>
- * Calculates the standard deviation in percentage for a Criterion.
+ * 计算一个分析指标的标准差百分比。
  *
  * @see <a href=
  *      "https://www.investopedia.com/terms/c/coefficientofvariation.asp">https://www.investopedia.com/terms/c/coefficientofvariation.asp</a>
@@ -23,9 +22,7 @@ import org.ta4j.core.num.Num;
 public class RelativeStandardDeviationCriterion extends AbstractAnalysisCriterion {
 
     /**
-     * If true, then the lower the criterion value the better, otherwise the higher
-     * the criterion value the better. This property is only used for
-     * {@link #betterThan(Num, Num)}.
+     * 如果为真，则指标值越低越好；反之，指标值越高越好。此属性仅用于 {@link #betterThan(Num, Num)}。
      */
     private final boolean lessIsBetter;
 
@@ -33,10 +30,9 @@ public class RelativeStandardDeviationCriterion extends AbstractAnalysisCriterio
     private final AverageCriterion averageCriterion;
 
     /**
-     * Constructor with {@link #lessIsBetter} = false.
+     * 构造方法，其中 {@link #lessIsBetter} = false。
      *
-     * @param criterion the criterion from which the "relative standard deviation"
-     *                  is calculated
+     * @param criterion 计算“相对标准偏差”的分析指标
      */
     public RelativeStandardDeviationCriterion(AnalysisCriterion criterion) {
         this.standardDeviationCriterion = new StandardDeviationCriterion(criterion);
@@ -45,11 +41,10 @@ public class RelativeStandardDeviationCriterion extends AbstractAnalysisCriterio
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param criterion    the criterion from which the "relative standard
-     *                     deviation" is calculated
-     * @param lessIsBetter the {@link #lessIsBetter}
+     * @param criterion    计算“相对标准偏差”的分析指标
+     * @param lessIsBetter {@link #lessIsBetter}
      */
     public RelativeStandardDeviationCriterion(AnalysisCriterion criterion, boolean lessIsBetter) {
         this.standardDeviationCriterion = new StandardDeviationCriterion(criterion);
@@ -73,8 +68,7 @@ public class RelativeStandardDeviationCriterion extends AbstractAnalysisCriterio
     }
 
     /**
-     * If {@link #lessIsBetter} == false, then the lower the criterion value, the
-     * better, otherwise the higher the criterion value the better.
+     * 如果 {@link #lessIsBetter} == false，那么指标值越低越好；反之，指标值越高越好。
      */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {

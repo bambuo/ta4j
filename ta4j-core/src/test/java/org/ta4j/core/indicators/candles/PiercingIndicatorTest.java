@@ -23,7 +23,7 @@ import org.ta4j.core.mocks.MockBarSeriesBuilder;
 import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
-// This owner intentionally verifies the deprecated compatibility indicator.
+// 此所有者有意验证已弃用的兼容性指标。
 @SuppressWarnings("deprecation")
 public class PiercingIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>, Num> {
 
@@ -198,9 +198,9 @@ public class PiercingIndicatorTest extends AbstractIndicatorTest<Indicator<Boole
                     .lowPrice(38 - 2 * i)
                     .add();
         }
-        // Big bearish first bar at index 10
+        // 第一根阴线位于索引 10
         boundarySeries.barBuilder().openPrice(26).closePrice(20).highPrice(26).lowPrice(18).add();
-        // Bullish piercing bar at index 11
+        // 在索引 11 处出现看涨穿破 K 线
         boundarySeries.barBuilder().openPrice(17).closePrice(23.5).highPrice(24).lowPrice(17).add();
 
         var piercing = new PiercingIndicator(boundarySeries);

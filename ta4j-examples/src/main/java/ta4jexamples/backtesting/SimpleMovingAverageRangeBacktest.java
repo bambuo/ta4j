@@ -38,13 +38,10 @@ import org.ta4j.core.rules.StopLossRule;
 import ta4jexamples.datasources.CsvFileBarSeriesDataSource;
 
 /**
- * Example parameter research workflow for a simple SMA trend strategy.
+ * 简单 SMA 趋势策略的示例参数研究工作流。
  *
  * <p>
- * The example searches fast/slow SMA periods plus stop-loss percentages,
- * rejects invalid fast/slow combinations, ranks candidates by a weighted
- * objective over net return and return-over-max-drawdown, and checks whether
- * the selected training candidates survive a holdout window.
+ * 该示例会搜索快速/慢速移动平均期数以及止损百分比，排除无效的快速/慢速组合，根据加权目标对候选者进行排名，同时考虑净收益率和超过最大波动率的收益率情况，并检查所选训练候选者是否能够度过一段持有期。
  * </p>
  */
 public class SimpleMovingAverageRangeBacktest {
@@ -68,11 +65,11 @@ public class SimpleMovingAverageRangeBacktest {
     }
 
     /**
-     * Runs the SMA trend parameter research workflow.
+     * 运行 SMA 趋势参数研究工作流。
      *
-     * @param series         full series
-     * @param validationBars final bars held out for validation
-     * @return structured research report
+     * @param series         完整系列
+     * @param validationBars 为验证而保留的最终 K 线
+     * @return 结构化研究报告
      */
     static ParameterResearchReport runSmaResearch(BarSeries series, int validationBars) {
         Objects.requireNonNull(series, "series cannot be null");
@@ -90,11 +87,11 @@ public class SimpleMovingAverageRangeBacktest {
     }
 
     /**
-     * Materializes an SMA trend strategy from a parameter research candidate.
+     * 从参数研究候选中实现了一种 SMA 趋势策略。
      *
-     * @param window     evaluation window the strategy is restricted to
-     * @param parameters normalized parameter set
-     * @return SMA trend strategy with unstable bars set from the slower SMA
+     * @param window     评估窗口：该策略的适用范围仅限于
+     * @param parameters 标准化参数集
+     * @return SMA 趋势策略，不稳定期由慢速 SMA 决定
      */
     static Strategy createSmaStrategy(ResearchWindow window, ParameterSet parameters) {
         return createSmaStrategy(window.series(), parameters.intValue(FAST_BAR_COUNT),
@@ -169,16 +166,15 @@ public class SimpleMovingAverageRangeBacktest {
         Num netProfit = new NetProfitCriterion().calculate(series, statement.getTradingRecord());
         Num returnOverDrawdown = new ReturnOverMaxDrawdownCriterion().calculate(series, statement.getTradingRecord());
         if (!Num.isFinite(returnOverDrawdown)) {
-            // No trades or no drawdown: neutral ratio instead of a failed evaluation.
+            // 不交易或不结算：采用中立比例，而非失败的评估。
             returnOverDrawdown = series.numFactory().zero();
         }
-        // Score the dimensionless net return (cost-adjusted, scale-invariant
-        // across price levels) so the 7:3 weighting mixes unit-consistent
-        // terms; reported metrics stay raw.
+        // 将无量纲的净收益（成本调整后的、跨价格水平具有尺度不变性）进行评分，使得 7:3 的权重分配与单位一致性一致
+        // 术语；报告的指标保持原始形式。
         Num netReturn = new NetReturnCriterion(ReturnRepresentation.DECIMAL).calculate(series,
                 statement.getTradingRecord());
         if (!Num.isFinite(netReturn)) {
-            // No closed trades: neutral return instead of a failed evaluation.
+            // 未关闭的交易：仅产生中性收益率，而非失败的评估。
             netReturn = series.numFactory().zero();
         }
         Num seven = series.numFactory().numOf(7);

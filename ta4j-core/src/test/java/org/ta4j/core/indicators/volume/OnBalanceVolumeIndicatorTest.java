@@ -44,8 +44,7 @@ public class OnBalanceVolumeIndicatorTest extends AbstractIndicatorTest<Indicato
             bigSeries.barBuilder().closePrice(i).volume(0).add();
         }
         var obv = new OnBalanceVolumeIndicator(bigSeries);
-        // If a StackOverflowError is thrown here, then the RecursiveCachedIndicator
-        // does not work as intended.
+        // 如果在这里使用了 StackOverflowError，那么 RecursiveCachedIndicator 就无法按预期正常工作。
         assertNumEquals(0, obv.getValue(9999));
     }
 }

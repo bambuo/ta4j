@@ -13,13 +13,11 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Wraps channel boundary values for chart overlays, extracting the selected
- * line from a {@link PriceChannel} when available.
+ * 为图表叠加层处理通道边界值，在 {@link PriceChannel} 可用时，提取选定的线条。
  *
  * <p>
- * When the wrapped indicator yields {@link Num} values, this indicator forwards
- * them unchanged. When the wrapped indicator yields {@link PriceChannel}
- * values, it extracts the configured boundary (upper, lower, or median).
+ * 当包裹指标输出 {@link Num} 值时，该指标会原封不动地传递这些值。当包裹指标输出 {@link PriceChannel}
+ * 值时，它会提取已配置的边界（上限、下限或中位数）。
  * </p>
  *
  * @since 0.22.0
@@ -31,27 +29,25 @@ public final class ChannelBoundaryIndicator extends CachedIndicator<Num> {
     private final String label;
 
     /**
-     * Constructs a channel boundary indicator.
+     * 构建通道边界指标。
      *
-     * @param indicator the indicator providing boundary values or channels
-     * @param boundary  the boundary role to extract or label
-     * @throws IllegalArgumentException if the indicator is not attached to a bar
-     *                                  series
-     * @throws NullPointerException     if indicator or boundary is null
+     * @param indicator 提供边界值或通道的指标
+     * @param boundary  用于提取或标记的边界
+     * @throws IllegalArgumentException 如果指标没有附加到 K 线序列上
+     * @throws NullPointerException     如果指标或边界为空
      */
     public ChannelBoundaryIndicator(Indicator<?> indicator, PriceChannel.Boundary boundary) {
         this(indicator, boundary, null);
     }
 
     /**
-     * Constructs a channel boundary indicator with a custom label.
+     * 构建一个带有自定义标签的通道边界指标。
      *
-     * @param indicator the indicator providing boundary values or channels
-     * @param boundary  the boundary role to extract or label
-     * @param label     the label to expose in legends (uses a default if blank)
-     * @throws IllegalArgumentException if the indicator is not attached to a bar
-     *                                  series
-     * @throws NullPointerException     if indicator or boundary is null
+     * @param indicator 提供边界值或通道的指标
+     * @param boundary  用于提取或标记的边界
+     * @param label     在图例中标示的标签（如果为空则使用默认标签）
+     * @throws IllegalArgumentException 如果指标没有附加到 K 线序列上
+     * @throws NullPointerException     如果指标或边界为空
      */
     public ChannelBoundaryIndicator(Indicator<?> indicator, PriceChannel.Boundary boundary, String label) {
         super(requireSeries(indicator));
@@ -61,9 +57,9 @@ public final class ChannelBoundaryIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the boundary role configured for this indicator.
+     * 返回该指标配置的边界角色。
      *
-     * @return the channel boundary role
+     * @return 通道边界角色
      */
     public PriceChannel.Boundary boundary() {
         return boundary;

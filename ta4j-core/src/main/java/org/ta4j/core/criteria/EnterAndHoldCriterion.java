@@ -19,19 +19,17 @@ import org.ta4j.core.criteria.pnl.NetReturnCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Enter and hold criterion.
+ * 开仓并持有分析指标
  *
  * <p>
- * Calculates the {@link AnalysisCriterion criterion} from an enter-and-hold
- * strategy:
+ * 计算基于“开仓并持有”策略的 {@link AnalysisCriterion criterion}：
  *
  * <ul>
- * <li>For {@link #tradeType} = {@link TradeType#BUY}: Buy with the close price
- * of the first bar and sell with the close price of the last bar.
- * <li>For {@link #tradeType} = {@link TradeType#SELL}: Sell with the close
- * price of the first bar and buy with the close price of the last bar.
- * <li>If {@code barSeries} is empty, it returns {@code 1} because the
- * investment hasn't changed and is still 100%.
+ * <li>对于 {@link #tradeType} 等于 {@link TradeType#BUY}
+ * 的情况：以第一个柱子的收盘价买入，以最后一个柱子的收盘价卖出。
+ * <li>对于 {@link #tradeType} = {@link TradeType#SELL}：以第一根 K 线的收盘价卖出，并以最后一根 K
+ * 线的收盘价买入。
+ * <li>如果 {@code barSeries} 为空，则返回 {@code 1}，因为投资没有变化，仍然为 100%。
  * </ul>
  *
  * @see <a href=
@@ -40,54 +38,53 @@ import org.ta4j.core.num.Num;
 public class EnterAndHoldCriterion extends AbstractAnalysisCriterion {
 
     /**
-     * The amount to be used to hold the entry position
+     * 用于持有开仓持仓的资金数额。
      */
     private final BigDecimal amount;
     private final TradeType tradeType;
     private final AnalysisCriterion criterion;
 
     /**
-     * The {@link NetReturnCriterion} (with base) from a buy-and-hold strategy with
-     * an {@link #amount} of {@code 1}.
+     * {@link NetReturnCriterion}（以基数为基础）来自一种买入并持有的策略，其 {@link #amount} 为 {@code 1}。
      *
-     * @return enter-and-hold return criterion
+     * @return 开仓并持有策略的收益率分析指标
      */
     public static EnterAndHoldCriterion enterAndHoldReturnCriterion() {
         return new EnterAndHoldCriterion(TradeType.BUY, new NetReturnCriterion(ReturnRepresentation.MULTIPLICATIVE));
     }
 
     /**
-     * Constructor for buy-and-hold strategy with an {@link #amount} of {@code 1}.
+     * 构造方法用于执行买入并持有策略，其中 {@link #amount} 为 {@code 1}。
      *
-     * @param criterion the {@link AnalysisCriterion criterion} to calculate
-     * @throws IllegalArgumentException if {@code criterion} is itself an
-     *                                  enter-and-hold or relative-return criterion
+     * @param criterion {@link AnalysisCriterion criterion} 用于计算
+     * @throws IllegalArgumentException 当 {@code criterion}
+     *                                  本身就是开仓并持有策略的收益率分析指标或相对收益率分析指标时抛出
      */
     public EnterAndHoldCriterion(AnalysisCriterion criterion) {
         this(validatedConfig(TradeType.BUY, criterion, BigDecimal.ONE));
     }
 
     /**
-     * Constructor with an {@link #amount} of {@code 1}.
+     * 构造方法，其 {@link #amount} 为 {@code 1}。
      *
-     * @param tradeType the {@link TradeType} used to open the position
-     * @param criterion the {@link AnalysisCriterion criterion} to calculate
-     * @throws IllegalArgumentException if {@code criterion} is itself an
-     *                                  enter-and-hold or relative-return criterion
+     * @param tradeType 第 {@link TradeType} 个用于开仓
+     * @param criterion {@link AnalysisCriterion criterion} 用于计算
+     * @throws IllegalArgumentException 当 {@code criterion}
+     *                                  本身就是开仓并持有策略的收益率分析指标或相对收益率分析指标时抛出
      */
     public EnterAndHoldCriterion(TradeType tradeType, AnalysisCriterion criterion) {
         this(validatedConfig(tradeType, criterion, BigDecimal.ONE));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param tradeType the {@link TradeType} used to open the position
-     * @param criterion the {@link AnalysisCriterion criterion} to calculate
-     * @param amount    the amount to be used to hold the entry position
-     * @throws IllegalArgumentException if {@code criterion} is itself an
-     *                                  enter-and-hold or relative-return criterion
-     * @throws NullPointerException     if {@code amount} is {@code null}
+     * @param tradeType 第 {@link TradeType} 个用于开仓
+     * @param criterion {@link AnalysisCriterion criterion} 用于计算
+     * @param amount    用于持有开仓持仓的资金数额。
+     * @throws IllegalArgumentException 当 {@code criterion}
+     *                                  本身就是开仓并持有策略的收益率分析指标或相对收益率分析指标时抛出
+     * @throws NullPointerException     如果 {@code amount} 等于 {@code null}
      */
     public EnterAndHoldCriterion(TradeType tradeType, AnalysisCriterion criterion, BigDecimal amount) {
         this(validatedConfig(tradeType, criterion, amount));

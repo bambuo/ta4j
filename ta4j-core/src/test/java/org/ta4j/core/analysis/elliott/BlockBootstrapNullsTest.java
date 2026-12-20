@@ -25,16 +25,14 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Unit tests for {@link BlockBootstrapNulls} member generation and return
- * computation edge cases that live outside the double range.
+ * 对 {@link BlockBootstrapNulls} 成员生成的单元测试，以及返回计算边缘情况的测试，这些边缘情况位于双范围之外。
  */
 class BlockBootstrapNullsTest {
 
     @Test
     void memberClosesStayFiniteWhenSampledReturnSpansDoubleRange() {
-        // exp(ln(MAX/MIN)) itself exceeds double range; reconstruction must go
-        // through the accumulated log-close so a finite source path can never
-        // materialize an infinite close (or downstream NaN) in null members.
+        // exp(ln(MAX/MIN))本身超出了双精度数的范围；重构必须通过累积的 log-close 结构，以防止有限的源路径出现无限 close（或下游的
+        // NaN）在空成员中。
         final BarSeries source = new BaseBarSeriesBuilder().withName("member-overflow")
                 .withNumFactory(DoubleNumFactory.getInstance())
                 .build();
@@ -55,12 +53,11 @@ class BlockBootstrapNullsTest {
                     .add();
         }
 
-        // Two bars -> exactly one log return, so every member draws it.
+        // 两根 K 线 -> 相当于一次对数收益率，所以每个成员都会绘制它。
         for (final BarSeries member : BlockBootstrapNulls.generate(source, 1, 8, 11L)) {
             for (int offset = 0; offset < 2; offset++) {
                 final Num close = member.getBar(offset).getClosePrice();
-                // The contract is a finite positive close; a reconstruction
-                // equal to Double.MAX_VALUE itself stays representable.
+                // 该合同是一个有限的正数闭合；一个等于 DoubleMAX_VALUE 本身的重构仍然是可以表示的。
                 final double narrowed = close.doubleValue();
                 assertTrue(Double.isFinite(narrowed) && narrowed > 0d,
                         "member close at bar " + offset + " not representable: " + close);
@@ -70,8 +67,8 @@ class BlockBootstrapNullsTest {
 
     @Test
     void memberGenerationRejectsCumulativePathBeyondDoubleRange() {
-        // Two individually representable +598 returns compound past double max;
-        // the second step must fail loud instead of materializing Infinity.
+        // 两个可单独表示的+598 收益在过去达到了双峰；
+        // 第二步必须失败，以失败告终，而不是以无意义的失败呈现。
         final BarSeries source = source3Bar("cumulative-overflow");
         assertThrows(IllegalStateException.class,
                 () -> BlockBootstrapNulls.generateMember(source, new double[] { 598.8d, 598.8d }, 8, 7L, 0));
@@ -89,9 +86,8 @@ class BlockBootstrapNullsTest {
 
     @Test
     void memberGenerationRejectsSteepNegativeReturnBelowDoubleRange() {
-        // A steep negative sampled return from a tiny start accumulates below
-        // double range; direct negative exponentiation still underflows to zero
-        // and must be rejected instead of recording a non-positive close.
+        // 从微小的起点开始，一个急剧的负面样本收益率逐渐积累到较低的水平
+        // 双范围；直接负指数运算仍会向下溢至零，因此必须拒绝该结果，而不是记录一个非正的接近值。
         final BarSeries source = doubleSeries("steep-negative", Double.MIN_VALUE);
         assertThrows(IllegalStateException.class,
                 () -> BlockBootstrapNulls.generateMember(source, new double[] { -3000d }, 8, 7L, 0));
@@ -99,9 +95,8 @@ class BlockBootstrapNullsTest {
 
     @Test
     void memberClosesStayRepresentableOnFlatMinValueSource() {
-        // A flat MIN_VALUE source draws zero returns; every member close equals
-        // MIN_VALUE. The accumulated log-close sits near -744, but the direct
-        // product is representable and must win over the collapsing fallback.
+        // 一个平坦的 MIN_VALUE 来源产生零收益率；每个成员关闭值等于
+        // MIN_VALUE。累计的对数关闭值接近-744，但直接乘积是可表示的，并且必须战胜崩溃后的 fallback。
         final BarSeries source = doubleSeries("flat-min", Double.MIN_VALUE);
         for (final BarSeries member : BlockBootstrapNulls.generate(source, 1, 8, 13L)) {
             for (int offset = 0; offset < member.getBarCount(); offset++) {
@@ -114,8 +109,7 @@ class BlockBootstrapNullsTest {
 
     @Test
     void intrabarScalingStaysFiniteWhenProductOverflows() {
-        // wick * memberClose would overflow even though the mathematically
-        // exact scaled value is representable: ratio first, then multiply.
+        // 即使数学上精确缩放的值可以表示，memberClose 这个数值仍然会溢出：先计算比例，然后再进行乘法。
         final Num scaled = BlockBootstrapNulls.scaled(DoubleNum.valueOf(1e308), DoubleNum.valueOf(Double.MAX_VALUE),
                 DoubleNum.valueOf(Double.MAX_VALUE));
         assertEquals(1e308d, scaled.doubleValue(), 1e292d);
@@ -213,9 +207,8 @@ class BlockBootstrapNullsTest {
 
     @Test
     void memberBarsStayFiniteOnFlatMaxValueSource() {
-        // Every OHLC value of a flat MAX_VALUE source equals its close, so the
-        // intrabar scale factor is exactly one; the short-circuit must keep
-        // wicks finite instead of overflowing MAX * MAX / MAX to infinity.
+        // 所有平盘的 MAX_VALUE 源代码的 OHLC 值均等于其收盘价，因此
+        // 内嵌比例因子必须恰好为 1；短路情况必须保证液滴数量有限，而不是无限增大到 MAX * MAX / MAX。
         final BarSeries source = doubleSeries("flat-max", Double.MAX_VALUE);
         for (final BarSeries member : BlockBootstrapNulls.generate(source, 1, 8, 17L)) {
             for (int offset = 0; offset < member.getBarCount(); offset++) {
@@ -233,8 +226,8 @@ class BlockBootstrapNullsTest {
 
     @Test
     void logReturnsRejectsNonFiniteDoubleNumClose() {
-        // DoubleNumFactory accepts POSITIVE_INFINITY and isPositive() is true;
-        // reject it before either primitive or decomposed logarithms can run.
+        // DoubleNumFactory 接受 POSITIVE_INFINITY，并且 isPositive() 为 true；
+        // 在原始逻辑或分解后的对数能够运行之前就拒绝它。
         final BarSeries source = doubleSeries("infinite-close", Double.POSITIVE_INFINITY);
         assertThrows(IllegalArgumentException.class, () -> BlockBootstrapNulls.logReturns(source));
     }
@@ -306,10 +299,8 @@ class BlockBootstrapNullsTest {
         final List<BarSeries> members = BlockBootstrapNulls.generate(source, 3, 1, 7L);
         final BarSeries member = members.get(0);
 
-        // Regression: intrabar shape used to stay in original chronology, so
-        // every member inherited the real series' wick sequence. Each member
-        // bar must carry the OHLC ratios of the source bar whose close-to-close
-        // return was drawn for that position.
+        // 回归：使用 K 线来保持原始的时间顺序，因此
+        // 每个成员都继承了真实序列的 K 线序列。每个成员的 K 线必须包含该持仓所对应的原始 K 线的 OHLC 比率。
         final double[] sourceReturns = new double[source.getBarCount() - 1];
         for (int offset = 1; offset < source.getBarCount(); offset++) {
             sourceReturns[offset - 1] = Math.log(source.getBar(offset).getClosePrice().doubleValue()
@@ -343,9 +334,8 @@ class BlockBootstrapNullsTest {
 
     @Test
     void logReturnsKeepTinyHighPrecisionMoves() {
-        // 1e30 -> 1e30+1 is a real move in DecimalNum space, but its ratio
-        // narrows to exactly 1.0 as a double; computing the relative delta in
-        // Num first keeps the 1e-30 log return alive instead of recording zero.
+        // 在 DecimalNum 中，1e30 -> 1e30+1 确实发生了变化，但其比值
+        // 当双精度浮点数精确到 1.0 时，计算 Num 中的相对差异时，会保留 1e-30 的对数收益率，而不是记录为零。
         final String[] closes = { "1e30", "1000000000000000000000000000001", "1e30",
                 "1000000000000000000000000000001" };
         final BarSeries source = new BaseBarSeriesBuilder().withName("tiny-decimal")
@@ -404,11 +394,9 @@ class BlockBootstrapNullsTest {
 
     @Test
     void expNumDerivesEulerBaseInActiveDecimalDomain() {
-        // A whole-number return exercises the integral-exponent path: the
-        // fractional term contributes nothing and only the Euler base is
-        // multiplied in. If the base were narrowed through double
-        // ("2.718281828459045"), e^5 would drift by roughly 4e-14 -- invisible
-        // to any double comparison but fatal at DecimalNum precision.
+        // 一个整数形式的返回值遵循整数指数路径：分数部分没有任何贡献，只有欧拉底数会参与乘法运算。如果通过双精度浮点数（如
+        // 2.718281828459045）来缩小底数范围，那么e^5 的值将偏差大约 4e-14——这种偏差在双精度比较中无法察觉，但在 DecimalNum
+        // 的精度要求下却会导致致命的问题。
         final NumFactory numFactory = DecimalNumFactory.getInstance(40);
         final BarSeries source = new BaseBarSeriesBuilder().withName("integral-exp-decimal")
                 .withNumFactory(numFactory)
@@ -431,7 +419,7 @@ class BlockBootstrapNullsTest {
 
         final BarSeries member = BlockBootstrapNulls.generateMember(source, new double[] { 5d }, 1, 7L, 0);
 
-        // e^5 to 40 significant digits.
+        // 精确到 5 到 40 位有效数字。
         final BigDecimal expected = new BigDecimal("148.4131591025766034211155800405522796235");
         final BigDecimal actual = (BigDecimal) member.getBar(1).getClosePrice().getDelegate();
         assertTrue(actual.subtract(expected).abs().compareTo(new BigDecimal("1e-25")) < 0,
@@ -468,9 +456,8 @@ class BlockBootstrapNullsTest {
 
     @Test
     void logReturnsSurviveRatiosBeyondDoubleRange() {
-        // A single-bar jump from 1 to 1e400 has no finite double ratio; the
-        // magnitude decomposition must still yield +-ln(1e400) instead of
-        // +-Infinity, and reconstruction must stay representable in Num.
+        // 从 1 跃升至 1e400 的单一 K 线没有有限的双比关系；幅度分解仍应得到±ln(1e400)，而不是……
+        // +-无穷大，并且重建必须能够在 Num 中表示。
         final String[] closes = { "1", "1e400", "1" };
         final BarSeries source = new BaseBarSeriesBuilder().withName("beyond-double")
                 .withNumFactory(DecimalNumFactory.getInstance())
@@ -503,9 +490,8 @@ class BlockBootstrapNullsTest {
 
     @Test
     void logReturnsTerminateWhenDoubleNumRatioOverflows() {
-        // MIN_VALUE -> MAX_VALUE overflows already in the DoubleNum ratio; the
-        // difference of decomposed close logs must terminate with a finite
-        // value instead of scaling an infinite Num forever.
+        // MIN_VALUE -> MAX_VALUE 已经超过了 DoubleNum 的比例；
+        // 分解后的关闭日志的差异必须以有限值结束，而不是永远延续到无限的数值。
         final BarSeries source = new BaseBarSeriesBuilder().withName("double-overflow")
                 .withNumFactory(org.ta4j.core.num.DoubleNumFactory.getInstance())
                 .build();
@@ -534,9 +520,7 @@ class BlockBootstrapNullsTest {
 
     @Test
     void bootstrapStaysInNumDomainForHugeDecimalPrices() {
-        // Closes beyond double range: the return ratio stays finite in Num
-        // domain, while double narrowing used to produce Infinity and abort
-        // generation with a positivity failure.
+        // 超出双精度范围时：在 Num 域中，返回比率保持有限，而双精度缩小通常用于产生无穷大，并因 positivity 失败而终止生成。
         final String[] closes = { "1e400", "2e400", "1e400", "2e400", "1e400", "2e400", "1e400", "2e400" };
         final BarSeries source = new BaseBarSeriesBuilder().withName("huge-decimal")
                 .withNumFactory(DecimalNumFactory.getInstance())
@@ -650,7 +634,7 @@ class BlockBootstrapNullsTest {
         assertThrows(IllegalArgumentException.class, () -> BlockBootstrapNulls.member(source, 0, seed, 0));
     }
 
-    /** Synthetic wick tape shared by shape-travel assertions. */
+    /** 由形状传递断言共享的合成灯芯带 */
     private static BarSeries buildWickSeries() {
         final double[] closes = { 100, 101.5, 99.2, 104.1, 102.3, 107.8, 105.2, 110.9, 108.4, 113.6, 111.1, 116.9 };
         final BarSeries series = new BaseBarSeriesBuilder().withName("synthetic-wicks").build();

@@ -2,11 +2,10 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Position risk models and risk-unit evaluation criteria.
+ * 持仓风险模型及风险单位分析指标。
  *
  * <p>
- * Use this package when sizing and evaluating strategies by risk per trade
- * rather than only by nominal return.
+ * 在根据每笔交易的风险而非仅以名义收益率来评估和确定策略规模时，请使用此包。
  * </p>
  */
 package org.ta4j.core.criteria.risk;

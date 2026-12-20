@@ -617,7 +617,7 @@ class FundingCostModelTest {
     void overflowingCumulativeFundingIsUndefined() {
         NumFactory factory = DoubleNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(factory).withData(1, 1, 1, 1).build();
-        // each settlement is 5e307 * 1 * 2 = 1e308; their sum overflows a double
+        // 每次结算是 5e307 * 1 * 2 = 1e308；它们的总和超过了双精度数的限制。
         FundingCostModel model = new FundingCostModel(new FixedNumIndicator(series, 0, 5e307, 5e307, 0),
                 new ClosePriceIndicator(series));
         for (boolean shortSide : new boolean[] { false, true }) {
@@ -634,8 +634,7 @@ class FundingCostModelTest {
             assertNumEquals(settled, costs[1]);
             assertSame(NaN.NaN, costs[2]);
 
-            // a window that starts at the overflowed prefix keeps it undefined after the
-            // exit
+            // 一个从溢出前缀开始的窗口在平仓后仍然保持未定义状态
             Num[] tail = model.calculate(position, 2, 3);
             assertSame(NaN.NaN, tail[0]);
             assertSame(NaN.NaN, tail[1]);

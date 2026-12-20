@@ -50,14 +50,14 @@ public class SMAIndicatorMovingSeriesTest extends AbstractIndicatorTest<Indicato
         data.barBuilder().closePrice(5.).endTime(getNextEndTime()).add();
         Indicator<Num> indicator2 = getIndicator(new ClosePriceIndicator(data), 2);
 
-        // unstable bars skipped, unpredictable results
+        // 不稳定的 K 线被跳过，结果难以预测
         assertNumEquals((3d + 4d) / 2, indicator2.getValue(data.getBeginIndex() + 1));
         assertNumEquals((4d + 7d) / 2, indicator2.getValue(data.getBeginIndex() + 2));
         assertNumEquals((7d + 5d) / 2, indicator2.getValue(data.getBeginIndex() + 3));
 
         Indicator<Num> indicator3 = getIndicator(new ClosePriceIndicator(data), 3);
 
-        // unstable bars skipped, unpredictable results
+        // 不稳定的 K 线被跳过，结果难以预测
         assertNumEquals((3d + 4d + 7d) / 3, indicator3.getValue(data.getBeginIndex() + 2));
         assertNumEquals((4d + 7d + 5d) / 3, indicator3.getValue(data.getBeginIndex() + 3));
     }
@@ -66,14 +66,14 @@ public class SMAIndicatorMovingSeriesTest extends AbstractIndicatorTest<Indicato
         data.barBuilder().closePrice(10.).endTime(getNextEndTime()).add();
         Indicator<Num> indicator2 = getIndicator(new ClosePriceIndicator(data), 2);
 
-        // unstable bars skipped, unpredictable results
+        // 不稳定的 K 线被跳过，结果难以预测
         assertNumEquals((4d + 7d) / 2, indicator2.getValue(data.getBeginIndex() + 1));
         assertNumEquals((7d + 5d) / 2, indicator2.getValue(data.getBeginIndex() + 2));
         assertNumEquals((5d + 10d) / 2, indicator2.getValue(data.getBeginIndex() + 3));
 
         Indicator<Num> indicator3 = getIndicator(new ClosePriceIndicator(data), 3);
 
-        // unstable bars skipped, unpredictable results
+        // 不稳定的 K 线被跳过，结果难以预测
         assertNumEquals((4d + 7d + 5d) / 3, indicator3.getValue(data.getBeginIndex() + 2));
         assertNumEquals((7d + 5d + 10d) / 3, indicator3.getValue(data.getBeginIndex() + 3));
     }
@@ -82,14 +82,14 @@ public class SMAIndicatorMovingSeriesTest extends AbstractIndicatorTest<Indicato
         data.barBuilder().closePrice(20.).endTime(getNextEndTime()).add();
         Indicator<Num> indicator2 = getIndicator(new ClosePriceIndicator(data), 2);
 
-        // unstable bars skipped, unpredictable results
+        // 不稳定的 K 线被跳过，结果难以预测
         assertNumEquals((7d + 5d) / 2, indicator2.getValue(data.getBeginIndex() + 1));
         assertNumEquals((5d + 10d) / 2, indicator2.getValue(data.getBeginIndex() + 2));
         assertNumEquals((10d + 20d) / 2, indicator2.getValue(data.getBeginIndex() + 3));
 
         Indicator<Num> indicator3 = getIndicator(new ClosePriceIndicator(data), 3);
 
-        // unstable bars skipped, unpredictable results
+        // 不稳定的 K 线被跳过，结果难以预测
         assertNumEquals((7d + 5d + 10d) / 3, indicator3.getValue(data.getBeginIndex() + 2));
         assertNumEquals((5d + 10d + 20d) / 3, indicator3.getValue(data.getBeginIndex() + 3));
     }
@@ -98,14 +98,14 @@ public class SMAIndicatorMovingSeriesTest extends AbstractIndicatorTest<Indicato
         data.barBuilder().closePrice(30.).endTime(getNextEndTime()).add();
         Indicator<Num> indicator2 = getIndicator(new ClosePriceIndicator(data), 2);
 
-        // unstable bars skipped, unpredictable results
+        // 不稳定的 K 线被跳过，结果难以预测
         assertNumEquals((5d + 10d) / 2, indicator2.getValue(data.getBeginIndex() + 1));
         assertNumEquals((10d + 20d) / 2, indicator2.getValue(data.getBeginIndex() + 2));
         assertNumEquals((20d + 30d) / 2, indicator2.getValue(data.getBeginIndex() + 3));
 
         Indicator<Num> indicator3 = getIndicator(new ClosePriceIndicator(data), 3);
 
-        // unstable bars skipped, unpredictable results
+        // 不稳定的 K 线被跳过，结果难以预测
         assertNumEquals((5d + 10d + 20d) / 3, indicator3.getValue(data.getBeginIndex() + 2));
         assertNumEquals((10d + 20d + 30d) / 3, indicator3.getValue(data.getBeginIndex() + 3));
     }
@@ -113,14 +113,14 @@ public class SMAIndicatorMovingSeriesTest extends AbstractIndicatorTest<Indicato
     private void randomAccessAfterFourAdditions() {
         Indicator<Num> indicator2 = getIndicator(new ClosePriceIndicator(data), 2);
 
-        // unstable bars skipped, unpredictable results
+        // 不稳定的 K 线被跳过，结果难以预测
         assertNumEquals((10d + 20d) / 2, indicator2.getValue(data.getBeginIndex() + 2));
         assertNumEquals((5d + 10d) / 2, indicator2.getValue(data.getBeginIndex() + 1));
         assertNumEquals((20d + 30d) / 2, indicator2.getValue(data.getBeginIndex() + 3));
 
         Indicator<Num> indicator3 = getIndicator(new ClosePriceIndicator(data), 3);
 
-        // unstable bars skipped, unpredictable results
+        // 不稳定的 K 线被跳过，结果难以预测
         assertNumEquals((10d + 20d + 30d) / 3, indicator3.getValue(data.getBeginIndex() + 3));
         assertNumEquals((5d + 10d + 20d) / 3, indicator3.getValue(data.getBeginIndex() + 2));
     }

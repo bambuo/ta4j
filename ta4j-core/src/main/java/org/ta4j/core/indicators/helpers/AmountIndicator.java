@@ -8,17 +8,17 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Amount indicator.
+ * 金额指标。
  *
  * <p>
- * Returns the amount of a bar.
+ * 返回一根 K 线的数量。
  */
 public class AmountIndicator extends CachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public AmountIndicator(BarSeries series) {
         super(series);

@@ -15,10 +15,8 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Dimensionless bid-side quantity dominance in [-1, 1], not a probability.
- * Reads one source observation per call; unavailable measurements return NaN.
- * Custom sources must enforce causal availability, freshness and immutable
- * historical-index meaning. Null source results are programming errors.
+ * 在[-1, 1]区间内的无量纲买方侧数量优势，而非概率。 每次调用读取一个源观测值；无法获得的测量值返回 NaN。
+ * 自定义来源必须确保因果相关性、新鲜度以及不可变的历史索引含义。无效的来源结果属于编程错误。
  *
  * @since 0.28.1
  */
@@ -27,8 +25,8 @@ public final class OrderBookImbalanceIndicator extends AbstractIndicator<Num> {
     private final int levelCount;
 
     /**
-     * @param source     availability/freshness-filtered observations
-     * @param levelCount positive number of levels
+     * @param source     可用性/新鲜度过滤后的观测数据
+     * @param levelCount 正数级
      * @since 0.28.1
      */
     public OrderBookImbalanceIndicator(Indicator<Optional<OrderBook>> source, int levelCount) {

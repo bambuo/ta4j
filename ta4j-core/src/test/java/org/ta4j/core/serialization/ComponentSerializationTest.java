@@ -311,11 +311,11 @@ public class ComponentSerializationTest {
         assertThat(nested.getComponents().get(1).getLabel()).isEqualTo("Nested");
     }
 
-    // --- Regression: component-field routing precedence (rules vs components) ---
+    // --- 回归测试：组件字段路由优先级（规则与组件） ---
 
     @Test
     public void parseMixedPayloadIndicatorPrefersComponents() {
-        // Indicator type with both rules and components: components takes precedence
+        // 具有规则和组件的指标类型：组件具有优先权
         String json = "{\"type\":\"SMAIndicator\",\"parameters\":{\"barCount\":3},"
                 + "\"rules\":[{\"label\":\"wrong\"}]," + "\"components\":[{\"type\":\"ClosePriceIndicator\"}]}";
 
@@ -328,7 +328,7 @@ public class ComponentSerializationTest {
 
     @Test
     public void parseMixedPayloadRulePrefersComponents() {
-        // Rule type with both rules and components: components takes precedence
+        // 规则类型包含规则和组件：组件具有优先权。
         String json = "{\"type\":\"AndRule\",\"label\":\"entry\"," + "\"rules\":[{\"label\":\"wrong\"}],"
                 + "\"components\":[{\"label\":\"Entry\"},{\"type\":\"FixedRule\"}]}";
 
@@ -342,7 +342,7 @@ public class ComponentSerializationTest {
 
     @Test
     public void parseMixedPayloadStrategyPrefersRules() {
-        // Strategy type with both rules and components: rules takes precedence
+        // 包含规则和组件的策略类型：其中规则具有优先权
         String json = "{\"type\":\"BaseStrategy\",\"label\":\"Test\",\"parameters\":{\"unstableBars\":1},"
                 + "\"components\":[{\"label\":\"wrong\"}],"
                 + "\"rules\":[{\"type\":\"SerializableRule\",\"label\":\"entry\",\"parameters\":{\"satisfied\":true}},"
@@ -383,8 +383,7 @@ public class ComponentSerializationTest {
 
     @Test
     public void parseLegacyChildrenTakesPrecedenceOverBaseIndicators() {
-        // When only legacy fields present, children before baseIndicators (canonical
-        // fallback order)
+        // 当只有遗留字段存在时，在 baseIndicators 之前的子元素（规范 fallback 顺序）
         String json = "{\"type\":\"AndRule\",\"children\":[{\"label\":\"A\"}],\"baseIndicators\":[{\"label\":\"B\"}]}";
 
         ComponentDescriptor descriptor = ComponentSerialization.parse(json);
@@ -396,8 +395,7 @@ public class ComponentSerializationTest {
 
     @Test
     public void indicatorLabelSuppressionPreserved() {
-        // Indicators never serialize labels; verify round-trip strips label from
-        // indicator
+        // 指标永远不会序列化标签；验证往返数据条带来自指标。
         ComponentDescriptor indicator = ComponentDescriptor.builder()
                 .withType("SMAIndicator")
                 .withLabel("ignored")

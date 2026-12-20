@@ -40,7 +40,7 @@ public class EDMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
                 if (index < 7) {
                     assertThat(value.isNaN()).isTrue();
                 } else {
-                    // EMA(5) seeds at index 5; its displaced ramp has lag two.
+                    // EMA(5)以指数 5 为种子；其位移斜坡的滞后时间为 2。
                     int sourceIndex = index - 2;
                     double expected = 100 + sourceIndex - 2 + 2 * Math.pow(2d / 3, sourceIndex - 5);
                     assertNumEquals(expected, value);
@@ -55,8 +55,7 @@ public class EDMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
     public void testCalculateEDMAWithNQ() {
 
         /*
-         * Retrieved data from Ta4J EMAIndicator using NQ data which was retrieved from
-         * Databento
+         * 从 Databento 中检索到的 NQ 数据，用于从 Ta4J EMAIndicator 中检索到数据
          */
 
         BarSeries data = new MockBarSeriesBuilder().withNumFactory(numFactory)
@@ -96,30 +95,24 @@ public class EDMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
         int displacement = 2;
         var edma = new EDMAIndicator(new ClosePriceIndicator(data), 9, displacement);
 
-        // With barCount=9, unstable period is 9. EDMAIndicator caches EMA values in
-        // constructor.
-        // When calculate(i) is called, it returns results.get(i - displacement).
-        // So for index i, we need results.get(i - displacement) to be valid.
-        // This means i - displacement >= unstableBars, so i >= unstableBars +
-        // displacement = 9 + 2 = 11.
-        // For indices < displacement, it returns results.get(0) which is NaN.
-        // For indices >= displacement but < unstableBars + displacement, it returns NaN
-        // values.
+        // 将 barCount 设为 9 时，不稳定期为 9。EDMAIndicator 在构造方法中缓存 EMA 值。
+        // 当调用 calculate(i) 时，它会返回 results.get(i - displacement)。
+        // 因此，对于索引i，我们需要确保 results.get(i - displacement)是有效的。
+        // 这意味着i 的位移大于等于 unstableBars，因此i 大于等于 unstableBars+
+        // 位移 = 9 + 2 = 11。
+        // 对于索引<位移的情况，它返回的是 results.get(0)，即 NaN。
+        // 当索引大于等于位移，但小于 unstableBars 加位移时，返回 NaN
+        // 数值。
 
         int unstableBars = edma.getCountOfUnstableBars();
-        // Indices 0-10 should return NaN (0-1 return results.get(0) which is NaN, 2-10
-        // return NaN cached values)
+        // 索引值 0-10 应返回 NaN（0-1 的索引返回 results.get(0)，即 NaN，2-10 的索引返回 NaN 的缓存值）
         for (int i = 0; i < unstableBars; i++) {
             assertThat(Double.isNaN(edma.getValue(i).doubleValue())).isTrue();
         }
 
-        // Check values after unstable period + displacement
-        // Note: Values will differ from expected because first EMA value after unstable
-        // period
-        // is now initialized to current value, not calculated from previous values
+        // 不稳定期后的检查值 + 位移注意：由于不稳定期后的第一个移动平均线现在初始化为当前值，而不是从前的值计算而来，因此实际值会与预期值有所不同
         for (int i = unstableBars; i < data.getBarCount() - displacement; i++) {
-            // Just verify values are not NaN (they'll differ from expected due to
-            // initialization change)
+            // 只需验证数值不为 NaN（由于初始化方式的不同，它们会与预期值有所不同）
             assertThat(Double.isNaN(edma.getValue(i).doubleValue())).isFalse();
         }
 

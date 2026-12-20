@@ -31,14 +31,11 @@ import ta4jexamples.datasources.YahooFinanceHttpBarSeriesDataSource;
 import ta4jexamples.datasources.YahooFinanceHttpBarSeriesDataSource.YahooFinanceInterval;
 
 /**
- * Runs price and return correlation analysis over several anonymous sample
- * universes.
+ * 对多个匿名样本宇宙进行价格和收益率相关性分析。
  *
  * <p>
- * Daily adjusted Yahoo bars are normalized to UTC calendar dates before the
- * aligned {@link PortfolioSeries} is constructed. This lets mixed exchange
- * schedules share a strict common timeline while keeping every preset free of
- * account or owner identifiers.
+ * 每日调整后的 Yahoo K 线已按照 UTC 日历日期进行标准化，在构建对齐的 {@link PortfolioSeries}
+ * 之前完成。这使得不同的交易所时间表能够共享一个统一的 Timeline，同时每个预设的账户或所有者标识符都保持不变。
  * </p>
  *
  * @since 0.25.1

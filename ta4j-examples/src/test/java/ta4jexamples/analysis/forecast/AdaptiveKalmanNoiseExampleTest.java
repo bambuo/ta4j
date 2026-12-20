@@ -75,7 +75,7 @@ class AdaptiveKalmanNoiseExampleTest {
             AdaptiveKalmanNoiseExample.NoiseInputs noise = AdaptiveKalmanNoiseExample
                     .createNoise(values(series, 2, 2, 2, 2), values(series, 10, -1, 10, 30), 2);
 
-            // A cold tail read and reverse reads must follow the same window policy.
+            // 冷尾阅读和反向阅读必须遵循相同的窗口策略。
             assertEquals(1.5, noise.relativeVolume().getValue(3).doubleValue(), 1e-12);
             assertEquals(4 / Math.sqrt(1.5), noise.measurementNoise().getValue(3).doubleValue(), 1e-12);
             assertEquals(1, noise.relativeVolume().getValue(2).doubleValue(), 1e-12);

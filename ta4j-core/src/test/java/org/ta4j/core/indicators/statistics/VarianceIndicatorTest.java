@@ -150,9 +150,8 @@ public class VarianceIndicatorTest extends AbstractIndicatorTest<Indicator<Num>,
 
     @Test
     public void anchorsWindowAtBeginIndexAfterRemoval() {
-        // Evict the first four closes (1..4) so beginIndex = 4; the retained closes
-        // [5,6,7,8,9,10] live at absolute indices 4..9. The indicator is constructed
-        // after the removal, so its window must anchor at beginIndex rather than 0.
+        // 提取前四个收盘价（1..4），使得 beginIndex = 4；保留的收盘价
+        // [5,6,7,8,9,10] 在绝对索引 4..9 处活动。该指标是在移除后构建的，因此其窗口必须固定在 beginIndex 而不是 0。
         BarSeries pruned = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
                 .withMaxBarCount(6)
@@ -160,7 +159,7 @@ public class VarianceIndicatorTest extends AbstractIndicatorTest<Indicator<Num>,
         var variance = new VarianceIndicator(new ClosePriceIndicator(pruned), 6);
 
         assertNumEquals(0, variance.getValue(4));
-        // Window [4..7] = {5,6,7,8}: sample variance = 5 / 3.
+        // 窗口[4..7] = {5,6,7,8}：样本方差 = 5 / 3。
         assertNumEquals(5.0 / 3, variance.getValue(7));
         assertNumEquals(2.5, variance.getValue(8));
         assertThat(variance.getCountOfUnstableBars()).isEqualTo(5);

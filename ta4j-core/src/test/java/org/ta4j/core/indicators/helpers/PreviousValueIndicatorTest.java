@@ -64,7 +64,7 @@ public class PreviousValueIndicatorTest {
         BarSeries removed = new MockBarSeriesBuilder().withData(1, 2, 3, 4).withMaxBarCount(3).build();
         PreviousValueIndicator prev = new PreviousValueIndicator(new ClosePriceIndicator(removed));
 
-        // remaining closes are [2, 3, 4] at indices 1..3
+        // 剩余的收盘价在索引 1..3 处为[2, 3, 4]
         assertTrue(prev.getValue(1).isNaN());
         assertEquals(removed.getBar(1).getClosePrice(), prev.getValue(2));
     }
@@ -72,7 +72,7 @@ public class PreviousValueIndicatorTest {
     @Test
     public void shouldBePreviousValueFromIndicator() {
 
-        // test 1 with openPrice-indicator
+        // 测试 1，使用 openPrice-指标
         prevValueIndicator = new PreviousValueIndicator(openPriceIndicator);
         assertEquals(prevValueIndicator.getValue(0), NaN.NaN);
 
@@ -80,14 +80,14 @@ public class PreviousValueIndicatorTest {
             assertEquals(prevValueIndicator.getValue(i), openPriceIndicator.getValue(i - 1));
         }
 
-        // test 2 with lowPrice-indicator
+        // 使用 lowPrice-指标进行的测试 2
         prevValueIndicator = new PreviousValueIndicator(lowPriceIndicator);
         assertEquals(prevValueIndicator.getValue(0), NaN.NaN);
         for (int i = 1; i < this.series.getBarCount(); i++) {
             assertEquals(prevValueIndicator.getValue(i), lowPriceIndicator.getValue(i - 1));
         }
 
-        // test 3 with highPrice-indicator
+        // 测试 3，使用 highPrice-指标
         prevValueIndicator = new PreviousValueIndicator(highPriceIndicator);
         assertEquals(prevValueIndicator.getValue(0), NaN.NaN);
         for (int i = 1; i < this.series.getBarCount(); i++) {
@@ -104,7 +104,7 @@ public class PreviousValueIndicatorTest {
 
     private void testWithN(int n) {
 
-        // test 1 with volume-indicator
+        // 测试 1，结合成交量指标
         prevValueIndicator = new PreviousValueIndicator(volumeIndicator, n);
         for (int i = 1; i < n; i++) {
             assertEquals(prevValueIndicator.getValue(i), i - n < 0 ? NaN.NaN : volumeIndicator.getValue(0));
@@ -113,7 +113,7 @@ public class PreviousValueIndicatorTest {
             assertEquals(prevValueIndicator.getValue(i), volumeIndicator.getValue(i - n));
         }
 
-        // test 2 with ema-indicator
+        // 测试 2，使用 EMA-指标
         prevValueIndicator = new PreviousValueIndicator(emaIndicator, n);
         for (int i = 1; i < n; i++) {
             assertEquals(prevValueIndicator.getValue(i), i - n < 0 ? NaN.NaN : emaIndicator.getValue(0));

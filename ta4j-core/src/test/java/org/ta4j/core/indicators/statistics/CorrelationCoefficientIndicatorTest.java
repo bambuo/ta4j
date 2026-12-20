@@ -54,7 +54,7 @@ public class CorrelationCoefficientIndicatorTest extends AbstractIndicatorTest<I
         var now = Instant.now();
         BarSeries data = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
 
-        // close, volume
+        // 关闭，成交量
         data.barBuilder().endTime(now.minusSeconds(i--)).closePrice(6).volume(100).add();
         data.barBuilder().endTime(now.minusSeconds(i--)).closePrice(7).volume(105).add();
         data.barBuilder().endTime(now.minusSeconds(i--)).closePrice(9).volume(130).add();
@@ -134,8 +134,8 @@ public class CorrelationCoefficientIndicatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void anchorsWindowAtBeginIndexAfterRemoval() {
-        // Evict the first four bars so beginIndex = 4; the retained (close, volume)
-        // pairs sit at absolute indices 4..9: (5,10) (6,5) (7,14) (8,7) (9,18) (10,9).
+        // 移除前四根 K 线，使得 beginIndex = 4；保留剩余的（收盘价、成交量）。
+        // 各位置对应的绝对索引为 4..9：(5,10) (6,5) (7,14) (8,7) (9,18) (10,9)。
         int i = 10;
         var now = Instant.now();
         BarSeries pruned = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
@@ -148,10 +148,10 @@ public class CorrelationCoefficientIndicatorTest extends AbstractIndicatorTest<I
 
         ClosePriceIndicator close = new ClosePriceIndicator(pruned);
         VolumeIndicator volume = new VolumeIndicator(pruned, 1);
-        // A six-bar window is unavailable until index 9.
+        // 在索引 9 之前，六栏窗口不可用。
         assertThat(new CorrelationCoefficientIndicator(close, volume, 6).getValue(8).isNaN()).isTrue();
         assertThat(CorrelationCoefficientIndicator.ofSample(close, volume, 6).getValue(8).isNaN()).isTrue();
-        // Window [4..9]: covariance = 2.25, variances = 17.5/6 and 113.5/6 -> 0.3029
+        // 窗口[4..9]：协方差 = 2.25，方差 = 17.5/6 和 113.5/6 -> 0.3029
         assertNumEquals(0.3029, new CorrelationCoefficientIndicator(close, volume, 6).getValue(9));
     }
 
@@ -168,7 +168,7 @@ public class CorrelationCoefficientIndicatorTest extends AbstractIndicatorTest<I
         var coef = new CorrelationCoefficientIndicator(new ClosePriceIndicator(xSeries),
                 new ClosePriceIndicator(ySeries), 5);
 
-        // Perfectly linear pairs (2,5), (4,10), (6,15), (8,20), (10,25)
+        // 完全线性对：(2,5)、(4,10)、(6,15)、(8,20)、(10,25)
         assertNumEquals(1, coef.getValue(4));
     }
 

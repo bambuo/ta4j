@@ -13,12 +13,11 @@ import org.ta4j.core.analysis.cost.ZeroCostModel;
 import org.ta4j.core.utils.DeprecationNotifier;
 
 /**
- * Deprecated live-trading compatibility facade.
+ * 已弃用的实时交易兼容性接口
  *
  * <p>
- * Use {@link BaseTradingRecord} for new code. This type remains available in
- * the 0.22.x line so existing adapters can migrate without a hard patch-line
- * break.
+ * 使用 {@link BaseTradingRecord} 表示新代码。这种类型在 0.22.x
+ * 版本中仍然可用，因此现有的适配器可以在不造成硬性补丁线中断的情况下进行迁移。
  * </p>
  *
  * @since 0.22.2
@@ -30,7 +29,7 @@ public class LiveTradingRecord extends BaseTradingRecord implements PositionLedg
     private static final long serialVersionUID = 7960596064337713648L;
 
     /**
-     * Creates a live trading record with BUY entries and FIFO matching.
+     * 创建默认买入开仓、按先进先出（FIFO）方式匹配的实盘交易记录。
      *
      * @since 0.22.2
      */
@@ -39,9 +38,9 @@ public class LiveTradingRecord extends BaseTradingRecord implements PositionLedg
     }
 
     /**
-     * Creates a live trading record.
+     * 创建实时交易记录
      *
-     * @param startingType entry trade type
+     * @param startingType 开仓交易类型
      * @since 0.22.2
      */
     public LiveTradingRecord(TradeType startingType) {
@@ -49,14 +48,14 @@ public class LiveTradingRecord extends BaseTradingRecord implements PositionLedg
     }
 
     /**
-     * Creates a live trading record.
+     * 创建实时交易记录
      *
-     * @param startingType         entry trade type
-     * @param matchPolicy          matching policy
-     * @param transactionCostModel ignored in favor of recorded fees
-     * @param holdingCostModel     holding cost model
-     * @param startIndex           optional start index
-     * @param endIndex             optional end index
+     * @param startingType         开仓交易类型
+     * @param matchPolicy          匹配政策
+     * @param transactionCostModel 以记录费用代替忽略
+     * @param holdingCostModel     持仓成本模型
+     * @param startIndex           可选起始索引
+     * @param endIndex             可选结束索引
      * @since 0.22.2
      */
     public LiveTradingRecord(TradeType startingType, ExecutionMatchPolicy matchPolicy, CostModel transactionCostModel,
@@ -67,9 +66,9 @@ public class LiveTradingRecord extends BaseTradingRecord implements PositionLedg
     }
 
     /**
-     * Records a live trade using an auto-incremented trade index.
+     * 使用自动递增的订单索引记录实时交易。
      *
-     * @param trade live trade
+     * @param trade 实时交易
      * @since 0.22.2
      */
     public void recordFill(LiveTrade trade) {
@@ -80,10 +79,10 @@ public class LiveTradingRecord extends BaseTradingRecord implements PositionLedg
     }
 
     /**
-     * Records a live trade using the provided trade index.
+     * 使用提供的交易索引来记录实时交易。
      *
-     * @param index trade index
-     * @param trade live trade
+     * @param index 交易索引
+     * @param trade 实时交易
      * @since 0.22.2
      */
     public void recordFill(int index, LiveTrade trade) {
@@ -94,9 +93,9 @@ public class LiveTradingRecord extends BaseTradingRecord implements PositionLedg
     }
 
     /**
-     * Records a live fill using the deprecated {@link ExecutionFill} contract.
+     * 使用已弃用的 {@link ExecutionFill} 合约记录实时成交。
      *
-     * @param fill execution fill
+     * @param fill 实际成交
      * @since 0.22.2
      */
     public void recordExecutionFill(ExecutionFill fill) {
@@ -109,15 +108,13 @@ public class LiveTradingRecord extends BaseTradingRecord implements PositionLedg
     }
 
     /**
-     * Rehydrates transient cost models after deserialization.
+     * 在反序列化后重新为临时成本模型补水。
      *
      * <p>
-     * Live trading records always use {@link RecordedTradeCostModel} for
-     * transaction costs.
+     * 实时交易记录始终使用 {@link RecordedTradeCostModel} 表示交易成本。
      * </p>
      *
-     * @param holdingCostModel holding cost model, null defaults to
-     *                         {@link ZeroCostModel}
+     * @param holdingCostModel 持仓成本模型，空值默认为 {@link ZeroCostModel}
      * @since 0.22.2
      */
     @Override
@@ -126,16 +123,14 @@ public class LiveTradingRecord extends BaseTradingRecord implements PositionLedg
     }
 
     /**
-     * Rehydrates transient cost models after deserialization.
+     * 在反序列化后重新为临时成本模型补水。
      *
      * <p>
-     * Live trading records always use {@link RecordedTradeCostModel} for
-     * transaction costs. The supplied transaction cost model is ignored.
+     * 实时交易记录始终使用 {@link RecordedTradeCostModel} 表示交易成本。提供的交易成本模型将被忽略。
      * </p>
      *
-     * @param transactionCostModel ignored in favor of recorded fees
-     * @param holdingCostModel     holding cost model, null defaults to
-     *                             {@link ZeroCostModel}
+     * @param transactionCostModel 以记录费用代替忽略
+     * @param holdingCostModel     持仓成本模型，空值默认为 {@link ZeroCostModel}
      * @since 0.22.2
      */
     @Override

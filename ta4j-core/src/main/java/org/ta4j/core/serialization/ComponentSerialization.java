@@ -23,8 +23,7 @@ import com.google.gson.JsonSyntaxException;
 import com.google.gson.reflect.TypeToken;
 
 /**
- * Utility class for serializing and deserializing {@link ComponentDescriptor}
- * instances with Gson.
+ * 使用 Gson 库对 {@link ComponentDescriptor} 实例进行序列化和反序列化操作的工具类。
  *
  * @since 0.19
  */
@@ -38,25 +37,24 @@ public final class ComponentSerialization {
     }.getType();
 
     private ComponentSerialization() {
-        // utility class
+        // 实用类
     }
 
     /**
-     * Serializes the descriptor into a JSON document.
+     * 将描述符序列化为 JSON 文档
      *
-     * @param descriptor component descriptor
-     * @return JSON payload
+     * @param descriptor 组件描述符
+     * @return JSON 负载
      */
     public static String toJson(ComponentDescriptor descriptor) {
         return GSON.toJson(descriptor);
     }
 
     /**
-     * Parses JSON into a descriptor. Plain text inputs are interpreted as label
-     * values.
+     * 将 JSON 数据解析为描述符。纯文本输入将被解释为标签值。
      *
-     * @param json JSON payload
-     * @return descriptor instance or {@code null}
+     * @param json JSON 负载
+     * @return 描述符实例或 {@code null}
      */
     public static ComponentDescriptor parse(String json) {
         if (json == null) {
@@ -92,25 +90,22 @@ public final class ComponentSerialization {
         private static final String FIELD_COMPONENTS = "components";
 
         /**
-         * Determines the field name for components based on the component type.
+         * 根据组件类型确定组件的字段名称。
          * <p>
-         * Uses strong type checking first: attempts to resolve the type to a
-         * {@link Class} and checks if it's assignable from {@link Strategy},
-         * {@link Indicator}, or {@link Rule} interfaces. If class resolution fails,
-         * falls back to naming convention checks using {@code endsWith} (the library's
-         * naming convention):
+         * 首先进行强类型检查：尝试将类型解析为 {@link Class}，并检查该类型是否可以从
+         * {@link Strategy}、{@link Indicator} 或 {@link Rule} 接口中进行赋值。如果类解析失败，则回退到使用
+         * {@code endsWith}（库的命名规范）进行命名规范检查。
          * <ul>
-         * <li>Types ending with "Strategy" → "rules"</li>
-         * <li>Types ending with "Indicator" or "Rule" → "components"</li>
+         * <li>以“Strategy”结尾的类型 → “rules”</li>
+         * <li>以“Indicator”或“Rule”结尾的类型 → “组件”</li>
          * </ul>
-         * Defaults to "components" if type is unknown or cannot be determined.
+         * 如果类型未知或无法确定，则默认为“组件”。
          *
-         * @param descriptor component descriptor
-         * @return field name for components ("rules" for strategies, "components" for
-         *         indicators/rules)
+         * @param descriptor 组件描述符
+         * @return 组件字段名称（策略中的“规则”称为“组件”，指标/规则中的“组件”称为“组件”）
          */
         private static String getComponentsFieldName(ComponentDescriptor descriptor) {
-            // Try strong type checking first
+            // 首先尝试进行严格的类型检查。
             Class<?> typeClass = descriptor.getTypeClass();
             if (typeClass != null) {
                 if (org.ta4j.core.Strategy.class.isAssignableFrom(typeClass)) {
@@ -121,7 +116,7 @@ public final class ComponentSerialization {
                 }
             }
 
-            // Fall back to naming convention (endsWith per library convention)
+            // 遵循命名规范（按照每个库的习惯，endsWith 为命名规范）
             String type = descriptor.getType();
             if (type != null) {
                 if (type.endsWith("Strategy")) {
@@ -130,48 +125,45 @@ public final class ComponentSerialization {
                     return FIELD_COMPONENTS;
                 }
             }
-            // Default to "components" if type is unknown
+            // 如果类型未知，则默认为“组件”
             return FIELD_COMPONENTS;
         }
 
         /**
-         * Determines if a descriptor represents an indicator (for label serialization).
-         * Indicators should not serialize labels, even when nested in rules.
+         * 确定描述符是否代表一个指标（用于标签序列化）。 即使指标标签嵌套在规则中，也不应序列化标签。
          * <p>
-         * Uses strong type checking first: attempts to resolve the type to a
-         * {@link Class} and checks if it's assignable from {@link Indicator} but not
-         * {@link Rule}. If class resolution fails, falls back to naming convention
-         * checks using {@code endsWith} (the library's naming convention):
+         * 首先进行强类型检查：尝试将类型解析为 {@link Class}，并判断该类型是否可以从 {@link Indicator} 赋值给
+         * {@link Rule}。如果类解析失败，则回退到使用 {@code endsWith}（库的命名规范）进行命名规范检查。
          * <ul>
-         * <li>Types ending with "Rule" → not an indicator</li>
-         * <li>Types ending with "Indicator" → is an indicator</li>
+         * <li>以“规则”结尾的类型 → 不是指标</li>
+         * <li>以“Indicator”结尾的类型 → 是一个指标</li>
          * </ul>
          *
-         * @param descriptor component descriptor
-         * @return {@code true} if the descriptor represents an indicator
+         * @param descriptor 组件描述符
+         * @return {@code true} 如果描述符代表一个指标
          */
         private static boolean isIndicator(ComponentDescriptor descriptor) {
-            // Try strong type checking first
+            // 首先尝试进行严格的类型检查。
             Class<?> typeClass = descriptor.getTypeClass();
             if (typeClass != null) {
-                // If it's a Rule, it's not an indicator
+                // 如果是一个规则，那么它不是一种指标。
                 if (org.ta4j.core.Rule.class.isAssignableFrom(typeClass)) {
                     return false;
                 }
-                // If it's an Indicator, it is an indicator
+                // 如果它是一个指标，那么它就是一个指标
                 return org.ta4j.core.Indicator.class.isAssignableFrom(typeClass);
             }
 
-            // Fall back to naming convention (endsWith per library convention)
+            // 遵循命名规范（按照每个库的习惯，endsWith 为命名规范）
             String type = descriptor.getType();
             if (type == null) {
                 return false;
             }
-            // Rules end with "Rule", so if it ends with "Rule", it's not an indicator
+            // 规则以“Rule”结尾，因此如果以“Rule”结尾，则不属于指标
             if (type.endsWith("Rule")) {
                 return false;
             }
-            // If it ends with "Indicator", it's an indicator
+            // 如果以“Indicator”结尾，则表示为指标。
             return type.endsWith("Indicator");
         }
 
@@ -184,10 +176,9 @@ public final class ComponentSerialization {
             if (src.getType() != null) {
                 object.addProperty(FIELD_TYPE, src.getType());
             }
-            // Serialize label right after type (for consistent JSON ordering)
-            // Only for rules/strategies, not for indicators.
-            // Indicators (even with labels for matching) don't serialize labels in JSON.
-            // Matching during deserialization uses position-based matching for indicators.
+            // 在类型之后序列化标签（以实现一致的 JSON 排序格式）。仅适用于规则/策略，不适用于指标。
+            // 指标（即使带有标签以便匹配）在 JSON 中不会序列化标签。
+            // 在反序列化过程中，使用基于位置的匹配方式来处理指标。
             if (src.getLabel() != null && !isIndicator(src)) {
                 object.addProperty(FIELD_LABEL, src.getLabel());
             }
@@ -203,8 +194,7 @@ public final class ComponentSerialization {
                         array.add(serialize(component, typeOfSrc, context));
                     }
                 }
-                // Determine field name based on component type (Indicator/Rule → "components",
-                // Strategy → "rules")
+                // 根据组件类型确定字段名称（指标/规则 → “组件”，策略 → “规则”）
                 String componentsFieldName = getComponentsFieldName(src);
                 object.add(componentsFieldName, array);
             }
@@ -252,25 +242,22 @@ public final class ComponentSerialization {
         }
 
         /**
-         * Resolves which JSON array contains child components for deserialization.
+         * 在反序列化过程中，需要确定哪个 JSON 数组包含子组件。
          * <p>
-         * Uses type-based precedence when both {@code rules} and {@code components} are
-         * present (mixed payloads): Strategy types prefer {@code rules}; Indicator/Rule
-         * types prefer {@code components}. This ensures correct routing for migrated or
-         * hand-edited payloads that include both fields.
+         * 当 {@code rules} 和 {@code components} 同时存在时（混合负载），采用基于类型的优先级：策略类型优先选择
+         * {@code rules}；指标/规则类型优先选择 {@code components}。这样可以确保包含这两个字段的迁移或手动编辑负载能够正确路由。
          * <p>
-         * Legacy fields {@code children} and {@code baseIndicators} are supported when
-         * no canonical field is present.
+         * 当没有规范字段时，Legacy 字段 {@code children} 和 {@code baseIndicators} 是受支持的。
          *
-         * @param object JSON object being deserialized
-         * @return the child array element, or null if none found
+         * @param object 正在反序列化的 JSON 对象
+         * @return 如果没有找到子数组元素，则设置为 null。
          */
         private JsonElement resolveRulesElement(JsonObject object) {
             String type = object.has(FIELD_TYPE) && !object.get(FIELD_TYPE).isJsonNull()
                     ? object.get(FIELD_TYPE).getAsString()
                     : null;
 
-            // Type-based precedence for mixed payloads (rules + components both present)
+            // 对于混合负载，基于类型的优先级（规则和组件同时存在）
             if (type != null) {
                 if (type.endsWith("Strategy")) {
                     if (object.has(FIELD_RULES)) {
@@ -289,14 +276,14 @@ public final class ComponentSerialization {
                 }
             }
 
-            // Fallback: canonical order when type is unknown or no type-specific match
+            // 如果类型未知或没有类型特定的匹配项，则采用规范顺序。
             if (object.has(FIELD_RULES)) {
                 return object.get(FIELD_RULES);
             }
             if (object.has(FIELD_COMPONENTS)) {
                 return object.get(FIELD_COMPONENTS);
             }
-            // Legacy support for "children" and "baseIndicators"
+            // 为“children”和“baseIndicators”提供传统支持
             if (object.has("children")) {
                 return object.get("children");
             }

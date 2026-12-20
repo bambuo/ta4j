@@ -10,12 +10,10 @@ import java.nio.file.Path;
 import org.ta4j.core.acceleration.AccelerationRuntime.Backend;
 
 /**
- * NVIDIA CUDA provider for {@code MONTE_CARLO_SHOCK_PATHS_V1}.
+ * NVIDIA CUDA 提供程序，用于 {@code MONTE_CARLO_SHOCK_PATHS_V1}。
  *
  * <p>
- * The FP64 native lane returns row-major per-sample cumulative log-returns.
- * Assessment remains lazy; loading and probing happen only when the provider is
- * selected.
+ * FP64 原生路径返回以行式排列的逐样本累积对数收益率。 评估仍然很迟缓；只有当选择提供方时，才会进行加载和探测操作。
  *
  * @since 0.29.1
  */
@@ -25,7 +23,7 @@ public final class CudaAccelerationProvider extends ShockPathKernelProvider {
     private volatile SampleKernel kernel;
 
     /**
-     * Creates a lazy CUDA provider.
+     * 创建一个懒加载的 CUDA 提供程序。
      *
      * @since 0.29.1
      */
@@ -86,8 +84,7 @@ public final class CudaAccelerationProvider extends ShockPathKernelProvider {
     }
 
     /**
-     * Adapts the CUDA bridge; its FP64 log-returns pass through unchanged, so no
-     * representable value is narrowed, flushed to zero or overflowed.
+     * 适配 CUDA 桥接；其 FP64 对数收益率路径保持不变，因此没有任何可表示的值被缩小、归零或溢出。
      */
     static SampleKernel sampleKernel(CudaNativeBridge nativeBridge) {
         return request -> {

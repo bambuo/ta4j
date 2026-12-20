@@ -98,8 +98,7 @@ public class WeightedValueTest {
         assertThrows(IllegalArgumentException.class,
                 () -> WeightedValue.weightedSum(List.of(underflow), key -> NUM_FACTORY.one(), NUM_FACTORY));
 
-        // A resolved value (not a constructor-validated weight) that overflows the
-        // double range must fail loudly instead of producing an infinite sum.
+        // 一个已解析的值（不是通过构造方法验证的权重），如果超出双精度数的范围，则必须产生异常，而不是输出无限大的结果。
         WeightedValue<String> weight = new WeightedValue<>("huge", NUM_FACTORY.one());
         assertThrows(IllegalArgumentException.class,
                 () -> WeightedValue.weightedSum(List.of(weight), key -> DECIMAL_FACTORY.numOf("1E400"), NUM_FACTORY));

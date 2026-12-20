@@ -74,7 +74,7 @@ class BaseTradingRecordTest {
 
     @Test
     void legacyRecordStreamHasNoHoldingCostsAndRemainsWritable() throws Exception {
-        // Written by the pre-settlement implementation at 1345d33.
+        // 由 pre-settlement implementation 在 1345d33 编写。
         byte[] data;
         try (InputStream resource = getClass().getResourceAsStream("/data/record-before-holding-costs.b64")) {
             assertNotNull(resource);
@@ -1719,7 +1719,7 @@ class BaseTradingRecordTest {
             record.exit(9, numFactory.numOf(130), numFactory.one());
         }
 
-        // Entered before the start or exited after the end: not contained.
+        // 在开始之前输入，在结束之后平仓：不包含在内。
         List<Position> contained = bounded.getContainedPositions(series);
         assertEquals(1, contained.size());
         assertEquals(2, contained.get(0).getEntry().getIndex());
@@ -1782,7 +1782,7 @@ class BaseTradingRecordTest {
 
     @Test
     public void deserializationKeepsEmptyRunWindow() throws Exception {
-        // Non-overlapping BarSeriesManager windows yield startIndex > endIndex.
+        // 不重叠的 BarSeriesManager 窗口会产生 startIndex>endIndex 的效果。
         BaseTradingRecord record = new BaseTradingRecord(TradeType.BUY, 10, 3, null, null);
 
         BaseTradingRecord restored = restoreRecord(record);
@@ -1826,7 +1826,7 @@ class BaseTradingRecordTest {
         }
     }
 
-    // Mirrors the serialized fields of BaseTradingRecord.
+    // 镜像 BaseTradingRecord 的序列化字段。
     private static final class SerializedRecordState implements Serializable {
         @Serial
         private static final long serialVersionUID = 7960596064337713648L;
@@ -1857,7 +1857,7 @@ class BaseTradingRecordTest {
         }
     }
 
-    // Mirrors the serialized fields of BaseTradingRecord.PositionBook.
+    // 复制 BaseTradingRecord.PositionBook 的序列化字段。
     private static final class SerializedPositionBookState implements Serializable {
         @Serial
         private static final long serialVersionUID = -6897162194206253952L;

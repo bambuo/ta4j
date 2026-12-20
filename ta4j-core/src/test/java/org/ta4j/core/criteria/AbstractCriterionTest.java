@@ -22,10 +22,9 @@ public abstract class AbstractCriterionTest {
     private final CriterionFactory factory;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param factory CriterionFactory for building an AnalysisCriterion given
-     *                parameters
+     * @param factory CriterionFactory 用于构建给定参数的 AnalysisCriterion 模型
      */
     public AbstractCriterionTest(CriterionFactory factory, NumFactory numFactory) {
         this.factory = factory;
@@ -37,10 +36,10 @@ public abstract class AbstractCriterionTest {
     }
 
     /**
-     * Generates an AnalysisCriterion given criterion parameters.
+     * 根据分析指标参数，生成 AnalysisCriterion。
      *
-     * @param params criterion parameters
-     * @return AnalysisCriterion given parameters
+     * @param params 分析指标参数
+     * @return 给定参数 AnalysisCriterion
      */
     public AnalysisCriterion getCriterion(Object... params) {
         return factory.getCriterion(params);

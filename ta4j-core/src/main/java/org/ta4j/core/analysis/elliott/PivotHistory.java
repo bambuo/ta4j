@@ -8,22 +8,19 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Immutable, degree-free confirmed-pivot history with deterministic
- * normalization.
+ * 不可更改、无度数的、已确认的转势历史数据，具有确定的归一化处理。
  *
  * <p>
- * Normalization policy (deterministic, fail-closed):
+ * 规范化策略（确定性，失败则关闭）：
  * <ul>
- * <li>pivot indices must strictly increase;</li>
- * <li>consecutive same-type pivots collapse to the more extreme price; equal
- * extremes keep the later pivot;</li>
- * <li>the surviving pivot keeps its own confirmation provenance;</li>
- * <li>a collapsed history must alternate types or construction fails.</li>
+ * <li>枢轴指数必须严格递增；</li>
+ * <li>连续出现相同类型的 pivots 会收敛到更极端的价格；相同的极端价格会维持后续的 pivots；</li>
+ * <li>存活下来的枢轴保持其自身的确认来源；</li>
+ * <li>已折叠的历史记录必须交替类型或结构失败。</li>
  * </ul>
  *
  * <p>
- * As-of views truncate to pivots whose confirmation index is at or before the
- * requested bar so no future confirmation leaks backward into an earlier state.
+ * 截至视图会截断到确认指数在或低于请求级别的 K 线，因此未来的确认不会向后泄漏到更早的状态。
  */
 final class PivotHistory {
 
@@ -34,13 +31,12 @@ final class PivotHistory {
     }
 
     /**
-     * Creates a normalized history from raw tracked pivots.
+     * 从原始跟踪的 pivots 中创建标准化历史记录。
      *
-     * @param raw ordered pivots as tracked by the confirmation observer
-     * @return normalized immutable history
-     * @throws IllegalArgumentException on non-increasing indices
-     * @throws IllegalStateException    on contradictory histories that cannot
-     *                                  normalize to an alternating sequence
+     * @param raw 由确认观察员追踪的预定转折点
+     * @return 标准化不变的历史记录。
+     * @throws IllegalArgumentException 关于不增加指数的
+     * @throws IllegalStateException    在无法正常化为交替序列的矛盾历史中。
      */
     static PivotHistory of(final List<ConfirmedPivot> raw) {
         Objects.requireNonNull(raw, "raw");
@@ -73,36 +69,32 @@ final class PivotHistory {
         case HIGH -> first.price().isGreaterThan(second.price());
         case LOW -> first.price().isLessThan(second.price());
         };
-        // Equal extremes keep the later pivot deterministically.
+        // 相等的极端决定了后续的转折点
         return firstMoreExtreme ? first : second;
     }
 
     /**
-     * @return the normalized confirmed pivots
+     * @return 标准化的确认枢轴点
      */
     List<ConfirmedPivot> pivots() {
         return pivots;
     }
 
     /**
-     * @return number of retained pivots
+     * @return 保留枢轴点的数量
      */
     int size() {
         return pivots.size();
     }
 
     /**
-     * Returns the causal view of this history as of a bar index.
+     * 返回该历史在某一 K 线索引中的因果视图。
      *
-     * @param barIndex bar index of the observation point
-     * @return pivots confirmed at or before {@code barIndex}
+     * @param barIndex 观测点的 K 线索引
+     * @return 在 {@code barIndex} 或之前确认的转折点
      */
     List<ConfirmedPivot> asOf(final int barIndex) {
-        // Confirmation times need not be monotonic in pivot index: a detector
-        // may re-admit an older pivot after a newer one was already confirmed,
-        // so a prefix scan would stop at the first not-yet-visible entry and
-        // hide later entries that were already confirmed. Filter every entry
-        // instead and restore ascending pivot-index order for the view.
+        // 在枢轴索引中，确认时间不必是单调的：检测器可以在较新的枢轴已被确认后重新接纳较旧的枢轴。因此，前缀扫描会在第一个尚未可见的条目处停止，并隐藏那些已经被确认后的后续条目。相反，应该对每个条目进行过滤，并恢复视图中枢轴索引的升序排列。
         final List<ConfirmedPivot> visible = new ArrayList<>();
         for (final ConfirmedPivot pivot : pivots) {
             if (pivot.confirmedAt(barIndex)) {
@@ -112,9 +104,8 @@ final class PivotHistory {
         if (visible.isEmpty()) {
             return List.of();
         }
-        // Hiding an unconfirmed interior pivot can leave consecutive visible
-        // pivots with the same type, which violates the normalized alternating
-        // contract; re-run the same normalization the emitted history uses.
+        // 隐藏未确认的内部枢轴可能会导致连续出现的可见枢轴具有相同的类型，这违反了规范化的交替原则。
+        // 重新执行相同的标准化过程，使用已发布的歷史数据。
         return PivotHistory.of(visible).pivots();
     }
 

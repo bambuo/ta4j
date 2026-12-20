@@ -1,19 +1,19 @@
-# Code of Conduct
+# 行为准则
 
-We follow the [Contributor Covenant](https://www.contributor-covenant.org) (v2.1). [Full text](https://www.contributor-covenant.org/version/2/1/code_of_conduct.html).
+我们遵循[贡献者公约](https://www.contributor-covenant.org)第 2.1 版。[查看全文](https://www.contributor-covenant.org/version/2/1/code_of_conduct.html)。
 
-## Standards
+## 行为标准
 
-- **Expected:** Respect, constructive feedback, and focus on what benefits the community.
-- **Not acceptable:** Harassment, trolling, insults, sexualized language or attention, doxing, or other conduct inappropriate in a professional setting.
+- **倡导的行为**　尊重他人，提供建设性反馈，以社区共同利益为重。
+- **不可接受的行为**　骚扰、挑衅、侮辱、带有性暗示的言语或关注、公开他人隐私，以及其他不适合专业场合的行为。
 
-## Enforcement
+## 执行
 
-Report unacceptable behavior to the project maintainers. Complaints are reviewed promptly and in confidence. Consequences may range from a private warning to a temporary or permanent ban from community spaces.
+如遇不可接受的行为，请向项目维护者报告。维护者会及时、保密地处理投诉。视情节轻重，处理措施包括私下警告、暂时禁止或永久禁止参与社区活动。
 
-## Attribution
+## 来源
 
-This code of conduct is adapted from the [Contributor Covenant][v2.1]. Community impact guidelines were inspired by [Mozilla's enforcement ladder][Mozilla].
+本准则改编自[贡献者公约][v2.1]。社区影响评估指南参考了 [Mozilla 的分级处理机制][Mozilla]。
 
 [v2.1]: https://www.contributor-covenant.org/version/2/1/code_of_conduct.html
 [Mozilla]: https://github.com/mozilla/diversity

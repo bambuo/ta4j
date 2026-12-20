@@ -6,13 +6,11 @@ package org.ta4j.core.analysis.montecarlo;
 import java.util.random.RandomGenerator;
 
 /**
- * Shared exact random-variate samplers for the built-in Monte Carlo techniques.
+ * 为内置的蒙特卡洛技术提供共享的精确随机采样器。
  *
  * <p>
- * All samplers draw exclusively from the supplied {@link RandomGenerator}, so
- * equal generator states reproduce equal variates. The draw count of the
- * rejection-based samplers varies per call but is deterministic for a given
- * generator state.
+ * 所有采样器都仅从提供的 {@link RandomGenerator}
+ * 中选取数据，因此相同的生成器状态会生成相同的变量。基于拒绝机制的采样器的采样次数因调用而异，但在给定的生成器状态下是确定性的。
  */
 final class RandomSamplers {
 
@@ -20,24 +18,19 @@ final class RandomSamplers {
     }
 
     /**
-     * Exact gamma variate with the given shape via the Marsaglia-Tsang rejection
-     * method. For {@code shape < 1} a boosting draw is folded in, so the algorithm
-     * covers every positive shape in expected constant time. The boost uses
-     * {@code 1 - nextDouble()} to sample from {@code (0, 1]}, so a legal zero
-     * uniform never produces a zero multiplier.
+     * 通过 Marsaglia-Tsang 拒绝法，以给定的形状计算精确的伽马变体。对于
+     * {@code shape < 1}，引入了一个提升步骤，因此该算法能够在预期恒定时间内处理所有正形状。提升步骤使用
+     * {@code 1 - nextDouble()} 从 {@code (0, 1]} 中采样，因此合法的零均匀值永远不会产生零乘数。
      *
      * <p>
-     * Consumption: each rejection attempt redraws {@code nextGaussian()} until
-     * {@code 1 + c * x > 0}, then draws one {@code nextDouble()}; the
-     * {@code shape < 1} branch adds one {@code nextDouble()}. Both the Gaussian
-     * redraws and the acceptance probability depend on {@code shape} through
-     * {@code c = 1 / sqrt(9 * (shape - 1/3))}, so the draw count varies with the
-     * shape as well as the stream, while the expected count stays bounded for every
-     * shape.
+     * 消费：每次拒绝尝试都会重新绘制 {@code nextGaussian()}，直到 {@code 1 + c * x > 0}，然后绘制一个
+     * {@code nextDouble()}；{@code shape < 1} 分支会增加一个 {@code nextDouble()}。
+     * 高斯重绘和接受概率都依赖于 {@code shape} 到
+     * {@code c = 1 / sqrt(9 * (shape - 1/3))}，因此重绘次数会随着形状以及数据流的变化而变化，而预期的重绘次数则对于每个形状来说都是固定的。
      *
-     * @param random deterministic seeded random generator
-     * @param shape  gamma shape parameter, must be &gt; 0
-     * @return a gamma-distributed variate
+     * @param random 确定性种子随机生成器
+     * @param shape  伽马形状参数，必须为&gt; 0
+     * @return 伽马分布的变量
      */
     static double nextGamma(RandomGenerator random, double shape) {
         if (shape < 1d) {
@@ -64,15 +57,14 @@ final class RandomSamplers {
     }
 
     /**
-     * Exact chi-square variate with {@code degreesOfFreedom} via the gamma
-     * representation {@code chiSq(k) = 2 * Gamma(k/2)}. The draw count follows
-     * {@link #nextGamma(RandomGenerator, double)}: it varies with
-     * {@code degreesOfFreedom} but its expectation stays bounded, so arbitrarily
-     * large degrees of freedom remain expected constant-time.
+     * 通过伽马表示，精确卡方变量为
+     * {@code degreesOfFreedom}，{@code chiSq(k) = 2 * Gamma(k/2)}。绘制次数遵循
+     * {@link #nextGamma(RandomGenerator, double)}：它随 {@code degreesOfFreedom}
+     * 变化，但其期望值保持有限，因此任意大的自由度仍然预期为恒定时间。
      *
-     * @param random           deterministic seeded random generator
-     * @param degreesOfFreedom degrees of freedom, must be &gt;= 2
-     * @return a chi-square-distributed variate
+     * @param random           确定性种子随机生成器
+     * @param degreesOfFreedom 自由度必须为&gt;=2
+     * @return 一个卡方分布的变量
      */
     static double nextChiSquared(RandomGenerator random, int degreesOfFreedom) {
         return 2d * nextGamma(random, degreesOfFreedom / 2d);

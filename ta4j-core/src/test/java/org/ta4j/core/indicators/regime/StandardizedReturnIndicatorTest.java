@@ -17,7 +17,7 @@ public class StandardizedReturnIndicatorTest {
 
     @Test
     public void dividesEachReturnByThePrecedingVolatility() {
-        // Four +/-1% bars, then a 5% shock.
+        // 先出现四个正负 1%的 K 线，然后是一个 5%的剧烈波动。
         double[] logPrices = RegimeTestSeries
                 .cumulate(RegimeTestSeries.concat(RegimeTestSeries.alternatingReturns(4, 0.01), new double[] { 0.05 }));
         BarSeries series = RegimeTestSeries.fromLogPrices(DoubleNumFactory.getInstance(), logPrices);
@@ -26,8 +26,7 @@ public class StandardizedReturnIndicatorTest {
         assertThat(standardized.getCountOfUnstableBars()).isEqualTo(4);
         assertThat(standardized.getValue(3).isNaN()).isTrue();
         assertClose(-1, standardized.getValue(4), 1e-9);
-        // The shock is measured against the 1% volatility before it, not damped by
-        // itself.
+        // 这种冲击与之前 1%的波动率相比，其影响并不显著。
         assertClose(5, standardized.getValue(5), 1e-9);
     }
 

@@ -9,10 +9,10 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Typical price indicator.
+ * 典型价格指标
  *
  * <p>
- * Returns the typical price of a bar using the following formula:
+ * 使用以下公式返回 K 线的典型价格：
  *
  * <pre>
  * TypicalPrice = (highPrice + lowPrice + closePrice) / 3
@@ -21,9 +21,9 @@ import org.ta4j.core.num.Num;
 public class TypicalPriceIndicator extends CachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public TypicalPriceIndicator(BarSeries series) {
         super(series);

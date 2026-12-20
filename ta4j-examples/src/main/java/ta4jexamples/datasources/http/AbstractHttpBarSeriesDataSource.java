@@ -23,26 +23,25 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 /**
- * Abstract base class for HTTP-based BarSeries data sources.
+ * 基于 HTTP 的 BarSeries 数据源的抽象基类。
  * <p>
- * This class provides common infrastructure for HTTP-based data sources,
- * including:
+ * 这个类为基于 HTTP 的数据源提供了通用基础设施，包括：
  * <ul>
- * <li>HTTP client management via {@link HttpClientWrapper}</li>
- * <li>Response caching to disk for faster subsequent requests</li>
- * <li>Cache validation and management</li>
- * <li>Common cache file operations</li>
+ * <li>通过 {@link HttpClientWrapper} 进行 HTTP 客户端管理</li>
+ * <li>将响应缓存到磁盘上，以便后续请求时更快获取。</li>
+ * <li>缓存验证与管理</li>
+ * <li>常见缓存文件操作</li>
  * </ul>
  * <p>
- * Subclasses should implement the API-specific logic such as:
+ * 子类应实现与 API 相关的逻辑，例如：
  * <ul>
- * <li>Building API-specific URLs and request parameters</li>
- * <li>Parsing API-specific response formats</li>
- * <li>Defining interval enums and their API values</li>
- * <li>Implementing interval-specific timestamp truncation logic</li>
+ * <li>构建特定于 API 的 URL 和请求参数。</li>
+ * <li>解析特定于 API 的响应格式</li>
+ * <li>定义区间枚举及其 API 值</li>
+ * <li>实施特定时间间隔的时间戳截断逻辑</li>
  * </ul>
  * <p>
- * <strong>Example usage:</strong>
+ * <strong>示例用法：</strong>
  *
  * <pre>
  * public class MyHttpDataSource extends AbstractHttpBarSeriesDataSource {
@@ -50,7 +49,7 @@ import java.util.stream.Stream;
  *         super(new DefaultHttpClientWrapper(), false);
  *     }
  *
- *     // Implement abstract methods and API-specific logic
+ *     // 实现抽象方法和 API 特定逻辑
  * }
  * </pre>
  *
@@ -59,7 +58,7 @@ import java.util.stream.Stream;
 public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDataSource {
 
     /**
-     * Default directory for caching HTTP responses.
+     * 缓存 HTTP 响应的默认目录。
      */
     public static final String DEFAULT_RESPONSE_CACHE_DIR = "temp/responses";
 
@@ -72,13 +71,11 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     protected final String responseCacheDir;
 
     /**
-     * Creates a new AbstractHttpBarSeriesDataSource with the specified
-     * HttpClientWrapper and caching option, using the default cache directory.
+     * 使用指定的 HttpClientWrapper 和缓存选项，创建一个新的
+     * AbstractHttpBarSeriesDataSource，并采用默认的缓存目录。
      *
-     * @param httpClient            the HttpClientWrapper to use for API requests
-     *                              (can be a mock for testing)
-     * @param enableResponseCaching if true, responses will be cached to disk for
-     *                              faster subsequent requests
+     * @param httpClient            HttpClientWrapper 用于 API 请求（可用于测试，可以是模拟的）
+     * @param enableResponseCaching 如果为 true，响应将被缓存到磁盘上，以便后续请求能够更快完成
      * @throws IllegalArgumentException if httpClient is null
      */
     protected AbstractHttpBarSeriesDataSource(HttpClientWrapper httpClient, boolean enableResponseCaching) {
@@ -86,29 +83,24 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Creates a new AbstractHttpBarSeriesDataSource with the specified
-     * HttpClientWrapper and custom cache directory. Response caching is
-     * automatically enabled when a cache directory is specified.
+     * 创建一个新的 AbstractHttpBarSeriesDataSource，使用指定的 HttpClientWrapper
+     * 和自定义缓存目录。当指定了缓存目录时，响应缓存会自动启用。
      *
-     * @param httpClient       the HttpClientWrapper to use for API requests (can be
-     *                         a mock for testing)
-     * @param responseCacheDir the directory path for caching responses (can be
-     *                         relative or absolute)
-     * @throws IllegalArgumentException if httpClient is null or responseCacheDir is
-     *                                  null or empty
+     * @param httpClient       HttpClientWrapper 用于 API 请求（可用于测试，可以是模拟的）
+     * @param responseCacheDir 缓存响应所需的目录路径（可以是相对路径或绝对路径）。
+     * @throws IllegalArgumentException 如果 httpClient 为 null 或 responseCacheDir 为
+     *                                  null 或为空
      */
     protected AbstractHttpBarSeriesDataSource(HttpClientWrapper httpClient, String responseCacheDir) {
         this(new DataSourceConfig(httpClientWrapper(httpClient), true, validatedCacheDir(responseCacheDir)));
     }
 
     /**
-     * Creates a new AbstractHttpBarSeriesDataSource with the specified HttpClient.
-     * This is a convenience constructor that wraps the HttpClient in a
-     * DefaultHttpClientWrapper, using the default cache directory.
+     * 使用指定的 HttpClient 创建一个新的 AbstractHttpBarSeriesDataSource。 这是一个便捷构造方法，它将
+     * HttpClient 封装在 DefaultHttpClientWrapper 中，并使用默认的缓存目录。
      *
-     * @param httpClient            the HttpClient to use for API requests
-     * @param enableResponseCaching if true, responses will be cached to disk for
-     *                              faster subsequent requests
+     * @param httpClient            用于 API 请求的 HttpClient
+     * @param enableResponseCaching 如果为 true，响应将被缓存到磁盘上，以便后续请求能够更快完成
      */
     protected AbstractHttpBarSeriesDataSource(HttpClient httpClient, boolean enableResponseCaching) {
         this(new DataSourceConfig(new DefaultHttpClientWrapper(javaHttpClient(httpClient)), enableResponseCaching,
@@ -116,14 +108,11 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Creates a new AbstractHttpBarSeriesDataSource with the specified HttpClient
-     * and custom cache directory. This is a convenience constructor that wraps the
-     * HttpClient in a DefaultHttpClientWrapper. Response caching is automatically
-     * enabled when a cache directory is specified.
+     * 创建一个新的 AbstractHttpBarSeriesDataSource，使用指定的 HttpClient 和自定义缓存目录。这是一个便捷构造方法，将
+     * HttpClient 封装在 DefaultHttpClientWrapper 中。当指定了缓存目录时，响应缓存会自动启用。
      *
-     * @param httpClient       the HttpClient to use for API requests
-     * @param responseCacheDir the directory path for caching responses (can be
-     *                         relative or absolute)
+     * @param httpClient       用于 API 请求的 HttpClient
+     * @param responseCacheDir 缓存响应所需的目录路径（可以是相对路径或绝对路径）。
      */
     protected AbstractHttpBarSeriesDataSource(HttpClient httpClient, String responseCacheDir) {
         this(dataSourceConfig(httpClient, responseCacheDir));
@@ -179,16 +168,16 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Returns the response cache directory path.
+     * 返回响应缓存目录路径。
      *
-     * @return the cache directory path
+     * @return 缓存目录路径
      */
     public String getResponseCacheDir() {
         return responseCacheDir;
     }
 
     /**
-     * Ensures the cache directory exists, creating it if necessary.
+     * 确保缓存目录存在，如有必要则创建。
      */
     protected void ensureCacheDirectoryExists() {
         try {
@@ -203,19 +192,14 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Truncates a timestamp based on the interval duration to enable cache hits for
-     * requests within the same time period. This is a generic implementation that
-     * works with Duration. Subclasses can override this method to provide more
-     * precise truncation logic for specific interval types (e.g., week boundaries,
-     * month boundaries).
+     * 根据时间间隔截断时间戳，以在相同时间范围内的请求中实现缓存命中。这是一种适用于 Duration
+     * 的通用实现方式。子类可以覆盖此方法，为特定时间间隔类型（例如，周边界、月边界）提供更精确的截断逻辑。
      * <p>
-     * For example, for 1-day intervals, timestamps are truncated to the start of
-     * the day. For 15-minute intervals, timestamps are truncated to the start of
-     * the 15-minute period.
+     * 例如，对于 1 天的间隔，时间戳会被截断为当天的开始时间。对于 15 分钟的间隔，时间戳会被截断为 15 分钟时间段的开始时间。
      *
-     * @param instant  the timestamp to truncate
-     * @param interval the interval duration to use for truncation
-     * @return the truncated timestamp
+     * @param instant  时间戳截断
+     * @param interval 用于截断的间隔时长
+     * @return 截断的时间戳
      */
     protected Instant truncateTimestampForCache(Instant instant, Duration interval) {
         ZonedDateTime zdt = instant.atZone(ZoneOffset.UTC);
@@ -227,29 +211,28 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
         long days = hours / 24;
 
         if (days >= 30) {
-            // For monthly intervals (approximately 30 days), truncate to start of month
+            // 以月度间隔（约 30 天）计算时，需截断至月份的起始时间
             truncated = zdt.withDayOfMonth(1).withHour(0).withMinute(0).withSecond(0).withNano(0);
         } else if (days >= 7) {
-            // For weekly intervals (approximately 7 days), truncate to start of week
-            // (Monday)
+            // 以每周为间隔（约 7 天），截断至第一周开始（周一）。
             int daysFromMonday = zdt.getDayOfWeek().getValue() - java.time.DayOfWeek.MONDAY.getValue();
             if (daysFromMonday < 0) {
-                daysFromMonday += 7; // Handle Sunday (value 7)
+                daysFromMonday += 7; // 处理日（数值 7）
             }
             truncated = zdt.minusDays(daysFromMonday).withHour(0).withMinute(0).withSecond(0).withNano(0);
         } else if (days >= 1) {
-            // For daily intervals, truncate to start of day
+            // 对于每日间隔，截断到当天的开始。
             truncated = zdt.withHour(0).withMinute(0).withSecond(0).withNano(0);
         } else if (hours >= 1) {
-            // For hourly intervals, truncate to start of hour period
+            // 对于小时间隔，截断为小时期的开始时间。
             int hour = (int) ((zdt.getHour() / hours) * hours);
             truncated = zdt.withHour(hour).withMinute(0).withSecond(0).withNano(0);
         } else if (minutes >= 1) {
-            // For minute intervals, truncate to start of minute period
+            // 对于分钟级的时间间隔，数据会截断至分钟期的开始。
             int minute = (int) ((zdt.getMinute() / minutes) * minutes);
             truncated = zdt.withMinute(minute).withSecond(0).withNano(0);
         } else {
-            // For second-level intervals, truncate to start of second
+            // 对于二级间隔，截断至第二级的开始位置
             int second = (int) ((zdt.getSecond() / seconds) * seconds);
             truncated = zdt.withSecond(second).withNano(0);
         }
@@ -258,42 +241,33 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Generates the cache file path for a given request.
+     * 为特定请求生成缓存文件路径
      * <p>
-     * Cache filenames use the format
-     * {@code {source}-{TICKER}-{INTERVAL}-{START}-{END}[_{NOTES}].json} where
-     * {@code TICKER} is the uppercased symbol with any dashes encoded as
-     * {@code %2D} (see {@link #encodeTickerForCacheFilename(String)}),
-     * {@code INTERVAL} is the ISO-8601 {@link Duration} string (e.g. {@code PT1H}
-     * for one hour) and {@code NOTES} is the percent-encoded {@code notes}
-     * parameter, or a SHA-256 key when encoding would exceed the filename budget.
-     * The ticker and interval fields can therefore be read back losslessly by
-     * {@code loadSeries(String)} even for dashed symbols such as {@code BTC-USD}.
+     * 缓存文件的命名格式为
+     * {@code {source}-{TICKER}-{INTERVAL}-{START}-{END}[_{NOTES}].json}，其中
+     * {@code TICKER} 是大写字母，任何破折号都表示为 {@code %2D}（参见
+     * {@link #encodeTickerForCacheFilename(String)}），{@code INTERVAL} 是 ISO-8601
+     * 格式的 {@link Duration} 字符串（例如： {@code PT1H} 表示一小时的时间段），而 {@code NOTES} 是百分比编码后的
+     * {@code notes} 参数，或者在编码时，如果 SHA-256 密钥过大，则会导致文件名超出限制。 因此，通过
+     * {@code loadSeries(String)} 可以无损地读取 ticker 和 interval 字段，即使是像 {@code BTC-USD}
+     * 这样的虚线符号也不例外。
      * <p>
-     * Cache files written before 0.24.2 stored the uppercased symbol with raw
-     * dashes. Those files remain loadable for symbols without dashes (their
-     * interval token already used the ISO-8601 format), but files whose symbol
-     * contains dashes cannot be parsed reliably and should be deleted (see
-     * {@link #deleteAllCacheFiles()}) so they are regenerated.
+     * 在 0.24.2 之前编写的缓存文件，会将符号名称首字母大写，并采用原始连字符格式。这些文件仍然可以加载没有连字符的符号（因为它们的间隔标记已经使用了
+     * ISO-8601 格式），但是那些符号名称中包含连字符的文件无法被可靠解析，应该被删除（参见
+     * {@link #deleteAllCacheFiles()}），因此这些文件需要重新生成。
      *
-     * @param symbol        the symbol (ticker, product ID, etc.)
-     * @param startDateTime the start date/time (will be truncated)
-     * @param endDateTime   the end date/time (will be truncated)
-     * @param interval      the interval duration (used for truncation and filename)
-     * @param notes         optional notes section to append to filename (can be
-     *                      null or empty). Surrounding whitespace is ignored and
-     *                      the rest is encoded byte by byte (UTF-8): lowercase
-     *                      ASCII letters, digits, {@code -} and {@code _} are kept
-     *                      and every other byte, including path separators,
-     *                      {@code .}, {@code %} and uppercase letters, becomes
-     *                      {@code %XX}. If the complete filename would exceed 255
-     *                      UTF-8 bytes, notes use {@code %sha256-} followed by
-     *                      their SHA-256 digest instead. Both forms isolate notes
-     *                      even on case-insensitive file systems and cannot point
-     *                      outside the cache directory
-     * @return the cache file path
-     * @throws IllegalArgumentException if the resulting path would be outside the
-     *                                  cache directory
+     * @param symbol        股票名称（代码、产品 ID 等）
+     * @param startDateTime 开始日期/时间（将被截断）
+     * @param endDateTime   结束日期/时间（将被截断）
+     * @param interval      间隔时长（用于截断和文件名）
+     * @param notes         附加到文件名的可选注释部分（可以为空或空）。 周围的空白字符被忽略，其余字符按字节编码（UTF-8）：小写
+     *                      ASCII 字母、数字、{@code -} 和 {@code _}
+     *                      被保留，而包括路径分隔符、{@code .}、{@code %} 以及大写字母在内的所有其他字符都被转换为
+     *                      {@code %XX}。 如果完整文件的名称超过 255 个 UTF-8 字节，则使用
+     *                      {@code %sha256-} 后跟其 SHA-256 摘要来表示。
+     *                      这两种形式即使在不区分大小写的文件系统中也能实现数据隔离，并且无法指向缓存目录之外的位置。
+     * @return 缓存文件路径
+     * @throws IllegalArgumentException 如果生成的路径位于缓存目录之外
      */
     protected Path getCacheFilePath(String symbol, Instant startDateTime, Instant endDateTime, Duration interval,
             String notes) {
@@ -317,14 +291,12 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Encodes a symbol (ticker, product ID) for safe use as a single cache filename
-     * field. Dashes, which separate the filename fields, are percent-encoded as
-     * {@code %2D} so dashed symbols such as {@code BTC-USD} round-trip exactly
-     * through the cache filename; any other character outside {@code [A-Z0-9]} is
-     * replaced with {@code _}.
+     * 编码一个符号（股票代码、产品 ID），以便作为单个缓存文件名字段安全使用。分隔文件名字段的破折号会被百分比编码为 {@code %2D}，因此像
+     * {@code BTC-USD} 这样的破折号在缓存文件名中能够准确再现；而 {@code [A-Z0-9]} 之外的任何字符则会被替换为
+     * {@code _}。
      *
-     * @param symbol the symbol to encode (never null)
-     * @return the symbol safe to embed as a single dash-free filename field
+     * @param symbol 要编码的符号（ never null）
+     * @return 该符号可以安全地作为无横线的文件名字段进行嵌入。
      * @since 0.24.2
      */
     protected static String encodeTickerForCacheFilename(String symbol) {
@@ -332,18 +304,14 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Percent-encodes notes for use as the single trailing cache filename field.
-     * Lowercase ASCII letters, digits, {@code -} and {@code _} are kept; every
-     * other UTF-8 byte (path separators, {@code .}, {@code %}, uppercase letters,
-     * whitespace and non-ASCII text) becomes {@code %XX} with uppercase hex digits.
-     * A {@code %sha256-} digest key replaces notes that exceed the remaining
-     * filename budget. Its prefix cannot be produced by percent encoding, so
-     * literal digest-shaped notes cannot alias the digest key. Both forms remain
-     * distinct on case-insensitive file systems.
+     * 百分比编码的注释用于作为单个尾随缓存文件名的字段 保留小写字母、数字、{@code -} 和 {@code _}；其他 UTF-8
+     * 编码的字节（路径分隔符、{@code .}、{@code %}、大写字母、空白字符和非 ASCII 文本）转换为
+     * {@code %XX}，并采用大写十六进制数字表示。 A {@code %sha256-}
+     * 摘要键用于替换超出剩余文件名预算的注释。其前缀不能通过百分比编码生成，因此以文字形式表示的摘要式注释无法为摘要键提供别名。在不区分大小写的文件系统中，这两种形式仍然具有区别。
      *
-     * @param notes     the trimmed notes (never null)
-     * @param maxLength the remaining ASCII filename budget
-     * @return the filename-safe encoding or digest key of the notes
+     * @param notes     修剪后的记录（永远不会为空）
+     * @param maxLength 剩余的 ASCII 文件名预算
+     * @return 笔记的文件名安全编码或摘要密钥
      */
     private static String encodeNotesForCacheFilename(String notes, int maxLength) {
         byte[] bytes = notes.getBytes(StandardCharsets.UTF_8);
@@ -369,11 +337,10 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Decodes a symbol previously encoded by
-     * {@link #encodeTickerForCacheFilename(String)} back to its original form.
+     * 将之前由 {@link #encodeTickerForCacheFilename(String)} 编码的符号还原为原始形式。
      *
-     * @param token the encoded cache filename field (never null)
-     * @return the original symbol
+     * @param token 编码的缓存文件名称字段（永远不会为空）
+     * @return 原始符号
      * @since 0.24.2
      */
     protected static String decodeTickerFromCacheFilename(String token) {
@@ -381,18 +348,14 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Checks if a cache file exists and is still valid based on the interval. For
-     * historical data (end date in the past), cache is valid indefinitely. For
-     * current data (end date is recent), cache expires after the interval duration.
+     * 根据时间间隔，检查缓存文件是否存在且仍然有效。对于历史数据（结束日期为过去），缓存无限期有效。对于当前数据（结束日期为最近），缓存会在时间间隔结束后失效。
      * <p>
-     * Cache validity is determined by the file's modification time (when the cache
-     * file was created), not access time. This is appropriate because we want to
-     * know how old the cached data is, not when it was last read.
+     * 缓存的有效性是由文件的修改时间决定的（即缓存文件创建的时间），而不是访问时间。这是合理的，因为我们想要知道缓存的数据有多久以前创建的，而不是它最后一次被读取的时间。
      *
-     * @param cacheFile   the cache file path
-     * @param interval    the interval duration
-     * @param endDateTime the end date/time of the request
-     * @return true if cache is valid, false otherwise
+     * @param cacheFile   缓存文件路径
+     * @param interval    间隔持续时间
+     * @param endDateTime 请求的结束日期/时间
+     * @return 如果缓存有效，则返回“true”，否则返回“false”
      */
     protected boolean isCacheValid(Path cacheFile, Duration interval, Instant endDateTime) {
         if (!Files.exists(cacheFile)) {
@@ -400,17 +363,16 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
         }
 
         try {
-            // Check file modification time (when the cache file was created/written)
+            // 检查文件修改时间（即缓存文件创建/写入的时间）。
             Instant fileModified = Files.getLastModifiedTime(cacheFile).toInstant();
             Instant now = Instant.now();
 
-            // If the request is for historical data (end date is in the past), cache is
-            // valid indefinitely
+            // 如果请求的是历史数据（结束日期为过去时间），缓存将无限期有效。
             if (endDateTime.isBefore(now.minus(interval))) {
                 return true;
             }
 
-            // For current/recent data, cache expires after the interval duration
+            // 对于当前/最近的数据，缓存会在指定的时间间隔后过期。
             Duration age = Duration.between(fileModified, now);
             return age.compareTo(interval) < 0;
         } catch (IOException e) {
@@ -420,10 +382,10 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Reads a cached response from disk.
+     * 从磁盘中读取缓存的响应数据。
      *
-     * @param cacheFile the cache file path
-     * @return the cached JSON response, or null if read fails
+     * @param cacheFile 缓存文件路径
+     * @return 缓存的 JSON 响应，如果读取失败则为空
      */
     protected String readFromCache(Path cacheFile) {
         try {
@@ -437,14 +399,14 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Writes a response to the cache.
+     * 将响应写入缓存中。
      *
-     * @param cacheFile the cache file path
-     * @param response  the JSON response to cache
+     * @param cacheFile 缓存文件路径
+     * @param response  缓存的 JSON 响应
      */
     protected void writeToCache(Path cacheFile, String response) {
         try {
-            // Ensure parent directory exists
+            // 确保父目录存在
             Path parentDir = cacheFile.getParent();
             if (parentDir != null && !Files.exists(parentDir)) {
                 Files.createDirectories(parentDir);
@@ -457,31 +419,22 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Deletes all cache files in the cache directory that belong to this data
-     * source. Files are identified by the source name prefix (e.g., "Coinbase-",
-     * "YahooFinance-").
+     * 删除属于此数据源的缓存目录中的所有缓存文件。文件通过源名称前缀进行识别（例如，“Coinbase-”、“YahooFinance-”）。
      *
-     * @return the number of files deleted
+     * @return 已删除的文件数量
      */
     public int deleteAllCacheFiles() {
         return deleteCacheFilesOlderThan(Duration.ZERO);
     }
 
     /**
-     * Deletes cache files that are older than the specified maximum age. Files are
-     * identified by the source name prefix (e.g., "Coinbase-", "YahooFinance-") and
-     * are deleted based on their file modification time (when the cache file was
-     * created/written).
+     * 删除超过指定最大年龄的缓存文件。文件通过源名称前缀（例如“Coinbase-”、“YahooFinance-”）进行识别，并根据缓存文件的修改时间（即创建/写入时间）进行删除。
      * <p>
-     * <strong>Note:</strong> This method uses file modification time, not access
-     * time. Modification time represents when the cache file was created (when the
-     * response was cached), which is appropriate for determining cache age. Access
-     * time (when the file was last read) is not used because it's not reliably
-     * available across all platforms and filesystems.
+     * <strong>注意：</strong>
+     * 该方法使用文件修改时间，而非访问时间。修改时间表示缓存文件创建的时间（即响应被缓存的时间），这适用于确定缓存的老化程度。由于无法在所有平台和文件系统中可靠地获取访问时间（即文件最后一次被读取的时间），因此未使用访问时间。
      *
-     * @param maxAge the maximum age of files to keep (files older than this will be
-     *               deleted). Use {@link Duration#ZERO} to delete all files.
-     * @return the number of files deleted
+     * @param maxAge 需要保留的文件的最大年龄限制（超过此年龄的文件将被删除）。使用 {@link Duration#ZERO} 可以删除所有文件。
+     * @return 已删除的文件数量
      */
     public int deleteCacheFilesOlderThan(Duration maxAge) {
         if (!Files.exists(Paths.get(responseCacheDir))) {
@@ -502,10 +455,10 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
                             continue;
                         }
                         String filename = fileNamePath.toString();
-                        // Check if file belongs to this data source
+                        // 检查文件是否属于此数据源
                         if (sourcePrefix.isEmpty() || filename.startsWith(sourcePrefix)) {
                             try {
-                                // If maxAge is ZERO, delete all files regardless of age
+                                // 如果 maxAge 为零，则删除所有文件，不论其保存时间长短
                                 if (maxAge.isZero()
                                         || Files.getLastModifiedTime(path).toInstant().isBefore(cutoffTime)) {
                                     Files.delete(path);
@@ -532,29 +485,23 @@ public abstract class AbstractHttpBarSeriesDataSource implements HttpBarSeriesDa
     }
 
     /**
-     * Deletes stale cache files. A file is considered stale if it's older than 30
-     * days and the end timestamp encoded in the filename indicates it's for
-     * historical data (data that won't change). This is a conservative approach
-     * that preserves recent caches and historical data caches that might still be
-     * useful.
+     * 删除过期的缓存文件。如果一个文件超过 30
+     * 天没有更新，并且文件名中编码的结束时间戳表明该文件是用于历史数据（不会发生变化的数据），那么这个文件就被认为是过期的。这是一种保守的方法，可以保留最近的缓存以及可能仍然有用的历史数据缓存。
      * <p>
-     * For more control, use {@link #deleteCacheFilesOlderThan(Duration)} or
-     * {@link #deleteAllCacheFiles()}.
+     * 为了获得更多控制，请使用 {@link #deleteCacheFilesOlderThan(Duration)} 或
+     * {@link #deleteAllCacheFiles()}。
      *
-     * @return the number of files deleted
+     * @return 已删除的文件数量
      */
     public int deleteStaleCacheFiles() {
         return deleteStaleCacheFiles(Duration.ofDays(30));
     }
 
     /**
-     * Deletes stale cache files older than the specified age. A file is considered
-     * stale if it's older than the specified age. Files are identified by the
-     * source name prefix (e.g., "Coinbase-", "YahooFinance-").
+     * 删除超过指定年龄的过时缓存文件。如果文件的年龄超过指定年龄，则视为过时文件。文件通过源名称前缀来标识（例如，“Coinbase-”、“YahooFinance-”）。
      *
-     * @param maxAge the maximum age of files to keep (files older than this will be
-     *               deleted)
-     * @return the number of files deleted
+     * @param maxAge 需要保留的文件的最大年龄（超过此年龄的文件将被删除）
+     * @return 已删除的文件数量
      */
     public int deleteStaleCacheFiles(Duration maxAge) {
         return deleteCacheFilesOlderThan(maxAge);

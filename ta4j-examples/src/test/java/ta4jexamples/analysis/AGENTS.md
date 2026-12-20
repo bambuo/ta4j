@@ -1,7 +1,7 @@
-# ta4jexamples.analysis test instructions
+# ta4jexamples.analysis 测试说明
 
-- Regression tests under this package should assert on underlying analysis data and persisted artifacts, not rendered chart labels or screenshots, unless the visual rendering itself is the feature under test.
-- For long-running analysis/calibration flows, tests should lock down incremental persistence:
-  - primary results land before portability/secondary checks
-  - phase outputs survive later failures
-  - final aggregate output appends rather than replaces
+- 在此测试包中，回归测试应针对基础分析数据和持久化的结果进行验证，而不是对渲染后的图表标签或截图进行测试，除非视觉渲染本身就是要测试的功能。
+- 对于长期运行的分析/校准流程，测试应锁定增量持久性：
+  - 主要结果在可移植性/次要检查之前得到确认
+  - 阶段输出在后续失败中仍然有效
+  - 最终汇总输出是追加而不是替换

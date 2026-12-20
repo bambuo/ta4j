@@ -9,13 +9,11 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Upper shadow height indicator.
+ * 上影高度指标。
  *
  * <p>
- * Provides the (absolute) difference between the high price and the highest
- * price of the candle body. I.e.: high price - max(open price, close price).
- * The value is the length of the upper wick and is always non-negative for
- * well-formed OHLC bars.
+ * 提供 K 线体最高价与最高价之间的（绝对）差值。即：最高价 - 最高开盘价 - 最高收盘价。 该值表示上支线的长度，对于格式正确的 OHLCK
+ * 线来说，该值始终为非负数。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:chart_analysis:introduction_to_candlesticks#formation">
@@ -24,9 +22,9 @@ import org.ta4j.core.num.Num;
 public class UpperShadowIndicator extends CachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public UpperShadowIndicator(BarSeries series) {
         super(series);
@@ -38,10 +36,10 @@ public class UpperShadowIndicator extends CachedIndicator<Num> {
         final Num openPrice = t.getOpenPrice();
         final Num closePrice = t.getClosePrice();
         if (closePrice.isGreaterThan(openPrice)) {
-            // Bullish
+            // 看涨
             return t.getHighPrice().minus(closePrice);
         } else {
-            // Bearish
+            // 看跌
             return t.getHighPrice().minus(openPrice);
         }
     }

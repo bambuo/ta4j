@@ -67,7 +67,7 @@ public class StandardDeviationCriterionTest extends AbstractCriterionTest {
                 .build();
         TradingRecord record = boundedRecord(series, 2, 8);
 
-        // Profits [20, 5] have mean 12.5 and population variance 56.25.
+        // 利润[20, 5]的均值为 12.5，总体方差为 56.25。
         assertNumEquals(7.5, getCriterion(new NetProfitLossCriterion()).calculate(series, record));
     }
 
@@ -78,7 +78,7 @@ public class StandardDeviationCriterionTest extends AbstractCriterionTest {
                 .build();
         TradingRecord record = boundedRecord(series, 8, 8);
 
-        // The source retains four closed positions, but none belongs to [8, 8].
+        // 源代码中保留了四个已平仓头寸，但没有任何一个属于[8, 8]。
         assertFalse(record.getPositions().isEmpty());
         assertNumEquals(0, getCriterion(new NetProfitLossCriterion()).calculate(series, record));
     }

@@ -9,22 +9,21 @@ import org.ta4j.core.Rule;
 import org.ta4j.core.TradingRecord;
 
 /**
- * An opposite (logical operator: NOT) rule (i.e. a rule that is the negation of
- * another rule).
+ * 一个相反的规则（即一个作为另一个规则否定规则的规则）。
  *
  * <p>
- * Satisfied when the rule is not satisfied.<br>
- * Not satisfied when the rule is satisfied.
+ * 当规则不满足时，表示不满足。<br>
+ * 当规则满足时，表示不满足。
  */
 public class NotRule extends AbstractRule {
 
-    /** The trading rule to negate. */
+    /** 要否定的交易规则。 */
     private final Rule ruleToNegate;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param ruleToNegate the trading rule to negate
+     * @param ruleToNegate 否定交易规则
      */
     public NotRule(Rule ruleToNegate) {
         this.ruleToNegate = Objects.requireNonNull(ruleToNegate, "ruleToNegate cannot be null");

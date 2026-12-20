@@ -48,7 +48,7 @@ class ElliottWaveAnalysisReportTest {
 
     @BeforeEach
     void setUp() {
-        // Disable chart display to prevent windows from appearing in tests
+        // 禁用图表显示，以防止在测试中出现窗口
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
     }
 
@@ -59,7 +59,7 @@ class ElliottWaveAnalysisReportTest {
         ElliottWaveIndicatorSuiteDemo.AnalysisResult analysisResult = analysis.analyze(series, ElliottDegree.PRIMARY,
                 FIB_TOLERANCE);
 
-        // The structured result is now automatically created in analyze()
+        // 结构化结果现在会在 analyze()函数中自动生成。
         ElliottWaveAnalysisReport result = analysisResult.structuredResult();
 
         assertNotNull(result, "Result should not be null");
@@ -111,7 +111,7 @@ class ElliottWaveAnalysisReportTest {
         if (analysisResult.baseCaseChartPlan().isPresent()) {
             assertNotNull(result.baseCaseChartImage(), "Base case chart image should not be null");
             assertTrue(result.baseCaseChartImage().length() > 0, "Base case chart image should not be empty");
-            // Verify it's valid base64
+            // 验证其是否为有效的 base64 编码
             assertTrue(isValidBase64(result.baseCaseChartImage()), "Base case chart image should be valid base64");
         } else {
             assertNull(result.baseCaseChartImage(), "Base case chart image should be null when no chart plan");
@@ -542,17 +542,14 @@ class ElliottWaveAnalysisReportTest {
 
     @Test
     void from_withEmptyAlternativeChartPlans_createsEmptyList() {
-        // This test verifies that when there are no alternative chart plans, the list
-        // is empty
-        // The actual integration creates the result automatically, so we test the
-        // factory method directly
+        // 此测试用于验证在没有任何替代图表计划的情况下，列表是否为空。实际的集成会自动生成结果，因此我们直接测试工厂方法。
         BarSeries series = loadOssifiedSeries();
         ElliottWaveIndicatorSuiteDemo analysis = new ElliottWaveIndicatorSuiteDemo();
         ElliottWaveIndicatorSuiteDemo.AnalysisResult analysisResult = analysis.analyze(series, ElliottDegree.PRIMARY,
                 FIB_TOLERANCE);
 
         int endIndex = series.getEndIndex();
-        // Test factory method with empty list
+        // 使用空列表测试工厂方法
         ElliottWaveAnalysisReport result = ElliottWaveAnalysisReport.from(analysisResult.degree(),
                 analysisResult.swingMetadata(), analysisResult.phaseIndicator(), analysisResult.ratioIndicator(),
                 analysisResult.channelIndicator(), analysisResult.confluenceIndicator(),
@@ -565,17 +562,14 @@ class ElliottWaveAnalysisReportTest {
 
     @Test
     void from_withEmptyBaseCaseChartPlan_createsNullImage() {
-        // This test verifies that when there's no base case chart plan, the image is
-        // null
-        // The actual integration creates the result automatically, so we test the
-        // factory method directly
+        // 此测试验证在不存在基础图表计划时，图像是否为空。实际集成会自动生成结果，因此我们直接测试工厂方法。
         BarSeries series = loadOssifiedSeries();
         ElliottWaveIndicatorSuiteDemo analysis = new ElliottWaveIndicatorSuiteDemo();
         ElliottWaveIndicatorSuiteDemo.AnalysisResult analysisResult = analysis.analyze(series, ElliottDegree.PRIMARY,
                 FIB_TOLERANCE);
 
         int endIndex = series.getEndIndex();
-        // Test factory method with empty optional
+        // 使用空可选参数测试工厂方法
         ElliottWaveAnalysisReport result = ElliottWaveAnalysisReport.from(analysisResult.degree(),
                 analysisResult.swingMetadata(), analysisResult.phaseIndicator(), analysisResult.ratioIndicator(),
                 analysisResult.channelIndicator(), analysisResult.confluenceIndicator(),
@@ -586,7 +580,7 @@ class ElliottWaveAnalysisReportTest {
     }
 
     /**
-     * Helper method to build synthetic scenarios for probability tests.
+     * 辅助方法用于构建概率测试的合成场景。
      */
     private static ElliottScenario buildScenario(String id, double confidence, ElliottPhase phase, ScenarioType type,
             boolean bullish) {
@@ -608,7 +602,7 @@ class ElliottWaveAnalysisReportTest {
     }
 
     /**
-     * Helper method to load the ossified dataset used in tests.
+     * 辅助方法，用于加载测试中使用的固化数据集。
      */
     private static BarSeries loadOssifiedSeries() {
         try (InputStream stream = ElliottWaveAnalysisReportTest.class.getClassLoader()
@@ -629,7 +623,7 @@ class ElliottWaveAnalysisReportTest {
     }
 
     /**
-     * Helper method to validate base64 encoding.
+     * 辅助方法，用于验证 base64 编码。
      */
     private static boolean isValidBase64(String str) {
         try {

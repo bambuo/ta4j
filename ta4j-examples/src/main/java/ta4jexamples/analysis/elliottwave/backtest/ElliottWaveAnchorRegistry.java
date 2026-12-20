@@ -23,23 +23,17 @@ import org.ta4j.core.indicators.elliott.ElliottPhase;
 import com.google.gson.Gson;
 
 /**
- * Loads and resolves the BTC anchor registry used by the CF-17 anchor-aware
- * calibration study.
+ * 加载并解析 CF-17 锚点感知校准研究中使用的 BTC 锚点注册表。
  *
  * <p>
- * The registry stores broad calendar windows plus provenance. Resolution is
- * deterministic: each anchor window is collapsed to the highest high or lowest
- * low inside the local ossified BTC dataset, then the resolved anchors are
- * partitioned chronologically into validation and holdout segments.
+ * 该注册表存储了广泛的日历窗口以及来源信息。解析结果是确定性的：每个锚点窗口都被缩放到本地 BTC
+ * 数据集中最高的高点或最低的低点，然后，解析出的锚点按时间顺序被划分为验证段和保留段。
  *
  * <p>
- * These committed windows are the canonical BTC daily validation set for the
- * CF-17 macro study.
+ * 这些确定的窗口是 CF-17 宏观研究的标准 BTC 每日验证数据集。
  * {@link ElliottWaveAnchorCalibrationHarness#defaultBitcoinAnchors(BarSeries)}
- * preserves that contract by translating the distance from the resolved
- * extremum to each window edge into {@code toleranceBefore} and
- * {@code toleranceAfter}, so acceptable match windows stay pinned to the
- * registry instead of drifting via runtime heuristics.
+ * 通过将从已确定的极值点到每个窗口边缘的距离转换为 {@code toleranceBefore} 和 {@code toleranceAfter}
+ * 来保留该合同，因此可接受的匹配窗口会固定在注册表中，而不是通过运行时启发式算法进行漂移。
  *
  * @since 0.22.7
  */
@@ -66,10 +60,10 @@ final class ElliottWaveAnchorRegistry {
     }
 
     /**
-     * Loads the registry from the given classpath resource.
+     * 从给定的类路径资源中加载注册表。
      *
-     * @param resource classpath resource path
-     * @return parsed registry
+     * @param resource classpath 资源路径
+     * @return 解析注册表
      * @since 0.22.7
      */
     static ElliottWaveAnchorRegistry load(String resource) {
@@ -105,17 +99,14 @@ final class ElliottWaveAnchorRegistry {
     }
 
     /**
-     * Resolves every stored anchor window against the supplied series and assigns
-     * the trailing anchors to holdout.
+     * 将每个存储的锚窗与提供的序列进行匹配，并将尾随的锚点分配给保持期。
      *
      * <p>
-     * Resolution never expands or contracts the committed calendar windows. The
-     * JSON window bounds remain authoritative; the selected bar is simply the local
-     * extremum inside each stored range.
+     * 分辨率不会扩展或收缩已确定的日历窗口。JSON 窗口的边界仍然具有权威性；选定的 K 线仅仅是每个存储范围内内的局部极值。
      *
-     * @param series       BTC series used for resolution
-     * @param holdoutCount trailing resolved anchors reserved for holdout
-     * @return resolved anchors in chronological order
+     * @param series       用于解析的 BTC 系列
+     * @param holdoutCount 为 holdout 保留的已解析的锚点
+     * @return 按时间顺序排列的已解决的锚点
      * @since 0.22.7
      */
     List<ResolvedAnchor> resolve(BarSeries series, int holdoutCount) {
@@ -140,7 +131,7 @@ final class ElliottWaveAnchorRegistry {
     }
 
     /**
-     * @return registry identifier
+     * @return 注册标识符
      * @since 0.22.7
      */
     String registryId() {
@@ -148,7 +139,7 @@ final class ElliottWaveAnchorRegistry {
     }
 
     /**
-     * @return backing BTC dataset resource name
+     * @return 支持 BTC 数据集资源名称
      * @since 0.22.7
      */
     String datasetResource() {
@@ -156,7 +147,7 @@ final class ElliottWaveAnchorRegistry {
     }
 
     /**
-     * @return provenance summary
+     * @return 来源摘要
      * @since 0.22.7
      */
     String provenance() {
@@ -164,7 +155,7 @@ final class ElliottWaveAnchorRegistry {
     }
 
     /**
-     * @return stored anchor specs
+     * @return 存储的锚点规格
      * @since 0.22.7
      */
     List<AnchorSpec> anchors() {
@@ -284,7 +275,7 @@ final class ElliottWaveAnchorRegistry {
     }
 
     /**
-     * Anchor direction used when resolving local extrema.
+     * 用于确定局部极值的方向。
      *
      * @since 0.22.7
      */
@@ -293,7 +284,7 @@ final class ElliottWaveAnchorRegistry {
     }
 
     /**
-     * Chronological anchor partition used for validation-versus-holdout reporting.
+     * 用于验证与保留报告的时间顺序锚点分割。
      *
      * @since 0.22.7
      */
@@ -302,23 +293,23 @@ final class ElliottWaveAnchorRegistry {
     }
 
     /**
-     * Immutable anchor specification loaded from the registry file.
+     * 从注册文件中加载不变的锚点规范。
      *
-     * @param id             stable anchor identifier
-     * @param label          human-readable label
-     * @param kind           anchor direction
-     * @param windowStart    inclusive window start
-     * @param windowEnd      inclusive window end
-     * @param expectedPhases acceptable Elliott phases for a hit
-     * @param source         provenance string
-     * @param notes          optional note
+     * @param id             稳定的锚点标识符
+     * @param label          人类可读的标签
+     * @param kind           锚定方向
+     * @param windowStart    包含窗口开始
+     * @param windowEnd      包含窗口结束时间
+     * @param expectedPhases 可接受的艾略特阶段以触发命中
+     * @param source         来源字符串
+     * @param notes          可选注释
      * @since 0.22.7
      */
     record AnchorSpec(String id, String label, AnchorKind kind, Instant windowStart, Instant windowEnd,
             Set<ElliottPhase> expectedPhases, String source, String notes) {
 
         /**
-         * Creates a validated anchor specification.
+         * 创建已验证的锚点规范。
          */
         AnchorSpec {
             id = requireText(id, "id");
@@ -340,20 +331,20 @@ final class ElliottWaveAnchorRegistry {
     }
 
     /**
-     * Concrete anchor resolved against the BTC series.
+     * 具体锚点根据 BTC 系列进行解析。
      *
-     * @param spec          original anchor specification
-     * @param decisionIndex resolved series index
-     * @param resolvedTime  resolved bar end time
-     * @param resolvedPrice resolved bar high/low used for matching
-     * @param partition     validation or holdout
+     * @param spec          原始锚点规范
+     * @param decisionIndex 已解析的系列索引。
+     * @param resolvedTime  已解析的 K 线结束时间。
+     * @param resolvedPrice 用于匹配的已解决的 K 线高/低点
+     * @param partition     验证或保留测试集
      * @since 0.22.7
      */
     record ResolvedAnchor(AnchorSpec spec, int decisionIndex, Instant resolvedTime, double resolvedPrice,
             AnchorPartition partition) {
 
         /**
-         * Creates a validated resolved anchor.
+         * 创建已验证的解析锚点。
          */
         ResolvedAnchor {
             Objects.requireNonNull(spec, "spec");
@@ -368,10 +359,10 @@ final class ElliottWaveAnchorRegistry {
         }
 
         /**
-         * Creates a copy with a different partition.
+         * 创建具有不同分区的副本。
          *
-         * @param newPartition new partition
-         * @return copied resolved anchor
+         * @param newPartition 新分区
+         * @return 复制的解决锚点
          * @since 0.22.7
          */
         ResolvedAnchor withPartition(AnchorPartition newPartition) {
@@ -380,28 +371,28 @@ final class ElliottWaveAnchorRegistry {
     }
 
     /**
-     * Raw registry document loaded through Gson.
+     * 通过 Gson 加载的原始注册表文档。
      *
-     * @param registryId      registry identifier
-     * @param datasetResource dataset resource name
-     * @param provenance      provenance summary
-     * @param anchors         raw anchors
+     * @param registryId      注册标识符
+     * @param datasetResource 数据集资源名称
+     * @param provenance      来源摘要
+     * @param anchors         原始锚点
      */
     private record RegistryDocument(String registryId, String datasetResource, String provenance,
             List<RegistryAnchor> anchors) {
     }
 
     /**
-     * Raw anchor entry loaded through Gson.
+     * 通过 Gson 加载原始锚点记录
      *
-     * @param id             stable anchor identifier
-     * @param label          human-readable label
-     * @param kind           anchor direction
-     * @param windowStart    inclusive window start in ISO-8601 form
-     * @param windowEnd      inclusive window end in ISO-8601 form
-     * @param expectedPhases accepted Elliott phases as enum names
-     * @param source         provenance string
-     * @param notes          optional note
+     * @param id             稳定的锚点标识符
+     * @param label          人类可读的标签
+     * @param kind           锚定方向
+     * @param windowStart    ISO-8601 格式中的包含窗口起始时间
+     * @param windowEnd      包含窗口结束时间，采用 ISO-8601 格式表示
+     * @param expectedPhases 接受的艾略特相位作为枚举名称
+     * @param source         来源字符串
+     * @param notes          可选注释
      */
     private record RegistryAnchor(String id, String label, String kind, String windowStart, String windowEnd,
             List<String> expectedPhases, String source, String notes) {

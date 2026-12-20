@@ -44,7 +44,7 @@ class WalkForwardEngineTest {
 
         WalkForwardEngine<String, String, Boolean> engine = new WalkForwardEngine<>(
                 new AnchoredExpandingWalkForwardSplitter(), provider, labeler, metrics, ignored -> {
-                    // no-op
+                    // 无操作
                 }, auditRecords::add);
 
         WalkForwardRunResult<String, Boolean> first = engine.run(series, "ctx", config);
@@ -124,7 +124,7 @@ class WalkForwardEngineTest {
         List<WalkForwardRunResult.LeakageAudit> serialAudit = new ArrayList<>();
         WalkForwardEngine<String, String, Boolean> serialEngine = new WalkForwardEngine<>(
                 new AnchoredExpandingWalkForwardSplitter(), provider, labeler, metrics, ignored -> {
-                    // no-op
+                    // 无操作
                 }, serialAudit::add);
 
         List<WalkForwardRunResult.LeakageAudit> parallelAudit = new ArrayList<>();
@@ -153,7 +153,7 @@ class WalkForwardEngineTest {
         };
         WalkForwardEngine<String, String, Boolean> parallelEngine = new WalkForwardEngine<>(
                 new AnchoredExpandingWalkForwardSplitter(), parallelProvider, labeler, metrics, ignored -> {
-                    // no-op
+                    // 无操作
                 }, parallelAudit::add, 3);
 
         WalkForwardRunResult<String, Boolean> serial = serialEngine.run(series, "ctx", config);
@@ -189,9 +189,9 @@ class WalkForwardEngineTest {
                     throw new IllegalArgumentException("synthetic provider failure");
                 }, (fullSeries, decisionIndex, horizonBars, prediction) -> true,
                 List.of(WalkForwardMetric.agreement("agreement", 1, (prediction, outcome) -> outcome)), ignored -> {
-                    // no-op
+                    // 无操作
                 }, ignored -> {
-                    // no-op
+                    // 无操作
                 }, 3);
 
         WalkForwardRunResult<String, Boolean> result = engine.run(series, "ctx", config);
@@ -201,8 +201,7 @@ class WalkForwardEngineTest {
                 .allSatisfy(failure -> assertThat(failure.cause()).isInstanceOf(IllegalArgumentException.class)
                         .hasMessage("synthetic provider failure"));
         assertThat(result.foldMetricsForHorizon(5)).isEmpty();
-        // Every fold failed, but the run still consumed wall-clock time: the
-        // overall runtime must be retained even with zero fold runtimes.
+        // 尽管每次折都失败了，但整个运行时间仍然被消耗了：即使每次折的运行时间都为零，整体运行时间也必须得到保留。
         assertThat(result.runtimeReport().foldRuntimes()).isEmpty();
         assertThat(result.runtimeReport().overallRuntime().isZero()).isFalse();
     }
@@ -224,7 +223,7 @@ class WalkForwardEngineTest {
                 }, (fullSeries, decisionIndex, horizonBars, prediction) -> true,
                 List.of(WalkForwardMetric.agreement("agreement", 1, (prediction, outcome) -> outcome)), progress::add,
                 ignored -> {
-                    // no-op
+                    // 无操作
                 });
 
         WalkForwardRunResult<String, Boolean> result = engine.run(series, "ctx", config);
@@ -254,9 +253,9 @@ class WalkForwardEngineTest {
                     return samplePredictions(numFactory, context);
                 }, (fullSeries, decisionIndex, horizonBars, prediction) -> true,
                 List.of(WalkForwardMetric.agreement("agreement", 1, (prediction, outcome) -> outcome)), ignored -> {
-                    // no-op
+                    // 无操作
                 }, ignored -> {
-                    // no-op
+                    // 无操作
                 }, 3);
 
         WalkForwardRunResult<String, Boolean> result = engine.run(series, "ctx", config);
@@ -287,7 +286,7 @@ class WalkForwardEngineTest {
                 List.of(WalkForwardMetric.agreement("agreement", 1, (prediction, outcome) -> outcome)), ignored -> {
                     throw new IllegalStateException("callback failure");
                 }, ignored -> {
-                    // no-op
+                    // 无操作
                 });
 
         assertThatThrownBy(() -> engine.run(series, "ctx", config)).isInstanceOf(IllegalStateException.class)
@@ -308,7 +307,7 @@ class WalkForwardEngineTest {
                 List.of(WalkForwardMetric.agreement("agreement", 1, (prediction, outcome) -> outcome)), ignored -> {
                     throw new IllegalStateException("callback failure");
                 }, ignored -> {
-                    // no-op
+                    // 无操作
                 }, 2);
 
         assertThatThrownBy(() -> engine.run(series, "ctx", config)).isInstanceOf(IllegalStateException.class)

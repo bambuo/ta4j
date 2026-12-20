@@ -9,22 +9,20 @@ import org.ta4j.core.indicators.helpers.ClosePriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Identifies support levels by counting how often prices bounce higher from the
- * same zone.
+ * 通过统计价格从同一区域反弹的频率来识别支撑水平。
  *
  * <p>
- * A bounce is recorded each time the price direction flips from down-to-up;
- * bounces are grouped into price buckets to tolerate small price differences.
+ * 每当价格方向从下降转为上升时，记录一次反弹； 反弹被分为不同的价格区间，以容忍较小的价格差异。
  *
  * @since 0.22.3
  */
 public class BounceCountSupportIndicator extends AbstractBounceCountIndicator {
 
     /**
-     * Constructor using {@link ClosePriceIndicator} and unlimited history.
+     * 构造方法使用 {@link ClosePriceIndicator} 和无限历史数据。
      *
-     * @param series     the backing bar series
-     * @param bucketSize the absolute bucket size for grouping bounce prices
+     * @param series     支持 K 线序列
+     * @param bucketSize 用于分组反弹价格的绝对桶大小
      * @since 0.22.3
      */
     public BounceCountSupportIndicator(BarSeries series, Num bucketSize) {
@@ -32,10 +30,10 @@ public class BounceCountSupportIndicator extends AbstractBounceCountIndicator {
     }
 
     /**
-     * Constructor using a custom price indicator and unlimited history.
+     * 构造方法使用自定义价格指标和无限历史数据。
      *
-     * @param priceIndicator the price indicator to analyse
-     * @param bucketSize     the absolute bucket size for grouping bounce prices
+     * @param priceIndicator 要分析的价格指标
+     * @param bucketSize     用于分组反弹价格的绝对桶大小
      * @since 0.22.3
      */
     public BounceCountSupportIndicator(Indicator<Num> priceIndicator, Num bucketSize) {
@@ -43,12 +41,11 @@ public class BounceCountSupportIndicator extends AbstractBounceCountIndicator {
     }
 
     /**
-     * Constructor with full configuration.
+     * 采用全配置构造方法
      *
-     * @param priceIndicator the price indicator to analyse
-     * @param lookbackCount  the number of bars to evaluate (non-positive for the
-     *                       full history)
-     * @param bucketSize     the absolute bucket size for grouping bounce prices
+     * @param priceIndicator 要分析的价格指标
+     * @param lookbackCount  需要评估的 K 线数量（对于整个历史记录，该数值为非正数）
+     * @param bucketSize     用于分组反弹价格的绝对桶大小
      * @since 0.22.3
      */
     public BounceCountSupportIndicator(Indicator<Num> priceIndicator, int lookbackCount, Num bucketSize) {
@@ -56,7 +53,7 @@ public class BounceCountSupportIndicator extends AbstractBounceCountIndicator {
     }
 
     /**
-     * Implements prefer lower price on tie.
+     * 实现者更倾向于在平局时选择较低的价格。
      */
     @Override
     protected boolean preferLowerPriceOnTie() {
@@ -64,7 +61,7 @@ public class BounceCountSupportIndicator extends AbstractBounceCountIndicator {
     }
 
     /**
-     * Verifies that record bounce.
+     * 验证记录是否出现反弹
      */
     @Override
     protected boolean shouldRecordBounce(int previousDirection, int newDirection) {
@@ -72,7 +69,7 @@ public class BounceCountSupportIndicator extends AbstractBounceCountIndicator {
     }
 
     /**
-     * Returns the number of unstable bars required before values become reliable.
+     * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
      */
     @Override
     public int getCountOfUnstableBars() {

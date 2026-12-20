@@ -1,5 +1,5 @@
 name: Prepare Release
-# Stable identity lets the scheduler detect an accepted dispatch after a retry.
+# 稳定的身份使得调度器能够在重试后检测到已接受的派送。
 run-name: Prepare release ${{ inputs.releaseVersion || 'auto' }} at ${{ inputs.sourceSha || github.sha }} (dryRun=${{ inputs.dryRun }})
 
 concurrency:
@@ -186,7 +186,7 @@ jobs:
 
     steps:
       # -----------------------
-      # Setup and Validation
+      # 设置和验证
       # -----------------------
       - name: Preflight GH_TA4J_REPO_TOKEN permissions
         id: token_preflight
@@ -378,7 +378,7 @@ jobs:
           cache: maven
 
       # -----------------------
-      # Version Detection
+      # 版本检测
       # -----------------------
       - name: Read current version from POM
         id: read_current
@@ -490,7 +490,7 @@ jobs:
           fi
 
           NEXT_BASE="${NEXT%-SNAPSHOT}"
-          # Verify that nextVersion is actually greater than releaseVersion
+          # 验证nextVersion是否确实大于releaseVersion
           highest=$(printf '%s\n' "${RELEASE}" "${NEXT_BASE}" | sort -V | tail -n1)
           if [[ "${highest}" != "${NEXT_BASE}" ]] || [[ "${NEXT_BASE}" == "${RELEASE}" ]]; then
             echo "Error: nextVersion (${NEXT_BASE}) must be greater than releaseVersion (${RELEASE})"
@@ -530,7 +530,7 @@ jobs:
           if [ "${DIRECT_PUSH}" = "true" ]; then
             output=$(git push --dry-run origin "${refspec}" 2>&1)
           else
-            # Preserve repeat preparation/update of an existing manual release PR.
+            # 保留重复准备/更新现有的手动发布PR。
             output=$(git push --dry-run --force-with-lease origin "${refspec}" 2>&1)
           fi
           status=$?
@@ -545,7 +545,7 @@ jobs:
           echo "::endgroup::"
 
       # -----------------------
-      # Release Preparation
+      # 发布准备
       # -----------------------
       - name: Dry-run mode notice
         if: needs.plan.outputs.dry_run == 'true'
@@ -566,7 +566,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
       # -----------------------
-      # Apply Release Version
+      # 应用发布版本
       # -----------------------
       - name: Set Maven version to release
         if: needs.plan.outputs.dry_run != 'true'
@@ -645,7 +645,7 @@ jobs:
             ${{ steps.deprecation_release_gate.outputs.report_md }}
 
       # -----------------------
-      # Apply Next Snapshot Version
+      # 应用下一个快照版本。
       # -----------------------
       - name: Set Maven version to next snapshot
         if: needs.plan.outputs.dry_run != 'true'
@@ -889,7 +889,7 @@ jobs:
           exit "$SCAN_STATUS"
 
       # -----------------------
-      # Push or PR
+      # 推送或 PR
       # -----------------------
       - name: Stage automatic release candidate without changing master
         if: needs.plan.outputs.dry_run != 'true' && needs.plan.outputs.automatic == 'true'
@@ -1116,7 +1116,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # -----------------------
-      # Summary
+      # 摘要
       # -----------------------
       - name: Prepare release summary
         if: always()

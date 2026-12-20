@@ -54,9 +54,8 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
     @Test
     public void independentPredictorAndTargetProduceZero() {
         BarSeries series = series(20);
-        // Predictor is the bar index; the target alternates every two bars, so
-        // every equal-width bin of four consecutive bars contains exactly two
-        // events: p(event | bin) == p(event) and the MI is exactly zero.
+        // 预测器是 K 线索引；目标每隔两根 K 线出现一次，因此连续四根 K 线的每个等宽区间恰好包含两个目标。
+        // 事件：p(event | bin) == p(event)，且混合信息量测（MI）恰好为零。
         Indicator<Num> predictor = indicator(series, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
                 19);
         Indicator<Boolean> target = eventSignal(series, 0, index -> (index / 2) % 2 == 0);
@@ -72,11 +71,9 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void independentContingencyRoundingDoesNotRejectZeroMutualInformation() {
-        // Review regression: with DoubleNum an exactly independent contingency
-        // table can sum to a tiny negative mutual information through rounding
-        // alone (for example -1.7e-16 for bins of (1, 3) and (4, 12) counts),
-        // which the result constructor rejected; roundoff-scale negatives must
-        // normalize to zero instead of throwing on valid independent data.
+        // 回顾回归分析：在 DoubleNum 的情况下，一个完全独立的列联表通过四舍五入后，互信息的数值会变为一个非常小的负数（例如，(1, 3)和(4,
+        // 12)计数类别的互信息为-1.7e-16）。
+        // 结果构造方法拒绝了这些结果；四舍五入后的负数必须规范化为零，而不是在有效的独立数据上产生错误。
         BarSeries series = series(20);
         Indicator<Num> predictor = indicator(series, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
         Indicator<Boolean> target = eventSignal(series, 0, index -> index < 3 || (index >= 4 && index < 16));
@@ -86,8 +83,7 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
 
         assertEquals(20, result.sampleCount());
         assertEquals(15, result.positiveTargetCount());
-        // The clamp normalizes roundoff-scale negatives to the factory zero,
-        // so the result must be exactly zero, not merely within tolerance.
+        // 该夹具将舍入后的负数归一到工厂设定的零值，因此结果必须严格为零，而不是仅仅在公差范围内。
         assertTrue(result.mutualInformationNats().isZero());
         assertTrue(result.normalizedMutualInformation().isZero());
     }
@@ -96,8 +92,8 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
     public void futureWindowLabelsOnlySamplesWhoseWindowHoldsAnEvent() {
         BarSeries series = series(10);
         Indicator<Num> predictor = indicator(series, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9);
-        // Single event at index 5; window [i+1, i+3] contains it exactly for
-        // samples i in {2, 3, 4}.
+        // 在索引 5 处有一个单一事件；窗口[i+1, i+3]正好包含它。
+        // samples i 在{2, 3, 4}中。
         Indicator<Boolean> target = eventSignal(series, 0, index -> index == 5);
 
         EventMutualInformationResult result = evaluate(predictor, target, 0, 9,
@@ -126,9 +122,9 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
     public void targetWindowsNeverCrossThePartitionBoundary() {
         BarSeries series = series(10);
         Indicator<Num> predictor = indicator(series, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9);
-        // Event at index 8; with window [i, i+2] the last admissible sample is
-        // i = 6, so the event is consumed once and the last two samples are
-        // excluded from training.
+        // 事件在索引 8 处；使用窗口[i, i+2]，最后一个可接受的样本是
+        // i = 6，因此该事件只被消费一次，最后两个样本是
+        // 从训练中排除
         Indicator<Boolean> target = eventSignal(series, 0, index -> index == 8);
 
         EventMutualInformationResult result = evaluate(predictor, target, 0, 8,
@@ -161,9 +157,8 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
     public void equalFrequencyBinningNeverSplitsTiedValues() {
         BarSeries series = series(10);
         Indicator<Num> predictor = indicator(series, 0, 0, 0, 1, 1, 2, 2, 2, 3, 3);
-        // 10 samples, 4 requested bins: bins are sized from the remaining
-        // samples and remaining bins (3, 3, 2, 2), and tie runs cannot be
-        // split, so the applied partition stays {0,0,0}, {1,1,2,2,2}, {3,3}.
+        // 10 个样本，要求分为 4 个区间：区间的大小由剩余的样本和剩余的区间决定（3, 3, 2, 2），并且无法处理平局的情况
+        // 分割后，应用的划分结果分别为 {0,0,0}、{1,1,2,2,2} 和 {3,3}。
         Indicator<Boolean> target = eventSignal(series, 0, index -> index % 2 == 0);
 
         EventMutualInformationResult result = evaluate(predictor, target, 0, 9,
@@ -177,9 +172,9 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void equalFrequencyBinningHonorsRequestedCountWhenSamplesAreNotDivisible() {
-        // 5 samples with 4 requested bins: with a fixed desired size of
-        // ceil(5/4) = 2 the tail would collapse into 3 bins; sizing each bin
-        // from the remaining samples and remaining bins yields sizes 2,1,1,1.
+        // 5 个样本，包含 4 个要求的分类区间：具有固定的期望大小
+        // ceil(5/4) = 2，尾部将缩并成 3 个区间；对每个区间进行划分
+        // 从剩余的样本和剩余的区间中，获得的大小为 2,1,1,1。
         BarSeries series = series(5);
         Indicator<Num> predictor = indicator(series, 0, 1, 2, 3, 4);
         Indicator<Boolean> target = eventSignal(series, 0, index -> index % 2 == 0);
@@ -197,9 +192,9 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
     public void equalFrequencyMiMatchesTheReportedPartition() {
         BarSeries series = series(10);
         Indicator<Num> predictor = indicator(series, 0, 0, 0, 1, 1, 2, 2, 2, 3, 3);
-        // Ties merge bins and cannot be split, so the applied partition is
-        // exactly {0,0,0}, {1,1,2,2,2}, {3,3} (3 bins). The reported
-        // effectiveBinCount and the MI must both come from that partition.
+        // 连接在一起的条带无法分割，因此所应用的分区是
+        // 确切的分割方式为：{0,0,0}，{1,1,2,2,2}，{3,3}（3 个区间）。所报告的分割结果如下
+        // effectiveBinCount 和 MI 必须都来自那个分区。
         Indicator<Boolean> target = eventSignal(series, 0, index -> index % 3 == 0);
 
         EventMutualInformationResult result = evaluate(predictor, target, 0, 9,
@@ -216,9 +211,8 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
     public void signedZeroPredictorValuesStayInOneEqualFrequencyBin() {
         BarSeries series = series(8);
         List<Num> values = new ArrayList<>();
-        // DoubleNum.compareTo ranks -0.0 below +0.0, but they are numerically
-        // equal: a constant predictor alternating the two signs must not be
-        // split into two perfectly label-correlated bins.
+        // DoubleNum.compareTo 的排名在-0.0 到+0.0
+        // 之间，但它们在数值上是相等的：必须不能将表示两个符号的常量预测因子划分为两个完全相关的标签区间。
         for (int i = 0; i < 8; i++) {
             values.add(numFactory.numOf(i % 2 == 0 ? 0.0 : -0.0));
         }
@@ -228,8 +222,7 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         EventMutualInformationResult result = evaluate(predictor, target, 0, 7,
                 new EventMutualInformationConfig(0, 0, 4, BinningStrategy.EQUAL_FREQUENCY));
 
-        // A single bin holds every sample: no predictor uncertainty, so raw MI
-        // is zero despite the labels alternating with the sign.
+        // 单个箱能够容纳每一个样本：没有预测因子的不确定性，因此尽管标签与符号交替，原始 MI 仍为零。
         assertEquals(1, result.effectiveBinCount());
         assertNumEquals(numFactory.numOf(0), result.mutualInformationNats(), 1.0e-9);
     }
@@ -245,10 +238,8 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         EventMutualInformationResult equalWidth = evaluate(predictor, target, 0, 9,
                 new EventMutualInformationConfig(0, 0, 4, BinningStrategy.EQUAL_WIDTH));
 
-        // Eight tied zeros collapse into one equal-frequency bin; the two
-        // remaining samples are then sized one per remaining bin (1, 1), so
-        // each distinct value gets its own bin; equal-width keeps the
-        // requested four bins but concentrates samples in the first.
+        // 八个零字合并为一个等频区间；剩下的两个样本则分别分配到一个区间（1, 1），因此
+        // 每个不同的数值都有其对应的类别；等宽分配则保持四个类别，但将样本集中在第一个类别中。
         assertEquals(3, equalFrequency.effectiveBinCount());
         assertEquals(4, equalWidth.effectiveBinCount());
         assertFalse(equalFrequency.mutualInformationNats().isNaN());
@@ -266,9 +257,8 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         EventMutualInformationResult result = evaluate(predictor, target, 0, 2,
                 new EventMutualInformationConfig(0, 0, 10, BinningStrategy.EQUAL_WIDTH));
 
-        // Boundaries come from the requested 10 bins (width span / 10), so the
-        // samples land in bins 0, 1 and 9; the populated extent spans all ten,
-        // even though only three samples exist.
+        // 边界来自请求的 10 个区间（宽度范围/10），所以
+        // 样本被分配到 0、1 和 9 这几个类别中；尽管只有三个样本，但整个区域涵盖了所有十个类别。
         assertEquals(10, result.requestedBinCount());
         assertEquals(10, result.effectiveBinCount());
         assertFalse(result.mutualInformationNats().isNaN());
@@ -280,9 +270,8 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         Indicator<Num> predictor = indicator(series, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5);
         Indicator<Boolean> target = eventSignal(series, 0, index -> index % 2 == 0);
 
-        // A zero-span predictor would previously divide 0/0 into a NaN bin
-        // width and throw inside intValue(); it must instead produce one
-        // effective bin and zero mutual information.
+        // 以前，零跨度预测器会将 0/0 划分到 NaN 箱中。
+        // 在 intValue()中设置 width 和 throw 参数，它应该只产生一个有效的 bin，并且零互信息。
         EventMutualInformationResult result = evaluate(predictor, target, 0, 9,
                 new EventMutualInformationConfig(0, 0, 4, BinningStrategy.EQUAL_WIDTH));
 
@@ -308,8 +297,7 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         assertTrue(result.mutualInformationNats().isNaN());
         assertTrue(result.targetEntropyNats().isNaN());
         assertTrue(result.normalizedMutualInformation().isNaN());
-        // Diagnostics keep covering every eligible sample, so candidate sample
-        // counts cannot drift invisibly.
+        // 诊断功能会覆盖每一个符合条件的样本，因此候选样本的数量不会无明显变化。
         assertEquals(10, result.sampleCount());
         assertEquals(5, result.positiveTargetCount());
         assertNumEquals(numFactory.numOf(0.5), result.positiveTargetRate(), 1.0e-9);
@@ -324,19 +312,19 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         Indicator<Boolean> target = eventSignal(series, 0, index -> index % 3 == 0);
         Indicator<Boolean> unstableTarget = eventSignal(series, 5, index -> index % 3 == 0);
 
-        // startIndex below the target's unstable boundary.
+        // startIndex 低于目标价格的不稳定区间。
         assertThrows(IllegalArgumentException.class,
                 () -> evaluate(predictor, unstableTarget, 0, 19, new EventMutualInformationConfig(0, 0, 2,
                         BinningStrategy.EQUAL_WIDTH, AnalysisContext.MissingHistoryPolicy.STRICT)));
-        // endIndex beyond the series end.
+        // endIndex 超出序列末尾。
         assertThrows(IllegalArgumentException.class,
                 () -> evaluate(predictor, target, 0, 20, new EventMutualInformationConfig(0, 0, 2,
                         BinningStrategy.EQUAL_WIDTH, AnalysisContext.MissingHistoryPolicy.STRICT)));
-        // The partition cannot hold a single complete target window.
+        // 该分区无法容纳一个完整的目标窗口。
         assertThrows(IllegalArgumentException.class,
                 () -> evaluate(predictor, target, 10, 10, new EventMutualInformationConfig(0, 3, 2,
                         BinningStrategy.EQUAL_WIDTH, AnalysisContext.MissingHistoryPolicy.STRICT)));
-        // startIndex beyond endIndex.
+        // startIndex 超过 endIndex。
         assertThrows(IllegalArgumentException.class, () -> evaluate(predictor, target, 5, 4,
                 new EventMutualInformationConfig(0, 0, 2, BinningStrategy.EQUAL_WIDTH)));
     }
@@ -346,8 +334,7 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         BarSeries series = series(20);
         Indicator<Num> predictor = indicator(series, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
                 19);
-        // Target is unstable below index 5; with a window starting 3 bars
-        // ahead, samples from index 2 read only stable target indexes.
+        // 在索引 5 以下时，目标值不稳定；从 3 根 K 线中开始的一个窗口期内，索引 2 的样本仅显示稳定的目标索引。
         Indicator<Boolean> unstableTarget = eventSignal(series, 5, index -> index % 3 == 0);
 
         EventMutualInformationResult result = evaluate(predictor, unstableTarget, 2, 19,
@@ -358,8 +345,7 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         assertFalse(result.mutualInformationNats().isNaN());
         assertTrue(!result.mutualInformationNats().isNegative());
 
-        // Samples below index 2 would read unstable target indexes: STRICT
-        // rejects them.
+        // 索引 2 以下的样本将被视为不稳定目标索引：STRICT 会拒绝这些样本。
         assertThrows(IllegalArgumentException.class,
                 () -> evaluate(predictor, unstableTarget, 1, 19, new EventMutualInformationConfig(3, 3, 2,
                         BinningStrategy.EQUAL_WIDTH, AnalysisContext.MissingHistoryPolicy.STRICT)));
@@ -379,7 +365,7 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         assertFalse(clamped.mutualInformationNats().isNaN());
         assertTrue(!clamped.mutualInformationNats().isNegative());
 
-        // A range that clamps to empty yields an undefined result, not an error.
+        // 如果范围固定在空值，则会产生未定义的结果，而非错误。
         EventMutualInformationResult empty = evaluate(predictor, unstableTarget, 0, 2, new EventMutualInformationConfig(
                 0, 5, 2, BinningStrategy.EQUAL_WIDTH, AnalysisContext.MissingHistoryPolicy.CLAMP));
         assertEquals(0, empty.sampleCount());
@@ -390,10 +376,10 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
     @Test
     public void clampPolicyTreatsPredictorWarmUpAsRelativeToTheSeriesBeginIndex() {
         BarSeries series = series(20);
-        // Dropping the head makes the retained begin index 10.
+        // 删除头部后，保留的起始索引为 10。
         series.setMaximumBarCount(10);
-        // NaN until the 5-bar window completes: stable only from
-        // beginIndex + 5 = 15 onward, like a DTW-style indicator.
+        // NaN 在 5 根 K 线窗口结束前：仅处于稳定状态
+        // beginIndex + 5 = 15 及以上，类似于 DTW 风格的指标。
         List<Num> values = new ArrayList<>();
         for (int i = 0; i < 15; i++) {
             values.add(NaN.NaN);
@@ -407,14 +393,12 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         EventMutualInformationResult clamped = evaluate(predictor, target, 10, 19, new EventMutualInformationConfig(0,
                 0, 2, BinningStrategy.EQUAL_WIDTH, AnalysisContext.MissingHistoryPolicy.CLAMP));
 
-        // Samples 10..14 would read NaN; only 15..19 are usable, so the
-        // evaluation starts at the begin-index-relative warm-up boundary.
+        // 样本 10 到 14 将读取 NaN；只有 15 到 19 是可用部分，因此评估从索引起始位置的预热区间开始。
         assertEquals(5, clamped.sampleCount());
         assertFalse(clamped.mutualInformationNats().isNaN());
         assertTrue(!clamped.mutualInformationNats().isNegative());
 
-        // STRICT shares the same boundary: a partition starting below it is
-        // rejected.
+        // STRICT 具有相同的边界：在其下方开始的分割会被拒绝。
         assertThrows(IllegalArgumentException.class,
                 () -> evaluate(predictor, target, 12, 19, new EventMutualInformationConfig(0, 0, 2,
                         BinningStrategy.EQUAL_WIDTH, AnalysisContext.MissingHistoryPolicy.STRICT)));
@@ -423,19 +407,19 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
     @Test
     public void clampPolicyTreatsTargetWarmUpAsRelativeToTheSeriesBeginIndex() {
         BarSeries series = series(20);
-        // Dropping the head makes the retained begin index 10.
+        // 删除头部后，保留的起始索引为 10。
         series.setMaximumBarCount(10);
         Indicator<Num> predictor = indicator(series, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
                 19);
-        // The target is unstable below beginIndex + 2 = 12.
+        // 目标在 beginIndex + 2 = 12 以下不稳定。
         Indicator<Boolean> unstableTarget = eventSignal(series, 2, index -> index % 2 == 0);
 
         EventMutualInformationResult clamped = evaluate(predictor, unstableTarget, 10, 19,
                 new EventMutualInformationConfig(0, 0, 2, BinningStrategy.EQUAL_WIDTH,
                         AnalysisContext.MissingHistoryPolicy.CLAMP));
 
-        // Samples 10 and 11 read target indexes below its stable boundary and
-        // must be clamped away; the evaluation covers 12..19.
+        // 样本 10 和 11 的目标索引低于其稳定边界，并且
+        // 必须被限制住；评估范围涵盖 12..19。
         assertEquals(8, clamped.sampleCount());
         assertFalse(clamped.mutualInformationNats().isNaN());
         assertTrue(!clamped.mutualInformationNats().isNegative());
@@ -443,12 +427,9 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void equalWidthBinningWithOverflowingSpanFormsEndpointBins() {
-        // maximum - minimum overflows to infinity for finite samples on
-        // opposite ends of the double range; the overflow-safe affine
-        // positions must still separate the extremes into their endpoint
-        // bins instead of reporting the evaluation undefined. DoubleNum
-        // exercises the scaled binning path; DecimalNum keeps the span
-        // finite and lands the same bins through the ordinary path.
+        // 对于有限样本，最大值-最小值溢出至无穷大
+        // 双区间的相反两端；具有溢出保护的特性，这些 affine 位置仍需将两端点分别归入相应的区间，而不是进行未定义的评估。DoubleNum
+        // 采用缩放分箱方法；DecimalNum 确保区间跨度固定，并通过常规路径将数据分配到相同的区间中。
         BarSeries series = series(2);
         Indicator<Num> predictor = indicator(series, -Double.MAX_VALUE, Double.MAX_VALUE);
         Indicator<Boolean> target = eventSignal(series, 0, index -> index == 1);
@@ -459,18 +440,14 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         assertEquals(2, result.sampleCount());
         assertEquals(1, result.positiveTargetCount());
         assertEquals(2, result.effectiveBinCount());
-        // One sample per endpoint bin with opposite labels: the bins explain
-        // the target completely, so MI is the target entropy ln(2).
+        // 每个端点 bin 有一个样本，标签相反：这些 bin 能够完全解释目标变量，因此 MI 就是目标变量的熵，即 ln(2)。
         assertNumEquals(numFactory.numOf(Math.log(2)), result.mutualInformationNats(), 1.0e-12);
     }
 
     @Test
     public void equalWidthBinningSurvivesUnderflowedBinWidth() {
-        // A positive subnormal span (1e-320) combined with a million bins
-        // underflows the bin width to zero in double arithmetic; the bin
-        // positions must fall back to an underflow-safe ratio form instead of
-        // dividing by zero and throwing. Decimal arithmetic keeps the width
-        // representable and lands the same bins.
+        // 正子正常跨度（1e-320）与百万区间相结合
+        // 在双精度计算中，将箱子宽度归零；箱子位置必须转换为一个不导致除以零并引发异常的、安全的比例形式。十进制计算则保持宽度可表示性，并让相同的箱子得到相同的划分。
         BarSeries series = series(3);
         Indicator<Num> predictor = indicator(series, 0, 5e-321, 1e-320);
         Indicator<Boolean> target = eventSignal(series, 0, new boolean[] { true, false, true });
@@ -486,13 +463,9 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void equalWidthBinningSurvivesRoundedSubnormalBinWidth() {
-        // A subnormal span whose division by the bin count rounds to a wrong
-        // nonzero subnormal (5 * Double.MIN_VALUE / 4 rounds from
-        // 1.25 * Double.MIN_VALUE to Double.MIN_VALUE) must not shift samples
-        // between bins: the same values scaled to the normal range land in
-        // bins [0, 1, 2, 3] and perfectly determine the target, so the
-        // subnormal-scale evaluation must report the same mutual information
-        // and normalized MI of exactly 1.
+        // 一个次正态区间，其除以区间计数后得到的错误非零次正态值（5 * 双精度数 MIN_VALUE/4 四舍五入后从 1.25 * 双精度数 MIN_VALUE
+        // 到双精度数 MIN_VALUE）不得将样本在区间之间移动：相同的值在正态范围内缩放后落在区间[0, 1, 2, 3]中，并能够完美地确定目标，因此
+        // 次正规尺度评估必须报告相同的互信息和归一化互信息，其值必须为 1。
         boolean[] labels = { false, false, true, false };
         EventMutualInformationConfig config = new EventMutualInformationConfig(0, 0, 4, BinningStrategy.EQUAL_WIDTH);
         BarSeries subnormalSeries = series(4);
@@ -514,12 +487,10 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void unstableBoundaryAboveIntRangeStaysUnavailable() {
-        // beginIndex + Integer.MAX_VALUE pushes the first stable index past the
-        // int range, so no representable index is stable: STRICT must reject
-        // the range and CLAMP must report an empty, undefined evaluation
-        // instead of silently admitting Integer.MAX_VALUE.
+        // beginIndex + Integer.MAX_VALUE 会将第一个稳定索引推入整数范围之外，因此没有任何可表示的索引是稳定的：STRICT
+        // 必须拒绝该范围，而 CLAMP 则必须报告一个空的、未定义的评估结果，而不是默默接受 Integer.MAX_VALUE。
         BarSeries series = series(20);
-        // Dropping the head makes the retained begin index 10.
+        // 删除头部后，保留的起始索引为 10。
         series.setMaximumBarCount(10);
         List<Num> values = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
@@ -540,10 +511,8 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void proxySeriesEndingAtIntegerMaxValueReturnsUndefinedResult() {
-        // A series whose end index is Integer.MAX_VALUE makes the covered
-        // target-window span exceed Integer.MAX_VALUE (unrepresentable in
-        // memory): the evaluation must be undefined and must terminate instead
-        // of wrapping the sample or prefix loops past the int range.
+        // 一个序列，其末尾的索引为整数 MAX_VALUE 时，所覆盖的目标窗口跨度会超过整数
+        // MAX_VALUE（在内存中无法表示）：此时评估结果必须被定义为未定义，并且必须终止，而不是循环遍历样本或前缀循环超出整数范围。
         BaseBarSeries built = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(new double[] { 1, 2, 3 })
                 .build();
@@ -575,9 +544,7 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
                 19);
         Indicator<Boolean> target = eventSignal(series, 0, index -> index % 3 == 0);
 
-        // A requested partition entirely before the series (negative int
-        // extreme) must never wrap the maxSampleIndex subtraction and score
-        // available history: the result is empty and undefined.
+        // 在系列开始前请求的分割（负数整数极值）绝不能超出 maxSampleIndex 的减除范围，且得分历史记录必须完整：否则结果将为空且无法定义。
         EventMutualInformationResult result = evaluate(predictor, target, Integer.MIN_VALUE, Integer.MIN_VALUE,
                 new EventMutualInformationConfig(0, 1, 2, BinningStrategy.EQUAL_WIDTH,
                         AnalysisContext.MissingHistoryPolicy.CLAMP));
@@ -610,11 +577,8 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void proxySeriesWithSpanExactlyIntegerMaxValueReturnsUndefinedResult() {
-        // A covered target-window span of exactly Integer.MAX_VALUE passes an
-        // `> Integer.MAX_VALUE` check and then fails with "Requested array size
-        // exceeds VM limit" (the JVM's usable int[] ceiling is a few words
-        // below MAX_VALUE): the evaluation must be undefined instead of
-        // attempting the allocation.
+        // 覆盖的目标窗口跨度恰好为整数 MAX_VALUE，通过`> Integer.MAX_VALUE`检查后失败，并提示“请求的数组大小”
+        // 超过 JVM 限制”（JVM 可用的 int[]上限比 MAX_VALUE 少几个字）：必须定义该评估，而不是尝试进行分配。
         BaseBarSeries built = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(new double[] { 1, 2, 3 })
                 .build();
@@ -641,13 +605,11 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void floatBackedDeterministicContingencyRoundsToFloatBound() {
-        // Review regression: a deterministic contingency table computed in
-        // single precision reports normalized MI one ULP above 1
-        // (1.0000001192092896 for 10 equal-frequency bins over 16 samples
-        // whose first half carries the event); the result constructor
-        // previously compared it against a double-sized 1e-12 bound and
-        // rejected the evaluation. The bounds must scale with the metric's
-        // own precision (SinglePrecisionNumFactory epsilon is 1e-5).
+        // 回顾回归：在单精度报告中计算出的确定性列联表，归一化的 MI 大于 1 的 ULP 为 1.0000001192092896（在 16 个样本上，10
+        // 个等频率区间的情况）
+        // 其前半部分包含了事件信息）；结果生成器之前会将其与一个双精度类型的 1e-12
+        // 界限进行比较，并拒绝进行该计算。这些界限必须与度量单位的精度相匹配（SinglePrecisionNumFactory 中的 epsilon 为
+        // 1e-5）。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(floatFactory)
                 .withData(new double[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 })
@@ -663,24 +625,20 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
                 new EventMutualInformationConfig(0, 0, 10, BinningStrategy.EQUAL_FREQUENCY));
         Num normalized = result.normalizedMutualInformation();
         assertFalse(normalized.isNaN());
-        // The float ratio lands within one ULP of the mathematical bound of a
-        // perfect deterministic table; the evaluator clamps any computed
-        // excess to the entropy, so the normalized value stays within
-        // [1 - 1e-5, 1] instead of being rejected by the result constructor.
+        // 浮点数的比例落在数学界限的 1 个 ULP 以内。
+        // 完美的确定性表格；评估器会将任何计算出的多余部分压缩到熵中，因此归一化后的数值保持在范围内
+        // [1 - 1e-5, 1] 而不是被结果生成器拒绝。
         assertTrue(normalized.isLessThanOrEqual(floatFactory.one()));
         assertTrue(floatFactory.one().minus(normalized).isLessThanOrEqual(floatFactory.numOf(1.0e-5)));
     }
 
     @Test
     public void floatBackedPerfectContingencyClampsAccumulationNoiseToTheEntropy() {
-        // Review regression: a 10,000-bin float contingency (one sample per
-        // bin, perfectly determining a balanced target) accumulates MI over
-        // 10,000 populated cells and rounds to 0.6931911, so MI / H(Y) is
-        // about 1.0000634: mathematically exactly 1, but far beyond the
-        // factory epsilon. Mutual information can never exceed the target
-        // entropy, so the evaluator clamps the computed excess to H(Y);
-        // without the clamp the result constructor rejects the valid
-        // high-cardinality evaluation.
+        // 回顾回归：一个包含 10,000 个类别的浮点型变量，每个类别对应一个样本，能够完美确定一个平衡目标。该模型在 10,000
+        // 个已填充的单元格中累积互信息，结果四舍五入后为 0.6931911。因此，互信息与H(Y)的比值约为 1.0000634：从数学上讲，这个比值正好等于
+        // 1，但远高于工厂预设的 epsilon 值。互信息永远不可能超过目标值。
+        // 熵，因此评估器将计算出的超额值限制在H(Y)的范围内；
+        // 如果没有夹具，结果构造方法将拒绝有效的高基数评估。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         int sampleCount = 10_000;
         double[] data = new double[sampleCount];
@@ -698,20 +656,16 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         EventMutualInformationResult result = evaluate(predictor, target, 0, sampleCount - 1,
                 new EventMutualInformationConfig(0, 0, sampleCount, BinningStrategy.EQUAL_FREQUENCY));
 
-        // The accumulated excess is clamped to the entropy, so the raw MI is
-        // H(Y) = ln 2 and the derived normalized value settles on exactly 1.
+        // 累积的超额被限制为熵，因此原始的 MI 是
+        // H(Y) = ln 2，由此得出的归一化值恰好等于 1。
         assertNumEquals(floatFactory.numOf(Math.log(2.0)), result.mutualInformationNats(), 1.0e-6);
         assertNumEquals(floatFactory.one(), result.normalizedMutualInformation(), 0);
     }
 
     @Test
     public void floatBackedIndependentContingencyReportsExactlyZero() {
-        // Review regression: a genuinely independent contingency accumulates
-        // one rounding per populated joint cell, so the raw sum can drift
-        // slightly negative. Mutual information is non-negative by
-        // definition, so the evaluator must clamp accumulation-scale negative
-        // drift to exactly zero instead of publishing a spurious tiny
-        // negative value.
+        // 回顾回归：一个真正独立的关联会在每个被填充的联合单元格中累积一个四舍五入的值，因此原始总和可能会略微出现负值。根据定义，互信息是非负的，因此评估者必须将累积值的负偏移精确缩放到零，而不是输出一个微不足道的零值。
+        // 负值。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         int sampleCount = 10_000;
         int binCount = 1_000;
@@ -730,17 +684,16 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
         EventMutualInformationResult result = evaluate(predictor, target, 0, sampleCount - 1,
                 new EventMutualInformationConfig(0, 0, binCount, BinningStrategy.EQUAL_FREQUENCY));
 
-        // Every populated bin holds five positives and five negatives, so the
-        // table is exactly independent: MI = 0 and MI / H(Y) = 0.
+        // 每个被填充的仓位都包含五个 positives 和五个 negatives，所以
+        // 表格完全独立：MI = 0 且 MI / H(Y) = 0。
         assertTrue(result.mutualInformationNats().isZero());
         assertTrue(result.normalizedMutualInformation().isZero());
     }
 
     @Test
     public void proxySeriesWithImpracticalSpanReturnsUndefinedResult() {
-        // A covered target-window span above the practical in-memory bound
-        // (10,000,002 ints here, ~40 MB) must be undefined and must terminate
-        // without allocating the prefix array or walking the range.
+        // 在内存中实际可使用的范围内，超过所定义的覆盖目标窗口跨度（此处为 10,000,002 个整数，约 40
+        // MB）的情况必须被定义为未定义，并且必须在不分配前缀数组或遍历范围的情况下终止。
         BaseBarSeries built = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(new double[] { 1, 2, 3 })
                 .build();
@@ -767,9 +720,8 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void proxySeriesWithImpracticalSampleCountReturnsUndefinedResult() {
-        // An effective sample range above the practical working-set bound
-        // (2,000,000 samples here) must be undefined and must terminate without
-        // walking the range or allocating the sample lists and boxed sort order.
+        // 在实践工作集边界（此处为 2,000,000
+        // 个样本）之上的有效样本范围必须被定义为未定义，并且必须在不遍历该范围或分配样本列表以及固定排序顺序的情况下终止。
         BaseBarSeries built = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(new double[] { 1, 2, 3 })
                 .build();
@@ -796,9 +748,9 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void emptySeriesNaturalBoundsYieldUndefinedResultUnderClamp() {
-        // An empty series has natural bounds (-1, -1), which pass the
-        // availability checks and previously crashed reading getValue(-1);
-        // the default CLAMP policy must yield the documented undefined result.
+        // 空序列具有自然边界(-1, -1)，这些边界通过
+        // 进行可用性检查，并且之前在读取 getValue(-1)时出现了崩溃
+        // 默认的 CLAMP 策略必须产生已记录的未定义结果。
         BarSeries empty = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(new double[0]).build();
         Indicator<Num> predictor = new MockIndicator(empty, new ArrayList<>());
         Indicator<Boolean> target = eventSignal(empty, 0, index -> false);
@@ -816,9 +768,7 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
 
     @Test
     public void emptySeriesStillRejectsEveryRangeUnderStrict() {
-        // STRICT keeps rejecting any requested range on an empty series: it
-        // cannot hold a complete target window, so the natural bounds throw
-        // like an explicit range instead of reading getValue(-1).
+        // STRICT 在空序列上拒绝任何请求的范围：它无法容纳完整的目标窗口，因此自然边界会像显式范围一样被抛出，而不是读取 getValue(-1)。
         BarSeries empty = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(new double[0]).build();
         Indicator<Num> predictor = new MockIndicator(empty, new ArrayList<>());
         Indicator<Boolean> target = eventSignal(empty, 0, index -> false);
@@ -872,8 +822,7 @@ public class EventMutualInformationEvaluatorTest extends AbstractIndicatorTest<I
     }
 
     /**
-     * Computes mutual information over an explicitly given partition of sample
-     * indexes, independent of the evaluator's binning implementation.
+     * 在样本索引的明确划分上计算互信息，这与评估器的分箱实现无关。
      */
     private static double expectedMiForPartition(int[][] partition, boolean[] labels) {
         int sampleCount = labels.length;

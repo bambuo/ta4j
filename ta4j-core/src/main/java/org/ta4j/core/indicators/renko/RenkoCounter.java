@@ -13,7 +13,7 @@ import org.ta4j.core.Indicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Internal helper that calculates Renko brick state for each index.
+ * 内部辅助函数，用于计算每个指数的 Renko 砖块状态。
  *
  * @since 0.19
  */
@@ -30,9 +30,7 @@ final class RenkoCounter {
     }
 
     /**
-     * @param priceReader reads prices for brick state; owning indicators pass a
-     *                    reader that throws on a transient value so that no state
-     *                    built from it is cached
+     * @param priceReader 读取砖石状态的价格；持有的指标通过读取操作，将结果存储在一个临时值中，因此从中构建的状态不会被缓存
      */
     RenkoCounter(Indicator<Num> priceIndicator, IntFunction<Num> priceReader, Num pointSize) {
         this.priceIndicator = Objects.requireNonNull(priceIndicator, "priceIndicator must not be null");
@@ -62,11 +60,8 @@ final class RenkoCounter {
     }
 
     /**
-     * Evicts stale cached states when the series revision, retained window, or
-     * capacity changed since the last observation. Removed bars invalidate the
-     * brick ancestry of every cached state, so all entries are cleared and the next
-     * computation re-anchors at the retained begin index; otherwise only entries at
-     * or after the earliest changed index are stale.
+     * 在最后一次观测之后，如果序列的修订、保留的窗口或容量发生变化，就会清除旧的缓存状态。删除的 K
+     * 线会使所有缓存状态的祖先失效，因此所有条目都会被清除，下一次计算将重新以保留的起始索引为基准；否则，只有最早发生变化的索引之后的条目才属于旧状态。
      */
     private void reconcileCache() {
         final BarSeries series = priceIndicator.getBarSeries();

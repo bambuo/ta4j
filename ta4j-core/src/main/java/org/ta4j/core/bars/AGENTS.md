@@ -1,8 +1,8 @@
-# AGENTS instructions for `org.ta4j.core.bars`
+# `org.ta4j.core.bars`的代理指令
 
-## TimeBarBuilder gap semantics
+## TimeBarBuilder 缺口语义
 
-- `TimeBarBuilder` must align bars to the supplied time periods.
-- Do not auto-reconcile or backfill missing periods.
-- Missing periods should remain missing while preserving correct chronological placement of subsequent bars.
-- When changing bar-construction logic, add or update tests that cover both contiguous data and explicit time gaps.
+- `TimeBarBuilder`必须将 K 线与提供的时段对齐。
+- 不要自动合并或填充缺失的周期。
+- 缺失的周期应保持不变，同时确保后续 K 线的时间顺序正确。
+- 在更改 K 线构建逻辑时，添加或更新涵盖连续数据和明确时间间隔的测试。

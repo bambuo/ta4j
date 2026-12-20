@@ -18,14 +18,14 @@ public class WyckoffCycleAnalysisRunnerTest extends AbstractIndicatorTest<BarSer
     private BarSeries series;
 
     /**
-     * Creates a new WyckoffCycleAnalysisRunnerTest instance.
+     * 创建一个新的 WyckoffCycleAnalysisRunnerTest 实例。
      */
     public WyckoffCycleAnalysisRunnerTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -42,7 +42,7 @@ public class WyckoffCycleAnalysisRunnerTest extends AbstractIndicatorTest<BarSer
     }
 
     /**
-     * Verifies that run single degree analysis and return transitions.
+     * 验证对单个波浪级别执行分析并返回状态转换。
      */
     @Test
     public void shouldRunSingleDegreeAnalysisAndReturnTransitions() {
@@ -74,7 +74,7 @@ public class WyckoffCycleAnalysisRunnerTest extends AbstractIndicatorTest<BarSer
     }
 
     /**
-     * Adds bar.
+     * 添加 K 线。
      */
     private void addBar(BarSeries target, double open, double high, double low, double close, double volume) {
         target.barBuilder().openPrice(open).highPrice(high).lowPrice(low).closePrice(close).volume(volume).add();

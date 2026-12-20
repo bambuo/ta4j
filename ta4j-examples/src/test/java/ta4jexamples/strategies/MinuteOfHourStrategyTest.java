@@ -160,13 +160,13 @@ public class MinuteOfHourStrategyTest {
         MinuteOfHourStrategy strategy = new MinuteOfHourStrategy(SERIES, 15, 45);
         TradingRecord tradingRecord = new BaseTradingRecord();
 
-        // Index 15 is minute 15 - entry rule should be satisfied
+        // 索引 15 对应 15 分钟——应满足开仓规则。
         assertTrue(strategy.getEntryRule().isSatisfied(15, tradingRecord));
 
-        // Index 20 is minute 20 - entry rule should not be satisfied
+        // 索引 20 是分钟 20 - 不应满足开仓规则
         assertFalse(strategy.getEntryRule().isSatisfied(20, tradingRecord));
 
-        // Index 45 is minute 45 - entry rule should not be satisfied (it's exit minute)
+        // 索引 45 是分钟 45 - 不应满足开仓规则（这是平仓时间）
         assertFalse(strategy.getEntryRule().isSatisfied(45, tradingRecord));
     }
 
@@ -175,13 +175,13 @@ public class MinuteOfHourStrategyTest {
         MinuteOfHourStrategy strategy = new MinuteOfHourStrategy(SERIES, 15, 45);
         TradingRecord tradingRecord = new BaseTradingRecord();
 
-        // Index 15 is minute 15 - exit rule should not be satisfied
+        // 索引 15 为 15 分钟 - 不应满足平仓规则
         assertFalse(strategy.getExitRule().isSatisfied(15, tradingRecord));
 
-        // Index 45 is minute 45 - exit rule should be satisfied
+        // 索引 45 为第 45 分钟——应满足平仓规则
         assertTrue(strategy.getExitRule().isSatisfied(45, tradingRecord));
 
-        // Index 20 is minute 20 - exit rule should not be satisfied
+        // 索引 20 为第 20 分钟 - 不应满足平仓规则
         assertFalse(strategy.getExitRule().isSatisfied(20, tradingRecord));
     }
 
@@ -190,15 +190,15 @@ public class MinuteOfHourStrategyTest {
         List<Strategy> strategies = MinuteOfHourStrategy.buildAllStrategyPermutations(SERIES);
 
         assertNotNull(strategies);
-        // Should have 60 * 59 = 3540 strategies (all combinations except where entry ==
-        // exit)
+        // 应该有 60 * 59 = 3540 种策略（所有组合，除了进入的时间）
+        // 平仓)
         assertEquals(3540, strategies.size());
 
-        // Verify all strategies have unique names
+        // 验证所有策略具有唯一的名称
         long uniqueNames = strategies.stream().map(Strategy::getName).distinct().count();
         assertEquals(3540, uniqueNames);
 
-        // Verify all strategies are MinuteOfHourStrategy instances
+        // 验证所有策略都是 MinuteOfHourStrategy 实例
         for (Strategy strategy : strategies) {
             assertTrue(strategy instanceof MinuteOfHourStrategy);
             assertNotNull(strategy.getName());
@@ -228,9 +228,9 @@ public class MinuteOfHourStrategyTest {
         assertEquals("MinuteOfHourStrategy_0_59", strategy.getName());
 
         TradingRecord tradingRecord = new BaseTradingRecord();
-        // Index 0 is minute 0
+        // 索引 0 表示第 0 分钟
         assertTrue(strategy.getEntryRule().isSatisfied(0, tradingRecord));
-        // Index 59 is minute 59
+        // 索引 59 为分钟 59
         assertTrue(strategy.getExitRule().isSatisfied(59, tradingRecord));
     }
 
@@ -260,7 +260,7 @@ public class MinuteOfHourStrategyTest {
             new MinuteOfHourStrategy(null, 15, 45);
             fail("Expected NullPointerException or IllegalArgumentException for null series");
         } catch (Exception e) {
-            // Expected - either NullPointerException or IllegalArgumentException
+            // 预期结果 - 只能是 NullPointerException 或 IllegalArgumentException
             assertTrue(e instanceof NullPointerException || e instanceof IllegalArgumentException);
         }
     }

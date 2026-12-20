@@ -123,8 +123,7 @@ public class BaseBarSeriesAggregatorTest extends AbstractIndicatorTest<BarSeries
     }
 
     /**
-     * This bar aggregator created only for test purposes is returning first and
-     * last bar.
+     * 这个专为测试目的而创建的 K 线聚合器正在返回第一个和最后一根 K 线。
      */
     private static class BarAggregatorForTest implements BarAggregator {
         @Override

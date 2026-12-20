@@ -36,7 +36,7 @@ public class PearsonCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
         var now = Instant.now();
         BarSeries data = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
 
-        // close, volume
+        // 关闭，成交量
         data.barBuilder().endTime(now.minusSeconds(i--)).closePrice(6).volume(100).add();
         data.barBuilder().endTime(now.minusSeconds(i--)).closePrice(7).volume(105).add();
         data.barBuilder().endTime(now.minusSeconds(i--)).closePrice(9).volume(130).add();
@@ -189,10 +189,8 @@ public class PearsonCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
     }
 
     /**
-     * Verifies that the correlation normalizes by the number of values actually
-     * iterated when bar eviction leaves fewer retained bars than the requested
-     * window. The four retained pairs (1,1), (2,2), (3,1), (4,2) have the known
-     * exact correlation 1/&radic;5 &asymp; 0.447214.
+     * 验证淘汰 K 线导致保留数量小于请求窗口时，相关系数按实际遍历的数量归一化。保留的四对数据 (1,1)、(2,2)、(3,1)、(4,2)
+     * 的精确相关系数为 1/&radic;5 &asymp; 0.447214。
      */
     @Test
     public void normalizesByRetainedWindowSizeAfterEviction() {
@@ -209,7 +207,7 @@ public class PearsonCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
             var coef = new PearsonCorrelationIndicator(x, y, 6);
 
-            // Retained pairs at indices 6..9: (1,1), (2,2), (3,1), (4,2) -> r = 1/sqrt(5)
+            // 保留在索引 6 到 9 之间的对：(1,1)、(2,2)、(3,1)、(4,2) -> r = 1/sqrt(5)
             assertNumEquals(numFactory.numOf(1).dividedBy(numFactory.numOf(5).sqrt()), coef.getValue(9));
         } finally {
             capture.close();
@@ -229,7 +227,7 @@ public class PearsonCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
         var coef = new PearsonCorrelationIndicator(new ClosePriceIndicator(xSeries), new ClosePriceIndicator(ySeries),
                 5);
 
-        // Perfectly linear pairs (2,5), (4,10), (6,15), (8,20), (10,25) -> r = 1
+        // 完全线性对 (2,5)、(4,10)、(6,15)、(8,20)、(10,25) -> r = 1
         assertNumEquals(1, coef.getValue(4));
     }
 

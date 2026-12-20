@@ -10,13 +10,9 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Exponential Displaced Moving Average (EDMA)
+ * 指数移动平均线（EDMA）
  *
- * Exponential Displaced Moving Average (EDMA) is a variation of the traditional
- * Exponential Moving Average (EMA) where the calculated average is shifted in
- * time by a specified number of periods. This displacement enhances trend
- * visualization and provides traders with an adjusted perspective of price
- * action, either anticipating future price movements or analyzing past trends.
+ * 指数位移移动平均线（EDMA）是传统指数移动平均线的一种变体，其计算出的平均值会按照指定的周期数在时间上发生位移。这种位移方式能够增强趋势的可视化效果，并为交易者提供对价格走势的更精确理解，无论是预测未来的价格走势还是分析过去的趋势。
  *
  */
 public class EDMAIndicator extends CachedIndicator<Num> {
@@ -28,11 +24,11 @@ public class EDMAIndicator extends CachedIndicator<Num> {
     private final transient int unstableBars;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator    an indicator
-     * @param barCount     the Exponential Moving Average time frame
-     * @param displacement the Exponential Moving Average displacement
+     * @param indicator    指标
+     * @param barCount     指数移动平均时间周期。
+     * @param displacement 指数移动平均线的位移
      */
     public EDMAIndicator(Indicator<Num> indicator, int barCount, int displacement) {
         this(indicator, barCount, displacement, new EMAIndicator(indicator, barCount));
@@ -68,7 +64,7 @@ public class EDMAIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return {@code true}, because the displaced EMA retains full-history state
+     * @return {@code true}，因为位移的 EMA 保留了完整的历史状态
      * @since 0.27.1
      */
     @Override

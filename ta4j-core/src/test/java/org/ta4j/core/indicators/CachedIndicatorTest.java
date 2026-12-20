@@ -172,7 +172,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
             } else {
                 assertNumEquals(i, plain.getValue(i));
             }
-            // A hit read inside an evaluation is a stored value, never a transient one.
+            // 在评估中读取的命中值是一个存储值，而不是瞬态值。
             assertEquals(i == 0, CachedIndicator.readNonTransient(recursive::getValue, index) == null);
         }
         assertEquals(plainComputed, plainCalls.get());
@@ -480,12 +480,12 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
                 .withData(1d, 2d, 3d, 4d, 5d)
                 .build();
         barSeries.setMaximumBarCount(3);
-        // Removed bars: 0,1 -> first retained bar index is 2 with close price 3
+        // 已移除的 K 线：0,1 -> 第一个保留的 K 线索引为 2，其收盘价对应索引为 3
         assertEquals(2, barSeries.getRemovedBarsCount());
         FirstBarReadingIndicator indicator = new FirstBarReadingIndicator(barSeries);
         assertNumEquals(3, indicator.getValue(0));
 
-        // Replace the first retained bar (index 2) with a new close price of 30.
+        // 将第一个保留的 K 线（索引 2）替换为新的收盘价 30。
         Bar replaced = barSeries.getBar(2);
         Bar replacement = barSeries.barBuilder()
                 .timePeriod(replaced.getTimePeriod())
@@ -498,13 +498,11 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
                 .build();
         barSeries.replaceBar(2, replacement);
 
-        // The pruned index 0 maps to the first retained bar, whose value changed.
+        // 被修剪的索引 0 映射到第一个保留的 K 线，其值已发生变化。
         assertNumEquals(30, indicator.getValue(0));
         int countAfterFirstBarRefresh = indicator.getCalculationCount();
 
-        // Negative control: replacing a bar above the first retained index must
-        // keep the cached first-bar value valid (no recomputation needed), so the
-        // first-bar cache must NOT be cleared for unrelated changes.
+        // 负向控制：替换第一个保留索引上方的 K 线时，必须保持缓存中的第一根 K 线值有效（无需重新计算），因此第一根 K 线的缓存不得因无关变化而被清除。
         Bar aboveReplaced = barSeries.getBar(3);
         Bar aboveReplacement = barSeries.barBuilder()
                 .timePeriod(aboveReplaced.getTimePeriod())
@@ -521,7 +519,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         assertEquals(countAfterFirstBarRefresh, indicator.getCalculationCount());
     }
 
-    @Test // should be not null
+    @Test // 不应为 null
     public void getValueWithNullBarSeries() {
 
         ConstantIndicator<Num> constant = new ConstantIndicator<>(
@@ -564,24 +562,21 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
                 .withData(0, 1, 2, 3, 4, 5, 6, 7)
                 .build();
         SMAIndicator sma = new SMAIndicator(new ClosePriceIndicator(barSeries), 2);
-        // Theoretical values for SMA(2) cache: 0, 0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5
+        // SMA(2)的理论值缓存：0、0.5、1.5、2.5、3.5、4.5、5.5、6.5
         barSeries.setMaximumBarCount(6);
-        // Theoretical values for SMA(2) cache: null, null, 2, 2.5, 3.5, 4.5, 5.5, 6.5
+        // SMA(2) 缓存的理论值：null, null, 2, 2.5, 3.5, 4.5, 5.5, 6.5
 
         Strategy strategy = new BaseStrategy(new OverIndicatorRule(sma, numFactory.numOf(3)),
                 new UnderIndicatorRule(sma, numFactory.numOf(3)));
-        // Theoretical shouldEnter results: false, false, false, false, true, true,
-        // true, true
-        // Theoretical shouldExit results: false, false, true, true, false, false,
-        // false, false
+        // 理论 shouldEnter 结果：假，假，假，假，真，真，真理论 shouldExit 结果：假，假，真，真，假，假，假，假
 
-        // As we return the first bar/result found for the removed bars:
-        // -> Approximated values for ClosePrice cache: 2, 2, 2, 3, 4, 5, 6, 7
-        // -> Approximated values for SMA(2) cache: 2, 2, 2, 2.5, 3.5, 4.5, 5.5, 6.5
+        // 当我们返回第一个为已移除 K 线找到的 K 线/结果时：
+        // -> 近似的 ClosePrice 缓存值：2、2、2、3、4、5、6、7
+        // -> SMA(2) 缓存的近似值：2、2、2、2.5、3.5、4.5、5.5、6.5
 
-        // Then enters/exits are also approximated:
-        // -> shouldEnter results: false, false, false, false, true, true, true, true
-        // -> shouldExit results: true, true, true, true, false, false, false, false
+        // 然后的进出操作也会被近似计算：
+        // -> shouldEnter 结果：false, false, false, false, true, true, true, true
+        // -> shouldExit 结果：true, true, true, true, false, false, false, false
 
         assertFalse(strategy.shouldEnter(0));
         assertTrue(strategy.shouldExit(0));
@@ -621,24 +616,22 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         assertNumEquals(1, indicator.getValue(0));
         assertEquals(1, indicator.getCalculationCount());
 
-        // Force removal of the first bar and thus change the "first available bar" for
-        // index 0.
+        // 移除第一根 K 线，从而改变索引 0 的“第一个可用 K 线”。
         barSeries.setMaximumBarCount(2);
         assertEquals(1, barSeries.getRemovedBarsCount());
 
         assertNumEquals(2, indicator.getValue(0));
         assertEquals(2, indicator.getCalculationCount());
 
-        // Subsequent hits should reuse the pruned-index cache for the new
-        // removedBarsCount.
+        // 后续的操作应重用为新的 removedBarsCount 所保留的索引缓存。
         assertNumEquals(2, indicator.getValue(0));
         assertEquals(2, indicator.getCalculationCount());
     }
 
     @Test
     public void recursiveCachedIndicatorOnMovingBarSeriesShouldNotCauseStackOverflow() {
-        // Added to check issue #120: https://github.com/mdeverdelhan/ta4j/issues/120
-        // See also: CachedIndicator#getValue(int index)
+        // 添加至检查问题#120：https://github.com/mdeverdelhan/ta4j/issues/120
+        // 另请参见：CachedIndicator#getValue（int 索引）
         series = new MockBarSeriesBuilder().withNumFactory(numFactory).withDefaultData().build();
         series.setMaximumBarCount(5);
         assertEquals(5, series.getBarCount());
@@ -653,10 +646,8 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void recursiveIndicatorKeepsCachedValuesWhenSeriesHeadAdvances() {
-        // A recursive indicator's values depend on all earlier history, so the
-        // head-advance cache floor must not evict the declared unstable band:
-        // recomputing only that band against the retained window would split
-        // the cache between window-relative and original-series values.
+        // 递归指标的值依赖于所有历史数据，因此头部上升缓存的底层数据不得清除已声明的不稳定区间：
+        // 重新计算仅针对那个与保留窗口相关的频段，这将把缓存区划分为与窗口相关的值和原始系列值。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1d, 2d, 3d, 4d, 5d, 6d, 7d)
                 .build();
@@ -671,12 +662,10 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void selfRecursiveCachedIndicatorKeepsCachedValuesWhenSeriesHeadAdvances() {
-        // A CachedIndicator subclass whose calculate() reads its own preceding
-        // value is recursive by definition even when it does not extend
-        // RecursiveCachedIndicator: the head-advance cache floor must not
-        // evict the retained band and reseed it from a different history.
-        // This test uses a plain self-recursive subclass that keeps the default
-        // policy without depending on any averaging implementation.
+        // 一个 CachedIndicator 子类，其 calculate()方法会读取其前面的值，即使它不扩展
+        // RecursiveCachedIndicator，这也是递归的：head-advance
+        // 缓存层不得从保留的带中释放该带，并且必须从不同的历史记录中重新设置该带。
+        // 此测试使用了一个简单的自递归子类，它保留了默认策略，而不依赖于任何平均化实现。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1d, 2d, 3d, 4d, 5d, 6d, 7d)
                 .build();
@@ -691,11 +680,8 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void discardingIndicatorDropsWholeCacheWhenSeriesHeadAdvances() {
-        // A subclass whose values are always recomputable from the retained
-        // window can opt into full-cache eviction on head advance. Before the
-        // advance index 4 caches 4; after the advance to begin index 2 the
-        // same read must return the retained-window value 2, and the begin
-        // index itself must resolve to the base case 0.
+        // 一个子类，其值可以从保留的窗口中重新计算，可以选择在头部提前时进行全缓存淘汰。在之前
+        // 先进索引 4 个缓存 4 个；在先进索引 4 开始之后，相同的读取必须返回保留窗口值 2，而开始索引本身必须解析为基础情况 0。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1d, 2d, 3d, 4d, 5d, 6d, 7d)
                 .build();
@@ -711,9 +697,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void cachedDependentFollowsRebaseliningSourceWhenSeriesHeadAdvances() {
-        // Stochastic rebaselines its whole cache on head advance; a dependent
-        // caching the pre-advance source values would keep serving stale
-        // results, so the source's full-tail invalidation must propagate.
+        // 随机重设其整个缓存的窗口起点前移基准线；如果依赖缓存预先推进的源值，则仍会提供陈旧的结果，因此必须使源的全部尾部无效。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(0d, 50d, 50d, 50d, 50d)
                 .build();
@@ -724,20 +708,15 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         barSeries.setMaximumBarCount(3);
         assertEquals(2, barSeries.getBeginIndex());
 
-        // The retained [50, 50, 50] window has a zero range: the rebaselined
-        // source returns 0, and the dependent must follow instead of serving
-        // its stale cached 100.
+        // 保留的[50, 50, 50]窗口范围为 0：重新基准化的源返回值为 0，依赖项必须随之变化，而不是继续使用其过期的缓存值 100。
         assertNumEquals(0, dependent.getValue(3));
         assertNumEquals(0, dependent.getValue(4));
     }
 
     @Test
     public void cachedDependentFollowsRebaseliningSourceBehindOperationWrapperWhenSeriesHeadAdvances() {
-        // A stochastic wrapped in a non-cached BinaryOperationIndicator hides
-        // the rebaselining source from the direct source walk; the propagation
-        // must traverse the dependency graph through non-cached wrappers, or
-        // the EMA keeps serving the stale pre-advance product after the head
-        // advance.
+        // 一个被封装在非缓存的 BinaryOperationIndicator 中的随机指标
+        // 从直接源路径进行重新定位；传播必须通过非缓存的包装层穿过依赖图，否则 EMA 在窗口起点前移之后仍会继续提供过期的预推进结果。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(0d, 50d, 50d, 50d, 50d)
                 .build();
@@ -749,42 +728,38 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         barSeries.setMaximumBarCount(3);
         assertEquals(2, barSeries.getBeginIndex());
 
-        // The retained [50, 50, 50] window has a zero range: the rebaselined
-        // stochastic returns 0, so the wrapped product returns 0 and the
-        // dependent must follow instead of serving its stale cached 100.
+        // 保留的[50, 50, 50]窗口范围为零：重新基准化的随机游走收益率为 0，因此包裹后的乘积收益率也为 0，依赖项必须随之变化，而不是保持其旧的缓存值
+        // 100。
         assertNumEquals(0, dependent.getValue(3));
         assertNumEquals(0, dependent.getValue(4));
     }
 
     @Test
     public void multiSourceIndicatorRegistersEveryInputForRebaselinePropagation() {
-        // AverageIndicator consumes every supplied input but only tracked the
-        // first one; a rebaselining second input could keep serving its stale
-        // cached average after the head advance. Registering every source must
-        // make the cached value match the fresh computation.
+        // AverageIndicator 消耗了所有提供的输入，但仅记录了
+        // 第一个；第二次输入的重基准化可以在窗口起点前移后继续使用已缓存的过时平均值。必须注册每个源，使缓存的值与新的计算结果相匹配。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(0d, 50d, 50d, 50d, 50d)
                 .build();
         ClosePriceIndicator closePrice = new ClosePriceIndicator(barSeries);
         StochasticIndicator stochastic = new StochasticIndicator(closePrice, 3);
         AverageIndicator average = new AverageIndicator(closePrice, stochastic);
-        // (50 + 100) / 2 = 75 on the unbounded series.
+        // 在无界序列上，（50 + 100）/ 2 = 75。
         assertNumEquals(75, average.getValue(4));
 
         barSeries.setMaximumBarCount(3);
         assertEquals(2, barSeries.getBeginIndex());
 
-        // The retained [50, 50, 50] window has a zero range: the rebaselined
-        // stochastic returns 0, and the average must follow to (50 + 0) / 2 = 25
-        // instead of serving its stale cached 75.
+        // 保留的[50, 50, 50]窗口范围为零：重新基准化后
+        // 随机收益率为 0，平均值必须达到 (50 + 0) / 2 = 25
+        // 而不是继续使用旧的缓存数据 75。
         assertNumEquals(25, average.getValue(3));
         assertNumEquals(25, average.getValue(4));
     }
 
     @Test
     public void transitiveCachedDependentsFollowRebaseliningSourceWhenSeriesHeadAdvances() {
-        // Propagation must travel through a chain of cached dependents, not
-        // only one level below the rebaselining source.
+        // 传播必须经过一系列缓存的依赖对象，而不仅仅是一次级低于重新基线化源头的层次。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(0d, 50d, 50d, 50d, 50d)
                 .build();
@@ -802,10 +777,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void nonRecursiveCachedDependentFollowsRebaseliningSourceWhenSeriesHeadAdvances() {
-        // Propagation must not be limited to recursive dependents: a
-        // non-recursive dependent whose own unstable band does not cover the
-        // rebaselined source band would otherwise keep serving stale entries
-        // at or above its default cache floor.
+        // 传播不应仅限于递归依赖项：一个非递归依赖项，其自身的不稳定区间未能覆盖重新基准化的源区间，否则该依赖项仍会保留过时条目，且这些条目会处于或高于其默认的缓存下限。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(0d, 50d, 50d, 50d, 50d)
                 .build();
@@ -839,9 +811,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * Non-recursive cached passthrough with no unstable band of its own, used to
-     * verify that a source's full-tail invalidation propagates to dependents whose
-     * default cache floor would otherwise keep stale entries.
+     * 非递归缓存穿透，没有自己的不稳定区间，用于验证源代码的完全无效性是否会传播到依赖项，因为默认缓存下限会导致过时条目保持有效。
      */
     private static final class PassingIndicator extends CachedIndicator<Num> {
 
@@ -866,7 +836,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * Identity wrapper with iterative-safe series and value accessors.
+     * 具有迭代安全序列和值访问器的身份包装器。
      */
     private static final class DependencyWrapper implements Indicator<Num> {
 
@@ -905,13 +875,10 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void unannotatedRecursiveSubclassKeepsCachedValuesWhenSeriesHeadAdvances() {
-        // RecursiveCachedIndicator opts into the head-advance exemption by
-        // default: a subclass that computes each value from its predecessor
-        // keeps pre-advance values even without a hook override of its own,
-        // because those values encode removed history that a recomputed
-        // unstable band could not reproduce. Non-uniform closes keep the
-        // pre-advance cumulative (1+2+1+2+3 = 9) distinct from a reseeded
-        // chain restarted from the first retained close (1+1+2+3 = 7).
+        // RecursiveCachedIndicator
+        // 默认选择头向前推进的豁免条款：一种从其前一个值计算每个值的子类，即使没有自己的钩子覆盖，也能保持预推进的值，因为这些值编码了被移除的历史，而重新计算的不稳定区间无法再现这一历史。非均匀闭合则保持……
+        // 预推进的累积值（1+2+1+2+3 = 9）与重新播种的累积值不同。
+        // 链从第一个保留的收盘价开始重新计算（1+1+2+3 = 7）。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1d, 2d, 1d, 2d, 3d, 4d, 5d)
                 .build();
@@ -926,26 +893,23 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void windowedRecursiveIndicatorRecomputesStaleBandWhenSeriesHeadAdvances() {
-        // VolumeIndicator recurses only to walk its rolling accumulation; its
-        // values depend on a fixed trailing window, so after a head advance the
-        // stale band must be dropped and recomputed against the retained window
-        // like any windowed indicator. The blanket recursive exemption used to
-        // keep the pre-advance sums cached here.
+        // VolumeIndicator
+        // 仅用于计算滚动累积值；其数值取决于一个固定的后延窗口，因此在窗口起点前移之后，过期的数据必须被丢弃，并重新根据保留的窗口进行计算，就像其他窗口型指标一样。这里使用的递归豁免机制用于缓存前端推进后的数值。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 7; i++) {
             barSeries.barBuilder().closePrice(i + 1).volume(i + 4).add();
         }
         VolumeIndicator volume = new VolumeIndicator(barSeries, 3);
-        assertNumEquals(15, volume.getValue(2)); // mock volumes 4 + 5 + 6
-        assertNumEquals(18, volume.getValue(3)); // mock volumes 5 + 6 + 7
+        assertNumEquals(15, volume.getValue(2)); // 模拟成交量：4 + 5 + 6
+        assertNumEquals(18, volume.getValue(3)); // 模拟成交量：5 + 6 + 7
 
         barSeries.setMaximumBarCount(5);
         assertEquals(2, barSeries.getBeginIndex());
 
-        // Fresh values cover only the retained window: bar 2 alone, then bars
-        // 2 and 3 - not the stale pre-advance sums over bars 0..2 and 0..3.
+        // 新的值仅涵盖保留的窗口：仅第 2 根 K 线，然后是第 2 条和第 3 根 K 线——不包括第 0 条到第 2 条以及第 0 条到第 3
+        // 条之间的过时预算总和。
         assertNumEquals(6, volume.getValue(2));
-        assertNumEquals(13, volume.getValue(3)); // mock volumes 6 + 7
+        assertNumEquals(13, volume.getValue(3)); // 模拟成交量 6 + 7
     }
 
     @Test
@@ -956,14 +920,13 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         }
         PearsonCorrelationIndicator correlation = new PearsonCorrelationIndicator(new ClosePriceIndicator(barSeries),
                 new VolumeIndicator(barSeries, 1), 3);
-        // Closes (1, 2, 3) and volumes (4, 5, 6) are perfectly correlated.
+        // 收盘价（1、2、3）与成交量（4、5、6）完全相关。
         assertNumEquals(1, correlation.getValue(2));
 
         barSeries.setMaximumBarCount(5);
         assertEquals(2, barSeries.getBeginIndex());
 
-        // A single retained observation cannot define a correlation: the stale
-        // pre-advance coefficient must not survive the head advance.
+        // 单个保留的观测结果无法定义相关性：陈旧的前推进系数必须能在窗口起点前移过程中保持不变。
         assertTrue(correlation.getValue(2).isNaN());
     }
 
@@ -1047,7 +1010,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         assertEquals(1, indicator.getCalculationCount(),
                 "Only one calculation should be performed for the last bar despite concurrent access.");
 
-        // Mutate last bar to force invalidation and ensure a recomputation occurs
+        // 将最后一根 K 线值变为无效，以确保进行重新计算
         barSeries.getLastBar().addTrade(numOf(1), numOf(7));
         indicator.getValue(endIndex);
         assertEquals(2, indicator.getCalculationCount(), "Mutation should trigger recomputation of last-bar cache.");
@@ -1134,7 +1097,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     @Test
     public void highestResultIndexNotAdvancedWhenCalculationFails() {
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1d, 2d, 3d).build();
-        int failIndex = 1; // non-last index to avoid last-bar path
+        int failIndex = 1; // 避免出现最后一根 K 线的路径，即使用非最后一个索引
         FailingIndicator indicator = new FailingIndicator(barSeries, failIndex);
 
         assertEquals(-1, indicator.getHighestResultIndex());
@@ -1144,15 +1107,15 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
             indicator.getValue(failIndex);
             fail("Expected calculation to throw on first attempt");
         } catch (RuntimeException expected) {
-            // expected path
+            // 预期路径
         }
 
-        // highestResultIndex should not advance when calculation fails
+        // 如果计算失败，highestResultIndex 不应上涨
         assertEquals(-1, indicator.getHighestResultIndex());
         assertEquals(-1, indicator.getCacheHighestResultIndex());
         assertEquals(1, indicator.getCalculationCount());
 
-        // Next call should compute successfully and advance both trackers
+        // 下一次调用应能够成功计算并推进两个追踪器。
         assertNumEquals(failIndex, indicator.getValue(failIndex));
         assertEquals(failIndex, indicator.getHighestResultIndex());
         assertEquals(failIndex, indicator.getCacheHighestResultIndex());
@@ -1171,7 +1134,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
             indicator.getValue(endIndex);
             fail("Expected calculation to throw on first attempt");
         } catch (RuntimeException expected) {
-            // expected path
+            // 预期路径
         }
 
         assertEquals(-1, indicator.getHighestResultIndex());
@@ -1205,11 +1168,10 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
             future.get(30, TimeUnit.SECONDS);
             assertEquals(1, indicator.getCalculationCount());
 
-            // The in-flight computation must not repopulate the last-bar cache after
-            // invalidation.
+            // 在无效后，飞行中的计算不应重新填充最后的 K 线缓存。
             assertEquals(-1, indicator.getHighestResultIndex());
 
-            // Next read should recompute and then cache.
+            // 下一轮读取需要重新计算后再进行缓存。
             indicator.getValue(endIndex);
             assertEquals(2, indicator.getCalculationCount());
             assertEquals(endIndex, indicator.getHighestResultIndex());
@@ -1227,7 +1189,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         int endIndex = barSeries.getEndIndex();
         assertEquals(-1, indicator.getHighestResultIndex());
 
-        // Access last bar first - should update highestResultIndex
+        // 先访问最后一根 K 线 - 应更新 highestResultIndex
         Num value = indicator.getValue(endIndex);
         assertNumEquals(endIndex, value);
         assertEquals(endIndex, indicator.getHighestResultIndex(),
@@ -1243,16 +1205,15 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
         int endIndex = barSeries.getEndIndex();
 
-        // Access last bar first - sets highestResultIndex to endIndex
+        // 先访问最后一根 K 线 - 将 highestResultIndex 设置为 endIndex
         indicator.getValue(endIndex);
         assertEquals(endIndex, indicator.getHighestResultIndex(), "highestResultIndex should be set to endIndex");
 
-        // Access an earlier index - should NOT decrease highestResultIndex
-        // The cache's highestResultIndex might be smaller, but we should take the max
+        // 访问更早的索引 - 不应减少 highestResultIndex。缓存的 highestResultIndex 可能较小，但我们应该使用最大值。
         int earlierIndex = 1;
         indicator.getValue(earlierIndex);
 
-        // highestResultIndex should remain at endIndex (or higher), not decrease
+        // highestResultIndex 应保持在 endIndex（或更高），不应降低。
         assertTrue(indicator.getHighestResultIndex() >= endIndex,
                 "highestResultIndex should not decrease when accessing earlier index after last bar");
     }
@@ -1266,11 +1227,11 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
         int endIndex = barSeries.getEndIndex();
 
-        // Access last bar first - sets highestResultIndex via last-bar cache
+        // 以最近的数据条开始访问 - 通过 last-bar 缓存设置 highestResultIndex
         indicator.getValue(endIndex);
         assertEquals(endIndex, indicator.getHighestResultIndex());
 
-        // Invalidate from an index that does not affect the cached last-bar index.
+        // 从不影响缓存的 last-bar 索引的索引中使索引失效。
         indicator.invalidateFrom(endIndex + 1);
 
         assertEquals(endIndex, indicator.getHighestResultIndex(),
@@ -1286,14 +1247,14 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
         int endIndex = barSeries.getEndIndex();
 
-        // Cache last bar
+        // 缓存最近一根 K 线
         indicator.getValue(endIndex);
         assertEquals(1, indicator.getCalculationCount());
 
-        // Invalidate beyond endIndex; last-bar cache should remain valid
+        // 超出 endIndex 无效；最后一根 K 线的缓存应保持有效
         indicator.invalidateFrom(endIndex + 1);
 
-        // No recomputation expected
+        // 无需重新计算
         indicator.getValue(endIndex);
         assertEquals(1, indicator.getCalculationCount());
     }
@@ -1307,14 +1268,14 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
         int endIndex = barSeries.getEndIndex();
 
-        // Cache last bar
+        // 缓存最近一根 K 线
         indicator.getValue(endIndex);
         assertEquals(1, indicator.getCalculationCount());
 
-        // Invalidate from endIndex; this must clear the last-bar cache
+        // 从 endIndex 无效；必须清除最后一根 K 线的缓存
         indicator.invalidateFrom(endIndex);
 
-        // Next read of the last bar must recompute
+        // 上一个栏目的下一个读数需要重新计算
         indicator.getValue(endIndex);
         assertEquals(2, indicator.getCalculationCount());
     }
@@ -1327,7 +1288,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         assertThat(indicator.getValue(0)).isEqualByComparingTo(numFactory.numOf(1));
         assertThat(indicator.getCalculationCount()).isEqualTo(1);
 
-        // Cached result should be reused for the same index.
+        // 缓存的结果可以重复用于相同的索引。
         assertThat(indicator.getValue(0)).isEqualByComparingTo(numFactory.numOf(1));
         assertThat(indicator.getCalculationCount()).isEqualTo(1);
 
@@ -1377,11 +1338,11 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
         indicator.invalidateFrom(1);
 
-        // Index 0 stays cached.
+        // 索引 0 保持缓存状态
         assertThat(indicator.getValue(0)).isEqualByComparingTo(numFactory.numOf(1));
         assertThat(indicator.getCalculationCount()).isEqualTo(3);
 
-        // Indices 1 and 2 are recomputed.
+        // 指数 1 和 2 正在重新计算。
         assertThat(indicator.getValue(1)).isEqualByComparingTo(numFactory.numOf(4));
         assertThat(indicator.getValue(2)).isEqualByComparingTo(numFactory.numOf(5));
         assertThat(indicator.getCalculationCount()).isEqualTo(5);
@@ -1397,7 +1358,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
         indicator.invalidateFrom(-1);
 
-        // Cache should be fully cleared.
+        // 应完全清除缓存。
         assertThat(indicator.getValue(0)).isEqualByComparingTo(numFactory.numOf(2));
         assertThat(indicator.getCalculationCount()).isEqualTo(2);
     }
@@ -1413,7 +1374,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
         indicator.invalidateFrom(5);
 
-        // Cached values remain intact.
+        // 缓存的值保持不变。
         assertThat(indicator.getValue(0)).isEqualByComparingTo(numFactory.numOf(1));
         assertThat(indicator.getCalculationCount()).isEqualTo(2);
     }
@@ -1429,7 +1390,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
         indicator.invalidateFrom(0);
 
-        // All cached values should be dropped.
+        // 所有缓存的值都应该被删除。
         assertThat(indicator.getValue(0)).isEqualByComparingTo(numFactory.numOf(3));
         assertThat(indicator.getCalculationCount()).isEqualTo(3);
     }
@@ -1447,7 +1408,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void evictionWithSmallMaximumBarCountAndWrapAround() {
-        // Test the O(1) eviction with a small maximumBarCount (3) and >10 bars
+        // 使用较小的 maximumBarCount (3)和超过 10 根 K 线，测试O(1)驱逐算法
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
                 .build();
@@ -1462,60 +1423,60 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
             assertNumEquals(i, value);
         }
 
-        // Each cached index should be computed exactly once
+        // 每个缓存的索引应仅计算一次
         assertEquals(endIndex - startIndex + 1, indicator.getCalculationCount());
 
-        // Reset counter to verify cache hits
+        // 重置计数器以验证缓存命中
         indicator.resetCalculationCount();
 
-        // Access the remaining cached values (10, 11, 12) - should be cache hits
+        // 访问剩余的缓存值（10、11、12） - 应该是缓存命中情况
         for (int i = startIndex; i <= endIndex; i++) {
             assertNumEquals(i, indicator.getValue(i));
         }
 
-        // No new calculations should have occurred for cached values
+        // 缓存的值不应再进行新的计算
         assertEquals(0, indicator.getCalculationCount());
     }
 
     @Test
     public void lastBarCacheReusesValueWhenUnchanged() {
-        // Create a series with mutable last bar
+        // 创建一个具有可更改最后一根 K 线的序列
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1d, 2d, 3d).build();
         CountingIndicator indicator = new CountingIndicator(barSeries);
 
         int endIndex = barSeries.getEndIndex();
 
-        // First access to last bar should compute
+        // 对最后一根 K 线的首次访问需要重新计算
         Num firstValue = indicator.getValue(endIndex);
         assertNumEquals(endIndex, firstValue);
         assertEquals(1, indicator.getCalculationCount());
 
-        // Repeated access without bar mutation should reuse cached value
+        // 多次访问时无需改变 K 线，应重新使用缓存值
         Num secondValue = indicator.getValue(endIndex);
         assertNumEquals(endIndex, secondValue);
-        assertEquals(1, indicator.getCalculationCount()); // No new computation
+        assertEquals(1, indicator.getCalculationCount()); // 无新计算
     }
 
     @Test
     public void lastBarCacheInvalidatesOnMutation() {
-        // Create a series with mutable last bar
+        // 创建一个具有可更改最后一根 K 线的序列
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1d, 2d, 3d).build();
 
-        // Use an indicator that returns the close price to verify mutation detection
+        // 使用一个能够返回收盘价指标的算法来检测突变
         ClosePriceIndicator closePrice = new ClosePriceIndicator(barSeries);
         SMAIndicator sma = new SMAIndicator(closePrice, 2);
 
         int endIndex = barSeries.getEndIndex();
 
-        // First access: SMA of (2, 3) = 2.5
+        // 首次访问：SMA(2, 3) = 2.5
         Num firstValue = sma.getValue(endIndex);
         assertNumEquals(2.5, firstValue);
 
-        // Mutate the last bar
-        barSeries.getLastBar().addTrade(numOf(1), numOf(10)); // Close price changes to 10
+        // 变异最后一根 K 线
+        barSeries.getLastBar().addTrade(numOf(1), numOf(10)); // 收盘价变化达到 10
 
-        // Second access should detect mutation and recompute
-        // SMA of (2, 10) = 6.0
+        // 第二次访问应能够检测变化，并重新计算。
+        // (2, 10) 的 SMA = 6.0
         Num secondValue = sma.getValue(endIndex);
         assertNumEquals(6.0, secondValue);
     }
@@ -1571,21 +1532,20 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1d, 2d, 3d).build();
         int endIndex = barSeries.getEndIndex();
 
-        // Indicator that reads endIndex (last bar) from within calculate(endIndex-1)
-        // while holding the cache write lock
+        // 一个指标，用于读取第 endIndex 根根（最后一个根根）的数据，该数据来自 calculate(endIndex-1)
+        // 的计算结果，同时需要持有缓存写锁。
         RecursiveLastBarAccessIndicator indicator = new RecursiveLastBarAccessIndicator(barSeries, endIndex);
 
-        // Access a non-last bar to trigger the recursive last-bar access
+        // 访问非最后一根 K 线以触发递归的最后一根 K 线访问
         Num value = indicator.getValue(endIndex - 1);
         assertNumEquals(endIndex - 1, value);
 
-        // The recursive last-bar access should NOT advance highestResultIndex because
-        // snapshotInvalidationCount is -1 when the write lock is already held.
-        // Only the outer calculation (endIndex - 1) should advance it.
+        // 递归的最后一笔访问不应推进到 highestResultIndex，因为当写锁已经持有时，snapshotInvalidationCount 的值为-1。
+        // 只有外部计算（endIndex - 1）才能推进它。
         assertEquals(endIndex - 1, indicator.getHighestResultIndex(),
                 "highestResultIndex should only reflect the outer calculation, not the recursive last-bar access");
 
-        // Accessing the last bar normally should now update highestResultIndex
+        // 正常情况下，访问最后一根 K 线应能够更新 highestResultIndex。
         indicator.getValue(endIndex);
         assertEquals(endIndex, indicator.getHighestResultIndex(),
                 "highestResultIndex should be updated after normal last-bar access");
@@ -1593,43 +1553,39 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void lastBarWaitTimeoutDoesNotCauseIndefiniteBlock() throws Exception {
-        // Test that a stuck last-bar computation doesn't block other threads
-        // indefinitely. After the timeout, other threads should compute independently.
+        // 测试是否存在因最后一根 K 线计算而无限期阻塞其他线程的情况。超时后，其他线程应能够独立进行计算。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1d, 2d, 3d).build();
         int endIndex = barSeries.getEndIndex();
         long lastBarWaitTimeoutMs = 50;
 
-        // Create an indicator that blocks forever in its first last-bar calculation
+        // 创建一个在第一个和最后一根 K 线计算中永久阻塞的指标
         CountDownLatch firstComputationStarted = new CountDownLatch(1);
-        CountDownLatch blockForever = new CountDownLatch(1); // Never counted down
+        CountDownLatch blockForever = new CountDownLatch(1); // 从未计数
 
         NeverFinishingIndicator indicator = new NeverFinishingIndicator(barSeries, endIndex, firstComputationStarted,
                 blockForever, lastBarWaitTimeoutMs);
 
         ExecutorService executor = Executors.newFixedThreadPool(2);
         try {
-            // Start first thread that will block forever
+            // 首先启动那个会一直阻塞的线程
             executor.submit(() -> {
                 try {
                     indicator.getValue(endIndex);
                 } catch (Exception e) {
-                    // Expected to eventually be interrupted
+                    // 预计最终会被中断
                 }
             });
 
-            // Wait for first computation to start
+            // 等待第一次计算开始
             assertTrue(firstComputationStarted.await(30, TimeUnit.SECONDS), "First computation should start");
 
-            // Start second thread that should timeout waiting and compute independently
+            // 启动第二个线程，该线程在等待时应超时，并独立进行计算
             Future<Num> secondFuture = executor.submit(() -> indicator.getValue(endIndex));
 
-            // The second thread should complete within a reasonable time (timeout +
-            // computation)
-            // even though the first thread is blocked forever
+            // 第二个线程应在合理的时间内完成（超时时间加上计算时间），即使第一个线程永远处于阻塞状态。
             try {
                 Num result = secondFuture.get(1, TimeUnit.SECONDS);
-                // Either gets a computed value or times out waiting - both are acceptable
-                // The key is that it doesn't block forever
+                // 要么得到计算值，要么在等待过程中超时——这两种情况都是可以接受的。关键在于不要永远阻塞。
                 assertNotNull(result, "Second thread should get a result after timeout");
             } catch (TimeoutException e) {
                 fail("Second thread should not block forever waiting for first computation");
@@ -1643,8 +1599,8 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void stressTestConcurrentLastBarAccess() throws InterruptedException {
-        // Stress test: multiple threads concurrently accessing the last bar.
-        // Moderate concurrency is sufficient to expose race conditions.
+        // 压力测试：多个线程同时访问最后一根 K 线。
+        // 中等并发水平足以引发竞争条件。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1d, 2d, 3d, 4d, 5d)
                 .build();
@@ -1684,17 +1640,17 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         assertTrue(done.await(60, TimeUnit.SECONDS), "Stress test did not complete in time");
         executor.shutdownNow();
 
-        // All reads should succeed
+        // 所有读取都应成功
         assertEquals(threads * iterationsPerThread, successCount.get(), "All reads should succeed");
 
-        // Last bar should only be computed once (subsequent reads use cache)
+        // 最后一根 K 线应该只计算一次（后续的计算将使用缓存）
         assertEquals(1, indicator.getCalculationCount(), "Last bar should be computed exactly once");
     }
 
     @Test
     public void stressTestConcurrentLastBarWithMutations() throws InterruptedException {
-        // Stress test: concurrent reads with periodic mutations.
-        // Moderate iteration count catches race conditions without excessive runtime.
+        // 压力测试：具有周期性突变的同时读取。
+        // 适当的迭代次数可以捕获竞争条件，而不会导致过长的运行时间。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1d, 2d, 3d, 4d, 5d)
                 .build();
@@ -1713,7 +1669,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         CountDownLatch start = new CountDownLatch(1);
         CountDownLatch done = new CountDownLatch(readers + 1);
 
-        // Reader threads
+        // 读者线程
         for (int r = 0; r < readers; r++) {
             executor.submit(() -> {
                 ready.countDown();
@@ -1735,7 +1691,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
             });
         }
 
-        // Mutator thread
+        // 修改器线程
         executor.submit(() -> {
             ready.countDown();
             try {
@@ -1758,10 +1714,10 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         assertTrue(done.await(60, TimeUnit.SECONDS), "Stress test with mutations did not complete in time");
         executor.shutdownNow();
 
-        // Should have performed many reads
+        // 应执行多次读取操作
         assertTrue(totalReads.get() >= minimumReads, "Should have performed many concurrent reads");
 
-        // Each mutation should trigger a recomputation
+        // 每次突变都应触发重新计算
         assertTrue(indicator.getCalculationCount() > 1, "Should have recomputed after mutations");
     }
 
@@ -1803,8 +1759,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
         @Override
         protected Num calculate(int index) {
-            // Values depend only on the retained window: zero at the begin
-            // index, then one more per step.
+            // 数值仅取决于保留的窗口：在起始索引处为 0，然后每步增加一个。
             int beginIndex = getBarSeries().getBeginIndex();
             if (index <= beginIndex) {
                 return getBarSeries().numFactory().zero();
@@ -2161,9 +2116,9 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         @Override
         protected Num calculate(int index) {
             if (index == endIndex - 1) {
-                // While holding the cache write lock for (endIndex - 1), access the last bar.
-                // This triggers the code path where isWriteLockedByCurrentThread() returns
-                // true, causing snapshotInvalidationCount = -1.
+                // 在持有缓存写锁的情况下（endIndex - 1），访问最后一根 K 线。
+                // 这会触发代码路径，其中 isWriteLockedByCurrentThread()返回了结果
+                // true，导致 snapshotInvalidationCount = -1。
                 getValue(endIndex);
             }
             return getBarSeries().numFactory().numOf(index);
@@ -2180,8 +2135,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * A bar that does not publish its own mutations and, once armed, changes its
-     * close price right after its amount is next read.
+     * 一种不发布自身突变数据的 K 线，一旦被记录，其收盘价会在其数量被再次读取后立即发生变化。
      */
     private static final class CloseChangingBar extends BaseBar {
 
@@ -2325,7 +2279,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
             if (index == targetIndex && firstCall.compareAndSet(true, false)) {
                 computationStarted.countDown();
                 try {
-                    // Block forever (or until interrupted)
+                    // 持续锁定（或直至被中断）
                     blockLatch.await();
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
@@ -2381,17 +2335,14 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(0d, 50d, 50d, 50d, 50d)
                 .build();
-        // A diamond of non-cached wrappers: every node feeds both inputs of the
-        // next, so the reconciliation graph has 2^30 paths, all reaching the
-        // same non-rebaselining close price. Reconciling the dependent after a
-        // head advance must visit each node once instead of once per path.
+        // 非缓存包装器的钻石结构：每个节点都会作为下一个节点的两个输入，因此协调图中有 2^30
+        // 条路径，所有这些路径都会到达同一个非重新基准化的收盘价。在窗口起点前移后协调依赖项时，必须每个节点只被访问一次，而不是每条路径都访问一次。
         Indicator<Num> level = BinaryOperationIndicator.difference(new ClosePriceIndicator(barSeries),
                 new ClosePriceIndicator(barSeries));
         for (int i = 1; i < 30; i++) {
             level = BinaryOperationIndicator.difference(level, level);
         }
-        // The dependent registers the diamond as its source but never evaluates
-        // it, so the reconciliation walk is the only cost of the read.
+        // 依赖项将钻石注册为其来源，但从不对其进行评估，因此，匹配过程只是读取操作的一个成本。
         CachedIndicator<Num> dependent = new CachedIndicator<Num>(level) {
             @Override
             protected Num calculate(int index) {
@@ -2408,7 +2359,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         barSeries.setMaximumBarCount(3);
         assertEquals(2, barSeries.getBeginIndex());
 
-        // Reconciliation must visit every wrapper once instead of once per path.
+        // 核对必须访问每个包装器一次，而不是每条路径一次。
         assertTrue(dependent.getValue(3).isNaN());
     }
 
@@ -2429,12 +2380,10 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
                 return 0;
             }
         };
-        // Construction-time dependency observation also traverses the graph; only
-        // the reconciliation walk must share one visited set.
+        // 构建过程中的依赖关系观察也会遍历图；只有协调路径会共享一个已访问的集合。
         shared.resetDependenciesInvocations();
         assertEquals(0, dependent.minimumCacheableIndexAfterHeadAdvance(0));
-        // The shared node is inspected once across both sources instead of once
-        // per source.
+        // 共享节点在双源端分别进行一次性检查，而不是每个源端各进行一次。
         assertEquals(1, shared.getDependenciesInvocations());
     }
 
@@ -2511,25 +2460,20 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         ClosePriceIndicator close = new ClosePriceIndicator(barSeries);
         TRIndicator trueRange = new TRIndicator(high, low, close);
 
-        // Warm the cache: the stochastic low is 100 throughout the flat tail.
+        // 预热缓存：在整个平尾阶段，随机指标的最低点始终保持在 100。
         assertNumEquals(50, trueRange.getValue(4));
 
         barSeries.setMaximumBarCount(3);
         assertEquals(2, barSeries.getBeginIndex());
 
-        // The flat retained tail rebases the stochastic to zero. The cached
-        // true range at the far end must follow instead of serving the stale
-        // high-source band value.
+        // 扁平化保留的尾部将随机性重置为零。缓存中的真实波幅必须在末端生效，而不是使用过期的上游带宽值。
         assertNumEquals(60, trueRange.getValue(4));
     }
 
     @Test
     public void dependentDiscardsWholeCacheWhenSourceRebaselinesBeyondDefaultBand() {
-        // The true range evicts its stale first-retained entry after a head
-        // advance, applying a floor above its own default unstable-range band.
-        // A dependent cannot bound the taint propagation with a finite floor
-        // (its read depth below each cached index is unknown), so it must
-        // discard its whole cache and rebuild against the retained window.
+        // 当价格出现上涨趋势时，真实价差会优先移除之前保留的过时记录，并采用高于自身默认不稳定区间的阈值进行筛选。
+        // 一个依赖项无法将污染传播限制在一个有限的范围内（其读取深度低于每个缓存的索引是未知的），因此它必须丢弃整个缓存，并针对保留的窗口重新构建。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1d, 2d, 3d, 4d, 5d)
                 .build();
@@ -2551,8 +2495,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void recursiveDependentFollowsSourceThatExplicitlyRequiresFullInvalidation() {
-        // A pivot reversal rebaselines every value after a head advance; a
-        // recursive consumer cannot continue its chain across that discontinuity.
+        // 在窗口起点前移之后，枢轴反转会重置每个数值；递归消费者无法继续在其不连续性之后继续其链条。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1d, 2d, 3d, 4d, 5d)
                 .build();
@@ -2642,9 +2585,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
                 }
                 assertThat(actual.getValue(23).isNaN()).as(composite.getClass().getSimpleName()).isFalse();
                 input.setMaximumBarCount(12);
-                // The long price average must restart its three-bar warm-up,
-                // even through an otherwise continuing outer EMA. Independent
-                // OHLC/volume branches retain their own consumed history.
+                // 长期价格平均线必须重新开始其三根 K 线的预热期，即使在这种情况下仍然会持续出现外部 EMA。独立的 OHLC/成交量分支保留它们各自已消耗的历史数据。
                 for (int i = input.getBeginIndex(); i < input.getBeginIndex() + 3; i++) {
                     assertThat(actual.getValue(i).isNaN())
                             .as("%s over %s at %s", composite.getClass().getSimpleName(),
@@ -2679,9 +2620,8 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void recursiveIndicatorIgnoresResetHookOfSourceOnSeriesThatDidNotAdvance() {
-        // An explicitly resetting source resets only when its own series advances.
-        // When only the consumer's series advances, the source on the other series
-        // did not reset, so the consumer keeps continuing its chain.
+        // 一个显式重置的源只有在其自身的系列数据发生变化时才会进行重置。
+        // 当只有消费者的系列前进时，其他系列中的源并没有重置，因此消费者可以继续其链条。
         BarSeries seriesB = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 20; i++) {
             seriesB.barBuilder().closePrice(10 + i % 3).add();
@@ -2708,8 +2648,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
             assertNumEquals(i + 1, chainLength.getValue(i));
         }
 
-        // Once the source's own series advances, the source resets and so must the
-        // consumer: the chain restarts at the consumer's retained head.
+        // 一旦源头的系列进展到一定阶段，源头就会重置，消费者也是如此：链条在消费者保留的头部重新开始。
         seriesB.setMaximumBarCount(20);
         seriesB.barBuilder().closePrice(10).add();
         int endIndex = seriesA.getEndIndex();
@@ -2763,10 +2702,8 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void removedIndexReadServesRetainedRecurrenceOfRecursiveIndicator() {
-        // A removed index maps to the first available bar. For a recursive
-        // indicator read continuously, that bar holds a retained full-history value,
-        // which the removed read must serve instead of re-seeding through
-        // calculate(0).
+        // 一个已移除的索引映射到了第一个可用的 K 线。对于递归指标，该 K 线包含完整的历史数据，而已移除的索引则必须替代通过
+        // calculate(0)重新生成的数据。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         barSeries.setMaximumBarCount(20);
         KAMAIndicator kama = new KAMAIndicator(new ClosePriceIndicator(barSeries), 3, 2, 30);
@@ -2782,10 +2719,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void promotedTerminalValueIsDroppedWhenItsBarChangesDuringPromotion() {
-        // The former terminal bar does not publish its own mutations and changes
-        // after its intact check but before its value reaches the main cache. Once
-        // no longer terminal, nothing fingerprints it, so the promoted value must
-        // be dropped rather than continue the recursive chain.
+        // 之前的终端条在完整性检查后但在其值到达主缓存之前不会发布自己的变化。一旦不再处于终端状态，就不会再有东西为其添加指纹，因此被提升的值必须被移除，而不是继续参与递归链。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 4; i++) {
             barSeries.barBuilder().closePrice(10 + i).add();
@@ -2848,16 +2782,10 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
                 new HighPriceIndicator(barSeries), stochasticLow, new ClosePriceIndicator(barSeries),
                 new VolumeIndicator(barSeries), 2, 3, 1);
 
-        // Warm the whole chain over the unbounded series. The flat plateau pins the
-        // stochastic at 100 through its zero-range recursion, so every far-tail
-        // daily measurement caches `high - 100`.
+        // 加热整个无界序列。平坦的高原通过其零范围递归将随机值固定在 100，因此每个远端尾部的日常测量都会缓存`high - 100`。
         klinger.getValue(barSeries.getEndIndex());
 
-        // Head advance: the plateau extends below the retained head, so the
-        // stochastic's zero-range recursion bottoms out at the retained head and
-        // rebases the whole flat tail to zero. Cached daily measurements beyond
-        // the unstable band were computed from the pre-advance stochastic and
-        // must not survive.
+        // 窗口起点前移：高原部分延伸至保留头部以下，因此随机分布的零范围递归在保留头部处终止，并将整个平坦尾部重新归零。在不稳定带之外的每日测量值是根据推进前的随机分布计算得出的，这些测量值不应持续存在。
         barSeries.setMaximumBarCount(retainedBars);
         assertEquals(totalBars - retainedBars, barSeries.getBeginIndex());
         barSeries.barBuilder()
@@ -2886,12 +2814,10 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         StochasticIndicator stochastic = new StochasticIndicator(new ClosePriceIndicator(barSeries), 14);
         EDMAIndicator edma = new EDMAIndicator(stochastic, 9, 2);
 
-        // Warm the cache over the unbounded series.
+        // 为无界序列加热缓存。
         edma.getValue(barSeries.getEndIndex());
 
-        // Head advance: the stochastic rebases the whole flat tail to zero, so the
-        // pre-advance displaced EMA snapshot is stale everywhere. The displaced
-        // cache must be rebuilt live instead of serving the materialized results.
+        // 窗口起点前移：随机重定位整个平尾至零，因此预推进产生的 EMA 快照在所有地方都是过时的。必须重新构建被移动的缓存，而不是提供已实化的结果。
         barSeries.setMaximumBarCount(retainedBars);
         assertEquals(totalBars - retainedBars, barSeries.getBeginIndex());
         barSeries.barBuilder()
@@ -2911,11 +2837,8 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
 
     @Test
     public void vortexReadsRebasedSourceLiveAfterSeriesHeadAdvance() {
-        // Nine bars: the close rises once and then plateaus, so the stochastic
-        // low pins at 100 before the head advance and rebases the whole
-        // retained tail to zero after it. The highs keep rising, so the stale
-        // and fresh vortex windows differ: the cached vortex must follow the
-        // rebased source instead of serving the pre-advance materialization.
+        // 九根 K 线：收盘先上升一次，然后保持平稳状态。因此，随机指标中的低点达到 100
+        // 后，股价才会上涨，并且整个保留的尾部在重新定位后降至零。股价继续上升，因此新旧波动窗口存在差异：缓存的波动窗口必须跟随重新定位后的源头，而不是跟随之前的上涨表现。
         BarSeries barSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 9; i++) {
             barSeries.barBuilder()
@@ -2929,7 +2852,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         VortexIndicator vortex = new VortexIndicator(new HighPriceIndicator(barSeries), stochasticLow,
                 new ClosePriceIndicator(barSeries), 2);
 
-        // Warm the cache over the unbounded series.
+        // 为无界序列加热缓存。
         vortex.getValue(8);
 
         barSeries.setMaximumBarCount(5);
@@ -2954,9 +2877,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         assertNumEquals(3, volume.getValue(1));
         assertNumEquals(6, volume.getValue(2));
 
-        // Appending a fourth bar advances the head past index 0. The cached
-        // window sums include the evicted volume, so the retained window must
-        // recompute them from the remaining bars.
+        // 添加第四根 K 线会使头部超过索引 0。缓存的窗口总和包括被移除的数据量，因此保留的窗口必须根据剩余的 K 线重新计算这些数值。
         barSeries.barBuilder().openPrice(1d).closePrice(1d).highPrice(2d).lowPrice(0.5d).volume(4d).add();
         assertEquals(1, barSeries.getBeginIndex());
         assertNumEquals(2, volume.getValue(1));
@@ -2983,13 +2904,11 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
             }
             PearsonCorrelationIndicator correlation = new PearsonCorrelationIndicator(
                     new ClosePriceIndicator(barSeries), new VolumeIndicator(barSeries, 3), 3);
-            // The closes [100, 101, 105] against volumes [1, 2, 3] are not linear.
+            // 收盘价在[100, 101, 105]之间，而成交量在[1, 2, 3]之间，这种关系并非线性。
             Num before = correlation.getValue(2);
             assertTrue(before.isLessThan(numFactory.one()));
 
-            // Appending a fourth bar advances the head past index 0. Index 2's
-            // window shrinks to the perfectly linear pair [101, 105] vs [2, 3], so
-            // the cached pre-advance correlation must not survive.
+            // 添加第四根 K 线条会使得头部超过索引 0。索引 2 的窗口缩小到完全线性的对[101, 105]与[2, 3]，因此缓存的预推进相关性必须不再有效。
             barSeries.barBuilder().openPrice(109d).closePrice(109d).highPrice(110d).lowPrice(108d).volume(4d).add();
             assertEquals(1, barSeries.getBeginIndex());
             assertNumEquals(1, correlation.getValue(2));
@@ -3057,10 +2976,9 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
                 .build();
 
         Indicator<T> indicator = indicatorFactory.apply(barSeries);
-        indicator.getValue(barSeries.getEndIndex()); // warm the cache over the full series
+        indicator.getValue(barSeries.getEndIndex()); // 将缓存预热至整个序列
 
-        // Head advance: the retained window keeps only the last 20k bars, so the
-        // far tail must be recomputed through a cache whose sources rebased.
+        // 窗口起点前移：保留的窗口仅包含最近的 20K 根 K 线，因此最远的尾部数据必须通过一个源地址重新定位的缓存来重新计算。
         barSeries.setMaximumBarCount(retainedBars);
         assertEquals(retainedBars, barSeries.getBeginIndex());
         barSeries.barBuilder()
@@ -3076,10 +2994,8 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * A dependency backed by a different series must be reconciled through
-     * dependency observation: advancing seriesB's head changes the dependency's
-     * values while seriesA never changes, so the dependent's cached results must
-     * still be dropped and recomputed from the dependency's new state.
+     * 由不同系列支持的依赖项必须通过依赖项观察来协调：seriesB 的头部变化会改变依赖项的值，而 seriesA
+     * 则始终不变，因此依赖项的缓存结果必须被丢弃，并从依赖项的新状态重新计算。
      */
     @Test
     public void crossSeriesDependencyHeadAdvanceInvalidatesDependentCache() {
@@ -3091,13 +3007,13 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         CrossSeriesDependentIndicator dependent = new CrossSeriesDependentIndicator(seriesA, dependency);
 
         Num before = dependent.getValue(1);
-        assertNumEquals("22", before); // close(1) + dependency value at 1 with removedBarsCount 0
+        assertNumEquals("22", before); // 关闭(1) + 依赖值在 1 处，removedBarsCount 为 0
         assertEquals(1, dependency.calculations());
 
-        seriesB.setMaximumBarCount(4); // head advances, removedBarsCount becomes 1
+        seriesB.setMaximumBarCount(4); // 头部上升，removedBarsCount 变为 1
         Num after = dependent.getValue(1);
 
-        assertNumEquals("23", after); // close(1) + dependency value at 1 with removedBarsCount 1
+        assertNumEquals("23", after); // close(1) + 第 1 条中的依赖值，与 removedBarsCount 1 相关
         assertEquals(2, dependency.calculations());
     }
 
@@ -3131,9 +3047,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * A historical mutation in a cross-series dependency invalidates dependent
-     * cache entries at and above the mutated index even though neither series
-     * advances its head.
+     * 一个跨序列依赖关系的历史突变使得在突变索引及以上的依赖缓存条目无效，即使两个序列都没有向前推进。
      */
     @Test
     public void crossSeriesDependencyMutationInvalidatesDependentCache() {
@@ -3155,16 +3069,13 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         seriesB.replaceBar(1, replaced);
         Num after = dependent.getValue(1);
 
-        assertNumEquals("102", after); // close(1) + dependency value at 1 with removedBarsCount 0
+        assertNumEquals("102", after); // 关闭(1) + 依赖值在 1 处，removedBarsCount 为 0
         assertEquals(2, dependency.calculations());
     }
 
     /**
-     * A cross-series dependency reached only through an intermediate indicator
-     * backed by the consumer's own series must still be observed, and a
-     * dependency-series head advance applies the same policy as an own-series one:
-     * the windowed distance is re-evaluated, while the recursive EMA keeps its
-     * retained chain.
+     * 仅通过由消费者自身系列支持的中间指标所建立的交叉系列依赖关系仍然需要被观察到，而依赖系列头部的前进则适用与自身系列相同的政策。
+     * 窗口化距离需要重新评估，而递归的 EMA 则保持其保留的链。
      */
     @Test
     public void nestedCrossSeriesDependencyHeadAdvanceKeepsRecursiveChain() {
@@ -3178,22 +3089,19 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         Num distanceBefore2 = distance.getValue(2);
         Num before2 = ema.getValue(2);
         Num before3 = ema.getValue(3);
-        seriesB.setMaximumBarCount(4); // head advances; the EMA never reads seriesB directly
+        seriesB.setMaximumBarCount(4); // 头部上升；EMA 从未直接达到 seriesB
 
-        // The EMA consumed distance(2) while seriesB still held its full window, so
-        // its chain stays the full-history value (#1666) ...
+        // EMA 消耗了距离(2)，而 seriesB 仍然保持完整的窗口，因此其链保持完整的历史值（#1666）……
         assertNumEquals(before2, ema.getValue(2));
         assertNumEquals(before3, ema.getValue(3));
-        // ... while the windowed distance is still re-evaluated against seriesB's
-        // retained window.
+        // ……而窗口距离仍然需要重新根据 seriesB 的保留窗口进行评估。
         assertThat(distance.getValue(2)).isNotEqualTo(distanceBefore2);
     }
 
     @Test
     public void crossSeriesDependencyHeadAdvanceKeepsConsumerIndexSpace() {
-        // seriesB advances its head to index 8 while seriesA still retains every
-        // bar. The recursive EMA's cache lives in seriesA's index space, so its
-        // values below seriesB's head must not be evicted and re-seeded.
+        // seriesB 将窗口起点前移到索引 8，而 seriesA 仍然保留所有 K 线。递归 EMA 的缓存位于 seriesA 的索引空间中，因此
+        // seriesB 的头部以下的值不得被清除，必须重新播种。
         BarSeries seriesA = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1d, 2d, 3d, 4d, 5d).build();
         BaseBarSeries seriesB = (BaseBarSeries) new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10d, 20d, 30d, 40d, 50d, 60d, 70d, 80d, 90d, 100d, 110d, 120d)
@@ -3280,7 +3188,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
             double close = index * 7 % 19 - 9;
             bounded.barBuilder().closePrice(close).add();
             unbounded.barBuilder().closePrice(close).add();
-            // The inner recurrence is already live when the wrapped consumer reads it.
+            // 当被包裹的消费者读取时，内部递归已经生效。
             assertNumEquals(unboundedInner.getValue(index), boundedInner.getValue(index));
             Num expectedValue = expected.getValue(index);
             Num actualValue = actual.getValue(index);
@@ -3356,9 +3264,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * The direct cross-series registration itself must reconcile the dependency:
-     * advancing the moving average's series rebuilds the cached distance values
-     * even though the distance indicator's own series never changes.
+     * 直接的交叉序列注册本身必须协调这种依赖性： 移动平均线的上升系列重新构建了缓存的距离值，尽管距离指标自身的系列始终保持不变。
      */
     @Test
     public void distanceFromMovingAverageRecomputesWhenMovingAverageSeriesAdvances() {
@@ -3370,7 +3276,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
                 new SMAIndicator(new ClosePriceIndicator(seriesB), 2));
 
         Num before = distance.getValue(2);
-        seriesB.setMaximumBarCount(4); // moving-average series advances alone
+        seriesB.setMaximumBarCount(4); // 移动平均线系列单独上升
         Num after = distance.getValue(2);
 
         DistanceFromMAIndicator freshDistance = new DistanceFromMAIndicator(seriesA,
@@ -3380,9 +3286,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * A dependency's mutable last bar does not publish a structural series change.
-     * Its mutation must still invalidate a cached consumer value that is historical
-     * in the consumer's own series.
+     * 依赖项的可变最后一根 K 线并不表示结构上的变化。 其变化仍可能导致缓存中的消费值失效，而该消费值在历史数据中是有效的。
      */
     @Test
     public void distanceFromMovingAverageRecomputesWhenMovingAverageLastBarMutates() {
@@ -3404,10 +3308,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * Multi-input indicators must register every input as a logical source;
-     * constructed from the shared series alone, a source that discards its whole
-     * cache on head advance cannot propagate the full-invalidation floor through
-     * the composed indicator.
+     * 多输入指标必须将每个输入源注册为逻辑来源； 仅基于共享序列构建的源，如果它在窗口起点前移过程中丢弃了整个缓存，就无法通过组合的指标传播到完整的无效化楼层。
      */
     @Test
     public void zScorePropagatesSourceFullInvalidationAfterHeadAdvance() {
@@ -3419,9 +3320,8 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * Restoring a dependency's close after an intrabar move still leaves the high
-     * or low permanently changed. The last-bar fingerprint must cover the full
-     * mutable OHLCV/amount state so an extrema consumer recomputes.
+     * 在 K 线内部移动后恢复依赖项的收盘价仍然会导致高度或低度的永久变化。最后一根 K 线的指纹必须涵盖完整的可变的
+     * OHLCV/数量状态，因此极值消费者需要重新计算。
      */
     @Test
     public void distanceFromMovingAverageRecomputesWhenCloseRestoredButExtremaChanged() {
@@ -3457,9 +3357,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * Mutating a dependency's terminal bar and then appending a bar before the next
-     * consumer read must invalidate the former terminal index, not just the newly
-     * appended suffix.
+     * 修改依赖关系的终端 K 线，然后在下一个消费者读取之前添加一根 K 线，必须使之前的终端索引失效，而不仅仅是新添加的后缀。
      */
     @Test
     public void distanceFromMovingAverageRecomputesWhenLastBarMutatesBeforeAppend() {
@@ -3482,9 +3380,7 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * Dependency groups must be keyed by series identity: two distinct series
-     * instances that compare equal must each produce their own observation, so a
-     * mutation in the second one still invalidates the dependent cache.
+     * 依赖项分组必须以序列标识为键：两个比较相等的不同序列实例必须各自产生自己的观察结果，因此第二个序列中的变化仍然会使依赖缓存失效。
      */
     @Test
     public void equalsCollidingDependencySeriesAreObservedSeparately() {
@@ -3617,9 +3513,8 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * Guards the head-advance reconciliation contract for saturated series whose
-     * retained window legitimately reaches {@link Integer#MAX_VALUE}, where the
-     * sentinel value "discard every cached entry" collides with a real bar index.
+     * 维护头先进入的协调合约，适用于已饱和系列，其保留窗口合法地达到 {@link Integer#MAX_VALUE}，其中“丢弃所有缓存条目”的哨兵值与真实
+     * K 线索引相冲突。
      */
     @Test
     public void fullDiscardAfterSaturatedHeadAdvanceRecomputesLastBarValue() {
@@ -3627,9 +3522,9 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
                 .withData(10, 20)
                 .build();
         List<Bar> bars = seeded.getBarData();
-        // Bar A occupies Integer.MAX_VALUE - 1, bar B Integer.MAX_VALUE. Every
-        // index in the retained window is therefore >= MAX_VALUE - 1, which is
-        // exactly where the discard-everything sentinel lives.
+        // K 线A 占据整数 MAX_VALUE - 1，K 线B 占据整数 MAX_VALUE。每一个
+        // 因此，保留窗口中的索引大于等于 MAX_VALUE - 1，即
+        // 确切地说，那个“一切皆被丢弃”的警戒标志位于何处。
         BaseBarSeries series = saturatedRetainedWindowSeries(bars, Integer.MAX_VALUE - 1, Integer.MAX_VALUE,
                 Integer.MAX_VALUE - 1);
         CountingFullDiscardIndicator indicator = new CountingFullDiscardIndicator(series);
@@ -3638,9 +3533,8 @@ public class CachedIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         assertNumEquals("20", first);
         assertEquals(1, indicator.calculations());
 
-        // Evicting bar A moves the head to Integer.MAX_VALUE without touching
-        // bar B, so no bar content changed and the last-bar cache would be
-        // served as-is unless the sentinel is recognized as a discard signal.
+        // 在驱逐栏A 时，会将头部移动到整数
+        // MAX_VALUE，而不会触及栏B，因此栏内容不会发生变化，最后的栏缓存也会保持原样，除非识别到哨兵信号表示需要丢弃该数据。
         series.setMaximumBarCount(1);
         Num afterAdvance = indicator.getValue(series.getEndIndex());
 

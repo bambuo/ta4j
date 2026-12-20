@@ -26,9 +26,9 @@ record OpenClEvaluationResult(double totalMicros, double transferMicros, double 
     }
 
     /**
-     * Returns an owned copy of the native samples.
+     * 返回 native 样本的拥有副本。
      *
-     * @return copied log-return samples
+     * @return 复制的对数收益率样本
      * @since 0.29.1
      */
     @Override
@@ -55,18 +55,16 @@ final class JniOpenClNativeBridge implements OpenClNativeBridge {
         if (payload == null || payload.isBlank()) {
             return new OpenClProbeResult(false, "", 0, 0, 0L, 0L, 0, 0, false, "OpenCL probe returned no metadata");
         }
-        // Fixed trailing layout: major|minor|free|total|driver|runtime|gpu|detail.
-        // The device name (fields[1..]) may itself contain '|' (the native OK
-        // payload embeds it verbatim), so the trailing fields must be anchored
-        // from the end instead of assuming the name occupies exactly one field.
+        // 固定尾随布局：主要部分|次要部分|空闲部分|总空间|驱动程序|运行时间|图形处理器|详细信息。
+        // 设备名称（字段[1..]）可能本身包含'|'字符（原生 OK
+        // 载荷会原封不动地嵌入该字符），因此后续字段必须从末尾开始定位，而不是假设名称恰好占据一个字段。
         String[] fields = payload.split("\\|", -1);
         if (fields.length < 10) {
             return new OpenClProbeResult(false, "", 0, 0, 0L, 0L, 0, 0, false, "Malformed OpenCL probe metadata");
         }
         int tail = fields.length - 8;
         if (!"OK".equals(fields[0])) {
-            // Native failure payloads leave the numeric fields empty; the last
-            // field carries the actionable detail and must be surfaced as-is.
+            // 原生失败负载会让数字字段为空；最后一个字段包含可操作的详细信息，必须原样呈现。
             return new OpenClProbeResult(false, String.join("|", Arrays.copyOfRange(fields, 1, tail)), 0, 0, 0L, 0L, 0,
                     0, false, fields[fields.length - 1]);
         }

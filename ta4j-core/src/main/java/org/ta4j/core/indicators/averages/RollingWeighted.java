@@ -14,12 +14,12 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Sequential weighted sums relative to a fixed anchor, periodically rebased.
+ * 相对于一个固定的锚点，进行序列加权求和，并定期重新调整基准。
  */
 final class RollingWeighted {
     private static final long CANCELLATION_FACTOR = 100_000_000L;
     private static final long FLOAT_CANCELLATION_FACTOR = 10_000L;
-    // Leave headroom for the centered sums and their intermediate updates.
+    // 为中间值及其后续更新留出空间。
     private static final long EXACT_INTEGER_BOUND = 1L << 49;
 
     private final ReentrantLock lock = new ReentrantLock();
@@ -77,7 +77,7 @@ final class RollingWeighted {
             Num nextOffsets = offsets.minus(removed).plus(added);
             Num result = anchor.plus(nextWeighted.dividedBy(denominator));
             Num numerator = anchor.multipliedBy(denominator).plus(nextWeighted);
-            // Offset sums can retain rounding errors from a much larger, expired value.
+            // 偏移量可以消除来自更大且已过期的值的四舍五入误差。
             boolean exactZero = nextExactIntegerInputs && numerator.isZero() && result.isZero();
             if (!Num.isFinite(nextOffsets) || !Num.isFinite(nextWeighted) || !Num.isFinite(result)
                     || !Num.isFinite(numerator) || (!exactZero && !nextMaxAbs.isZero()

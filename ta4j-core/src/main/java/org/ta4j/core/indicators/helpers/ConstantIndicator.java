@@ -7,20 +7,20 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.indicators.AbstractIndicator;
 
 /**
- * Constant indicator.
+ * 恒定指标。
  *
  * <p>
- * Returns a constant value for a bar.
+ * 为一根 K 线返回一个常量值。
  */
 public class ConstantIndicator<T> extends AbstractIndicator<T> {
 
     private final T value;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
-     * @param t      the constant value
+     * @param series K 线序列
+     * @param t      常量值
      */
     public ConstantIndicator(BarSeries series, T t) {
         super(series);

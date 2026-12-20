@@ -12,7 +12,7 @@ import org.ta4j.core.indicators.elliott.ElliottScenarioSet;
 import org.ta4j.core.rules.AbstractRule;
 
 /**
- * Checks whether the base scenario is expected to complete.
+ * 检查基础情景是否预计会完成。
  *
  * @since 0.22.2
  */
@@ -21,9 +21,9 @@ public class ElliottScenarioCompletionRule extends AbstractRule {
     private final Indicator<ElliottScenarioSet> scenarioIndicator;
 
     /**
-     * Creates a completion rule.
+     * 创建一条完成规则。
      *
-     * @param scenarioIndicator indicator supplying scenario sets
+     * @param scenarioIndicator 提供情景集合的指标
      * @since 0.22.2
      */
     public ElliottScenarioCompletionRule(final Indicator<ElliottScenarioSet> scenarioIndicator) {

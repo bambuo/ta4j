@@ -11,7 +11,7 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Hull moving average (HMA) indicator.
+ * Hull 移动平均线指标
  *
  * @see <a href="http://alanhull.com/hull-moving-average">
  *      http://alanhull.com/hull-moving-average</a>
@@ -23,10 +23,10 @@ public class HMAIndicator extends CachedIndicator<Num> {
     private final transient WMAIndicator sqrtWma;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the {@link Indicator}
-     * @param barCount  the time frame
+     * @param indicator 输入指标 {@link Indicator}
+     * @param barCount  计算周期
      */
     public HMAIndicator(Indicator<Num> indicator, int barCount) {
         super(indicator);

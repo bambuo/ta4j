@@ -18,11 +18,11 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Abstract {@link Indicator indicator}.
+ * 摘要 {@link Indicator indicator}。
  */
 public abstract class AbstractIndicator<T> implements Indicator<T> {
 
-    /** The logger. */
+    /** 日志记录器。 */
     protected final Logger log = LoggerFactory.getLogger(getClass());
 
     private final BarSeries series;
@@ -30,9 +30,9 @@ public abstract class AbstractIndicator<T> implements Indicator<T> {
     private final Object readOnlySeriesLock = new Object();
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     protected AbstractIndicator(BarSeries series) {
         this.series = unwrapBarSeries(series);
@@ -41,9 +41,8 @@ public abstract class AbstractIndicator<T> implements Indicator<T> {
 
     @Override
     public BarSeries getBarSeries() {
-        // Double-checked locking on the transient volatile view: the field is
-        // recreated lazily after deserialization, and returning the local keeps
-        // SpotBugs' EI_EXPOSE_REP scan off the memoized read-only wrapper.
+        // 在瞬态 volatile 视图中进行双重检查锁定：字段在反序列化后会被延迟重新创建，返回本地数据时，会将 SpotBugs'EI_EXPOSE_REP
+        // 扫描结果保存在记忆中的只读包装层中。
         BarSeries currentView = readOnlySeries;
         if (currentView == null) {
             synchronized (readOnlySeriesLock) {

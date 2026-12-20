@@ -8,34 +8,31 @@ import java.util.List;
 import org.ta4j.core.BarSeries;
 
 /**
- * Test utility that provides pre-configured swing sequences for Elliott wave
- * tests.
+ * 提供预配置的波段序列，用于艾略特波浪测试的功能性工具。
  *
  * <p>
- * This stub allows tests to supply specific swing sequences indexed by bar
- * position, avoiding the need to build complex price series that naturally
- * produce the desired swing patterns.
+ * 这个模板允许测试提供以 K 线位置为索引的特定波段序列，从而避免了构建复杂价格序列的需求，而复杂价格序列自然会产生所需的波动模式。
  */
 public class StubSwingIndicator extends ElliottSwingIndicator {
 
     private final List<List<ElliottSwing>> swingsByIndex;
 
     /**
-     * Creates a stub swing indicator with the specified swing sequences.
+     * 根据指定的波段序列创建一个简略的波段指标。
      *
-     * @param series        backing bar series
-     * @param swingsByIndex list of swing lists, one per bar index
+     * @param series        支撑 K 线序列
+     * @param swingsByIndex 波段列表，每根 K 线索引一个
      */
     public StubSwingIndicator(final BarSeries series, final List<List<ElliottSwing>> swingsByIndex) {
         this(series, swingsByIndex, ElliottDegree.MINOR);
     }
 
     /**
-     * Creates a stub swing indicator with the specified swing sequences and degree.
+     * 使用指定的波段序列和程度，创建一个短阳指标。
      *
-     * @param series        backing bar series
-     * @param swingsByIndex list of swing lists, one per bar index
-     * @param degree        degree metadata applied to swings
+     * @param series        支撑 K 线序列
+     * @param swingsByIndex 波段列表，每根 K 线索引一个
+     * @param degree        元数据应用于波动
      */
     public StubSwingIndicator(final BarSeries series, final List<List<ElliottSwing>> swingsByIndex,
             final ElliottDegree degree) {

@@ -163,7 +163,7 @@ test_maven_wrapper_is_committed_and_pinned() {
 test_docs_point_to_real_maven_commands() {
   echo "Running test_docs_point_to_real_maven_commands"
 
-  expect_file_contains "$ROOT/README.md" "for Maven-only verification" "README should document the Maven-only gate"
+  expect_file_contains "$ROOT/README.md" "仅验证 Maven 项目时" "README should document the Maven-only gate"
   expect_file_contains "$ROOT/README.md" "scripts/run-script-checks.sh" "README should document standalone script checks"
   expect_file_contains "$ROOT/README.md" "./mvnw -B clean license:check spotless:check verify -Dta4j.excludedTestTags=analysis-demo,benchmark,requires-cuda,requires-metal,requires-opencl,requires-display,requires-headless" "README should document the optional non-mutating Maven-only validation"
   expect_file_contains "$ROOT/README.md" "scripts/run-full-build-quiet.sh" "README should document the quiet Bash verify wrapper"
@@ -171,11 +171,11 @@ test_docs_point_to_real_maven_commands() {
   expect_file_contains "$ROOT/README.md" "./mvnw -pl ta4j-core -am clean compile spotbugs:check" "README should document the standalone SpotBugs loop with clean compilation"
   expect_file_contains "$ROOT/README.md" "./mvnw -pl ta4j-core -am test jacoco:report jacoco:check" "README should document the standalone JaCoCo gate"
   expect_file_contains "$ROOT/README.md" "./mvnw -pl ta4j-core -am -Dtest=BarSeriesManagerTest -Dsurefire.failIfNoSpecifiedTests=false test jacoco:report" "README should document a focused JaCoCo report-only loop"
-  expect_file_contains "$ROOT/README.md" "- [Build commands: Maven](#build-commands-maven)" "README table of contents should link to the renamed build section"
+  expect_file_contains "$ROOT/README.md" "- [Maven 构建命令](#build-commands-maven)" "README table of contents should link to the renamed build section"
   expect_file_contains "$ROOT/README.md" "./mvnw -pl ta4j-examples exec:java -Dexec.mainClass=ta4jexamples.backtesting.TradingRecordParityBacktest" "README should demonstrate overriding exec:java with a non-default example"
-  expect_file_contains "$ROOT/.github/CONTRIBUTING.md" "**Match verification to the change" "contributing should route by changed surface"
+  expect_file_contains "$ROOT/.github/CONTRIBUTING.md" "**创建或更新 PR 前，按变更范围运行检查。**" "contributing should route by changed surface"
   expect_file_contains "$ROOT/.github/CONTRIBUTING.md" "./mvnw -B clean license:format spotless:apply verify" "contributing guide should support the direct mutating Maven gate"
-  expect_file_contains "$PR_TEMPLATE" "or \`./mvnw -B clean license:format spotless:apply verify\`" "pull request checklist should accept the direct mutating Maven gate"
+  expect_file_contains "$PR_TEMPLATE" "或 \`./mvnw -B clean license:format spotless:apply verify\`" "pull request checklist should accept the direct mutating Maven gate"
   expect_file_contains "$ROOT/scripts/run-full-build-quiet.ps1" "WSL is preferred" "PowerShell usage should disclose the preferred preflight runtime"
   expect_file_contains "$ROOT/.github/CONTRIBUTING.md" "./mvnw -pl ta4j-core -am clean compile spotbugs:check" "contributing guide should document the standalone SpotBugs loop with clean compilation"
   expect_file_contains "$ROOT/.github/CONTRIBUTING.md" "./mvnw -pl ta4j-core -am test jacoco:report jacoco:check" "contributing guide should document the standalone JaCoCo gate"

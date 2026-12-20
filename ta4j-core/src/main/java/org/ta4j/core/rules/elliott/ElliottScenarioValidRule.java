@@ -13,7 +13,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.rules.AbstractRule;
 
 /**
- * Checks that a base Elliott scenario exists and the reference price is valid.
+ * 检查是否存在一个基本的艾略特情景，以及参考价格是否有效。
  *
  * @since 0.22.2
  */
@@ -23,10 +23,10 @@ public class ElliottScenarioValidRule extends AbstractRule {
     private final Indicator<Num> priceIndicator;
 
     /**
-     * Creates a validity rule for scenario and price data.
+     * 为场景和价格数据创建有效性规则。
      *
-     * @param scenarioIndicator indicator supplying scenario sets
-     * @param priceIndicator    reference price indicator
+     * @param scenarioIndicator 提供情景集合的指标
+     * @param priceIndicator    参考价指标
      * @since 0.22.2
      */
     public ElliottScenarioValidRule(final Indicator<ElliottScenarioSet> scenarioIndicator,

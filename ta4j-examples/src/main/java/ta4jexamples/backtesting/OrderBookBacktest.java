@@ -31,12 +31,8 @@ import org.ta4j.core.rules.UnderIndicatorRule;
 import org.ta4j.core.rules.orderbook.OrderBookReadyRule;
 
 /**
- * Offline bar-close signals from causally available L2 snapshots and a price
- * filter. Fills use the next bar's open with zero transaction/holding costs,
- * not the captured best quote. No book walking, queueing, partial fills or
- * latency is simulated. Venue-specific feeds must first normalize prices,
- * quantity units, availability timestamps and synchronization state into
- * immutable books.
+ * 从可获取的L2 快照和价格过滤器中获取的离线 K 线关闭信号。成交操作使用下一根 K
+ * 线的开盘价，而不使用捕获的最佳报价。没有书籍浏览、排队、部分成交或延迟等模拟现象。特定场所的报价信息必须首先将价格、数量单位、可用时间戳和同步状态进行标准化，然后才能转换为不可更改的书籍格式。
  *
  * @since 0.28.1
  */
@@ -47,9 +43,9 @@ public final class OrderBookBacktest {
     }
 
     /**
-     * Runs a deterministic example without exchange credentials or network access.
+     * 在不使用交易所凭证或网络访问的情况下运行确定性示例。
      *
-     * @param args unused
+     * @param args 未使用
      * @since 0.28.1
      */
     public static void main(String[] args) {
@@ -70,7 +66,7 @@ public final class OrderBookBacktest {
                     .closePrice(price)
                     .volume(100)
                     .add();
-            // Arrival precedes the decision. Exchange time alone never grants eligibility.
+            // 到达先于决策。仅交易所时间本身并不具备资格。
             history.add(new BaseOrderBook(factory,
                     new OrderBook.Metadata("synthetic", "ASSET/QUOTE", "base units", closeTime.minusSeconds(2),
                             closeTime.minusSeconds(1), null,
@@ -89,8 +85,7 @@ public final class OrderBookBacktest {
         Rule entry = ready.and(new UnderIndicatorRule(spread, factory.numOf(3)))
                 .and(new OverIndicatorRule(imbalance, factory.numOf("0.25")))
                 .and(priceFilter);
-        // Keep readiness outside negation: unavailable comparisons are ordinary false
-        // leaves.
+        // 在否定之外保持准备状态：无法使用的比较结果只是普通的假阴性结果。
         Rule exit = new UnderIndicatorRule(new ClosePriceIndicator(series), factory.numOf(101));
         Strategy strategy = new BaseStrategy(entry, exit);
         TradingRecord record = new BarSeriesManager(series, new TradeOnNextOpenModel()).run(strategy);
@@ -99,8 +94,7 @@ public final class OrderBookBacktest {
                     spread.getValue(index), imbalance.getValue(index), entry.isSatisfied(index));
         }
         LOG.info("Next-open, zero-cost bar simulation: {}", record);
-        // Standalone inspection needs no bars; this immutable capture is not a live
-        // adapter.
+        // 独立检查不需要 K 线；这种不可改变的捕获并不是实时适配器。
         OrderBook captured = history.getFirst();
         LOG.info("Captured quote midpoint={} depth-2 bid={} ask={}", captured.getMidPrice(),
                 captured.getDepth(OrderBook.Side.BID, 2), captured.getDepth(OrderBook.Side.ASK, 2));

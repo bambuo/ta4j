@@ -24,70 +24,56 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Probability that a change point occurred within the last few bars, from
- * Bayesian online change-point detection (Adams and MacKay).
+ * 在过去几根 K 线中发生变化点的概率，基于贝叶斯在线变化点检测算法（Adams 和 MacKay）。
  *
  * <pre>
  * value[i] = P(run length at i &lt; recentRunLength | observations up to i)
  * </pre>
  *
  * <p>
- * The filter uses a constant hazard {@code 1 / expectedRunLength}, keeps run
- * lengths through {@code maximumRunLength}, and models each run with a
- * Normal-Inverse-Gamma (Normal-Gamma) conjugate prior and Student-t predictive
- * densities, the same recursion as
- * {@link OnlineChangePointForecastStateIndicator}. The prior (mean 0, mean
- * precision 1, shape 2, scale 1) assumes standardized observations with roughly
- * unit variance, such as {@link StandardizedReturnIndicator}, which the
- * {@link BarSeries} constructor uses on close prices. The defaults are an
- * expected run length of 100 bars, a maximum run length of 500 and a recent
- * window of 10 bars.
+ * 该过滤器使用恒定的风险水平 {@code 1 / expectedRunLength}，在 {@code maximumRunLength}
+ * 期间保持运行长度不变，并且将每个运行用一个正态-逆伽马共轭先验和学生t 分布预测密度进行建模，这与
+ * {@link OnlineChangePointForecastStateIndicator} 的递归方式相同。 前面的数据（平均值 0，平均精度
+ * 1，形状 2，规模 1）假设标准化观测值具有大致单位方差，例如
+ * {@link StandardizedReturnIndicator}，{@link BarSeries} 构造方法就使用这种数据来处理收盘价。
+ * 默认情况下，预期的运行长度为 100 根 K 线，最大运行长度为 500 根 K 线，最近的时间窗口为 10 根 K 线。
  *
  * <p>
- * Values are {@code NaN} until 20 consecutive valid observations have been seen
- * ({@code observation warm-up + 19} bars). An undefined observation resets the
- * filter, and the 20-observation warm-up starts again.
+ * 在连续观察到 20 个有效观测值后，数值将变为 {@code NaN}（{@code observation warm-up + 19}K
+ * 线）。未定义的观测值会重置过滤器，而 20 个观测值的预热过程将重新开始。
  *
  * <p>
- * Each bar costs O({@code maximumRunLength}) for sequential reads. Unlike
- * {@link OnlineChangePointForecastStateIndicator}, which caches the full
- * posterior of every bar, this indicator keeps only the latest posterior plus a
- * checkpoint every 256 bars, so memory per bar stays small on long 1h
- * histories. Random reads replay from the nearest checkpoint. The posterior
- * depends on every observation since the filter last reset, so on a bounded
- * series it carries state computed from bars that were since removed; a replay
- * that needs removed bars restarts the filter at the first retained bar.
+ * 每根 K 线在连续读取时的成本为O({@code maximumRunLength})。 与
+ * {@link OnlineChangePointForecastStateIndicator} 不同，后者会缓存每根 K
+ * 线的完整后验分布，这个指标仅保留最新的后验分布以及每 256 根 K 线后的检查点，因此在长达 1 小时的历史数据中，每根 K 线的内存占用较小。
+ * 从最近的检查点重新读取随机数据。 自过滤器上次重置以来，后验分布取决于每一个观测值。因此，在有界序列中，后验分布包含了自那时起已被移除的 K
+ * 线所计算出的状态；需要移除重放时，过滤器会在第一个保留的 K 线处重新开始。
  *
  * <p>
- * The retained posteriors are tied to the history revision of every series the
- * observations read. When a published bar change reaches an index the filter
- * already consumed, the posteriors from that index onward are discarded and
- * rebuilt from an earlier one. A head advance keeps them unless the source
- * graph reanchors to the retained window, which restarts the filter. The
- * posterior of the terminal bar is never retained, so updates to a forming bar
- * replay at most one step. A replay during which the consumed history or a
- * retained head changed returns a transient {@code NaN} and keeps no state.
+ * 保留的后验与每个序列的观察结果所读取的历史修订相关联。 当已发布的 K 线变化达到某个索引时，该索引之前的过滤数据将被丢弃，并从更早的索引开始重新构建。
+ * 如果源图表重新锚定在保留的窗口上，那么头部的上升趋势将继续保持，这会重新启动过滤器。 尾期的 K 线不会保留，因此对正在形成的 K
+ * 线的更新最多只会重复一步。 重放过程中，如果已消耗的历史数据或保留的头部数据发生变化，会返回一个临时的 {@code NaN}，并且不会保留任何状态。
  *
  * @see <a href="https://arxiv.org/abs/0710.3742">Adams and MacKay, Bayesian
- *      Online Changepoint Detection</a>
+ *      在线变点检测</a>
  * @since 0.30.2
  */
 @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Fail-fast parameter validation is a documented constructor contract; subclassing remains supported.")
 public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
 
-    /** Default expected run length (inverse of the constant hazard). */
+    /** 默认的预期运行长度（恒定危险度的倒数）。 */
     public static final double DEFAULT_EXPECTED_RUN_LENGTH = 100d;
 
-    /** Default largest retained run length. */
+    /** 默认保留最大运行长度。 */
     public static final int DEFAULT_MAXIMUM_RUN_LENGTH = 500;
 
-    /** Default exclusive run-length bound of a "recent" change point. */
+    /** “最近”变化点的默认独占运行长度限制。 */
     public static final int DEFAULT_RECENT_RUN_LENGTH = 10;
 
-    /** Consecutive valid observations required before values are published. */
+    /** 在数值发布之前，需要连续有效的观测数据。 */
     static final int MINIMUM_OBSERVATION_COUNT = 20;
 
-    /** Distance between retained posterior checkpoints. */
+    /** 保留的后验检查点之间的距离。 */
     static final int CHECKPOINT_INTERVAL = 256;
 
     private final Indicator<Num> observationIndicator;
@@ -96,22 +82,21 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
     private final int recentRunLength;
     private final transient ChangePointPosterior posterior;
     private final transient Object filterLock = new Object();
-    // Guarded by filterLock.
+    // 由 filterLock 保护。
     private final transient TreeMap<Integer, ChangePointPosterior.Frame> checkpoints = new TreeMap<>();
     private transient int cursorIndex = -1;
     private transient ChangePointPosterior.Frame cursorFrame;
-    // Every series the observations read, this indicator's own first.
+    // 每个系列中的观测数据，都是该指标自身的第一个结果。
     private final transient BarSeries[] sourceSeries;
-    // Guarded by filterLock, one entry per source series.
+    // 由 filterLock 保护，每个源序列对应一个条目
     private final transient long[] sourceRevisions;
     private final transient int[] sourceBeginIndexes;
     private final transient int[] sourceEndIndexes;
 
     /**
-     * Creates change-point probability of standardized close-price returns with
-     * default settings.
+     * 创建具有默认设置的标准化收盘价-价格收益率的变点概率。
      *
-     * @param series bar series
+     * @param series K 线序列
      * @since 0.30.2
      */
     public ChangePointProbabilityIndicator(BarSeries series) {
@@ -119,10 +104,9 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates change-point probability of standardized observations with default
-     * settings.
+     * 以默认设置创建标准化观测值的变化点概率。
      *
-     * @param observationIndicator observations with roughly unit variance
+     * @param observationIndicator 具有大致单位方差的观测值
      * @since 0.30.2
      */
     public ChangePointProbabilityIndicator(Indicator<Num> observationIndicator) {
@@ -130,15 +114,12 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates change-point probability of standardized observations.
+     * 创建标准化观测值的变点概率。
      *
-     * @param observationIndicator observations with roughly unit variance
-     * @param expectedRunLength    expected bars between change points (finite,
-     *                             greater than 1)
-     * @param maximumRunLength     largest retained run length (in
-     *                             {@code [recentRunLength, 10000]})
-     * @param recentRunLength      exclusive run-length bound counted as a recent
-     *                             change point (at least 1)
+     * @param observationIndicator 具有大致单位方差的观测值
+     * @param expectedRunLength    变化点之间的预期 K 线（有限，大于 1）
+     * @param maximumRunLength     最大的保留长度（以 {@code [recentRunLength, 10000]} 为单位）
+     * @param recentRunLength      独立运行长度限制被视为最近的变化点（至少 1 次）。
      * @since 0.30.2
      */
     public ChangePointProbabilityIndicator(Indicator<Num> observationIndicator, double expectedRunLength,
@@ -215,29 +196,27 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
         for (int runLength = 0; runLength <= lastRecentRunLength; runLength++) {
             probability += Math.exp(frame.logProbabilities[runLength]);
         }
-        // The posterior lives in primitive log space; Num has no log-sum-exp.
+        // 后验分布位于原始对数空间中；Num 没有对数-和-指数运算。
         Num value;
         try {
             value = getBarSeries().numFactory().numOf(Math.max(0d, Math.min(1d, probability)));
         } catch (ArithmeticException exception) {
-            // A factory whose rounding forbids inexact results cannot represent it.
+            // 一个由于四舍五入方式导致结果不精确的生产厂无法代表此检测器。
             return NaN.NaN;
         }
         return Num.isFinite(value) ? value : NaN.NaN;
     }
 
     /**
-     * Rolls the filter forward to {@code index} from the newest usable retained
-     * posterior (the cursor or a checkpoint) or from the first retained bar.
+     * 将过滤器向前滚动至 {@code index}，从最新的可用保留的后部（光标或检查点）或第一个保留的 K 线开始。
      *
-     * @return the posterior after {@code index}, or {@code null} when a transient
-     *         observation or a concurrent history change stopped the replay
+     * @return 在 {@code index} 之后，或者在 {@code null} 之后，当一次性的观察或同时发生的历史变化停止了重放过程。
      */
     private ChangePointPosterior.Frame advanceTo(int index) {
         BarSeries series = getBarSeries();
         boolean reanchored = false;
         for (int i = 0; i < sourceSeries.length; i++) {
-            // Dependency series share absolute indexes with this one.
+            // 依赖系列与这个系列共享绝对索引。
             BarSeries.BarSeriesChangeSnapshot change = sourceSeries[i].getBarSeriesChangeSnapshot(sourceRevisions[i]);
             discardChangedState(change.earliestChangedIndex(), sourceEndIndexes[i]);
             sourceEndIndexes[i] = sourceSeries[i].getEndIndex();
@@ -254,13 +233,13 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
             replayBeginIndex = Math.max(replayBeginIndex, sourceBeginIndex);
         }
         if (reanchored) {
-            // A source that reanchors to the retained window breaks the chain.
+            // 一个源被重新固定在保留的窗口中，从而打破了链条。
             checkpoints.clear();
             cursorFrame = null;
             cursorIndex = -1;
         }
         int endIndex = series.getEndIndex();
-        // A pruned index reads the first retained bar.
+        // 修剪后的索引会读取第一个保留的 K 线
         int target = Math.max(index, beginIndex);
         checkpoints.headMap(beginIndex - 1).clear();
         if (cursorFrame != null && cursorIndex + 1 < beginIndex) {
@@ -287,8 +266,7 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
             from = cursorIndex + 1;
         }
 
-        // A terminal bar can change without a revision change, so only frames
-        // below every source series' terminal bar are retained.
+        // 终端栏可以在不进行修订的情况下进行更改，因此只有每个源系列终端栏以下的框架才会被保留。
         int retainableEnd = endIndex - 1;
         for (BarSeries source : sourceSeries) {
             retainableEnd = Math.min(retainableEnd, source.getEndIndex() - 1);
@@ -299,7 +277,7 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
         ChangePointPosterior.Frame newCursorFrame = null;
         for (int step = from; step <= target; step++) {
             if (!frame.isAvailable() && step - replayBeginIndex < sourceUnstableBars) {
-                // A new seed waits for the source warm-up without reading it.
+                // 一个新的种子在等待源代码的预热，但不读取它。
                 frame = ChangePointPosterior.Frame.unavailable();
             } else {
                 Num value;
@@ -327,8 +305,7 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
 
         for (int i = 0; i < sourceSeries.length; i++) {
             if (sourceSeries[i].getBeginIndex() != sourceBeginIndexes[i]) {
-                // The head moved during the replay, so a pruned read may have
-                // returned a later bar.
+                // 在回放过程中，头部发生了移动，因此经过修剪后的读取结果可能会返回到较晚的 K 线。
                 return null;
             }
             if (sourceRevisions[i] >= 0L) {
@@ -349,7 +326,7 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Drops retained posteriors that consumed history changed at or after an index.
+     * 保留那些在索引点或之后改变历史的后期数据。
      */
     private void discardChangedState(int earliestChangedIndex, int previousEndIndex) {
         if (earliestChangedIndex < 0) {
@@ -358,8 +335,7 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
         boolean retainsState = cursorFrame != null || !checkpoints.isEmpty();
         if (retainsState && earliestChangedIndex <= previousEndIndex
                 && !sourceCanReconstructInputAt(earliestChangedIndex)) {
-            // A replay from the edit would mix truncated source values with a
-            // full-history prefix, so the posterior restarts at the retained head.
+            // 来自编辑的重放会将截断的源值与完整的历史前缀混合在一起，因此后验值会在保留的头部重新开始。
             checkpoints.clear();
             cursorFrame = null;
             cursorIndex = -1;
@@ -388,7 +364,7 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the observation source
+     * @return 观测源
      * @since 0.30.2
      */
     public Indicator<Num> getObservationIndicator() {
@@ -396,7 +372,7 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return expected bars between change points
+     * @return 变化点之间的预期 K 线
      * @since 0.30.2
      */
     public double getExpectedRunLength() {
@@ -404,7 +380,7 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the largest retained run length
+     * @return 最大的保留长度
      * @since 0.30.2
      */
     public int getMaximumRunLength() {
@@ -412,7 +388,7 @@ public class ChangePointProbabilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the exclusive run-length bound counted as a recent change point
+     * @return exclusive run-length bound 被视为最近的变化点
      * @since 0.30.2
      */
     public int getRecentRunLength() {

@@ -16,12 +16,9 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Abstract base class for indicators that rely on the volume-weighted average
- * price (VWAP) window.
+ * 依赖于成交量加权平均价格（VWAP）窗口的指标的基础类目。
  * <p>
- * Implementations define the window start index (for example a rolling window
- * or an anchor that resets after notable events) and this class performs the
- * shared weighted aggregation with appropriate NaN propagation.
+ * 实现部分定义了窗口起始索引（例如滚动窗口或在重要事件后重置的锚点），并且该类执行了具有适当 NaN 传播的共享加权聚合。
  *
  * @since 0.19
  */
@@ -39,7 +36,7 @@ public abstract class AbstractVWAPIndicator extends CachedIndicator<Num> {
     private transient int rollingUpdates;
 
     /**
-     * Creates a new AbstractVWAPIndicator instance.
+     * 创建一个新的 AbstractVWAPIndicator 实例。
      */
     protected AbstractVWAPIndicator(Indicator<Num> priceIndicator, Indicator<Num> volumeIndicator) {
         super(priceIndicator, volumeIndicator);
@@ -50,7 +47,7 @@ public abstract class AbstractVWAPIndicator extends CachedIndicator<Num> {
     abstract AbstractVWAPIndicator copy();
 
     /**
-     * Calculates the indicator value at the requested index.
+     * 在请求的索引处计算指标值。
      */
     @Override
     protected final Num calculate(int index) {
@@ -58,7 +55,7 @@ public abstract class AbstractVWAPIndicator extends CachedIndicator<Num> {
             return NaN.NaN;
         }
         int startIndex = getWindowStartIndex(index);
-        // A window start resolved from a transient read is provisional.
+        // 从临时读取中得到的窗口开始时间是暂定的。
         if (startIndex > index || isResultTransient()) {
             return NaN.NaN;
         }
@@ -70,10 +67,10 @@ public abstract class AbstractVWAPIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Maps the aggregated VWAP values to the indicator output.
+     * 将聚合的 VWAP 数值映射到指标输出中。
      *
-     * @param values aggregated VWAP values
-     * @return indicator value for the aggregation
+     * @param values 聚合的 VWAP 值
+     * @return 聚合的指标值
      *
      * @since 0.19
      */
@@ -82,10 +79,10 @@ public abstract class AbstractVWAPIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the inclusive window start index for the given index.
+     * 返回给定索引的包含窗口起始索引。
      *
-     * @param index the current bar index
-     * @return the inclusive start index of the VWAP window
+     * @param index 当前 K 线索引
+     * @return VWAP 窗口的包含起始索引
      *
      * @since 0.19
      */
@@ -99,23 +96,22 @@ public abstract class AbstractVWAPIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Implementations must resolve the inclusive window start index for the
-     * provided bar index. The returned index may be prior to the bar series begin
-     * index; the {@link #getWindowStartIndex(int)} helper will clamp it as needed.
+     * 实现必须确定所提供的 K 线索引对应的包含性窗口起始索引。返回的索引可能位于 K
+     * 线序列起始索引之前；{@link #getWindowStartIndex(int)} 辅助工具将根据需要对其进行限制。
      *
-     * @param index the current bar index
-     * @return the inclusive start index of the VWAP window before clamping
+     * @param index 当前 K 线索引
+     * @return 限制前，VWAP 窗口的包含起始索引
      *
      * @since 0.19
      */
     protected abstract int resolveWindowStartIndex(int index);
 
     /**
-     * Collects the weighted aggregation for the requested range.
+     * 收集所请求范围内的加权聚合数据。
      *
-     * @param startIndex inclusive window start
-     * @param endIndex   inclusive window end
-     * @return aggregation data
+     * @param startIndex 包含窗口开始
+     * @param endIndex   包含窗口结束时间
+     * @return 聚合数据
      *
      * @since 0.19
      */
@@ -255,7 +251,7 @@ public abstract class AbstractVWAPIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Aggregated VWAP values used by derived indicators.
+     * 派生指标所使用的聚合 VWAP 值。
      */
     protected static final class VWAPValues {
 
@@ -266,14 +262,14 @@ public abstract class AbstractVWAPIndicator extends CachedIndicator<Num> {
         private final boolean valid;
 
         /**
-         * Implements invalid.
+         * 实现无效
          */
         private static VWAPValues invalid(NumFactory factory) {
             return new VWAPValues(NaN.NaN, NaN.NaN, NaN.NaN, factory, false);
         }
 
         /**
-         * Implements empty.
+         * 实现为空。
          */
         private static VWAPValues empty(NumFactory factory) {
             return new VWAPValues(NaN.NaN, NaN.NaN, NaN.NaN, factory, false);
@@ -294,42 +290,42 @@ public abstract class AbstractVWAPIndicator extends CachedIndicator<Num> {
         }
 
         /**
-         * Returns whether valid.
+         * 返回是否有效
          */
         public boolean isValid() {
             return valid;
         }
 
         /**
-         * Implements as na n.
+         * 实现为 na n。
          */
         public Num asNaN() {
             return NaN.NaN;
         }
 
         /**
-         * Implements mean.
+         * 实现均值
          */
         public Num mean() {
             return weightedPriceSum.dividedBy(volumeSum);
         }
 
         /**
-         * Implements weighted square mean.
+         * 采用加权平方均值算法。
          */
         public Num weightedSquareMean() {
             return weightedSquareSum.dividedBy(volumeSum);
         }
 
         /**
-         * Returns the volume sum.
+         * 返回成交量总和。
          */
         public Num getVolumeSum() {
             return volumeSum;
         }
 
         /**
-         * Returns the factory.
+         * 返回工厂数据。
          */
         public NumFactory getFactory() {
             return factory;

@@ -21,16 +21,12 @@ import java.time.Duration;
 import java.time.Instant;
 
 /**
- * A data source for BarSeries objects that can adapt to different JSON formats.
- * This class provides methods to load BarSeries data from JSON format,
- * specifically supporting multiple exchange formats such as Binance and
- * Coinbase. It uses Gson with a custom TypeAdapter to handle the
- * deserialization process. The data source can read from either an InputStream
- * or a file path.
+ * 一个可以适应不同 JSON 格式的 BarSeries 对象的数据源。 此类提供了从 JSON 格式加载 BarSeries
+ * 数据的方法，特别支持多种交易所格式，如 Binance 和 Coinbase。它使用 Gson 以及自定义的 TypeAdapter
+ * 来处理反序列化过程。数据来源可以来自 InputStream 或文件路径。
  * <p>
- * Implements {@link BarSeriesDataSource} to support domain-driven loading by
- * ticker, interval, and date range. Searches for JSON files matching the
- * specified criteria in the classpath.
+ * 实现 {@link BarSeriesDataSource} 功能，以支持通过 ticker、间隔和日期范围进行领域驱动加载。在类路径中搜索符合指定条件的
+ * JSON 文件。
  *
  * @since 0.19
  */
@@ -41,15 +37,14 @@ public class JsonFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource
     private static final Logger LOG = LogManager.getLogger(JsonFileBarSeriesDataSource.class);
 
     /**
-     * Creates a new JsonFileBarSeriesDataSource with no source prefix.
+     * 创建一个新的 JsonFileBarSeriesDataSource，不添加源前缀。
      */
     public JsonFileBarSeriesDataSource() {
         super("");
     }
 
     /**
-     * Default instance for backward compatibility with static method calls. Use
-     * this instance when migrating from static methods to instance methods.
+     * 为了与静态方法调用兼容，提供了默认实例。在从静态方法迁移到实例方法时，应使用此实例。
      */
     public static final JsonFileBarSeriesDataSource DEFAULT_INSTANCE = new JsonFileBarSeriesDataSource();
 
@@ -62,13 +57,11 @@ public class JsonFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource
     protected BarSeries searchAndLoadFile(String ticker, String intervalStr, String sourcePrefix,
             String startDateTimeStr, String endDateTimeStr, String startDateStr, String endDateStr, Duration interval,
             Instant start, Instant end) {
-        // Try with exchange prefixes (Coinbase-, Binance-)
-        // NOTE: All branches must call filterSeriesByDateRange() to ensure data is
-        // filtered
-        // to the requested date range, even when files contain broader date ranges.
+        // 尝试使用交易所前缀（如 Coinbase-、Binance-）。注意：所有分支必须调用
+        // filterSeriesByDateRange()，以确保数据仅过滤到所请求的日期范围内，即使文件包含更广泛的日期范围也是如此。
         String[] exchangePrefixes = { "Coinbase-", "Binance-" };
         for (String exchange : exchangePrefixes) {
-            // Try exact pattern with interval-appropriate format:
+            // 采用适合间隔格式的精确模式：
             // {Exchange}-{ticker}-{interval}-{startDateTime}_{endDateTime}.json
             String pattern = exchange + ticker.toUpperCase() + "-" + intervalStr + "-" + startDateTimeStr + "_"
                     + endDateTimeStr + ".json";
@@ -77,9 +70,7 @@ public class JsonFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource
                 return filterSeriesByDateRange(series, start, end);
             }
 
-            // Fallback to date-only format for existing files
-            // NOTE: Date-only format may match files with broader date ranges, so filtering
-            // is required
+            // 对现有文件采用仅日期格式注意：仅日期格式可能与日期范围更广的文件相匹配，因此需要进行过滤处理
             String patternDateOnly = exchange + ticker.toUpperCase() + "-" + intervalStr + "-" + startDateStr + "_"
                     + endDateStr + ".json";
             series = loadFromSource(patternDateOnly);
@@ -88,7 +79,7 @@ public class JsonFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource
             }
         }
 
-        // Try without exchange prefix as fallback (for generic JSON files)
+        // 不要使用交换前缀，作为通用 JSON 文件的回退选项
         String pattern = ticker.toUpperCase() + "-" + intervalStr + "-" + startDateTimeStr + "_" + endDateTimeStr
                 + ".json";
         BarSeries series = loadFromSource(pattern);
@@ -96,9 +87,7 @@ public class JsonFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource
             return filterSeriesByDateRange(series, start, end);
         }
 
-        // Fallback to date-only format
-        // NOTE: Date-only format may match files with broader date ranges, so filtering
-        // is required
+        // 采用仅日期格式注意：仅日期格式可能与日期范围更广的文件相匹配，因此需要进行筛选
         String patternDateOnly = ticker.toUpperCase() + "-" + intervalStr + "-" + startDateStr + "_" + endDateStr
                 + ".json";
         series = loadFromSource(patternDateOnly);
@@ -120,7 +109,7 @@ public class JsonFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource
     }
 
     /**
-     * Internal implementation for loading from a file.
+     * 从文件加载数据的内部实现
      */
     private BarSeries loadFromSource(String source) {
         if (source == null || source.trim().isEmpty()) {
@@ -129,12 +118,12 @@ public class JsonFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource
         try (FileInputStream fis = new FileInputStream(source)) {
             return loadFromStream(fis);
         } catch (UncheckedIOException e) {
-            // A local file that exists but fails mid-read is an I/O failure;
-            // preserve that classification instead of masking it as missing.
+            // 一个本地文件存在但读取过程中出现失败，属于I/O 故障；
+            // 保留该分类，而不是将其隐藏为缺失项。
             LOG.debug("Unable to read bars from JSON file: {}", source, e);
             throw e;
         } catch (Exception e) {
-            // Try as classpath resource
+            // 尝试作为类路径资源
             InputStream resourceStream = JsonFileBarSeriesDataSource.class.getClassLoader().getResourceAsStream(source);
             if (resourceStream != null) {
                 try (resourceStream) {
@@ -152,10 +141,9 @@ public class JsonFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource
     }
 
     /**
-     * Internal implementation for loading from InputStream.
+     * 从 InputStream 加载的内部实现。
      * <p>
-     * This method fully consumes the stream but does not close it, as per the
-     * interface contract. The caller is responsible for closing the stream.
+     * 根据接口协议，此方法会完全消耗流资源，但不会关闭它。调用方有责任关闭该流。
      */
     private BarSeries loadFromStream(InputStream inputStream) {
         if (inputStream == null) {
@@ -163,9 +151,7 @@ public class JsonFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource
             return null;
         }
 
-        // Read the stream fully into a String without closing it
-        // This ensures we fully consume the stream while respecting the contract
-        // that the caller is responsible for closing it
+        // 将流完全读取到字符串中，而不关闭它。这确保了我们完全消耗了流，同时遵守了调用者负责关闭流的约定。
         String jsonContent;
         try {
             jsonContent = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
@@ -174,7 +160,7 @@ public class JsonFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource
             throw new UncheckedIOException("Unable to read bar data from input stream.", e);
         }
 
-        // Parse the JSON content from the String
+        // 解析字符串中的 JSON 内容
         try (JsonReader reader = new JsonReader(new java.io.StringReader(jsonContent))) {
             return TYPEADAPTER_GSON.fromJson(reader, BarSeries.class);
         } catch (Exception e) {

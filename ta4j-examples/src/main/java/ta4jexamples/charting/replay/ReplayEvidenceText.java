@@ -10,12 +10,10 @@ import ta4jexamples.charting.replay.ReplayFrame.Pivot;
 import ta4jexamples.charting.replay.ReplayFrame.Rule;
 
 /**
- * Renders the text view of a {@link ReplayFrame}.
+ * 渲染 {@link ReplayFrame} 的文本视图。
  *
  * <p>
- * The text is a pure function of the frame, so it lists exactly the pivots,
- * candidates and rule results the chart draws, plus the ones the overlay cap
- * left out.
+ * 该文本是框架的纯函数，因此它准确列出了图表所绘制的转折点、候选点和规则结果，以及叠加帽未包含的那些结果。
  */
 final class ReplayEvidenceText {
 
@@ -23,8 +21,8 @@ final class ReplayEvidenceText {
     }
 
     /**
-     * @param frame the frame
-     * @return multi-line evidence text ending in the frame digest
+     * @param frame 框架
+     * @return 以框架摘要结尾的多行证据文本
      */
     static String render(final ReplayFrame frame) {
         final StringBuilder out = new StringBuilder();

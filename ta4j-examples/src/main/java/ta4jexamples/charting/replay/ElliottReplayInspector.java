@@ -23,16 +23,12 @@ import ta4jexamples.charting.replay.ReplaySession.TimelineEntry;
 import ta4jexamples.charting.workflow.ChartWorkflow;
 
 /**
- * Replays the as-of Elliott state recorded by a research run, one bar at a
- * time.
+ * 逐条重放由研究运行记录的艾略特状态，一次一条。
  *
  * <p>
- * The tool reads a {@code elliott-research-run/1} directory (see the Elliott
- * research section of {@code ta4j-core/README.md}), opens the trace behind one
- * {@code comparisons.csv} key and shows what was knowable at each recorded bar:
- * confirmed pivots, every retained candidate with its rule results, and the bar
- * on which each pivot became confirmed. It never recomputes a count, never
- * fetches data and never writes into the run directory.
+ * 该工具会读取 {@code elliott-research-run/1} 目录中的数据（参见 {@code ta4j-core/README.md}
+ * 中的艾略特研究部分），打开位于 {@code comparisons.csv} 键后的记录，并在每个记录的时间点上显示可识别的信息：
+ * 已确认的枢轴点，每个保留的候选者及其规则结果，以及每个枢轴点被确认时的 K 线。它不会重新计算计数，也不会获取数据或写入运行目录。
  *
  * <pre>
  * ElliottReplayInspector &lt;runDir&gt; --key &lt;comparison key&gt;
@@ -42,12 +38,10 @@ import ta4jexamples.charting.workflow.ChartWorkflow;
  *     [--interactive] [--display]
  * </pre>
  *
- * Commands: {@code seek <bar|instant>}, {@code next}/{@code prev} (adjacent
- * recorded bar), {@code tnext}/{@code tprev} (next/previous bar where the
- * recorded state changed), {@code candidates}, {@code select <key|#>},
- * {@code follow <key>} (keep a key selected across bars), {@code clear},
- * {@code history [key]}, {@code show}, {@code export}, {@code help},
- * {@code quit}.
+ * 命令：{@code seek <bar|instant>}, {@code next}/{@code prev}（相邻的记录 K
+ * 线），{@code tnext}/{@code tprev}（记录状态发生变化的下一个/上一根 K
+ * 线），{@code candidates}，{@code select <key|#>}，{@code follow <key>}（在 K
+ * 线之间保持选中状态），{@code clear}，{@code history [key]}，{@code show}，{@code export}，{@code help}，{@code quit}。
  *
  * @since 0.27.1
  */
@@ -76,9 +70,9 @@ public final class ElliottReplayInspector {
     }
 
     /**
-     * Command line entry point.
+     * 命令行输入点。
      *
-     * @param args see class documentation
+     * @param args 查看类文档
      */
     public static void main(final String[] args) {
         final int status = run(args, System.in, System.out, System.err);
@@ -88,14 +82,13 @@ public final class ElliottReplayInspector {
     }
 
     /**
-     * Runs the inspector with explicit streams.
+     * 以明确的流运行检查器。
      *
-     * @param args command-line arguments
-     * @param in   stream read in {@code --interactive} mode
-     * @param out  receives evidence text and command results
-     * @param err  receives usage and error messages
-     * @return {@code 0} on success, {@code 1} for a usage error, {@code 2} when the
-     *         artifact or a command is invalid
+     * @param args 命令行参数
+     * @param in   以 {@code --interactive} 模式进行流式读取
+     * @param out  接收证据文本和命令结果
+     * @param err  接收使用信息和错误信息
+     * @return {@code 0} 表示成功，{@code 1} 表示使用错误，{@code 2} 表示工具或命令无效
      */
     public static int run(final String[] args, final InputStream in, final PrintStream out, final PrintStream err) {
         final Options options;
@@ -184,7 +177,7 @@ public final class ElliottReplayInspector {
         }
     }
 
-    /** @return {@code false} when the session should end. */
+    /** @return {@code false} 表示会话应结束的时间。 */
     private boolean execute(final String line) {
         final String trimmed = line.trim();
         if (trimmed.isEmpty()) {
@@ -260,7 +253,7 @@ public final class ElliottReplayInspector {
     }
 
     /**
-     * Writes the JSON, text and image of the current frame to the output directory.
+     * 将当前帧的 JSON、文本和图像写入输出目录。
      */
     private void export() {
         final Path directory = resolveOutputDirectory();
@@ -287,10 +280,8 @@ public final class ElliottReplayInspector {
     }
 
     /**
-     * Resolves {@code --out} to the directory the frame files really land in,
-     * following every symbolic link and {@code ..} the way the file system does,
-     * and refuses one that is, or lies inside, the replayed run. The returned path
-     * is the one written to, so the check covers exactly the files created.
+     * 将 {@code --out} 解析为框架文件实际存放的目录，遵循所有符号链接，并遵循文件系统的处理方式；而 {@code ..}
+     * 则按照文件系统的方式进行处理，同时拒绝那些位于重放运行过程中的目录。返回的路径是实际写入的路径，因此检查完全涵盖了所有被创建的文件。
      */
     private Path resolveOutputDirectory() {
         try {
@@ -307,9 +298,7 @@ public final class ElliottReplayInspector {
     }
 
     /**
-     * Refuses to write through a symbolic link already standing at a destination
-     * file: writing would replace whatever it points at, which can be a file of the
-     * replayed run.
+     * 拒绝通过已经存在于目标文件中的符号链接进行写入：写入操作将替换该链接所指向的内容，而该内容可能是重放运行的记录文件。
      */
     private static void rejectLinkedDestinations(final Path... destinations) {
         for (final Path destination : destinations) {
@@ -321,11 +310,8 @@ public final class ElliottReplayInspector {
     }
 
     /**
-     * Writes {@code content} to a destination created anew. An existing file is
-     * removed first so that a hard link standing at the destination, which shares
-     * its content with a file of the replayed run, is replaced instead of being
-     * truncated in place. Creation is exclusive, so a symbolic link planted after
-     * the removal fails the export instead of being written through.
+     * 将 {@code content}
+     * 写入到新创建的目标位置。首先会删除现有的文件，以便在与重放运行的文件内容共享的目标位置处建立硬链接，而不是直接截断该文件。该操作是独占式的，因此在删除后建立的符号链接在导出时失败，而不是正常写入。
      */
     static void writeFresh(final Path destination, final String content) throws IOException {
         Files.deleteIfExists(destination);
@@ -333,7 +319,7 @@ public final class ElliottReplayInspector {
                 StandardOpenOption.WRITE);
     }
 
-    /** JPEG counterpart of {@link #writeFresh(Path, String)}. */
+    /** {@link #writeFresh(Path, String)} 的 JPEG 对应项。 */
     static void writeFresh(final Path destination, final JFreeChart chart) throws IOException {
         Files.deleteIfExists(destination);
         try (final var output = Files.newOutputStream(destination, StandardOpenOption.CREATE_NEW,
@@ -343,10 +329,8 @@ public final class ElliottReplayInspector {
     }
 
     /**
-     * Returns {@code path} with every symbolic link of its longest existing prefix
-     * resolved, followed by the components that do not exist yet. {@code path} must
-     * not be normalized beforehand: a {@code ..} after a symbolic link steps out of
-     * the link's target, not out of the directory holding the link.
+     * 返回 {@code path}，同时解析其最长现有前缀的所有符号链接，接着是尚未存在的组件。{@code path}
+     * 在解析之前不得被规范化：{@code ..} 在符号链接脱离其目标后，仍保留在存储该链接的目录中。
      */
     private static Path realPathThroughExistingAncestor(final Path path) throws IOException {
         Path existing = path;
@@ -378,7 +362,7 @@ public final class ElliottReplayInspector {
         }
     }
 
-    /** Parsed command line. */
+    /** 解析的命令行。 */
     private static final class Options {
         private Path runDirectory;
         private String key;

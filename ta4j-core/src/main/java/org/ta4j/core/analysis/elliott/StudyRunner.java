@@ -25,20 +25,16 @@ import org.ta4j.core.analysis.elliott.swing.SwingDetector;
 import org.ta4j.core.analysis.elliott.swing.SwingPivotType;
 
 /**
- * Package-private, protocol-agnostic Phase 3 study engine.
+ * 包级私有，协议无关的第 3 阶段研究引擎。
  *
  * <p>
- * The caller supplies the detector, grammars, and relationship rules. The
- * runner only evaluates bars inside the supplied locked partitions and never
- * consults truth anchors or a runtime registry. The confirmation-aware kernel
- * is always evaluated through an as-of view.
+ * 调用者提供检测器、语法和关系规则。运行者仅评估在提供的锁定区域内的 K
+ * 线，从不查询真实锚点或运行时注册表。具有确认意识的内核始终通过“截至当前”的视角进行评估。
  * </p>
  *
  * <p>
- * Real-data execution is intentionally caller-owned: load a classpath or
- * file-backed {@link BarSeries} in the examples/test data plane, then invoke
- * {@link #evaluateAndWrite(String, BarSeries, int, int, Path)}. This core test
- * scope does not download or fabricate market data.
+ * 实际数据的执行是故意由调用者控制的：在示例/测试数据平面中加载一个类路径或文件支持的 {@link BarSeries}，然后调用
+ * {@link #evaluateAndWrite(String, BarSeries, int, int, Path)}。这个核心测试范围不会下载或生成市场数据。
  * </p>
  *
  * @since 0.25.1
@@ -46,9 +42,7 @@ import org.ta4j.core.analysis.elliott.swing.SwingPivotType;
 final class StudyRunner {
 
     /**
-     * Provenance token for the in-kernel default configuration. This is NOT a
-     * content hash: the frozen protocol test resource pins its own fingerprint.
-     * Reports must never fake a digest.
+     * 在内核默认配置中使用的来源令牌。这不是内容哈希：冻结协议测试资源会记录其自身的指纹。 报告绝不能伪造摘要
      */
     private static final String DEFAULT_FINGERPRINT = "in-kernel-default-unpinned";
 
@@ -84,20 +78,17 @@ final class StudyRunner {
     }
 
     /**
-     * Creates a runner preloaded with the preregistered classical relationship
-     * ladder (three hard rules plus protocol-configured wave-5 divergence momentum)
-     * over the motive and cycle grammars.
+     * 创建一个预加载了预注册的经典关系阶梯的 Runner（三个硬性规则加上协议配置的波 5 发散动量），应用于推动浪和循环语法。
      *
      * <p>
-     * This is the package-private execution surface for the frozen test-plane
-     * harness. The rule and grammar types stay internal to this package.
+     * 这是冻结测试平台工具包专用的执行界面。规则和语法类型属于该工具包的内部内容。
      * </p>
      *
-     * @param detectorFactory      primary detector supplier
-     * @param wave5MomentumFactory per-series momentum indicator factory
-     * @param configuration        locked study configuration
-     * @param declaredAblationSet  protocol-declared frozen ablation labels
-     * @return runner bound to the supplied configuration
+     * @param detectorFactory      主要检测器供应商
+     * @param wave5MomentumFactory 每序列动量指标工厂
+     * @param configuration        锁定研究配置
+     * @param declaredAblationSet  协议声明的冻结消融标签
+     * @return 与提供的配置相关的运行器限制；
      * @since 0.25.1
      */
     static StudyRunner frozenPreregistered(final Supplier<SwingDetector> detectorFactory,
@@ -112,26 +103,26 @@ final class StudyRunner {
     }
 
     /**
-     * Evaluates the locked study over the supplied index range.
+     * 在提供的索引范围内评估已锁定的研究。
      *
-     * @param series    source bars
-     * @param fromIndex first requested index, inclusive
-     * @param toIndex   last requested index, inclusive
-     * @return immutable study report
+     * @param series    源 K 线
+     * @param fromIndex 第一个被请求的索引，包括在内
+     * @param toIndex   最后一次请求的索引，包括在内
+     * @return 不可修改的研究报告
      */
     StudyReport evaluate(final BarSeries series, final int fromIndex, final int toIndex) {
         return evaluate("series", series, fromIndex, toIndex);
     }
 
     /**
-     * Evaluates and persists one named asset as one deterministic JSON report.
+     * 评估并持续跟踪一个名为资产的确定性 JSON 报告。
      *
-     * @param assetId   report asset identifier
-     * @param series    source bars
-     * @param fromIndex first requested index, inclusive
-     * @param toIndex   last requested index, inclusive
-     * @param path      caller-selected output path
-     * @return the report written to {@code path}
+     * @param assetId   报告资产标识符
+     * @param series    源 K 线
+     * @param fromIndex 第一个被请求的索引，包括在内
+     * @param toIndex   最后一次请求的索引，包括在内
+     * @param path      调用者选定的输出路径
+     * @return 提交给 {@code path} 的报告
      */
     StudyReport evaluateAndWrite(final String assetId, final BarSeries series, final int fromIndex, final int toIndex,
             final Path path) {
@@ -141,14 +132,13 @@ final class StudyRunner {
     }
 
     /**
-     * Evaluates one named asset. The name is carried into the report so transfer
-     * assets remain separately identifiable and are never merged with BTC.
+     * 评估一个名为资产的状况。该名称被记录在报告中，因此不同的转移资产可以分别识别，并且永远不会与 BTC 合并。
      *
-     * @param assetId   report asset identifier
-     * @param series    source bars
-     * @param fromIndex first requested index, inclusive
-     * @param toIndex   last requested index, inclusive
-     * @return immutable study report
+     * @param assetId   报告资产标识符
+     * @param series    源 K 线
+     * @param fromIndex 第一个被请求的索引，包括在内
+     * @param toIndex   最后一次请求的索引，包括在内
+     * @return 不可修改的研究报告
      * @since 0.25.1
      */
     StudyReport evaluate(final String assetId, final BarSeries series, final int fromIndex, final int toIndex) {
@@ -156,22 +146,19 @@ final class StudyRunner {
     }
 
     /**
-     * Evaluates one named asset while streaming every real-data observation to an
-     * optional observer.
+     * 在将每个实际数据观测值传输给可选的观察者时，评估一个名为该资产的资产。
      *
      * <p>
-     * The observer witnesses the H1, H2 ablation, competing, and detector
-     * robustness sections; null ensembles are never exported from here (see
-     * {@link #replayNullMember}). The returned report is identical with or without
-     * an observer.
+     * 观察者见证了H1、H2 的消融过程、竞争过程以及探测器的鲁棒性部分；这里的空集合永远不会被导出（参见
+     * {@link #replayNullMember}）。返回的报告与观察者存在或不存在时都是相同的。
      * </p>
      *
-     * @param assetId   report asset identifier
-     * @param series    source bars
-     * @param fromIndex first requested index, inclusive
-     * @param toIndex   last requested index, inclusive
-     * @param observer  optional observation sink, or {@code null}
-     * @return immutable study report
+     * @param assetId   报告资产标识符
+     * @param series    源 K 线
+     * @param fromIndex 第一个被请求的索引，包括在内
+     * @param toIndex   最后一次请求的索引，包括在内
+     * @param observer  可选的观测 sink，或 {@code null}
+     * @return 不可修改的研究报告
      * @since 0.25.1
      */
     StudyReport evaluate(final String assetId, final BarSeries series, final int fromIndex, final int toIndex,
@@ -180,18 +167,17 @@ final class StudyRunner {
     }
 
     /**
-     * As {@link #evaluate(String, BarSeries, int, int, StudyObserver)}, drawing
-     * every detector replay of {@code series} from {@code replays} so a caller that
-     * needs the same causal observations afterwards reuses them instead of
-     * detecting again.
+     * 如 {@link #evaluate(String, BarSeries, int, int, StudyObserver)} 所示，从
+     * {@code replays} 中重新绘制 {@code series}
+     * 的每个检测器重放，因此需要再次进行相同因果观察的调用者可以重用这些观察结果，而无需重新检测。
      *
-     * @param assetId   report asset identifier
-     * @param series    source bars
-     * @param fromIndex first requested index, inclusive
-     * @param toIndex   last requested index, inclusive
-     * @param observer  optional observation sink, or {@code null}
-     * @param replays   replay cache bound to {@code series}
-     * @return immutable study report
+     * @param assetId   报告资产标识符
+     * @param series    源 K 线
+     * @param fromIndex 第一个被请求的索引，包括在内
+     * @param toIndex   最后一次请求的索引，包括在内
+     * @param observer  可选的观测 sink，或 {@code null}
+     * @param replays   与 {@code series} 绑定的重放缓存
+     * @return 不可修改的研究报告
      * @since 0.27.1
      */
     StudyReport evaluate(final String assetId, final BarSeries series, final int fromIndex, final int toIndex,
@@ -206,9 +192,7 @@ final class StudyRunner {
         final int start = Math.max(fromIndex, series.getBeginIndex());
         final int end = Math.min(toIndex, series.getEndIndex());
         final List<StudyReport.ModeReport> h1Modes = new ArrayList<>();
-        // H1 is exactly the preregistered MOTIVE_5 topology claim; additional
-        // caller grammars belong to the competing-grammar section below and
-        // must never appear under the motive-labeled hypothesis report.
+        // H1 正是预注册的 MOTIVE_5 拓扑声明；其他调用语法属于下方的竞争语法部分，绝不得出现在推动浪标签假设报告中。
         h1Modes.add(evaluateTopologyMode(series, start, end, configuration.partitions(), detectorFactory,
                 TopologyGrammar.MOTIVE_5, "topology-only", observer,
                 realScope("h1", "topology-only", TopologyGrammar.MOTIVE_5.name(), List.of()), replays));
@@ -226,8 +210,8 @@ final class StudyRunner {
         final List<StudyReport.ModeReport> competing = new ArrayList<>();
         final Set<String> competingNames = new LinkedHashSet<>();
         if (configuration.competingModes() != null) {
-            // A frozen protocol executes exactly its declared competing set;
-            // undeclared kernel experiments stay out of the report.
+            // 一个冻结的协议会严格执行其声明的竞争集合；
+            // 未声明的内核实验不计入报告范围内。
             competingNames.addAll(configuration.competingModes());
         } else {
             for (final TopologyGrammar grammar : TopologyGrammar.values()) {
@@ -263,8 +247,7 @@ final class StudyRunner {
         final List<StudyReport.NullReport> nullReports = evaluateNulls(series, start, end);
         final StudyReport.HypothesisReport h1 = new StudyReport.HypothesisReport("H1", TopologyGrammar.MOTIVE_5.name(),
                 h1Modes);
-        // H2 modes are exactly the preregistered ablation ladder, whose first
-        // rung is already the topology-only baseline.
+        // H2 模式实际上就是预注册的消融阶梯，其第一级已经是仅基于拓扑结构的基线。
         final StudyReport.HypothesisReport h2 = new StudyReport.HypothesisReport("H2", TopologyGrammar.CYCLE_5_3.name(),
                 ablations);
         final List<StudyReport.PartitionSpec> partitionSpecs = configuration.partitions()
@@ -331,23 +314,19 @@ final class StudyRunner {
     }
 
     /**
-     * Regenerates one configured null ensemble member alone and replays it through
-     * the exact per-partition causal prefixes, index translation, and degenerate
-     * single-bar semantics of the full ensemble evaluation.
+     * 仅重新生成一个已配置的空集合成员，并通过精确的每个分区因果前缀、索引转换以及完整集合评估中的简并单条语义来重现它。
      *
      * <p>
-     * The returned per-partition metrics equal that member's entries in the full
-     * report's null section. The optional observer receives every observation of
-     * this member only; no other member is generated or exported.
+     * 返回的每个分区指标等于该成员在完整报告的空部分中的条目。可选的观察者仅接收该成员的所有观测数据；不会生成或导出其他成员的数据。
      * </p>
      *
-     * @param series      source bars
-     * @param fromIndex   first requested index, inclusive
-     * @param toIndex     last requested index, inclusive
-     * @param blockLength configured null block length
-     * @param memberIndex configured ensemble member index
-     * @param observer    optional observation sink, or {@code null}
-     * @return member metrics per null grammar and H2 ablation mode
+     * @param series      源 K 线
+     * @param fromIndex   第一个被请求的索引，包括在内
+     * @param toIndex     最后一次请求的索引，包括在内
+     * @param blockLength 配置为空的块长度
+     * @param memberIndex 配置好的集合成员索引
+     * @param observer    可选的观测 sink，或 {@code null}
+     * @return 基于空语法和H2 消融模式的成员指标
      * @since 0.25.1
      */
     List<NullMemberReplay> replayNullMember(final BarSeries series, final int fromIndex, final int toIndex,
@@ -394,8 +373,7 @@ final class StudyRunner {
     }
 
     /**
-     * Receives one null member's freshly recorded metrics for one partition and
-     * null grammar, in deterministic evaluation order.
+     * 接收到一个分区的全新记录指标，以及一个空语法，按确定的评估顺序进行传递。
      */
     @FunctionalInterface
     private interface NullOutcomeSink {
@@ -404,28 +382,22 @@ final class StudyRunner {
     }
 
     /**
-     * Drives the null ensemble over look-ahead-free partition prefixes.
+     * 在无需预测的情况下，对空集合进行驱动，并应用于分区前缀。
      *
-     * @param selectedMember member to regenerate alone, or {@code -1} for the full
-     *                       configured ensemble
+     * @param selectedMember 成员单独再生，或者 {@code -1} 用于完整的配置好的组合
      */
     private void replayNullOutcomes(final BarSeries source, final int start, final int end, final int blockLength,
             final int selectedMember, final StudyObserver observer, final NullOutcomeSink sink) {
-        // An evaluation window before or after the series records no real
-        // topology; generating full-series null ensembles anyway would compare
-        // non-empty null partitions against empty real ones. Keep both sides
-        // symmetrically empty instead.
+        // 在系列记录开始或结束之前的评估窗口中，没有实际意义。
+        // 拓扑学；无论如何，生成完整的零序列集合时，需要将非空的零分区与空的实数分区进行比较。相反，应该让两边都保持对称性的空状态。
         if (start > end) {
             return;
         }
         final Partitions partitions = configuration.partitions();
         final int sourceBegin = source.getBeginIndex();
         final BarSeries causalSource = subSeriesThrough(source, sourceBegin, end);
-        // Look-ahead-free sampling: every partition's ensemble is drawn only
-        // from returns available at that partition's last bar, so a
-        // calibration partition's null baseline can never incorporate
-        // validation or holdout returns. The shared seed keeps the RNG stream
-        // comparable across partitions over different tapes.
+        // 无预测性采样：每个分区的样本仅来自该分区最后一栏中可用的数据，因此，校准分区的空基线永远无法包含验证或保留样本。共享的种子确保了不同磁带上的 RNG
+        // 流在各个分区中保持一致。
         for (int partitionIndex = 0; partitionIndex < partitions.entries().size(); partitionIndex++) {
             final int partitionLastBar = lastBarInPartition(causalSource, partitions, partitionIndex);
             if (partitionLastBar < causalSource.getBeginIndex()) {
@@ -459,10 +431,8 @@ final class StudyRunner {
         }
         final Partitions partitions = configuration.partitions();
         final ConfirmationTracker.CausalReplay replay = observeReplay(member);
-        // Members are freshly-built series rebased to index 0; the requested
-        // window stays in source coordinates and must be translated before
-        // recording. Fresh accumulators per member and grammar so
-        // label-stability transitions never leak across ensemble members.
+        // 成员是新建的系列结构，重新基于索引
+        // 0；所请求的窗口保持在源坐标中，并且在记录之前必须进行平移。每个成员的临时存储器和语法规则确保了标签稳定性在系列成员之间不会丢失。
         for (final TopologyGrammar grammar : NULL_GRAMMARS) {
             final List<MetricAccumulator> memberAccumulators = newAccumulators(List.of(), partitions);
             final List<List<MetricAccumulator>> modeAccumulators = new ArrayList<>(ablationModes.size());
@@ -488,28 +458,21 @@ final class StudyRunner {
     }
 
     /**
-     * Emits the configured null ensemble outcomes for a partition whose causal
-     * prefix contains exactly one bar.
+     * 输出一个分区的配置空集合结果，该分区的因果前缀恰好包含一根 K 线。
      *
      * <p>
-     * The frozen stationary bootstrap requires at least two bars, so no member
-     * series can be generated for such a prefix. The real modes still observe that
-     * single bar (typically recording {@code INSUFFICIENT_HISTORY}), so every
-     * configured ensemble member emits the matching degenerate outcome; skipping
-     * the partition outright would report zero null evaluations against a non-empty
-     * real sample.
+     * 冻结的静态引导过程至少需要两根 K 线，因此这样的前缀无法生成任何成员序列。真实模式仍然会观察到单根 K 线（通常记录为
+     * {@code INSUFFICIENT_HISTORY}），因此每个配置的集成成员都会发出相应的简并结果；直接跳过分区会导致针对非空真实样本的报告为零。
      * </p>
      */
     private void recordSingleBarNullPartition(final BarSeries causalSource, final int sourceBegin,
             final int partitionIndex, final int partitionLastBar, final int requestedStart, final int blockLength,
             final int selectedMember, final StudyObserver observer, final NullOutcomeSink sink) {
-        // Members are rebased to position zero, and the recorded-index offset
-        // restores source coordinates; the single prefix bar sits at position
-        // zero of the causal tape.
+        // 成员们被重新定位到零位，并且记录的索引偏移量也进行了调整
+        // 恢复源坐标；单个前缀“bar”位于因果磁带的零点位置。
         final int recordedIndex = sourceBegin + partitionLastBar - causalSource.getBeginIndex();
         if (recordedIndex < requestedStart) {
-            // Outside the requested window the real modes record nothing, so
-            // the null side stays symmetrically silent too.
+            // 在请求的窗口之外，真实模式不会记录任何内容，因此空侧也保持对称地沉默。
             return;
         }
         final Partitions partitions = configuration.partitions();
@@ -566,8 +529,7 @@ final class StudyRunner {
     }
 
     /**
-     * Returns the last bar of {@code series} whose date belongs to the given
-     * partition, or -1 when the partition has no bars in the series.
+     * 返回属于给定分区中的最后一个 {@code series} 的 K 线，如果分区在序列中没有 K 线，则返回-1。
      */
     private static int lastBarInPartition(final BarSeries series, final Partitions partitions,
             final int partitionIndex) {
@@ -622,15 +584,13 @@ final class StudyRunner {
             StudyObserver.Scope scope) {
     }
 
-    /** Observed-partition selector meaning every partition is exported. */
+    /** 观察到的分区选择器意味着每个分区都会被导出。 */
     private static final int ALL_PARTITIONS = -1;
 
     /**
-     * Replays one tape. Accumulators always see every partition's bars, but the
-     * observer only witnesses {@code observedPartition} (or all partitions for
-     * {@link #ALL_PARTITIONS}): a null-member prefix tape contains earlier
-     * partitions' bars that belong to those partitions' own tapes, and exporting
-     * them here would mix different tapes under one partition label.
+     * 重放一个磁带。累加器总是能够看到每个分区的 K 线，但观察者只能看到 {@code observedPartition}（或所有分区的
+     * {@link #ALL_PARTITIONS}）：一个空成员前缀的磁带包含了属于该分区自身磁带的早期 K 线，将这些 K
+     * 线导出到这里会导致将不同磁带混在同一个分区标签下。
      */
     private static void recordTopologyWithRecordings(final BarSeries series, final int start, final int end,
             final Partitions partitions, final ConfirmationTracker.CausalReplay replay, final TopologyGrammar grammar,
@@ -646,13 +606,11 @@ final class StudyRunner {
                 partitions.assertCalibrationDateAllowed(date);
                 final List<ConfirmedPivot> visible = replay.at(index);
                 final TopologyAnalysis analysis = new TopologyAnalyzer().analyze(grammar, visible, index);
-                // Null ensemble members are rebased sub-series; the offset restores
-                // source coordinates so null and real metric bounds are comparable.
+                // 空集合成员是重新基准化的子序列；偏移量会恢复源坐标，因此空值和真实度量边界是可以比较的。
                 final int recordedIndex = index + recordedIndexOffset;
                 final boolean observed = observer != null
                         && (observedPartition == ALL_PARTITIONS || observedPartition == partitionIndex);
-                // Observers see one coordinate system: pivots and placements move
-                // with the as-of index, never mixing rebased and source positions.
+                // 观察者看到的是一个坐标系统：枢轴点和位置会随着索引的更新而移动，源位置和重新基准化的位置不会混合在一起。
                 final List<ConfirmedPivot> observedVisible = observed ? translate(visible, recordedIndexOffset) : null;
                 final TopologyAnalysis observedAnalysis = observed ? translate(analysis, recordedIndexOffset) : null;
                 for (final TopologyRecording recording : recordings) {
@@ -743,9 +701,7 @@ final class StudyRunner {
                         outcome = "complete";
                         labels = Set.of(matches.get(0));
                     } else if (matches.size() > 1) {
-                        // Ambiguity stability must compare the actual placement
-                        // identities, not a constant token, or the Jaccard metric
-                        // reads 1 across shifting match sets.
+                        // 歧义稳定性必须比较实际的放置身份，而不是一个固定的标记，否则 Jaccard 指标在变化的匹配集中会显示为 1。
                         outcome = "ambiguous";
                         labels = Set.copyOf(matches);
                     } else {
@@ -822,12 +778,9 @@ final class StudyRunner {
     }
 
     /**
-     * Hard finite-input guard for the change-point baseline. The classifier only
-     * subtracts closes and compares signs, so a NaN or infinite close would
-     * otherwise surface as a phantom sign flip ({@code 1, +Infinity, 1} classifies
-     * as a change) or vanish into a zero delta and silently corrupt partition
-     * metrics. Rejecting the whole classification window mirrors the bootstrap's
-     * finite-close rejection instead of recording a dishonest sample.
+     * 变点基线的硬有限输入保护机制。 分类器仅会减去和比较符号，因此一个 NaN
+     * 或无限接近的符号将会表现为一个虚拟符号翻转（{@code 1, +Infinity, 1}
+     * 类认为这是一次变化），或者消失在零增量的中，并默默地破坏分割度量。 拒绝整个分类窗口实际上反映了引导法的有限关闭拒绝机制，而不是记录一个不诚实的样本。
      */
     private static void requireFiniteChangePointInputs(final int index, final Num previousPreviousClose,
             final Num previousClose, final Num currentClose, final Num firstDelta, final Num secondDelta) {
@@ -893,14 +846,12 @@ final class StudyRunner {
     }
 
     /**
-     * One null grammar's or H2 ablation mode's metrics for a single regenerated
-     * ensemble member.
+     * 一个空语法或H2 消融模式的指标，用于单个重新生成的集成成员。
      *
-     * @param grammar       null grammar name
-     * @param mode          H2 ablation mode name, or {@code null} for the
-     *                      grammar-level topology metrics
-     * @param activeRuleIds active relationship rule ids of the mode
-     * @param partitions    per-partition member metrics
+     * @param grammar       空语法名称
+     * @param mode          H2 消融模式名称，或用于语法级拓扑度量的 {@code null}
+     * @param activeRuleIds 模式下的活跃关系规则 ID
+     * @param partitions    每个分区成员指标
      * @since 0.25.1
      */
     record NullMemberReplay(String grammar, String mode, List<String> activeRuleIds,
@@ -957,21 +908,16 @@ final class StudyRunner {
         if (supplied.isEmpty()) {
             throw new IllegalArgumentException("grammars must not be empty");
         }
-        // H1 is declared over MOTIVE_5; a configuration that omits it would
-        // emit an H1 section whose label and measurements contradict each
-        // other. Reject rather than silently widening the evaluation.
+        // H1 在 MOTIVE_5 上被声明；如果省略该配置，将会产生一个H1 部分，其标签和测量值相互矛盾。应拒绝此配置，而不是默默扩大评估范围。
         if (!supplied.contains(TopologyGrammar.MOTIVE_5)) {
             throw new IllegalArgumentException("grammars must include MOTIVE_5 for the preregistered H1 claim");
         }
-        // H2 is declared over CYCLE_5_3; a configuration that omits it would
-        // emit an H2 ablation ladder whose label contradicts the measured
-        // grammar. Reject rather than silently emitting an undeclared result.
+        // H2 在 CYCLE_5_3 处被声明；如果省略该配置，将会产生一个H2
+        // 删除阶梯，其标签与测量的语法规则相矛盾。应拒绝该配置，而不是默默地输出未声明的结果。
         if (!supplied.contains(TopologyGrammar.CYCLE_5_3)) {
             throw new IllegalArgumentException("grammars must include CYCLE_5_3 for the preregistered H2 claim");
         }
-        // Duplicate entries would emit indistinguishable H1/mode rows for the
-        // same experiment and invite double counting, mirroring the duplicate
-        // rule-id rejection below.
+        // 重复的条目会导致同一实验中出现无法区分的H1/模式行，从而引发重复计数，这与下面提到的重复规则-id 拒绝情况类似。
         if (supplied.size() != Set.copyOf(supplied).size()) {
             throw new IllegalArgumentException("grammars must not contain duplicates");
         }
@@ -1005,7 +951,7 @@ final class StudyRunner {
     }
 
     /**
-     * Exact labels accumulated by the topology stability metric and evidence trace.
+     * 拓扑稳定性指标和证据痕迹所累积的精确标签。
      */
     static Set<String> topologyStabilityLabels(final TopologyAnalysis analysis) {
         return switch (analysis.status()) {
@@ -1131,9 +1077,8 @@ final class StudyRunner {
         }
 
         /**
-         * Records the degenerate outcome of an evaluation whose history cannot support
-         * topology analysis, mirroring the {@code INSUFFICIENT_HISTORY} branch of
-         * {@link #record}.
+         * 记录了一种退化评估结果，其历史数据无法支持拓扑分析，反映了 {@link #record} 的 {@code INSUFFICIENT_HISTORY}
+         * 分支。
          */
         private void recordInsufficientHistory(final int index) {
             evaluationCount++;
@@ -1297,7 +1242,7 @@ final class StudyRunner {
         }
 
         private double scoreMean() {
-            // Repeated identical scores can sum one ulp beyond their range.
+            // 重复的相同分数之和不能超过其范围。
             return scoredCount == 0 ? Double.NaN : Math.max(scoreMin, Math.min(scoreMax, scoreSum / scoredCount));
         }
 
@@ -1331,12 +1276,8 @@ final class StudyRunner {
                 return List.of();
             }
             final List<String> matches = new ArrayList<>();
-            // A placement stays a live hypothesis while its trailing edge is
-            // within one pattern-length of the newest pivot, inclusive: a
-            // complete placement ending exactly one pattern length behind the
-            // newest pivot remains eligible. Older completions are retired so
-            // distant history cannot freeze every later bar into permanent
-            // ambiguity.
+            // 当一个位置在最新枢轴点后一个模式长度范围内时，该位置仍然被视为有效。较旧的交易记录会被移除，因此历史数据不会将每个后续的 K 线都固定下来。
+            // 歧义性。
             final int horizonPosition = Math.max(0, pivots.size() - required);
             for (int start = 0; start + required <= pivots.size(); start++) {
                 final List<ConfirmedPivot> window = pivots.subList(start, start + required);
@@ -1349,12 +1290,10 @@ final class StudyRunner {
 
         Set<String> partialMatches(final List<ConfirmedPivot> pivots) {
             final int maxSuffix = Math.min(pivots.size(), segmentLegs[0] + segmentLegs[1]);
-            // A forming claim requires the whole leading segment to be observable
-            // in the suffix window.
+            // 一个有效的索赔要求在整个领先段在后缀窗口中可见。
             final int minSuffix = segmentLegs[0] + 1;
             if (maxSuffix < minSuffix) {
-                // The leading segment is not observable yet: no honest forming claim
-                // is possible, however well the short tail happens to fit.
+                // 主要部分目前还无法观察到：虽然短尾部分看起来很合适，但无法提出任何明确的形成声明。
                 return Set.of();
             }
             final Set<String> matches = new HashSet<>();
@@ -1380,9 +1319,7 @@ final class StudyRunner {
         }
 
         /**
-         * Num-domain leg validation. Complete windows require every leg to move
-         * decisively in its assigned direction; partial windows tolerate an uncommitted
-         * trailing leg so a pattern mid-swing is not rejected.
+         * 数字域的验证。完整的窗口要求每个分支都朝其指定的方向明确移动；部分窗口则允许未确定的后续分支，因此不会拒绝在中间阶段出现的模式。
          */
         private boolean matchesLegSequence(final List<ConfirmedPivot> window, final WaveDirection direction,
                 final boolean complete) {
@@ -1399,9 +1336,8 @@ final class StudyRunner {
                 final Num signed = direction == WaveDirection.BULLISH ? delta : delta.negate();
                 final boolean positive = leg < segmentLegs[0] ? leg % 2 == 0 : (leg - segmentLegs[0]) % 2 != 0;
                 if (signed.isZero()) {
-                    // Flat legs are tolerated only as the uncommitted trailing
-                    // leg of a partial window; an earlier flat leg has already
-                    // contradicted the required decisive direction.
+                    // 平腿只有在无承诺的情况下才被接受
+                    // 部分窗户的框架；早期的平面结构已经与所需的决定性方向相矛盾。
                     if (complete || leg < window.size() - 2) {
                         return false;
                     }
@@ -1434,7 +1370,7 @@ final class StudyRunner {
     }
 
     /**
-     * One inclusive date partition for a locked named evaluation window.
+     * 一个为锁定命名评估窗口的包含性日期分区。
      *
      * @since 0.25.1
      */
@@ -1456,7 +1392,7 @@ final class StudyRunner {
     }
 
     /**
-     * Immutable locked partition set with the forbidden calibration boundary.
+     * 具有禁止校准边界的不可变锁定分区。
      *
      * @since 0.25.1
      */
@@ -1508,8 +1444,7 @@ final class StudyRunner {
         }
 
         /**
-         * Hard post-2024 calibration guard. A calibration observation on or after the
-         * embargo date is an error, never a silently skipped sample.
+         * 2024 年后的严格校准保护。在禁售日期或之后进行的校准观测是一种错误，绝不会是被悄悄忽略的样本。
          */
         void assertCalibrationDateAllowed(final LocalDate date) {
             if ("calibration".equals(partitionName(date)) && !date.isBefore(forbiddenCalibrationStart)) {
@@ -1536,20 +1471,16 @@ final class StudyRunner {
     }
 
     /**
-     * Complete protocol-independent locked study configuration.
+     * 完整的协议独立锁定研究配置。
      *
-     * @param partitions          locked evaluation windows
-     * @param protocolFingerprint verified protocol hash this run executes
-     * @param seed                null-ensemble seed
-     * @param nullBlockLengths    stationary bootstrap block lengths
-     * @param nullEnsembleSize    members generated per grammar and block length
-     * @param robustnessDetectors detector matrix specifications
-     * @param primaryDetector     stable name of the primary detector; robustness
-     *                            rows carry their own names
-     * @param competingModes      preregistered competing-mode names executed by the
-     *                            study; {@code null} runs the engine-default spread
-     *                            of every kernel grammar plus the structural
-     *                            alternatives
+     * @param partitions          锁定评估窗口
+     * @param protocolFingerprint 本次执行的验证协议哈希值
+     * @param seed                空集合种子
+     * @param nullBlockLengths    固定自助法块长度
+     * @param nullEnsembleSize    根据语法和块长度生成的成员
+     * @param robustnessDetectors 检测器矩阵规格
+     * @param primaryDetector     主要检测器的稳定名称；鲁棒性行具有自己的名称
+     * @param competingModes      预注册的竞争模式名称由研究执行；{@code null} 运行每个内核语法的基础价差以及结构选项
      * @since 0.25.1
      */
     record Configuration(Partitions partitions, String protocolFingerprint, long seed, List<Integer> nullBlockLengths,
@@ -1570,8 +1501,7 @@ final class StudyRunner {
                     || nullBlockLengths.stream().anyMatch(length -> length == null || length <= 0)) {
                 throw new IllegalArgumentException("nullBlockLengths must contain positive values");
             }
-            // A duplicated block length would run the identical ensemble twice
-            // and double-count it in every aggregate.
+            // 重复的数据块长度会导致相同的数据集被重复计算两次，从而在每个汇总结果中造成重复计数。
             if (nullBlockLengths.stream().distinct().count() != nullBlockLengths.size()) {
                 throw new IllegalArgumentException("nullBlockLengths must not contain duplicates");
             }
@@ -1586,9 +1516,7 @@ final class StudyRunner {
                             "robustness detector names must not contain duplicates: " + detector.name());
                 }
             }
-            // A frozen protocol must never silently widen its declared
-            // competing set: unknown names fail here instead of running an
-            // undeclared experiment.
+            // 一个冻结的协议绝不得 silently 扩大其声明的竞争集合：未知名称在此处会失败，而不是运行未声明的实验。
             if (competingModes != null) {
                 final Set<String> declaredModes = new HashSet<>();
                 for (final String mode : competingModes) {
@@ -1616,28 +1544,28 @@ final class StudyRunner {
             }
         }
 
-        /** @return defensive copies; configuration is shared across modules. */
+        /** @return 防御性副本；配置在模块之间共享。 */
         @Override
         public List<Integer> nullBlockLengths() {
             return List.copyOf(nullBlockLengths);
         }
 
-        /** @return defensive copies; configuration is shared across modules. */
+        /** @return 防御性副本；配置在模块之间共享。 */
         @Override
         public List<DetectorRobustnessMatrix.DetectorSpec> robustnessDetectors() {
             return List.copyOf(robustnessDetectors);
         }
 
-        /** @return defensive copies when configured; null keeps the engine default. */
+        /** @return 配置时启用防御性副本；设置为 null 则保持引擎的默认状态。 */
         @Override
         public List<String> competingModes() {
             return competingModes == null ? null : List.copyOf(competingModes);
         }
 
         /**
-         * Engine-default configuration for in-kernel studies.
+         * 内核研究中的默认配置
          *
-         * @return locked engine-default configuration
+         * @return 锁定引擎默认配置
          * @since 0.25.1
          */
         static Configuration lockedDefault() {
@@ -1646,7 +1574,7 @@ final class StudyRunner {
         }
 
         /**
-         * Compact overload keeping the in-kernel default detector identity.
+         * 保持内核默认检测器的标识，实现紧凑型过载。
          * 
          * @since 0.25.1
          */

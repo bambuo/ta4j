@@ -22,7 +22,7 @@ import ta4jexamples.charting.workflow.ChartWorkflow;
 import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 
 /**
- * ADX indicator based strategy
+ * 基于 ADX 指标的策略
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:average_directional_index_adx">
@@ -33,8 +33,8 @@ public class ADXStrategy {
     private static final Logger LOG = LogManager.getLogger(ADXStrategy.class);
 
     /**
-     * @param series a bar series
-     * @return an adx indicator based strategy
+     * @param series K 线序列
+     * @return 基于 ADX 指标的策略
      */
     public static Strategy buildStrategy(BarSeries series) {
         if (series == null) {
@@ -64,19 +64,19 @@ public class ADXStrategy {
 
     public static void main(String[] args) {
 
-        // Getting the bar series
+        // 获取 K 线序列
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
 
-        // Building the trading strategy
+        // 构建交易策略
         Strategy strategy = buildStrategy(series);
 
-        // Running the strategy
+        // 运行策略
         BarSeriesManager seriesManager = new BarSeriesManager(series);
         TradingRecord tradingRecord = seriesManager.run(strategy);
         LOG.debug(() -> strategy.toJson());
         LOG.debug("{}'s number of positions: {}", strategy.getName(), tradingRecord.getPositionCount());
 
-        // Analysis
+        // 分析
         var grossReturn = new GrossReturnCriterion().calculate(series, tradingRecord);
         LOG.debug("{}'s gross return: {}", strategy.getName(), grossReturn);
 
@@ -87,7 +87,7 @@ public class ADXStrategy {
         PlusDIIndicator plusDIIndicator = new PlusDIIndicator(series, adxBarCount);
         MinusDIIndicator minusDIIndicator = new MinusDIIndicator(series, adxBarCount);
 
-        // Charting
+        // 图表绘制
         ChartWorkflow chartWorkflow = new ChartWorkflow();
         JFreeChart chart = chartWorkflow.builder()
                 .withSeries(series)

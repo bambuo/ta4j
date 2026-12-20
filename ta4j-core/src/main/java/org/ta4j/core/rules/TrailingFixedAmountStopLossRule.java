@@ -12,35 +12,33 @@ import org.ta4j.core.indicators.helpers.LowestValueIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * A trailing stop-loss rule using a fixed absolute amount.
- *
+ * 固定价差移动止损规则。
  * <p>
- * The stop-loss distance is a fixed price amount (flat-dollar trailing stop).
- *
+ * 止损价与最有利价格保持固定的绝对价差。
  * <p>
- * This rule uses the {@code tradingRecord}.
+ * 此规则使用 {@code tradingRecord}。
  *
  * @since 0.22.3
  */
 public class TrailingFixedAmountStopLossRule extends AbstractRule implements StopLossPriceModel {
 
-    /** The price indicator. */
+    /** 价格指标。 */
     private final Indicator<Num> priceIndicator;
 
-    /** The barCount. */
+    /** 回溯的 K 线数量。 */
     private final int barCount;
 
-    /** The loss distance as an absolute amount. */
+    /** 移动止损的绝对价差。 */
     private final Num lossAmount;
 
     private final PositionPriceExtrema extrema;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator  the (close price) indicator
-     * @param lossAmount the absolute loss amount
-     * @param barCount   the number of bars to look back for the calculation
+     * @param indicator  收盘价指标
+     * @param lossAmount 止损价差的绝对值
+     * @param barCount   计算时回溯的 K 线数量
      */
     public TrailingFixedAmountStopLossRule(Indicator<Num> indicator, Num lossAmount, int barCount) {
         this(validatedConfig(indicator, lossAmount, barCount));
@@ -67,37 +65,37 @@ public class TrailingFixedAmountStopLossRule extends AbstractRule implements Sto
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator  the (close price) indicator
-     * @param lossAmount the absolute loss amount
-     * @param barCount   the number of bars to look back for the calculation
+     * @param indicator  收盘价指标
+     * @param lossAmount 止损价差的绝对值
+     * @param barCount   计算时回溯的 K 线数量
      */
     public TrailingFixedAmountStopLossRule(Indicator<Num> indicator, Number lossAmount, int barCount) {
         this(validatedConfig(indicator, toNumLossAmount(indicator, lossAmount), barCount));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator  the (close price) indicator
-     * @param lossAmount the absolute loss amount
+     * @param indicator  收盘价指标
+     * @param lossAmount 止损价差的绝对值
      */
     public TrailingFixedAmountStopLossRule(Indicator<Num> indicator, Num lossAmount) {
         this(validatedConfig(indicator, lossAmount, Integer.MAX_VALUE));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator  the (close price) indicator
-     * @param lossAmount the absolute loss amount
+     * @param indicator  收盘价指标
+     * @param lossAmount 止损价差的绝对值
      */
     public TrailingFixedAmountStopLossRule(Indicator<Num> indicator, Number lossAmount) {
         this(validatedConfig(indicator, toNumLossAmount(indicator, lossAmount), Integer.MAX_VALUE));
     }
 
-    /** This rule uses the {@code tradingRecord}. */
+    /** 此规则使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         if (tradingRecord == null) {
@@ -137,11 +135,11 @@ public class TrailingFixedAmountStopLossRule extends AbstractRule implements Sto
     }
 
     /**
-     * Returns the stop-loss price for the supplied position entry.
+     * 根据指定的开仓交易返回止损价。
      *
-     * @param series   the price series
-     * @param position the position being evaluated
-     * @return the stop-loss price, or {@code null} if unavailable
+     * @param series   价格序列
+     * @param position 待评估的持仓
+     * @return 止损价，不可用时返回 {@code null}
      * @since 0.22.3
      */
     @Override

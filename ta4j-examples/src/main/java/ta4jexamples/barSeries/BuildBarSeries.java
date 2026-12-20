@@ -18,10 +18,9 @@ public class BuildBarSeries {
     private static final Logger LOG = LogManager.getLogger(BuildBarSeries.class);
 
     /**
-     * Calls different functions that shows how a BaseBarSeries could be created and
-     * how Bars could be added
+     * 调用不同的函数，以展示如何创建 BaseBarSeries 以及如何添加 K 线。
      *
-     * @param args command line arguments (ignored)
+     * @param args 命令行参数（被忽略）
      */
     public static void main(String[] args) {
         BarSeries a = buildAndAddData();
@@ -44,8 +43,7 @@ public class BuildBarSeries {
         var series = new BaseBarSeriesBuilder().withName("mySeries").build();
 
         var endTime = Instant.now();
-        // Instant endTime, Number openPrice, Number highPrice, Number lowPrice,
-        // Number closePrice, volume
+        // 即时 endTime，数字 openPrice，数字 highPrice，数字 lowPrice，数字 closePrice，成交量
         addBars(series, endTime);
 
         return series;
@@ -105,7 +103,7 @@ public class BuildBarSeries {
     }
 
     private static BarSeries buildManually() {
-        var series = new BaseBarSeriesBuilder().withName("mySeries").build(); // uses BigDecimalNum
+        var series = new BaseBarSeriesBuilder().withName("mySeries").build(); // 使用 BigDecimalNum
 
         var endTime = Instant.now();
         addBars(series, endTime);
@@ -130,8 +128,7 @@ public class BuildBarSeries {
                 .withNumFactory(DoubleNumFactory.getInstance())
                 .build();
 
-        // create bars and add them to the series. The bars have the same Num type
-        // as the series
+        // 创建 K 线并将其添加到系列中。这些 K 线与系列具有相同的 Num 类型。
         var endTime = Instant.now();
         Bar b1 = series.barBuilder()
                 .timePeriod(Duration.ofDays(1))

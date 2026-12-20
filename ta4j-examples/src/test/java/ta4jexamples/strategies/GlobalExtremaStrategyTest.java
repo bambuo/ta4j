@@ -10,8 +10,7 @@ public class GlobalExtremaStrategyTest {
 
     @Test
     public void test() {
-        // Disable chart display during tests to prevent windows from popping up
-        // This works in both headless and non-headless environments
+        // 在测试期间禁用图表显示，以防止窗口弹出。这在无头和非无头环境中都有效。
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         try {
             GlobalExtremaStrategy.main(null);

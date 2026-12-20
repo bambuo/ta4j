@@ -16,12 +16,11 @@ import org.ta4j.core.indicators.helpers.LowPriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Detects Wyckoff structural events using structure and volume information.
+ * 利用结构和成交量信息来检测 Wyckoff 结构事件。
  *
  * <p>
- * This is a lower-level building block used by {@link WyckoffPhaseIndicator}
- * and the higher-level entry points {@link WyckoffCycleFacade} and
- * {@link WyckoffCycleAnalysisRunner}.
+ * 这是由 {@link WyckoffPhaseIndicator} 以及更高级别的进入点 {@link WyckoffCycleFacade} 和
+ * {@link WyckoffCycleAnalysisRunner} 所使用的较低级别的构建模块。
  *
  * @since 0.22.3
  */
@@ -37,11 +36,10 @@ public final class WyckoffEventDetector {
     private final transient RevisionBoundCache revisionBoundCache;
 
     /**
-     * Creates a detector for the provided series.
+     * 为提供的序列创建一个检测器。
      *
-     * @param series          the series under analysis
-     * @param retestTolerance tolerance applied when checking for retests relative
-     *                        to the trading range bounds
+     * @param series          正在分析的序列
+     * @param retestTolerance 在检查重新测试时应用的容忍度，相对于交易区间的界限
      * @since 0.22.3
      */
     public WyckoffEventDetector(BarSeries series, Num retestTolerance) {
@@ -59,13 +57,13 @@ public final class WyckoffEventDetector {
     }
 
     /**
-     * Detects Wyckoff events for {@code index} using the supplied context.
+     * 使用提供的上下文来检测 {@code index} 的 Wyckoff 事件。
      *
-     * @param index         evaluation index
-     * @param structure     structure snapshot for the index
-     * @param volume        volume snapshot for the index
-     * @param previousPhase previously inferred phase (or {@code null})
-     * @return set of events observed at the index
+     * @param index         评估指标
+     * @param structure     指数的结构快照
+     * @param volume        指数的成交量快照。
+     * @param previousPhase 之前推断出的阶段（或 {@code null}）
+     * @return 在索引处观察到的事件集合。
      * @since 0.22.3
      */
     public EnumSet<WyckoffEvent> detect(int index, WyckoffStructureTracker.StructureSnapshot structure,
@@ -148,7 +146,7 @@ public final class WyckoffEventDetector {
     }
 
     /**
-     * Returns whether near.
+     * 返回是否接近
      */
     private boolean isNear(Num anchor, Num value) {
         if (!Num.isFinite(anchor) || !Num.isFinite(value)) {
@@ -160,7 +158,7 @@ public final class WyckoffEventDetector {
     }
 
     /**
-     * Returns whether new extreme low.
+     * 显示是否出现新的极端低点。
      */
     private boolean isNewExtremeLow(int index) {
         final Num currentLow = lowPriceIndicator.getValue(index);
@@ -178,7 +176,7 @@ public final class WyckoffEventDetector {
     }
 
     /**
-     * Returns whether new extreme high.
+     * 判断是否存在新的极端高点
      */
     private boolean isNewExtremeHigh(int index) {
         final Num currentHigh = highPriceIndicator.getValue(index);
@@ -196,7 +194,7 @@ public final class WyckoffEventDetector {
     }
 
     /**
-     * Implements lowest low up to.
+     * 实施最低低点。
      */
     private Num lowestLowUpTo(int index) {
         if (index < series.getBeginIndex()) {
@@ -226,7 +224,7 @@ public final class WyckoffEventDetector {
     }
 
     /**
-     * Implements highest high up to.
+     * 实现最高高点。
      */
     private Num highestHighUpTo(int index) {
         if (index < series.getBeginIndex()) {

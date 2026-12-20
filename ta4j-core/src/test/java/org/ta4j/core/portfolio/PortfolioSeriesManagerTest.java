@@ -243,8 +243,7 @@ public class PortfolioSeriesManagerTest {
         assertNumEquals(ordinary.getAssetWeight("ALPHA"), tiny.getAssetWeight("ALPHA"), 1e-12);
         assertNumEquals(ordinary.getAssetWeight("BETA"), tiny.getAssetWeight("BETA"), 1e-12);
         assertNumEquals(ordinary.getCashWeight(), tiny.getCashWeight(), 1e-12);
-        // Precision is set by the solver's relative tolerance (1e-12 of portfolio
-        // value).
+        // 精度由求解器的相对容差决定（相当于投资组合价值的 1e-12）。
         assertNumClose(0, tiny.getCashWeight(), 1e-11);
         assertNumEquals(ordinary.getTransactionCost().dividedBy(numFactory.numOf(1000)),
                 tiny.getTransactionCost().dividedBy(numFactory.numOf("1E-13")), 1e-12);

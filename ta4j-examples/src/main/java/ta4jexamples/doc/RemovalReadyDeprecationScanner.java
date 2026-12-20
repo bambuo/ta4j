@@ -49,21 +49,17 @@ import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 
 /**
- * Scans ta4j source trees for {@code @Deprecated(..., forRemoval = true)}
- * symbols, reports release lifecycle state, and emits issue plans for release
- * automation.
+ * 在 Scans ta4j 的源代码中搜索 {@code @Deprecated(..., forRemoval = true)}
+ * 符号，报告发布生命周期状态，并为发布自动化发出发布计划。
  *
  * <p>
- * Typical usage (build the module and its dependencies first, then run the
- * compiled scanner class):
+ * 典型用法（先构建模块及其依赖项，然后运行已编译的扫描器类）：
  * {@code mvn -q -pl ta4j-examples -am install -DskipTests && mvn -q -pl ta4j-examples exec:java -Dexec.mainClass=ta4jexamples.doc.RemovalReadyDeprecationScanner -Dexec.args="--output-json build/report.json --output-md build/report.md"}
  * </p>
  *
  * <p>
- * Pass {@code --include-overdue} when a workflow target version should include
- * every removal version less than or equal to that target. That keeps removal
- * tracking correct when release numbers jump across major, minor, or patch
- * positions.
+ * 当工作流目标版本应包含所有小于或等于该目标的移除版本时，传递
+ * {@code --include-overdue}。这样可以在发布编号跨越主要、次要或补丁版本时，保持移除跟踪的准确性。
  * </p>
  *
  * @since 0.22.7
@@ -90,9 +86,9 @@ public final class RemovalReadyDeprecationScanner {
     }
 
     /**
-     * Launches the CLI scanner.
+     * 启动 CLI 扫描器。
      *
-     * @param args command-line arguments
+     * @param args 命令行参数
      * @since 0.22.7
      */
     public static void main(String[] args) {

@@ -21,17 +21,14 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Estimates the range of maximum drawdowns by randomly re-ordering past trades
- * and stitching their equity paths together.
+ * 通过随机重新排序过去的交易，并将它们的资产路径拼接在一起，来估计最大回撤的范围。
  * <p>
- * The criterion value is taken from the distribution of simulated drawdowns (by
- * default, the 95th percentile).
+ * 指标值取自模拟的减仓分布（默认为第 95 百分位）。
  *
  * <p>
- * <b>Open positions:</b> When using {@link EquityCurveMode#MARK_TO_MARKET}, the
- * {@link OpenPositionHandling} setting controls whether open positions
- * contribute to the simulated drawdowns. {@link EquityCurveMode#REALIZED}
- * always ignores open positions regardless of the requested handling.
+ * <b>未平仓头寸：</b> 在使用 {@link EquityCurveMode#MARK_TO_MARKET}
+ * 时，{@link OpenPositionHandling}
+ * 的设置决定了未平仓头寸是否会影响模拟的回撤幅度。{@link EquityCurveMode#REALIZED} 无论要求如何处理，都会忽略未平仓头寸。
  *
  * <pre>{@code
  * MonteCarloMaximumDrawdownCriterion markToMarket = new MonteCarloMaximumDrawdownCriterion(
@@ -51,7 +48,7 @@ public class MonteCarloMaximumDrawdownCriterion extends AbstractEquityCurveSetti
     private final MaximumDrawdownCriterion maximumDrawdownCriterion;
 
     /**
-     * Default constructor returning the 95th percentile.
+     * 默认构造方法返回第 95 百分位数。
      *
      * @since 0.19
      */
@@ -61,10 +58,9 @@ public class MonteCarloMaximumDrawdownCriterion extends AbstractEquityCurveSetti
     }
 
     /**
-     * Default constructor returning the 95th percentile using the given equity
-     * curve mode.
+     * 默认构造方法根据给定的权益曲线模式返回第 95 百分位数。
      *
-     * @param equityCurveMode the equity curve mode to use for drawdown simulation
+     * @param equityCurveMode 用于回撤模拟的权益曲线模式
      * @since 0.22.2
      */
     public MonteCarloMaximumDrawdownCriterion(EquityCurveMode equityCurveMode) {
@@ -73,10 +69,9 @@ public class MonteCarloMaximumDrawdownCriterion extends AbstractEquityCurveSetti
     }
 
     /**
-     * Default constructor returning the 95th percentile using the given open
-     * position handling.
+     * 默认构造方法使用给定的持仓处理方式，返回第 95 百分位数。
      *
-     * @param openPositionHandling how to handle open positions
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public MonteCarloMaximumDrawdownCriterion(OpenPositionHandling openPositionHandling) {
@@ -85,14 +80,12 @@ public class MonteCarloMaximumDrawdownCriterion extends AbstractEquityCurveSetti
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param iterations number of random simulations to run
-     * @param pathBlocks number of trades to include in each simulated path
-     *                   ({@code null} = use the number of trades in the sample)
-     * @param seed       random seed for reproducibility
-     * @param statistics which summary statistics of the simulated drawdowns to
-     *                   return
+     * @param iterations 需要运行的随机模拟次数
+     * @param pathBlocks 在每条模拟路径中包含的交易数量（{@code null} = 使用样本中的交易数量）
+     * @param seed       可复现性的随机种子
+     * @param statistics 要返回的模拟回撤的摘要统计信息
      * @since 0.19
      */
     public MonteCarloMaximumDrawdownCriterion(int iterations, Integer pathBlocks, long seed, Statistics statistics) {
@@ -101,16 +94,13 @@ public class MonteCarloMaximumDrawdownCriterion extends AbstractEquityCurveSetti
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param iterations      number of random simulations to run
-     * @param pathBlocks      number of trades to include in each simulated path
-     *                        ({@code null} = use the number of trades in the
-     *                        sample)
-     * @param seed            random seed for reproducibility
-     * @param statistics      which summary statistics of the simulated drawdowns to
-     *                        return
-     * @param equityCurveMode the equity curve mode to use for drawdown simulation
+     * @param iterations      需要运行的随机模拟次数
+     * @param pathBlocks      在每条模拟路径中包含的交易数量（{@code null} = 使用样本中的交易数量）
+     * @param seed            可复现性的随机种子
+     * @param statistics      要返回的模拟回撤的摘要统计信息
+     * @param equityCurveMode 用于回撤模拟的权益曲线模式
      * @since 0.22.2
      */
     public MonteCarloMaximumDrawdownCriterion(int iterations, Integer pathBlocks, long seed, Statistics statistics,
@@ -120,18 +110,14 @@ public class MonteCarloMaximumDrawdownCriterion extends AbstractEquityCurveSetti
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param iterations           number of random simulations to run
-     * @param pathBlocks           number of trades to include in each simulated
-     *                             path ({@code null} = use the number of trades in
-     *                             the sample)
-     * @param seed                 random seed for reproducibility
-     * @param statistics           which summary statistics of the simulated
-     *                             drawdowns to return
-     * @param equityCurveMode      the equity curve mode to use for drawdown
-     *                             simulation
-     * @param openPositionHandling how to handle open positions
+     * @param iterations           需要运行的随机模拟次数
+     * @param pathBlocks           在每条模拟路径中包含的交易数量（{@code null} = 使用样本中的交易数量）
+     * @param seed                 可复现性的随机种子
+     * @param statistics           要返回的模拟回撤的摘要统计信息
+     * @param equityCurveMode      用于回撤模拟的权益曲线模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public MonteCarloMaximumDrawdownCriterion(int iterations, Integer pathBlocks, long seed, Statistics statistics,
@@ -141,14 +127,12 @@ public class MonteCarloMaximumDrawdownCriterion extends AbstractEquityCurveSetti
     }
 
     /**
-     * Constructor allowing to supply a custom random number generator.
+     * 构造方法，可用于提供一个自定义的随机数生成器。
      *
-     * @param iterations     number of random simulations to run
-     * @param pathBlocks     number of trades to include in each simulated path
-     *                       ({@code null} = use the number of trades in the sample)
-     * @param randomSupplier supplier of the random generator used for simulations
-     * @param statistics     which summary statistics of the simulated drawdowns to
-     *                       return
+     * @param iterations     需要运行的随机模拟次数
+     * @param pathBlocks     在每条模拟路径中包含的交易数量（{@code null} = 使用样本中的交易数量）
+     * @param randomSupplier 用于模拟的随机生成器的提供者。
+     * @param statistics     要返回的模拟回撤的摘要统计信息
      * @since 0.19
      */
     public MonteCarloMaximumDrawdownCriterion(int iterations, Integer pathBlocks,
@@ -158,19 +142,14 @@ public class MonteCarloMaximumDrawdownCriterion extends AbstractEquityCurveSetti
     }
 
     /**
-     * Constructor allowing to supply a custom random number generator.
+     * 构造方法，可用于提供一个自定义的随机数生成器。
      *
-     * @param iterations           number of random simulations to run
-     * @param pathBlocks           number of trades to include in each simulated
-     *                             path ({@code null} = use the number of trades in
-     *                             the sample)
-     * @param randomSupplier       supplier of the random generator used for
-     *                             simulations
-     * @param statistics           which summary statistics of the simulated
-     *                             drawdowns to return
-     * @param equityCurveMode      the equity curve mode to use for drawdown
-     *                             simulation
-     * @param openPositionHandling how to handle open positions
+     * @param iterations           需要运行的随机模拟次数
+     * @param pathBlocks           在每条模拟路径中包含的交易数量（{@code null} = 使用样本中的交易数量）
+     * @param randomSupplier       用于模拟的随机生成器的提供者。
+     * @param statistics           要返回的模拟回撤的摘要统计信息
+     * @param equityCurveMode      用于回撤模拟的权益曲线模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public MonteCarloMaximumDrawdownCriterion(int iterations, Integer pathBlocks,
@@ -185,9 +164,9 @@ public class MonteCarloMaximumDrawdownCriterion extends AbstractEquityCurveSetti
     }
 
     /**
-     * Returns the configured number of simulated drawdown paths.
+     * 返回配置的模拟决策路径数量。
      *
-     * @return the simulation count
+     * @return 模拟次数
      * @since 0.29.1
      */
     public int getIterations() {
@@ -195,10 +174,9 @@ public class MonteCarloMaximumDrawdownCriterion extends AbstractEquityCurveSetti
     }
 
     /**
-     * Returns the configured number of sampled trade blocks in each path.
+     * 返回每条路径中配置的采样交易块数量。
      *
-     * @return the block count, or an empty value when each path uses the observed
-     *         trade count
+     * @return 块计数，或者当每条路径使用观察到的交易计数时为空值
      * @since 0.29.1
      */
     public OptionalInt getPathBlocks() {
@@ -265,16 +243,14 @@ public class MonteCarloMaximumDrawdownCriterion extends AbstractEquityCurveSetti
             if (!position.isClosed()) {
                 continue;
             }
-            // Blocks cover only the cash flow's captured window: bars pruned
-            // before it carry no returns, and bars after it are never priced.
+            // 区块仅覆盖现金流捕获的窗口：在收益出现之前修剪出的 K 线，以及之后从未被计价的 K 线。
             int blockStart = Math.max(position.getEntry().getIndex(), cashFlow.getBeginIndex());
             int blockEnd = Math.min(position.getExit().getIndex(), cashFlow.getEndIndex());
             if (blockEnd < blockStart) {
                 continue;
             }
             List<Num> block = new ArrayList<>();
-            // The window's baseline includes P&L carried from pruned positions but not the
-            // first slot: a result realized there is a block return like any other.
+            // 窗口的基线包括从已清理的持仓中获得的损益，但不包括第一个时段内的损益：这一结果与其他区块的收益率类似。
             Num previousEquity = blockStart == cashFlow.getBeginIndex() ? cashFlow.getBaselineValue()
                     : cashFlow.getValue(blockStart - 1);
             for (long cursor = blockStart; cursor <= blockEnd; cursor++) {

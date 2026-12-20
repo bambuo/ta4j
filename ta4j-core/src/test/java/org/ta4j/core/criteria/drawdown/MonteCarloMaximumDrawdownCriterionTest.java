@@ -63,8 +63,7 @@ public class MonteCarloMaximumDrawdownCriterionTest extends AbstractCriterionTes
                 .withBars(source.getBarData())
                 .withBeginIndex(Integer.MAX_VALUE - 1)
                 .build();
-        // The entry predates the retained window by ~2^31 bars; only the two
-        // retained bars may become block returns.
+        // 该开仓操作在时间上早于保留的窗口，且距离当前时间有约 2^31 根 K 线周期；只有这两个被保留的 K 线周期可能会成为区块收益率。
         BaseTradingRecord record = new BaseTradingRecord(Trade.buyAt(0, numFactory.numOf(100d), numFactory.one()),
                 Trade.sellAt(Integer.MAX_VALUE, series));
 
@@ -115,7 +114,7 @@ public class MonteCarloMaximumDrawdownCriterionTest extends AbstractCriterionTes
         series.setMaximumBarCount(5);
         var criterion = new MonteCarloMaximumDrawdownCriterion(1, null, 123L, Statistics.P95);
 
-        // Positions entered before the retained window must not read pruned bars.
+        // 在保留窗口期间进入的持仓不得出现被修剪的 K 线。
         Assertions.assertFalse(criterion.calculate(series, record).isNaN());
     }
 
@@ -146,7 +145,7 @@ public class MonteCarloMaximumDrawdownCriterionTest extends AbstractCriterionTes
         var maxCriterion = new MonteCarloMaximumDrawdownCriterion(100, null, 42L, Statistics.MAX);
         var median = medianCriterion.calculate(series, record);
         var max = maxCriterion.calculate(series, record);
-        // max drawdown should be at least as large as median drawdown
+        // 最大回撤额应至少与中位数亏损额相当
         Assertions.assertTrue(max.isGreaterThanOrEqual(median));
     }
 
@@ -371,9 +370,7 @@ public class MonteCarloMaximumDrawdownCriterionTest extends AbstractCriterionTes
         MonteCarloMaximumDrawdownCriterion criterion = new MonteCarloMaximumDrawdownCriterion(1000, null, 42L,
                 Statistics.P95, EquityCurveMode.MARK_TO_MARKET, OpenPositionHandling.MARK_TO_MARKET);
 
-        // Pinned from the pre-refactor implementation: three blocks run the
-        // simulation instead of falling back to the deterministic drawdown
-        // (0.4545...).
+        // 从预重构前的实现中复制：三个块运行模拟，而不是依赖确定性下降法（0.4545...）。
         assertEquals(0.6033057851239669, criterion.calculate(series, record).doubleValue(), 1e-12);
     }
 
@@ -399,8 +396,7 @@ public class MonteCarloMaximumDrawdownCriterionTest extends AbstractCriterionTes
         MonteCarloMaximumDrawdownCriterion criterion = new MonteCarloMaximumDrawdownCriterion(1000, null, 42L,
                 Statistics.P95, EquityCurveMode.MARK_TO_MARKET, OpenPositionHandling.MARK_TO_MARKET);
 
-        // The same three legs on the retained window simulate exactly like the
-        // unpruned series (0.6033...), instead of falling back to 0.4545...
+        // 保留窗中的相同三个参数，其模拟结果与未修剪的系列数据（0.6033...）完全一致，而不是回落到 0.4545...
         assertEquals(criterion.calculate(unpruned, unprunedRecord).doubleValue(),
                 criterion.calculate(pruned, prunedRecord).doubleValue(), 1e-12);
         assertEquals(0.6033057851239669, criterion.calculate(pruned, prunedRecord).doubleValue(), 1e-12);
@@ -436,9 +432,8 @@ public class MonteCarloMaximumDrawdownCriterionTest extends AbstractCriterionTes
         var criterion = new MonteCarloMaximumDrawdownCriterion(1, 1, FirstBlockRandom::new, Statistics.MAX,
                 EquityCurveMode.MARK_TO_MARKET, OpenPositionHandling.MARK_TO_MARKET);
 
-        // The first block's return is the 0.95 realized in the first slot, measured
-        // from the
-        // neutral 1 entering the window; nothing was pruned, so nothing is carried.
+        // 第一个块的收益率是第一个时隙中实现的 0.95，从……开始计算。
+        // 中性 1 进入窗口；没有进行修剪，因此没有数据被携带。
         assertNumEquals(0.05, criterion.calculate(series, record));
     }
 
@@ -476,12 +471,11 @@ public class MonteCarloMaximumDrawdownCriterionTest extends AbstractCriterionTes
                 .withPositionInclusionPolicy(PositionInclusionPolicy.FULLY_CONTAINED)
                 .withOpenPositionHandling(OpenPositionHandling.IGNORE);
         AnalysisWindow window = AnalysisWindow.barRange(2, 8);
-        // Three contained blocks: 110/90, 70/100 and 80/100, so this exercises
-        // resampling.
+        // 三个包含的数据块分别为：110/90、70/100 和 80/100，因此这个练习涉及重采样。
         Num expected = criterion.calculate(series, record, window, context);
         Num historical = new MaximumDrawdownCriterion(EquityCurveMode.REALIZED, OpenPositionHandling.IGNORE)
                 .calculate(series, record, window, context);
-        // Resampling four blocks can repeat losses beyond the realized 1 - 0.7 * 0.8 =
+        // 四块重采样可能会重复出现损失，超出已实现的 1 - 0.7 * 0.8 =
         // 0.44.
         Assertions.assertTrue(expected.isGreaterThan(historical));
         assertNumEquals(expected, criterion.calculate(series, record));

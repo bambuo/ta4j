@@ -20,51 +20,44 @@ import java.util.function.Consumer;
 import org.ta4j.core.BarSeries;
 
 /**
- * Replays a declared scale chain once and reports, for every parent candidate
- * and every selected {@link CorrectiveFamily} profile, a causal verdict built
- * from {@link ScaleRelationExtractor} edges.
+ * 将已声明的规模链重复一次，并针对每个父级候选者和每个选定的 {@link CorrectiveFamily} 配置文件，从
+ * {@link ScaleRelationExtractor} 边缘中构建出一个因果判断。
  *
  * <p>
- * Hierarchy logic is not repeated here: parents come from the coarser scale's
- * {@link TopologyAnalyzer} outcome, child evidence from the same extractor and
- * causal confirmation replay as {@link ScaleRelationStudy}, and calibration
- * guards from {@link StudyRunner}. The study only chooses which child grammar
- * each parent leg is tested against. Profiles that need the same parent grammar
- * and child grammars (regular and expanded flat) share one extraction; a
- * profile with a different subdivision gets its own extraction with its own
- * edge budget, so enabling one profile never changes another's evidence. A
- * parent without any child evidence still gets a verdict
- * ({@code shape-compatible} with every leg {@code no-evidence}); nothing is
- * inferred from the absence of evidence.
+ * 层级逻辑在此不再重复：父级数据来源于更粗略的 {@link TopologyAnalyzer} 层级的结果，子级数据来自同一提取器，因果确认过程与
+ * {@link ScaleRelationStudy} 相同，而校准数据则来自 {@link StudyRunner} 层级。
+ * 该研究仅选择每个父语法规则所测试的子语法规则。
+ * 需要相同父语法和子语法（常规和扩展平面）的配置文件共享一个提取路径；具有不同子级别的配置文件将获得自己的提取路径和自己的边缘预算，因此一个配置文件的更改不会影响到另一个配置文件的证据。
+ * 即使没有任何子证据，父证据仍然会被认定有效（{@code shape-compatible} 与所有 {@code no-evidence}
+ * 的腿）；证据的缺失并不能说明任何问题。
  *
  * <p>
- * Bounds: the policy's edge cap and decomposition bounds apply per extraction
- * group; whenever a group's search was incomplete, verdicts that are not
- * already verified or excluded by their envelope are {@code unavailable}.
+ * 边界：该政策的边缘上限和分解边界适用于每个提取组；每当某个组的搜索未完成时，那些尚未被其边界框验证或排除的 verdicts 将被视为
+ * {@code unavailable}。
  *
  * @since 0.27.1
  */
 final class CorrectiveFamilyStudy {
 
-    /** Why a verdict became or stopped being the active view. */
+    /** 为什么一个判决成为或停止成为当前的观点 */
     enum Reason {
-        /** First observation of the verdict. */
+        /** 对判决的首次观察 */
         OBSERVED,
-        /** Same profile and parent, new status or evidence. */
+        /** 相同的配置文件和父级，新的状态或证据。 */
         REVISED,
-        /** The parent candidate is no longer reported. */
+        /** 父候选者不再被报告 */
         RETIRED,
-        /** The parent scale was explicitly invalidated. */
+        /** 父级比例被明确无效。 */
         PARENT_INVALIDATED
     }
 
     /**
-     * One immutable change in the active verdict set.
+     * 在现行裁决中发生了一项不可更改的变化。
      *
-     * @param asOfIndex observation bar index
-     * @param lifecycle whether the verdict became or stopped being active
-     * @param reason    cause
-     * @param verdict   the verdict version concerned
+     * @param asOfIndex 观察 K 线索引
+     * @param lifecycle 该判决是否成为或停止生效
+     * @param reason    原因
+     * @param verdict   该裁决版本涉及的内容
      */
     record Event(int asOfIndex, ScaleRelation.Lifecycle lifecycle, Reason reason, CorrectiveFamily.Verdict verdict) {
         Event {
@@ -75,10 +68,10 @@ final class CorrectiveFamilyStudy {
     }
 
     /**
-     * Exact extraction bookkeeping of one group at one observation.
+     * 对某一组数据在某一观察点进行了精确的提取和记录。
      *
-     * @param group    group identity
-     * @param coverage extraction coverage
+     * @param group    群体身份
+     * @param coverage 提取覆盖范围
      */
     record GroupCoverage(String group, ScaleRelation.Coverage coverage) {
         GroupCoverage {
@@ -88,13 +81,13 @@ final class CorrectiveFamilyStudy {
     }
 
     /**
-     * One observation that changed the verdict set or a group's coverage.
+     * 一个观察结果改变了判决集或某个组的覆盖范围。
      *
-     * @param partition partition name of the bar
-     * @param asOfIndex observation bar index
-     * @param asOfTime  observation bar end time
-     * @param coverage  coverage of every group in group order
-     * @param events    verdict lifecycle events at this observation
+     * @param partition K 线的分区名称
+     * @param asOfIndex 观察 K 线索引
+     * @param asOfTime  观测所用 K 线的结束时间
+     * @param coverage  按组顺序排列每个组的覆盖范围
+     * @param events    本次观察中的裁决生命周期事件
      */
     record Frame(String partition, int asOfIndex, Instant asOfTime, List<GroupCoverage> coverage, List<Event> events) {
         Frame {
@@ -103,7 +96,7 @@ final class CorrectiveFamilyStudy {
         }
     }
 
-    /** Profiles sharing one parent grammar and child-grammar signature. */
+    /** 具有相同的父语法和子语法签名的配置文件。 */
     record Group(String id, TopologyGrammar parentGrammar, List<TopologyGrammar> childGrammars,
             List<CorrectiveFamily.Spec> specs) {
         Group {
@@ -113,8 +106,7 @@ final class CorrectiveFamilyStudy {
     }
 
     /**
-     * Why a family study refuses a policy that lets child sequences skip interior
-     * pivots.
+     * 为什么家庭研究拒绝了一项允许儿童序列跳过内部枢轴点的政策。
      */
     static final String INTERIOR_REJECTION = "corrective-family experiments require contiguous child subdivision:"
             + " interior anchors must be contiguous because a family child sequence may not skip pivots"
@@ -130,14 +122,13 @@ final class CorrectiveFamilyStudy {
     private final ScaleRelationExtractor.Identity identity;
 
     /**
-     * @param inputs          ordered scales, parent first
-     * @param basePolicy      interior, edge-cap and decomposition bounds shared by
-     *                        every group
-     * @param childRules      rules each child decomposition must satisfy
-     * @param identity        candidate identity
-     * @param partitions      partition protocol
-     * @param specs           selected profiles, at least one, no duplicate profile
-     * @param maxCompositions most compositions one verdict lists
+     * @param inputs          有序的刻度，父级优先
+     * @param basePolicy      每个群组共有的内部边界、边缘上限和分解界限。
+     * @param childRules      每个子分解规则必须得到满足
+     * @param identity        候选项身份
+     * @param partitions      分区协议
+     * @param specs           选定的个人资料，至少一个，无重复的个人资料
+     * @param maxCompositions 大多数组合都有一个评分列表。
      */
     CorrectiveFamilyStudy(final List<ScaleRelationStudy.ScaleInput> inputs, final ScaleRelation.Policy basePolicy,
             final List<RelationshipRule> childRules, final ScaleRelationExtractor.Identity identity,
@@ -175,9 +166,8 @@ final class CorrectiveFamilyStudy {
     }
 
     /**
-     * @param specs selected profiles
-     * @return extraction groups ordered by id, each holding its profiles in the
-     *         order given
+     * @param specs 选定配置文件
+     * @return 按 ID 顺序对提取组进行排序，每个组按其顺序保留其配置文件。
      */
     static List<Group> groupSpecs(final List<CorrectiveFamily.Spec> specs) {
         if (specs.isEmpty()) {
@@ -202,7 +192,7 @@ final class CorrectiveFamilyStudy {
         return List.copyOf(groups);
     }
 
-    /** @return identity of a profile's extraction signature */
+    /** @return 个人资料提取签名的身份 */
     static String groupId(final CorrectiveFamily.Profile profile) {
         final List<String> children = new ArrayList<>();
         for (final TopologyGrammar grammar : profile.childGrammars()) {
@@ -212,21 +202,20 @@ final class CorrectiveFamilyStudy {
                 + String.join(",", children);
     }
 
-    /** @return the extraction groups in report order */
+    /** @return 按报告顺序排列的提取组 */
     List<Group> groups() {
         return groups;
     }
 
     /**
-     * Runs the study over {@code [start, end]}.
+     * 在 {@code [start, end]} 时重新运行研究
      *
-     * @param series  series every scale is detected on
-     * @param start   first observed bar
-     * @param end     last observed bar
-     * @param replays replay cache; shared only for the series and end it is bound
-     *                to
-     * @param sink    receives each changed observation in bar order
-     * @return number of observations emitted
+     * @param series  在每个刻度上检测到的序列
+     * @param start   首次观察到的 K 线
+     * @param end     最后观察到的 K 线
+     * @param replays 重放缓存；仅对系列共享，并且与结束位置绑定
+     * @param sink    以 K 线顺序接收每个变化的观测值
+     * @return 发出的观测数量
      */
     int run(final BarSeries series, final int start, final int end, final DetectorReplays replays,
             final Consumer<Frame> sink) {
@@ -372,9 +361,8 @@ final class CorrectiveFamilyStudy {
     }
 
     /**
-     * Invalidation is a property of one parent grammar on one scale: a
-     * {@code MOTIVE_5} invalidation must not relabel a {@code CORRECTIVE_3} parent
-     * that merely stopped being reported on the same scale.
+     * 无效化是一个父语法在某一尺度上的属性：{@code MOTIVE_5} 级别的无效化不得重新标记仅在同一尺度上不再被报告的
+     * {@code CORRECTIVE_3} 级别的父语法。
      */
     static String invalidationKey(final TopologyGrammar parentGrammar, final String parentScale) {
         return parentGrammar.name() + '@' + parentScale;

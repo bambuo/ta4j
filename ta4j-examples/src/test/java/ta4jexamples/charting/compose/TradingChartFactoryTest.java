@@ -68,7 +68,7 @@ import ta4jexamples.charting.builder.TimeAxisMode;
 import ta4jexamples.charting.workflow.ChartWorkflow;
 
 /**
- * Unit tests for {@link TradingChartFactory}.
+ * {@link TradingChartFactory} 的单元测试
  */
 class TradingChartFactoryTest {
 
@@ -394,13 +394,13 @@ class TradingChartFactoryTest {
 
     @Test
     void testChartWithDifferentTimePeriods() {
-        // Daily series
+        // 每日系列
         BarSeries dailySeries = ChartingTestFixtures.dailySeries("Daily");
         TradingRecord dailyRecord = ChartingTestFixtures.completedTradeRecord(dailySeries);
         JFreeChart dailyChart = factory.createTradingRecordChart(dailySeries, "Daily", dailyRecord);
         assertNotNull(dailyChart, "Daily chart should be created");
 
-        // Intraday series
+        // 日内序列
         BarSeries intradaySeries = ChartingTestFixtures.hourlySeries("Intraday");
         TradingRecord intradayRecord = ChartingTestFixtures.completedTradeRecord(intradaySeries);
         JFreeChart intradayChart = factory.createTradingRecordChart(intradaySeries, "Intraday", intradayRecord);
@@ -672,8 +672,7 @@ class TradingChartFactoryTest {
 
         assertEquals(Boolean.FALSE, renderer.getSeriesLinesVisible(0),
                 "Dots-only overlay should not connect points when connectAcrossNaN is false");
-        // Swing markers default to 90% opacity (0.9), so color will have alpha
-        // component
+        // Swing 标记器的默认不透明度为 90%（0.9），因此颜色会包含阿尔法成分。
         Color paintColor = (Color) renderer.getSeriesPaint(0);
         assertNotNull(paintColor, "Paint color should not be null");
         assertEquals(Color.GREEN.getRed(), paintColor.getRed(), "Dot red component should match overlay color");
@@ -721,7 +720,7 @@ class TradingChartFactoryTest {
         XYPlot basePlot = combinedPlot.getSubplots().get(0);
         XYLineAndShapeRenderer renderer = (XYLineAndShapeRenderer) basePlot.getRenderer(1);
 
-        // Verify color with opacity
+        // 通过不透明度验证颜色
         Color paintColor = (Color) renderer.getSeriesPaint(0);
         assertNotNull(paintColor, "Paint color should not be null");
         assertEquals(customColor.getRed(), paintColor.getRed(), "Red component should match");
@@ -729,7 +728,7 @@ class TradingChartFactoryTest {
         assertEquals(customColor.getBlue(), paintColor.getBlue(), "Blue component should match");
         assertEquals(Math.round(customOpacity * 255), paintColor.getAlpha(), "Alpha component should reflect opacity");
 
-        // Verify fill paint also has opacity applied
+        // 验证成交油漆也应用了不透明度
         Color fillPaintColor = (Color) renderer.getSeriesFillPaint(0);
         assertNotNull(fillPaintColor, "Fill paint color should not be null");
         assertEquals(customColor.getRed(), fillPaintColor.getRed(), "Fill red component should match");
@@ -751,7 +750,7 @@ class TradingChartFactoryTest {
                 .withSeries(swingSeries)
                 .withIndicatorOverlay(swingLowMarkers)
                 .withLineColor(customColor)
-                // No explicit opacity set - should default to 0.9 (90%) for swing markers
+                // 没有明确的不透明度设置 - 应默认为 0.9（90%）用于波段标记
                 .withLineWidth(3.0f)
                 .toChart();
 
@@ -759,13 +758,13 @@ class TradingChartFactoryTest {
         XYPlot basePlot = combinedPlot.getSubplots().get(0);
         XYLineAndShapeRenderer renderer = (XYLineAndShapeRenderer) basePlot.getRenderer(1);
 
-        // Verify default opacity of 0.9 (90%) is applied
+        // 验证默认不透明度为 0.9（90%）已应用
         Color paintColor = (Color) renderer.getSeriesPaint(0);
         assertNotNull(paintColor, "Paint color should not be null");
         assertEquals(Math.round(0.9f * 255), paintColor.getAlpha(),
                 "Swing markers should default to 90% opacity (0.9) when no opacity is explicitly set");
 
-        // Verify fill paint also has default opacity
+        // 验证成交油漆也具有默认不透明度
         Color fillPaintColor = (Color) renderer.getSeriesFillPaint(0);
         assertNotNull(fillPaintColor, "Fill paint color should not be null");
         assertEquals(Math.round(0.9f * 255), fillPaintColor.getAlpha(),
@@ -788,19 +787,16 @@ class TradingChartFactoryTest {
         CombinedDomainXYPlot combinedPlot = (CombinedDomainXYPlot) chart.getPlot();
         XYPlot basePlot = combinedPlot.getSubplots().get(0);
 
-        // Base OHLC dataset should be at index 0
+        // 基础 OHLC 数据集应位于索引 0
         assertTrue(basePlot.getDatasetCount() > 0, "Base plot should have at least the OHLC dataset");
         assertNotNull(basePlot.getDataset(0), "Base dataset (OHLC) should exist at index 0");
 
-        // Swing marker dataset should be added after base dataset (at index 1 or
-        // higher)
-        // This ensures swing markers are rendered on top of candles
+        // 波段标记数据集应添加在基础数据集之后（位于索引 1 或更高位置）。这样可以将波段标记渲染在 K 线之上。
         if (basePlot.getDatasetCount() > 1) {
             assertNotNull(basePlot.getDataset(1), "Swing marker dataset should exist after base dataset");
             assertInstanceOf(XYLineAndShapeRenderer.class, basePlot.getRenderer(1),
                     "Swing markers should use XYLineAndShapeRenderer");
-            // Verify the dataset index is higher than base, ensuring rendering order puts
-            // markers in front
+            // 验证数据集的索引值高于基础值，以确保渲染顺序能将标记放在前面。
             assertTrue(basePlot.getDatasetCount() > 1,
                     "Swing markers should be added at a higher dataset index than base OHLC dataset");
         }
@@ -833,7 +829,7 @@ class TradingChartFactoryTest {
                 "Second swing marker should also use fallback close price");
     }
 
-    // ========== Dual-Axis Chart Tests ==========
+    // ========== 双轴图表测试 ==========
 
     @Test
     void testCreateDualAxisChart() {
@@ -886,7 +882,7 @@ class TradingChartFactoryTest {
 
         assertNotNull(plot.getRangeAxis(1), "Chart should have a secondary range axis");
         assertNotNull(plot.getDataset(1), "Chart should have a secondary dataset");
-        // Verify that secondary dataset exists and is properly configured
+        // 验证辅助数据集的存在以及其正确配置
         assertTrue(plot.getDatasetCount() >= 2, "Chart should have at least 2 datasets");
     }
 
@@ -909,7 +905,7 @@ class TradingChartFactoryTest {
         JFreeChart chart = factory.createDualAxisChart(barSeries, closePrice, "Price (USD)", sma, "SMA");
         XYPlot plot = (XYPlot) chart.getPlot();
 
-        // Verify we have primary dataset (index 0) and secondary dataset (index 1)
+        // 验证我们拥有主要数据集（索引 0）和次要数据集（索引 1）。
         assertEquals(2, plot.getDatasetCount(), "Should have 2 datasets (primary and secondary)");
         assertNotNull(plot.getDataset(0), "Primary dataset should not be null");
         assertNotNull(plot.getDataset(1), "Secondary dataset should not be null");
@@ -1032,7 +1028,7 @@ class TradingChartFactoryTest {
 
     @Test
     void testLongAxisLabelsAreTruncatedWithEllipsis() {
-        // Create an indicator with a very long name that exceeds the truncation limit
+        // 创建一个名称非常长的指标，该名称超过了截断限制。
         Indicator<Num> longNameIndicator = new AbstractIndicator<Num>(barSeries) {
             @Override
             public Num getValue(int index) {
@@ -1054,7 +1050,7 @@ class TradingChartFactoryTest {
         CombinedDomainXYPlot combinedPlot = (CombinedDomainXYPlot) chart.getPlot();
         assertNotNull(combinedPlot, "Chart should have combined plot");
 
-        // Find the indicator subplot
+        // 查找指标子图
         XYPlot indicatorPlot = null;
         for (XYPlot subplot : combinedPlot.getSubplots()) {
             if (subplot.getRangeAxis() != null
@@ -1069,17 +1065,17 @@ class TradingChartFactoryTest {
         assertNotNull(rangeAxis, "Range axis should exist");
         String axisLabel = rangeAxis.getLabel();
 
-        // Verify label is truncated
+        // 验证标签已截断
         assertTrue(axisLabel.length() <= 30, "Label should be truncated to 30 characters or less");
         assertTrue(axisLabel.endsWith("..."), "Truncated label should end with ellipsis");
-        // substring(0, 27) gives 27 chars, plus "..." = 30 chars total
+        // substring(0, 27) 返回 27 个字符，加上“...”，总共 30 个字符。
         assertEquals(30, axisLabel.length(), "Truncated label should be exactly 30 characters");
         assertEquals("ThisIsAVeryLongIndicatorNam...", axisLabel, "Label should be truncated correctly");
     }
 
     @Test
     void testShortAxisLabelsAreNotTruncated() {
-        // Create an indicator with a short name that should not be truncated
+        // 创建一个短名称不應被截短的指标
         Indicator<Num> shortNameIndicator = new AbstractIndicator<Num>(barSeries) {
             @Override
             public Num getValue(int index) {
@@ -1101,7 +1097,7 @@ class TradingChartFactoryTest {
         CombinedDomainXYPlot combinedPlot = (CombinedDomainXYPlot) chart.getPlot();
         assertNotNull(combinedPlot, "Chart should have combined plot");
 
-        // Find the indicator subplot
+        // 查找指标子图
         XYPlot indicatorPlot = null;
         for (XYPlot subplot : combinedPlot.getSubplots()) {
             if (subplot.getRangeAxis() != null && subplot.getRangeAxis().getLabel().equals("ShortIndicator")) {
@@ -1115,7 +1111,7 @@ class TradingChartFactoryTest {
         assertNotNull(rangeAxis, "Range axis should exist");
         String axisLabel = rangeAxis.getLabel();
 
-        // Verify label is not truncated
+        // 确保标签未被截断
         assertEquals("ShortIndicator", axisLabel, "Short labels should not be truncated");
         assertFalse(axisLabel.endsWith("..."), "Short labels should not have ellipsis");
     }
@@ -1126,7 +1122,7 @@ class TradingChartFactoryTest {
         AnalysisCriterionIndicator indicator = new AnalysisCriterionIndicator(barSeries, new NetProfitCriterion(),
                 tradingRecord);
 
-        // Use a very long label that exceeds the truncation limit
+        // 使用超过截断限制的非常长的标签。
         String longLabel = "ThisIsAVeryLongAnalysisCriterionLabelThatExceedsThirtyCharacters";
         factory.addAnalysisCriterionToChart(chart, barSeries, indicator, longLabel);
 
@@ -1135,10 +1131,10 @@ class TradingChartFactoryTest {
         assertNotNull(axis, "Secondary axis should be added");
         String axisLabel = axis.getLabel();
 
-        // Verify label is truncated
+        // 验证标签已截断
         assertTrue(axisLabel.length() <= 30, "Secondary axis label should be truncated to 30 characters or less");
         assertTrue(axisLabel.endsWith("..."), "Truncated secondary axis label should end with ellipsis");
-        // substring(0, 27) gives 27 chars, plus "..." = 30 chars total
+        // substring(0, 27) 返回 27 个字符，加上“...”，总共 30 个字符。
         assertEquals(30, axisLabel.length(), "Truncated secondary axis label should be exactly 30 characters");
         assertEquals("ThisIsAVeryLongAnalysisCrit...", axisLabel, "Secondary axis label should be truncated correctly");
     }
@@ -1308,7 +1304,7 @@ class TradingChartFactoryTest {
                 () -> "Expected trade label prefix " + expectedPrefix + " but found " + annotationTexts);
     }
 
-    // ========== NaN Gap Handling Tests ==========
+    // ========== NaN 差距处理测试 ==========
 
     @Test
     void testIndicatorWithNoNaNValuesCreatesSingleXYSeriesSegment() {
@@ -1336,7 +1332,7 @@ class TradingChartFactoryTest {
 
     @Test
     void testIndicatorWithNaNValuesAtStartCreatesGap() {
-        // Create indicator with NaN at indices 0, 1, 2, then valid values
+        // 使用 NaN 在索引 0、1、2 处创建指标，然后列出有效的数值。
         IndicatorWithNaN indicator = new IndicatorWithNaN(barSeries, new int[] { 0, 1, 2 });
         JFreeChart chart = factory.createIndicatorChart(barSeries, indicator);
 
@@ -1344,14 +1340,14 @@ class TradingChartFactoryTest {
         XYPlot indicatorPlot = (XYPlot) combinedPlot.getSubplots().get(1);
         XYSeriesCollection dataset = (XYSeriesCollection) indicatorPlot.getDataset(0);
 
-        // Should have at least one segment (for the valid values after NaN)
+        // 至少应该有一个片段（在 NaN 之后的有效值中）
         assertTrue(dataset.getSeriesCount() >= 1,
                 "Indicator with NaN at start should create at least one segment for valid values");
     }
 
     @Test
     void testIndicatorWithNaNValuesAtEndCreatesGap() {
-        // Create indicator with valid values, then NaN at the end
+        // 创建具有有效值的指标，然后在末尾使用 NaN。
         int endIndex = barSeries.getEndIndex();
         IndicatorWithNaN indicator = new IndicatorWithNaN(barSeries,
                 new int[] { endIndex - 2, endIndex - 1, endIndex });
@@ -1361,14 +1357,14 @@ class TradingChartFactoryTest {
         XYPlot indicatorPlot = (XYPlot) combinedPlot.getSubplots().get(1);
         XYSeriesCollection dataset = (XYSeriesCollection) indicatorPlot.getDataset(0);
 
-        // Should have at least one segment (for the valid values before NaN)
+        // 至少应有一个部分（对于 NaN 之前的有效值）
         assertTrue(dataset.getSeriesCount() >= 1,
                 "Indicator with NaN at end should create at least one segment for valid values");
     }
 
     @Test
     void testIndicatorWithNaNValuesInMiddleCreatesMultipleSegments() {
-        // Create indicator with valid values, NaN in middle, then valid values again
+        // 创建一个有效值的指标，NaN 位于中间，然后再次使用有效值。
         int midIndex = barSeries.getBeginIndex() + (barSeries.getEndIndex() - barSeries.getBeginIndex()) / 2;
         IndicatorWithNaN indicator = new IndicatorWithNaN(barSeries,
                 new int[] { midIndex - 1, midIndex, midIndex + 1 });
@@ -1417,7 +1413,7 @@ class TradingChartFactoryTest {
         XYPlot indicatorPlot = (XYPlot) combinedPlot.getSubplots().get(1);
         XYSeriesCollection dataset = (XYSeriesCollection) indicatorPlot.getDataset(0);
 
-        // Verify all segments exist and can be accessed
+        // 验证所有部分都存在且可以访问
         assertTrue(dataset.getSeriesCount() > 0, "Should have at least one series segment");
         for (int i = 0; i < dataset.getSeriesCount(); i++) {
             assertNotNull(dataset.getSeries(i), "Series segment " + i + " should not be null");
@@ -1433,7 +1429,7 @@ class TradingChartFactoryTest {
         XYPlot plot = (XYPlot) chart.getPlot();
         TimeSeriesCollection dataset = (TimeSeriesCollection) plot.getDataset(1);
 
-        // Verify all segments exist and can be accessed
+        // 验证所有部分都存在且可以访问
         assertTrue(dataset.getSeriesCount() > 0, "Should have at least one series segment");
         for (int i = 0; i < dataset.getSeriesCount(); i++) {
             assertNotNull(dataset.getSeries(i), "Series segment " + i + " should not be null");
@@ -1442,7 +1438,7 @@ class TradingChartFactoryTest {
 
     @Test
     void testIndicatorWithAllNaNValuesCreatesNoSegments() {
-        // Create indicator that returns NaN for all indices
+        // 创建一个指标，该指标对所有索引返回 NaN 值
         int[] allIndices = new int[barSeries.getBarCount()];
         for (int i = 0; i < allIndices.length; i++) {
             allIndices[i] = barSeries.getBeginIndex() + i;
@@ -1458,8 +1454,7 @@ class TradingChartFactoryTest {
     }
 
     /**
-     * Test indicator that returns NaN for specified indices and valid values for
-     * others.
+     * 测试指标，对于指定的索引返回 NaN，对于其他索引返回有效值。
      */
     private static final class IndicatorWithNaN implements Indicator<Num> {
         private final BarSeries series;
@@ -1498,7 +1493,7 @@ class TradingChartFactoryTest {
         }
     }
 
-    // ========== Tooltip Generator Serialization Tests ==========
+    // ========== 工具提示生成器序列化测试 ==========
 
     @Test
     void testChartWithTimeSeriesTooltipGeneratorIsSerializable() throws Exception {
@@ -1508,22 +1503,22 @@ class TradingChartFactoryTest {
         JFreeChart chart = factory.createDualAxisChart(barSeries, closePrice, "Price", sma, "SMA");
         XYPlot plot = (XYPlot) chart.getPlot();
 
-        // Verify tooltip generator is set
+        // 请验证工具提示生成器已设置完毕。
         StandardXYItemRenderer renderer = (StandardXYItemRenderer) plot.getRenderer(1);
         XYToolTipGenerator tooltipGenerator = renderer.getDefaultToolTipGenerator();
         assertNotNull(tooltipGenerator, "Tooltip generator should be set for TimeSeriesCollection");
 
-        // Test serialization/deserialization
+        // 测试序列化/反序列化
         JFreeChart deserializedChart = serializeAndDeserialize(chart);
         assertNotNull(deserializedChart, "Chart should be successfully deserialized");
 
-        // Verify tooltip generator still works after deserialization
+        // 验证工具提示生成器在反序列化后仍然正常工作
         XYPlot deserializedPlot = (XYPlot) deserializedChart.getPlot();
         StandardXYItemRenderer deserializedRenderer = (StandardXYItemRenderer) deserializedPlot.getRenderer(1);
         XYToolTipGenerator deserializedTooltipGenerator = deserializedRenderer.getDefaultToolTipGenerator();
         assertNotNull(deserializedTooltipGenerator, "Tooltip generator should be preserved after deserialization");
 
-        // Verify tooltip generator can generate tooltips
+        // 验证工具提示生成器能够生成工具提示
         TimeSeriesCollection dataset = (TimeSeriesCollection) deserializedPlot.getDataset(1);
         if (dataset.getSeriesCount() > 0 && dataset.getItemCount(0) > 0) {
             String tooltip = deserializedTooltipGenerator.generateToolTip(dataset, 0, 0);
@@ -1594,23 +1589,23 @@ class TradingChartFactoryTest {
         CombinedDomainXYPlot combinedPlot = (CombinedDomainXYPlot) chart.getPlot();
         XYPlot indicatorPlot = (XYPlot) combinedPlot.getSubplots().get(1);
 
-        // Verify tooltip generator is set
+        // 请验证工具提示生成器已设置完毕。
         StandardXYItemRenderer renderer = (StandardXYItemRenderer) indicatorPlot.getRenderer(0);
         XYToolTipGenerator tooltipGenerator = renderer.getDefaultToolTipGenerator();
         assertNotNull(tooltipGenerator, "Tooltip generator should be set for XYSeriesCollection");
 
-        // Test serialization/deserialization
+        // 测试序列化/反序列化
         JFreeChart deserializedChart = serializeAndDeserialize(chart);
         assertNotNull(deserializedChart, "Chart should be successfully deserialized");
 
-        // Verify tooltip generator still works after deserialization
+        // 验证工具提示生成器在反序列化后仍然正常工作
         CombinedDomainXYPlot deserializedCombinedPlot = (CombinedDomainXYPlot) deserializedChart.getPlot();
         XYPlot deserializedIndicatorPlot = (XYPlot) deserializedCombinedPlot.getSubplots().get(1);
         StandardXYItemRenderer deserializedRenderer = (StandardXYItemRenderer) deserializedIndicatorPlot.getRenderer(0);
         XYToolTipGenerator deserializedTooltipGenerator = deserializedRenderer.getDefaultToolTipGenerator();
         assertNotNull(deserializedTooltipGenerator, "Tooltip generator should be preserved after deserialization");
 
-        // Verify tooltip generator can generate tooltips
+        // 验证工具提示生成器能够生成工具提示
         XYSeriesCollection dataset = (XYSeriesCollection) deserializedIndicatorPlot.getDataset(0);
         if (dataset.getSeriesCount() > 0 && dataset.getItemCount(0) > 0) {
             String tooltip = deserializedTooltipGenerator.generateToolTip(dataset, 0, 0);
@@ -1621,8 +1616,7 @@ class TradingChartFactoryTest {
 
     @Test
     void testChartWithIndicatorOverlayTooltipGeneratorIsSerializable() throws Exception {
-        // Create chart using addAnalysisCriterionToChart which uses
-        // attachIndicatorOverlay internally
+        // 使用 attachIndicatorOverlay 作为内部组件，创建基于 addAnalysisCriterionToChart 的图表
         JFreeChart chart = factory.createTradingRecordChart(barSeries, "Test Strategy", tradingRecord);
         AnalysisCriterionIndicator indicator = new AnalysisCriterionIndicator(barSeries, new NetProfitCriterion(),
                 tradingRecord);
@@ -1630,7 +1624,7 @@ class TradingChartFactoryTest {
 
         XYPlot plot = (XYPlot) chart.getPlot();
 
-        // Find the overlay dataset (should be after the OHLC and trading datasets)
+        // 查找叠加数据集（应位于 OHLC 和交易数据集之后）。
         int overlayDatasetIndex = -1;
         for (int i = 0; i < plot.getDatasetCount(); i++) {
             if (plot.getDataset(i) instanceof TimeSeriesCollection) {
@@ -1640,16 +1634,16 @@ class TradingChartFactoryTest {
         }
         assertTrue(overlayDatasetIndex >= 0, "Should have TimeSeriesCollection overlay dataset");
 
-        // Verify tooltip generator is set
+        // 请验证工具提示生成器已设置完毕。
         StandardXYItemRenderer renderer = (StandardXYItemRenderer) plot.getRenderer(overlayDatasetIndex);
         XYToolTipGenerator tooltipGenerator = renderer.getDefaultToolTipGenerator();
         assertNotNull(tooltipGenerator, "Tooltip generator should be set for indicator overlay");
 
-        // Test serialization/deserialization
+        // 测试序列化/反序列化
         JFreeChart deserializedChart = serializeAndDeserialize(chart);
         assertNotNull(deserializedChart, "Chart should be successfully deserialized");
 
-        // Verify tooltip generator still works after deserialization
+        // 验证工具提示生成器在反序列化后仍然正常工作
         XYPlot deserializedPlot = (XYPlot) deserializedChart.getPlot();
         int deserializedOverlayDatasetIndex = -1;
         for (int i = 0; i < deserializedPlot.getDatasetCount(); i++) {
@@ -1666,7 +1660,7 @@ class TradingChartFactoryTest {
         XYToolTipGenerator deserializedTooltipGenerator = deserializedRenderer.getDefaultToolTipGenerator();
         assertNotNull(deserializedTooltipGenerator, "Tooltip generator should be preserved after deserialization");
 
-        // Verify tooltip generator can generate tooltips
+        // 验证工具提示生成器能够生成工具提示
         TimeSeriesCollection dataset = (TimeSeriesCollection) deserializedPlot
                 .getDataset(deserializedOverlayDatasetIndex);
         if (dataset.getSeriesCount() > 0 && dataset.getItemCount(0) > 0) {
@@ -1686,13 +1680,12 @@ class TradingChartFactoryTest {
         }
     }
 
-    // ========== Trading Record Subchart Tests ==========
+    // ========== 交易记录子图表测试 ==========
 
     @Test
     void testBuildTradingRecordPlotCreatesDomainAxis() {
-        // Test that buildTradingRecordPlot creates a domain axis (fixes
-        // NullPointerException bug)
-        // Use ChartWorkflow to create a chart with trading record subchart
+        // 测试 buildTradingRecordPlot 是否创建了一个域轴（修复了 NullPointerException 中的错误）。使用
+        // ChartWorkflow 创建一个包含交易记录子图的图表。
         ChartWorkflow workflow = new ChartWorkflow();
         JFreeChart chart = workflow.builder().withSeries(barSeries).withSubChart(tradingRecord).toChart();
 
@@ -1702,7 +1695,7 @@ class TradingChartFactoryTest {
         assertNotNull(combinedPlot, "Should have combined plot");
         assertTrue(combinedPlot.getSubplots().size() >= 2, "Should have base plot and trading record subplot");
 
-        // Find the trading record subplot
+        // 查找交易记录子图
         XYPlot tradingRecordPlot = null;
         for (XYPlot subplot : combinedPlot.getSubplots()) {
             if (subplot.getRangeAxis() != null && subplot.getRangeAxis().getLabel().contains("Trade price")) {
@@ -1723,7 +1716,7 @@ class TradingChartFactoryTest {
 
         CombinedDomainXYPlot combinedPlot = (CombinedDomainXYPlot) chart.getPlot();
 
-        // Find the trading record subplot
+        // 查找交易记录子图
         XYPlot tradingRecordPlot = null;
         for (XYPlot subplot : combinedPlot.getSubplots()) {
             if (subplot.getRangeAxis() != null && subplot.getRangeAxis().getLabel().contains("Trade price")) {
@@ -1738,7 +1731,7 @@ class TradingChartFactoryTest {
         assertTrue(domainAxis.isAutoRange(), "Domain axis should be auto-ranging");
     }
 
-    // ========== Horizontal Marker Tests ==========
+    // ========== 水平标记测试 ==========
 
     @Test
     void testHorizontalMarkerRenderedOnIndicatorSubplot() {
@@ -1810,7 +1803,7 @@ class TradingChartFactoryTest {
                 .orElse(null);
         assertNotNull(marker, "Should have ValueMarker");
 
-        // Verify color with opacity
+        // 通过不透明度验证颜色
         assertNotNull(marker.getPaint(), "Marker should have color");
         assertInstanceOf(Color.class, marker.getPaint(), "Marker paint should be a Color");
         Color markerColor = (Color) marker.getPaint();
@@ -1819,7 +1812,7 @@ class TradingChartFactoryTest {
         assertEquals(customColor.getBlue(), markerColor.getBlue(), "Blue component should match");
         assertEquals(Math.round(customOpacity * 255), markerColor.getAlpha(), "Alpha component should reflect opacity");
 
-        // Verify stroke width
+        // 验证笔画宽度
         BasicStroke stroke = (BasicStroke) marker.getStroke();
         assertNotNull(stroke, "Marker should have stroke");
         assertEquals(customWidth, stroke.getLineWidth(), 0.01f, "Line width should match");
@@ -1936,7 +1929,7 @@ class TradingChartFactoryTest {
         assertNotNull(marker, "Should have ValueMarker");
         assertNotNull(marker.getPaint(), "Marker should have default color");
         assertNotNull(marker.getStroke(), "Marker should have default stroke");
-        // Default opacity should be 1.0 (fully opaque)
+        // 默认不透明度应为 1.0（完全不透明）
         assertInstanceOf(Color.class, marker.getPaint(), "Marker paint should be a Color");
         Color markerColor = (Color) marker.getPaint();
         assertEquals(255, markerColor.getAlpha(), "Default opacity should be fully opaque");
@@ -1958,29 +1951,29 @@ class TradingChartFactoryTest {
         CombinedDomainXYPlot combinedPlot = (CombinedDomainXYPlot) chart.getPlot();
         assertEquals(3, combinedPlot.getSubplots().size(), "Should have base plot plus 2 subplots");
 
-        // Check first subplot (RSI)
+        // 检查第一个子图（RSI）
         XYPlot rsiPlot = combinedPlot.getSubplots().get(1);
         Collection<?> rsiMarkers = rsiPlot.getRangeMarkers(Layer.FOREGROUND);
         long rsiMarkerCount = rsiMarkers.stream().filter(m -> m instanceof ValueMarker).count();
         assertEquals(1, rsiMarkerCount, "RSI subplot should have 1 marker");
 
-        // Check second subplot (Close Price)
+        // 检查第二子图（收盘价）
         XYPlot closePlot = combinedPlot.getSubplots().get(2);
         Collection<?> closeMarkers = closePlot.getRangeMarkers(Layer.FOREGROUND);
         long closeMarkerCount = closeMarkers.stream().filter(m -> m instanceof ValueMarker).count();
         assertEquals(1, closeMarkerCount, "Close price subplot should have 1 marker");
     }
 
-    // ========== Duplicate Time Period Fix Tests ==========
+    // ========== 重复时间区间固定测试 ==========
 
     @Test
     void testDailyBarsUseDayTimePeriod() {
-        // Create a daily series that would cause duplicate Minute time periods
+        // 创建一个每日序列，该序列会导致重复的分钟时间区间
         BarSeries dailySeries = createDailySeriesWithMultipleBars("Daily Test", 20);
         ClosePriceIndicator closePrice = new ClosePriceIndicator(dailySeries);
         SMAIndicator sma = new SMAIndicator(closePrice, 5);
 
-        // This should not throw SeriesException about duplicate time periods
+        // 这不应该导致 SeriesException 关于重复时间段的错误
         assertDoesNotThrow(() -> {
             JFreeChart chart = factory.createDualAxisChart(dailySeries, closePrice, "Price", sma, "SMA");
             XYPlot plot = (XYPlot) chart.getPlot();
@@ -1992,12 +1985,12 @@ class TradingChartFactoryTest {
 
     @Test
     void testHourlyBarsUseHourTimePeriod() {
-        // Create an hourly series
+        // 创建每小时序列
         BarSeries hourlySeries = createHourlySeries("Hourly Test", 10);
         ClosePriceIndicator closePrice = new ClosePriceIndicator(hourlySeries);
         SMAIndicator sma = new SMAIndicator(closePrice, 3);
 
-        // This should not throw SeriesException about duplicate time periods
+        // 这不应该导致 SeriesException 关于重复时间段的错误
         assertDoesNotThrow(() -> {
             JFreeChart chart = factory.createDualAxisChart(hourlySeries, closePrice, "Price", sma, "SMA");
             XYPlot plot = (XYPlot) chart.getPlot();
@@ -2009,12 +2002,12 @@ class TradingChartFactoryTest {
 
     @Test
     void testMinuteLevelBarsUseMinuteTimePeriod() {
-        // Create a minute-level series
+        // 创建分钟级序列
         BarSeries minuteSeries = createMinuteSeries("Minute Test", 15);
         ClosePriceIndicator closePrice = new ClosePriceIndicator(minuteSeries);
         SMAIndicator sma = new SMAIndicator(closePrice, 3);
 
-        // This should not throw SeriesException about duplicate time periods
+        // 这不应该导致 SeriesException 关于重复时间段的错误
         assertDoesNotThrow(() -> {
             JFreeChart chart = factory.createDualAxisChart(minuteSeries, closePrice, "Price", sma, "SMA");
             XYPlot plot = (XYPlot) chart.getPlot();
@@ -2026,12 +2019,12 @@ class TradingChartFactoryTest {
 
     @Test
     void testSecondLevelBarsUseSecondTimePeriod() {
-        // Create a second-level series
+        // 创建二级序列
         BarSeries secondSeries = createSecondSeries("Second Test", 10);
         ClosePriceIndicator closePrice = new ClosePriceIndicator(secondSeries);
         SMAIndicator sma = new SMAIndicator(closePrice, 3);
 
-        // This should not throw SeriesException about duplicate time periods
+        // 这不应该导致 SeriesException 关于重复时间段的错误
         assertDoesNotThrow(() -> {
             JFreeChart chart = factory.createDualAxisChart(secondSeries, closePrice, "Price", sma, "SMA");
             XYPlot plot = (XYPlot) chart.getPlot();
@@ -2047,7 +2040,7 @@ class TradingChartFactoryTest {
         ClosePriceIndicator closePrice = new ClosePriceIndicator(dailySeries);
         RSIIndicator rsi = new RSIIndicator(closePrice, 14);
 
-        // This should not throw SeriesException about duplicate time periods
+        // 这不应该导致 SeriesException 关于重复时间段的错误
         assertDoesNotThrow(() -> {
             JFreeChart chart = factory.createIndicatorChart(dailySeries, rsi);
             CombinedDomainXYPlot combinedPlot = (CombinedDomainXYPlot) chart.getPlot();
@@ -2064,7 +2057,7 @@ class TradingChartFactoryTest {
         LowPriceIndicator lowPrice = new LowPriceIndicator(dailySeries);
 
         ChartWorkflow workflow = new ChartWorkflow();
-        // Channel overlay uses TimeSeriesCollection internally
+        // 通道叠加在内部使用 TimeSeriesCollection
         assertDoesNotThrow(() -> {
             JFreeChart chart = workflow.builder()
                     .withSeries(dailySeries)
@@ -2083,7 +2076,7 @@ class TradingChartFactoryTest {
         SwingPointMarkerIndicator swingMarkers = new SwingPointMarkerIndicator(dailySeries, swingLowIndicator);
 
         ChartWorkflow workflow = new ChartWorkflow();
-        // Swing markers use TimeSeriesCollection internally
+        // 摆动标记在内部使用 TimeSeriesCollection 作为标识
         assertDoesNotThrow(() -> {
             JFreeChart chart = workflow.builder()
                     .withSeries(dailySeries)
@@ -2105,7 +2098,7 @@ class TradingChartFactoryTest {
         BarSeriesLabelIndicator labelIndicator = new BarSeriesLabelIndicator(dailySeries, labels);
 
         ChartWorkflow workflow = new ChartWorkflow();
-        // Bar series labels use TimeSeriesCollection internally
+        // K 线序列标签在内部使用 TimeSeriesCollection
         assertDoesNotThrow(() -> {
             JFreeChart chart = workflow.builder()
                     .withSeries(dailySeries)
@@ -2119,12 +2112,11 @@ class TradingChartFactoryTest {
 
     @Test
     void testAddOrUpdateHandlesDuplicateTimePeriodsGracefully() {
-        // Create a series where multiple bars might map to the same time period
-        // This tests the addOrUpdate() fallback mechanism
+        // 创建一个系列，其中多根 K 线可能对应相同的时间段。这测试了 addOrUpdate()回退机制。
         BarSeries dailySeries = createDailySeriesWithMultipleBars("Duplicate Test", 10);
         ClosePriceIndicator closePrice = new ClosePriceIndicator(dailySeries);
 
-        // Create chart multiple times to ensure addOrUpdate handles any edge cases
+        // 多次创建图表，以确保 addOrUpdate 能够处理任何边缘情况
         assertDoesNotThrow(() -> {
             for (int i = 0; i < 3; i++) {
                 JFreeChart chart = factory.createDualAxisChart(dailySeries, closePrice, "Price", closePrice, "Close");
@@ -2141,7 +2133,7 @@ class TradingChartFactoryTest {
         SMAIndicator sma10 = new SMAIndicator(closePrice, 10);
         RSIIndicator rsi = new RSIIndicator(closePrice, 14);
 
-        // Multiple indicators should all work without duplicate time period errors
+        // 多个指标在运行时不应出现重复的时间段错误
         assertDoesNotThrow(() -> {
             JFreeChart chart = factory.createIndicatorChart(dailySeries, sma5, sma10, rsi);
             CombinedDomainXYPlot combinedPlot = (CombinedDomainXYPlot) chart.getPlot();
@@ -2152,9 +2144,7 @@ class TradingChartFactoryTest {
     }
 
     /**
-     * Creates a daily bar series with the specified number of bars. Multiple daily
-     * bars would map to the same Minute if using Minute time period, which would
-     * cause duplicate time period errors.
+     * 创建一个具有指定数量的 K 线的日 K 线序列。如果使用分钟时间周期，多个日 K 线会映射到同一个分钟，这会导致时间周期重复的错误。
      */
     private BarSeries createDailySeriesWithMultipleBars(String name, int barCount) {
         BarSeries series = new MockBarSeriesBuilder().withName(name).build();
@@ -2178,7 +2168,7 @@ class TradingChartFactoryTest {
     }
 
     /**
-     * Creates an hourly bar series.
+     * 创建每小时的 K 线序列
      */
     private BarSeries createHourlySeries(String name, int barCount) {
         BarSeries series = new MockBarSeriesBuilder().withName(name).build();
@@ -2202,7 +2192,7 @@ class TradingChartFactoryTest {
     }
 
     /**
-     * Creates a minute-level bar series.
+     * 创建分钟级别的 K 线序列
      */
     private BarSeries createMinuteSeries(String name, int barCount) {
         BarSeries series = new MockBarSeriesBuilder().withName(name).build();
@@ -2226,7 +2216,7 @@ class TradingChartFactoryTest {
     }
 
     /**
-     * Creates a second-level bar series.
+     * 创建第二级别的 K 线序列
      */
     private BarSeries createSecondSeries(String name, int barCount) {
         BarSeries series = new MockBarSeriesBuilder().withName(name).build();

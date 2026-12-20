@@ -15,7 +15,7 @@ import org.ta4j.core.indicators.elliott.ElliottSwing;
 import org.ta4j.core.rules.AbstractRule;
 
 /**
- * Checks that wave 2/4 alternation meets a minimum duration ratio.
+ * 检查第 2/4 轮交替检查的最小持续时间比例是否满足要求。
  *
  * @since 0.22.2
  */
@@ -25,10 +25,10 @@ public class ElliottScenarioAlternationRule extends AbstractRule {
     private final double minAlternationRatio;
 
     /**
-     * Creates an alternation rule.
+     * 创建一种替代规则。
      *
-     * @param scenarioIndicator   indicator supplying scenario sets
-     * @param minAlternationRatio minimum duration ratio (>= 1.0)
+     * @param scenarioIndicator   提供情景集合的指标
+     * @param minAlternationRatio 最短持续时间比（>= 1.0）
      * @since 0.22.2
      */
     public ElliottScenarioAlternationRule(final Indicator<ElliottScenarioSet> scenarioIndicator,

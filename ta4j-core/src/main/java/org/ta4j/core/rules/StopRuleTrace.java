@@ -6,9 +6,7 @@ package org.ta4j.core.rules;
 import org.ta4j.core.num.Num;
 
 /**
- * Package-private stop-rule trace field builder. Centralizing these field names
- * keeps stop-loss and stop-gain diagnostics consistent without adding public
- * API.
+ * 包内共用的止盈止损跟踪字段构建器。统一管理字段名称，保持止盈和止损诊断信息一致，无需新增公开 API。
  *
  * @since 0.22.7
  */

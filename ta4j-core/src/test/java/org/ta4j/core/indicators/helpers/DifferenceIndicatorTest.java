@@ -65,7 +65,7 @@ public class DifferenceIndicatorTest extends AbstractIndicatorTest<Indicator<Num
                 .build();
         DifferenceIndicator diff = new DifferenceIndicator(new ClosePriceIndicator(removed));
 
-        // beginIndex = 1; relative index 0 is still within the unstable region
+        // beginIndex = 1；相对索引 0 仍然处于不稳定区域
         assertThat(diff.getValue(1).isNaN()).isTrue();
         assertEquals(removed.getBar(2).getClosePrice().minus(removed.getBar(1).getClosePrice()), diff.getValue(2));
     }

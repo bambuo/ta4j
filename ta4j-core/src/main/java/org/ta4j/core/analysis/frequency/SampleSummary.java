@@ -10,14 +10,10 @@ import org.ta4j.core.num.NumFactory;
 import org.ta4j.core.num.Num;
 
 /**
- * Summary statistics for a numeric sample series with optional annualization
- * metadata.
+ * 带有可选年度化元数据的数据样本系列的汇总统计信息。
  *
  * <p>
- * The summary accumulates central moments for mean, variance, skewness, and
- * kurtosis while also tracking the elapsed time between samples (in years). If
- * time deltas are provided, callers can derive an annualization factor for
- * volatility scaling.
+ * 该摘要汇总了均值、方差、偏度和峰度的中心矩，同时记录了样本之间的时间间隔（以年为单位）。如果提供了时间差异，调用者可以计算出波动率的年化因子。
  * </p>
  *
  * @since 0.22.2
@@ -35,11 +31,11 @@ public final class SampleSummary {
     }
 
     /**
-     * Builds a summary from frequency-aware samples.
+     * 从具有频率意识的样本中构建摘要。
      *
-     * @param samples    the samples to summarize
-     * @param numFactory the numeric factory to use for calculations
-     * @return a summary of the provided samples
+     * @param samples    用于总结的样本
+     * @param numFactory 用于计算的数值工厂
+     * @return 提供的样本摘要。
      */
     public static SampleSummary fromSamples(Stream<Sample> samples, NumFactory numFactory) {
         var zero = numFactory.zero();
@@ -50,123 +46,116 @@ public final class SampleSummary {
     }
 
     /**
-     * Builds a summary from raw values with no annualization metadata.
+     * 从原始数值中构建摘要，不添加年度化元数据。
      *
      * <p>
-     * The resulting summary treats all time deltas as zero, so the
-     * {@link #annualizationFactor(NumFactory)} will be empty.
+     * 最终的摘要将所有时间差异视为零，因此 {@link #annualizationFactor(NumFactory)} 将为空。
      * </p>
      *
-     * @param values     the values to summarize
-     * @param numFactory the numeric factory to use for calculations
-     * @return a summary of the provided values
+     * @param values     需要总结的数值
+     * @param numFactory 用于计算的数值工厂
+     * @return 提供的数值摘要
      */
     public static SampleSummary fromValues(Stream<Num> values, NumFactory numFactory) {
         return fromSamples(values.map(value -> new Sample(value, numFactory.zero())), numFactory);
     }
 
     /**
-     * Returns the number of samples observed.
+     * 返回观察到的样本数量。
      *
-     * @return the sample count
+     * @return 样本数量
      */
     public int count() {
         return moments.count();
     }
 
     /**
-     * Returns the arithmetic mean of the samples.
+     * 返回样本的算术平均值。
      *
-     * @return the sample mean
+     * @return 样本均值
      */
     public Num mean() {
         return moments.mean();
     }
 
     /**
-     * Returns the second central moment (sum of squared deviations).
+     * 返回第二中心矩（偏差平方之和）。
      *
-     * @return the second central moment
+     * @return 第二中心矩
      */
     public Num m2() {
         return moments.m2();
     }
 
     /**
-     * Returns the third central moment.
+     * 返回第三个中心矩。
      *
-     * @return the third central moment
+     * @return 第三中心矩
      */
     public Num m3() {
         return moments.m3();
     }
 
     /**
-     * Returns the fourth central moment.
+     * 返回第四个中心矩。
      *
-     * @return the fourth central moment
+     * @return 第四中心矩
      */
     public Num m4() {
         return moments.m4();
     }
 
     /**
-     * Returns the unbiased sample variance.
+     * 返回无偏样本方差。
      *
      * <p>
-     * The variance is undefined (NaN) when fewer than two samples are available.
+     * 当可用样本少于两个时，方差是未定义的（NaN）。
      * </p>
      *
-     * @param numFactory the numeric factory to use for calculations
-     * @return the sample variance, or NaN when fewer than two samples are available
+     * @param numFactory 用于计算的数值工厂
+     * @return 样本方差，或者当样本数量少于两个时的 NaN
      */
     public Num sampleVariance(NumFactory numFactory) {
         return moments.sampleVariance(numFactory);
     }
 
     /**
-     * Returns the sample skewness.
+     * 返回样本偏度
      *
      * <p>
-     * The skewness is undefined (NaN) when fewer than three samples are available
-     * or when the sample variance is zero.
+     * 当可用样本少于三个，或者样本方差为零时，偏度无法定义（NaN）。
      * </p>
      *
-     * @param numFactory the numeric factory to use for calculations
-     * @return the sample skewness, or NaN when fewer than three samples are
-     *         available or the variance is zero
+     * @param numFactory 用于计算的数值工厂
+     * @return 当可用样本数量少于三个时，样本偏度或 NaN 为零，或者方差为零
      */
     public Num sampleSkewness(NumFactory numFactory) {
         return moments.sampleSkewness(numFactory);
     }
 
     /**
-     * Returns the sample excess kurtosis.
+     * 返回样本超峰度。
      *
      * <p>
-     * The kurtosis is undefined (NaN) when fewer than four samples are available or
-     * when the sample variance is zero.
+     * 当可用样本数量少于四个，或者样本方差为零时，峰度无法定义（NaN）。
      * </p>
      *
-     * @param numFactory the numeric factory to use for calculations
-     * @return the sample kurtosis, or NaN when fewer than four samples are
-     *         available or the variance is zero
+     * @param numFactory 用于计算的数值工厂
+     * @return 样本的峰度，即 NaN，在可用样本少于四个或者方差为零的情况下进行计算
      */
     public Num sampleKurtosis(NumFactory numFactory) {
         return moments.sampleKurtosis(numFactory);
     }
 
     /**
-     * Returns the annualization factor derived from positive time deltas.
+     * 返回从正值时间差中得出的年化因子。
      *
      * <p>
-     * The factor is {@code sqrt(count / deltaYearsSum)} and is typically used to
-     * annualize volatility-like measures. If there are no positive deltas, the
-     * result is empty.
+     * 该因子为 {@code sqrt(count / deltaYearsSum)}，通常用于年化类似波动率的指标。如果没有正 delta，则结果为空。
      * </p>
      *
-     * @param numFactory the numeric factory to use for calculations
-     * @return the annualization factor, if time deltas are available
+     * @param numFactory 用于计算的数值工厂
+     * @return 年化因子，如果时间差异是可用的
      */
     public Optional<Num> annualizationFactor(NumFactory numFactory) {
         var zero = numFactory.zero();

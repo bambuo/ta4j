@@ -32,7 +32,7 @@ import ta4jexamples.charting.workflow.ChartWorkflow;
 import ta4jexamples.datasources.CsvFileBarSeriesDataSource;
 
 /**
- * Analysis coverage for trendline + swing point indicators on realistic data.
+ * 对趋势线+波段拐点指标的分析覆盖度在真实数据上。
  */
 class TrendLineAndSwingPointAnalysisTest {
 

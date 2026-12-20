@@ -63,9 +63,7 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
                 DynamicTimeWarpingDistanceIndicator.PathCostNormalization.NONE);
         DynamicTimeWarpingDistanceIndicator dtw = new DynamicTimeWarpingDistanceIndicator(first, second, 6, diagonal);
 
-        // A zero-radius band restricts the path to the diagonal: the raw cost is
-        // the sum of pointwise absolute differences and the normalized cost is
-        // the pointwise mean.
+        // 零半径带限制了路径的走向：原始成本是指逐点绝对差异的总和，而归一化成本则是逐点平均值。
         assertNumEquals(numFactory.numOf(6), dtw.getValue(11), 1.0e-12);
 
         DynamicTimeWarpingDistanceIndicator.Config normalized = new DynamicTimeWarpingDistanceIndicator.Config(
@@ -133,11 +131,9 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void normalizedTieBreakIsSymmetricUnderReversal() {
-        // Review regression: unrestricted absolute-distance DTW on (0,1,2,0)
-        // versus (1,0,0,2) used to report 4/5 forward but 4/6 backward,
-        // because equal-cost predecessors were resolved by the orientation-
-        // dependent diagonal/vertical/horizontal order. The shorter-path
-        // tie-break must make both directions agree on 4/5.
+        // 审查回归结果：在(0,1,2,0)与(1,0,0,2)的情况下，无限制的绝对距离 DTW 分析显示，原本应该进行 4/5 次前向计算，但实际上是进行
+        // 4/6 次后向计算，因为等成本的前驱节点是通过与方向相关的对角/垂直/水平顺序来确定的。较短路径的决胜规则必须使得两个方向都能在 4/5
+        // 次前向/后向计算中达成一致。
         BarSeries series = series(8);
         Indicator<Num> first = indicator(series, 0, 1, 2, 0, 0, 0, 0, 0);
         Indicator<Num> second = indicator(series, 1, 0, 0, 2, 0, 0, 0, 0);
@@ -156,10 +152,8 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void byPathLengthMeanSurvivesFiniteCostsWhoseSumOverflows() {
-        // Two finite squared costs of 1e308 (a 1e154 delta each) sum to
-        // infinity in double precision, so dividing the raw sum by the path
-        // length would turn the finite mean into an undefined distance. The
-        // path-length-normalized accumulation must stay finite.
+        // 两个有限的平方成本，每个为 1e308 的 1e154
+        // 次方，其总和以双精度形式表示，因此将原始总和除以路径长度后，有限的平均值将变为一个无法定义的距离。路径长度归一化的累积值必须保持有限。
         BarSeries series = series(2);
         Indicator<Num> first = indicator(series, 1e154, 1e154);
         Indicator<Num> second = indicator(series, 0, 0);
@@ -178,12 +172,10 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void decimalPathLengthMeanAboveTheDoubleRangeSkipsTheOverflowCeiling() {
-        // Review regression: the overflow ceiling on the scaled accumulator
-        // was a Double.MAX_VALUE bound applied to every Num implementation,
-        // so DecimalNum totals above the double range (for example repeated
-        // 2e1000/3 absolute costs) were halved at every path cell, adding
-        // avoidable rounding to a mean Decimal arithmetic can represent
-        // directly. The ceiling must only constrain primitive-backed totals.
+        // 回顾回归过程：缩放累加器上的溢出上限是一个双精度数。在每一个 Num 实现中，都应用了 MAX_VALUE 的界限，因此，超过双精度数范围的
+        // DecimalNum 总数（例如，重复的 2e1000/3
+        // 绝对成本）会在每个路径单元中被减半，从而避免了不必要的四舍五入，使计算结果更接近平均十进制算术所能表示的范围。
+        // 直接地。上限必须仅限制基于原生的总数。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(new double[3]).build();
         List<Num> firstValues = new ArrayList<>();
         Num cost = numFactory.numOf("2e1000").dividedBy(numFactory.numOf(3));
@@ -205,28 +197,23 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
         Num distance = new DynamicTimeWarpingDistanceIndicator(first, second, 3, config).getValue(2);
 
         if (numFactory instanceof DoubleNumFactory) {
-            // The fixture cost overflows to infinity in double precision, so
-            // the distance is undefined for the primitive-backed factory; the
-            // representable-mean contract below is specific to exact
-            // implementations.
+            // 该装置的成本在双精度中无限延伸，因此
+            // 对于基于原生的工厂方法，该距离是不确定的；下面所描述的可表示平均值的约定，是专门针对精确实现而言的。
             assertTrue(distance.isNaN());
             return;
         }
 
-        // The radius-zero band fixes the diagonal path, so the distance is
-        // exactly the direct mean of the three local costs.
+        // 半径为零的带状区域确定了对角线路径，因此距离正好等于三个局部成本的直接平均值。
         Num expected = cost.plus(cost).plus(cost).dividedBy(numFactory.numOf(3));
         assertNumEquals(expected, distance);
     }
 
     @Test
     public void byPathLengthMeanSurvivesAnOverflowingSquareWithRepresentableMean() {
-        // Review regression: the squared local cost 1.4e154^2 = 1.96e308
-        // overflows double, so the scaled representation carries it as
-        // m^2 * 2^1024. Reconstructing the mean by materializing 2^1024
-        // overflows again even though the two-cell path mean 9.8e307 is
-        // representable; the scale must be applied without materializing the
-        // overflowing power.
+        // 审查回归：局部成本的平方为 1.4e154^2 = 1.96e308
+        // 溢出是双精度类型的，因此缩放后的表示形式为 m^2 * 2^1024。通过再次实现 2^1024 的溢出来重构平均值，尽管两个单元格路径的平均值为
+        // 9.8e307
+        // 可表示性；必须在不使溢出能力具体化的情况下应用该比例。
         BarSeries series = series(2);
         Indicator<Num> first = indicator(series, 1.4e154, 0);
         Indicator<Num> second = indicator(series, 0, 0);
@@ -244,14 +231,10 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void byPathLengthSaturatedTotalsResolveByTheDocumentedTieBreak() {
-        // Review regression: predecessor ranking compared raw accumulated
-        // totals, which saturate at infinity when finite costs sum beyond the
-        // double range. The scaled accumulation carries both candidates'
-        // totals exactly (2.2382e308), so the comparison never saturates and
-        // the documented tie-break (equal total cost with a strictly shorter
-        // path) deterministically selects the four-cell diagonal alignment
-        // (5.5955e307) for every Num factory, instead of letting running-mean
-        // rounding pick the five-cell path (4.4764e307) for DoubleNum only.
+        // 回顾回归：将原始累计总数与 predecessor
+        // 排名进行比较，当有限成本超过双范围时，该比较会无限期地饱和。缩放后的累计结果会精确显示两个候选者的总数（2.2382e308），因此比较永远不会饱和，并且有规定的平局处理规则（总成本严格更短的情况）
+        // 路径会确定性地选择每个 Num 工厂的四种单元格对角对齐方式（5.5955e307），而不是让运行均值舍入法只选择 DoubleNum
+        // 的五种单元格路径（4.4764e307）。
         BarSeries series = series(4);
         Indicator<Num> first = indicator(series, 1.01e154, 1.1e154, 1.1e154, 1.1e154);
         Indicator<Num> second = indicator(series, 0, 1.1e154, 1.01e154, 0);
@@ -269,14 +252,11 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void byPathLengthSubnormalTotalsKeepTheDocumentedTieBreak() {
-        // Review regression: with NONE / ABSOLUTE / BY_PATH_LENGTH the
-        // two-cell path (0,0) -> (1,1) and the three-cell path
-        // (0,0) -> (0,1) -> (1,1) carry the same exact total of 3 * MIN_VALUE,
-        // but the running-mean accumulation rounds the three-cell mean down to
-        // MIN_VALUE while the diagonal's stays at 3 * MIN_VALUE, so the longer
-        // path looked strictly cheaper. Comparing the exact scaled totals
-        // exposes the tie and the documented shorter-path tie-break keeps the
-        // diagonal, whose mean 1.5 * MIN_VALUE rounds to 2 * MIN_VALUE.
+        // 回顾回归：使用 NONE / ABSOLUTE / BY_PATH_LENGTH 时，两个单元格路径 (0,0) -> (1,1) 以及三个单元格路径
+        // (0,0) -> (0,1) -> (1,1) 总和为 3 * MIN_VALUE，
+        // 但是，运行平均值的累积结果降至 MIN_VALUE，而对角线的数值保持在 3 *
+        // MIN_VALUE。因此，较长的路径看起来更划算。比较精确的缩放后总数值显示出平局情况，而记录在案的最短路径的平局判罚则决定了对角线获胜。对角线的平均值
+        // 1.5 * MIN_VALUE 最终四舍五入为 2 * MIN_VALUE。
         double min = Double.MIN_VALUE;
         BarSeries series = series(2);
         Indicator<Num> first = indicator(series, 0, 0);
@@ -294,10 +274,8 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void absolutePathLengthNormalizationSurvivesLocalCostOverflow() {
-        // Review regression: the absolute delta between -1e308 and 1e308 is
-        // 2e308, which overflows to infinity in double precision even though
-        // the two-cell path mean (1e308) is representable. The normalized
-        // accumulation must not materialize the overflowing local cost.
+        // 回顾回归过程：从-1e308 到 1e308 的绝对差值等于 2e308。尽管 1e308
+        // 这样的两个单元格路径平均值是可以表示的，但在双精度类型中，这个差值会导致溢出。因此，归一化的累积值不应出现溢出情况。
         BarSeries series = series(2);
         Indicator<Num> first = indicator(series, -1e308, 0);
         Indicator<Num> second = indicator(series, 1e308, 0);
@@ -390,9 +368,8 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void tinyMagnitudeWindowsZScoreLikeTheirScaledCounterparts() {
-        // Squared deviations of values around 1e-200 underflow to zero in
-        // double precision; without rescaling, both windows below would be
-        // misclassified as constant and score a zero shape distance.
+        // 在 1e-200 以下的值的平方偏差会趋近于零
+        // 双精度；无需重新缩放，以下两个窗口将被误分类为常量，并得到一个零形状距离。
         BarSeries series = series(12);
         Indicator<Num> tinyLinear = indicator(series, 1e-200, 2e-200, 3e-200, 4e-200, 5e-200, 6e-200, 7e-200, 8e-200,
                 9e-200, 1e-199, 1.1e-199, 1.2e-199);
@@ -409,18 +386,15 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
         Num tinyDistance = new DynamicTimeWarpingDistanceIndicator(tinyLinear, tinyFlat, 6, shape).getValue(11);
         Num plainDistance = new DynamicTimeWarpingDistanceIndicator(plainLinear, plainFlat, 6, shape).getValue(11);
 
-        // Z-scores are scale invariant: both pairs share the same shapes.
+        // Z 分数具有尺度不变性：两者具有相同的形状。
         assertNumEquals(plainDistance, tinyDistance, 1.0e-9);
         assertTrue(tinyDistance.isPositive());
     }
 
     @Test
     public void squaredRawLocalCostUnderflowReportsNaNInsteadOfZero() {
-        // A nonzero delta of ~1e-200 squares to zero in double precision;
-        // scoring it as identical would break the zero-means-identical
-        // contract, so the cost is NaN and the distance undefined. Decimal
-        // arithmetic keeps the square representable and reports the real
-        // positive distance.
+        // 非零的 delta 值约为 1e-200，平方后趋于零，精度为双精度；
+        // 将其判定为完全相同会违反“零均值相同”的约定，因此成本为 NaN，距离则无法定义。十进制算术会保留平方值，并报告实际的正距离。
         BarSeries series = series(2);
         Indicator<Num> first = indicator(series, 0, 0);
         Indicator<Num> second = indicator(series, 1e-200, 1e-200);
@@ -441,12 +415,9 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void undefinedCellsAreUnreachablePredecessors() {
-        // The squared subnormal delta at the center cell underflows to NaN in
-        // double precision. The NaN cell must not block the finite anchored
-        // detour around it (0,0) -> (0,1) -> (1,2) -> (2,2): DoubleNum reports
-        // the detour cost 1.0. DecimalNum keeps the center cell finite
-        // (MIN_VALUE squared) and takes the cheaper diagonal through it,
-        // reporting MIN_VALUE squared.
+        // 中心单元格的平方次正规 delta 向下舍入到双精度中的 NaN。NaN 单元格不得阻塞其周围的有限锚定路径 (0,0) -> (0,1) ->
+        // (1,2) -> (2,2)：DoubleNum 报告中提到
+        // 绕路成本 1.0。DecimalNum 使中心单元格保持有限（MIN_VALUE 的平方），并选择更便宜的对角线路径，报告 MIN_VALUE 的平方。
         BarSeries series = series(3);
         Indicator<Num> first = indicator(series, 0, Double.MIN_VALUE, 1);
         Indicator<Num> second = indicator(series, 0, 0, 1);
@@ -468,15 +439,10 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void undefinedOriginYieldsUndefinedDistance() {
-        // Review regression: the squared subnormal delta at the origin
-        // underflows to NaN in double precision. The alignment cannot start
-        // at the origin, so the distance is undefined; scanning must not
-        // restart the path at a later cell and report a distance that
-        // silently drops the sequence starts. The three-sample shape covers
-        // the successor cells whose diagonal predecessor is the unreachable
-        // origin: their path must stay undefined as well. DecimalNum keeps
-        // the squared deltas representable and reports the real positive
-        // distance.
+        // 回归检验：原点处的平方次正规 Delta 在双精度模式下小于 NaN。对齐方式无法开始
+        // 在原点处，因此距离是不确定的；扫描不得在后续单元格处重新开始路径，并报告一个逐渐减小的距离，从而让序列的起始点保持未定义状态。三个样本的形状覆盖了那些对角线前驱为不可达原点的后续单元格：这些单元格的路径也必须是未定义的。DecimalNum
+        // 保持不变。
+        // 平方后的差异表示范围，并报告真实的正数距离。
         BarSeries series = series(2);
         Indicator<Num> first = indicator(series, Double.MIN_VALUE, 1);
         Indicator<Num> second = indicator(series, 0, 1);
@@ -516,10 +482,9 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void absolutePathLengthNormalizationUnderflowReportsNaNInsteadOfZero() {
-        // Dividing the smallest positive double by a three-cell path underflows
-        // to zero; a distinct sequence must not be reported as identical.
-        // DecimalNum carries the smallest positive double exactly, so the same
-        // fixture yields a positive distance instead of an undefined one.
+        // 将最小的正数双数除以一个三格路径的溢出情况
+        // 必须确保不同的序列不会被报告为相同。
+        // DecimalNum 表示最小的正数，因此相同的固定值会得到一个正数距离，而不是一个未定义的值。
         BarSeries series = series(3);
         Indicator<Num> first = indicator(series, 0, 0, 0);
         Indicator<Num> second = indicator(series, 0, 0, Double.MIN_VALUE);
@@ -540,10 +505,8 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void warmUpIsOffsetFromRetainedSeriesHead() {
-        // With a dropped head the unstable-bar count is relative to the
-        // retained begin index: absolute indexes 10..12 must stay undefined
-        // even though the underlying values themselves are finite, and the
-        // first stable window ends at index 13.
+        // 在下降的头部情况下，不稳定区间的数量与保留的起始索引相对：绝对索引 10 到 12
+        // 必须保持未定义状态，尽管基础数值本身是有限的，而第一个稳定区间的结束位置在索引 13。
         BarSeries series = series(20);
         series.setMaximumBarCount(10);
         List<Num> values = new ArrayList<>();
@@ -594,19 +557,19 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
         DynamicTimeWarpingDistanceIndicator dtw = new DynamicTimeWarpingDistanceIndicator(first, second, 6,
                 DEFAULT_CONFIG);
 
-        // Index below the unstable-bar boundary (barCount - 1 = 5).
+        // 不稳定 K 线边界以下的索引（barCount - 1 = 5）
         assertTrue(dtw.getValue(4).isNaN());
         assertTrue(dtw.getValue(0).isNaN());
-        // Exactly at the boundary the stable path is taken: the first window
-        // [0..5] holds identical values, so the z-score distance is zero.
+        // 在边界处，采用稳定的路径：第一个窗口
+        // [0..5] 保持相同的值，因此z 分数距离为零。
         assertNumEquals(numFactory.zero(), dtw.getValue(5), 1.0e-12);
 
-        // Non-finite window values poison the result.
+        // 非有限窗口值会污染结果。
         List<Num> nonFinite = new ArrayList<>();
         for (int i = 0; i < 12; i++) {
             nonFinite.add(numFactory.numOf(i));
         }
-        // Index 8 lies inside the evaluated window [6..11].
+        // 索引 8 位于评估窗口[6..11]内。
         nonFinite.set(8, org.ta4j.core.num.NaN.NaN);
         Indicator<Num> poisoned = new MockIndicator(series, nonFinite);
         DynamicTimeWarpingDistanceIndicator poisonedDtw = new DynamicTimeWarpingDistanceIndicator(first, poisoned, 6,
@@ -624,11 +587,9 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
         assertEquals(3 + 6 - 1, dtw.getCountOfUnstableBars());
 
-        // One bar before the boundary the first indicator's window [2..7] still
-        // reaches into its unstable region, so the distance is undefined...
+        // 在边界前的第一个指标的窗口[2..7]仍然处于不稳定区域，因此距离无法定义……
         assertTrue(dtw.getValue(7).isNaN());
-        // ...and exactly at the boundary the composed window [3..8] is fully
-        // stable for both indicators: the identical values score zero.
+        // 在边界处，组合窗口[3..8]对两个指标来说都是完全稳定的：相同的数值得分为零。
         assertNumEquals(numFactory.zero(), dtw.getValue(8), 1.0e-12);
     }
 
@@ -664,19 +625,17 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
                 () -> new DynamicTimeWarpingDistanceIndicator.WarpingWindow(1, true));
         assertThrows(IllegalArgumentException.class,
                 () -> new DynamicTimeWarpingDistanceIndicator(first, first, 1, DEFAULT_CONFIG));
-        // A window at the JVM's array ceiling would fail with an
-        // OutOfMemoryError ("Requested array size exceeds VM limit") when the
-        // paired samples are backed; the constructor must reject it up front.
+        // 如果在 JVM 的数组上限处尝试创建窗口，将会因 OutOfMemoryError 错误（"请求的数组大小超过虚拟机限制"）而失败。
+        // 配对样本已得到支持；构造方法必须在前期就拒绝它。
         assertThrows(IllegalArgumentException.class,
                 () -> new DynamicTimeWarpingDistanceIndicator(first, first, Integer.MAX_VALUE, DEFAULT_CONFIG));
     }
 
     @Test
     public void constructorRejectsImpracticalBarCount() {
-        // A structurally valid but impractical window would materialize a
-        // ~150 MB working set per evaluation (window arrays, DP cost/length
-        // rows, and per-cell cost objects); the constructor must reject it up
-        // front instead of exhausting a typical heap at the first evaluation.
+        // 一个在结构上有效但不可行的窗口将会呈现出来。
+        // 每次评估约 150 MB 的工作集（窗口数组、动态规划成本/长度）
+        // 行数，以及每个单元格的成本对象）；构造方法必须在首次评估时拒绝它，而不是在第一次评估时耗尽典型的堆。
         BarSeries series = series(12);
         Indicator<Num> first = indicator(series, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -730,8 +689,7 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
         Indicator<Num> restored = (Indicator<Num>) IndicatorSerialization.fromDescriptor(series, dtw.toDescriptor());
 
-        // The flattened reconstruction constructor and transient config must
-        // still yield the canonical descriptor of the original indicator.
+        // 扁平化的重建构造方法和临时配置仍必须产生原始指标的规范描述符。
         assertTrue(restored instanceof DynamicTimeWarpingDistanceIndicator);
         assertEquals(dtw.toDescriptor(), restored.toDescriptor());
         assertNumEquals(dtw.getValue(6), restored.getValue(6), 1.0e-12);
@@ -741,9 +699,8 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
     @Test
     public void extremeFiniteValuesZScoreWithoutOverflow() {
         BarSeries series = series(12);
-        // Squared deviations of values at +/-1e308 would overflow the double
-        // range; rescaling before the moments keeps the z-score finite under
-        // both Num factories, so the distance is a number, not NaN.
+        // 在 +/-1e308 的值的平方偏差会导致双精度数的溢出
+        // 范围；在矩之前进行重新缩放可以在两个 Num 工厂下保持z 分数有限，因此距离是一个数字，而不是 NaN。
         Indicator<Num> extreme = indicator(series, 1e308, -1e308, 1e308, -1e308, 1e308, -1e308, 1e308, -1e308, 1e308,
                 -1e308, 1e308, -1e308);
         Indicator<Num> plain = indicator(series, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11);
@@ -757,7 +714,7 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
         DynamicTimeWarpingDistanceIndicator dtw = new DynamicTimeWarpingDistanceIndicator(extreme, plain, 6, config);
         assertFalse(dtw.getValue(11).isNaN());
         assertTrue(dtw.getValue(11).isGreaterThanOrEqual(numFactory.zero()));
-        // Identical extreme windows score zero shape distance.
+        // 相同的极端窗口具有零形状距离
         DynamicTimeWarpingDistanceIndicator same = new DynamicTimeWarpingDistanceIndicator(extreme, extreme, 6, config);
         assertNumEquals(numFactory.zero(), same.getValue(11), 1.0e-12);
     }
@@ -765,7 +722,7 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
     @Test
     public void diagonalTieBreakPrefersTheDiagonalPredecessor() {
         BarSeries series = series(4);
-        // Window [2..3] carries the discriminating pair; leading bars are filler.
+        // 窗口[2..3]包含有区分性的配对数据；前导 K 线属于填充部分。
         Indicator<Num> first = indicator(series, 5, 5, 0, 1);
         Indicator<Num> second = indicator(series, 5, 5, 0, 0);
         DynamicTimeWarpingDistanceIndicator.Config config = new DynamicTimeWarpingDistanceIndicator.Config(
@@ -774,13 +731,11 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
                 DynamicTimeWarpingDistanceIndicator.WarpingWindow.sakoeChiba(2),
                 DynamicTimeWarpingDistanceIndicator.PathCostNormalization.BY_PATH_LENGTH);
 
-        // Local costs: c(0,0)=0, c(0,1)=0, c(1,0)=1, c(1,1)=1, so the
-        // accumulated D(0,0)=0 at length 1, D(0,1)=0 at length 2, and
-        // D(1,0)=1 at length 2. At cell (1,1) the diagonal and the vertical
-        // predecessor tie on a running mean of 0; the shorter diagonal path
-        // wins, giving length 2 and mean 1/2, against the vertical path's 1/3
-        // and the horizontal path's 2/3. The path-length-normalized distance
-        // is therefore 1/2 rather than the horizontal path's 1.
+        // 本地成本：c(0,0)=0，c(0,1)=0，c(1,0)=1，c(1,1)=1，因此
+        // 在长度 1 时，accumulated D(0,0)=0；在长度 2 时，D(0,1)=0；
+        // D(1,0)=1，长度为 2。在单元格(1,1)处，对角线和垂直方向
+        // 在均值的连续平均值为 0 的情况下，较短的对角线路径获胜，其长度为 2，均值为 1/2；而垂直路径的均值为 1/3，水平路径的均值为
+        // 2/3。因此，路径长度归一化后的距离应为 1/2，而不是水平路径的 1。
         Num distance = new DynamicTimeWarpingDistanceIndicator(first, second, 2, config).getValue(3);
         assertNumEquals(numFactory.numOf(0.5), distance, 1.0e-12);
     }
@@ -800,10 +755,8 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
             Indicator<Num> first = indicator(series, firstValues);
             Indicator<Num> second = indicator(series, secondValues);
             int radius = trial % 3;
-            // The exhaustive oracle is the ground truth for the minimum TOTAL
-            // path cost; path-length-normalized costs are checked against the
-            // full-matrix reference instead, because minimizing total cost and
-            // minimizing the cost/length ratio are different objectives.
+            // 详尽的判断标准，是最小总误差的基准真值
+            // 路径成本；路径长度标准化成本会与全矩阵参考值进行比较，因为最小化总成本和最小化成本与长度的比率是两个不同的目标。
             DynamicTimeWarpingDistanceIndicator.Config config = new DynamicTimeWarpingDistanceIndicator.Config(
                     trial % 2 == 0 ? DynamicTimeWarpingDistanceIndicator.SequenceNormalization.NONE
                             : DynamicTimeWarpingDistanceIndicator.SequenceNormalization.Z_SCORE,
@@ -855,11 +808,9 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void unstableBoundaryAboveIntRangeStaysUnavailable() {
-        // Sources unstable through Integer.MAX_VALUE saturate the published
-        // boundary; with barCount = 2 the exact boundary is MAX_VALUE + 1,
-        // which no int index can reach. Availability must use the exact long
-        // boundary so the saturated count does not make the window at
-        // MAX_VALUE look complete.
+        // 来源不稳定，通过 Integer.MAX_VALUE 进行饱和处理
+        // 边界；当 barCount = 2 时，确切的边界为 MAX_VALUE + 1，
+        // 无法被任何整数索引所触及的。可用性必须使用精确的长边界，以避免饱和计数导致 MAX_VALUE 位置的窗口看起来不完整。
         BarSeries series = series(2);
         BarSeries atMaxSeries = new BaseBarSeries(series.getName(), series.getBarData()) {
             @Override
@@ -900,8 +851,7 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
     }
 
     /**
-     * Exhaustively enumerates every monotonic path inside the band and returns the
-     * minimum cost. Independent of any tie-break order.
+     * 遍历带状区域内的每一个单调路径，并返回其最小成本。不依赖于任何平局打破顺序的规则。
      */
     private BruteForceResult bruteForceMinimum(double[] first, double[] second, int radius,
             DynamicTimeWarpingDistanceIndicator.Config config) {
@@ -956,10 +906,8 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
     }
 
     /**
-     * Full-matrix dynamic programming with the documented deterministic tie-break:
-     * strictly lower cost wins, then equal cost with a strictly shorter path
-     * length, and survivor ties resolve in the order diagonal, vertical,
-     * horizontal. Independent of the two-row implementation.
+     * 采用全矩阵动态规划方法，并采用已记录的确定性判罚规则：
+     * 严格遵循低成本优先的原则，其次是成本相等但路径更短的情况，如果两者都符合条件，则通过对角线、垂直、水平的方式解决优先级问题。这与两行实现的方案无关。
      */
     private BruteForceResult fullMatrixDp(double[] first, double[] second,
             DynamicTimeWarpingDistanceIndicator.WarpingWindow warpingWindow,
@@ -1051,15 +999,12 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void nearEndpointScaleKeepsZScoreShapeInvariance() {
-        // [1, Math.nextDown(1)] and [1, 0] differ only by level and scale, so
-        // z-scoring must map both windows to [1, -1] and the warped distance
-        // must be 0. The exact mean of 1 and Math.nextDown(1) is 1 - 2^-54,
-        // which is not representable and rounds to the endpoint 1;
-        // materializing it would center the window to [0, -2^-53], producing
-        // z-scores [0, -sqrt(2)] and a distance near 0.5858 instead of 0.
-        // DecimalNum's 16-digit context sees the same input as [1,
-        // 0.9999999999999999], whose mean rounds to 1 at that precision, so
-        // the failure is factory independent.
+        // [1, Math.nextDown(1)] 和 [1, 0] 仅在水平和尺度上有所不同，因此 z 评分必须将两个窗口都映射到 [1,
+        // -1]，并且扭曲距离必须为 0。1 和 Math.nextDown(1)的确切平均值为 1 - 2^-54，
+        // 这无法用常规方式表示，只能四舍五入到端点 1；
+        // 将其具体化后，窗口将位于[0, -2^-53]之间，产生的z 分数将为[0, -根号(2)]，而距离将接近 0.5858，而不是 0。
+        // DecimalNum 的 16 位上下文与[1, 0.9999999999999999]的输入相同，其平均值在那种精度下四舍五入为
+        // 1，因此这种失败与工厂无关。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(new double[] { 0.0, 0.0, 1.0, Math.nextDown(1.0) })
                 .build();
@@ -1077,12 +1022,10 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void floatBackedTotalsUseFloatCeiling() {
-        // Review regression: the overflow ceiling must match the delegate
-        // domain. A Float-backed accumulator converts numOf(Double.MAX_VALUE)
-        // to infinity, which silently disables the halving guard, so the
-        // scaled total overflows to infinity and the final mean is not
-        // finite. With the Float.MAX_VALUE ceiling, the scaled accumulation
-        // halves the operands and reports the finite mean instead of NaN.
+        // 回顾回归过程：溢出上限必须与委托域相匹配。一个以浮点数为后缀的累加器会将
+        // numOf（Double.MAX_VALUE）转换为无穷大，这会默默地禁用减半保护机制，因此缩放后的总数值会无限增大，最终的平均值也就不再有限。如果使用
+        // Float.MAX_VALUE 作为上限，那么缩放后的累积值就会无限增大。
+        // 将操作数减半，并报告有限均值而非 NaN。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(floatFactory)
                 .withData(new double[] { 0.0, 0.0 })
@@ -1110,11 +1053,9 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
 
     @Test
     public void floatBackedSquaredReconstructionSplitsAtFloatExponentBound() {
-        // Review regression: a squared float delta of 3e19 lives at scale 128
-        // (the true mean 3e38 stays representable), but the result
-        // reconstruction split the scale at the Double exponent bound (1023),
-        // materializing pow2(128) as float infinity and reporting NaN. The
-        // split must honor the delegate's own exponent bound (127 for Float).
+        // 回顾回归结果：在规模 128 时，一个平方为 3e19 的浮点数值存在（真实均值 3e38
+        // 仍然可表示），但结果重建在双精度数的上限（1023）处进行了分割，导致 pow2(128)等于浮点数的无穷大，并报告结果为
+        // NaN。这种分割必须遵循委托方自己的精度上限（浮点数为 127 时）。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(floatFactory)
                 .withData(new double[] { 0.0, 0.0, 0.0 })
@@ -1139,22 +1080,16 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
         Num distance = dtw.getValue(2);
         assertFalse(distance.isNaN());
         assertTrue(distance.isPositive());
-        // The exact mean is 3e38; the float ULP there is ~4e31, so a relative
-        // offset band covers the representable neighborhood.
+        // 精确的平均值约为 3e38；浮点 ULP 大约为 4e31，因此相对偏移范围可以覆盖可表示的邻域。
         assertNumEquals(floatFactory.numOf(3e38), distance, 1.0e32);
     }
 
     @Test
     public void zeroCostCellsAfterAnOverflowingFirstCostKeepTheScaleBounded() {
-        // Review regression: after an overflowing first cost is carried as
-        // Double.MAX_VALUE * 2^1, every zero-cost diagonal cell used to
-        // satisfy the overflow guard (the stored value and the scaled ceiling
-        // both halve while the scale increments), so the scale grew once per
-        // cell until the final reconstruction materialized an overflowing
-        // residual power (2^(2050 - 1023)) and reported NaN, even though the
-        // true mean is finite. The guard must compare the representational
-        // sum against the delegate capacity, not against the capacity divided
-        // by the already-carried exponent.
+        // 回顾回归过程：在首次填充后，数值为 MAX_VALUE *
+        // 2^1，每个零成本的对角单元格都用于满足溢出保护机制（存储值和缩放上限都减半，同时缩放倍数增加），因此缩放倍数每填充一个单元格就增加一次，直到最终重建时出现溢出情况。
+        // 剩余功率（2^(2050 - 1023)）并报告为
+        // NaN，尽管真实平均值是有限的。保护装置必须将表示性总和与代理容量进行比较，而不是与除以已使用的指数的容量进行比较。
         NumFactory doubleFactory = DoubleNumFactory.getInstance();
         int sampleCount = 2050;
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(doubleFactory)
@@ -1183,19 +1118,16 @@ public class DynamicTimeWarpingDistanceIndicatorTest extends AbstractIndicatorTe
         Num distance = dtw.getValue(sampleCount - 1);
         assertFalse(distance.isNaN());
         assertTrue(distance.isPositive());
-        // The exact mean is 2 * MAX / 2050 = MAX / 1025, which stays finite.
+        // 确切的平均值为 2 * MAX / 2050 = MAX / 1025，这一数值始终有限。
         assertNumEquals(doubleFactory.numOf(Double.MAX_VALUE / 1025.0), distance, 1.0e300);
     }
 
     @Test
     public void scaledAlignmentNeverMaterializesTheOverflowingPower() {
-        // Review regression: a squared cost at scale 1024 (a 1.4e154 delta)
-        // next to a plain finite 1e308 cost was aligned by dividing the
-        // smaller operand by pow2(1024), which overflows to infinity and
-        // discards the contribution, reporting about 9.8e307 instead of the
-        // representable mean 1.48e308. The alignment must bound the power in
-        // chunks and compare the ceiling in the scaled domain so the halving
-        // guard still fires.
+        // 审核回归：一个平方后的成本规模为 1024，即 1.4e154 倍的差异，而原本应该是有限的 1e308 的成本。通过将较小的数值除以
+        // pow2(1024)来进行对齐，但这会导致溢出，并忽略该部分贡献，最终显示出的数值约为 9.8e307，而不是可表示的平均值
+        // 1.48e308。这种对齐方式必须限制幂次的大小。
+        // 将缩放域中的天花板值与当前值进行比较，以确保减半保护功能仍然生效。
         BarSeries series = series(2);
         Indicator<Num> first = indicator(series, 1.4e154, 1e154);
         Indicator<Num> second = indicator(series, 0, 0);

@@ -99,17 +99,14 @@ public class KeltnerChannelUpperIndicatorTest extends AbstractIndicatorTest<Indi
         var km = new KeltnerChannelMiddleIndicator(new ClosePriceIndicator(data), 14);
         var ku = new KeltnerChannelUpperIndicator(km, 2, 14);
 
-        // KeltnerChannelUpperIndicator uses KeltnerChannelMiddleIndicator (unstable
-        // period 14) and ATRIndicator (unstable period 14)
-        // So unstable period is 14, indices 0-13 return NaN
+        // KeltnerChannelUpperIndicator 使用 KeltnerChannelMiddleIndicator（不稳定期 14）和
+        // ATRIndicator（不稳定期 14）。因此，不稳定期为 14，索引 0-13 返回 NaN
         for (int i = 0; i < 14; i++) {
             assertThat(Double.isNaN(ku.getValue(i).doubleValue())).isTrue();
         }
 
-        // Values after unstable period should be valid (not NaN)
-        // Note: Values will differ from expected because first EMA/MMA value after
-        // unstable period
-        // is now initialized to current value, not calculated from previous values
+        // 不稳定期后的数值应仍然有效（不得为 NaN）。注意：由于不稳定期后第一个 EMA/MMA
+        // 值现在是从当前值初始化，而非从前的值计算而来，因此数值会与预期有所不同。
         assertThat(Double.isNaN(ku.getValue(14).doubleValue())).isFalse();
         assertThat(Double.isNaN(ku.getValue(15).doubleValue())).isFalse();
         assertThat(Double.isNaN(ku.getValue(16).doubleValue())).isFalse();
@@ -146,10 +143,8 @@ public class KeltnerChannelUpperIndicatorTest extends AbstractIndicatorTest<Indi
 
     @Test
     public void headAdvanceRebuildsUpperChannelOverRebaseliningMiddle() {
-        // The middle channel over a rebaselining source re-anchors its EMA at
-        // the new first valid index after a head advance; the cached upper
-        // channel must follow instead of serving the stale pre-advance EMA
-        // chain.
+        // 中间通道在重新定位的源代码中重新锚定了其 EMA
+        // 在窗口起点前移后新的第一个有效索引；缓存的上层通道必须遵循，而不是服务于过期的预推进 EMA 链。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         series.barBuilder().openPrice(0).closePrice(0).highPrice(0).lowPrice(0).add();
         series.barBuilder().openPrice(50).closePrice(50).highPrice(50).lowPrice(0).add();
@@ -180,9 +175,8 @@ public class KeltnerChannelUpperIndicatorTest extends AbstractIndicatorTest<Indi
 
     @Test
     public void headAdvanceKeepsUpperChannelOverRetainedAverageTrueRange() {
-        // The average true range keeps its full-history chain across a head
-        // advance (#1666), so the cached upper channel must keep matching an
-        // unbounded series; only a fresh channel re-seeds at the retained head.
+        // 平均真实粒径在窗口起点前移过程中会保持其完整的历史链（#1666），因此缓存的上层通道必须继续与……匹配。
+        // 无边界序列；仅在保留的头部重新生成一条新的通道。
         BarSeries series = steppedSeries();
         BarSeries unbounded = steppedSeries();
         KeltnerChannelUpperIndicator upper = upperChannel(series);

@@ -12,35 +12,30 @@ import org.ta4j.core.indicators.helpers.MedianPriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * The upper band of the SuperTrend indicator.
+ * 超级趋势（SuperTrend）指标的上轨。
  *
  * <p>
- * The upper band acts as dynamic resistance during a downtrend. When price
- * closes above this band, it signals a potential trend reversal to bullish.
+ * 在上行趋势中，上带线起到动态抵抗的作用。当价格高于这条带线时，表明可能出现趋势反转，转为牛市。
  *
- * <h2>Formula</h2>
+ * <h2>公式</h2>
  *
  * <pre>
- * Basic Upper Band = (High + Low) / 2 + (Multiplier × ATR)
+ * 基础上轨 = (High + Low) / 2 + (Multiplier × ATR)
  *
- * Final Upper Band:
- *   - If Basic Upper Band &lt; Previous Upper Band OR Previous Close &gt; Previous Upper Band:
- *       Upper Band = Basic Upper Band
+ * 最终上轨：
+ *   - If 基础上轨 &lt; 前一根 K 线的上轨 OR 前收盘价 &gt; 前一根 K 线的上轨:
+ *       Upper Band = 基础上轨
  *   - Otherwise:
- *       Upper Band = Previous Upper Band (band only moves down, never up)
+ *       Upper Band = 前一根 K 线的上轨 (band only moves down, never up)
  * </pre>
  *
  * <p>
- * The "ratcheting" behavior (band only moves down, never up during a downtrend)
- * prevents the resistance level from rising when price pulls back, ensuring the
- * band tightens as the downtrend progresses.
+ * “逐步减弱”的行为（在下跌趋势中，带状区间只向下移动，从不上升）可以防止阻力位在价格回弹时上升，从而确保带状区间在下跌趋势中逐渐收紧。
  *
- * <h2>NaN Handling</h2>
+ * <h2>NaN 处理</h2>
  * <ul>
- * <li>During the unstable period (when ATR returns NaN), this indicator returns
- * NaN to signal that the value is not yet reliable.</li>
- * <li>When recovering from NaN, the indicator returns the current basic value
- * to allow graceful recovery.</li>
+ * <li>在不稳定的时期（当 ATR 返回 NaN 时），该指标也返回 NaN，表示当前数值尚不可靠。</li>
+ * <li>在从 NaN 状态恢复时，指标会返回当前的基本值，以实现平稳的恢复。</li>
  * </ul>
  *
  * @see SuperTrendIndicator
@@ -54,22 +49,20 @@ public class SuperTrendUpperBandIndicator extends RecursiveCachedIndicator<Num> 
     private final transient MedianPriceIndicator medianPriceIndicator;
 
     /**
-     * Constructor with {@code multiplier} = 3.
+     * 构造方法，{@code multiplier} = 3。
      *
-     * @param barSeries the bar series
+     * @param barSeries K 线序列
      */
     public SuperTrendUpperBandIndicator(final BarSeries barSeries) {
         this(barSeries, new ATRIndicator(barSeries, 10), 3d);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries    the bar series
-     * @param atrIndicator the {@link ATRIndicator} used to measure volatility
-     * @param multiplier   the ATR multiplier that determines band width. Higher
-     *                     values create wider bands (more conservative), lower
-     *                     values create narrower bands (more sensitive).
+     * @param barSeries    K 线序列
+     * @param atrIndicator 用于衡量波动率的 {@link ATRIndicator} 指标
+     * @param multiplier   决定区间宽度的 ATR 乘数。数值越高，区间越宽（更保守）；数值越低，区间越窄（更敏感）。
      */
     public SuperTrendUpperBandIndicator(final BarSeries barSeries, final ATRIndicator atrIndicator, double multiplier) {
         super(barSeries, atrIndicator);

@@ -92,7 +92,7 @@ public class NumberOfLosingPositionsCriterionTest extends AbstractCriterionTest 
         record.operate(Trade.sellAt(6, series, numFactory.one()));
         record.operate(Trade.buyAt(7, series, numFactory.one()));
         record.operate(Trade.sellAt(9, series, numFactory.one()));
-        // Only the losses entered at 3 and 5 are closed within [2, 8].
+        // 仅在 3 和 5 的位置进入的亏损在[2, 8]范围内被平仓。
         assertNumEquals(2, getCriterion().calculate(series, record));
     }
 

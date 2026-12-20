@@ -23,16 +23,13 @@ import java.util.Optional;
 import java.util.Objects;
 
 /**
- * Persists charts to the filesystem as JPEG images.
+ * 将图表以 JPEG 图像的形式保存到文件系统中
  *
  * <p>
- * This storage implementation saves charts directly to a configurable root
- * directory. When a chart title is provided (non-null and non-empty), it is
- * used as the filename (sanitized and with .jpg extension). Otherwise,
- * filenames are automatically generated using the format:
+ * 此存储实现将图表直接保存到可配置的根目录中。当提供图表标题（非空且不为空）时，该标题将用作文件名（经过清理并添加 .jpg
+ * 扩展名）。否则，文件名将使用以下格式自动生成：
  * {@code <sanitized bar series name>_<start date>_to_<end date>_<current datetime>.jpg}.
- * Bar series start and end dates are formatted as dates only (without time
- * portion). Filenames are sanitized to ensure filesystem compatibility.
+ * K 线序列的起始和结束日期以纯日期形式呈现（不包括时间部分）。文件名经过清理处理，以确保与文件系统的兼容性。
  * </p>
  *
  * @since 0.19
@@ -73,7 +70,7 @@ public final class FileSystemChartStorage implements ChartStorage {
     private Path buildSavePath(BarSeries series) {
         String sanitizedSeriesName = sanitizePathComponent(series.getName());
 
-        // Get start and end dates (date only, no time)
+        // 获取开始和结束日期（仅日期，无时间）
         String startDate = "unknown";
         String endDate = "unknown";
         if (!series.isEmpty()) {
@@ -81,11 +78,11 @@ public final class FileSystemChartStorage implements ChartStorage {
             endDate = formatDateOnly(series.getLastBar().getEndTime());
         }
 
-        // Get current datetime for filename
+        // 获取文件名的当前日期时间
         String currentDateTime = ZonedDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
 
-        // Build filename: <sanitized bar series name>_<start date>_to_<end
-        // date>_<current datetime>.jpg
+        // 构建文件名：<sanitized bar series name>_<start date>_到<end date>_<current
+        // datetime>.jpg
         String filename = String.format("%s_%s_to_%s_%s.jpg", sanitizedSeriesName, startDate, endDate, currentDateTime);
 
         return rootDirectory.resolve(filename);

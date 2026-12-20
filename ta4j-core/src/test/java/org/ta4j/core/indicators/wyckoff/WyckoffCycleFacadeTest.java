@@ -20,14 +20,14 @@ public class WyckoffCycleFacadeTest extends AbstractIndicatorTest<BarSeries, Num
     private BarSeries series;
 
     /**
-     * Creates a new WyckoffCycleFacadeTest instance.
+     * 创建一个新的 WyckoffCycleFacadeTest 实例。
      */
     public WyckoffCycleFacadeTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -44,7 +44,7 @@ public class WyckoffCycleFacadeTest extends AbstractIndicatorTest<BarSeries, Num
     }
 
     /**
-     * Verifies that expose phase and trading range information.
+     * 验证是否包含暴露阶段和交易区间信息。
      */
     @Test
     public void shouldExposePhaseAndTradingRangeInformation() {
@@ -70,8 +70,7 @@ public class WyckoffCycleFacadeTest extends AbstractIndicatorTest<BarSeries, Num
     }
 
     /**
-     * Compares a constrained and pruned facade with a fresh series of its logical
-     * bars.
+     * 将经过限制和精简的界面与一系列新的逻辑 K 线进行比较。
      */
     @Test
     public void constrainedAndPrunedFacadeMatchesFreshLogicalSeries() {
@@ -110,8 +109,7 @@ public class WyckoffCycleFacadeTest extends AbstractIndicatorTest<BarSeries, Num
     }
 
     /**
-     * Verifies that the facade exposes the borrowed live series and fresh phase
-     * indicators stay bound to it.
+     * 这验证了该界面能够展示借入的实时序列，并且新的相位指标仍然与之绑定。
      */
     @Test
     public void returnsLiveSeriesAndPhaseIndicatorsBoundToIt() {
@@ -137,7 +135,7 @@ public class WyckoffCycleFacadeTest extends AbstractIndicatorTest<BarSeries, Num
     }
 
     /**
-     * Verifies that reject invalid swing configuration.
+     * 验证拒绝无效的波动配置。
      */
     @Test
     public void shouldRejectInvalidSwingConfiguration() {
@@ -146,7 +144,7 @@ public class WyckoffCycleFacadeTest extends AbstractIndicatorTest<BarSeries, Num
     }
 
     /**
-     * Verifies that reject invalid tolerances.
+     * 验证拒绝无效公差的情况。
      */
     @Test
     public void shouldRejectInvalidTolerances() {
@@ -157,7 +155,7 @@ public class WyckoffCycleFacadeTest extends AbstractIndicatorTest<BarSeries, Num
     }
 
     /**
-     * Verifies that reject invalid volume thresholds.
+     * 验证是否拒绝无效的成交量阈值。
      */
     @Test
     public void shouldRejectInvalidVolumeThresholds() {
@@ -168,7 +166,7 @@ public class WyckoffCycleFacadeTest extends AbstractIndicatorTest<BarSeries, Num
     }
 
     /**
-     * Adds bar.
+     * 添加 K 线。
      */
     private void addBar(BarSeries target, double open, double high, double low, double close, double volume) {
         target.barBuilder().openPrice(open).highPrice(high).lowPrice(low).closePrice(close).volume(volume).add();

@@ -12,7 +12,7 @@ import org.ta4j.core.Indicator;
 import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
-/** Tracks the newest occurrence of an extreme in an Aroon window. */
+/** 追踪 Aroon 窗口中极端情况的最新出现。 */
 final class AroonExtremeIndexIndicator extends CachedIndicator<Integer> {
     private record Entry(int index, Num value) {
     }
@@ -114,8 +114,7 @@ final class AroonExtremeIndexIndicator extends CachedIndicator<Integer> {
     }
 
     private static int matchingIndex(Entry entry) {
-        // A raw DoubleNum NaN participates in ordering but cannot match the scan's
-        // equality test.
+        // 一个原始的 DoubleNumNaN 参与了排序，但无法与扫描结果中的相等性测试匹配。
         return entry.value().isEqual(entry.value()) ? entry.index() : -1;
     }
 

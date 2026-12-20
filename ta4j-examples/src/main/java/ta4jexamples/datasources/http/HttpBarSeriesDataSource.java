@@ -6,41 +6,36 @@ package ta4jexamples.datasources.http;
 import ta4jexamples.datasources.BarSeriesDataSource;
 
 /**
- * Marker interface for HTTP-based BarSeries data sources.
+ * 基于 HTTP 的 BarSeries 数据源的标记接口。
  * <p>
- * This interface extends {@link BarSeriesDataSource} to identify data sources
- * that fetch data over HTTP. Implementations of this interface typically use
- * {@link HttpClientWrapper} for making HTTP requests and may support response
- * caching.
+ * 此接口扩展了 {@link BarSeriesDataSource}，用于识别通过 HTTP 获取数据的数据源。该接口的实现通常会使用
+ * {@link HttpClientWrapper} 进行 HTTP 请求，并可能支持响应缓存。
  * <p>
- * HTTP-based data sources share common functionality such as:
+ * 基于 HTTP 的数据源具有共同的功能，例如：
  * <ul>
- * <li>HTTP request handling via {@link HttpClientWrapper}</li>
- * <li>Response caching to disk for faster subsequent requests</li>
- * <li>Cache validation and management</li>
- * <li>Pagination for large data requests</li>
+ * <li>通过 {@link HttpClientWrapper} 处理 HTTP 请求</li>
+ * <li>将响应缓存到磁盘上，以便后续请求时更快获取。</li>
+ * <li>缓存验证与管理</li>
+ * <li>针对大型数据请求的分页功能</li>
  * </ul>
  * <p>
- * For shared implementation, consider extending
- * {@link AbstractHttpBarSeriesDataSource} which provides common HTTP and
- * caching infrastructure.
+ * 在共享实现方面，可以考虑扩展 {@link AbstractHttpBarSeriesDataSource}，它提供了通用的 HTTP 和缓存基础设施。
  *
  * @since 0.20
  */
 public interface HttpBarSeriesDataSource extends BarSeriesDataSource {
 
     /**
-     * Returns the HttpClientWrapper used by this data source for making HTTP
-     * requests.
+     * 返回该数据源用于发起 HTTP 请求时使用的 HttpClientWrapper。
      *
-     * @return the HttpClientWrapper instance
+     * @return HttpClientWrapper 实例
      */
     HttpClientWrapper getHttpClient();
 
     /**
-     * Returns whether response caching is enabled for this data source.
+     * 返回该数据源是否启用了响应缓存。
      *
-     * @return true if caching is enabled, false otherwise
+     * @return 如果启用了缓存，则为“true”，否则为“false”
      */
     boolean isResponseCachingEnabled();
 }

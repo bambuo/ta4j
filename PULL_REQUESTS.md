@@ -1,27 +1,35 @@
-# ta4j Pull Request Overrides
+# ta4j 拉取请求的专用规则
 
-These repo-local instructions override the user-level PR defaults for ta4j. Apply only the ID-targeted directives below; unscoped prose is additive.
+以下仓库级指令覆盖 ta4j 的用户级拉取请求默认设置。只对明确指定的 ID 应用对应指令，未指定范围的文字作为补充说明。
 
 Override PR.RULE.PUSH_POLICY:
-ta4j is public. Existing non-default upstream branches may be pushed without asking, but the first push of a new remote branch requires explicit approval. Any push to `master` or the default branch also requires explicit approval.
+
+ta4j 是公开仓库。推送到上游已有的非默认分支无需询问，但首次推送新远程分支必须获得明确批准。任何向 `master` 或默认分支的推送也必须获得明确批准。
 
 Extend PR.RULE.CHANGELOG_STYLE:
-For ta4j PRs, user-visible behavior changes, public API changes, bug fixes, build/release behavior changes, and documentation changes that affect user or maintainer workflows require an entry in `CHANGELOG.md` under `Unreleased`. Skip only for changes that are exclusively test-only, internal cleanup with no user/maintainer-visible behavior change, or documentation-only edits that do not change documented behavior or workflow expectations. If a changelog entry is intentionally skipped for a non-trivial change, state the reason in the PR notes or handoff.
+
+对于 ta4j 拉取请求，用户可见的行为改动、公开 API 改动、缺陷修复、构建或发布行为变化，以及影响用户或维护者工作流的文档改动，都须在 `CHANGELOG.md` 的 `Unreleased` 部分添加条目。只有纯测试改动、对用户和维护者均无可见行为变化的内部清理，或不改变文档所述行为和工作流预期的纯文档编辑可以省略。对于较大的改动，若有意省略变更日志，须在拉取请求说明或交接报告中解释原因。
 
 Disable PDL.TASK.PR_MERGE:
-Terminal condition is a ready, non-draft PR with green local verification, acceptable CI, a clean final PR sweep, no unresolved conversations, and explicit human merge handoff. Do not merge into `master` automatically.
+
+完成条件为拉取请求已就绪且非草稿、本地验证通过、CI 结果可接受、最终复查无遗留问题、所有讨论均已解决，并明确交由人工合并。不得自动合入 `master`。
 
 Override PDL.TASK.LINEAR_CLOSEOUT:
-Unless a human merge happens in the same run, move the source issue/document to review or ready-for-merge state, not done. Mark done only after the PR is actually merged.
+
+除非本次运行期间已由人工完成合并，否则将来源议题或文档移至“审核中”或“待合并”状态。只有拉取请求实际合并后才可标记为“已完成”。
 
 Extend PDL.TASK.HANDOFF_REPORT:
-Report that ta4j is public and the PR is intentionally left open for public viewing and human merge. Before final handoff, delete temporary ignored PRD/checklist files under `.agents/plans/` unless the user explicitly asks to retain them. If one is intentionally retained, call out the path and reason in the handoff.
+
+交接时说明 ta4j 是公开仓库，拉取请求特意保持开放，供公众查看并由人工合并。最终交接前，除非用户明确要求保留，否则删除 `.agents/plans/` 下被 Git 忽略的临时 PRD 和检查清单。若有意保留，须在交接时说明路径和理由。
 
 Require QAS.TASK.PR_HANDOFF:
-Immediately after opening a ta4j PR, post `@coderabbitai full review` as a PR comment. Do not substitute the incremental `@coderabbitai review` command for that initial review. Treat the PR as not ready for terminal handoff until CodeRabbit finishes the full review or explicitly reports that it cannot review the PR. If remediation requires further CodeRabbit review rounds on the same PR, request them with `@coderabbitai incremental review` rather than repeating `@coderabbitai full review`.
+
+创建 ta4j 拉取请求后，立即在评论中发送 `@coderabbitai full review`。首次评审不得用增量命令 `@coderabbitai review` 代替。只有 CodeRabbit 完成全面评审或明确报告无法评审后，才可进入最终交接。修复后若需在同一个拉取请求中再次评审，请使用 `@coderabbitai incremental review`，不得重复发送 `@coderabbitai full review`。
 
 Override QAS.TASK.MERGE_POLICY:
-ta4j requires a human viewing opportunity before `master` changes. Automation prepares, verifies, monitors, fixes feedback, resolves conversations, and hands off the ready PR.
+
+改动 `master` 前必须留出人工查看的机会。自动化流程负责准备、验证、监控、根据反馈修复问题、解决讨论并交接已就绪的拉取请求。
 
 Require QAS.TASK.FINAL_PR_SWEEP:
-Before handoff, perform one live final sweep for top-level comments, actionable reviews, and unresolved review threads.
+
+交接前，在线进行最后一次复查，检查顶层评论、需要处理的评审意见和未解决的评审讨论。

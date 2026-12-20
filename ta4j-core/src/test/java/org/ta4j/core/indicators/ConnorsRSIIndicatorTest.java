@@ -44,7 +44,7 @@ public class ConnorsRSIIndicatorTest extends AbstractIndicatorTest<Indicator<Num
                 if (index < 14) {
                     assertThat(actual.isNaN()).isTrue();
                 } else {
-                    // Both rising-series RSIs are 100; tied one-bar changes rank at zero.
+                    // 两个上升序列的 RSI 值均为 100；一条横杠表示等级在零处发生变化。
                     TestUtils.assertNumEquals(200d / 3, actual);
                 }
             }
@@ -79,23 +79,15 @@ public class ConnorsRSIIndicatorTest extends AbstractIndicatorTest<Indicator<Num
                     "34.19445570021111" };
         }
 
-        // ConnorsRSIIndicator with default constructor (rsiPeriod=3, streakRsiPeriod=2,
-        // percentRankPeriod=100)
-        // The calculate() method returns NaN if any component (priceRsi, streakRsi,
-        // percentRank) is NaN
-        // priceRsi has unstable period of 3, streakRsi has unstable period of 2
-        // percentRankIndicator has unstable period based on percentRankPeriod (100)
-        // So indices 0-2 will have NaN from RSI indicators, and indices 0-99 will have
-        // NaN from percentRank
-        // Since ConnorsRSI returns NaN if any component is NaN, indices 0-99 should all
-        // be NaN
-        // Series has 23 bars, so all indices (0-22) should return NaN
-        // Note: The calculate() method doesn't check its own unstable period, it just
-        // checks component values
+        // ConnorsRSIIndicator 使用默认构造方法（rsiPeriod=3, streakRsiPeriod=2），
+        // percentRankPeriod=100）。若任一分量（priceRsi、streakRsi、percentRank）为 NaN，calculate()
+        // 就返回 NaN。priceRsi 和 streakRsi 的不稳定期分别为 3 和 2，percentRankIndicator 的不稳定期取决于
+        // percentRankPeriod（100）。因此索引 0 至 2 的 RSI 指标返回 NaN，索引 0 至 99 则会得到
+        // NaN 来自 percentRank 由于 ConnorsRSI 在 NaN 的情况下会返回 NaN，因此索引 0-99 都应该为 NaN。该序列有 23
+        // 根 K 线，所以所有索引（0-22）应该返回 NaN。注意：calculate()方法不会检查自身的不稳定周期，它只检查组件值。
         for (int i = 0; i < expected.length; i++) {
             Num value = indicator.getValue(i);
-            // All indices in the series are in unstable period (percentRankPeriod=100), so
-            // all should be NaN
+            // 该系列中的所有索引都处于不稳定期（percentRankPeriod=100），因此所有索引都应被标记为 NaN。
             assertThat(value.isNaN()).isTrue();
         }
     }
@@ -107,22 +99,21 @@ public class ConnorsRSIIndicatorTest extends AbstractIndicatorTest<Indicator<Num
                 .build();
         ConnorsRSIIndicator indicator = new ConnorsRSIIndicator(new ClosePriceIndicator(series), 2, 2, 4);
 
-        // The last change (+1.5) is larger than three of the previous four price
-        // differences, but its 7.5% return only beats the -9.09% one:
-        // (RSI(close, 2) 1250/13 + RSI(streak, 2) 80 + PercentRank 25) / 3 = 2615/39
+        // 最后一个变动幅度（+1.5）比前四个价格差异中的三个都要大，但其 7.5%的涨幅仅略高于-9.09%的跌幅：
+        // (RSI(关闭, 2) 1250/13 + RSI(趋势, 2) 80 + PercentRank 25) / 3 = 2615/39
         TestUtils.assertNumEquals(2615d / 39, indicator.getValue(5));
     }
 
     @Test
     public void returnsValidValuesForNormalData() {
-        // Test that normal data produces valid (non-NaN) results after unstable period
+        // 测试在不稳定期后，正常数据仍能产生有效的（非 NaN）结果。
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20)
                 .build();
         final var closePrice = new ClosePriceIndicator(series);
         final var indicator = new ConnorsRSIIndicator(closePrice, 3, 2, 3);
 
-        // After unstable period, values should be valid (not NaN)
+        // 在不稳定期之后，数值应该是有效的（不设为 NaN）。
         int unstableBars = indicator.getCountOfUnstableBars();
         for (int i = unstableBars; i < series.getBarCount(); i++) {
             Num value = indicator.getValue(i);
@@ -136,10 +127,10 @@ public class ConnorsRSIIndicatorTest extends AbstractIndicatorTest<Indicator<Num
         final var closePrice = new ClosePriceIndicator(series);
         final var indicator = new ConnorsRSIIndicator(closePrice, 2, 2, 4);
 
-        // priceRsi has unstable period = 2, streakRsi has unstable period = 2,
-        // percentRankIndicator has unstable period = 1 (DifferenceIndicator) + 4
-        // (period) - 1 = 4
-        // So max(2, 2, 4) = 4
+        // priceRsi 的不稳定期为 2，streakRsi 的不稳定期为 2，
+        // percentRankIndicator 的不稳定期 = 1 (DifferenceIndicator) + 4
+        // (句号) - 1 = 4
+        // 所以 max(2, 2, 4) = 4
         assertThat(indicator.getCountOfUnstableBars()).isEqualTo(4);
     }
 

@@ -8,27 +8,16 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * KalmanFilterIndicator is a technical analysis indicator that uses the Kalman
- * filter to smooth the values of an underlying indicator. The Kalman filter is
- * a recursive algorithm that estimates the state of a dynamic system from a
- * series of noisy measurements.
+ * KalmanFilterIndicator
+ * 是一个技术分析指标，它使用卡尔曼滤波器来平滑某个基础指标的值。卡尔曼滤波器是一种递归算法，可以从一系列带有噪声的测量数据中估计动态系统的状态。
  * <p>
- * This indicator is particularly useful for reducing noise and improving the
- * signal-to-noise ratio of an indicator, which can be beneficial for various
- * trading strategies and analysis.
+ * 该指标特别有助于减少噪声，提高指标的信噪比，这对各种交易策略和分析都很有帮助。
  * <p>
- * The filter initializes at the first index with a finite measurement and
- * usable process and measurement noise. Earlier unavailable inputs do not
- * contribute a zero-valued observation. After initialization, unavailable
- * inputs preserve the last usable state for later recovery.
+ * 过滤器在第一个索引处初始化，具有有限的测量值和可用的处理及测量噪声。之前无法使用的输入不会产生零值的观测结果。初始化后，无法使用的输入会保持最后的可用状态，以便后续恢复。
  * <p>
- * The scalar covariance update avoids subtracting a gain close to one and
- * normalizes by the larger variance if their sum overflows. Positive posterior
- * covariance is therefore retained for finite predicted covariance whenever
- * representable by the series numeric type, including very small measurement
- * noise. If prediction overflows or correction arithmetic cannot be represented
- * in the series numeric context, the current result is unavailable and the
- * filter reinitializes on the next usable observation.
+ * 标量协方差更新避免了减去接近 1 的增益，并通过较大的方差进行归一化处理，以防其求和结果溢出。
+ * 因此，只要预测协方差是有限值的，就可以保留正后验协方差，即使存在非常小的测量噪声，该协方差仍然可以用数值类型表示。
+ * 如果预测结果超出范围，或者修正计算无法在数值序列中表示，当前结果将无法获得，过滤器将在下一个可用的观测数据中重新初始化。
  *
  * @since 0.17
  */
@@ -41,25 +30,20 @@ public class KalmanFilterIndicator extends CachedIndicator<Num> {
     private transient volatile StateIndicator stateIndicator;
 
     /**
-     * Constructs a KalmanFilterIndicator with the given indicator and default noise
-     * parameters.
+     * 构建一个具有给定指标和默认噪声参数的 KalmanFilterIndicator。
      *
-     * @param indicator the indicator whose values will be smoothed by the Kalman
-     *                  filter
+     * @param indicator 该指标的值将通过卡尔曼滤波器进行平滑处理
      */
     public KalmanFilterIndicator(Indicator<Num> indicator) {
         this(indicator, 1e-4, 1e-3);
     }
 
     /**
-     * Constructs a KalmanFilterIndicator with the given indicator and custom noise
-     * parameters. These parameters control how much the filter trusts the model
-     * (process) versus the observations (measurements).
+     * 构建一个 KalmanFilterIndicator，使用给定的指标和自定义噪声参数。这些参数控制过滤器对模型的信任程度与观测值之间的比例。
      *
-     * @param indicator        the indicator whose values will be smoothed by the
-     *                         Kalman filter
-     * @param processNoise     the process noise parameter
-     * @param measurementNoise the measurement noise parameter
+     * @param indicator        该指标的值将通过卡尔曼滤波器进行平滑处理
+     * @param processNoise     处理噪声参数
+     * @param measurementNoise 测量噪声参数
      */
     public KalmanFilterIndicator(Indicator<Num> indicator, double processNoise, double measurementNoise) {
         this(indicator, KalmanNoiseIndicator.constant(indicator.getBarSeries(), processNoise),
@@ -67,17 +51,14 @@ public class KalmanFilterIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructs a KalmanFilterIndicator with dynamic process and measurement
-     * noise.
+     * 构建一个具有动态过程和测量噪声的 KalmanFilterIndicator。
      *
      * <p>
-     * Values for both noise indicators are read at the exact source index. An
-     * unavailable noise value makes that index unavailable without contaminating
-     * later valid state.
+     * 两个噪声指标的值都取自确切的源索引。如果某个噪声值无法获取，那么该索引将无法使用，也不会污染后续有效的状态。
      *
-     * @param indicator                 indicator whose values will be smoothed
-     * @param processNoiseIndicator     dynamic process-noise variance
-     * @param measurementNoiseIndicator dynamic measurement-noise variance
+     * @param indicator                 该指标的值将被平滑处理。
+     * @param processNoiseIndicator     动态过程-噪声方差
+     * @param measurementNoiseIndicator 动态测量-噪声方差
      * @since 0.23.1
      */
     public KalmanFilterIndicator(Indicator<Num> indicator, KalmanNoiseIndicator processNoiseIndicator,
@@ -89,12 +70,10 @@ public class KalmanFilterIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the Kalman-filtered value of the underlying indicator at the given
-     * index.
+     * 计算给定索引下基础指标的卡尔曼滤波值。
      *
-     * @param index the index for which to calculate the Kalman-filtered value
-     * @return the Kalman-filtered value of the underlying indicator at the given
-     *         index
+     * @param index 用于计算卡尔曼滤波值的指数
+     * @return 在给定指数时，基差指标的卡尔曼滤波值
      */
     @Override
     protected Num calculate(int index) {
@@ -111,11 +90,9 @@ public class KalmanFilterIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the number of bars up to which this indicator calculates unstable
-     * values. This typically corresponds to the number of bars required for the
-     * underlying indicator to produce reliable results.
+     * 返回该指标计算出不稳定值的 K 线数量。这通常对应于基础指标能够产生可靠结果所需的 K 线数量。
      *
-     * @return the number of unstable bars
+     * @return 不稳定期的 K 线数量
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -139,7 +116,7 @@ public class KalmanFilterIndicator extends CachedIndicator<Num> {
 
     private KalmanState initialState(Num measurement, boolean validMeasurement) {
         Num estimate = validMeasurement ? measurement : getBarSeries().numFactory().zero();
-        // A placeholder is not an initialized estimate; seed on the first usable bar.
+        // 一个占位符并不是初始化的估计值；在第一个可用的 K 线中设置种子值。
         return new KalmanState(estimate, getBarSeries().numFactory().one(), validMeasurement, validMeasurement);
     }
 
@@ -154,8 +131,8 @@ public class KalmanFilterIndicator extends CachedIndicator<Num> {
             Num kalmanGain;
             Num errorCovariance;
             if (Num.isFinite(innovationCovariance)) {
-                // Preserve terminating divisions in exact decimal contexts. Subtract
-                // only when gain <= 1/2; otherwise R*K avoids cancellation.
+                // 在精确的小数上下文中保留终止分割。进行减法运算
+                // 只有当收益小于等于 1/2 时，R*K 才会避免取消。
                 kalmanGain = predictedErrorCovariance.dividedBy(innovationCovariance);
                 errorCovariance = predictionLarger ? measurementNoise.multipliedBy(kalmanGain)
                         : getBarSeries().numFactory().one().minus(kalmanGain).multipliedBy(predictedErrorCovariance);
@@ -165,7 +142,7 @@ public class KalmanFilterIndicator extends CachedIndicator<Num> {
                 Num ratio = smaller.dividedBy(larger);
                 Num denominator = getBarSeries().numFactory().one().plus(ratio);
                 kalmanGain = (predictionLarger ? getBarSeries().numFactory().one() : ratio).dividedBy(denominator);
-                // P*R/(P+R) without an overflowing sum or product.
+                // P*R/(P+R) 的计算结果不会超过总和或乘积的限制。
                 errorCovariance = smaller.dividedBy(denominator);
             }
             Num estimate = previous.estimate().plus(kalmanGain.multipliedBy(measurement.minus(previous.estimate())));

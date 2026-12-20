@@ -14,7 +14,7 @@ import org.ta4j.core.rules.AbstractRule;
 import org.ta4j.core.rules.OpenPositionDurationRule;
 
 /**
- * Checks whether a trade has exceeded the maximum wave duration window.
+ * 检查交易持续时间是否超出允许的最大波浪时长。
  *
  * @since 0.22.2
  */
@@ -23,10 +23,10 @@ public class ElliottScenarioTimeStopRule extends AbstractRule {
     private final Rule timeStopRule;
 
     /**
-     * Creates a time-stop rule.
+     * 创建时间止损规则。
      *
-     * @param scenarioIndicator         indicator supplying scenario sets
-     * @param maxWaveDurationMultiplier multiplier applied to wave 3 duration
+     * @param scenarioIndicator         提供情景集合的指标
+     * @param maxWaveDurationMultiplier 应用于第 3 浪持续时间的倍数
      * @since 0.22.2
      */
     public ElliottScenarioTimeStopRule(final Indicator<ElliottScenarioSet> scenarioIndicator,

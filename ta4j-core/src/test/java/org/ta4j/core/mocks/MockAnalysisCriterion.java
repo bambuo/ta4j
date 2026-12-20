@@ -17,10 +17,10 @@ public class MockAnalysisCriterion implements AnalysisCriterion {
     private final List<Num> values;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series BarSeries of the AnalysisCriterion
-     * @param values AnalysisCriterion values
+     * @param series AnalysisCriterion 的 BarSeries
+     * @param values AnalysisCriterion 数值
      */
     public MockAnalysisCriterion(BarSeries series, List<Num> values) {
         this.series = series;
@@ -28,10 +28,10 @@ public class MockAnalysisCriterion implements AnalysisCriterion {
     }
 
     /**
-     * Gets the final criterion value.
+     * 获得最终指标值。
      *
-     * @param series   BarSeries is ignored
-     * @param position is ignored
+     * @param series   BarSeries 被忽略
+     * @param position 被忽略
      */
     @Override
     public Num calculate(BarSeries series, Position position) {
@@ -39,10 +39,10 @@ public class MockAnalysisCriterion implements AnalysisCriterion {
     }
 
     /**
-     * Gets the final criterion value.
+     * 获得最终指标值。
      *
-     * @param series        BarSeries is ignored
-     * @param tradingRecord is ignored
+     * @param series        BarSeries 被忽略
+     * @param tradingRecord 被忽略
      */
     @Override
     public Num calculate(BarSeries series, TradingRecord tradingRecord) {
@@ -50,12 +50,11 @@ public class MockAnalysisCriterion implements AnalysisCriterion {
     }
 
     /**
-     * Compares two criterion values and returns true if first value is greater than
-     * second value, false otherwise.
+     * 比较两个指标值，如果第一个值大于第二个值，则返回 true，否则返回 false。
      *
-     * @param criterionValue1 first value
-     * @param criterionValue2 second value
-     * @return boolean indicating first value is greater than second value
+     * @param criterionValue1 第一个数值
+     * @param criterionValue2 第二个值
+     * @return 布尔值表示第一个值大于第二个值。
      */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {

@@ -10,11 +10,10 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * A rule that checks if a price/stop/target configuration meets a minimum
- * risk/reward ratio.
+ * 有一条规则用于检查价格/止损/目标配置是否满足最小的风险收益比。
  *
  * <p>
- * This rule does not use the {@code tradingRecord}.
+ * 此规则未使用 {@code tradingRecord}。
  *
  * @since 0.22.2
  */
@@ -27,14 +26,13 @@ public class RiskRewardRatioRule extends AbstractRule {
     private final Num minRiskReward;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator  reference price indicator
-     * @param stopIndicator   stop price indicator
-     * @param targetIndicator target price indicator
-     * @param bullish         {@code true} for bullish evaluation, {@code false} for
-     *                        bearish
-     * @param minRiskReward   minimum acceptable risk/reward ratio
+     * @param priceIndicator  参考价指标
+     * @param stopIndicator   停止价格指标
+     * @param targetIndicator 目标价格指标
+     * @param bullish         {@code true} 表示按看涨方向评估，{@code false} 表示按看跌方向评估
+     * @param minRiskReward   可接受的最低风险收益比
      */
     public RiskRewardRatioRule(final Indicator<Num> priceIndicator, final Indicator<Num> stopIndicator,
             final Indicator<Num> targetIndicator, final boolean bullish, final Number minRiskReward) {
@@ -43,14 +41,13 @@ public class RiskRewardRatioRule extends AbstractRule {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator  reference price indicator
-     * @param stopIndicator   stop price indicator
-     * @param targetIndicator target price indicator
-     * @param bullish         {@code true} for bullish evaluation, {@code false} for
-     *                        bearish
-     * @param minRiskReward   minimum acceptable risk/reward ratio
+     * @param priceIndicator  参考价指标
+     * @param stopIndicator   停止价格指标
+     * @param targetIndicator 目标价格指标
+     * @param bullish         {@code true} 表示按看涨方向评估，{@code false} 表示按看跌方向评估
+     * @param minRiskReward   可接受的最低风险收益比
      */
     public RiskRewardRatioRule(final Indicator<Num> priceIndicator, final Indicator<Num> stopIndicator,
             final Indicator<Num> targetIndicator, final boolean bullish, final Num minRiskReward) {
@@ -61,7 +58,7 @@ public class RiskRewardRatioRule extends AbstractRule {
         this.bullish = bullish;
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(final int index, final TradingRecord tradingRecord) {
         Num price = priceIndicator.getValue(index);

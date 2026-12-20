@@ -10,24 +10,24 @@ import java.util.Map;
 import org.ta4j.core.Rule;
 
 /**
- * Structured rule trace payload emitted by {@link AbstractRule}.
+ * 由 {@link AbstractRule} 发出的结构化规则跟踪负载
  *
- * @param index          the evaluated bar index
- * @param ruleType       concrete rule class name
- * @param ruleName       display name used in logs
- * @param traceMode      active trace mode for this event
- * @param satisfied      evaluation result
- * @param path           evaluation path from the trace root
- * @param depth          evaluation depth from the trace root
- * @param parentRuleName optional parent rule or strategy name
- * @param context        deterministic context fields for state-heavy rules
+ * @param index          评估后的 K 线索引
+ * @param ruleType       具体规则类名
+ * @param ruleName       日志中使用的显示名称
+ * @param traceMode      此事件的活跃跟踪模式
+ * @param satisfied      评估结果
+ * @param path           从轨迹根开始的评估路径
+ * @param depth          从轨迹根开始的计算深度
+ * @param parentRuleName 可选的父规则或策略名称。
+ * @param context        用于状态密集型规则的确定性上下文字段。
  * @since 0.22.7
  */
 record RuleTraceEvent(int index, String ruleType, String ruleName, Rule.TraceMode traceMode, boolean satisfied,
         String path, int depth, String parentRuleName, Map<String, String> context) {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
      * @since 0.22.7
      */
@@ -37,9 +37,9 @@ record RuleTraceEvent(int index, String ruleType, String ruleName, Rule.TraceMod
     }
 
     /**
-     * Formats this structured event for the legacy SLF4J trace sink.
+     * 为旧的 SLF4J 跟踪接收器格式化此结构化事件。
      *
-     * @return stable log message
+     * @return 稳定日志消息
      * @since 0.22.7
      */
     public String formatMessage() {

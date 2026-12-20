@@ -14,11 +14,9 @@ import org.ta4j.core.indicators.numeric.UnaryOperationIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * IntraDay Momentum Index Indicator.
+ * IntraDay 动量指数指标。
  * <p>
- * The IntraDay Momentum Index is a measure of the security's strength of trend.
- * It uses the difference between the open and close prices of each bar to
- * calculate momentum. For more information, check: <a href=
+ * IntraDay 动量指数是衡量证券趋势强度的指标。 它利用每根 K 线的开盘价与收盘价的差值来计算动量。更多详细信息，请参考：<a href=
  * "https://library.tradingtechnologies.com/trade/chrt-ti-intraday-momentum-index.html"></a>
  * </p>
  */
@@ -29,23 +27,23 @@ public class IntraDayMomentumIndexIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public IntraDayMomentumIndexIndicator(final BarSeries series, final int barCount) {
         super(series);
 
-        // Calculate the real body of the bars (close - open)
+        // 计算 K 线的实体部分（收盘价 - 开盘价）
         final BinaryOperationIndicator realBody = BinaryOperationIndicator.difference(new ClosePriceIndicator(series),
                 new OpenPriceIndicator(series));
 
-        // Transform the real body into close-open and open-close differences
+        // 将实体转换为收盘-开盘和开盘-收盘的差异
         final var closeOpenDiff = BinaryOperationIndicator.max(realBody, 0);
         final var openCloseDiff = UnaryOperationIndicator.abs(BinaryOperationIndicator.min(realBody, 0));
 
-        // Calculate the SMA of the differences
+        // 计算差异的 SMA
         this.averageCloseOpenDiff = new SMAIndicator(closeOpenDiff, barCount);
         this.averageOpenCloseDiff = new SMAIndicator(openCloseDiff, barCount);
 
@@ -54,16 +52,16 @@ public class IntraDayMomentumIndexIndicator extends CachedIndicator<Num> {
 
     @Override
     protected Num calculate(int index) {
-        // Return NaN for unstable bars
+        // 返回 NaN 用于不稳定的 K 线
         if (index < this.getCountOfUnstableBars()) {
             return NaN;
         }
 
-        // Calculate the average values of the differences
+        // 计算差异的平均值
         Num avgCloseOpenValue = this.averageCloseOpenDiff.getValue(index);
         Num avgOpenCloseValue = this.averageOpenCloseDiff.getValue(index);
 
-        // Calculate the momentum index
+        // 计算动量指数
         return avgCloseOpenValue.dividedBy((avgCloseOpenValue.plus(avgOpenCloseValue)))
                 .multipliedBy(getBarSeries().numFactory().hundred());
     }

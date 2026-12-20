@@ -25,11 +25,11 @@ public class XLSIndicatorTest implements ExternalIndicatorTest {
     private final NumFactory numFactory;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param clazz    class containing the file resources
-     * @param fileName file name of the file containing the workbook
-     * @param column   column number containing the calculated indicator values
+     * @param clazz    包含文件资源的类
+     * @param fileName 包含工作簿的文件名
+     * @param column   包含计算出的指标值的列号
      */
     public XLSIndicatorTest(Class<?> clazz, String fileName, int column, NumFactory numFactory) {
         this.clazz = clazz;
@@ -39,10 +39,10 @@ public class XLSIndicatorTest implements ExternalIndicatorTest {
     }
 
     /**
-     * Gets the BarSeries from the XLS file.
+     * 从 XLS 文件中获取 BarSeries。
      *
-     * @return BarSeries from the file
-     * @throws Exception if getSeries throws IOException or DataFormatException
+     * @return BarSeries 来自该文件
+     * @throws Exception 如果 getSeries 抛出 IOException 或 DataFormatException
      */
     @Override
     public BarSeries getSeries() throws Exception {
@@ -53,11 +53,11 @@ public class XLSIndicatorTest implements ExternalIndicatorTest {
     }
 
     /**
-     * Gets the Indicator from the XLS file given the parameters.
+     * 根据提供的参数，从 XLS 文件中获取指标。
      *
-     * @param params indicator parameters
-     * @return Indicator from the file given the parameters
-     * @throws Exception if getIndicator throws IOException or DataFormatException
+     * @param params 指标参数
+     * @return 给定文件中使用的指标具有指定的参数。
+     * @throws Exception 如果 getIndicator 抛出 IOException 或 DataFormatException
      */
     @Override
     public Indicator<Num> getIndicator(Object... params) throws Exception {

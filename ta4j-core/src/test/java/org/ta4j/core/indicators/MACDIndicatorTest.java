@@ -59,25 +59,19 @@ public class MACDIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
     public void macdUsingPeriod5And10() {
         var macdIndicator = new MACDIndicator(new ClosePriceIndicator(data), 5, 10);
 
-        // MACD unstable period is slowPeriod (10), so indices 0-9 return NaN
-        // because slow EMA returns NaN during its unstable period
+        // MACD 不稳定期的数值为 slowPeriod（10），因此索引 0-9 的返回值应为 NaN，因为在不稳定期间，慢速的 EMA 的返回值应为 NaN
         for (int i = 0; i < 10; i++) {
             assertThat(Double.isNaN(macdIndicator.getValue(i).doubleValue())).isTrue();
         }
 
-        // Values after unstable period should be valid (not NaN)
-        // Note: Values will differ from expected because first EMA value after unstable
-        // period
-        // is now initialized to current value, not calculated from previous values
+        // 不稳定期后的数值应仍然有效（不得为 NaN）。注意：数值会与预期不同，因为不稳定期后的第一个移动平均线现在是从当前值初始化，而不是从前的值计算而来。
         assertThat(Double.isNaN(macdIndicator.getValue(10).doubleValue())).isFalse();
 
-        // Short EMA (period 5): unstable period is 5, so indices 0-4 are NaN, index 5+
-        // are valid
+        // 短 EMA 周期（周期 5）：不稳定周期为 5，因此索引 0-4 为 NaN，索引 5+为有效值
         assertThat(Double.isNaN(macdIndicator.getShortTermEma().getValue(4).doubleValue())).isTrue();
         assertThat(Double.isNaN(macdIndicator.getShortTermEma().getValue(5).doubleValue())).isFalse();
 
-        // Long EMA (period 10): unstable period is 10, so indices 0-9 are NaN, index
-        // 10+ are valid
+        // 长 EMA 周期（周期 10）：不稳定期为 10，因此索引 0-9 的值为 NaN，索引 10+则有效
         assertThat(Double.isNaN(macdIndicator.getLongTermEma().getValue(9).doubleValue())).isTrue();
         assertThat(Double.isNaN(macdIndicator.getLongTermEma().getValue(10).doubleValue())).isFalse();
     }

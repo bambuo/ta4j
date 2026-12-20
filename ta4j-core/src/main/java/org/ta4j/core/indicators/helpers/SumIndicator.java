@@ -8,7 +8,7 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Calculates the sum of all indicator values.
+ * 计算所有指标值的总和。
  *
  * <pre>
  * Sum = summand0 + summand1 + ... + summandN
@@ -19,9 +19,9 @@ public class SumIndicator extends CachedIndicator<Num> {
     private final Indicator<Num>[] summands;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param summands the indicators ​​to be summed
+     * @param summands 需要求和的指标
      */
     @SafeVarargs
     public SumIndicator(Indicator<Num>... summands) {

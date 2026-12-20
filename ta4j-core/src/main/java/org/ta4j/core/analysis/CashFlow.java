@@ -15,40 +15,38 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * Allows to follow the money cash flow involved by a list of positions over a
- * bar series, either marked to market or using realized values only.
+ * 可以跟踪通过一系列 K 线序列所涉及的资金现金流，这些 K 线序列可以是基于市场价格，也可以仅基于实现价值。
  */
 public class CashFlow implements PerformanceIndicator {
 
     /**
-     * The bar series.
+     * K 线序列
      */
     private final BarSeries barSeries;
 
     /**
-     * The (accrued) cash flow sequence (without trading costs).
+     * 现金流序列（不包括交易成本）。
      */
     private final OffsetNumBuffer values;
 
     /**
-     * The window captured when the cash flow was materialized.
+     * 记录现金流实际变现时的窗口。
      */
     private final AnalysisPositionSupport.Window window;
 
     /**
-     * The equity curve calculation mode.
+     * 权益曲线计算模式。
      */
     private final EquityCurveMode equityCurveMode;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries            the bar series
-     * @param tradingRecord        the trading record
-     * @param finalIndex           index up until cash flows of open positions are
-     *                             considered
-     * @param equityCurveMode      the calculation mode
-     * @param openPositionHandling how to handle open positions
+     * @param barSeries            K 线序列
+     * @param tradingRecord        交易记录
+     * @param finalIndex           计算未平仓头寸现金流时采用的截止索引
+     * @param equityCurveMode      计算模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public CashFlow(BarSeries barSeries, TradingRecord tradingRecord, int finalIndex, EquityCurveMode equityCurveMode,
@@ -57,16 +55,14 @@ public class CashFlow implements PerformanceIndicator {
     }
 
     /**
-     * Constructor materializing only a bounded logical window on the original
-     * series.
+     * Constructor 材料仅在原始序列上呈现有限的逻辑窗口。
      *
-     * @param barSeries            the bar series
-     * @param tradingRecord        the trading record
-     * @param startIndex           first absolute bar index to materialize
-     * @param finalIndex           last absolute bar index to materialize and to
-     *                             consider for open positions
-     * @param equityCurveMode      the calculation mode
-     * @param openPositionHandling how to handle open positions
+     * @param barSeries            K 线序列
+     * @param tradingRecord        交易记录
+     * @param startIndex           第一个实际出现的绝对 K 线索引
+     * @param finalIndex           需要考虑最后出现的绝对 K 线的索引，以及用于持仓的订单。
+     * @param equityCurveMode      计算模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.5
      */
     public CashFlow(BarSeries barSeries, TradingRecord tradingRecord, int startIndex, int finalIndex,
@@ -76,11 +72,11 @@ public class CashFlow implements PerformanceIndicator {
     }
 
     /**
-     * Constructor for cash flows of a closed position.
+     * 为已平仓头寸构建现金流。
      *
-     * @param barSeries       the bar series
-     * @param position        a single position
-     * @param equityCurveMode the calculation mode
+     * @param barSeries       K 线序列
+     * @param position        单笔持仓
+     * @param equityCurveMode 计算模式
      * @since 0.22.2
      */
     public CashFlow(BarSeries barSeries, Position position, EquityCurveMode equityCurveMode) {
@@ -89,13 +85,12 @@ public class CashFlow implements PerformanceIndicator {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries       the bar series
-     * @param tradingRecord   the trading record
-     * @param finalIndex      index up until cash flows of open positions are
-     *                        considered
-     * @param equityCurveMode the calculation mode
+     * @param barSeries       K 线序列
+     * @param tradingRecord   交易记录
+     * @param finalIndex      计算未平仓头寸现金流时采用的截止索引
+     * @param equityCurveMode 计算模式
      * @since 0.22.2
      */
     public CashFlow(BarSeries barSeries, TradingRecord tradingRecord, int finalIndex, EquityCurveMode equityCurveMode) {
@@ -103,20 +98,20 @@ public class CashFlow implements PerformanceIndicator {
     }
 
     /**
-     * Constructor for cash flows of a closed position.
+     * 为已平仓头寸构建现金流。
      *
-     * @param barSeries the bar series
-     * @param position  a single position
+     * @param barSeries K 线序列
+     * @param position  单笔持仓
      */
     public CashFlow(BarSeries barSeries, Position position) {
         this(barSeries, position, EquityCurveMode.MARK_TO_MARKET);
     }
 
     /**
-     * Constructor for cash flows of closed positions of a trading record.
+     * 用于记录交易记录中已平仓头寸的现金流的构建器。
      *
-     * @param barSeries     the bar series
-     * @param tradingRecord the trading record
+     * @param barSeries     K 线序列
+     * @param tradingRecord 交易记录
      */
     public CashFlow(BarSeries barSeries, TradingRecord tradingRecord) {
         this(barSeries, tradingRecord, 0, 0, EquityCurveMode.MARK_TO_MARKET, OpenPositionHandling.MARK_TO_MARKET, true,
@@ -124,11 +119,11 @@ public class CashFlow implements PerformanceIndicator {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries       the bar series
-     * @param tradingRecord   the trading record
-     * @param equityCurveMode the calculation mode
+     * @param barSeries       K 线序列
+     * @param tradingRecord   交易记录
+     * @param equityCurveMode 计算模式
      * @since 0.22.2
      */
     public CashFlow(BarSeries barSeries, TradingRecord tradingRecord, EquityCurveMode equityCurveMode) {
@@ -136,12 +131,12 @@ public class CashFlow implements PerformanceIndicator {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries            the bar series
-     * @param tradingRecord        the trading record
-     * @param equityCurveMode      the calculation mode
-     * @param openPositionHandling how to handle open positions
+     * @param barSeries            K 线序列
+     * @param tradingRecord        交易记录
+     * @param equityCurveMode      计算模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public CashFlow(BarSeries barSeries, TradingRecord tradingRecord, EquityCurveMode equityCurveMode,
@@ -150,23 +145,22 @@ public class CashFlow implements PerformanceIndicator {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries     the bar series
-     * @param tradingRecord the trading record
-     * @param finalIndex    index up until cash flows of open positions are
-     *                      considered
+     * @param barSeries     K 线序列
+     * @param tradingRecord 交易记录
+     * @param finalIndex    计算未平仓头寸现金流时采用的截止索引
      */
     public CashFlow(BarSeries barSeries, TradingRecord tradingRecord, int finalIndex) {
         this(barSeries, tradingRecord, finalIndex, EquityCurveMode.MARK_TO_MARKET, OpenPositionHandling.MARK_TO_MARKET);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries            the bar series
-     * @param tradingRecord        the trading record
-     * @param openPositionHandling how to handle open positions
+     * @param barSeries            K 线序列
+     * @param tradingRecord        交易记录
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public CashFlow(BarSeries barSeries, TradingRecord tradingRecord, OpenPositionHandling openPositionHandling) {
@@ -195,14 +189,11 @@ public class CashFlow implements PerformanceIndicator {
     }
 
     /**
-     * Calculates the cash flow for a single position (including accrued cashflow
-     * for open positions).
+     * 计算单个持仓的现金流（包括未平仓头寸应计到的现金流）。
      *
-     * @param position   a single position
-     * @param finalIndex index up until cash flow of open positions is considered
-     * @throws ConcurrentModificationException if a bar this curve was materialized
-     *                                         from was evicted, replaced or updated
-     *                                         since
+     * @param position   单笔持仓
+     * @param finalIndex 在未平仓头寸的现金流出现之前，指数会被持续计算。
+     * @throws ConcurrentModificationException 若生成曲线时使用的 K 线此后被移除、替换或更新，则抛出此异常
      * @since 0.22.2
      */
     @Override
@@ -254,8 +245,8 @@ public class CashFlow implements PerformanceIndicator {
             return;
         }
         int ratioIndex = endIndex;
-        // A same-bar ratio moves to the next bar only inside the logical analysis
-        // window; the padded buffer can extend past it.
+        // 同一 K 线的比例只有在逻辑分析范围内才会移动到下一根 K 线。
+        // 窗口；填充的缓冲区可以延伸到其外部。
         if (ratioIndex == entryIndex && entryIndex < captured.endIndex()) {
             ratioIndex = entryIndex + 1;
         }
@@ -270,8 +261,7 @@ public class CashFlow implements PerformanceIndicator {
                 buffer.multiply(ratioIndex, ratio);
             }
             if (ratioIndex < windowEndIndex) {
-                // ratioIndex + 1 must stay representable: skip the empty
-                // successor range instead of letting the increment overflow.
+                // ratioIndex + 1 必须保持可表示性：跳过空的后续范围，而不是让增量溢出。
                 buffer.multiplyRange(ratioIndex + 1, windowEndIndex, ratio);
             }
             return;
@@ -286,9 +276,8 @@ public class CashFlow implements PerformanceIndicator {
     }
 
     /**
-     * @param index the bar index
-     * @return the cash flow value at the index-th position, or the neutral value
-     *         one for indices outside the materialized window
+     * @param index K 线索引
+     * @return 在索引位置处的现金流值，或者对于不在实现窗口内的索引，则为中立值
      */
     @Override
     public Num getValue(int index) {
@@ -296,8 +285,7 @@ public class CashFlow implements PerformanceIndicator {
     }
 
     /**
-     * @return values over the captured materialized window, independent of later
-     *         changes to the borrowed series bounds
+     * @return 在捕获的实体窗口期间的值，不受借入序列边界后续更改的影响
      * @since 0.25.1
      */
     @Override
@@ -317,10 +305,9 @@ public class CashFlow implements PerformanceIndicator {
     }
 
     /**
-     * Returns the first absolute index of the captured curve, independent of later
-     * changes to the borrowed series.
+     * 返回捕获曲线的第一个绝对索引，不受后续对借用序列的修改影响。
      *
-     * @return the captured begin index
+     * @return 捕获的开始索引
      * @since 0.25.1
      */
     @Override
@@ -349,15 +336,14 @@ public class CashFlow implements PerformanceIndicator {
     }
 
     /**
-     * @return the number of values captured in the materialized window, unaffected
-     *         by later changes to the borrowed series
+     * @return 在已实化的窗口中捕获的值数量，不受后续对借用序列的更改影响。
      */
     public int getSize() {
         return values.size();
     }
 
     /**
-     * @return the equity curve mode used for this cash flow
+     * @return 用于此现金流的权益曲线模式。
      * @since 0.22.2
      */
     @Override

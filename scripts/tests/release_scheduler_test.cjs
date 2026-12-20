@@ -1,5 +1,5 @@
 'use strict';
-// Exercise GitHub behavior with an in-memory Octokit fixture; never contact GitHub.
+// 练习 GitHub 的行为使用内存中的 Octokit 功能；切勿接触 GitHub。
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');

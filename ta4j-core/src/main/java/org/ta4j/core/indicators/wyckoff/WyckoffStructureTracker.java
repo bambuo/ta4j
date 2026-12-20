@@ -18,12 +18,11 @@ import org.ta4j.core.indicators.helpers.LowPriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Tracks trading-range structure using recent swing highs and lows.
+ * 通过最近的波段高点与低点来追踪交易区间结构。
  *
  * <p>
- * This is a lower-level building block used by {@link WyckoffPhaseIndicator}
- * and the higher-level entry points {@link WyckoffCycleFacade} and
- * {@link WyckoffCycleAnalysisRunner}.
+ * 这是由 {@link WyckoffPhaseIndicator} 以及更高级别的进入点 {@link WyckoffCycleFacade} 和
+ * {@link WyckoffCycleAnalysisRunner} 所使用的较低级别的构建模块。
  *
  * @since 0.22.3
  */
@@ -40,15 +39,13 @@ public final class WyckoffStructureTracker {
     private final transient RevisionBoundCache revisionBoundCache;
 
     /**
-     * Creates a tracker that extracts trading range information from swing points.
+     * 创建一个追踪器，该追踪器从波段拐点中提取交易范围信息。
      *
-     * @param series             the bar series to analyse
-     * @param precedingSwingBars required lower bars preceding a swing
-     * @param followingSwingBars required lower bars following a swing
-     * @param allowedEqualBars   number of equal bars tolerated when confirming a
-     *                           swing
-     * @param breakoutTolerance  tolerance applied when classifying breakouts
-     *                           relative to the range bounds
+     * @param series             需要分析的 K 线序列
+     * @param precedingSwingBars 在趋势反转之前所需的较低 K 线
+     * @param followingSwingBars 在波动之后需要更低的 K 线
+     * @param allowedEqualBars   在确认波段时允许的相等 K 线数量。
+     * @param breakoutTolerance  在分类突破时，根据区间范围应用相应的容忍度。
      * @since 0.22.3
      */
     public WyckoffStructureTracker(BarSeries series, int precedingSwingBars, int followingSwingBars,
@@ -70,14 +67,13 @@ public final class WyckoffStructureTracker {
     }
 
     /**
-     * Returns the current structure snapshot.
+     * 返回当前的结构快照。
      *
      * <p>
-     * The tracked range is monotonically non-contracting: once an extreme is
-     * observed, later snapshots may widen the range but do not narrow it.
+     * 被跟踪的范围呈单调非收缩性：一旦观察到极端情况，后续的快照可能会扩大范围，但不会缩小。
      *
-     * @param index the bar index to inspect
-     * @return immutable structure snapshot
+     * @param index 需要检查的 K 线索引
+     * @return 不可变结构快照
      * @since 0.22.3
      */
     public StructureSnapshot snapshot(int index) {
@@ -104,7 +100,7 @@ public final class WyckoffStructureTracker {
     }
 
     /**
-     * Computes snapshot.
+     * 计算快照。
      */
     private StructureSnapshot computeSnapshot(int index, StructureSnapshot previous) {
         final Num close = closePriceIndicator.getValue(index);
@@ -145,23 +141,23 @@ public final class WyckoffStructureTracker {
     }
 
     /**
-     * Immutable view of the trading structure at a given bar.
+     * 指定 K 线处交易结构的不可变视图。
      *
-     * @param rangeLow        current trading-range low (NaN if unavailable)
-     * @param rangeHigh       current trading-range high (NaN if unavailable)
-     * @param rangeLowIndex   index of the swing low defining the range
-     * @param rangeHighIndex  index of the swing high defining the range
-     * @param closePrice      closing price at {@code index}
-     * @param inRange         whether the close resides within the trading range
-     * @param brokeAboveRange {@code true} if the close broke above the range high
-     * @param brokeBelowRange {@code true} if the close broke below the range low
+     * @param rangeLow        当前交易区间下限（如果无法获取，则使用 NaN 表示）
+     * @param rangeHigh       当前交易区间最高价（如果不可用，则使用 NaN）
+     * @param rangeLowIndex   定义区间的波段低点索引
+     * @param rangeHighIndex  定义区间的波段高点索引
+     * @param closePrice      {@code index} 时的收盘价
+     * @param inRange         收盘价是否处于交易范围内
+     * @param brokeAboveRange 如果收盘价突破了历史最高价，则设置为 {@code true}。
+     * @param brokeBelowRange {@code true} 如果收盘价跌至区间低点以下
      * @since 0.22.3
      */
     public record StructureSnapshot(Num rangeLow, Num rangeHigh, int rangeLowIndex, int rangeHighIndex, Num closePrice,
             boolean inRange, boolean brokeAboveRange, boolean brokeBelowRange) {
 
         /**
-         * Implements empty.
+         * 实现为空。
          */
         private static StructureSnapshot empty() {
             return new StructureSnapshot(NaN, NaN, -1, -1, NaN, false, false, false);

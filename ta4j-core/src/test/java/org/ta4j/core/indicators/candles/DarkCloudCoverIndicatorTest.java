@@ -28,10 +28,10 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
         series.barBuilder().openPrice(open).closePrice(close).highPrice(high).lowPrice(low).add();
     }
 
-    // 5 baseline bars of body 10 / range 10 (open 0, close 10), then a long
-    // bullish first body at 5 (10..30, high 30) and a bearish second body at 6
-    // opening above that high and closing through 50% of the first body;
-    // with the default period and penetration the first stable index is 6.
+    // 5 个基线 K 线，主体长度为 10，范围也为 10（开盘价 0，收盘价 10）。接着是一个较长的看涨第一主体，位于 5 位置（10..30，最高价
+    // 30），以及一个看跌第二主体，位于 6 位置。
+    // 开盘价高于最高价，收盘时收盘价超过第一根阳线 50%的幅度；
+    // 在默认周期和渗透率下，第一个稳定指数为 6。
     private BarSeries darkCloudSeries(double firstOpen, double firstClose, double secondOpen, double secondClose) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
@@ -72,7 +72,7 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
 
     @Test
     public void shouldNotDetectPatternWhenFirstBodyIsNotLong() {
-        // first body exactly at the prior-average body (10): strict > required
+        // 第一个实体的尺寸与之前的平均尺寸完全一致（10）：严格标准 > 要求标准
         DarkCloudCoverIndicator indicator = new DarkCloudCoverIndicator(darkCloudSeries(20, 30, 32, 18));
         assertThat(indicator.getValue(6)).isFalse();
     }
@@ -85,7 +85,7 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
 
     @Test
     public void shouldNotDetectPatternWhenOpenDoesNotGapAboveFirstHigh() {
-        // second open (30) equals the first high (30): strict > required
+        // 第二次开放（30）等于第一次高峰（30）：严格度 > 要求度
         DarkCloudCoverIndicator indicator = new DarkCloudCoverIndicator(darkCloudSeries(10, 30, 30, 18));
         assertThat(indicator.getValue(6)).isFalse();
     }
@@ -96,8 +96,7 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
         for (int i = 0; i < 5; i++) {
             addBar(series, 0, 10, 10, 0);
         }
-        // Long bullish first candle whose high is missing: the gap cannot be
-        // evaluated, so the pattern must be rejected instead of throwing.
+        // 第一个看涨的 K 线图，其最高价缺失：无法评估这一缺口，因此应拒绝该模式，而不是进行卖出操作。
         series.barBuilder().openPrice(10).closePrice(30).lowPrice(10).add();
         series.barBuilder().openPrice(32).closePrice(18).highPrice(32).lowPrice(17).add();
 
@@ -106,26 +105,25 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
 
     @Test
     public void shouldNotCountSignedZeroGapAboveFirstHigh() {
-        // First high and second open are -0.0 and +0.0: the sign bit must not
-        // count as a strict gap above the first high, regardless of num factory.
+        // 第一个高点和第二个开放点分别为 -0.0 和 +0.0：符号位不得被视为第一个高点的严格间隙，无论 num factory 如何。
         DarkCloudCoverIndicator indicator = new DarkCloudCoverIndicator(darkCloudSeries(-20, -0.0, +0.0, -10));
         assertThat(indicator.getValue(6)).isFalse();
 
-        // Control: a genuine gap above the first high still matches.
+        // 控制：第一个高点之上的真实缺口仍然成立。
         DarkCloudCoverIndicator control = new DarkCloudCoverIndicator(darkCloudSeries(-20, -0.0, +5, -10));
         assertThat(control.getValue(6)).isTrue();
     }
 
     @Test
     public void shouldNotDetectPatternWhenCloseDoesNotReachPenetration() {
-        // required close is 30 - 0.5 * 20 = 20; 21 is not deep enough
+        // 要求的收盘点是 30 - 0.5 * 20 = 20；21 还不够深。
         DarkCloudCoverIndicator indicator = new DarkCloudCoverIndicator(darkCloudSeries(10, 30, 32, 21));
         assertThat(indicator.getValue(6)).isFalse();
     }
 
     @Test
     public void shouldDetectPatternWhenCloseIsExactlyOnPenetration() {
-        // penetration is inclusive: a close exactly at 20 still matches
+        // 穿透性包含在内：恰好在 20 点的收盘价仍然有效
         DarkCloudCoverIndicator indicator = new DarkCloudCoverIndicator(darkCloudSeries(10, 30, 32, 20));
         assertThat(indicator.getValue(6)).isTrue();
     }
@@ -138,8 +136,7 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
 
     @Test
     public void shouldNotDetectPatternWhenCloseEngulfsFirstOpen() {
-        // the close must stay strictly above the first open, otherwise the
-        // second body engulfs the first and the pattern is not a dark cloud cover
+        // 关闭部分必须严格保持在第一开放部分之上，否则第二个主体会吞没第一个，图案就不会是暗云层了。
         DarkCloudCoverIndicator indicator = new DarkCloudCoverIndicator(darkCloudSeries(10, 30, 32, 10));
         assertThat(indicator.getValue(6)).isFalse();
         assertThat(new DarkCloudCoverIndicator(darkCloudSeries(10, 30, 32, 8)).getValue(6)).isFalse();
@@ -147,8 +144,7 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
 
     @Test
     public void detectsFiniteExtremePenetrationWithoutOverflow() {
-        // The first body's finite span overflows DoubleNum when subtracted, but
-        // its half-way penetration point is exactly zero.
+        // 第一个体的有限跨度在相减后超过 DoubleNum，但其半途穿透点恰好为零。
         DarkCloudCoverIndicator indicator = new DarkCloudCoverIndicator(
                 darkCloudSeries(-9e307, 9e307, Double.MAX_VALUE, 0));
 
@@ -157,8 +153,7 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
 
     @Test
     public void signedZeroCloseCannotSatisfyAntiEngulfing() {
-        // DoubleNum orders +0.0 above -0.0, but both close/open values are
-        // numerically equal and must not meet the strict anti-engulfing clause.
+        // DoubleNum 订单的涨跌幅为+0.0，低于-0.0。但由于两种成交价在数值上相等，因此不得违反严格的避免重叠条款规定。
         DarkCloudCoverIndicator indicator = new DarkCloudCoverIndicator(darkCloudSeries(-0.0, 20, 25, +0.0));
 
         assertThat(indicator.getValue(6)).isFalse();
@@ -172,9 +167,9 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
         }
         addBar(series, 10, 30, 30, 10);
         addBar(series, 32, 24, 32, 23);
-        // required close with penetration 0.25 is 30 - 0.25 * 20 = 25
+        // 要求收盘价为 0.25，即 30 - 0.25 * 20 = 25
         assertThat(new DarkCloudCoverIndicator(series, 5, 0.25).getValue(6)).isTrue();
-        // required close with the default penetration 0.5 is 20
+        // 要求的关闭价格为 0.5，穿透率为 20
         assertThat(new DarkCloudCoverIndicator(series).getValue(6)).isFalse();
     }
 
@@ -194,8 +189,8 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
         addBar(downtrend, 32, 18, 32, 17);
         addBar(uptrend, 10, 30, 30, 10);
         addBar(uptrend, 32, 18, 32, 17);
-        // bars 0..5 lie outside the pattern window (11, 12) and the threshold
-        // baseline windows [6..10] and [7..11]; varying them must not matter.
+        // 第 0 至 5 根 K 线位于模式窗口之外（11, 12），并且处于阈值位置。
+        // 基线窗口[6..10]和[7..11]；调整这些参数并不重要。
         assertThat(new DarkCloudCoverIndicator(downtrend).getValue(12)).isTrue();
         assertThat(new DarkCloudCoverIndicator(uptrend).getValue(12)).isTrue();
     }
@@ -207,14 +202,14 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
             addBar(series, 0, 10, 10, 0);
         }
         for (int i = 0; i < 5; i++) {
-            addBar(series, 0, 10, 10, 0); // baseline at 10..14
+            addBar(series, 0, 10, 10, 0); // 基线在 10..14
         }
-        addBar(series, 10, 30, 30, 10); // first candle at index 15
-        addBar(series, 32, 18, 32, 17); // second candle at index 16
+        addBar(series, 10, 30, 30, 10); // 第一根 K 线在指数 15 处
+        addBar(series, 32, 18, 32, 17); // 索引 16 处的第二根 K 线
         for (int i = 0; i < 7; i++) {
             addBar(series, 0, 10, 10, 0);
         }
-        series.setMaximumBarCount(14); // beginIndex advances to 10
+        series.setMaximumBarCount(14); // beginIndex 上升至 10
         DarkCloudCoverIndicator indicator = new DarkCloudCoverIndicator(series);
         assertThat(indicator.getValue(15)).isFalse();
         assertThat(indicator.getValue(16)).isTrue();
@@ -227,16 +222,16 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
             addBar(series, 0, 10, 10, 0);
         }
         for (int i = 0; i < 5; i++) {
-            addBar(series, 0, 10, 10, 0); // baseline at 10..14
+            addBar(series, 0, 10, 10, 0); // 基线在 10..14
         }
-        addBar(series, 10, 30, 30, 10); // first candle at index 15
-        addBar(series, 32, 18, 32, 17); // second candle at index 16
+        addBar(series, 10, 30, 30, 10); // 第一根 K 线在指数 15 处
+        addBar(series, 32, 18, 32, 17); // 索引 16 处的第二根 K 线
         for (int i = 0; i < 7; i++) {
             addBar(series, 0, 10, 10, 0);
         }
         DarkCloudCoverIndicator indicator = new DarkCloudCoverIndicator(series);
         assertThat(indicator.getValue(16)).isTrue();
-        series.setMaximumBarCount(9); // beginIndex advances past the baseline window
+        series.setMaximumBarCount(9); // beginIndex 突破基线窗口
         assertThat(indicator.getValue(16)).isFalse();
     }
 
@@ -246,8 +241,8 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
         addBar(series, 0, 10, 10, 0);
         addBar(series, 0, 10, 10, 0);
         addBar(series, 0, 10, 10, 0);
-        addBar(series, 10, 30, 30, 10); // first candle at index 3
-        addBar(series, 32, 18, 32, 17); // second candle at index 4
+        addBar(series, 10, 30, 30, 10); // 第一根 K 线图位于 index 3
+        addBar(series, 32, 18, 32, 17); // 第二根 K 线的索引为 4
         DarkCloudCoverIndicator indicator = new DarkCloudCoverIndicator(series, 3, 0.25);
         assertThat(indicator.getCountOfUnstableBars()).isEqualTo(4);
         assertThat(indicator.getValue(3)).isFalse();
@@ -269,8 +264,7 @@ public class DarkCloudCoverIndicatorTest extends AbstractIndicatorTest<Indicator
         assertThrows(IllegalArgumentException.class, () -> new DarkCloudCoverIndicator(series, 5, Double.NaN));
         assertThrows(IllegalArgumentException.class,
                 () -> new DarkCloudCoverIndicator(series, 5, Double.POSITIVE_INFINITY));
-        // a full-body penetration engulfs the first body, so no close can
-        // satisfy the anti-engulfing clause and 1.0 is rejected outright
+        // 全身穿透力能完全吞噬第一个实体，因此没有任何接近能满足防吞噬条款，而 1.0 则被直接拒绝。
         assertThrows(IllegalArgumentException.class, () -> new DarkCloudCoverIndicator(series, 5, 1.0));
     }
 

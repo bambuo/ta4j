@@ -25,13 +25,13 @@ public class MinuteOfHourRuleTest extends AbstractIndicatorTest<Object, Object> 
     public void isSatisfied() {
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
 
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:00:00Z")).add(); // Index=0, minute 0
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:15:00Z")).add(); // Index=1, minute 15
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:30:00Z")).add(); // Index=2, minute 30
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:45:00Z")).add(); // Index=3, minute 45
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:50:00Z")).add(); // Index=4, minute 50
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:55:00Z")).add(); // Index=5, minute 55
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:59:00Z")).add(); // Index=6, minute 59
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:00:00Z")).add(); // 索引=0，分钟数=0
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:15:00Z")).add(); // 索引=1，15 分钟
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:30:00Z")).add(); // 索引=2，30 分钟
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:45:00Z")).add(); // 索引=3，45 分钟
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:50:00Z")).add(); // 索引=4，50 分钟
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:55:00Z")).add(); // 索引=5，55 分钟
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:59:00Z")).add(); // 索引=6，59 分钟
         var dateTime = new DateTimeIndicator(series, Bar::getEndTime);
         MinuteOfHourRule rule = new MinuteOfHourRule(dateTime, 0, 15, 30, 45, 50);
 
@@ -48,9 +48,9 @@ public class MinuteOfHourRuleTest extends AbstractIndicatorTest<Object, Object> 
     public void isSatisfiedWithSingleMinute() {
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
 
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:30:00Z")).add(); // Index=0, minute 30
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:31:00Z")).add(); // Index=1, minute 31
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:32:00Z")).add(); // Index=2, minute 32
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:30:00Z")).add(); // 索引=0，分钟数 30
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:31:00Z")).add(); // 索引=1，第 31 分钟
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:32:00Z")).add(); // 索引=2，32 分钟
         var dateTime = new DateTimeIndicator(series, Bar::getEndTime);
         MinuteOfHourRule rule = new MinuteOfHourRule(dateTime, 30);
 
@@ -133,11 +133,9 @@ public class MinuteOfHourRuleTest extends AbstractIndicatorTest<Object, Object> 
     }
 
     /**
-     * Tests serialization/deserialization round-trip for MinuteOfHourRule.
+     * 测试 MinuteOfHourRule 的序列化/反序列化功能。
      * <p>
-     * Serializes the rule and its descriptor, reconstructs it, and verifies that
-     * the round-tripped rule is equivalent and behaves identically. Any
-     * serialization failure fails this test.
+     * 序列化规则及其描述符，重建它，并验证经过循环遍历的规则与原始规则是否等价且行为一致。任何序列化失败的情况都会使此测试失败。
      */
     @Test
     public void serializeAndDeserialize() {
@@ -155,10 +153,10 @@ public class MinuteOfHourRuleTest extends AbstractIndicatorTest<Object, Object> 
     public void isSatisfiedWithDuplicateMinutes() {
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
 
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:30:00Z")).add(); // Index=0, minute 30
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:31:00Z")).add(); // Index=1, minute 31
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:30:00Z")).add(); // 索引=0，分钟数 30
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:31:00Z")).add(); // 索引=1，第 31 分钟
         var dateTime = new DateTimeIndicator(series, Bar::getEndTime);
-        // Duplicate minutes should be handled gracefully (stored in Set)
+        // 重复的分钟记录应得到妥善处理（存储于 Set 中）
         MinuteOfHourRule rule = new MinuteOfHourRule(dateTime, 30, 30, 30);
 
         assertTrue(rule.isSatisfied(0, null));

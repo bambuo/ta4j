@@ -11,7 +11,7 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * The Chandelier Exit (long) Indicator.
+ * Chandelier 平仓（多头）指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:chandelier_exit">
@@ -25,25 +25,25 @@ public class ChandelierExitLongIndicator extends CachedIndicator<Num> {
     private final transient ATRIndicator atr;
 
     /**
-     * Constructor with:
+     * 使用以下默认参数构造指标：
      *
      * <ul>
      * <li>{@code barCount} = 22
      * <li>{@code k} = 3
      * </ul>
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public ChandelierExitLongIndicator(BarSeries series) {
         this(series, 22, 3);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame (usually 22)
-     * @param k        the K multiplier for ATR (usually 3.0)
+     * @param series   K 线序列
+     * @param barCount 时间周期（通常为 22）
+     * @param k        ATR 的K 乘数（通常为 3.0）
      */
     public ChandelierExitLongIndicator(BarSeries series, int barCount, double k) {
         this(barCount, k, new HighestValueIndicator(new HighPriceIndicator(series), barCount),

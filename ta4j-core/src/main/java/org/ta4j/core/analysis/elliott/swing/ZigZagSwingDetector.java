@@ -18,12 +18,11 @@ import org.ta4j.core.indicators.zigzag.ZigZagStateIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Swing detector backed by the ZigZag state indicator.
+ * Swing 检测器由 ZigZag 状态检测器支持。
  *
  * <p>
- * Use this detector when you want adaptive pivot confirmation based on a
- * reversal threshold (fixed or indicator-driven). It is a good choice for
- * volatile markets where fixed window fractals are too rigid.
+ * 当您希望基于反转阈值（固定或指标驱动）进行自适应 pivot
+ * 确认时，可以使用此检测器。在波动较大的市场中，这是一个很好的选择，因为固定窗口的碎形图可能过于僵化。
  *
  * @since 0.22.2
  */
@@ -32,9 +31,9 @@ public final class ZigZagSwingDetector implements SwingDetector {
     private final Indicator<Num> reversalIndicator;
 
     /**
-     * Creates a detector with a custom reversal indicator.
+     * 创建一个带有自定义反转指标的检测器。
      *
-     * @param reversalIndicator reversal threshold indicator
+     * @param reversalIndicator 反转阈值指标
      * @since 0.22.2
      */
     public ZigZagSwingDetector(final Indicator<Num> reversalIndicator) {
@@ -42,11 +41,11 @@ public final class ZigZagSwingDetector implements SwingDetector {
     }
 
     /**
-     * Creates a detector using ATR with the given period.
+     * 使用给定周期的天平来创建一个检测器。
      *
-     * @param series    source series
-     * @param atrPeriod ATR lookback period
-     * @return ZigZag swing detector
+     * @param series    源系列
+     * @param atrPeriod ATR 回溯期
+     * @return ZigZag 波段检测器
      * @since 0.22.2
      */
     public static ZigZagSwingDetector atrBased(final BarSeries series, final int atrPeriod) {
@@ -73,7 +72,7 @@ public final class ZigZagSwingDetector implements SwingDetector {
     }
 
     /**
-     * @return reversal indicator used by this detector
+     * @return 此检测器使用的反转指标
      * @since 0.22.2
      */
     public Indicator<Num> getReversalIndicator() {

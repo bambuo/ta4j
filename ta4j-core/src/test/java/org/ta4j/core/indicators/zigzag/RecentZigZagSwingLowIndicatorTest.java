@@ -37,7 +37,7 @@ public class RecentZigZagSwingLowIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void shouldReturnNaNWhenNoSwingLowConfirmed() {
-        // Price: 100, 98, 97
+        // 价格：100，98，97
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(98).add();
         series.barBuilder().closePrice(97).add();
@@ -55,12 +55,12 @@ public class RecentZigZagSwingLowIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void shouldReturnMostRecentSwingLowPrice() {
-        // Price: 100, 95, 90 (low), 92, 97 (reversal >= 5)
+        // 价格：100, 95, 90（低点），92, 97（反转≥5）
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(95).add();
-        series.barBuilder().closePrice(90).add(); // low
+        series.barBuilder().closePrice(90).add(); // 低
         series.barBuilder().closePrice(92).add();
-        series.barBuilder().closePrice(97).add(); // reversal: 97 - 90 = 7 >= 5
+        series.barBuilder().closePrice(97).add(); // 逆转：97 - 90 = 7 >= 5
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
@@ -77,9 +77,8 @@ public class RecentZigZagSwingLowIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void rebuildsFromRebaseliningStateAfterSeriesHeadAdvances() {
-        // The Stochastic reversal input changes from 101 to 1 when the retained
-        // window starts at index 2. The state then confirms the low at 80, so
-        // this cache must follow the state rebaseline instead of retaining NaN.
+        // 当保留窗口从索引 2 开始时，Stochastic reversal 输入的数值从 101 变为 1。此时状态确认低点位于
+        // 80，因此该缓存应遵循状态基准线，而不是保留 NaN。
         series.barBuilder().openPrice(100).closePrice(0).add();
         series.barBuilder().openPrice(90).closePrice(50).add();
         series.barBuilder().openPrice(90).closePrice(50).add();
@@ -104,29 +103,29 @@ public class RecentZigZagSwingLowIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void shouldTrackLatestSwingLowThroughMultipleSwingPoints() {
-        // Price: 100, 90 (low1), 95, 105, 85 (low2), 90
+        // 价格：100, 90（低 1），95, 105, 85（低 2），90
         series.barBuilder().closePrice(100).add();
-        series.barBuilder().closePrice(90).add(); // low1
-        series.barBuilder().closePrice(95).add(); // reversal: 95 - 90 = 5 >= 5
-        series.barBuilder().closePrice(105).add(); // reversal: 105 - 95 = 10 >= 5
-        series.barBuilder().closePrice(85).add(); // low2
-        series.barBuilder().closePrice(90).add(); // reversal: 90 - 85 = 5 >= 5
+        series.barBuilder().closePrice(90).add(); // 低 1
+        series.barBuilder().closePrice(95).add(); // 逆转：95 - 90 = 5 >= 5
+        series.barBuilder().closePrice(105).add(); // 逆转：105 - 95 = 10 >= 5
+        series.barBuilder().closePrice(85).add(); // 低 2
+        series.barBuilder().closePrice(90).add(); // 逆转：90 - 85 = 5 >= 5
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
         final ZigZagStateIndicator stateIndicator = new ZigZagStateIndicator(price, threshold);
         final RecentZigZagSwingLowIndicator indicator = new RecentZigZagSwingLowIndicator(stateIndicator, price);
 
-        assertThat(indicator.getValue(2)).isEqualByComparingTo(numOf(90)); // First swing low
+        assertThat(indicator.getValue(2)).isEqualByComparingTo(numOf(90)); // 第一波下跌低点
         assertThat(indicator.getLatestSwingLowIndex(2)).isEqualTo(1);
-        assertThat(indicator.getValue(3)).isEqualByComparingTo(numOf(90)); // Still first swing low
-        assertThat(indicator.getValue(5)).isEqualByComparingTo(numOf(85)); // Second swing low
+        assertThat(indicator.getValue(3)).isEqualByComparingTo(numOf(90)); // 仍处于第一次下跌的低点
+        assertThat(indicator.getValue(5)).isEqualByComparingTo(numOf(85)); // 第二波低点
         assertThat(indicator.getLatestSwingLowIndex(5)).isEqualTo(4);
     }
 
     @Test
     public void shouldWorkWithLowPriceIndicator() {
-        // Low prices: 100, 95, 90, 92, 97
+        // 低价格：100，95，90，92，97
         series.barBuilder().lowPrice(100).closePrice(100).add();
         series.barBuilder().lowPrice(95).closePrice(95).add();
         series.barBuilder().lowPrice(90).closePrice(90).add();
@@ -160,10 +159,10 @@ public class RecentZigZagSwingLowIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void shouldReturnLatestSwingLowIndex() {
-        // Price: 100, 90 (low), 95
+        // 价格：100，90（低），95
         series.barBuilder().closePrice(100).add();
-        series.barBuilder().closePrice(90).add(); // low
-        series.barBuilder().closePrice(95).add(); // reversal
+        series.barBuilder().closePrice(90).add(); // 低
+        series.barBuilder().closePrice(95).add(); // 反转
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
@@ -188,23 +187,23 @@ public class RecentZigZagSwingLowIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void shouldHandleMultipleSwingLowsCorrectly() {
-        // Price: 100, 90 (low1), 95, 80 (low2), 85, 70 (low3), 75
+        // 价格：100、90（低 1）、95、80（低 2）、85、70（低 3）、75
         series.barBuilder().closePrice(100).add();
-        series.barBuilder().closePrice(90).add(); // low1
-        series.barBuilder().closePrice(95).add(); // reversal
-        series.barBuilder().closePrice(80).add(); // low2
-        series.barBuilder().closePrice(85).add(); // reversal
-        series.barBuilder().closePrice(70).add(); // low3
-        series.barBuilder().closePrice(75).add(); // reversal
+        series.barBuilder().closePrice(90).add(); // 低 1
+        series.barBuilder().closePrice(95).add(); // 反转
+        series.barBuilder().closePrice(80).add(); // 低 2
+        series.barBuilder().closePrice(85).add(); // 反转
+        series.barBuilder().closePrice(70).add(); // 低 3
+        series.barBuilder().closePrice(75).add(); // 反转
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
         final ZigZagStateIndicator stateIndicator = new ZigZagStateIndicator(price, threshold);
         final RecentZigZagSwingLowIndicator indicator = new RecentZigZagSwingLowIndicator(stateIndicator, price);
 
-        assertThat(indicator.getValue(2)).isEqualByComparingTo(numOf(90)); // First swing low
-        assertThat(indicator.getValue(4)).isEqualByComparingTo(numOf(80)); // Second swing low
-        assertThat(indicator.getValue(6)).isEqualByComparingTo(numOf(70)); // Third swing low
+        assertThat(indicator.getValue(2)).isEqualByComparingTo(numOf(90)); // 第一波下跌低点
+        assertThat(indicator.getValue(4)).isEqualByComparingTo(numOf(80)); // 第二波低点
+        assertThat(indicator.getValue(6)).isEqualByComparingTo(numOf(70)); // 第三个低点
         assertThat(indicator.getLatestSwingLowIndex(6)).isEqualTo(5);
     }
 
@@ -222,7 +221,7 @@ public class RecentZigZagSwingLowIndicatorTest extends AbstractIndicatorTest<Ind
         final ZigZagStateIndicator stateIndicator = new ZigZagStateIndicator(price, threshold);
         final RecentZigZagSwingLowIndicator original = new RecentZigZagSwingLowIndicator(stateIndicator, price);
 
-        // Use the indicator to populate stateful fields
+        // 使用指标填充状态字段
         for (int i = series.getBeginIndex(); i <= series.getEndIndex(); i++) {
             original.getValue(i);
         }
@@ -233,7 +232,7 @@ public class RecentZigZagSwingLowIndicatorTest extends AbstractIndicatorTest<Ind
         assertThat(restored).isInstanceOf(RecentZigZagSwingLowIndicator.class);
         assertThat(restored.toDescriptor()).isEqualTo(original.toDescriptor());
 
-        // Verify the restored indicator produces the same values
+        // 验证恢复的指标能够产生相同的数值
         for (int i = series.getBeginIndex(); i <= series.getEndIndex(); i++) {
             assertThat(restored.getValue(i)).isEqualByComparingTo(original.getValue(i));
         }

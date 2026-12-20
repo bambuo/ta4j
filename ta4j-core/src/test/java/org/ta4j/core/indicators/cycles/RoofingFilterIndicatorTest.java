@@ -51,8 +51,7 @@ public class RoofingFilterIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void matchesIndependentReferenceImplementation() {
-        // Expected values come from a separate Python translation of Ehlers'
-        // published EasyLanguage code (Code Listing 2), using exact sqrt(2) and pi.
+        // 预期值来源于 Ehlers 发布的 EasyLanguage 代码的单独 Python 翻译（代码列表 2），其中使用了精确的 sqrt(2) 和 pi。
         RoofingFilterIndicator roofing = new RoofingFilterIndicator(series);
 
         assertNumEquals(-3.468582, roofing.getValue(58));
@@ -87,10 +86,10 @@ public class RoofingFilterIndicatorTest extends AbstractIndicatorTest<Indicator<
         IntToDoubleFunction tooLong = i -> 100 + 0.5 * i + 5 * Math.sin(2 * Math.PI * i / 100);
         IntToDoubleFunction tooShort = i -> 100 + 5 * Math.sin(2 * Math.PI * i / 4);
 
-        // A 20-bar cycle of amplitude 5 keeps most of its amplitude...
+        // 一个振幅为 5 的 20 分钟周期能保持其大部分振幅……
         double inBandPeak = maxAbsolute(new RoofingFilterIndicator(build(240, inBand)), 120, 240);
         assertTrue(inBandPeak > 4 && inBandPeak < 5, "in-band peak " + inBandPeak);
-        // ...while 100-bar and 4-bar cycles of the same amplitude are strongly reduced.
+        // ……而 100 分钟周期和 4 分钟周期的振幅都显著减小了。
         assertTrue(maxAbsolute(new RoofingFilterIndicator(build(400, tooLong)), 200, 400) < 2);
         assertTrue(maxAbsolute(new RoofingFilterIndicator(build(240, tooShort)), 120, 240) < 1);
     }
@@ -111,7 +110,7 @@ public class RoofingFilterIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void arithmeticFailureYieldsNaNAndRecovers() {
-        // The impulse needs rounding that RoundingMode.UNNECESSARY refuses.
+        // 这种趋势需要被强化，RoundingMode.UNNECESSARY 拒绝这样做。
         NumFactory strict = strictDecimalFactory();
         RoofingFilterIndicator impulse = new RoofingFilterIndicator(sourceOf(strict, 80, i -> i == 58 ? 99 : 0), 48,
                 10);
@@ -130,7 +129,7 @@ public class RoofingFilterIndicatorTest extends AbstractIndicatorTest<Indicator<
         RoofingFilterIndicator roofing = new RoofingFilterIndicator(
                 sourceOf(DoubleNumFactory.getInstance(), 80, i -> Double.MAX_VALUE), 48, 10);
 
-        // A constant has no cycles, so the high-pass stage removes it entirely.
+        // 一个常量没有周期性变化，因此高通滤波阶段会完全去除它。
         for (int i = roofing.getCountOfUnstableBars(); i < 80; i++) {
             assertNumEquals(0.0, roofing.getValue(i));
         }
@@ -138,8 +137,7 @@ public class RoofingFilterIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void warmUpBoundaryDoesNotWrapForExtremePeriods() {
-        // Integer.MAX_VALUE + 10 would wrap negative in int arithmetic and
-        // publish a seeded zero at index 0.
+        // 整数。MAX_VALUE + 10 在整数运算中会将负数转换为正数，并在索引 0 处生成一个零。
         RoofingFilterIndicator roofing = new RoofingFilterIndicator(series, Integer.MAX_VALUE, 10);
 
         assertEquals(Integer.MAX_VALUE, roofing.getCountOfUnstableBars());
@@ -158,7 +156,7 @@ public class RoofingFilterIndicatorTest extends AbstractIndicatorTest<Indicator<
         for (int i = 0; i < 120; i++) {
             addBar(bounded, cyclePrice(i));
             int end = bounded.getEndIndex();
-            // Read every bar, as a live strategy does.
+            // 像执行实时策略一样，仔细阅读每一根 K 线。
             Num value = moving.getValue(end);
             if (end >= full.getCountOfUnstableBars()) {
                 assertNumEquals(full.getValue(end), value);

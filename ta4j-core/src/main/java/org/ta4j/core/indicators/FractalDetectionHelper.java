@@ -8,7 +8,7 @@ import org.ta4j.core.Indicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Internal utility for shared fractal window detection logic.
+ * 用于共享分形窗口检测逻辑的内部效用。
  */
 final class FractalDetectionHelper {
 
@@ -33,17 +33,16 @@ final class FractalDetectionHelper {
     }
 
     /**
-     * Scans backwards from the latest confirmable candidate index and returns the
-     * most recent confirmed fractal pivot.
+     * 从最新的可确认候选指数开始向后扫描，并返回最新的确认分形枢轴点。
      *
-     * @param indicator         source indicator
-     * @param series            backing series
-     * @param maxAvailableIndex highest index whose future context is available
-     * @param precedingBars     required dominating bars before candidate
-     * @param followingBars     required dominating bars after candidate
-     * @param allowedEqualBars  maximum additional equal bars in a plateau
-     * @param direction         fractal direction
-     * @return latest confirmed pivot index, or {@code -1} when unavailable
+     * @param indicator         来源指标
+     * @param series            支持系列
+     * @param maxAvailableIndex 可获取的未来上下文中的最高索引
+     * @param precedingBars     在候选者出现之前所需的主导 K 线数量
+     * @param followingBars     在候选者之后所需的主导 K 线
+     * @param allowedEqualBars  高原区的最大额外 K 线
+     * @param direction         分形方向
+     * @return 最新的确认 pivote 指数，或在没有该指数时使用的 {@code -1}
      */
     static int findLatestConfirmedFractalIndex(Indicator<Num> indicator, BarSeries series, int maxAvailableIndex,
             int precedingBars, int followingBars, int allowedEqualBars, Direction direction) {
@@ -73,17 +72,17 @@ final class FractalDetectionHelper {
     }
 
     /**
-     * Evaluates whether a specific candidate index is a confirmed fractal pivot.
+     * 评估特定候选指标是否为确认的 fractal 转折点。
      *
-     * @param indicator         source indicator
-     * @param series            backing series
-     * @param candidateIndex    candidate pivot index
-     * @param precedingBars     required dominating bars before candidate
-     * @param followingBars     required dominating bars after candidate
-     * @param maxAvailableIndex highest index whose future context is available
-     * @param allowedEqualBars  maximum additional equal bars in a plateau
-     * @param direction         fractal direction
-     * @return {@code true} when confirmed, otherwise {@code false}
+     * @param indicator         来源指标
+     * @param series            支持系列
+     * @param candidateIndex    候选枢轴指数
+     * @param precedingBars     在候选者出现之前所需的主导 K 线数量
+     * @param followingBars     在候选者之后所需的主导 K 线
+     * @param maxAvailableIndex 可获取的未来上下文中的最高索引
+     * @param allowedEqualBars  高原区的最大额外 K 线
+     * @param direction         分形方向
+     * @return {@code true} 在确认时，否则为 {@code false}
      */
     static boolean isConfirmedFractal(Indicator<Num> indicator, BarSeries series, int candidateIndex, int precedingBars,
             int followingBars, int maxAvailableIndex, int allowedEqualBars, Direction direction) {

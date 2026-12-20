@@ -12,7 +12,7 @@ import org.ta4j.core.indicators.elliott.ElliottTrendBias;
 import org.ta4j.core.rules.AbstractRule;
 
 /**
- * Checks that the aggregated trend bias matches a direction and strength.
+ * 检查聚合趋势的偏差是否与方向和强度一致。
  *
  * @since 0.22.2
  */
@@ -23,12 +23,11 @@ public class ElliottTrendBiasRule extends AbstractRule {
     private final double minStrength;
 
     /**
-     * Creates a trend bias rule.
+     * 创建趋势偏好规则。
      *
-     * @param scenarioIndicator indicator supplying scenario sets
-     * @param bullish           {@code true} for bullish bias, {@code false} for
-     *                          bearish
-     * @param minStrength       minimum bias strength threshold (0.0-1.0)
+     * @param scenarioIndicator 提供情景集合的指标
+     * @param bullish           {@code true} 表示看涨偏见，{@code false} 表示看跌
+     * @param minStrength       最小偏差强度阈值（0.0-1.0）
      * @since 0.22.2
      */
     public ElliottTrendBiasRule(final Indicator<ElliottScenarioSet> scenarioIndicator, final boolean bullish,

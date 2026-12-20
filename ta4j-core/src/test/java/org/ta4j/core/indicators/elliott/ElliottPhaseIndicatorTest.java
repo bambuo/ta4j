@@ -78,7 +78,7 @@ class ElliottPhaseIndicatorTest {
         var swingIndicator = new StubSwingIndicator(series, swings);
         var indicator = new ElliottPhaseIndicator(swingIndicator);
 
-        // Prime cache up to wave five
+        // 内存缓存一直持续到第五波
         indicator.getValue(5);
 
         assertThat(indicator.getValue(6)).isEqualTo(ElliottPhase.CORRECTIVE_A);

@@ -4,7 +4,7 @@ set -euo pipefail
 # =============================================================================
 # test_validate_central_metadata.sh
 #
-# Validates behavior of scripts/validate-central-metadata.sh
+# 验证scripts/validate-central-metadata.sh的行为是否正常
 # =============================================================================
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

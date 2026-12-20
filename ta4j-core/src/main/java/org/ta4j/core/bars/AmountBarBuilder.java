@@ -21,8 +21,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * An amount bar is sampled after a fixed number of amount (= price * volume)
- * have been traded.
+ * 在固定数量的金额（= 价格 * 成交量）被交易后，会采样一个金额 K 线。
  */
 @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Fail-fast validation of amount threshold is a documented constructor contract; subclassing remains supported.")
 public class AmountBarBuilder implements BarBuilder {
@@ -65,49 +64,42 @@ public class AmountBarBuilder implements BarBuilder {
     private RealtimeBar.Liquidity lastTradeLiquidity;
 
     /**
-     * A builder to build a new {@link BaseBar} with {@link DoubleNumFactory}
+     * 一种用于构建新的 {@link BaseBar} 的构建器，带有 {@link DoubleNumFactory}
      *
-     * @param amountThreshold   the threshold at which a new bar should be created;
-     *                          must be positive
-     * @param setAmountByVolume if {@code true} the {@link #amount} is set by
-     *                          {@link #volume} * {@link #closePrice}, otherwise
-     *                          {@link #amount} must be explicitly set
-     * @throws IllegalArgumentException if {@code amountThreshold} is not positive
+     * @param amountThreshold   生成新 K 线的触发阈值， 必须为正值
+     * @param setAmountByVolume 如果 {@code true} 的 {@link #amount} 由 {@link #volume}
+     *                          * {@link #closePrice} 设置，否则必须显式设置 {@link #amount}
+     * @throws IllegalArgumentException 如果 {@code amountThreshold} 不为正
      */
     public AmountBarBuilder(final int amountThreshold, final boolean setAmountByVolume) {
         this(DoubleNumFactory.getInstance(), amountThreshold, setAmountByVolume, false, RemainderCarryOverPolicy.NONE);
     }
 
     /**
-     * A builder to build a new {@link BaseBar}
+     * 一个构建者，用于构建新的 {@link BaseBar}
      *
-     * @param numFactory        the backing number factory
-     * @param amountThreshold   the threshold at which a new bar should be created;
-     *                          must be positive
-     * @param setAmountByVolume if {@code true} the {@link #amount} is set by
-     *                          {@link #volume} * {@link #closePrice}, otherwise
-     *                          {@link #amount} must be explicitly set
-     * @throws IllegalArgumentException if {@code amountThreshold} is not positive
-     * @throws NullPointerException     if {@code numFactory} is {@code null}
+     * @param numFactory        支持数值工厂
+     * @param amountThreshold   生成新 K 线的触发阈值， 必须为正值
+     * @param setAmountByVolume 如果 {@code true} 的 {@link #amount} 由 {@link #volume}
+     *                          * {@link #closePrice} 设置，否则必须显式设置 {@link #amount}
+     * @throws IllegalArgumentException 如果 {@code amountThreshold} 不为正
+     * @throws NullPointerException     如果 {@code numFactory} 等于 {@code null}
      */
     public AmountBarBuilder(final NumFactory numFactory, final int amountThreshold, final boolean setAmountByVolume) {
         this(numFactory, amountThreshold, setAmountByVolume, false, RemainderCarryOverPolicy.NONE);
     }
 
     /**
-     * A builder to build a new {@link BaseBar} or {@link BaseRealtimeBar}
+     * 用于构建新的 {@link BaseBar} 或 {@link BaseRealtimeBar} 的构建工具
      *
-     * @param numFactory        the backing number factory
-     * @param amountThreshold   the threshold at which a new bar should be created;
-     *                          must be positive
-     * @param setAmountByVolume if {@code true} the {@link #amount} is set by
-     *                          {@link #volume} * {@link #closePrice}, otherwise
-     *                          {@link #amount} must be explicitly set
-     * @param realtimeBars      {@code true} to build {@link BaseRealtimeBar}
-     *                          instances
+     * @param numFactory        支持数值工厂
+     * @param amountThreshold   生成新 K 线的触发阈值， 必须为正值
+     * @param setAmountByVolume 如果 {@code true} 的 {@link #amount} 由 {@link #volume}
+     *                          * {@link #closePrice} 设置，否则必须显式设置 {@link #amount}
+     * @param realtimeBars      {@code true} 用于构建 {@link BaseRealtimeBar} 实例
      *
-     * @throws IllegalArgumentException if {@code amountThreshold} is not positive
-     * @throws NullPointerException     if {@code numFactory} is {@code null}
+     * @throws IllegalArgumentException 如果 {@code amountThreshold} 不为正
+     * @throws NullPointerException     如果 {@code numFactory} 等于 {@code null}
      * @since 0.22.0
      */
     public AmountBarBuilder(final NumFactory numFactory, final int amountThreshold, final boolean setAmountByVolume,
@@ -116,20 +108,17 @@ public class AmountBarBuilder implements BarBuilder {
     }
 
     /**
-     * A builder to build a new {@link BaseBar} or {@link BaseRealtimeBar}
+     * 用于构建新的 {@link BaseBar} 或 {@link BaseRealtimeBar} 的构建工具
      *
-     * @param numFactory        the backing number factory
-     * @param amountThreshold   the threshold at which a new bar should be created;
-     *                          must be positive
-     * @param setAmountByVolume if {@code true} the {@link #amount} is set by
-     *                          {@link #volume} * {@link #closePrice}, otherwise
-     *                          {@link #amount} must be explicitly set
-     * @param realtimeBars      {@code true} to build {@link BaseRealtimeBar}
-     *                          instances
-     * @param carryOverPolicy   policy for handling side/liquidity remainder splits
+     * @param numFactory        支持数值工厂
+     * @param amountThreshold   生成新 K 线的触发阈值， 必须为正值
+     * @param setAmountByVolume 如果 {@code true} 的 {@link #amount} 由 {@link #volume}
+     *                          * {@link #closePrice} 设置，否则必须显式设置 {@link #amount}
+     * @param realtimeBars      {@code true} 用于构建 {@link BaseRealtimeBar} 实例
+     * @param carryOverPolicy   处理侧边/流动性剩余股份分割的政策
      *
-     * @throws IllegalArgumentException if {@code amountThreshold} is not positive
-     * @throws NullPointerException     if {@code numFactory} is {@code null}
+     * @throws IllegalArgumentException 如果 {@code amountThreshold} 不为正
+     * @throws NullPointerException     如果 {@code numFactory} 等于 {@code null}
      * @since 0.22.0
      */
     public AmountBarBuilder(final NumFactory numFactory, final int amountThreshold, final boolean setAmountByVolume,
@@ -290,8 +279,7 @@ public class AmountBarBuilder implements BarBuilder {
     }
 
     /**
-     * Binds like {@link #bindTo(BarSeries)} without keeping the series reachable,
-     * for builders cached by a factory that may outlive the series.
+     * 绑定类似 {@link #bindTo(BarSeries)}，但不保留系列的可访问性，适用于由工厂缓存的构建器，这些缓存可能超过系列的生命周期。
      */
     AmountBarBuilder bindWeaklyTo(final BarSeries barSeries) {
         this.barAppender = SeriesBuilderCache.weakAppender(barSeries);
@@ -299,12 +287,11 @@ public class AmountBarBuilder implements BarBuilder {
     }
 
     /**
-     * Ingests a trade into the current amount bar and appends the bar once the
-     * amount threshold is met.
+     * 将一笔成交计入当前成交额 K 线，累计成交额达到阈值后将这根 K 线追加到序列中。
      *
-     * @param time        the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
+     * @param time        交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
      *
      * @since 0.22.0
      */
@@ -314,14 +301,13 @@ public class AmountBarBuilder implements BarBuilder {
     }
 
     /**
-     * Ingests a trade into the current amount bar and appends the bar once the
-     * amount threshold is met.
+     * 将一笔成交计入当前成交额 K 线，累计成交额达到阈值后将这根 K 线追加到序列中。
      *
-     * @param time        the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
-     * @param side        aggressor side (optional)
-     * @param liquidity   liquidity classification (optional)
+     * @param time        交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
+     * @param side        攻击方侧（可选）
+     * @param liquidity   流动性分类（可选）
      *
      * @since 0.22.0
      */
@@ -355,9 +341,9 @@ public class AmountBarBuilder implements BarBuilder {
     }
 
     /**
-     * Builds bar from current state that is modified for each tick.
+     * 根据每个交易时刻的修改情况，构建 K 线。
      *
-     * @return snapshot of current state
+     * @return 当前状态的快照
      */
     @Override
     public Bar build() {
@@ -380,16 +366,15 @@ public class AmountBarBuilder implements BarBuilder {
         }
 
         if (amount.isGreaterThanOrEqual(amountThreshold)) {
-            // move amount remainder to next bar
+            // 将剩余移动量分配到下一根 K 线中
             var amountRemainder = numFactory.zero();
-            // move volume remainder to next bar
+            // 将剩余成交量移动到下一根 K 线
             var volumeRemainder = numFactory.zero();
             CarryOverSnapshot carryOverSnapshot = null;
             if (amount.isGreaterThan(amountThreshold)) {
                 amountRemainder = amount.minus(amountThreshold);
-                // Use closePrice for division, but fall back to lastTradePrice if closePrice is
-                // zero
-                // This prevents division by zero when the current trade has a zero price
+                // 使用 closePrice 进行除法运算，但如果 closePrice 为零，则改用
+                // lastTradePrice。这样可以避免在当前交易价格为零时发生除以零的错误。
                 final Num priceForDivision = (closePrice == null || closePrice.isZero()) && lastTradePrice != null
                         && !lastTradePrice.isZero() ? lastTradePrice : closePrice;
                 if (priceForDivision == null || priceForDivision.isZero()) {
@@ -398,9 +383,9 @@ public class AmountBarBuilder implements BarBuilder {
                 }
                 volumeRemainder = amountRemainder.dividedBy(priceForDivision);
 
-                // cap currently built bar, amount is then restored to amountRemainder
+                // 当前持仓的 K 线，数量随后恢复至 amountRemainder
                 amount = amountThreshold;
-                // cap currently built bar, volume is then restored to volumeRemainder
+                // 当前构建的 K 线，随后成交量将恢复到 volumeRemainder
                 volume = volume.minus(volumeRemainder);
                 if (carryOverPolicy == RemainderCarryOverPolicy.PROPORTIONAL
                         || carryOverPolicy == RemainderCarryOverPolicy.PROPORTIONAL_WITH_TRADE_COUNT) {

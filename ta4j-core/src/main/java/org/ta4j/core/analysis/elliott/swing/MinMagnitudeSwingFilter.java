@@ -11,12 +11,10 @@ import org.ta4j.core.indicators.elliott.ElliottSwing;
 import org.ta4j.core.num.Num;
 
 /**
- * Filters out swings whose magnitude is below a percentage of the largest
- * swing.
+ * 过滤掉振幅低于最大振幅百分比的波动。
  *
  * <p>
- * Use this filter to remove micro-swings before counting waves or generating
- * scenarios. It is especially helpful for noisy or high-frequency data.
+ * 使用此过滤器在计数波浪或生成场景之前消除微波动。这对于噪声数据或高频数据尤其有用。
  *
  * @since 0.22.2
  */
@@ -25,7 +23,7 @@ public final class MinMagnitudeSwingFilter implements SwingFilter {
     private final double minRelativeMagnitude;
 
     /**
-     * @param minRelativeMagnitude relative threshold (0.0 - 1.0]
+     * @param minRelativeMagnitude 相对阈值（0.0 - 1.0]
      * @since 0.22.2
      */
     public MinMagnitudeSwingFilter(final double minRelativeMagnitude) {
@@ -74,7 +72,7 @@ public final class MinMagnitudeSwingFilter implements SwingFilter {
     }
 
     /**
-     * @return relative threshold used by this filter
+     * @return 此过滤器使用的相对阈值
      * @since 0.22.2
      */
     public double getMinRelativeMagnitude() {

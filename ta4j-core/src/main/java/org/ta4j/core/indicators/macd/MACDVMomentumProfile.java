@@ -8,19 +8,19 @@ import java.util.Objects;
 import org.ta4j.core.num.Num;
 
 /**
- * Threshold profile for MACD-V momentum-state classification.
+ * MACD-V 动量状态分类的阈值曲线
  *
  * <p>
- * The thresholds must satisfy:
+ * 阈值必须满足：
  * <ul>
  * <li>{@code positiveRiskThreshold > positiveRangeThreshold >= 0}</li>
  * <li>{@code negativeRiskThreshold < negativeRangeThreshold <= 0}</li>
  * </ul>
  *
- * @param positiveRangeThreshold lower bound of positive momentum range
- * @param positiveRiskThreshold  lower bound of positive risk range
- * @param negativeRangeThreshold upper bound of negative momentum range
- * @param negativeRiskThreshold  upper bound of negative risk range
+ * @param positiveRangeThreshold 正向趋势范围的下限
+ * @param positiveRiskThreshold  正风险范围的下限
+ * @param negativeRangeThreshold 负动量范围的上下限
+ * @param negativeRiskThreshold  负风险范围的上限
  * @since 0.22.3
  */
 public record MACDVMomentumProfile(Number positiveRangeThreshold, Number positiveRiskThreshold,
@@ -32,9 +32,9 @@ public record MACDVMomentumProfile(Number positiveRangeThreshold, Number positiv
     private static final double DEFAULT_NEGATIVE_RISK_THRESHOLD = -150D;
 
     /**
-     * Creates a momentum profile with default thresholds.
+     * 创建具有默认阈值的动量图表。
      *
-     * @return default momentum profile ({@code +50/+150/-50/-150})
+     * @return 默认动量曲线（{@code +50/+150/-50/-150}）
      * @since 0.22.3
      */
     public static MACDVMomentumProfile defaultProfile() {
@@ -43,12 +43,12 @@ public record MACDVMomentumProfile(Number positiveRangeThreshold, Number positiv
     }
 
     /**
-     * Canonical constructor.
+     * 规范构造方法
      *
-     * @param positiveRangeThreshold lower bound of positive momentum range
-     * @param positiveRiskThreshold  lower bound of positive risk range
-     * @param negativeRangeThreshold upper bound of negative momentum range
-     * @param negativeRiskThreshold  upper bound of negative risk range
+     * @param positiveRangeThreshold 正向趋势范围的下限
+     * @param positiveRiskThreshold  正风险范围的下限
+     * @param negativeRangeThreshold 负动量范围的上下限
+     * @param negativeRiskThreshold  负风险范围的上限
      * @since 0.22.3
      */
     public MACDVMomentumProfile {
@@ -89,10 +89,10 @@ public record MACDVMomentumProfile(Number positiveRangeThreshold, Number positiv
     }
 
     /**
-     * Classifies the provided MACD-V value using this profile.
+     * 使用此配置文件对提供的 MACD-V 值进行分类。
      *
-     * @param macdV MACD-V value
-     * @return momentum state
+     * @param macdV MACD-V 值
+     * @return 动量状态
      * @since 0.22.3
      */
     public MACDVMomentumState classify(Num macdV) {

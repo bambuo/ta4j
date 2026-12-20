@@ -21,8 +21,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * A volume bar is sampled after a fixed number of contracts (volume) have been
- * traded.
+ * 在交易了固定数量的合约后，会采样一个成交量 K 线。
  */
 @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Fail-fast validation of volume threshold is a documented constructor contract; subclassing remains supported.")
 public class VolumeBarBuilder implements BarBuilder {
@@ -62,40 +61,36 @@ public class VolumeBarBuilder implements BarBuilder {
     private RealtimeBar.Liquidity lastTradeLiquidity;
 
     /**
-     * A builder to build a new {@link BaseBar} with {@link DoubleNumFactory}
+     * 一种用于构建新的 {@link BaseBar} 的构建器，带有 {@link DoubleNumFactory}
      *
-     * @param volumeThreshold the threshold at which a new bar should be created;
-     *                        must be positive
-     * @throws IllegalArgumentException if {@code volumeThreshold} is not positive
+     * @param volumeThreshold 生成新 K 线的触发阈值， 必须为正值
+     * @throws IllegalArgumentException 如果 {@code volumeThreshold} 不为正
      */
     public VolumeBarBuilder(final int volumeThreshold) {
         this(DoubleNumFactory.getInstance(), volumeThreshold, false, RemainderCarryOverPolicy.NONE);
     }
 
     /**
-     * A builder to build a new {@link BaseBar}
+     * 一个构建者，用于构建新的 {@link BaseBar}
      *
-     * @param numFactory      the backing number factory
-     * @param volumeThreshold the threshold at which a new bar should be created;
-     *                        must be positive
-     * @throws IllegalArgumentException if {@code volumeThreshold} is not positive
-     * @throws NullPointerException     if {@code numFactory} is {@code null}
+     * @param numFactory      支持数值工厂
+     * @param volumeThreshold 生成新 K 线的触发阈值， 必须为正值
+     * @throws IllegalArgumentException 如果 {@code volumeThreshold} 不为正
+     * @throws NullPointerException     如果 {@code numFactory} 等于 {@code null}
      */
     public VolumeBarBuilder(final NumFactory numFactory, final int volumeThreshold) {
         this(numFactory, volumeThreshold, false, RemainderCarryOverPolicy.NONE);
     }
 
     /**
-     * A builder to build a new {@link BaseBar} or {@link BaseRealtimeBar}
+     * 用于构建新的 {@link BaseBar} 或 {@link BaseRealtimeBar} 的构建工具
      *
-     * @param numFactory      the backing number factory
-     * @param volumeThreshold the threshold at which a new bar should be created;
-     *                        must be positive
-     * @param realtimeBars    {@code true} to build {@link BaseRealtimeBar}
-     *                        instances
+     * @param numFactory      支持数值工厂
+     * @param volumeThreshold 生成新 K 线的触发阈值， 必须为正值
+     * @param realtimeBars    {@code true} 用于构建 {@link BaseRealtimeBar} 实例
      *
-     * @throws IllegalArgumentException if {@code volumeThreshold} is not positive
-     * @throws NullPointerException     if {@code numFactory} is {@code null}
+     * @throws IllegalArgumentException 如果 {@code volumeThreshold} 不为正
+     * @throws NullPointerException     如果 {@code numFactory} 等于 {@code null}
      * @since 0.22.0
      */
     public VolumeBarBuilder(final NumFactory numFactory, final int volumeThreshold, final boolean realtimeBars) {
@@ -103,17 +98,15 @@ public class VolumeBarBuilder implements BarBuilder {
     }
 
     /**
-     * A builder to build a new {@link BaseBar} or {@link BaseRealtimeBar}
+     * 用于构建新的 {@link BaseBar} 或 {@link BaseRealtimeBar} 的构建工具
      *
-     * @param numFactory      the backing number factory
-     * @param volumeThreshold the threshold at which a new bar should be created;
-     *                        must be positive
-     * @param realtimeBars    {@code true} to build {@link BaseRealtimeBar}
-     *                        instances
-     * @param carryOverPolicy policy for handling side/liquidity remainder splits
+     * @param numFactory      支持数值工厂
+     * @param volumeThreshold 生成新 K 线的触发阈值， 必须为正值
+     * @param realtimeBars    {@code true} 用于构建 {@link BaseRealtimeBar} 实例
+     * @param carryOverPolicy 处理侧边/流动性剩余股份分割的政策
      *
-     * @throws IllegalArgumentException if {@code volumeThreshold} is not positive
-     * @throws NullPointerException     if {@code numFactory} is {@code null}
+     * @throws IllegalArgumentException 如果 {@code volumeThreshold} 不为正
+     * @throws NullPointerException     如果 {@code numFactory} 等于 {@code null}
      * @since 0.22.0
      */
     public VolumeBarBuilder(final NumFactory numFactory, final int volumeThreshold, final boolean realtimeBars,
@@ -269,8 +262,7 @@ public class VolumeBarBuilder implements BarBuilder {
     }
 
     /**
-     * Binds like {@link #bindTo(BarSeries)} without keeping the series reachable,
-     * for builders cached by a factory that may outlive the series.
+     * 绑定类似 {@link #bindTo(BarSeries)}，但不保留系列的可访问性，适用于由工厂缓存的构建器，这些缓存可能超过系列的生命周期。
      */
     VolumeBarBuilder bindWeaklyTo(final BarSeries barSeries) {
         this.barAppender = SeriesBuilderCache.weakAppender(barSeries);
@@ -278,12 +270,11 @@ public class VolumeBarBuilder implements BarBuilder {
     }
 
     /**
-     * Ingests a trade into the current volume bar and appends the bar once the
-     * volume threshold is met.
+     * 将一笔成交计入当前成交量 K 线，累计成交量达到阈值后将这根 K 线追加到序列中。
      *
-     * @param time        the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
+     * @param time        交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
      *
      * @since 0.22.0
      */
@@ -293,14 +284,13 @@ public class VolumeBarBuilder implements BarBuilder {
     }
 
     /**
-     * Ingests a trade into the current volume bar and appends the bar once the
-     * volume threshold is met.
+     * 将一笔成交计入当前成交量 K 线，累计成交量达到阈值后将这根 K 线追加到序列中。
      *
-     * @param time        the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
-     * @param side        aggressor side (optional)
-     * @param liquidity   liquidity classification (optional)
+     * @param time        交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
+     * @param side        攻击方侧（可选）
+     * @param liquidity   流动性分类（可选）
      *
      * @since 0.22.0
      */
@@ -331,9 +321,9 @@ public class VolumeBarBuilder implements BarBuilder {
     }
 
     /**
-     * Builds bar from current state that is modified for each tick.
+     * 根据每个交易时刻的修改情况，构建 K 线。
      *
-     * @return snapshot of current state
+     * @return 当前状态的快照
      */
     @Override
     public Bar build() {
@@ -350,12 +340,12 @@ public class VolumeBarBuilder implements BarBuilder {
     @Override
     public void add() {
         if (volume.isGreaterThanOrEqual(volumeThreshold)) {
-            // move volume remainder to next bar
+            // 将剩余成交量移动到下一根 K 线
             var volumeRemainder = numFactory.zero();
             CarryOverSnapshot carryOverSnapshot = null;
             if (volume.isGreaterThan(volumeThreshold)) {
                 volumeRemainder = volume.minus(volumeThreshold);
-                // cap currently built bar, volume is then restored to volumeRemainder
+                // 当前构建的 K 线，随后成交量将恢复到 volumeRemainder
                 volume = volumeThreshold;
                 if (carryOverPolicy == RemainderCarryOverPolicy.PROPORTIONAL
                         || carryOverPolicy == RemainderCarryOverPolicy.PROPORTIONAL_WITH_TRADE_COUNT) {

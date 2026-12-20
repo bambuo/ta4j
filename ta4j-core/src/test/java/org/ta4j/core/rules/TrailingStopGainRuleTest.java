@@ -182,7 +182,7 @@ public class TrailingStopGainRuleTest extends AbstractIndicatorTest<Object, Obje
                         assertTrailingStopsMatchScan(series, record, rules, side == TradeType.BUY, index);
                     }
                 }
-                // The proxy also counts the cache's terminal-bar fingerprints.
+                // 该代理还负责统计缓存终端-栏指纹信息。
                 assertTrue(reads.get() <= 10 * rules.length * length, "bar reads must grow linearly, capacity="
                         + capacity + ", side=" + side + ", reads=" + reads.get());
             }

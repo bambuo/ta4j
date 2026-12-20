@@ -41,8 +41,7 @@ public class JMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
     public void testCalculateJMAWithNQ() {
 
         /*
-         * Retrieved data from Ta4J EMAIndicator using NQ data which was retrieved from
-         * Databento
+         * 从 Databento 中检索到的 NQ 数据，用于从 Ta4J EMAIndicator 中检索到数据
          */
         BarSeries data = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(20841, 20839, 20825.25, 20826, 20825, 20822.75, 20822.75, 20818.5, 20833, 20837.25, 20833.5,
@@ -374,7 +373,7 @@ public class JMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
             moving.barBuilder().closePrice(15).add();
             unbounded.barBuilder().closePrice(15).add();
             if (capacity == 1) {
-                // Neither the invalidated predecessor nor its finalized input exists.
+                // 无效的前任及其最终确定的输入都不存在。
                 assertNumEquals(15, actual.getValue(2));
             } else {
                 assertNumEquals(expected.getValue(2), actual.getValue(2));

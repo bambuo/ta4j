@@ -68,16 +68,15 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         CashFlow cashFlow = new CashFlow(series, record, EquityCurveMode.MARK_TO_MARKET,
                 OpenPositionHandling.MARK_TO_MARKET);
 
-        // The append inside the lease evicts the entry bar: the window is [1, 2]
-        // and the entry is valued at the window's first close (2.5), so equity
-        // is 1 at index 1 and 3.5 / 2.5 at index 2.
+        // 在租赁合同中，追加内容会移除该条目栏：该窗口为[1, 2]，而该条目的价值等于窗口的第一个关闭点（2.5），因此在索引 1 处为 1，在索引 2 处为
+        // 3.5 / 2.5。
         assertEquals(1, cashFlow.getBeginIndex());
         assertNumEquals(numFactory.one(), cashFlow.getValue(1));
         assertNumEquals(numFactory.numOf(3.5d).dividedBy(numFactory.numOf(2.5d)), cashFlow.getValue(2));
         List<Num> materialized = cashFlow.stream().toList();
         series.barBuilder().closePrice(4.5d).add();
-        // A rebased or recomputed curve over [2, 3] would start at 1 and end at
-        // 4.5 / 3.5; the materialized one keeps its values.
+        // 在[2, 3]区间重新定位或重新计算的曲线将从 1 开始，结束于
+        // 4.5 / 3.5；已实化的部分保持其数值不变。
         assertEquals(materialized, cashFlow.stream().toList());
         assertEquals(List.of(numFactory.one(), numFactory.numOf(3.5d).dividedBy(numFactory.numOf(2.5d))),
                 cashFlow.stream().toList());
@@ -174,7 +173,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
         assertNumEquals(1, cashFlow.getValue(0));
         assertNumEquals(2, cashFlow.getValue(1));
-        assertNumEquals(2, cashFlow.getValue(2)); // padded with last computed value at finalIndex
+        assertNumEquals(2, cashFlow.getValue(2)); // 以 finalIndex 处最后计算的值填充
     }
 
     @Test
@@ -187,8 +186,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         var cashFlow = new CashFlow(sampleBarSeries, tradingRecord, 1, 3, EquityCurveMode.MARK_TO_MARKET,
                 OpenPositionHandling.MARK_TO_MARKET);
 
-        // The window [1, 3] is credited only with the move from its first close
-        // (120): the 100 -> 120 gain before it is not equity of this window.
+        // 窗口[1, 3]仅在其首次收盘时（120）获得移动：100 -> 120 的涨幅，在此窗口之前该涨幅并不计入此窗口的权益。
         assertNumEquals(1d, cashFlow.getValue(1));
         assertNumEquals(numFactory.numOf(110d).dividedBy(numFactory.numOf(120d)), cashFlow.getValue(2));
         assertNumEquals(numFactory.numOf(90d).dividedBy(numFactory.numOf(120d)), cashFlow.getValue(3));
@@ -407,7 +405,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
     @Test
     public void cashFlowValue() {
-        // First sample series
+        // 第一个样本系列
         var sampleBarSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(3d, 2d, 5d, 1000d, 5000d, 0.0001d, 4d, 7d, 6d, 7d, 8d, 5d, 6d)
                 .build();
@@ -431,7 +429,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         assertNumEquals(5d / 3 * 6d / 4 * 5d / 7, cashFlow.getValue(11));
         assertNumEquals(5d / 3 * 6d / 4 * 5d / 7, cashFlow.getValue(12));
 
-        // Second sample series
+        // 第二个样本序列
         sampleBarSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(5d, 6d, 3d, 7d, 8d, 6d, 10d, 15d, 6d)
                 .build();
@@ -563,7 +561,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         CountDownLatch costRequested = new CountDownLatch(1);
         ConstrainedSeriesSupport.PausingCloseIndicator shared = new ConstrainedSeriesSupport.PausingCloseIndicator(
                 series, readerHoldsCache, releaseReader);
-        // A user cost model that reads the shared indicator.
+        // 一个读取共享指标的用户成本模型
         CostModel indicatorBackedCost = new CostModel() {
             @Override
             public Num calculate(Position position, int finalIndex) {
@@ -596,13 +594,13 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
             return thread;
         });
         try {
-            // A reader computes the shared indicator and holds its cache lock.
+            // 读者计算共享指标，并锁定其缓存。
             Future<Num> reader = threads.submit(() -> shared.getValue(2));
             ConstrainedSeriesSupport.awaitLatch(readerHoldsCache);
-            // The analysis reaches the cost model, which waits for that cache lock.
+            // 分析涉及到成本模型，该模型在等待缓存锁的释放。
             Future<CashFlow> analysis = threads.submit(() -> new CashFlow(series, position));
             ConstrainedSeriesSupport.awaitLatch(costRequested);
-            // A feed writer arrives; it must not queue behind an analysis lease.
+            // 一个数据输入器已经到达；它不应该在分析租赁之后排队。
             Future<?> writer = threads.submit(() -> {
                 series.addBar(appended);
                 writerDone.set(true);
@@ -632,8 +630,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
                 .closePrice(150d)
                 .build();
         AtomicBoolean replaceOnNextCost = new AtomicBoolean(true);
-        // A user cost model priced from the close it reads; a feed replaces that
-        // bar right after the read, before the curve is built from bar data.
+        // 用户成本模型是根据关闭时刻的读数来定价的；数据推送会在读数之后、从 K 线数据构建曲线之前立即替换原来的 K 线。
         CostModel closeBackedCost = new CostModel() {
             @Override
             public Num calculate(Position position, int finalIndex) {
@@ -677,8 +674,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
                 .getBarData();
         Bar last = bars.get(2);
         Num[] lastClose = { last.getClosePrice() };
-        // A custom bar class whose close changes in place without publishing the
-        // mutation, so the series revision cannot reveal it.
+        // 一个自定义 K 线类，其收盘位置发生变动，但并未发布相关变更信息，因此系列修订无法显示这一变动。
         Bar mutableLast = new BaseBar(last.getTimePeriod(), last.getBeginTime(), last.getEndTime(), last.getOpenPrice(),
                 last.getHighPrice(), last.getLowPrice(), last.getClosePrice(), last.getVolume(), last.getAmount(),
                 last.getTrades()) {
@@ -692,8 +688,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
                 .build();
         long revision = series.getBarHistoryRevision();
         AtomicBoolean updateOnNextCost = new AtomicBoolean(true);
-        // A user cost model priced from the close it reads; a feed updates that
-        // bar in place right after the read, before the curve is built.
+        // 用户成本模型根据关闭时间进行定价；数据更新会在读取数据后、曲线构建之前立即显示在该栏中。
         CostModel closeBackedCost = new CostModel() {
             @Override
             public Num calculate(Position position, int finalIndex) {
@@ -742,7 +737,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
         CashFlow cashFlow = new CashFlow(series, record, EquityCurveMode.MARK_TO_MARKET);
 
-        // Short pays 4 at index 2, receives 10 at index 4; exit price includes the fee.
+        // 空头持仓在索引 2 时支付 4，在索引 4 时获得 10；平仓价包括费用。
         assertNumEquals(numFactory.numOf(2d - 100d / 99d), cashFlow.getValue(1), 1e-12);
         assertNumEquals(numFactory.numOf(2d - 102d / 99d), cashFlow.getValue(2), 1e-12);
         assertNumEquals(numFactory.numOf(2d - 102d / 99d), cashFlow.getValue(3), 1e-12);
@@ -780,11 +775,11 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
         CashFlow retained = new CashFlow(series, position);
 
-        // One unit of carry per bar; only in-window carry moves equity.
+        // 每根 K 线代表一个单位的交叉交易；只有窗口内的交易才会改变资产状况。
         assertNumEquals(1d, retained.getValue(10));
         assertNumEquals(numFactory.numOf(89d).dividedBy(numFactory.numOf(90d)), retained.getValue(11));
         assertNumEquals(numFactory.numOf(88d).dividedBy(numFactory.numOf(90d)), retained.getValue(12));
-        // Each in-window step matches the full-history curve's step.
+        // 每个窗口级别与完整历史数据的级别相匹配。
         for (int index = 11; index <= 12; index++) {
             assertNumEquals(fullHistory.getValue(index).dividedBy(fullHistory.getValue(index - 1)),
                     retained.getValue(index).dividedBy(retained.getValue(index - 1)), 1e-12);
@@ -804,11 +799,11 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         CashFlow retained = new CashFlow(series, record);
 
         assertEquals(2, retained.getBeginIndex());
-        // The first trade closed before the window: its 1.1 enters the window.
+        // 第一笔交易在窗口关闭前结束：其 1.1 进入窗口。
         assertNumEquals(numFactory.numOf(1.1d), retained.getBaselineValue());
         assertNumEquals(numFactory.numOf(1.1d), retained.getValue(2));
         assertNumEquals(fullHistory.getValue(3), retained.getValue(3));
-        // Without pruned history nothing enters the window.
+        // 如果没有修剪历史数据，则没有任何数据进入窗口。
         assertNumEquals(1, fullHistory.getBaselineValue());
     }
 
@@ -817,8 +812,8 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(100d, 110d, 99d, 121d, 110d, 132d)
                 .build();
-        // Oracle: with no holding cost, a long entered before the window is
-        // worth the same as one bought at the window's first close (121).
+        // Oracle：没有持仓成本的情况下，在窗口开启前进入的仓位
+        // 与在窗口首次关闭时购买的价格相同（121）。
         TradingRecord closedPredating = new BaseTradingRecord(Trade.buyAt(1, series), Trade.sellAt(4, series));
         TradingRecord closedAtStart = new BaseTradingRecord(Trade.buyAt(3, series), Trade.sellAt(4, series));
         TradingRecord openPredating = new BaseTradingRecord(Trade.buyAt(2, series));
@@ -831,7 +826,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         CashFlow openOracle = new CashFlow(series, openAtStart, EquityCurveMode.MARK_TO_MARKET);
 
         assertEquals(3, series.getBeginIndex());
-        // 110 / 121 at the exit, carried to the window end; open: 132 / 121.
+        // 110 / 121 在出口处，延续到窗口末端；开单：132 / 121。
         assertNumEquals(numFactory.numOf(110d).dividedBy(numFactory.numOf(121d)), closed.getValue(5));
         assertNumEquals(numFactory.numOf(132d).dividedBy(numFactory.numOf(121d)), open.getValue(5));
         for (int index = 3; index <= 5; index++) {
@@ -852,10 +847,9 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
         CashFlow cashFlow = new CashFlow(series, record, EquityCurveMode.MARK_TO_MARKET);
 
-        // Borrowing 1% of 100 per bar is 1 per bar. The window [3, 5] values the
-        // short at 100 plus the 2 accrued by index 3 (102); the marks at 4 and 5
-        // owe 103 and 104, so equity is 2 - 103/102 and 2 - 104/102: only the two
-        // in-window periods of carry reduce it.
+        // 每根 K 线借入 1%的 100，即每根 K 线为 1。窗口[3, 5]的值表示……
+        // 100 加上索引 3 所累积的 2，即 102；4 和 5 的标记分别为 103 和 104，因此权益为 2 - 103/102 和 2 -
+        // 104/102。只有窗口期间的两个收益能够减少这一数值。
         assertEquals(3, series.getBeginIndex());
         assertNumEquals(1d, cashFlow.getValue(3));
         assertNumEquals(numFactory.numOf(101d).dividedBy(numFactory.numOf(102d)), cashFlow.getValue(4), 1e-12);
@@ -871,8 +865,8 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         CashFlow realized = new CashFlow(rolling, record, EquityCurveMode.REALIZED);
         CashFlow markToMarket = new CashFlow(rolling, record, EquityCurveMode.MARK_TO_MARKET);
 
-        // Realized equity books proceeds against the 30 cost basis at the exit;
-        // mark-to-market measures the window from its first close (40).
+        // 在平仓时，实现的股票资产收益与 30 的 cost basis 相抵。
+        // 市值计量法测量从其第一个收盘点（40）开始的时间段。
         assertEquals(1, rolling.getBeginIndex());
         assertNumEquals(1d, realized.getValue(1));
         assertNumEquals(numFactory.numOf(50d).dividedBy(numFactory.numOf(30d)), realized.getValue(2));
@@ -888,7 +882,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         BaseTradingRecord record = new BaseTradingRecord(TradeType.SELL, new ZeroCostModel(), borrowing);
         record.enter(1, series.getBar(1).getClosePrice(), numFactory.one());
         record.exit(8, series.getBar(8).getClosePrice(), numFactory.one());
-        // Oracle: the same short still open on a series truncated at the window end.
+        // 甲骨文：同一空头持仓在窗口结束处被截断后仍然保持开放状态。
         BarSeries truncated = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(100d, 100d, 100d, 100d, 100d)
                 .build();
@@ -1097,8 +1091,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
         CashFlow cashFlow = new CashFlow(series, tradingRecord);
 
-        // The exit at 30 happens after the window: equity is marked at the last
-        // window close (20), never at the later exit price.
+        // 在 30 点的平仓操作发生在窗口关闭后：资产净值在最后一个窗口关闭时显示（20），而永远不会在之后的平仓价时出现。
         assertNumEquals(2, cashFlow.getValue(1));
         assertEquals(List.of(numFactory.one(), numFactory.numOf(2)), cashFlow.stream().toList());
         assertEquals(1, cashFlow.getEndIndex());
@@ -1156,8 +1149,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
                         .build());
         Position later = new Position(Trade.buyAt(0, series), Trade.sellAt(2, series));
 
-        // The curve holds values from the captured bars; pricing a new position
-        // from the replaced bar would mix two bar histories.
+        // 该曲线包含了从捕获的 K 线数据中提取的值；根据被替换的 K 线数据来定价新的持仓，会混合两种 K 线历史数据。
         assertThrows(ConcurrentModificationException.class, () -> cashFlow.calculatePosition(later, 2));
     }
 
@@ -1168,8 +1160,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
                 .build();
         Bar trailing = series.getBar(3);
         AtomicBoolean flip = new AtomicBoolean();
-        // A feed keeps rewriting the last bar, after the curve's final index,
-        // every time the holding cost is evaluated.
+        // 每当重新评估持仓成本时，该数据源会不断重绘最后一根 K 线，该 K 线位于曲线的最后一个索引之后。
         CostModel rewritesTrailingBar = new CostModel() {
             @Override
             public Num calculate(Position position, int finalIndex) {
@@ -1203,7 +1194,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         CashFlow bounded = new CashFlow(series, record, 0, 1, EquityCurveMode.MARK_TO_MARKET,
                 OpenPositionHandling.MARK_TO_MARKET);
 
-        // Only bars [0, 1] are read, so changes to bar 3 never force a recapture.
+        // 只读取了[0, 1]区间的 K 线，因此对第 3 根 K 线的修改不会强制进行重新捕获。
         assertEquals(List.of(numFactory.one(), numFactory.numOf(1.1d)), bounded.stream().toList());
     }
 
@@ -1213,8 +1204,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         BarSeries source = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10d, 11d, 12d).build();
         ConcurrentBarSeries series = ConstrainedSeriesSupport.seriesWithReadWriteLock(source, seriesLock);
         AtomicBoolean readUnderSeriesLock = new AtomicBoolean();
-        // A synchronized record would deadlock against a writer if its bound
-        // were read while this thread holds the series read lock.
+        // 如果同步记录在其边界被读取时，而当前线程持有序列读取锁，那么该记录将会死锁。
         BaseTradingRecord record = new BaseTradingRecord(TradeType.BUY, new ZeroCostModel(), new ZeroCostModel()) {
             @Override
             public Integer getEndIndex() {
@@ -1238,8 +1228,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         BaseTradingRecord record = new BaseTradingRecord(TradeType.BUY, new ZeroCostModel(),
                 mutating.closeBackedCost());
         record.enter(0, mutating.series.getBar(0).getClosePrice(), numFactory.one());
-        // The last close changes in place while the builder reads it, after the
-        // window was verified and before the change can be published.
+        // 在构建者读取该更改信息时，在窗口验证完成后但更改尚未发布之前，会进行最后的局部更改。
         mutating.changeCloseOnBuildRead();
 
         CashFlow raced = new CashFlow(mutating.series, record);
@@ -1259,8 +1248,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
         open.operate(0, mutating.series.getBar(0).getClosePrice(), numFactory.one());
         mutating.changeCloseOnBuildRead();
 
-        // Applying the position would price its mark from the changed close
-        // against a holding cost priced from the old one.
+        // 采用该持仓时，其价格将基于调整后的收盘价来定价，而持仓成本则基于旧有的持仓成本来估算。
         assertThrows(ConcurrentModificationException.class, () -> cashFlow.calculatePosition(open, 2));
         assertEquals(before, cashFlow.stream().toList());
     }
@@ -1271,8 +1259,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
                 .withData(100d, 110d, 120d, 130d)
                 .build();
         List<Integer> costEndIndices = new ArrayList<>();
-        // A holding cost that grows with the bars it spans, recording each end it
-        // is priced through.
+        // 一种持仓成本，随着它所覆盖的 K 线数量的增加而增长，记录其每个被成交的端点。
         CostModel perBarCost = new CostModel() {
             @Override
             public Num calculate(Position position, int finalIndex) {
@@ -1306,7 +1293,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
                 OpenPositionHandling.MARK_TO_MARKET).stream().toList();
         costEndIndices.clear();
 
-        // Bars 2 and 3 are outside the curve, so the later request is capped at 1.
+        // 第 2 和第 3 根 K 线位于曲线之外，因此后续请求的数量上限为 1。
         bounded.calculatePosition(open, 3);
 
         assertEquals(List.of(1), costEndIndices);
@@ -1314,9 +1301,8 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
     }
 
     /**
-     * A locked series whose last bar close can be changed in place, the way
-     * {@code BaseBar.addPrice} changes it before publishing, during the second read
-     * of that bar under the series read lock after the cost model ran.
+     * 一个已锁定的系列，其最后一根 K 线的结束时间可以像 {@code BaseBar.addPrice}
+     * 在发布前所做的那样进行更改，在成本模型运行后，在该系列的读取锁定状态下，对该 K 线进行第二次读取时可以实现这一操作。
      */
     private static final class CloseMutatingSeries {
 
@@ -1360,7 +1346,7 @@ public class CashFlowTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
             if (index != 2 || !costEvaluated.get() || lock.getReadHoldCount() == 0) {
                 return;
             }
-            // The first locked read verifies the window; the second is the build.
+            // 第一个锁定读取用于验证窗口；第二个则是构建过程。
             if (++lockedReadsAfterCost == 2 && armed.compareAndSet(true, false)) {
                 lastClose[0] = numFactory.numOf(150d);
             }

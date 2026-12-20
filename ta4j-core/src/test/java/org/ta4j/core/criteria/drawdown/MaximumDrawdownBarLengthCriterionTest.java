@@ -75,8 +75,7 @@ public class MaximumDrawdownBarLengthCriterionTest extends AbstractCriterionTest
         record.enter(0, numFactory.hundred(), numFactory.one());
         record.exit(1, numFactory.numOf(95), numFactory.one());
 
-        // The equity entered the window at the neutral 1 and stood at 0.95 in the first
-        // slot.
+        // 股票在中性位 1 时进入窗口，并在第一个时间档的股价为 0.95。
         assertNumEquals(1, getCriterion().calculate(series, record));
     }
 

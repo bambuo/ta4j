@@ -10,13 +10,11 @@ import java.util.Objects;
 import org.ta4j.core.BarSeries;
 
 /**
- * Default splitter using anchored expanding training windows and rolling test
- * windows.
+ * 默认情况下，使用锚定扩展训练窗口和滚动测试窗口进行分割。
  *
  * <p>
- * Every fold keeps {@code trainStart} anchored at the first series index while
- * increasing {@code trainEnd} over time. Test windows advance by
- * {@code stepBars}, and split boundaries apply both purge and embargo offsets.
+ * 每个周期将 {@code trainStart} 固定在第一个系列索引处，同时随着时间推移逐渐增加 {@code trainEnd}。测试窗口以
+ * {@code stepBars} 为间隔推进，并且分割边界同时适用于清除和禁令的偏移。
  *
  * @since 0.22.4
  */

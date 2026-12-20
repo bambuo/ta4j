@@ -10,8 +10,7 @@ import org.ta4j.core.Strategy;
 import org.ta4j.core.rules.RuleCopies;
 
 /**
- * Package-local strategy snapshot support shared by backtest result and sizing
- * carriers that expose {@link Strategy} references.
+ * 包本地策略快照支持由回测结果和规模指标共享，这些指标会显示 {@link Strategy} 引用。
  */
 final class StrategySnapshots {
 
@@ -21,8 +20,7 @@ final class StrategySnapshots {
     static Strategy copy(Strategy strategy) {
         Strategy source = Objects.requireNonNull(strategy, "strategy");
         if (source.getClass() != BaseStrategy.class) {
-            // Rebuilding a subclass or custom Strategy as a BaseStrategy would drop
-            // its overridden entry/exit/operate behavior, so keep the original.
+            // 将子类或自定义策略重构为 BaseStrategy 会删除其已覆盖的开仓/平仓/操作行为，因此请保留原始版本。
             return source;
         }
         return new BaseStrategy(source.getName(), RuleCopies.copy(source.getEntryRule()),

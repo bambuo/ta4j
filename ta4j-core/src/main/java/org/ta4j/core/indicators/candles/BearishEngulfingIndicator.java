@@ -9,27 +9,20 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Bearish engulfing pattern indicator.
- *
+ * 看跌吞没形态指标。
  * <p>
- * Detected at index {@code i} when the two-candle sequence ending at {@code i}
- * satisfies
+ * 在索引 {@code i} 处检查以 {@code i} 结尾的两根 K 线。满足以下条件时识别出该形态。
  *
  * <pre>
  * prev.isBullish() &amp;&amp; curr.isBearish() &amp;&amp; bodyTop(curr) &gt;= bodyTop(prev) &amp;&amp; bodyBottom(curr) &lt;= bodyBottom(prev)
  *         &amp;&amp; (bodyTop(curr) &gt; bodyTop(prev) || bodyBottom(curr) &lt; bodyBottom(prev))
  * </pre>
  *
- * where {@code bodyTop = max(open, close)} and
- * {@code bodyBottom = min(open, close)}. The current (bearish) body must
- * therefore contain the previous (bullish) body. Shared endpoints count (the
- * {@code >=}/{@code <=} comparisons are inclusive), while two exactly-identical
- * bodies do not match because at least one endpoint must be strictly exceeded.
- *
+ * 实体上沿为 {@code bodyTop = max(open, close)}，下沿为
+ * {@code bodyBottom = min(open, close)}。 当前阴线的实体必须包含前一根阳线的实体。比较使用 {@code >=} 和
+ * {@code <=}，允许一端重合，但至少一端必须超出前一实体，因此两个实体完全重合时不成立。
  * <p>
- * This indicator does not evaluate trend or direction context: it reports the
- * two-candle morphology only. The conventional bearish reversal interpretation
- * after an uptrend is context this class does not own.
+ * 此指标只识别两根 K 线构成的形态。若要按传统用法将该形态解读为上涨趋势后的看跌反转信号，调用方还需判断此前的趋势。
  *
  * @see <a href="http://www.investopedia.com/terms/b/bearishengulfingp.asp">
  *      http://www.investopedia.com/terms/b/bearishengulfingp.asp</a>
@@ -37,9 +30,9 @@ import org.ta4j.core.num.Num;
 public class BearishEngulfingIndicator extends CachedIndicator<Boolean> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public BearishEngulfingIndicator(BarSeries series) {
         super(series);
@@ -48,7 +41,7 @@ public class BearishEngulfingIndicator extends CachedIndicator<Boolean> {
     @Override
     protected Boolean calculate(int index) {
         if (index - 1 < getBarSeries().getBeginIndex()) {
-            // Engulfing is a 2-candle pattern
+            // 吞没形态由两根 K 线构成
             return false;
         }
         Bar prevBar = getBarSeries().getBar(index - 1);
@@ -60,16 +53,14 @@ public class BearishEngulfingIndicator extends CachedIndicator<Boolean> {
             Num prevBodyBottom = prevBar.getOpenPrice().min(prevBar.getClosePrice());
             Num currBodyTop = currBar.getOpenPrice().max(currBar.getClosePrice());
             Num currBodyBottom = currBar.getOpenPrice().min(currBar.getClosePrice());
-            // Signed zero is normalized in the strict clause: DoubleNum orders
-            // -0.0 below +0.0, so two numerically zero endpoints must not count
-            // as a strict difference (the Javadoc excludes identical bodies).
+            // 在严格条款中，零签名被规范化：DoubleNum 订单
+            // -0.0 以下 +0.0 以上，因此两个数值为零的端点不应被视为严格的差异（Javadoc 排除了相同主体的情况）。
             boolean topDiffers = !(currBodyTop.isZero() && prevBodyTop.isZero())
                     && currBodyTop.isGreaterThan(prevBodyTop);
             boolean bottomDiffers = !(currBodyBottom.isZero() && prevBodyBottom.isZero())
                     && currBodyBottom.isLessThan(prevBodyBottom);
-            // Signed zero is normalized in the inclusive clauses too: DoubleNum
-            // orders -0.0 below +0.0, so two numerically zero endpoints must
-            // still count as containment (the Javadoc allows shared endpoints).
+            // 在包含性子句中也对带符号的零进行了规范化处理：DoubleNum 的值在-0.0 到+0.0
+            // 之间，因此两个数值上为零的端点仍然被视为包含关系（Javadoc 允许共享端点）。
             boolean topContains = currBodyTop.isGreaterThanOrEqual(prevBodyTop)
                     || (currBodyTop.isZero() && prevBodyTop.isZero());
             boolean bottomContains = currBodyBottom.isLessThanOrEqual(prevBodyBottom)

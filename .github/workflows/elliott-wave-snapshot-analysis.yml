@@ -97,8 +97,7 @@ jobs:
               ;;
           esac
 
-          # The instrument is written to GITHUB_OUTPUT and GITHUB_ENV below; a
-          # newline or other control character would inject extra variables.
+          # 该工具在以下位置被标记为GITHUB_OUTPUT和GITHUB_ENV；换行符或其他控制字符会导致引入额外的变量。
           if [[ ! "${instrument}" =~ ^[A-Za-z0-9^][A-Za-z0-9./=^_-]{0,31}$ ]]; then
             echo "::error::Instrument must be 1-32 characters of letters, digits and . / = ^ _ -."
             exit 1

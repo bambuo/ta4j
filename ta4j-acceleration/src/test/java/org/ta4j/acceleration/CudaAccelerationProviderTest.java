@@ -114,7 +114,7 @@ class CudaAccelerationProviderTest {
 
     @Test
     void sampleTransportPreservesEveryFp64Value() {
-        // Values that single precision would flush to zero, overflow, or round.
+        // 数值在单精度表示下可能会变为零、溢出或四舍五入。
         double[] native64 = { 1e-50d, 1e40d, -1e-50d, Float.MIN_VALUE / 3d, 0x1.fffffffffffffp-127d,
                 Float.MAX_VALUE * 2d, -700.25d, 0.1234567890123456789d };
         CudaNativeBridge bridge = new CudaNativeBridge() {

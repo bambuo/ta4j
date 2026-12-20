@@ -10,7 +10,7 @@ import org.ta4j.core.Indicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Utility methods for validating indicator composition contracts.
+ * 用于验证指标组合合约的实用方法。
  *
  * @since 0.22.3
  */
@@ -20,15 +20,14 @@ public final class IndicatorUtils {
     }
 
     /**
-     * Ensures all indicators reference the same {@link BarSeries} instance.
+     * 确保所有指标都引用同一个 {@link BarSeries} 实例。
      *
-     * @param firstIndicator       first indicator to validate
-     * @param secondIndicator      second indicator to validate
-     * @param additionalIndicators additional indicators to validate
-     * @return shared bar series instance
-     * @throws NullPointerException     if any indicator is {@code null} or does not
-     *                                  reference a bar series
-     * @throws IllegalArgumentException if indicators use different series instances
+     * @param firstIndicator       第一个用于验证的指标
+     * @param secondIndicator      用于验证的第二个指标
+     * @param additionalIndicators 额外的指标用于验证
+     * @return 共享的 K 线序列实例
+     * @throws NullPointerException     如果任何指标的值为 {@code null}，或者没有引用某根 K 线序列
+     * @throws IllegalArgumentException 如果指标使用不同的系列实例
      * @since 0.22.3
      */
     public static BarSeries requireSameSeries(Indicator<?> firstIndicator, Indicator<?> secondIndicator,
@@ -49,13 +48,11 @@ public final class IndicatorUtils {
     }
 
     /**
-     * Returns whether two bar-series references expose the same underlying series.
-     * Indicator accessors may return read-only views, so callers should use this
-     * helper instead of raw reference equality when validating composed indicators.
+     * 返回两根 K 线引用是否显示相同的底层序列。 指标访问器可能返回只读视图，因此在验证组合指标时，调用者应使用此辅助方法，而不是使用原始的引用相等性。
      *
-     * @param firstSeries  first series reference
-     * @param secondSeries second series reference
-     * @return {@code true} when both references share the same backing series
+     * @param firstSeries  第一个系列参考
+     * @param secondSeries 第二系列参考
+     * @return {@code true} 当两个参考指标使用相同的基准序列时
      * @since 0.22.9
      */
     public static boolean isSameSeries(BarSeries firstSeries, BarSeries secondSeries) {
@@ -63,13 +60,13 @@ public final class IndicatorUtils {
     }
 
     /**
-     * Ensures an indicator reference is present.
+     * 确保存在指标参考。
      *
-     * @param indicator    indicator reference
-     * @param argumentName argument name used for error messaging
-     * @param <T>          indicator value type
-     * @return validated indicator
-     * @throws IllegalArgumentException if {@code indicator} is {@code null}
+     * @param indicator    指标参考
+     * @param argumentName 用于错误消息显示的参数名称
+     * @param <T>          指标值类型
+     * @return 验证过的指标
+     * @throws IllegalArgumentException 如果 {@code indicator} 等于 {@code null}
      * @since 0.22.3
      */
     public static <T> Indicator<T> requireIndicator(Indicator<T> indicator, String argumentName) {
@@ -80,14 +77,13 @@ public final class IndicatorUtils {
     }
 
     /**
-     * Returns whether the provided number is null, NaN, or backed by a raw infinite
-     * {@link Double} / {@link Float} delegate.
+     * 返回所提供的数字是否为空、为 NaN，或者由原始无限 {@link Double}/{@link Float} 委托函实现。
      * <p>
-     * This compatibility helper delegates to {@link Num#isFinite(Num)}.
+     * 这种兼容性辅助函数由 {@link Num#isFinite(Num)} 负责实现。
      *
-     * @param value numeric value to validate
-     * @return {@code true} when invalid, otherwise {@code false}
-     * @deprecated use {@link Num#isFinite(Num)} directly
+     * @param value 用于验证的数值
+     * @return {@code true} 当无效时，否则为 {@code false}
+     * @deprecated 直接使用 {@link Num#isFinite(Num)}
      * @since 0.22.3
      */
     @Deprecated(since = "0.22.9", forRemoval = true)

@@ -12,7 +12,7 @@
 
     <properties>
         <exec.mainClass>ta4jexamples.Quickstart</exec.mainClass>
-        <!-- Coverage ratchet: current floors; raise as coverage improves, never lower. -->
+        <!-- 覆盖度棘轮：当前最低点；随着覆盖度的提高而上升，永远不会下降。 -->
         <ta4j.jacoco.line.minimum>0.51</ta4j.jacoco.line.minimum>
         <ta4j.jacoco.branch.minimum>0.44</ta4j.jacoco.branch.minimum>
         <jmh.version>1.37</jmh.version>
@@ -20,7 +20,7 @@
 
     <dependencies>
 
-        <!-- Test dependencies -->
+        <!-- 测试依赖关系 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -48,7 +48,7 @@
             <classifier>tests</classifier>
             <scope>test</scope>
         </dependency>
-        <!-- JMH micro-benchmarks (src/test/java/**/*JmhBenchmark.java); test scope only -->
+        <!-- JMH 微基准测试（src/test/java/**/*JmhBenchmark.java），仅用于测试 -->
         <dependency>
             <groupId>org.openjdk.jmh</groupId>
             <artifactId>jmh-core</artifactId>
@@ -97,7 +97,7 @@
 
     <build>
         <plugins>
-            <!-- Override parent: header lives in parent dir (avoids CWD dependency when building from workspace root) -->
+            <!-- 覆盖父级：标题位于父目录中（在从工作区根目录构建时避免CWD依赖） -->
             <plugin>
                 <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>
@@ -125,7 +125,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <systemPropertyVariables>
-                        <!-- Keep chart tests non-interactive by default across all platforms -->
+                        <!-- 在所有平台上，默认情况下，图表测试应保持非交互模式。 -->
                         <java.awt.headless>true</java.awt.headless>
                         <ta4j.chart.disableDisplay>true</ta4j.chart.disableDisplay>
                     </systemPropertyVariables>

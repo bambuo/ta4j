@@ -12,11 +12,10 @@ import org.ta4j.core.indicators.elliott.ElliottSwing;
 import org.ta4j.core.num.Num;
 
 /**
- * Package-private helpers for normalizing swing pivots and sequences.
+ * 用于标准化波段 pivots 和序列的包级私有辅助工具。
  *
  * <p>
- * This utility centralizes pivot normalization so detectors produce consistent
- * swing lists regardless of input order or duplicate pivots.
+ * 该工具实现了枢轴归一化处理，因此检测器能够生成一致的操作列表，而无需考虑输入顺序或重复的枢轴点。
  */
 final class SwingDetectorSupport {
 

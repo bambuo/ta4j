@@ -34,8 +34,7 @@ import org.ta4j.core.rules.FixedRule;
 import org.ta4j.core.rules.UnderIndicatorRule;
 
 /**
- * Compares spot and a linear perpetual on synthetic data, in base-asset amounts
- * and quote-currency results.
+ * 在合成数据上，比较了现货和线性永续合约，以基础资产数量和报价货币结果作为对比。
  *
  * @since 0.30.2
  */
@@ -46,9 +45,9 @@ public final class PerpetualFuturesRecipes {
     }
 
     /**
-     * Runs the recipes with synthetic data, without network access.
+     * 使用合成数据执行策略，无需网络访问。
      *
-     * @param args unused
+     * @param args 未使用
      * @since 0.30.2
      */
     public static void main(String[] args) {
@@ -65,7 +64,7 @@ public final class PerpetualFuturesRecipes {
         report("Perpetual", series, perpetual, capital);
     }
 
-    // NaN means no settlement.
+    // NaN 表示无结算。
     static Indicator<Num> historicalRates(BarSeries series) {
         NumFactory nums = series.numFactory();
         return new FixedIndicator<>(series, nums.numOf(0.0005), nums.numOf(0.001), NaN.NaN, nums.numOf(-0.002),

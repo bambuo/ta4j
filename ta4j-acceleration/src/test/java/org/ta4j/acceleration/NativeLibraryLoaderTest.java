@@ -40,22 +40,21 @@ class NativeLibraryLoaderTest {
     private static final String LIBRARY_PROPERTY = "ta4j.acceleration.loader-test.library";
     private static final String BACKEND = "loader-test";
     /**
-     * Packaged resources the tests load, served from memory instead of test
-     * resource files so each fixture sits next to the tests that depend on it.
+     * 打包的资源负责测试负载，从内存中提供，而不是从测试资源文件中获取，因此每个测试夹具都位于依赖于它的测试旁边。
      */
     private static final String RESOURCE_DIRECTORY = "/fixtures/";
     private static final String LIBRARY_NAME = "invalid-native.elf";
     private static final String BAD_CHECKSUM_NAME = "bad-checksum.bin";
     private static final String NO_SIDECAR_NAME = "no-sidecar.bin";
     private static final Map<String, byte[]> FIXTURES = Map.of(
-            // A library whose bytes match its sidecar checksum but cannot be loaded.
+            // 一个库，其字节与其侧载校验和匹配，但无法加载。
             RESOURCE_DIRECTORY + LIBRARY_NAME, invalidNativeElf(), RESOURCE_DIRECTORY + LIBRARY_NAME + ".sha256",
             ascii(sha256(invalidNativeElf())),
-            // A library whose sidecar checksum does not match its bytes.
+            // 如果一个库的边车校验和与其字节不匹配，则不再使用该库。
             RESOURCE_DIRECTORY + BAD_CHECKSUM_NAME,
             ascii("This resource must be rejected before any native load is attempted.\n"),
             RESOURCE_DIRECTORY + BAD_CHECKSUM_NAME + ".sha256", ascii("0".repeat(64)),
-            // A library without a sidecar checksum.
+            // 一个没有侧边校验和库的库。
             RESOURCE_DIRECTORY + NO_SIDECAR_NAME, ascii("no checksum sidecar"));
 
     private final Map<String, String> originalProperties = new HashMap<>();
@@ -622,21 +621,20 @@ class NativeLibraryLoaderTest {
     }
 
     /**
-     * Builds a 176-byte little-endian ELF64 executable that every OS refuses to
-     * load as a library: one read-only {@code PT_LOAD} segment, a non-executable
-     * {@code PT_GNU_STACK}, and no dynamic section or code. The non-executable
-     * stack keeps Linux from warning about executable stacks.
+     * 构建一个大小为 176 字节的 little-endian ELF64 可执行文件，每个操作系统都拒绝加载这样的库：一个只读的
+     * {@code PT_LOAD} 段，一个不可执行的 {@code PT_GNU_STACK}，并且没有动态段或代码。不可执行的堆栈可以防止 Linux
+     * 系统发出关于可执行堆栈的警告。
      */
     private static byte[] invalidNativeElf() {
         ByteBuffer elf = ByteBuffer.allocate(176).order(ByteOrder.LITTLE_ENDIAN);
-        // ELF header: magic, 64-bit, little-endian, version 1, System V ABI.
+        // ELF 头文件：魔法，64 位，小端序，版本 1，System V ABI。
         elf.put(new byte[] { 0x7f, 'E', 'L', 'F', 2, 1, 1, 0 }).position(16);
         elf.putShort((short) 2) // e_type: ET_EXEC
                 .putShort((short) 0x3e) // e_machine: x86-64
                 .putInt(1) // e_version
                 .putLong(0) // e_entry
-                .putLong(64) // e_phoff: program headers follow the header
-                .putLong(0) // e_shoff: no section headers
+                .putLong(64) // e_phoff: 程序头部分遵循该格式
+                .putLong(0) // e_shoff: 无章节标题
                 .putInt(0) // e_flags
                 .putShort((short) 64) // e_ehsize
                 .putShort((short) 56) // e_phentsize
@@ -644,9 +642,9 @@ class NativeLibraryLoaderTest {
                 .putShort((short) 64) // e_shentsize
                 .putShort((short) 0) // e_shnum
                 .putShort((short) 0); // e_shstrndx
-        // PT_LOAD, readable only, mapping the whole file.
+        // PT_LOAD，仅适用于可阅读文本，用于映射整个文件。
         elf.putInt(1).putInt(4).putLong(0).putLong(0).putLong(0).putLong(176).putLong(176).putLong(0x1000);
-        // PT_GNU_STACK, readable and writable but not executable.
+        // PT_GNU_STACK，可读可写但不可执行。
         elf.putInt(0x6474e551).putInt(6).putLong(0).putLong(0).putLong(0).putLong(0).putLong(0).putLong(16);
         return elf.array();
     }
@@ -682,8 +680,7 @@ class NativeLibraryLoaderTest {
     }
 
     private String classifierFailure(String libraryProperty, String resource) {
-        // Native-enabled Maven profiles may supply this classifier. Keep those tests
-        // failure-only too: never load an installed SDK or a real packaged library.
+        // 启用 Native 功能的 Maven 配置文件可能会提供此分类器。同时，仍需保留那些仅以失败告终的测试：切勿加载已安装的 SDK 或实际打包的库。
         if (NativeLibraryLoaderTest.class.getResource(resource) != null) {
             Path missing = tempDir.resolve("missing-configured-native-library");
             System.setProperty(libraryProperty, missing.toString());

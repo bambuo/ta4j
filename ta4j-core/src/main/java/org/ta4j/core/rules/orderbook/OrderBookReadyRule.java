@@ -12,12 +12,7 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.rules.AbstractRule;
 
 /**
- * Requires a synchronized, two-sided, noncrossed observation with known
- * coverage on both sides. Locked quotes are ready. A complete side may end
- * before the requested depth. Custom sources must enforce availability and
- * freshness, and pin immutable observations to historical indices. Keep this
- * guard outside negation: NOT(an unavailable comparison) is not evidence of
- * readiness.
+ * 需要一种同步的、双向的、不交叉的观察，并且双方都有已知的覆盖范围。锁定报价已准备就绪。一个完整的方面可能在要求的深度之前就结束。自定义来源必须确保信息的可用性和新鲜度，并将不可变的观察结果固定在历史索引上。将“NOT（不可用的比较）”排除在外，这不是准备就绪的证据。
  *
  * @since 0.28.1
  */
@@ -26,8 +21,8 @@ public final class OrderBookReadyRule extends AbstractRule {
     private final int requiredLevelsPerSide;
 
     /**
-     * @param source                availability/freshness-filtered observations
-     * @param requiredLevelsPerSide positive requested coverage on each side
+     * @param source                可用性/新鲜度过滤后的观测数据
+     * @param requiredLevelsPerSide 每侧要求的积极覆盖度。
      * @since 0.28.1
      */
     public OrderBookReadyRule(Indicator<Optional<OrderBook>> source, int requiredLevelsPerSide) {
@@ -48,7 +43,7 @@ public final class OrderBookReadyRule extends AbstractRule {
     }
 
     /**
-     * Checks one observation; the trading record does not affect readiness.
+     * 检查一个观测值；交易记录不影响准备状态。
      *
      * @since 0.28.1
      */

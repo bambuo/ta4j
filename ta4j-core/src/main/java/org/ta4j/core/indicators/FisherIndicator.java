@@ -14,12 +14,11 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * The Fisher Indicator.
+ * - 费舍尔指标
  *
  * <p>
- * <b>API note:</b> Minimal deviations in the last decimal places are possible.
- * During calculations this indicator converts {@link Num} to {@link Double
- * double}.
+ * <b>API 说明：</b> 在最后的小数位上可能出现最小的偏差。 在计算过程中，该指标会将 {@link Num} 转换为 {@link Double
+ * double}。
  * </p>
  *
  * @see <a href=
@@ -49,84 +48,84 @@ public class FisherIndicator extends RecursiveCachedIndicator<Num> {
     private final transient Num one;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the series
+     * @param series 序列
      */
     public FisherIndicator(BarSeries series) {
         this(new MedianPriceIndicator(series), 10);
     }
 
     /**
-     * Constructor (with alpha 0.33, beta 0.67, gamma 0.5, delta 0.5).
+     * 构造方法（阿尔法 0.33，贝塔 0.67，伽马 0.5，德尔塔 0.5）。
      *
-     * @param price    the price indicator (usually {@link MedianPriceIndicator})
-     * @param barCount the time frame (usually 10)
+     * @param price    价格指标（通常表示为 {@link MedianPriceIndicator}）
+     * @param barCount 时间周期（通常为 10）
      */
     public FisherIndicator(Indicator<Num> price, int barCount) {
         this(price, barCount, 0.33, 0.67, ZERO_DOT_FIVE, ZERO_DOT_FIVE, 1, true);
     }
 
     /**
-     * Constructor (with gamma 0.5, delta 0.5).
+     * 构造方法（伽马为 0.5，德尔塔为 0.5）
      *
-     * @param price    the price indicator (usually {@link MedianPriceIndicator})
-     * @param barCount the time frame (usually 10)
-     * @param alpha    the alpha (usually 0.33 or 0.5)
-     * @param beta     the beta (usually 0.67 or 0.5)
+     * @param price    价格指标（通常表示为 {@link MedianPriceIndicator}）
+     * @param barCount 时间周期（通常为 10）
+     * @param alpha    阿尔法值（通常为 0.33 或 0.5）
+     * @param beta     贝塔值（通常为 0.67 或 0.5）
      */
     public FisherIndicator(Indicator<Num> price, int barCount, double alpha, double beta) {
         this(price, barCount, alpha, beta, ZERO_DOT_FIVE, ZERO_DOT_FIVE, 1, true);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param price    the price indicator (usually {@link MedianPriceIndicator})
-     * @param barCount the time frame (usually 10)
-     * @param alpha    the alpha (usually 0.33 or 0.5)
-     * @param beta     the beta (usually 0.67 or 0.5)
-     * @param gamma    the gamma (usually 0.25 or 0.5)
-     * @param delta    the delta (usually 0.5)
+     * @param price    价格指标（通常表示为 {@link MedianPriceIndicator}）
+     * @param barCount 时间周期（通常为 10）
+     * @param alpha    阿尔法值（通常为 0.33 或 0.5）
+     * @param beta     贝塔值（通常为 0.67 或 0.5）
+     * @param gamma    伽马值（通常为 0.25 或 0.5）
+     * @param delta    Delta（通常为 0.5）
      */
     public FisherIndicator(Indicator<Num> price, int barCount, double alpha, double beta, double gamma, double delta) {
         this(price, barCount, alpha, beta, gamma, delta, 1, true);
     }
 
     /**
-     * Constructor (with alpha 0.33, beta 0.67, gamma 0.5, delta 0.5).
+     * 构造方法（阿尔法 0.33，贝塔 0.67，伽马 0.5，德尔塔 0.5）。
      *
-     * @param ref              the indicator
-     * @param barCount         the time frame (usually 10)
-     * @param isPriceIndicator use true, if "ref" is a price indicator
+     * @param ref              指标
+     * @param barCount         时间周期（通常为 10）
+     * @param isPriceIndicator 如果“ref”是一个价格指标，则设置为 true
      */
     public FisherIndicator(Indicator<Num> ref, int barCount, boolean isPriceIndicator) {
         this(ref, barCount, 0.33, 0.67, ZERO_DOT_FIVE, ZERO_DOT_FIVE, 1, isPriceIndicator);
     }
 
     /**
-     * Constructor (with alpha 0.33, beta 0.67, gamma 0.5, delta 0.5).
+     * 构造方法（阿尔法 0.33，贝塔 0.67，伽马 0.5，德尔塔 0.5）。
      *
-     * @param ref              the indicator
-     * @param barCount         the time frame (usually 10)
-     * @param densityFactor    the density factor (usually 1.0)
-     * @param isPriceIndicator use true, if "ref" is a price indicator
+     * @param ref              指标
+     * @param barCount         时间周期（通常为 10）
+     * @param densityFactor    密度因子（通常为 1.0）
+     * @param isPriceIndicator 如果“ref”是一个价格指标，则设置为 true
      */
     public FisherIndicator(Indicator<Num> ref, int barCount, double densityFactor, boolean isPriceIndicator) {
         this(ref, barCount, 0.33, 0.67, ZERO_DOT_FIVE, ZERO_DOT_FIVE, densityFactor, isPriceIndicator);
     }
 
     /**
-     * Constructor
+     * 构造方法
      *
-     * @param ref              the indicator
-     * @param barCount         the time frame (usually 10)
-     * @param alpha            the alpha (usually 0.33 or 0.5)
-     * @param beta             the beta (usually 0.67 or 0.5)
-     * @param gamma            the gamma (usually 0.25 or 0.5)
-     * @param delta            the delta (usually 0.5)
-     * @param densityFactor    the density factor (usually 1.0)
-     * @param isPriceIndicator use true, if "ref" is a price indicator
+     * @param ref              指标
+     * @param barCount         时间周期（通常为 10）
+     * @param alpha            阿尔法值（通常为 0.33 或 0.5）
+     * @param beta             贝塔值（通常为 0.67 或 0.5）
+     * @param gamma            伽马值（通常为 0.25 或 0.5）
+     * @param delta            Delta（通常为 0.5）
+     * @param densityFactor    密度因子（通常为 1.0）
+     * @param isPriceIndicator 如果“ref”是一个价格指标，则设置为 true
      */
     public FisherIndicator(Indicator<Num> ref, int barCount, final double alpha, final double beta, final double gamma,
             final double delta, double densityFactor, boolean isPriceIndicator) {
@@ -157,11 +156,11 @@ public class FisherIndicator extends RecursiveCachedIndicator<Num> {
             @Override
             protected Num calculate(int index) {
                 if (index <= getBarSeries().getBeginIndex()) {
-                    // A bounded series can discard the preceding recursive value.
+                    // 有界序列可以丢弃之前的递归值。
                     return numFactory.zero();
                 }
 
-                // Value = (alpha * 2 * ((ref - MinL) / (MaxH - MinL) - 0.5) + beta *
+                // 数值 = (alpha * 2 * ((ref - MinL) / (MaxH - MinL) - 0.5) + beta *
                 // priorValue) / densityFactor
                 Num currentRef = FisherIndicator.this.ref.getValue(index);
                 Num minL = periodLow.getValue(index);
@@ -186,7 +185,7 @@ public class FisherIndicator extends RecursiveCachedIndicator<Num> {
     protected Num calculate(int index) {
         final var numFactory = getBarSeries().numFactory();
         if (index <= getBarSeries().getBeginIndex()) {
-            // A bounded series can discard the preceding recursive value.
+            // 有界序列可以丢弃之前的递归值。
             return numFactory.zero();
         }
 
@@ -201,7 +200,7 @@ public class FisherIndicator extends RecursiveCachedIndicator<Num> {
             value = numFactory.numOf(VALUE_MIN);
         }
 
-        // Fisher = gamma * Log((1 + Value) / (1 - Value)) + delta * priorFisher
+        // Fisher = 伽马 * 对数((1 + 价值) / (1 - 价值)) + 德尔塔 * priorFisher
         Num term1 = numFactory.numOf((Math.log(one.plus(value).dividedBy(one.minus(value)).doubleValue())));
         Num previous = getValue(index - 1);
         Num term2 = previous.isNaN() ? numFactory.zero() : previous;

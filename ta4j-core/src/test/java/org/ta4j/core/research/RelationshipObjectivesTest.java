@@ -312,10 +312,8 @@ class RelationshipObjectivesTest {
     }
 
     /**
-     * Negative control: the candidate and the reference are deliberately built from
-     * the full series (the reference reads five bars ahead of each bar), so
-     * changing the holdout tail changes the training scores. The production
-     * objective must never exhibit this leak.
+     * 负向控制：候选样本和参考样本都是故意从完整序列中构建的（参考样本比每根 K
+     * 线提前五根柱子），因此改变持有尾期的设置会改变训练得分。生产目标绝不应出现这种泄漏现象。
      */
     private static ParameterResearchReport leakingRun(BarSeries series) {
         return ParameterResearch.builder(series)
@@ -361,11 +359,7 @@ class RelationshipObjectivesTest {
 
     @Test
     void leadLagCorrelationRequiresFullLagRange() {
-        // Each lag is compared over an equally sized aligned window; trailing
-        // lags shift that window into the past, so they warm up later. When the
-        // training window is shorter than the worst lag's warm-up boundary the
-        // profile contains undefined points and the objective must fail
-        // instead of scoring on a truncated lag range.
+        // 每个滞后值会在一个大小相同的对齐窗口中进行比较；后边的滞后值会将该窗口向前移动，因此它们的升温过程会稍晚一些。当训练窗口比最差的滞后的升温边界更短时，该数据集中会包含未定义的点，此时目标评估将失败，而不是在截断的滞后范围内进行评分。
         ParameterResearchReport report = ParameterResearch.builder(waveSeries(6))
                 .integer("shift", 1, 2)
                 .candidate((window,

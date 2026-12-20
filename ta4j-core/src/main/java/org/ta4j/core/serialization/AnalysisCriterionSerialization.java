@@ -22,26 +22,16 @@ import org.ta4j.core.named.NamedAssetKind;
 import org.ta4j.core.named.NamedAssetRegistry;
 
 /**
- * Serializes and deserializes {@link AnalysisCriterion} instances with the same
- * descriptor and named-shorthand conventions used by indicators, rules, and
- * strategies.
+ * 将 {@link AnalysisCriterion} 实例序列化和反序列化，这些实例具有与指标、规则和策略所使用的相同的描述符和命名约定。
  * <p>
- * Descriptor serialization is lossless-or-fail: constructor state is included
- * when it can be mapped safely, and unsupported stateful criteria are rejected
- * rather than silently emitted as default instances.
+ * 描述符序列化是无损的——或者失败：当可以安全地映射时，包含构造方法状态，而不支持的状态化条件则会被拒绝，而不是像默认实例那样默默地输出。
  * <p>
- * <b>Trust boundary.</b> Descriptor {@code type} strings are untrusted by
- * default. {@link #fromJson(String)} and
- * {@link #fromDescriptor(ComponentDescriptor)} only construct criteria that
- * ta4j itself ships in the {@code org.ta4j.core.criteria} package tree; any
- * other fully qualified class name is rejected before it is initialized or
- * constructed. Shorthand expressions may also construct the types produced by
- * aliases registered in the supplied {@link NamedAssetRegistry}, because
- * registration is an explicit decision made by Java code. Callers that restore
- * custom criteria from data they control can opt in with
- * {@link #fromTrustedJson(String)} or
- * {@link #fromTrustedDescriptor(ComponentDescriptor)}; never pass external
- * input to those methods.
+ * <b>信任边界。</b> 描述符 {@code type} 字符串默认不可信任。 {@link #fromJson(String)} 和
+ * {@link #fromDescriptor(ComponentDescriptor)} 仅构建由 ta4j 自身在
+ * {@code org.ta4j.core.criteria} 包树中提供的分析指标；任何其他完全限定的类名称在初始化或构建之前都会被拒绝。
+ * 简写表达式也可以构造在提供的 {@link NamedAssetRegistry} 中注册的别名所生成的类型，因为注册是 Java 代码明确做出的决定。
+ * 从自己控制的数据中恢复自定义条件的调用者可以选择使用 {@link #fromTrustedJson(String)} 或
+ * {@link #fromTrustedDescriptor(ComponentDescriptor)}；切勿将这些方法用于传递外部输入。
  *
  * @since 0.23.1
  */
@@ -57,12 +47,11 @@ public final class AnalysisCriterionSerialization {
     }
 
     /**
-     * Serializes an analysis criterion to canonical descriptor JSON.
+     * 将分析指标序列化为规范的描述符 JSON 格式。
      *
-     * @param criterion criterion instance
-     * @return JSON representation
-     * @throws IllegalArgumentException if the criterion has constructor state that
-     *                                  cannot be represented safely
+     * @param criterion 分析指标实例
+     * @return JSON 表示形式
+     * @throws IllegalArgumentException 如果该分析指标具有无法安全表示的构造状态
      * @since 0.23.1
      */
     public static String toJson(AnalysisCriterion criterion) {
@@ -70,12 +59,11 @@ public final class AnalysisCriterionSerialization {
     }
 
     /**
-     * Converts an analysis criterion into a descriptor.
+     * 将分析指标转换为描述符。
      *
-     * @param criterion criterion instance
-     * @return descriptor
-     * @throws IllegalArgumentException if the criterion has constructor state that
-     *                                  cannot be represented safely
+     * @param criterion 分析指标实例
+     * @return 描述符
+     * @throws IllegalArgumentException 如果该分析指标具有无法安全表示的构造状态
      * @since 0.23.1
      */
     public static ComponentDescriptor describe(AnalysisCriterion criterion) {
@@ -90,16 +78,14 @@ public final class AnalysisCriterionSerialization {
     }
 
     /**
-     * Rebuilds a ta4j analysis criterion from canonical descriptor JSON.
+     * 从规范的描述符 JSON 中重建 ta4j 分析指标。
      * <p>
-     * The JSON is treated as untrusted: only criteria in the
-     * {@code org.ta4j.core.criteria} package tree can be restored. Use
-     * {@link #fromTrustedJson(String)} for custom criteria from trusted data.
+     * JSON 被视为不可信任：只能恢复 {@code org.ta4j.core.criteria}
+     * 包树中的分析指标。如需使用来自可信数据的自定义分析指标，请使用 {@link #fromTrustedJson(String)}。
      *
-     * @param json JSON payload
-     * @return reconstructed criterion
-     * @throws IllegalArgumentException if the type is unknown or is not a ta4j
-     *                                  criterion
+     * @param json JSON 负载
+     * @return 重建的分析指标
+     * @throws IllegalArgumentException 如果类型未知或不符合 TA4J 分析指标
      * @since 0.23.1
      */
     public static AnalysisCriterion fromJson(String json) {
@@ -108,19 +94,15 @@ public final class AnalysisCriterionSerialization {
     }
 
     /**
-     * Rebuilds a ta4j analysis criterion from a descriptor.
+     * 从描述符中重建一个 ta4j 分析指标。
      * <p>
-     * The descriptor is treated as untrusted: only criteria in the
-     * {@code org.ta4j.core.criteria} package tree can be restored. Use
-     * {@link #fromTrustedDescriptor(ComponentDescriptor)} for custom criteria from
-     * trusted data.
+     * 该描述符被视为不可信任：只能恢复 {@code org.ta4j.core.criteria} 包树中的条件。如需使用来自可信数据的自定义条件，请使用
+     * {@link #fromTrustedDescriptor(ComponentDescriptor)}。
      *
-     * @param descriptor descriptor
-     * @return reconstructed criterion
-     * @throws IllegalArgumentException if the type is unknown or is not a ta4j
-     *                                  criterion
-     * @throws IllegalStateException    if a resolved criterion has an unavailable
-     *                                  dependency
+     * @param descriptor 描述符
+     * @return 重建的分析指标
+     * @throws IllegalArgumentException 如果类型未知或不符合 TA4J 分析指标
+     * @throws IllegalStateException    如果某个已确定的分析指标具有不可用的依赖性
      * @since 0.23.1
      */
     public static AnalysisCriterion fromDescriptor(ComponentDescriptor descriptor) {
@@ -128,15 +110,13 @@ public final class AnalysisCriterionSerialization {
     }
 
     /**
-     * Rebuilds any analysis criterion, including custom criteria outside ta4j, from
-     * canonical descriptor JSON that the caller trusts.
+     * 重建任何分析指标，包括调用者所信任的规范描述 JSON 中的自定义分析指标，这些分析指标位于 ta4j 之外。
      * <p>
-     * The named class is initialized and one of its constructors, including
-     * non-public ones, is invoked. Only pass JSON that your own code produced or
-     * otherwise controls; use {@link #fromJson(String)} for external input.
+     * 被命名的类被初始化，其构造方法之一被调用，包括非公共的构造方法。只需传递你自己代码生成的或能够控制的 JSON 数据；使用
+     * {@link #fromJson(String)} 进行外部输入。
      *
-     * @param json trusted JSON payload
-     * @return reconstructed criterion
+     * @param json 可信的 JSON 负载
+     * @return 重建的分析指标
      * @since 0.30.2
      */
     public static AnalysisCriterion fromTrustedJson(String json) {
@@ -145,18 +125,14 @@ public final class AnalysisCriterionSerialization {
     }
 
     /**
-     * Rebuilds any analysis criterion, including custom criteria outside ta4j, from
-     * a descriptor that the caller trusts.
+     * 从调用者所信任的描述符中重新构建任何分析指标，包括 ta4j 之外的自定义分析指标。
      * <p>
-     * The named class is initialized and one of its constructors, including
-     * non-public ones, is invoked. Only pass descriptors that your own code
-     * produced or otherwise controls; use
-     * {@link #fromDescriptor(ComponentDescriptor)} for external input.
+     * 被命名的类被初始化，其构造方法之一被调用，包括非公共的构造方法。只需传递你自己代码生成的或者可以控制的描述符；对于外部输入，请使用
+     * {@link #fromDescriptor(ComponentDescriptor)}。
      *
-     * @param descriptor trusted descriptor
-     * @return reconstructed criterion
-     * @throws IllegalStateException if a resolved criterion has an unavailable
-     *                               dependency
+     * @param descriptor 可信描述符
+     * @return 重建的分析指标
+     * @throws IllegalStateException 如果某个已确定的分析指标具有不可用的依赖性
      * @since 0.30.2
      */
     public static AnalysisCriterion fromTrustedDescriptor(ComponentDescriptor descriptor) {
@@ -174,11 +150,10 @@ public final class AnalysisCriterionSerialization {
     }
 
     /**
-     * Renders an analysis criterion as a compact named shorthand expression using
-     * the default registry.
+     * 使用默认的注册表，将分析指标表示为一个简洁的简称表达。
      *
-     * @param criterion criterion instance
-     * @return compact expression
+     * @param criterion 分析指标实例
+     * @return 简洁表达
      * @since 0.23.1
      */
     public static String toExpression(AnalysisCriterion criterion) {
@@ -186,12 +161,11 @@ public final class AnalysisCriterionSerialization {
     }
 
     /**
-     * Renders an analysis criterion as a compact named shorthand expression using
-     * the supplied registry.
+     * 使用提供的注册表，将分析指标表示为一个简洁的简称表达。
      *
-     * @param criterion criterion instance
-     * @param registry  named asset registry
-     * @return compact expression
+     * @param criterion 分析指标实例
+     * @param registry  命名资产注册表
+     * @return 简洁表达
      * @since 0.23.1
      */
     public static String toExpression(AnalysisCriterion criterion, NamedAssetRegistry registry) {
@@ -203,11 +177,10 @@ public final class AnalysisCriterionSerialization {
     }
 
     /**
-     * Rebuilds an analysis criterion from a compact named shorthand expression
-     * using the default registry.
+     * 使用默认注册表，从名为“短式”的简略表达中重建分析指标。
      *
-     * @param expression shorthand expression
-     * @return reconstructed criterion
+     * @param expression 简写表达式
+     * @return 重建的分析指标
      * @since 0.23.1
      */
     public static AnalysisCriterion fromExpression(String expression) {
@@ -215,16 +188,14 @@ public final class AnalysisCriterionSerialization {
     }
 
     /**
-     * Rebuilds an analysis criterion from a compact named shorthand expression
-     * using the supplied registry.
+     * 根据提供的注册表，从名为“短式表达”的分析指标中重建一个分析指标。
      * <p>
-     * A registered alias may produce any criterion type, because registering it is
-     * a decision made by Java code. An unregistered alias falls back to a criterion
-     * type name and is treated as untrusted, like {@link #fromJson(String)}.
+     * 已注册的别名可以生成任何分析指标类型，因为注册它是由 Java 代码决定的。未注册的别名则会回退到分析指标类型名称，并被视为不受信任的，例如
+     * {@link #fromJson(String)}。
      *
-     * @param expression shorthand expression
-     * @param registry   named asset registry
-     * @return reconstructed criterion
+     * @param expression 简写表达式
+     * @param registry   命名资产注册表
+     * @return 重建的分析指标
      * @since 0.23.1
      */
     public static AnalysisCriterion fromExpression(String expression, NamedAssetRegistry registry) {
@@ -514,16 +485,14 @@ public final class AnalysisCriterionSerialization {
         if (trusted) {
             criterionType = ComponentDescriptor.resolveSubtype(type, AnalysisCriterion.class, CRITERIA_PACKAGES);
         } else if (type.indexOf('.') < 0) {
-            // Simple names resolve only inside ta4j's criteria packages, never the
-            // default package.
+            // 简单名称仅在 ta4j 的分析指标包中解析，永远不会在默认包中解析。
             criterionType = null;
             for (int i = 0; criterionType == null && i < CRITERIA_PACKAGES.length; i++) {
                 criterionType = ComponentDescriptor.resolveSubtype(CRITERIA_PACKAGES[i] + '.' + type,
                         AnalysisCriterion.class);
             }
         } else {
-            // Untrusted fully qualified names are checked before the class is loaded,
-            // so a rejected class is never initialized or constructed.
+            // 在类加载之前，会检查不可信任的完全限定名称，因此被拒绝的类永远不会被初始化或构造。
             criterionType = type.startsWith(CRITERIA_PACKAGE + '.')
                     ? ComponentDescriptor.resolveSubtype(type, AnalysisCriterion.class)
                     : null;

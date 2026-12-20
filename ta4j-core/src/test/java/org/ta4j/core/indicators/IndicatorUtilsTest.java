@@ -19,7 +19,7 @@ import org.ta4j.core.num.DoubleNumFactory;
 import org.ta4j.core.num.Num;
 
 /**
- * Tests for {@link IndicatorUtils}.
+ * {@link IndicatorUtils} 的测试。
  */
 public class IndicatorUtilsTest {
 

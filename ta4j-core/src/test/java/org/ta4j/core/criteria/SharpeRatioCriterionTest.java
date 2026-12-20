@@ -124,18 +124,17 @@ public class SharpeRatioCriterionTest extends AbstractCriterionTest {
     public void groupingZoneIdMakesSharpeZeroInOneZoneButNotTheOther() {
         BarSeries series = getBarSeries("zone_test_deterministic");
 
-        Instant[] endTimes = new Instant[] { Instant.parse("2024-01-01T23:30:00Z"), // NY: Jan 1
-                Instant.parse("2024-01-02T00:30:00Z"), // NY: Jan 1 -> day boundary happens between this and next
-                Instant.parse("2024-01-02T23:30:00Z"), // NY: Jan 2
-                Instant.parse("2024-01-03T00:30:00Z"), // NY: Jan 2 -> day boundary happens between this and next
-                Instant.parse("2024-01-03T23:30:00Z"), // NY: Jan 3
-                Instant.parse("2024-01-04T00:30:00Z") // NY: Jan 3 (last)
+        Instant[] endTimes = new Instant[] { Instant.parse("2024-01-01T23:30:00Z"), // 纽约：1 月 1 日
+                Instant.parse("2024-01-02T00:30:00Z"), // 纽约：1 月 1 日——这一日期与下一个日期之间为日边界。
+                Instant.parse("2024-01-02T23:30:00Z"), // 纽约：1 月 2 日
+                Instant.parse("2024-01-03T00:30:00Z"), // 纽约：1 月 2 日 -> 这一日和下一个日边界之间会发生
+                Instant.parse("2024-01-03T23:30:00Z"), // 纽约：1 月 3 日
+                Instant.parse("2024-01-04T00:30:00Z") // 纽约：1 月 3 日（最后）
         };
 
-        // Constructed so that NY daily sampling uses indices (1, 3, 5) with constant
-        // returns:
-        // 150/100 = 1.5, 225/150 = 1.5, 337.5/225 = 1.5 -> stdev=0 -> Sharpe=0
-        // UTC daily sampling uses indices (2, 4, 5) -> non-constant returns -> Sharpe
+        // 构建方式使得纽约每日抽样使用索引（1、3、5）且收益率恒定：
+        // 150/100 = 1.5，225/150 = 1.5，337.5/225 = 1.5 -> 标准差=0 -> 夏普比率=0
+        // UTC 每日抽样使用索引（2、4、5）-> 非恒定收益率 -> 夏普比率
         // != 0
         double[] closes = new double[] { 100d, 150d, 80d, 225d, 300d, 337.5d };
 
@@ -520,10 +519,9 @@ public class SharpeRatioCriterionTest extends AbstractCriterionTest {
         }
         pruned.setMaximumBarCount(3);
 
-        // Oracle: the same retained bars as a fresh series, where the trade that
-        // crossed the retained begin starts at that begin and earlier trades
-        // are gone; per-trade returns are curve ratios, so earlier compounding
-        // cancels out.
+        // 甲骨文：与新的系列保持相同的保留 K 线，其中交易结果为
+        // 从那个开始点开始，并早于该点进行的交易
+        // 已经过去了；每笔交易的收益率是曲线比率，因此早期的复利会被抵消。
         BarSeries retained = buildDailySeries(getBarSeries("trade_sampling_retained_series"),
                 new double[] { 118.8d, 112d, 125d }, Instant.parse("2024-01-04T00:00:00Z"));
         BaseTradingRecord retainedRecord = new BaseTradingRecord();
@@ -550,8 +548,7 @@ public class SharpeRatioCriterionTest extends AbstractCriterionTest {
         }
         pruned.setMaximumBarCount(3);
 
-        // The first trade exits on the retained begin (index 3): nothing of it is
-        // observable, so it must not add a zero-return sample.
+        // 在保留的起始位置（索引 3）首次交易结束时，没有可观察的变动，因此不应再添加零返回样本。
         BarSeries retained = buildDailySeries(getBarSeries("trade_sampling_begin_exit_retained"),
                 new double[] { 118.8d, 112d, 125d }, Instant.parse("2024-01-04T00:00:00Z"));
         BaseTradingRecord retainedRecord = new BaseTradingRecord();

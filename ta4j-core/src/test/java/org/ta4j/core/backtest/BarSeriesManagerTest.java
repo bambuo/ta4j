@@ -110,7 +110,7 @@ public class BarSeriesManagerTest {
         manager = new BarSeriesManager(seriesForRun, new TradeOnCurrentCloseModel());
 
         strategy = new BaseStrategy(new FixedRule(0, 2, 3, 6), new FixedRule(1, 4, 7, 8));
-        strategy.setUnstableBars(2); // Strategy would need a real test class
+        strategy.setUnstableBars(2); // 策略需要有一个真实的测试类别
     }
 
     @Test
@@ -139,9 +139,7 @@ public class BarSeriesManagerTest {
 
     @Test
     public void runTerminatesAndTradesOnSeriesEndingAtMaximumIndex() {
-        // The main run loop must break on the inclusive terminal index instead
-        // of wrapping its increment back to Integer.MIN_VALUE and scanning
-        // forever through negative indexes.
+        // 主循环必须在包含性终止索引处中断，而不是将增量值回溯到整数 MIN_VALUE，并且要不断遍历负索引。
         final Bar first = new TimeBarBuilder(numFactory).timePeriod(Duration.ofMinutes(1))
                 .endTime(Instant.parse("2026-01-01T00:01:00Z"))
                 .closePrice(1)
@@ -168,9 +166,8 @@ public class BarSeriesManagerTest {
 
     @Test
     public void runSkipsClosePositionScanOnSeriesEndingAtMaximumIndex() {
-        // The close-position scan must not start from runEndIndex + 1 when the
-        // run ends at Integer.MAX_VALUE: the increment would wrap to a
-        // negative index and evaluate bars outside the series.
+        // 当运行结束时，平仓的扫描不得从 runEndIndex + 1 开始。在整数 MAX_VALUE 的情况下：增量会转换为负索引，并导致系列之外的 K
+        // 线被计算在内。
         final Bar first = new TimeBarBuilder(numFactory).timePeriod(Duration.ofMinutes(1))
                 .endTime(Instant.parse("2026-01-01T00:01:00Z"))
                 .closePrice(1)
@@ -195,8 +192,7 @@ public class BarSeriesManagerTest {
 
         TradingRecord tradingRecord = new BarSeriesManager(series, new TradeOnCurrentCloseModel()).run(strategy);
 
-        // The exit signal only fires on raw bar 2, after the window: the position
-        // stays open at the window end instead of closing on a bar it never saw.
+        // 平仓信号仅在原始 K 线 2 上触发，在窗口之后：该持仓在窗口末端保持开放状态，而不是在从未见过的 K 线上平仓。
         Position position = tradingRecord.getCurrentPosition();
         assertEquals(0, position.getEntry().getIndex());
         assertTrue(position.isOpened());
@@ -211,8 +207,7 @@ public class BarSeriesManagerTest {
         TradingRecord tradingRecord = new BarSeriesManager(series, new TradeOnNextOpenModel()).run(strategy,
                 TradeType.BUY, 0, 2);
 
-        // The exit signal on bar 2 would fill at bar 3's open, outside [0, 2]
-        // (the next walk-forward fold, for example), so it does not fill.
+        // 第 2 根 K 线中的平仓信号会在第 3 根 K 线的开盘价时成交，但位置在[0, 2]之外（例如，在下一个滚动前推中），因此该信号不会成交。
         assertEquals(1, tradingRecord.getCurrentPosition().getEntry().getIndex());
         assertTrue(tradingRecord.getCurrentPosition().isOpened());
         assertEquals(0, tradingRecord.getPositionCount());
@@ -308,8 +303,7 @@ public class BarSeriesManagerTest {
             assertNotSame(oneTradeStrategy, firstContextStrategy);
             assertNotSame(firstContextStrategy, secondContextStrategy);
             assertTrue(firstContextStrategy.shouldEnter(2));
-            // The context sees the caller's bars at their own indexes, ending at
-            // the run's last index so sizing cannot read bars after the window.
+            // 该上下文显示调用者的 K 线位于其各自的索引位置，结束于运行的最后一个索引，因此调整大小时无法在窗口之后读取 K 线。
             assertSame(series.getBar(2), firstContextSeries.getBar(2));
             assertEquals(series.getBeginIndex(), firstContextSeries.getBeginIndex());
             assertEquals(3, firstContextSeries.getEndIndex());
@@ -390,7 +384,7 @@ public class BarSeriesManagerTest {
 
             @Override
             public void execute(int index, TradingRecord tradingRecord, BarSeries barSeries, Num amount) {
-                // no-op
+                // 无操作
             }
         };
         BarSeriesManager localManager = new BarSeriesManager(series, model);
@@ -421,7 +415,7 @@ public class BarSeriesManagerTest {
         TradeExecutionModel model = new TradeExecutionModel() {
             @Override
             public void execute(int index, TradingRecord tradingRecord, BarSeries barSeries, Num amount) {
-                // no-op
+                // 无操作
             }
         };
         BarSeriesManager localManager = new BarSeriesManager(series, model);
@@ -502,7 +496,7 @@ public class BarSeriesManagerTest {
     }
 
     /**
-     * A BigDecimal subclass whose observable value can change after construction.
+     * 一个 BigDecimal 子类，其可观测值在构建后可能会发生变化。
      */
     private static final class MutableDecimal extends BigDecimal {
 
@@ -675,25 +669,25 @@ public class BarSeriesManagerTest {
     @Test
     public void runBetweenIndexes() {
 
-        // only 1 entry happened within [0-3]
+        // 在[0-3]范围内仅发生 1 次交易
         TradingRecord tradingRecord = manager.run(strategy, 0, 3);
         List<Position> positions = tradingRecord.getPositions();
         assertEquals(0, tradingRecord.getPositions().size());
         assertEquals(2, tradingRecord.getCurrentPosition().getEntry().getIndex());
 
-        // 1 entry and 1 exit happened within [0-4]
+        // 1 次进入和 1 次平仓发生在[0-4]范围内。
         tradingRecord = manager.run(strategy, 0, 4);
         positions = tradingRecord.getPositions();
         assertEquals(1, positions.size());
         assertEquals(buyAt(2, seriesForRun.getBar(2).getClosePrice(), numOf(1)), positions.get(0).getEntry());
         assertEquals(sellAt(4, seriesForRun.getBar(4).getClosePrice(), numOf(1)), positions.get(0).getExit());
 
-        // no trades happened within [4-4]
+        // 在[4-4]期间没有交易发生
         tradingRecord = manager.run(strategy, 4, 4);
         positions = tradingRecord.getPositions();
         assertTrue(positions.isEmpty());
 
-        // 1 entry and 1 exit happened within [5-8]
+        // 1 次进入和 1 次平仓发生在[5-8]范围内。
         tradingRecord = manager.run(strategy, 5, 8);
         positions = tradingRecord.getPositions();
         assertEquals(1, positions.size());
@@ -720,35 +714,35 @@ public class BarSeriesManagerTest {
 
         Strategy aStrategy = new BaseStrategy(new FixedRule(0, 3, 5, 7), new FixedRule(2, 4, 6, 9));
 
-        // only 1 entry happened within [0-1]
+        // 在[0-1]区间内仅发生 1 次交易
         TradingRecord tradingRecord = manager.run(aStrategy, 0, 1);
         List<Position> positions = tradingRecord.getPositions();
         assertEquals(0, positions.size());
         assertEquals(0, tradingRecord.getCurrentPosition().getEntry().getIndex());
 
-        // only 1 entry happened within [2-3]
+        // 在[2-3]区间内也仅发生 1 次交易
         tradingRecord = manager.run(aStrategy, 2, 3);
         positions = tradingRecord.getPositions();
         assertEquals(0, positions.size());
         assertEquals(3, tradingRecord.getCurrentPosition().getEntry().getIndex());
 
-        // 1 entry and 1 exit happened within [4-6]
+        // 1 次进入和 1 次平仓发生在[4-6]范围内。
         positions = manager.run(aStrategy, 4, 6).getPositions();
         assertEquals(1, positions.size());
         assertEquals(buyAt(5, series.getBar(5).getClosePrice(), numOf(1)), positions.get(0).getEntry());
         assertEquals(sellAt(6, series.getBar(6).getClosePrice(), numOf(1)), positions.get(0).getExit());
 
-        // 1 entry happened within [7-7]
+        // 第 1 条记录发生在[7-7]期间
         tradingRecord = manager.run(aStrategy, 7, 7);
         positions = tradingRecord.getPositions();
         assertEquals(0, positions.size());
         assertEquals(7, tradingRecord.getCurrentPosition().getEntry().getIndex());
 
-        // no trade happened within [8-8]
+        // 在[8-8]期间没有交易发生
         positions = manager.run(aStrategy, 8, 8).getPositions();
         assertTrue(positions.isEmpty());
 
-        // no trade happened within [9-9]
+        // 在[9-9]期间没有交易发生
         positions = manager.run(aStrategy, 9, 9).getPositions();
         assertTrue(positions.isEmpty());
     }
@@ -765,7 +759,7 @@ public class BarSeriesManagerTest {
 
             @Override
             public void execute(int index, TradingRecord tradingRecord, BarSeries barSeries, Num amount) {
-                // no-op
+                // 无操作
             }
         };
         BarSeriesManager localManager = new BarSeriesManager(series, model);
@@ -791,7 +785,7 @@ public class BarSeriesManagerTest {
 
             @Override
             public void execute(int index, TradingRecord tradingRecord, BarSeries barSeries, Num amount) {
-                // no-op
+                // 无操作
             }
         };
         BarSeriesManager localManager = new BarSeriesManager(series, model);
@@ -853,7 +847,7 @@ public class BarSeriesManagerTest {
     public void defaultRunIteratesTheWindowItsRecordWasCreatedFor() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1d, 2d, 3d, 4d).build();
         Bar appended = series.barBuilder().timePeriod(Duration.ofDays(1)).closePrice(5d).build();
-        // A factory whose record creation coincides with a feed appending a bar.
+        // 一家工厂，其记录创建与添加一根 K 线的操作同时发生。
         BarSeriesManager.TradingRecordFactory appendingFactory = (tradeType, startIndex, endIndex, txCost,
                 holdCost) -> {
             series.addBar(appended);
@@ -865,8 +859,7 @@ public class BarSeriesManagerTest {
 
         TradingRecord record = localManager.run(entersOnAppendedBar, TradeType.BUY, numOf(1), 0, 99);
 
-        // The record ends at bar 3, so the run must not trade the bar appended after
-        // it.
+        // 记录以第 3 根 K 线结束，因此交易区间不得包含其后的 K 线。
         assertEquals(Integer.valueOf(3), record.getEndIndex());
         assertTrue(record.getTrades().isEmpty());
     }
@@ -979,9 +972,7 @@ public class BarSeriesManagerTest {
 
     @Test
     public void runObservesSeriesStateAtExecutionTime() {
-        // The manager borrows the caller's series: a bar appended after the
-        // manager and strategy are built must be visible to signal evaluation
-        // and fill pricing alike (no stale copy of the strategy graph).
+        // 经理会借用来电者的系列数据：在经理和策略构建之后添加的 K 线必须清晰可见，以表示对评估和成交价格的同等关注（不保留策略图的旧版本）。
         BarSeries liveSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10d, 20d, 30d).build();
         Strategy lateRule = new BaseStrategy(new FixedRule(3), new FixedRule(3));
         BarSeriesManager borrowedManager = new BarSeriesManager(liveSeries, new TradeOnCurrentCloseModel());
@@ -1051,12 +1042,12 @@ public class BarSeriesManagerTest {
             return thread;
         });
         try {
-            // A reader computes the shared indicator and holds its cache lock.
+            // 读者计算共享指标，并锁定其缓存。
             Future<Num> reader = threads.submit(() -> shared.getValue(2));
             ConstrainedSeriesSupport.awaitLatch(readerHoldsCache);
             Future<TradingRecord> run = threads.submit(() -> new BarSeriesManager(series).run(strategy));
             ConstrainedSeriesSupport.awaitLatch(strategyRunning);
-            // A feed writer arrives while the strategy is mid-run.
+            // 在策略处于运行阶段时，一位数据输入员到达。
             Future<?> writer = threads.submit(() -> {
                 series.addBar(appended);
                 writerDone.set(true);
@@ -1083,8 +1074,7 @@ public class BarSeriesManagerTest {
         AtomicBoolean armed = new AtomicBoolean();
         AtomicInteger outermostLeases = new AtomicInteger();
         AtomicReference<Runnable> writer = new AtomicReference<>();
-        // Lets a feed append, evicting the first bar, before the fourth outermost
-        // read lease of the run: between separately read begin and end bounds.
+        // 允许一个订阅内容被追加，在第四次最外层的租约读取之前，先移除第一个条目的租约：在分别读取的开始和结束边界之间。
         ReentrantReadWriteLock lock = new ReentrantReadWriteLock() {
             private final ReadLock interleavingReadLock = new ReadLock(this) {
                 @Override
@@ -1117,9 +1107,7 @@ public class BarSeriesManagerTest {
         new BarSeriesManager(series).run(strategy, 0, Integer.MAX_VALUE);
         armed.set(false);
 
-        // The run evaluates exactly the window whose bounds it read together, the
-        // same one its trading record was created with, not a window torn by the
-        // eviction between two separate reads.
+        // 该运行会精确计算其读取的窗口，这个窗口的边界与创建其交易记录时使用的窗口相同，而不是由两个独立的读取操作之间产生的窗口。
         assertEquals(List.of(0, 1, 2, 3, 4), evaluated);
     }
 

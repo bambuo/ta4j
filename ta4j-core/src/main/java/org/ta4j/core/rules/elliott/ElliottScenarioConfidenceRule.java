@@ -14,7 +14,7 @@ import org.ta4j.core.rules.AbstractRule;
 import org.ta4j.core.rules.OverOrEqualIndicatorRule;
 
 /**
- * Checks that the base scenario meets a minimum confidence threshold.
+ * 检查基础情景是否达到最低置信度阈值。
  *
  * @since 0.22.2
  */
@@ -23,10 +23,10 @@ public class ElliottScenarioConfidenceRule extends AbstractRule {
     private final Rule confidenceRule;
 
     /**
-     * Creates a confidence threshold rule.
+     * 创建置信度阈值规则。
      *
-     * @param scenarioIndicator indicator supplying scenario sets
-     * @param minConfidence     minimum confidence threshold
+     * @param scenarioIndicator 提供情景集合的指标
+     * @param minConfidence     最小置信度阈值
      * @since 0.22.2
      */
     public ElliottScenarioConfidenceRule(final Indicator<ElliottScenarioSet> scenarioIndicator,

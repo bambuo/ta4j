@@ -84,7 +84,7 @@ test('releasing one freeze never opens the barrier while another remains', async
   assert(f.state.writes.every(x => x.state === 'failure'));
   f.state.locks = []; await f.sync();
   assert.equal(f.state.statuses.get('head1')[0].state, 'success');
-  // Independent model of GitHub's same-name conjunction: status success cannot hide CI failure.
+  // GitHub 的相同名称连接：成功状态不能隐藏失败的状态。
   const canMerge = check => check === 'success' && f.state.statuses.get('head1')[0].state === 'success';
   assert.equal(canMerge('failure'), false); assert.equal(canMerge('success'), true);
 });

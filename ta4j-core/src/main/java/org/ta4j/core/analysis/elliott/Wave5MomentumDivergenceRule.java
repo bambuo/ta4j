@@ -17,28 +17,23 @@ import org.ta4j.core.indicators.IndicatorUtils;
 import org.ta4j.core.num.Num;
 
 /**
- * Adds soft momentum evidence when the fifth-wave price extreme diverges from
- * the third-wave momentum reading.
+ * 当第五波价格极端与第三波动量读数出现偏差时，会添加软性动量证据。
  */
 final class Wave5MomentumDivergenceRule implements RelationshipRule {
 
     /**
-     * Momentum indicators are series-scoped; the factory is keyed by the evaluated
-     * series so one runner instance can study several series without silently
-     * reading one series' momentum values against another's pivots.
+     * 动量指标是系列级别的；工厂的设定取决于被评估的系列，因此一个运行实例可以研究多个序列，而无需默默地读取一个系列的动量值与另一个系列的枢轴点进行比较。
      */
     private final Function<BarSeries, Indicator<Num>> momentumFactory;
 
     /**
-     * Upper bound on simultaneously retained series; studies evaluate one or few
-     * series per runner.
+     * 同时保留的系列的上限；研究针对每个参与者评估一个或几个系列。
      */
     private static final int MAX_CACHED_SERIES = 4;
 
     /**
-     * Bounded LRU rather than a plain map: every bound indicator strongly
-     * references its own series, so weak keys would never be collected and an
-     * unbounded map would retain every studied series for the runner's life.
+     * 有边界的
+     * LRU，而非普通的映射：每个有边界的指标都会强烈引用其自身的系列，因此弱键永远不会被收集，而无边界的映射则会在运行者的一生中保留每一个被研究的系列。
      */
     private final Map<SeriesKey, Indicator<Num>> boundMomentum = Collections
             .synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
@@ -51,13 +46,11 @@ final class Wave5MomentumDivergenceRule implements RelationshipRule {
     Wave5MomentumDivergenceRule(final Indicator<Num> momentum) {
         Objects.requireNonNull(momentum, "momentum");
         final BarSeries boundSeries = momentum.getBarSeries();
-        // The fixed indicator is bound to exactly one series. Handing it to a
-        // runner evaluating another series would splice that asset's pivots
-        // onto the first asset's momentum values; fail fast instead.
+        // 固定指标必须绑定到恰好一个系列中。将其交给评估另一个系列的执行者，会导致该资产的 pivots 被分割。
+        // 关注第一个资产的动量值；选择快速失败。
         this.momentumFactory = series -> {
-            // AbstractIndicator exposes a read-only view of its underlying
-            // series, so equivalence must unwrap views rather than compare
-            // references; indicators bound to a different series still fail.
+            // AbstractIndicator 仅提供其底层序列的只读视图，因此比较方式应为“展开视图”，而非直接对比。
+            // 参考文献；与不同系列绑定的指标仍然无法使用。
             if (!IndicatorUtils.isSameSeries(series, boundSeries)) {
                 throw new IllegalArgumentException(
                         "fixed momentum indicator is bound to a different series; use the factory constructor");
@@ -82,10 +75,8 @@ final class Wave5MomentumDivergenceRule implements RelationshipRule {
 
     @Override
     public RuleEvidence evaluate(final TopologyCandidate candidate, final BarSeries series) {
-        // Applicability is decided before any series-specific work so foreign
-        // or absent series bindings cannot fail for grammars this rule never
-        // scores (for example a fixed momentum indicator bound to another
-        // series while the candidate is CORRECTIVE_3).
+        // 在针对任何特定序列的工作之前，需要确定其适用性。因此，如果语法中不存在或没有相关的序列绑定，则无法失败——这条规则从未出现过例外情况（例如，一个固定动量指标被绑定到另一个序列，而候选指标的值为
+        // CORRECTIVE_3）。
         if (!isApplicable(candidate)) {
             return RuleEvidence.notApplicable(id(), "wave 5 divergence applies only to five-wave grammars");
         }
@@ -94,13 +85,13 @@ final class Wave5MomentumDivergenceRule implements RelationshipRule {
         }
         final Indicator<Num> momentum = boundMomentum.computeIfAbsent(new SeriesKey(series),
                 key -> momentumFactory.apply(key.series()));
-        // A factory handing back an indicator bound to another series would
-        // splice foreign momentum values onto this series' pivots; fail fast.
+        // 一个工厂返回与另一个系列相关联的指标时
+        // 将外部动量值插入到该序列的转折点中；失败时快速退出。
         if (!IndicatorUtils.isSameSeries(momentum.getBarSeries(), series)) {
             throw new IllegalArgumentException("momentum factory returned an indicator bound to a different series");
         }
 
-        // Pivot 5 is the wave-5 ENDPOINT; pivot 4 is the wave-4 trough/peak.
+        // Pivot 5 是指第五浪的终点；Pivot 4 是指第四浪的低谷/高点。
         final int wave3Index = candidate.pivots().get(3).pivotIndex();
         final int wave5Index = candidate.pivots().get(5).pivotIndex();
         if (!isAvailableIndex(momentum, wave3Index) || !isAvailableIndex(momentum, wave5Index)) {
@@ -114,10 +105,9 @@ final class Wave5MomentumDivergenceRule implements RelationshipRule {
         } catch (IndexOutOfBoundsException exception) {
             return RuleEvidence.unavailable(id(), "momentum is missing at one or more wave endpoints");
         }
-        // isFinite rather than isNaNOrNull: an infinite DoubleNum endpoint
-        // survives the NaN check but then either manufactures a divergence
-        // score of 1 or yields infinity/infinity = NaN, aborting scored
-        // evidence construction.
+        // isFinite 而不是 isNaNOrNull：一个无限的 DoubleNum 端点在 NaN 检查中存活下来，但随后会制造出一个分歧
+        // 得分为 1 或结果为无穷大/无穷大 = NaN，则终止尝试
+        // 证据构建
         if (!Num.isFinite(wave3Momentum) || !Num.isFinite(wave5Momentum)) {
             return RuleEvidence.unavailable(id(), "momentum is missing or non-finite at one or more wave endpoints");
         }
@@ -129,22 +119,19 @@ final class Wave5MomentumDivergenceRule implements RelationshipRule {
         final List<String> observations = new ArrayList<>(
                 List.of("wave 3 momentum=" + wave3MomentumValue, "wave 5 momentum=" + wave5MomentumValue,
                         "wave 3 end price=" + wave3Price, "wave 5 end price=" + wave5Price));
-        // Divergence predicate and its magnitude ratio both stay in Num
-        // domain; see the scored branch below.
+        // 差异谓词及其幅度比例均保持在 Num 范围内
+        // 领域；请参见下方的得分分支。
         final boolean divergence = candidate.direction() == WaveDirection.BULLISH
                 ? wave5Price.isGreaterThan(wave3Price) && wave5MomentumValue.isLessThan(wave3MomentumValue)
                 : wave5Price.isLessThan(wave3Price) && wave5MomentumValue.isGreaterThan(wave3MomentumValue);
         if (!divergence) {
             observations.add("aligned");
-            // The rule premise IS divergence; alignment is a failed premise,
-            // never a pass, so the +wave5-divergence ablation measures how
-            // often five-wave candidates actually diverge.
+            // 规则前提是“分离”；对齐则是一个失败的前提，永远不可能通过，因此+wave5-分离度量是指五个波候选者实际分离的频率。
             return RuleEvidence.fail(id(), observations, "price and momentum are aligned");
         }
 
-        // Divergence magnitude arithmetic stays in the active Num domain so
-        // DecimalNum magnitudes beyond double range cannot collapse to NaN and
-        // abort the study; only the bounded final score narrows to double.
+        // 发散量级的算术运算仍然存在于活跃的 Num 域中，因此超过双范围的 DecimalNum 级差异不会缩到 NaN 级。
+        // 终止研究；只有有限的最终得分才会缩小到双位数。
         final Num momentumMagnitude = wave3MomentumValue.abs();
         final Num magnitudeDifference = wave3MomentumValue.minus(wave5MomentumValue).abs();
         final double score;
@@ -160,12 +147,9 @@ final class Wave5MomentumDivergenceRule implements RelationshipRule {
 
     private boolean isAvailableIndex(final Indicator<Num> momentum, final int index) {
         final BarSeries series = momentum.getBarSeries();
-        // Indicator unstable bars count from the series begin; translate into
-        // absolute bar indices so sub-series windows are handled correctly.
-        // The sum is widened to long: near Integer.MAX_VALUE an int sum wraps
-        // negative, making the pre-warmup region look stable and letting
-        // false wave-5 evidence through. Overflow must keep the floor
-        // unreachable, never available.
+        // 指标不稳定 K 线从序列开始计数；将其转换为绝对 K 线索引，以便正确处理子序列窗口。
+        // 这个和会变得很长：接近整数 MAX_VALUE 时，int 类型的 sum 会返回负数，使得预热区域看起来稳定，并允许 false wave-5
+        // 的证据得以通过。溢出必须确保 floor 永远无法达到，永远不可用。
         final long unstableFloor = (long) series.getBeginIndex() + momentum.getCountOfUnstableBars();
         return index >= unstableFloor && index >= series.getBeginIndex() && index <= series.getEndIndex();
     }

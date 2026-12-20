@@ -25,13 +25,11 @@ import ta4jexamples.analysis.elliottwave.backtest.ElliottWaveMacroCycleDemo.Prof
 import ta4jexamples.analysis.elliottwave.support.OssifiedElliottWaveSeriesLoader;
 
 /**
- * BTC-specific wrapper around the generic macro-cycle demo.
+ * 围绕通用宏观周期的交易演示，专门针对 BTC。
  *
  * <p>
- * The generic demo now owns both the historical macro study and the live
- * current-cycle reporting flow. This wrapper exists to keep the fixed BTC
- * dataset entry points, the locked BTC anchor truth set, and the canonical BTC
- * chart/summary filenames stable for users and regression tests.
+ * 这个通用演示工具现在同时拥有历史宏观研究数据和实时周期报告流程。这个封装工具的存在是为了保持固定的 BTC 数据集入口点、锁定的 BTC
+ * 锚点真实数据集，以及规范的 BTC 图表/摘要文件名，以便用户和回归测试能够正常使用。
  *
  * @since 0.22.4
  */
@@ -68,9 +66,9 @@ public final class ElliottWaveBtcMacroCycleDemo {
     }
 
     /**
-     * Runs the BTC macro-cycle study and logs the resulting JSON summary.
+     * 运行 BTC 宏观周期研究，并记录生成的 JSON 摘要。
      *
-     * @param args unused
+     * @param args 未使用
      */
     public static void main(final String[] args) {
         final DemoReport report = generateReport(DEFAULT_CHART_DIRECTORY);
@@ -78,12 +76,10 @@ public final class ElliottWaveBtcMacroCycleDemo {
     }
 
     /**
-     * Runs the series-native live BTC macro preset on the supplied series and logs
-     * the resulting JSON summary.
+     * 在提供的系列上运行系列原生 BTC 实时宏观预设，并记录生成的 JSON 摘要。
      *
-     * @param series         live or loaded BTC series to analyze
-     * @param chartDirectory directory for the saved current-cycle chart and JSON
-     *                       summary
+     * @param series         用于分析的实时或加载后的 BTC 序列
+     * @param chartDirectory 保存的当前周期图表和 JSON 摘要的目录
      * @since 0.22.4
      */
     public static void runLivePreset(final BarSeries series, final Path chartDirectory) {

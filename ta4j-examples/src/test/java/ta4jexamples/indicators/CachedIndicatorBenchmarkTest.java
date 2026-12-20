@@ -13,8 +13,7 @@ import org.ta4j.core.indicators.averages.SMAIndicator;
 import org.ta4j.core.indicators.helpers.ClosePriceIndicator;
 
 /**
- * Regression coverage + opt-in perf harness for
- * {@link CachedIndicatorBenchmark}.
+ * 回归覆盖度 + 选择式性能测试工具，用于 {@link CachedIndicatorBenchmark}。
  */
 class CachedIndicatorBenchmarkTest {
 
@@ -78,7 +77,7 @@ class CachedIndicatorBenchmarkTest {
         CachedIndicatorBenchmark.ScenarioResult result = benchmark.runReverseReadScenario(barCount,
                 maximumBarCountHint);
 
-        // The whole series fits the warm cache window, so no reverse reads remain.
+        // 整个序列符合温热的缓存窗口，因此没有反向读取的情况。
         assertEquals(0, result.getOperations(), "No operations should remain when the hint covers the series");
         assertEquals(0L, result.getChecksum(), "Checksum should be zero for an empty reverse window");
         assertEquals(0.0d, result.getThroughputOpsPerSecond(), "Zero operations should report zero throughput");
@@ -122,7 +121,7 @@ class CachedIndicatorBenchmarkTest {
     }
 
     private long expectedBoundedEvictionChecksum(int endIndex) {
-        // Sum of indices [0, endIndex)
+        // 指数总和 [0, endIndex)
         return (long) (endIndex - 1) * endIndex / 2;
     }
 

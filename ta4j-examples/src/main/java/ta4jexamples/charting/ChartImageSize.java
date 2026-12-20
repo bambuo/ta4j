@@ -4,35 +4,32 @@
 package ta4jexamples.charting;
 
 /**
- * Bounds for rendered chart images and display panels.
+ * 为渲染的图表图像和显示面板设置边界。
  *
  * <p>
- * Rendering allocates a raster of {@code width * height} pixels, so a caller-
- * or file-supplied size such as {@code 100000 x 100000} would exhaust the heap
- * before any drawing starts. Sizes must be positive, at most
- * {@value #MAX_DIMENSION} pixels on each side and at most {@value #MAX_PIXELS}
- * pixels in total.
+ * 渲染分配了 {@code width * height} 个像素的位图，因此，如果提供的大小如
+ * {@code 100000 x 100000}，那么在任何绘图开始之前，该大小就会耗尽内存。大小必须是正的，每边最多为
+ * {@value #MAX_DIMENSION} 个像素，总像素数最多为 {@value #MAX_PIXELS} 个像素。
  *
  * @since 0.30.2
  */
 public final class ChartImageSize {
 
-    /** Largest accepted width or height, in pixels. */
+    /** 被接受的最大宽度或高度，以像素为单位 */
     public static final int MAX_DIMENSION = 16_384;
 
-    /** Largest accepted pixel count ({@code width * height}). */
+    /** 最大接受的像素数（{@code width * height}） */
     public static final long MAX_PIXELS = 50_000_000L;
 
     private ChartImageSize() {
     }
 
     /**
-     * Validates a chart image or panel size.
+     * 验证图表图像或面板的尺寸。
      *
-     * @param width  width in pixels
-     * @param height height in pixels
-     * @throws IllegalArgumentException if either side is not positive or the size
-     *                                  exceeds the limits above
+     * @param width  像素宽度
+     * @param height 像素高度
+     * @throws IllegalArgumentException 如果任何一方都不是正数，或者其规模超过上述限制
      */
     public static void validate(int width, int height) {
         if (width <= 0) {

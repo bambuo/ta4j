@@ -11,81 +11,70 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * With this cost model, the trading costs for borrowing a position accrue
- * linearly on the entry trade value: {@code entry.getValue() * indexDistance
- * * feePerPeriod}. A period is one index step, not a calendar day. Later marks,
- * timestamps, weekends and holidays do not change that calculation. The caller
- * must supply a rate in these units; no annual-rate conversion is performed.
+ * 此模型按开仓交易金额线性累计借贷成本，计算公式为 {@code entry.getValue() * indexDistance
+ * * feePerPeriod}。一个计费周期对应一个索引步长。后续估值、时间戳、周末和节假日均不影响计算。调用方须提供每个索引步长的费率，模型不会自动换算年费率。
  *
  * <p>
- * A closed position uses its actual exit index. An open position uses the
- * supplied observation index and incurs no cost before its entry. Before entry
- * and for sides outside this model's applicability, a known entry price or
- * amount supplies the numeric zero independently of recorded transaction fees.
- * The price/amount overload returns zero because it cannot determine a holding
- * duration. Calendar/mark-based borrowing requires an explicitly supplied cost
- * model with the relevant historical inputs.
+ * 已平仓头寸采用实际平仓索引，未平仓头寸采用传入的观测索引，开仓前不产生费用。对于开仓前的时点或模型不适用的交易方向，使用已知的开仓价或数量构造数值零，不受已记录的交易手续费影响。
+ * 仅接收价格和数量的重载无法确定持仓时长，因此返回零。如需按日历或估值价格计算借贷成本，须显式提供包含相关历史输入的成本模型。
  *
  * <p>
- * By default borrowing costs apply to short positions only, preserving the
- * historical behavior. Use
- * {@link #LinearBorrowingCostModel(double, Applicability)} to apply borrowing
- * costs to long positions, or to both long and short positions.
+ * 为保持原有行为，默认仅对空头持仓计收借贷成本。使用
+ * {@link #LinearBorrowingCostModel(double, Applicability)} 可将计费范围改为仅多头或多空双方。
  */
 public class LinearBorrowingCostModel implements CostModel {
 
     /**
-     * Defines which entry sides incur borrowing costs.
+     * 定义哪些开仓方向会产生借贷成本。
      *
      * @since 0.23.1
      */
     public enum Applicability {
 
         /**
-         * Borrowing costs apply to short positions only.
+         * 仅对空头持仓计收借贷成本。
          *
          * @since 0.23.1
          */
         SHORT_ONLY,
 
         /**
-         * Borrowing costs apply to long positions only.
+         * 仅对多头持仓计收借贷成本。
          *
          * @since 0.23.1
          */
         LONG_ONLY,
 
         /**
-         * Borrowing costs apply to long and short positions.
+         * 对多头和空头持仓均计收借贷成本。
          *
          * @since 0.23.1
          */
         BOTH
     }
 
-    /** The slope of the linear model (fee per period). */
+    /** 线性模型的斜率（每周期的费用）。 */
     private final double feePerPeriod;
 
-    /** Which position sides incur borrowing costs. */
+    /** 哪些持仓会产生借贷成本 */
     private final Applicability applicability;
 
     /**
-     * Constructor with {@code feePerPeriod * nPeriod}. Borrowing costs apply to
-     * short positions only.
+     * 构造方法为 {@code feePerPeriod * nPeriod}。借贷成本仅适用于空头持仓。
      *
-     * @param feePerPeriod the coefficient (e.g. 0.0001 for 1bp per period)
-     * @throws IllegalArgumentException if {@code feePerPeriod} is not finite
+     * @param feePerPeriod 每周期费率（例如每周期 1 个基点对应 0.0001）
+     * @throws IllegalArgumentException 当 {@code feePerPeriod} 不是有限数时抛出
      */
     public LinearBorrowingCostModel(double feePerPeriod) {
         this(feePerPeriod, Applicability.SHORT_ONLY);
     }
 
     /**
-     * Constructor with {@code feePerPeriod * nPeriod}.
+     * 使用 {@code feePerPeriod * nPeriod} 计算费率的构造方法。
      *
-     * @param feePerPeriod  the coefficient (e.g. 0.0001 for 1bp per period)
-     * @param applicability which position sides incur borrowing costs
-     * @throws IllegalArgumentException if {@code feePerPeriod} is not finite
+     * @param feePerPeriod  每周期费率（例如每周期 1 个基点对应 0.0001）
+     * @param applicability 需要计收借贷成本的持仓方向
+     * @throws IllegalArgumentException 当 {@code feePerPeriod} 不是有限数时抛出
      * @since 0.23.1
      */
     public LinearBorrowingCostModel(double feePerPeriod, Applicability applicability) {
@@ -108,7 +97,7 @@ public class LinearBorrowingCostModel implements CostModel {
     }
 
     /**
-     * @return always {@code 0}, as borrowing costs depend on borrowed period
+     * @return 始终返回 {@code 0}，因为借贷成本取决于借入时长
      */
     @Override
     public Num calculate(Num price, Num amount) {
@@ -116,8 +105,8 @@ public class LinearBorrowingCostModel implements CostModel {
     }
 
     /**
-     * @return the borrowing cost of the closed {@code position}
-     * @throws IllegalArgumentException if {@code position} is still open
+     * @return 已平仓头寸 {@code position} 的借贷成本
+     * @throws IllegalArgumentException 当 {@code position} 尚未平仓时抛出
      */
     @Override
     public Num calculate(Position position) {
@@ -129,7 +118,7 @@ public class LinearBorrowingCostModel implements CostModel {
     }
 
     /**
-     * @return the borrowing cost of the {@code position}
+     * @return 持仓 {@code position} 的借贷成本
      */
     @Override
     public Num calculate(Position position, int currentIndex) {
@@ -168,9 +157,9 @@ public class LinearBorrowingCostModel implements CostModel {
     }
 
     /**
-     * @param tradingPeriods the number of periods
-     * @param tradedValue    the value of the initial trading position of the trade
-     * @return the absolute borrowing cost
+     * @param tradingPeriods 周期数
+     * @param tradedValue    开仓交易金额
+     * @return 借贷成本的绝对值
      */
     private Num getHoldingCostForPeriods(int tradingPeriods, Num tradedValue) {
         return tradedValue.multipliedBy(tradedValue.getNumFactory()

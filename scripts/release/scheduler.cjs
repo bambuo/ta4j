@@ -1,13 +1,13 @@
-// GitHub operations use the authenticated Octokit client supplied by github-script.
-// Return only state needed by policy; never persist API bodies or credentials.
+// GitHub 操作使用由 github-script 提供的经过认证的 Octokit 客户端。
+// 仅返回政策所需的状态；切勿持久化 API 主体或凭据。
 const fs = require('node:fs');
 
 const SHA = /^[0-9a-f]{40}$/;
 const VERSION = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function workflowPathMatches(actual, expected) {
-  // GitHub returns both a bare path and the documented path@ref representation.
-  // The boundary is exact: another workflow or an empty suffix is never a match.
+  // GitHub 同时返回了裸路径和已记录的路径。@ref 表示形式。
+  // 边界是明确的：另一个工作流或一个空后缀永远不可能匹配。
   return typeof actual === 'string' && (actual === expected ||
     (actual.startsWith(`${expected}@`) && /^\S+$/.test(actual.slice(expected.length + 1))));
 }
@@ -22,8 +22,7 @@ async function repositoryState({ github, context, sourceSha }) {
     github.paginate(github.rest.git.listMatchingRefs, { ...context.repo, ref: 'heads/release-' }),
     github.paginate(github.rest.pulls.list, { ...context.repo, state: 'open', base: defaultBranch, per_page: 100 }),
   ]);
-  // Do not substitute a PR, another workflow, an older successful attempt or a
-  // nearby commit when the canonical exact-source run is absent or still pending.
+  // 当唯一的准确来源运行不存在或仍在待处理时，不要使用其他流程、另一个工作流、旧的成功尝试或附近的提交来替代。
   const candidates = runs.filter(run => run.head_sha === sourceSha && run.event === 'push' &&
     run.head_branch === defaultBranch && workflowPathMatches(run.path, '.github/workflows/test.yml'));
   candidates.sort((a, b) => b.run_number - a.run_number || b.run_attempt - a.run_attempt);
@@ -34,8 +33,7 @@ async function repositoryState({ github, context, sourceSha }) {
       sourceSha: latest.head_sha, runAttempt: latest.run_attempt } : null,
     refs: Object.fromEntries(refs.filter(ref => /^refs\/heads\/release-(freeze|pending|publishing|published)\//.test(ref.ref))
       .map(ref => [ref.ref, ref.object.sha])),
-    // Labels can be missing or edited; a same-repository release branch still
-    // owns a release in progress and must not be ignored for that reason.
+    // 标签可能缺失或已编辑；同一仓库的分支仍然拥有一个进行中的发布，因此不应忽视这一点。
     openReleasePullRequests: pulls.filter(pr => pr.head.repo?.full_name === context.payload.repository.full_name &&
       pr.head.ref.startsWith('release/')).map(pr => pr.number),
   };
@@ -56,8 +54,7 @@ async function releaseTagCommit({ github, context, tag }) {
     if (error.status === 404) return null;
     throw error;
   }
-  // Peel annotated tags as well as lightweight tags; a tag object's SHA is not
-  // the released commit. Bound nesting so corrupt tag state fails closed.
+  // 将注释标签以及轻量级标签分开处理；标签对象的 SHA 值并非发布的提交值。由于嵌套问题，损坏的标签状态会导致关闭操作失败。
   for (let depth = 0; depth < 8; depth++) {
     if (!object || !SHA.test(object.sha)) throw new Error('Invalid release tag state');
     if (object.type === 'commit') return object.sha;
@@ -94,8 +91,7 @@ async function handoff({ github, context, sourceSha, version, dryRun }) {
       state.openReleasePullRequests.length) {
     throw new Error('Another release owns the preparation lifecycle; inspect its freeze or release pull request');
   }
-  // Recheck publication journals too: they outlive runs and may remain after an
-  // interrupted release even if someone removed its freeze ref.
+  // 也重新检查出版期刊：它们会持续存在，即使有人移除了冻结引用，它们仍会保留。
   const completedTags = new Map();
   for (const [name, sha] of Object.entries(state.refs)) {
     if (!/^refs\/heads\/release-(pending|publishing)\//.test(name)) continue;
@@ -119,8 +115,8 @@ async function handoff({ github, context, sourceSha, version, dryRun }) {
   for (const tag of [version, `v${version}`]) {
     if (await releaseTagCommit({ github, context, tag })) throw new Error('Planned release tag already exists');
   }
-  // Recheck head after the read-only guards. Preparation verifies sourceSha
-  // again before acquiring its durable freeze; no API check can remove that race.
+  // 在只读保护机制之后重新检查头部。准备工作验证 sourceSha
+  // 在获得持久性冻结之前再次尝试；没有任何 API 检查能够消除那种竞争。
   const { data: head } = await github.rest.git.getRef({ ...context.repo, ref: `heads/${ref}` });
   if (head.object.sha !== sourceSha) throw new Error('Assessed source changed during handoff; run a new assessment');
   await github.rest.actions.createWorkflowDispatch({ ...context.repo, workflow_id: 'prepare-release.yml', ref,

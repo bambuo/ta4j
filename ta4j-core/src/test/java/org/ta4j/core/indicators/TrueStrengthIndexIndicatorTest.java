@@ -42,7 +42,7 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
                 if (index < 17) {
                     assertThat(actual.isNaN()).isTrue();
                 } else {
-                    // Positive unit changes equal their absolute values through both EMAs.
+                    // 正值单位变化等于其绝对值通过两条 EMA。
                     TestUtils.assertNumEquals(100, actual);
                 }
             }
@@ -80,14 +80,14 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
 
     @Test
     public void returnsValidValuesForNormalData() {
-        // Test that normal data produces valid (non-NaN) results after unstable period
+        // 测试在不稳定期后，正常数据仍能产生有效的（非 NaN）结果。
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20)
                 .build();
         final var closePrice = new ClosePriceIndicator(series);
         final var indicator = new TrueStrengthIndexIndicator(closePrice, 4, 2);
 
-        // After unstable period, values should be valid (not NaN)
+        // 在不稳定期之后，数值应该是有效的（不设为 NaN）。
         int unstableBars = indicator.getCountOfUnstableBars();
         for (int i = unstableBars; i < series.getBarCount(); i++) {
             Num value = indicator.getValue(i);
@@ -115,7 +115,7 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
         int unstableBars = indicator.getCountOfUnstableBars();
         assertThat(unstableBars).isEqualTo(6); // 4 + 2
 
-        // All indices before unstable period should return NaN
+        // 在不稳定时期之前的所有指数应返回 NaN
         for (int i = 0; i < unstableBars; i++) {
             assertThat(Num.isNaNOrNull(indicator.getValue(i))).isTrue();
         }
@@ -130,10 +130,10 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
         final var closePrice = new ClosePriceIndicator(series);
         final var indicator = new TrueStrengthIndexIndicator(closePrice);
 
-        // Default constructor uses (25, 13), so unstable period is 38
+        // 默认构造方法使用(25, 13)，因此不稳定期为 38。
         assertThat(indicator.getCountOfUnstableBars()).isEqualTo(38);
 
-        // Values after unstable period should be valid
+        // 不稳定时期后的数值应该是有效的。
         for (int i = 38; i < series.getBarCount(); i++) {
             Num value = indicator.getValue(i);
             assertThat(Num.isNaNOrNull(value)).isFalse();
@@ -170,7 +170,7 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
 
     @Test
     public void returnsNaNForZeroDenominator() {
-        // When all price changes are zero (constant prices), denominator will be zero
+        // 当所有价格变化为零（恒定价格）时，分母将为零
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10, 10, 10, 10, 10, 10, 10, 10, 10, 10)
                 .build();
@@ -178,7 +178,7 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
         final var indicator = new TrueStrengthIndexIndicator(closePrice, 2, 2);
 
         int unstableBars = indicator.getCountOfUnstableBars();
-        // After unstable period, all values should be NaN because denominator is zero
+        // 在不稳定期之后，所有数值应被设置为 NaN，因为分母为零。
         for (int i = unstableBars; i < series.getBarCount(); i++) {
             assertThat(Num.isNaNOrNull(indicator.getValue(i))).isTrue();
         }
@@ -186,7 +186,7 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
 
     @Test
     public void valuesAreInExpectedRange() {
-        // TSI should be in range [-100, 100]
+        // TSI 应处于[-100, 100]的范围内
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32,
                         33, 34, 35, 36, 37, 38, 39, 40)
@@ -209,7 +209,7 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
 
     @Test
     public void handlesUpwardTrend() {
-        // Upward trend should produce positive TSI values
+        // 上升趋势应产生正的 TSI 值
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30)
                 .build();
@@ -217,7 +217,7 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
         final var indicator = new TrueStrengthIndexIndicator(closePrice, 3, 2);
 
         int unstableBars = indicator.getCountOfUnstableBars();
-        // After unstable period, values should be positive for upward trend
+        // 在不稳定期之后，数值应为正值，表示上升趋势
         for (int i = unstableBars; i < series.getBarCount(); i++) {
             Num value = indicator.getValue(i);
             if (!Num.isNaNOrNull(value)) {
@@ -228,7 +228,7 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
 
     @Test
     public void handlesDownwardTrend() {
-        // Downward trend should produce negative TSI values
+        // 下跌趋势应产生负的 TSI 值。
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10)
                 .build();
@@ -236,7 +236,7 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
         final var indicator = new TrueStrengthIndexIndicator(closePrice, 3, 2);
 
         int unstableBars = indicator.getCountOfUnstableBars();
-        // After unstable period, values should be negative for downward trend
+        // 在不稳定期之后，数值应为负值，以表示下降趋势。
         for (int i = unstableBars; i < series.getBarCount(); i++) {
             Num value = indicator.getValue(i);
             if (!Num.isNaNOrNull(value)) {
@@ -247,7 +247,7 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
 
     @Test
     public void handlesAlternatingPrices() {
-        // Alternating prices should produce values around zero
+        // 交替的价格变化应该产生接近零的值。
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10, 11, 10, 11, 10, 11, 10, 11, 10, 11, 10, 11, 10, 11, 10, 11, 10, 11, 10, 11, 10, 11, 10,
                         11, 10, 11, 10, 11, 10, 11, 10, 11, 10, 11, 10, 11, 10, 11, 10, 11)
@@ -256,7 +256,7 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
         final var indicator = new TrueStrengthIndexIndicator(closePrice, 3, 2);
 
         int unstableBars = indicator.getCountOfUnstableBars();
-        // After unstable period, values should be valid (may be close to zero)
+        // 在不稳定期之后，数值应该是有效的（可能接近零）
         for (int i = unstableBars; i < series.getBarCount(); i++) {
             Num value = indicator.getValue(i);
             assertThat(Num.isNaNOrNull(value)).isFalse();
@@ -279,7 +279,7 @@ public class TrueStrengthIndexIndicatorTest extends AbstractIndicatorTest<Indica
         assertThat(reconstructed).isInstanceOf(TrueStrengthIndexIndicator.class);
         assertThat(reconstructed.toDescriptor()).isEqualTo(original.toDescriptor());
 
-        // Compare values after unstable period
+        // 在不稳定时期后比较数值
         int unstableBars = original.getCountOfUnstableBars();
         for (int i = series.getBeginIndex() + unstableBars; i <= series.getEndIndex(); i++) {
             Num expected = original.getValue(i);

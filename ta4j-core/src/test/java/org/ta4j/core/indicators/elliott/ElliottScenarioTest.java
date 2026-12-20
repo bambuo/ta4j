@@ -86,7 +86,7 @@ class ElliottScenarioTest {
                 .invalidationPrice(numFactory.numOf(100))
                 .build();
 
-        // For bullish, price below invalidation = invalid
+        // 对于看涨的情况，价格低于无效值 = 无效
         assertThat(scenario.isInvalidatedBy(numFactory.numOf(95))).isTrue();
         assertThat(scenario.isInvalidatedBy(numFactory.numOf(105))).isFalse();
     }
@@ -274,7 +274,7 @@ class ElliottScenarioTest {
                 .bullishDirection(true)
                 .build();
 
-        // For bullish, price below invalidation = invalid
+        // 对于看涨的情况，价格低于无效值 = 无效
         assertThat(bullishScenario.isInvalidatedBy(numFactory.numOf(95))).isTrue();
         assertThat(bullishScenario.isInvalidatedBy(numFactory.numOf(105))).isFalse();
 
@@ -287,7 +287,7 @@ class ElliottScenarioTest {
                 .bullishDirection(false)
                 .build();
 
-        // For bearish, price above invalidation = invalid
+        // 对于空头趋势，价格高于无效值 = 无效
         assertThat(bearishScenario.isInvalidatedBy(numFactory.numOf(105))).isTrue();
         assertThat(bearishScenario.isInvalidatedBy(numFactory.numOf(95))).isFalse();
     }
@@ -306,7 +306,7 @@ class ElliottScenarioTest {
                 .invalidationPrice(numFactory.numOf(100))
                 .build();
 
-        // Null price should return false
+        // 空价应返回为 false
         assertThat(scenario.isInvalidatedBy(null)).isFalse();
     }
 
@@ -321,17 +321,16 @@ class ElliottScenarioTest {
                 .swings(swings)
                 .confidence(createConfidence(0.7))
                 .type(ScenarioType.IMPULSE)
-                // No invalidation price set (null)
+                // 未设置无效价格（空）
                 .build();
 
-        // When invalidation price is null, cannot be invalidated
+        // 当无效价格为空时，无法使价格无效
         assertThat(scenario.isInvalidatedBy(numFactory.numOf(95))).isFalse();
     }
 
     @Test
     void directionDerivedFromSwingsOverridesExplicitWhenSwingsProvided() {
-        // When swings are provided, direction should be derived from them,
-        // even if an explicit direction was set
+        // 如果提供了秋千，那么方向应该从中得出，即使已经设定了明确的方向。
         List<ElliottSwing> bearishSwings = List
                 .of(new ElliottSwing(0, 5, numFactory.numOf(120), numFactory.numOf(100), ElliottDegree.MINOR));
 
@@ -341,11 +340,10 @@ class ElliottScenarioTest {
                 .swings(bearishSwings)
                 .confidence(createConfidence(0.7))
                 .type(ScenarioType.IMPULSE)
-                .bullishDirection(true) // Explicitly set bullish, but swings are bearish
+                .bullishDirection(true) // 明确设定为看涨，但波动呈熊势
                 .build();
 
-        // Direction should be derived from swings (bearish) because swings are present
-        // The compact constructor derives direction from swings when provided
+        // 方向应该源自波动（熊势），因为存在波动。当提供时，紧凑构造方法会从波动中获取方向。
         assertThat(scenario.hasKnownDirection()).isTrue();
         assertThat(scenario.isBearish()).isTrue();
     }

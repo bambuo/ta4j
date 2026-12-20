@@ -16,28 +16,21 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Rolling mutual information indicator.
+ * 滚动互信息指标。
  *
  * <p>
- * Mutual information measures how much observing one windowed variable reduces
- * uncertainty about the other. This v1 implementation discretizes both numeric
- * windows into equal-width bins and reports natural-log mutual information in
- * nats. Constant windows have zero mutual information because they contain no
- * uncertainty to reduce.
+ * 互信息衡量了观测到一个窗口化变量如何减少另一个变量的不确定性。这个v1
+ * 实现将数字窗口离散化为等宽的区间，并以纳特为单位报告自然对数互信息。常数窗口的互信息为零，因为它们不包含需要减少的不确定性。
  * </p>
  *
  * <p>
- * <b>Binning note:</b> Equal-width bins are intentionally fixed for this
- * initial API. Skewed or heavy-tailed financial series can place most samples
- * in only a few bins, so interpret the output as discretized mutual information
- * for the configured bins rather than as a continuous mutual-information
- * estimator.
+ * <b>备注：</b>等宽区间是为此初始 API
+ * 而特意设定的。对于偏斜或重尾的金融数据系列，大多数样本可能只属于少数几个区间，因此应将输出结果视为按配置区间划分的离散互信息，而非连续的互信息估计值。
  * </p>
  *
  * <p>
- * Returns {@code NaN} when the active {@link NumFactory} cannot represent the
- * calculation, for example a non-terminating bin width, probability or
- * logarithm with unlimited {@code DecimalNum} precision.
+ * 当活跃的 {@link NumFactory} 无法代表计算时，返回 {@code NaN}，例如非终止的箱子宽度、概率或具有无限
+ * {@code DecimalNum} 精度的对数。
  * </p>
  *
  * @since 0.22.7
@@ -50,18 +43,15 @@ public class MutualInformationIndicator extends CachedIndicator<Num> {
     private final int binCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param first    first numeric indicator
-     * @param second   second numeric indicator
-     * @param barCount rolling window length, must be at least 2
-     * @param binCount number of equal-width bins, must be at least 2; larger values
-     *                 increase resolution but can produce sparse bins on small or
-     *                 skewed windows
-     * @throws IllegalArgumentException if {@code barCount < 2},
-     *                                  {@code binCount < 2}, or indicators use
-     *                                  different series
-     * @throws NullPointerException     if an indicator is null
+     * @param first    第一个数字指标
+     * @param second   第二个数字指标
+     * @param barCount 滚动窗口长度必须至少为 2
+     * @param binCount 等宽区间的数量，至少必须为 2；数值越大，分辨率越高，但在较小的或偏斜的窗口中，可能会产生稀疏的区间
+     * @throws IllegalArgumentException 如果 {@code barCount < 2}、{@code binCount < 2}
+     *                                  或指标使用不同的序列
+     * @throws NullPointerException     如果指标为 null
      * @since 0.22.7
      */
     public MutualInformationIndicator(Indicator<Num> first, Indicator<Num> second, int barCount, int binCount) {
@@ -87,9 +77,7 @@ public class MutualInformationIndicator extends CachedIndicator<Num> {
         try {
             return mutualInformation(window, getBarSeries().numFactory());
         } catch (ArithmeticException unrepresentable) {
-            // the active MathContext cannot represent a bin width, bin coordinate,
-            // probability or logarithm, e.g. a non-terminating quotient with
-            // unlimited precision
+            // 激活的 MathContext 无法表示二进制宽度、二进制坐标、概率或对数，例如，具有无限精度但非终止的商
             return NaN.NaN;
         }
     }
@@ -104,9 +92,7 @@ public class MutualInformationIndicator extends CachedIndicator<Num> {
             return numFactory.zero();
         }
 
-        // Only occupied bins are stored, so memory and work follow the sample count
-        // rather than binCount^2. Ascending joint keys keep the row-major summation
-        // order of a dense histogram.
+        // 只有被占用的桶会被存储，因此内存和工作量会遵循样本计数，而不是 binCount^2。递增的联合键保持了密集直方图的行优先排序。
         Map<Long, Integer> jointCounts = new HashMap<>();
         Map<Integer, Integer> firstCounts = new HashMap<>();
         Map<Integer, Integer> secondCounts = new HashMap<>();

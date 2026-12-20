@@ -9,44 +9,37 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Captures confidence metrics for an Elliott wave interpretation.
+ * 捕获用于艾略特波分析的信心指标
  *
  * <p>
- * Confidence is computed as a weighted combination of multiple factors:
+ * 信心度是根据多个因素的加权组合计算得出的：
  * <ul>
- * <li>Fibonacci proximity (35%): How closely swing ratios match canonical
- * levels</li>
- * <li>Time proportions (20%): Whether wave durations follow expected
- * relationships</li>
- * <li>Alternation quality (15%): Degree of pattern/depth alternation between
- * waves 2 and 4</li>
- * <li>Channel adherence (15%): Price staying within projected channel
- * bounds</li>
- * <li>Structure completeness (15%): How many expected waves are confirmed</li>
+ * <li>斐波那契接近度（35%）：波段比率与标准水平之间的接近程度</li>
+ * <li>时间比例（20%）：波形持续时间是否遵循预期的关系</li>
+ * <li>交替质量（15%）：第 2 波和第 4 波之间模式/深度的交替程度</li>
+ * <li>通道遵守情况（15%）：价格是否处于预测的通道范围内</li>
+ * <li>结构完整性（15%）：已确认的有多少预期波幅</li>
  * </ul>
  *
  * <p>
- * Use this record when you want to surface human-readable confidence metrics
- * alongside scenarios, or when building rules that filter out low-confidence
- * interpretations.
+ * 在您希望展示人类可读的置信度指标以及相关场景时，或者当您构建过滤掉低置信度解读的规则时，可以使用此记录。
  *
- * @param overall             aggregate confidence score (0.0 - 1.0)
- * @param fibonacciScore      how closely ratios match canonical Fib levels (0.0
- *                            - 1.0)
- * @param timeProportionScore wave duration ratio conformance (0.0 - 1.0)
- * @param alternationScore    wave 2/4 alternation quality (0.0 - 1.0)
- * @param channelScore        price adherence to projected channel (0.0 - 1.0)
- * @param completenessScore   structure completeness (0.0 - 1.0)
- * @param primaryReason       human-readable description of dominant factor
+ * @param overall             综合信心评分（0.0 - 1.0）
+ * @param fibonacciScore      这些比率与标准斐波那契水平之间的吻合程度如何（0.0） - 1.0)
+ * @param timeProportionScore 波形持续时间比率一致性（0.0 - 1.0）
+ * @param alternationScore    波形 2/4 交替质量（0.0 - 1.0）
+ * @param channelScore        价格与预测通道的吻合度（0.0 - 1.0）
+ * @param completenessScore   结构完整性 (0.0 - 1.0)
+ * @param primaryReason       对主要因素的描述易于理解。
  * @since 0.22.0
  */
 public record ElliottConfidence(Num overall, Num fibonacciScore, Num timeProportionScore, Num alternationScore,
         Num channelScore, Num completenessScore, String primaryReason) {
 
-    /** Default threshold above which a confidence is considered high. */
+    /** 默认阈值，即认为置信度较高的水平。 */
     public static final double HIGH_CONFIDENCE_THRESHOLD = 0.7;
 
-    /** Default threshold below which a confidence is considered low. */
+    /** 低于此阈值的信心水平被视为较低。 */
     public static final double LOW_CONFIDENCE_THRESHOLD = 0.3;
 
     public ElliottConfidence {
@@ -59,11 +52,10 @@ public record ElliottConfidence(Num overall, Num fibonacciScore, Num timeProport
     }
 
     /**
-     * Creates a zero-confidence instance representing an invalid or uncomputable
-     * scenario.
+     * 创建一个零置信度实例，代表无效或无法计算的情况。
      *
-     * @param numFactory factory for creating numeric values
-     * @return confidence with all scores set to zero
+     * @param numFactory 用于生成数值工厂
+     * @return 所有评分都设置为零的信心值
      * @since 0.22.0
      */
     public static ElliottConfidence zero(final NumFactory numFactory) {
@@ -73,8 +65,7 @@ public record ElliottConfidence(Num overall, Num fibonacciScore, Num timeProport
     }
 
     /**
-     * @return {@code true} when the overall confidence meets or exceeds the high
-     *         confidence threshold (0.7)
+     * @return 当整体置信度达到或超过高置信度阈值（0.7）时，输出 {@code true}。
      * @since 0.22.0
      */
     public boolean isHighConfidence() {
@@ -82,8 +73,7 @@ public record ElliottConfidence(Num overall, Num fibonacciScore, Num timeProport
     }
 
     /**
-     * @return {@code true} when the overall confidence is below the low confidence
-     *         threshold (0.3)
+     * @return {@code true} 当整体置信度低于低置信度阈值（0.3）时
      * @since 0.22.0
      */
     public boolean isLowConfidence() {
@@ -91,10 +81,10 @@ public record ElliottConfidence(Num overall, Num fibonacciScore, Num timeProport
     }
 
     /**
-     * Checks whether the overall confidence meets or exceeds a custom threshold.
+     * 检查整体置信度是否达到或超过自定义阈值。
      *
-     * @param threshold threshold value (0.0 - 1.0)
-     * @return {@code true} when overall >= threshold
+     * @param threshold 阈值（0.0 - 1.0）
+     * @return {@code true} 当整体值 >= 阈值时
      * @since 0.22.0
      */
     public boolean isAboveThreshold(final double threshold) {
@@ -106,7 +96,7 @@ public record ElliottConfidence(Num overall, Num fibonacciScore, Num timeProport
     }
 
     /**
-     * @return {@code true} when the overall score is valid (non-null and not NaN)
+     * @return {@code true} 当整体得分有效时（不为空且不为 NaN）
      * @since 0.22.0
      */
     public boolean isValid() {
@@ -114,9 +104,9 @@ public record ElliottConfidence(Num overall, Num fibonacciScore, Num timeProport
     }
 
     /**
-     * Returns the overall confidence as a percentage (0-100).
+     * 以百分比形式返回整体置信度（0-100）。
      *
-     * @return confidence percentage, or NaN if invalid
+     * @return 置信度百分比，或如果无效则表示为 NaN
      * @since 0.22.0
      */
     public double asPercentage() {
@@ -127,10 +117,9 @@ public record ElliottConfidence(Num overall, Num fibonacciScore, Num timeProport
     }
 
     /**
-     * Identifies the weakest scoring factor that is most limiting overall
-     * confidence.
+     * 识别对整体信心最具有限制性的最低评分因素。
      *
-     * @return description of the weakest factor
+     * @return 最弱因素的描述
      * @since 0.22.0
      */
     public String weakestFactor() {

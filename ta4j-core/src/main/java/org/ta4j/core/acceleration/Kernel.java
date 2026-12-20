@@ -7,106 +7,95 @@ import org.ta4j.core.acceleration.AccelerationRuntime.KernelRequest;
 import org.ta4j.core.acceleration.AccelerationRuntime.Operation;
 
 /**
- * The primitive calculation behind a {@link KernelIndicator}: the one
- * definition of its values, run on the CPU by the indicator itself and offered
- * to acceleration providers as a {@link KernelRequest} of the same shape.
+ * {@link KernelIndicator} 背后的原始计算方式，即其数值的定义，由指标本身在 CPU 上运行，并作为具有相同形态的
+ * {@link KernelRequest} 形式提供给加速提供者。
  *
  * <p>
- * A request batches the consecutive decision indexes
- * {@code request.fromInclusive() .. request.toInclusive()}. Its inputs are
- * {@link #inputsPerRow()} row buffers holding one value per decision row,
- * followed, when {@link #windowLength()} is positive, by one shared window
- * buffer of length {@code request.size() + windowLength() - 1}: decision row
- * {@code r} reads the window {@code window[r .. r + windowLength() - 1]}, whose
- * last element belongs to the decision index itself.
+ * 一个请求会批量处理连续的决策索引 {@code request.fromInclusive() .. request.toInclusive()}。
+ * 它的输入是 {@link #inputsPerRow()} 行缓冲区，每行包含一个值；当 {@link #windowLength()}
+ * 为正时，接着是一个长度为 {@code request.size() + windowLength() - 1} 的共享窗口缓冲区：决策行
+ * {@code r} 会读取窗口
+ * {@code window[r .. r + windowLength() - 1]}，该窗口的最后一个元素属于决策索引本身。
  *
  * <p>
- * {@link #run(KernelRequest, int, double[])} reads nothing but the request, so
- * running it over a provider's request reproduces exactly what the CPU lane
- * computes. A provider's raw output is accepted only when every value is
- * finite; a kernel that reports a non-finite value for a row is still evaluated
- * on the CPU, where the indicator decodes it.
+ * {@link #run(KernelRequest, int, double[])} 只读取请求内容，因此通过提供者的请求来运行它，可以精确再现 CPU
+ * 计算的结果。只有当每个值都是有限时，才接受提供者的原始输出；如果内核为某一行报告了非有限值，那么该值仍然会在 CPU
+ * 上进行计算，而指标则负责对其进行解码。
  *
  * @since 0.27.1
  */
 public interface Kernel {
 
     /**
-     * Returns the versioned operation providers implement.
+     * 返回版本化的操作提供程序实现。
      *
-     * @return operation
+     * @return 操作
      * @since 0.27.1
      */
     Operation operation();
 
     /**
-     * Returns the base seed copied into every request.
+     * 返回复制到每个请求中的基础种子值
      *
-     * @return base seed, {@code 0} for deterministic kernels without randomness
+     * @return 基础种子，{@code 0} 用于无随机性的确定性内核
      * @since 0.27.1
      */
     long seed();
 
     /**
-     * Returns the operation parameters copied into every request.
+     * 返回复制到每个请求中的操作参数。
      *
-     * @return a new array of parameters defined by the operation contract
+     * @return 由操作合约定义的新参数数组
      * @since 0.27.1
      */
     double[] params();
 
     /**
-     * Returns the number of row buffers, each holding one value per decision row.
+     * 返回行缓冲区的数量，每个缓冲区在决策行中存储一个值。
      *
-     * @return non-negative row buffer count
+     * @return 非负行缓冲计数
      * @since 0.27.1
      */
     int inputsPerRow();
 
     /**
-     * Returns the number of consecutive window values each decision row reads,
-     * ending at the decision index.
+     * 返回每个决策行读取的连续窗口值的数量，直到决策索引为止。
      *
-     * @return non-negative window length; {@code 0} when the request carries no
-     *         window buffer
+     * @return 非负窗口长度；当请求不携带窗口缓冲区时，{@code 0}
      * @since 0.27.1
      */
     int windowLength();
 
     /**
-     * Returns the number of raw output values per decision row.
+     * 返回每决策行中的原始输出值数量。
      *
-     * @return positive output count
+     * @return 正向输出计数。
      * @since 0.27.1
      */
     int outputsPerRow();
 
     /**
-     * Returns the device bytes one decision row needs, including its inputs,
-     * outputs and workspace; the shared window prefix of {@code windowLength() - 1}
-     * values is accounted for separately.
+     * 返回一个决策行所需的设备字节数，包括其输入、输出和工作区；{@code windowLength() - 1} 值的共享窗口前缀需单独计算。
      *
-     * @return non-negative byte count, {@link Long#MAX_VALUE} when it overflows
+     * @return 非负字节计数，{@link Long#MAX_VALUE} 表示溢出情况
      * @since 0.27.1
      */
     long deviceBytesPerRow();
 
     /**
-     * Returns an order-of-magnitude estimate of the CPU time one decision row
-     * takes, the baseline accelerators must beat.
+     * 返回的是决策行所需的 CPU 时间的量级估计，基线加速器必须能够超越这一数值。
      *
-     * @return estimated nanoseconds, non-positive when unknown
+     * @return 估计的纳秒数，当未知时结果为非正数
      * @since 0.27.1
      */
     long scalarNanosPerRow();
 
     /**
-     * Computes the raw outputs of one decision row.
+     * 计算一个决策行的原始输出。
      *
-     * @param request request whose seed, parameters and inputs are the only data
-     *                read
-     * @param row     decision row, {@code 0 <= row < request.size()}
-     * @param outputs destination of length {@link #outputsPerRow()}
+     * @param request 请求的唯一数据包括种子、参数和输入
+     * @param row     决策行，{@code 0 <= row < request.size()}
+     * @param outputs 长度 {@link #outputsPerRow()} 的目标位置
      * @since 0.27.1
      */
     void run(KernelRequest request, int row, double[] outputs);

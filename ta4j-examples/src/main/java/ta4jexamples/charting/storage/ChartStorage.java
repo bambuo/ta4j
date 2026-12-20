@@ -10,12 +10,11 @@ import java.nio.file.Path;
 import java.util.Optional;
 
 /**
- * Strategy for persisting charts.
+ * 用于持久化图表的策略。
  *
  * <p>
- * Implementations are responsible for saving chart images to a storage system.
- * The default implementation {@link FileSystemChartStorage} saves charts as
- * JPEG files to the filesystem.
+ * 实现方需负责将图表图像保存到存储系统中。 默认实现 {@link FileSystemChartStorage} 将图表保存为 JPEG
+ * 文件，存储于文件系统中。
  * </p>
  *
  * @since 0.19
@@ -23,23 +22,22 @@ import java.util.Optional;
 public interface ChartStorage {
 
     /**
-     * Persists the provided chart and returns the destination path if the operation
-     * succeeds.
+     * 如果操作成功，将保留提供的图表，并返回目标路径。
      *
-     * @param chart      the chart to persist
-     * @param series     the originating bar series
-     * @param chartTitle the descriptive chart title
-     * @param width      target image width
-     * @param height     target image height
-     * @return the optional path to the persisted image
+     * @param chart      需要保存的图表
+     * @param series     原始 K 线序列
+     * @param chartTitle 描述性图表标题
+     * @param width      目标图像宽度
+     * @param height     目标图像高度
+     * @return 持久化图像的可选路径
      * @since 0.19
      */
     Optional<Path> save(JFreeChart chart, BarSeries series, String chartTitle, int width, int height);
 
     /**
-     * Creates a storage strategy that performs no persistence.
+     * 创建一种不执行持久化的存储策略。
      *
-     * @return a no-op storage strategy
+     * @return 无操作的存储策略
      * @since 0.19
      */
     static ChartStorage noOp() {

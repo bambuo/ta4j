@@ -56,7 +56,7 @@ public class ConvergenceDivergenceIndicatorTest {
         refNegDiv = new FixedNumIndicator(series, 100, 30, 15, 4, 2, -10, -3, -100, -2, 100);
         otherPosDiv = new FixedNumIndicator(series, 20, 40, 70, 80, 90, 100, 200, 220, -50, 7);
 
-        // for convergence and divergence
+        // 用于收敛和发散判断
         isPosCon = new ConvergenceDivergenceIndicator(refPosCon, otherPosCon, 3,
                 ConvergenceDivergenceType.positiveConvergent);
 
@@ -69,7 +69,7 @@ public class ConvergenceDivergenceIndicatorTest {
         isNegDiv = new ConvergenceDivergenceIndicator(refNegDiv, otherPosDiv, 3,
                 ConvergenceDivergenceType.negativeDivergent);
 
-        // for strict convergence and divergence
+        // 对于严格的收敛和发散
         isPosConStrict = new ConvergenceDivergenceIndicator(refPosCon, otherPosDiv, 3,
                 ConvergenceDivergenceStrictType.positiveConvergentStrict);
 

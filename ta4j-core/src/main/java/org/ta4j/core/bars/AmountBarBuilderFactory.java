@@ -28,31 +28,28 @@ public class AmountBarBuilderFactory implements BarBuilderFactory {
     private transient SeriesBuilderCache<AmountBarBuilder> barBuilders;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param amountThreshold   the threshold at which a new bar should be created;
-     *                          must be positive
-     * @param setAmountByVolume if {@code true} the {@code amount} is set by
-     *                          {@code volume * closePrice}, otherwise
-     *                          {@code amount} must be explicitly set
-     * @throws IllegalArgumentException if {@code amountThreshold} is not positive
+     * @param amountThreshold   生成新 K 线的触发阈值， 必须为正值
+     * @param setAmountByVolume 如果 {@code true}，则 {@code amount} 由
+     *                          {@code volume * closePrice} 设定，否则必须明确设定
+     *                          {@code amount}
+     * @throws IllegalArgumentException 如果 {@code amountThreshold} 不为正
      */
     public AmountBarBuilderFactory(final int amountThreshold, final boolean setAmountByVolume) {
         this(amountThreshold, setAmountByVolume, false, RemainderCarryOverPolicy.NONE);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param amountThreshold   the threshold at which a new bar should be created;
-     *                          must be positive
-     * @param setAmountByVolume if {@code true} the {@code amount} is set by
-     *                          {@code volume * closePrice}, otherwise
-     *                          {@code amount} must be explicitly set
-     * @param realtimeBars      {@code true} to build {@link BaseRealtimeBar}
-     *                          instances
+     * @param amountThreshold   生成新 K 线的触发阈值， 必须为正值
+     * @param setAmountByVolume 如果 {@code true}，则 {@code amount} 由
+     *                          {@code volume * closePrice} 设定，否则必须明确设定
+     *                          {@code amount}
+     * @param realtimeBars      {@code true} 用于构建 {@link BaseRealtimeBar} 实例
      *
-     * @throws IllegalArgumentException if {@code amountThreshold} is not positive
+     * @throws IllegalArgumentException 如果 {@code amountThreshold} 不为正
      * @since 0.22.2
      */
     public AmountBarBuilderFactory(final int amountThreshold, final boolean setAmountByVolume,
@@ -61,16 +58,15 @@ public class AmountBarBuilderFactory implements BarBuilderFactory {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param amountThreshold   the threshold at which a new bar should be created;
-     *                          must be positive
-     * @param setAmountByVolume if {@code true} the {@code amount} is set by
-     *                          {@code volume * closePrice}, otherwise
-     *                          {@code amount} must be explicitly set
-     * @param carryOverPolicy   policy for handling side/liquidity remainder splits
+     * @param amountThreshold   生成新 K 线的触发阈值， 必须为正值
+     * @param setAmountByVolume 如果 {@code true}，则 {@code amount} 由
+     *                          {@code volume * closePrice} 设定，否则必须明确设定
+     *                          {@code amount}
+     * @param carryOverPolicy   处理侧边/流动性剩余股份分割的政策
      *
-     * @throws IllegalArgumentException if {@code amountThreshold} is not positive
+     * @throws IllegalArgumentException 如果 {@code amountThreshold} 不为正
      * @since 0.22.2
      */
     public AmountBarBuilderFactory(final int amountThreshold, final boolean setAmountByVolume,
@@ -79,18 +75,16 @@ public class AmountBarBuilderFactory implements BarBuilderFactory {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param amountThreshold   the threshold at which a new bar should be created;
-     *                          must be positive
-     * @param setAmountByVolume if {@code true} the {@code amount} is set by
-     *                          {@code volume * closePrice}, otherwise
-     *                          {@code amount} must be explicitly set
-     * @param realtimeBars      {@code true} to build {@link BaseRealtimeBar}
-     *                          instances
-     * @param carryOverPolicy   policy for handling side/liquidity remainder splits
+     * @param amountThreshold   生成新 K 线的触发阈值， 必须为正值
+     * @param setAmountByVolume 如果 {@code true}，则 {@code amount} 由
+     *                          {@code volume * closePrice} 设定，否则必须明确设定
+     *                          {@code amount}
+     * @param realtimeBars      {@code true} 用于构建 {@link BaseRealtimeBar} 实例
+     * @param carryOverPolicy   处理侧边/流动性剩余股份分割的政策
      *
-     * @throws IllegalArgumentException if {@code amountThreshold} is not positive
+     * @throws IllegalArgumentException 如果 {@code amountThreshold} 不为正
      * @since 0.22.2
      */
     public AmountBarBuilderFactory(final int amountThreshold, final boolean setAmountByVolume,
@@ -121,7 +115,7 @@ public class AmountBarBuilderFactory implements BarBuilderFactory {
         return builders().get(requestedSeries, this::createBoundBuilder);
     }
 
-    // Package-private for tests.
+    // 用于测试时采用包级私有方式。
     SeriesBuilderCache<AmountBarBuilder> builders() {
         if (barBuilders == null) {
             barBuilders = new SeriesBuilderCache<>();

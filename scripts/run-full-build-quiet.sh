@@ -58,7 +58,7 @@ cd "$REPO_ROOT"
 LOG_DIR="$REPO_ROOT/.agents/logs"
 mkdir -p "$LOG_DIR"
 
-# Clean up old full build logs, keeping only the last 10
+# 清理了旧的完整构建日志，仅保留最近的10条。
 cleanup_old_logs() {
     local log_dir="$1"
     local keep_count=10
@@ -66,10 +66,8 @@ cleanup_old_logs() {
         return 0
     fi
     
-    # Find all full-build-*.log files and sort by filename (which contains timestamp).
-    # Filenames are in format: full-build-YYYYMMDD-HHMMSS.log; sorting alphabetically
-    # gives chronological order (newest last). Bash globs stay portable across
-    # GNU find and BSD find (macOS lacks -maxdepth).
+    # 找到所有名为full-build-*.log的文件，并按照文件名进行排序（文件名中包含时间戳）。
+    # 文件名采用以下格式：full-build-YYYYMMDD-HHMMSS.log；按字母顺序排序时，文件会按时间顺序排列（最新的文件位于最后）。Bash通配符在GNU find和BSD find中均可使用（macOS选项没有 -maxdepth 参数）。
     local -a log_files=()
     local entry
     for entry in "$log_dir"/full-build-*.log; do
@@ -118,8 +116,7 @@ BUILD_STALL_SECONDS="${QUIET_BUILD_STALL_SECONDS:-$BUILD_TIMEOUT_SECONDS}"
 if ! [[ "$BUILD_STALL_SECONDS" =~ ^[0-9]+$ ]] || ((BUILD_STALL_SECONDS <= 0)); then
     BUILD_STALL_SECONDS="$BUILD_TIMEOUT_SECONDS"
 fi
-# Absolute cap that applies even while output keeps progressing: a build that
-# prints continuously (for example a looping test) must still end.
+# 即使输出仍在继续，也必须遵守绝对限制：一个持续打印的构建（例如循环测试）必须最终结束。
 BUILD_MAX_SECONDS="${QUIET_BUILD_MAX_SECONDS:-5400}"
 if ! [[ "$BUILD_MAX_SECONDS" =~ ^[0-9]+$ ]] || ((BUILD_MAX_SECONDS <= 0)); then
     BUILD_MAX_SECONDS=5400
@@ -258,7 +255,7 @@ if [[ "$VALIDATE_ONLY" == "true" ]]; then
     GOALS=(clean license:check spotless:check verify)
 fi
 if [[ "$PREFLIGHT_ONLY" == "true" ]]; then
-    # Compatibility alias; ordinary Maven builds never run script/action checks.
+    # 兼容性别名；普通的Maven构建从不运行脚本/动作检查。
     exec bash "$REPO_ROOT/scripts/run-script-checks.sh"
 fi
 
@@ -317,10 +314,7 @@ run_with_timeout() {
     fi
     : >"$timeout_marker_file"
 
-    # Capture the initial clock before launching so the timeout counts from build
-    # start rather than the watcher's first poll. A fast fake Maven that advances
-    # the test clock to completion before the watcher first polls would otherwise
-    # freeze elapsed at zero and never exercise the timeout boundary.
+    # 在启动之前先捕获初始时钟，这样超时时间是从构建开始计算，而不是从观察器的第一次轮询开始计算。一个快速的模拟Maven工具，能够在观察器第一次轮询之前将测试时钟推进到完成状态，否则模拟工具中的超时时间将始终为零，根本不会触发超时边界。
     local start_epoch
     start_epoch="$(watchdog_epoch "$test_clock_file")"
 

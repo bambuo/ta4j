@@ -11,69 +11,60 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
- * Recursive cached {@link Indicator indicator}.
+ * 递归缓存的 {@link Indicator indicator}
  *
  * <p>
- * Recursive indicators should extend this class.
+ * 递归指标应扩展这一类别。
  *
  * <p>
- * This class prevents StackOverflowError that may be thrown on the first
- * getValue(int) call of a recursive indicator. When an index value is asked and
- * the last cached value is too old/far, the computation of all the values
- * between the last cached and the asked one is executed iteratively using the
- * {@link CachedBuffer#prefillUntil} method.
+ * 这个类可以防止在递归指标的第一次 getValue(int)调用时可能抛出的
+ * StackOverflowError。当请求一个索引值，而最后一个缓存的值过旧或过远时，就会使用
+ * {@link CachedBuffer#prefillUntil} 方法，迭代地计算从最后一个缓存的值到请求的值之间的所有值。
  *
- * <h2>Thread Safety</h2>
+ * <h2>线程安全</h2>
  * <p>
- * This class is thread-safe. Unlike previous versions, the
- * {@link #getValue(int)} method is no longer {@code synchronized}. Thread
- * safety is achieved through the underlying {@link CachedBuffer}'s locking
- * mechanism. Code that relied on external synchronization using indicator
- * instances must be updated.
+ * 这个类是线程安全的。与之前的版本不同，{@link #getValue(int)} 方法不再使用
+ * {@code synchronized}。线程安全是通过底层 {@link CachedBuffer}
+ * 的锁定机制实现的。那些依赖使用指标实例进行外部同步的代码必须进行更新。
  */
 public abstract class RecursiveCachedIndicator<T> extends CachedIndicator<T> {
 
     /**
-     * The recursion threshold for which an iterative calculation is executed.
+     * 用于执行迭代计算的递归阈值。
      * <p>
-     * This threshold determines when to switch from recursive to iterative
-     * prefilling to avoid stack overflow.
+     * 这个阈值决定了何时从递归填充方式切换到迭代填充方式，以避免堆栈溢出。
      */
     private static final int RECURSION_THRESHOLD = 100;
 
     /**
-     * Guards against recursively re-entering prefill for the same indicator.
+     * 防止对同一指标重复递归填充预填充值。
      */
     private static final ThreadLocal<Map<RecursiveCachedIndicator<?>, Integer>> PREFILL_DEPTH = ThreadLocal
             .withInitial(IdentityHashMap::new);
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     protected RecursiveCachedIndicator(BarSeries series) {
         super(series);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator (with its bar series); retained so full-tail
-     *                  invalidations propagate to this indicator
+     * @param indicator 该指标（及其 K 线序列）；由于完全无效性，该指标被保留，并影响到该指标。
      */
     protected RecursiveCachedIndicator(Indicator<?> indicator) {
         super(indicator);
     }
 
     /**
-     * Constructor for recursive indicators that read from several related
-     * indicators.
+     * 用于读取多个相关指标的递归指标构建器。
      *
-     * @param firstSource       a related indicator (with a bar series); retained so
-     *                          full-tail invalidations propagate to this indicator
-     * @param additionalSources further related indicators retained for the same
-     *                          propagation
+     * @param firstSource       一个相关的指标（带有 K 线序列）；保留这样的指标可以使得全尾无效条件能够应用到该指标中
+     * @param additionalSources 其他相关的指标也保留用于相同的传播
      * @since 0.24.2
      */
     protected RecursiveCachedIndicator(Indicator<?> firstSource, Indicator<?>... additionalSources) {
@@ -81,15 +72,12 @@ public abstract class RecursiveCachedIndicator<T> extends CachedIndicator<T> {
     }
 
     /**
-     * Constructor for recursive indicators bound to an explicit bar series that
-     * also read related indicators possibly backed by a different series. Source
-     * change indices are used directly in the consumer's index space; same-index
-     * reads require corresponding absolute indices across series, as described by
-     * {@link CachedIndicator#CachedIndicator(BarSeries, Indicator...)}.
+     * 递归指标构造方法，绑定到一个明确的 K
+     * 线序列上，同时还会读取相关的指标，可能由另一个序列支持。源变化索引直接应用于消费者的索引空间；相同索引的读取需要在不同序列之间建立相应的绝对索引，如
+     * {@link CachedIndicator#CachedIndicator(BarSeries, Indicator...)} 所描述。
      *
-     * @param series       the backing bar series
-     * @param dependencies related indicators retained so full-tail invalidations
-     *                     propagate to this indicator
+     * @param series       支持 K 线序列
+     * @param dependencies 相关的指标被保留，因此完全无效的无效操作会传播到该指标
      * @since 0.24.3
      */
     protected RecursiveCachedIndicator(BarSeries series, Indicator<?>... dependencies) {
@@ -97,13 +85,9 @@ public abstract class RecursiveCachedIndicator<T> extends CachedIndicator<T> {
     }
 
     /**
-     * Recursive indicators keep their pre-advance cached values by default:
-     * subclasses compute each value from its predecessors, so their values encode
-     * history that precedes any finite declared unstable range and cannot be
-     * recomputed against the retained window of a bounded series. Subclasses whose
-     * values depend only on a fixed trailing window (for example volume or
-     * correlation indicators) must override this to {@code false} so their stale
-     * bands are recomputed after a head advance.
+     * 递归指标默认会保留预计算的缓存值。
+     * 子类从其前驱值计算每个值，因此它们的值编码了任何有限且不稳定的范围之前的历史信息，并且无法针对有界序列的保留窗口重新计算。
+     * 若子类仅依赖固定长度的回溯窗口（例如成交量或相关性指标），必须重写此方法并返回 {@code false}，以便在窗口起点前移后重新计算失效区间内的值。
      *
      * @return {@code true}
      */
@@ -145,32 +129,27 @@ public abstract class RecursiveCachedIndicator<T> extends CachedIndicator<T> {
     }
 
     /**
-     * Iteratively prefills missing values to avoid stack overflow.
+     * 迭代填充缺失值以避免堆栈溢出。
      *
      * <p>
-     * Uses the {@link CachedBuffer#prefillUntil} method to compute values
-     * iteratively under a single write lock, avoiding the overhead of re-entering
-     * locks and series lookups for each index.
+     * 使用 {@link CachedBuffer#prefillUntil} 方法在单个写锁下迭代计算数值，避免了因重新进入锁和逐个索引查找指标所带来的开销。
      *
-     * @param startIndex  the index to start filling from
-     * @param targetIndex the target index (exclusive)
+     * @param startIndex  开始填充的索引
+     * @param targetIndex 目标索引（不含）
      */
     private void prefillMissingValues(int startIndex, int targetIndex) {
         Map<RecursiveCachedIndicator<?>, Integer> depthByIndicator = PREFILL_DEPTH.get();
         Integer depth = depthByIndicator.get(this);
         if (depth != null && depth > 0) {
-            // Already in a prefill for this indicator on this thread; skip to avoid
-            // infinite recursion
+            // 此主题上该指标的预填充数据已存在；跳过此步骤以避免无限递归。
             return;
         }
 
-        // Increment depth first, then wrap ALL subsequent operations in try-finally
-        // to guarantee cleanup even if prefillUntil throws an exception
+        // 首先增加深度，然后将所有后续操作放在 try-finally 中，以确保即使 prefillUntil 抛出异常也能进行清理工作。
         int newDepth = (depth == null ? 0 : depth) + 1;
         depthByIndicator.put(this, newDepth);
         try {
-            // Use the cache's prefillUntil to compute values iteratively
-            // under a single write lock
+            // 使用缓存的 prefillUntil 在单个写锁下迭代计算数值
             int from = startIndex;
             while (from < targetIndex) {
                 try {
@@ -181,19 +160,16 @@ public abstract class RecursiveCachedIndicator<T> extends CachedIndicator<T> {
                 }
             }
 
-            // Ensure highestResultIndex reflects the cache without regressing if
-            // another thread advanced it further (e.g., last-bar caching).
+            // 确保当另一个线程进一步推进 highestResultIndex 的缓存时，该缓存不会后退（例如，最后一帧的缓存）。
             updateHighestResultIndex(getCache().getHighestResultIndex());
         } finally {
-            // Cleanup: decrement depth and remove if zero
+            // 清理步骤：减少深度，如果深度为零则删除。
             cleanupPrefillDepth(depthByIndicator);
         }
     }
 
     /**
-     * Cleans up the prefill depth tracking for this indicator on the current
-     * thread. Removes the ThreadLocal value entirely when no indicators have active
-     * prefills.
+     * 清理当前线程中该指标的预填充深度跟踪。当没有指标有活跃的预填充时，完全移除 ThreadLocal 值。
      */
     private void cleanupPrefillDepth(Map<RecursiveCachedIndicator<?>, Integer> depthByIndicator) {
         Integer currentDepth = depthByIndicator.get(this);
@@ -203,8 +179,7 @@ public abstract class RecursiveCachedIndicator<T> extends CachedIndicator<T> {
             depthByIndicator.put(this, currentDepth - 1);
         }
 
-        // Clean up ThreadLocal entirely when no indicators have active prefills
-        // to prevent memory leaks in long-lived threads
+        // 当没有指标有活跃的预填充时，完全清理 ThreadLocal，以防止在长寿命线程中出现内存泄漏
         if (depthByIndicator.isEmpty()) {
             PREFILL_DEPTH.remove();
         }

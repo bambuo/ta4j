@@ -40,17 +40,15 @@ final class JniCudaNativeBridge implements CudaNativeBridge {
         if (payload == null || payload.isBlank()) {
             return new CudaProbeResult(false, "", 0, 0, 0L, 0L, 0, 0, "CUDA probe returned no metadata");
         }
-        // Fixed trailing layout: major|minor|free|total|driver|runtime|detail.
-        // Anchor the trailing fields from the end so a '|' inside the device
-        // name cannot shift the numeric fields.
+        // 固定尾随布局：主要部分|次要部分|自由部分|总计|驱动程序|运行时间|详细信息。
+        // 将末尾的字段固定住，这样设备名称中的“|”符号就不会影响数字字段的位置。
         String[] fields = payload.split("\\|", -1);
         if (fields.length < 9) {
             return new CudaProbeResult(false, "", 0, 0, 0L, 0L, 0, 0, "Malformed CUDA probe metadata");
         }
         int tail = fields.length - 7;
         if (!"OK".equals(fields[0])) {
-            // Native failure payloads leave the numeric fields empty; the last
-            // field carries the actionable detail and must be surfaced as-is.
+            // 原生失败负载会让数字字段为空；最后一个字段包含可操作的详细信息，必须原样呈现。
             return new CudaProbeResult(false, String.join("|", Arrays.copyOfRange(fields, 1, tail)), 0, 0, 0L, 0L, 0, 0,
                     fields[fields.length - 1]);
         }

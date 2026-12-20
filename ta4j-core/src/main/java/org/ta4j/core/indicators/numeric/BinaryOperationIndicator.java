@@ -12,27 +12,26 @@ import java.util.List;
 import java.util.function.BinaryOperator;
 
 /**
- * Objects of this class defer evaluation of an arithmetic operation.
+ * 此类对象会延迟算术运算的评估。
  *
  * <p>
- * This is a lightweight, non-cached implementation for binary operations
- * between two indicators.
+ * 这是一种轻量级、非缓存的实现方式，用于两个指标之间的二元运算。
  */
 public class BinaryOperationIndicator implements Indicator<Num> {
 
     /**
-     * Enumeration of supported binary operations.
+     * 支持的二元运算的枚举。
      */
     public enum Operation {
         PLUS, MINUS, MULTIPLY, DIVIDE, MIN, MAX
     }
 
     /**
-     * Returns an {@code Indicator} whose value is {@code (left + right)}.
+     * 返回一个 {@code Indicator}，其值为 {@code (left + right)}。
      *
-     * @param left  the left operand Indicator
-     * @param right the right operand Indicator
-     * @return {@code left + right}, rounded as necessary
+     * @param left  左操作数指标
+     * @param right 右侧操作数指标
+     * @return {@code left + right}，如有必要则进行四舍五入处理
      * @see Num#plus
      */
     public static BinaryOperationIndicator sum(final Indicator<Num> left, final Indicator<Num> right) {
@@ -40,11 +39,11 @@ public class BinaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns an {@code Indicator} whose value is {@code (left - right)}.
+     * 返回一个 {@code Indicator}，其值为 {@code (left - right)}。
      *
-     * @param left  the left operand Indicator
-     * @param right the right operand Indicator
-     * @return {@code left - right}, rounded as necessary
+     * @param left  左操作数指标
+     * @param right 右侧操作数指标
+     * @return {@code left - right}，如有必要则进行四舍五入处理
      * @see Num#minus
      */
     public static BinaryOperationIndicator difference(final Indicator<Num> left, final Indicator<Num> right) {
@@ -52,11 +51,11 @@ public class BinaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns an {@code Indicator} whose value is {@code (left * right)}.
+     * 返回一个 {@code Indicator}，其值为 {@code (left * right)}。
      *
-     * @param left  the left operand Indicator
-     * @param right the right operand Indicator
-     * @return {@code left * right}, rounded as necessary
+     * @param left  左操作数指标
+     * @param right 右侧操作数指标
+     * @return {@code left * right}，如有必要则进行四舍五入处理
      * @see Num#multipliedBy
      */
     public static BinaryOperationIndicator product(final Indicator<Num> left, final Indicator<Num> right) {
@@ -64,11 +63,11 @@ public class BinaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns an {@code Indicator} whose value is {@code (left / right)}.
+     * 返回一个 {@code Indicator}，其值为 {@code (left / right)}。
      *
-     * @param left  the left operand Indicator
-     * @param right the right operand Indicator
-     * @return {@code left / right}, rounded as necessary
+     * @param left  左操作数指标
+     * @param right 右侧操作数指标
+     * @return {@code left / right}，如有必要则进行四舍五入处理
      * @see Num#dividedBy
      */
     public static BinaryOperationIndicator quotient(final Indicator<Num> left, final Indicator<Num> right) {
@@ -76,13 +75,12 @@ public class BinaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns the minimum of {@code left} and {@code right} as an
-     * {@code Indicator}.
+     * 返回 {@code left} 和 {@code right} 中的最小值，结果以 {@code Indicator} 的形式呈现。
      *
-     * @param left  the left operand Indicator
-     * @param right the right operand Indicator
-     * @return the {@code Indicator} whose value is the smaller of {@code left} and
-     *         {@code right}. If they are equal, {@code left} is returned.
+     * @param left  左操作数指标
+     * @param right 右侧操作数指标
+     * @return {@code Indicator} 的值等于 {@code left} 和 {@code right} 中较小的一个。如果它们相等，则返回
+     *         {@code left}。
      * @see Num#min
      */
     public static BinaryOperationIndicator min(final Indicator<Num> left, final Indicator<Num> right) {
@@ -90,27 +88,26 @@ public class BinaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns the maximum of {@code left} and {@code right} as an
-     * {@code Indicator}.
+     * 返回 {@code left} 和 {@code right} 中的最大值，结果以 {@code Indicator} 表示。
      *
-     * @param left  the left operand Indicator
-     * @param right the right operand Indicator
-     * @return the {@code Indicator} whose value is the greater of {@code left} and
-     *         {@code right}. If they are equal, {@code left} is returned.
+     * @param left  左操作数指标
+     * @param right 右侧操作数指标
+     * @return {@code Indicator} 的值等于 {@code left} 和 {@code right} 中较大的一个。如果它们相等，则返回
+     *         {@code left}。
      * @see Num#max
      */
     public static BinaryOperationIndicator max(final Indicator<Num> left, final Indicator<Num> right) {
         return new BinaryOperationIndicator(Operation.MAX, left, right);
     }
 
-    // Overloaded methods for operations with constants
+    // 用于处理常量的重载方法
 
     /**
-     * Returns an {@code Indicator} whose value is {@code (indicator + addend)}.
+     * 返回一个 {@code Indicator}，其值为 {@code (indicator + addend)}。
      *
-     * @param indicator the indicator
-     * @param addend    the coefficient to add
-     * @return {@code indicator + addend}, rounded as necessary
+     * @param indicator 指标
+     * @param addend    要添加的系数
+     * @return {@code indicator + addend}，如有必要则进行四舍五入处理
      */
     public static BinaryOperationIndicator sum(final Indicator<Num> indicator, final Number addend) {
         final var constantIndicator = new ConstantIndicator<>(indicator.getBarSeries(),
@@ -119,11 +116,11 @@ public class BinaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns an {@code Indicator} whose value is {@code (indicator - subtrahend)}.
+     * 返回一个 {@code Indicator}，其值为 {@code (indicator - subtrahend)}。
      *
-     * @param indicator  the indicator
-     * @param subtrahend the subtrahend to subtract
-     * @return {@code indicator - subtrahend}, rounded as necessary
+     * @param indicator  指标
+     * @param subtrahend 被减数用于减法
+     * @return {@code indicator - subtrahend}，如有必要则进行四舍五入处理
      */
     public static BinaryOperationIndicator difference(final Indicator<Num> indicator, final Number subtrahend) {
         final var constantIndicator = new ConstantIndicator<>(indicator.getBarSeries(),
@@ -132,12 +129,11 @@ public class BinaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns an {@code Indicator} whose value is
-     * {@code (indicator * coefficient)}.
+     * 返回一个 {@code Indicator}，其值为 {@code (indicator * coefficient)}。
      *
-     * @param indicator   the indicator
-     * @param coefficient the coefficient to multiply by
-     * @return {@code indicator * coefficient}, rounded as necessary
+     * @param indicator   指标
+     * @param coefficient 需要乘以的系数
+     * @return {@code indicator * coefficient}，如有必要则进行四舍五入处理
      */
     public static BinaryOperationIndicator product(final Indicator<Num> indicator, final Number coefficient) {
         final var constantIndicator = new ConstantIndicator<>(indicator.getBarSeries(),
@@ -146,12 +142,11 @@ public class BinaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns an {@code Indicator} whose value is
-     * {@code (indicator / coefficient)}.
+     * 返回一个 {@code Indicator}，其值为 {@code (indicator / coefficient)}。
      *
-     * @param indicator   the indicator
-     * @param coefficient the coefficient to divide by
-     * @return {@code indicator / coefficient}, rounded as necessary
+     * @param indicator   指标
+     * @param coefficient 需要除以的系数
+     * @return {@code indicator / coefficient}，如有必要则进行四舍五入处理
      */
     public static BinaryOperationIndicator quotient(final Indicator<Num> indicator, final Number coefficient) {
         final var constantIndicator = new ConstantIndicator<>(indicator.getBarSeries(),
@@ -160,14 +155,12 @@ public class BinaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns the minimum of {@code indicator} and {@code constant} as an
-     * {@code Indicator}.
+     * 返回 {@code indicator} 和 {@code constant} 中的最小值，结果以 {@code Indicator} 的形式呈现。
      *
-     * @param indicator the indicator
-     * @param constant  the constant to compare with
-     * @return the {@code Indicator} whose value is the smaller of {@code indicator}
-     *         and {@code constant}. If they are equal, {@code indicator} is
-     *         returned.
+     * @param indicator 指标
+     * @param constant  需要比较的常数
+     * @return {@code Indicator} 的值等于 {@code indicator} 和 {@code constant}
+     *         中较小的一个。如果它们相等，则返回 {@code indicator}。
      */
     public static BinaryOperationIndicator min(final Indicator<Num> indicator, final Number constant) {
         final var constantIndicator = new ConstantIndicator<>(indicator.getBarSeries(),
@@ -176,14 +169,12 @@ public class BinaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns the maximum of {@code indicator} and {@code constant} as an
-     * {@code Indicator}.
+     * 返回 {@code indicator} 和 {@code constant} 中的最大值，结果以 {@code Indicator} 表示。
      *
-     * @param indicator the indicator
-     * @param constant  the constant to compare with
-     * @return the {@code Indicator} whose value is the greater of {@code indicator}
-     *         and {@code constant}. If they are equal, {@code indicator} is
-     *         returned.
+     * @param indicator 指标
+     * @param constant  需要比较的常数
+     * @return {@code Indicator} 的值等于 {@code indicator} 和 {@code constant}
+     *         中较大的一个。如果它们相等，则返回 {@code indicator}。
      */
     public static BinaryOperationIndicator max(final Indicator<Num> indicator, final Number constant) {
         final var constantIndicator = new ConstantIndicator<>(indicator.getBarSeries(),
@@ -197,11 +188,11 @@ public class BinaryOperationIndicator implements Indicator<Num> {
     private final Indicator<Num> right;
 
     /**
-     * Constructor for serialization support.
+     * 用于序列化的构造方法。
      *
-     * @param operation the operation type
-     * @param left      the left operand indicator
-     * @param right     the right operand indicator
+     * @param operation 操作类型
+     * @param left      左操作数指标
+     * @param right     右侧操作数指标
      */
     public BinaryOperationIndicator(final Operation operation, final Indicator<Num> left, final Indicator<Num> right) {
         this(validatedConfig(operation, left, right));
@@ -255,7 +246,7 @@ public class BinaryOperationIndicator implements Indicator<Num> {
 
     @Override
     public BarSeries getBarSeries() {
-        return left.getBarSeries(); // Both indicators share the same series (validated in constructor)
+        return left.getBarSeries(); // 两个指标使用相同的系列（在构造方法中已验证）
     }
 
     private record Config(Operation operation, BinaryOperator<Num> operator, Indicator<Num> left,

@@ -54,16 +54,15 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
         CumulativePnL pnl = new CumulativePnL(series, record, EquityCurveMode.MARK_TO_MARKET,
                 OpenPositionHandling.MARK_TO_MARKET);
 
-        // The append inside the lease evicts the entry bar: the window is [1, 2]
-        // and the entry is valued at the window's first close (2.5), so P&L is 0
-        // at index 1 and 3.5 - 2.5 at index 2.
+        // 在租赁中，追加操作会移除该条目对应的K 线：该窗口为[1, 2]，而该条目的价值等于窗口的第一个关闭价格（2.5）。因此，在索引 1 处损益为 0，在索引
+        // 2 处为 3.5 - 2.5。
         assertEquals(1, pnl.getBeginIndex());
         assertNumEquals(numFactory.zero(), pnl.getValue(1));
         assertNumEquals(numFactory.numOf(3.5d).minus(numFactory.numOf(2.5d)), pnl.getValue(2));
         List<Num> materialized = pnl.stream().toList();
         series.barBuilder().closePrice(4.5d).add();
-        // A rebased or recomputed curve over [2, 3] would read 0 and 4.5 - 3.5;
-        // the materialized one keeps its values.
+        // 在[2, 3]区间重新设定或重新计算的曲线将显示为 0 和 4.5 - 3.5；
+        // 已实化的部分保持其数值不变。
         assertEquals(materialized, pnl.stream().toList());
         assertEquals(List.of(numFactory.zero(), numFactory.numOf(3.5d).minus(numFactory.numOf(2.5d))),
                 pnl.stream().toList());
@@ -101,9 +100,8 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
 
     @Test
     public void valuesPreWindowEntryAtFirstRetainedClose() {
-        // A rolling window capped at two bars evicts the entry bar (close 30):
-        // the window is credited only with the move from its first close (40),
-        // so its first level is zero and the exit adds 50 - 40, not 50 - 30.
+        // 一个以两根 K 线为限的滚动窗口会移除进入窗口中的第一根 K 线（收盘 30）。
+        // 该窗口仅包含从首次关闭时（40）开始的涨幅，因此其初始水平为零，而平仓后增加的数量为 50 - 40，而不是 50 - 30。
         BarSeries rolling = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         rolling.setMaximumBarCount(2);
         rolling.barBuilder().closePrice(30d).add();
@@ -132,7 +130,7 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
         CumulativePnL retained = new CumulativePnL(series, record);
 
         assertEquals(2, retained.getBeginIndex());
-        // The first trade closed before the window: its 10 enters the window.
+        // 第一个交易在窗口关闭前结束：其第 10 位数据进入了窗口。
         assertNumEquals(10, retained.getBaselineValue());
         assertNumEquals(10, retained.getValue(2));
         assertNumEquals(fullHistory.getValue(3), retained.getValue(3));
@@ -306,7 +304,7 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
 
         CumulativePnL pnl = new CumulativePnL(rolling, record, EquityCurveMode.MARK_TO_MARKET);
 
-        // Carry of 4/3 per bar; the window basis already includes 8/3.
+        // 每根 K 线包含 4/3 的持仓变化；窗口基础已包含 8/3。
         Num averageCost = numFactory.numOf(4d).dividedBy(numFactory.numOf(3));
         assertNumEquals(numFactory.zero(), pnl.getValue(2), 1e-12);
         Num expectedNext = numFactory.numOf(10d).minus(averageCost);
@@ -347,7 +345,7 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
 
         CumulativePnL pnl = new CumulativePnL(rolling, record, EquityCurveMode.MARK_TO_MARKET);
 
-        // One unit of carry per bar, measured from the window basis.
+        // 每根 K 线对应一个单位的数据，以窗口为基础进行衡量。
         assertEquals(2, rolling.getBeginIndex());
         assertNumEquals(numFactory.zero(), pnl.getValue(2), 1e-12);
         assertNumEquals(numFactory.numOf(-1d), pnl.getValue(3), 1e-12);
@@ -356,10 +354,8 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
 
     @Test
     public void exitAtFirstRetainedIndexIsNotDoubleCounted() {
-        // endIndex == seriesBegin: the pre-window entry is valued at that bar's
-        // close (40) and the exit fills at 45, so the level is 45 - 40, added
-        // once at the exit and carried, not once as a mark and again as the
-        // exit delta.
+        // endIndex == seriesBegin：窗口前的进入操作在那一根 K 线上的价值
+        // 关闭（40）后，平仓的成交价在 45，所以水平是 45 - 40，加一次作为标记，再加一次作为平仓的 delta。
         BarSeries rolling = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         rolling.setMaximumBarCount(2);
         rolling.barBuilder().closePrice(30d).add();
@@ -379,8 +375,8 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(100d, 110d, 99d, 121d, 110d, 132d)
                 .build();
-        // Oracle: with no holding cost, a long entered before the window earns
-        // the same P&L in it as one bought at the window's first close (121).
+        // Oracle：无需持仓成本，在窗口之前进入的多头持仓将获得收益。
+        // 与在窗口首次关闭时买入的投资者所持有的相同损益（121）。
         TradingRecord predating = new BaseTradingRecord(Trade.buyAt(1, series), Trade.sellAt(4, series));
         TradingRecord atStart = new BaseTradingRecord(Trade.buyAt(3, series), Trade.sellAt(4, series));
         series.setMaximumBarCount(3);
@@ -407,9 +403,8 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
 
         CumulativePnL pnl = new CumulativePnL(series, record, EquityCurveMode.MARK_TO_MARKET);
 
-        // Borrowing 1% of 100 per bar is 1 per bar. The window [3, 5] values the
-        // short at 100 + 2 (carry accrued by index 3); the marks owe 103 and 104,
-        // so P&L is 0, -1, -2: only the in-window carry, not the 4 since entry.
+        // 每根 K 线借入 1%的 100，即每根 K 线为 1。窗口[3, 5]的值表示……
+        // 以 100 + 2 表示指数 3 带来的进位；标记所欠的金额为 103 和 104，因此利润分别为 0、-1、-2：仅指窗口内的进位，不包括开仓时的 4。
         assertEquals(3, series.getBeginIndex());
         assertNumEquals(numFactory.zero(), pnl.getValue(3), 1e-12);
         assertNumEquals(numFactory.numOf(-1d), pnl.getValue(4), 1e-12);
@@ -425,8 +420,8 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
         CumulativePnL realized = new CumulativePnL(rolling, record, EquityCurveMode.REALIZED);
         CumulativePnL markToMarket = new CumulativePnL(rolling, record, EquityCurveMode.MARK_TO_MARKET);
 
-        // Realized P&L is proceeds less the 30 cost basis, booked at the exit;
-        // mark-to-market credits the window only with 50 - 40.
+        // 实现的净利润为收益减去 30 倍的成本基础，在平仓时记录；
+        // 按市值计价时，仅对窗口进行 50 - 40 的扣减。
         assertEquals(1, rolling.getBeginIndex());
         assertNumEquals(0, realized.getValue(1));
         assertNumEquals(20, realized.getValue(2));
@@ -679,8 +674,7 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10d, 11d, 12d, 13d, 14d, 15d)
                 .build();
-        // LIFO matching closes the newest lot first: exit at 5 precedes exit
-        // at 3 in the positions list even though 3 < 5.
+        // 先进先出匹配规则会先关闭最新的单笔交易：在持仓列表中，即使 3 < 5，5 的平仓操作也会优先于 3 的平仓操作。
         BaseTradingRecord record = new BaseTradingRecord(TradeType.BUY, ExecutionMatchPolicy.LIFO, new ZeroCostModel(),
                 new ZeroCostModel(), null, null);
         record.operate(new BaseTrade(0, Instant.EPOCH, series.getBar(0).getClosePrice(), numFactory.one(), null,
@@ -712,8 +706,8 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
         TradingRecord recordB = closedPositionRecord(series, 3, 5);
 
         for (EquityCurveMode mode : EquityCurveMode.values()) {
-            // Reference: every position composed through the per-position
-            // recipe onto one shared curve.
+            // 参考：通过每个持仓组合而成的每个持仓
+            // 将信息绘制在一条共享的曲线上。
             CumulativePnL reference = new CumulativePnL(series, new BaseTradingRecord(), mode,
                     OpenPositionHandling.IGNORE);
             for (Position position : recordA.getPositions()) {
@@ -728,7 +722,7 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
             reused.calculate(recordA, series.getEndIndex(), OpenPositionHandling.IGNORE);
             Num valueAfterFirst = reused.getValue(4);
 
-            // Calculating an empty record must not reset prior curve data.
+            // 计算空记录时，不得重置之前的曲线数据。
             reused.calculate(new BaseTradingRecord(), series.getEndIndex(), OpenPositionHandling.IGNORE);
             assertNumEquals(valueAfterFirst, reused.getValue(4));
 
@@ -741,11 +735,7 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
 
     @Test
     public void repeatedCalculatePreservesPerPositionArithmeticOrder() {
-        // These prices produce deltas whose running sums exceed the decimal
-        // precision, which exposes addition-order differences: composing the
-        // combined exit delta of a multi-position record onto an already-
-        // materialized curve in one step can round to a different last digit than
-        // applying each position successively.
+        // 这些价格产生的差额总和超过了小数精度，这导致了加法顺序的差异：将多个持仓的记录组合后的平仓差额，在一步内完成，其最后一位数字可能会与逐个执行每个持仓时的最后一位数字不同。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(DecimalNumFactory.getInstance())
                 .withData(31.12345678901234d, 37.98765432109876d, 41.13579111357911d, 43.2468101224681d,
                         47.36912151836912d, 53.4851620485162d, 59.61723429617234d, 61.73935654739356d)
@@ -907,7 +897,7 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
 
         CumulativePnL pnl = new CumulativePnL(series, tradingRecord);
 
-        // Marked at the last window close (20 - 10), not at the later exit (30 - 10).
+        // 标记在最后一个窗口关闭时（20 - 10），而不是在之后的平仓时（30 - 10）。
         assertNumEquals(10, pnl.getValue(1));
         assertEquals(List.of(numFactory.zero(), numFactory.numOf(10)), pnl.stream().toList());
         assertEquals(1, pnl.getEndIndex());
@@ -941,8 +931,7 @@ public class CumulativePnLTest extends AbstractIndicatorTest<org.ta4j.core.Indic
                         .build());
         Position later = new Position(Trade.buyAt(0, series), Trade.sellAt(2, series));
 
-        // The curve holds values from the captured bars; pricing a new position
-        // from the replaced bar would mix two bar histories.
+        // 该曲线包含了从捕获的 K 线数据中提取的值；根据被替换的 K 线数据来定价新的持仓，会混合两种 K 线历史数据。
         assertThrows(ConcurrentModificationException.class, () -> curve.calculatePosition(later, 2));
     }
 

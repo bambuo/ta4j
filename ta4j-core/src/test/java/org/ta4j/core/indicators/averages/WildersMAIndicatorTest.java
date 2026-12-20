@@ -26,8 +26,7 @@ public class WildersMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>
     public void testCalculateWildersWithAAPL() {
 
         /*
-         * Retrieved data from TradingView using AAPL and
-         * "WILDER'S Moving Average by KivanceOzbilgic"
+         * 从 TradingView 获取的数据，使用 AAPL 和"WILDER'S Moving Average by KivanceOzbilgic"进行筛选
          */
 
         BarSeries data = new MockBarSeriesBuilder().withNumFactory(numFactory)
@@ -141,9 +140,8 @@ public class WildersMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>
                 227.350537908822, 227.127642343906, 226.984239319341, 227.072507939388, 226.924471658003,
                 227.002723682432, 227.093957705115, 227.230103583321 };
 
-        // skip the first 148 due to inaccuracies of the Wilder's calculation
-        // See WildersMAIndicator.java javaDoc
-        // @ element 149 the data starts to stabilize to 0.0001d
+        // 由于 Wilder 的计算存在不准确之处，因此跳过前 148 个条目。详见 WildersMAIndicator.java javaDoc。
+        // 从第 149 个元素开始，数据稳定在 0.0001d 精度范围内
         for (int i = 149; i < data.getBarCount(); i++) {
             assertNumEquals(expectedDoubles[i], wildersMa.getValue(i));
         }
@@ -154,8 +152,7 @@ public class WildersMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>
     public void testCalculateWildersWithNQ() {
 
         /*
-         * Retrieved data from TradingView using NQ and
-         * "WILDER'S Moving Average by KivanceOzbilgic"
+         * 从 TradingView 获取的数据，使用 NQ 和“WILDER'S 移动平均线”通过 KivanceOzbilgic 进行数据处理。
          */
 
         BarSeries data = new MockBarSeriesBuilder().withNumFactory(numFactory)
@@ -386,9 +383,8 @@ public class WildersMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>
 
         };
 
-        // skip the first 100 due to inaccuracies of the Wilder's calculation
-        // See WildersMAIndicator.java javaDoc
-        // @ element 101 the data starts to stabilize to 0.0001d
+        // 由于 Wilder 的计算存在不准确之处，因此跳过前 100 个。详见 WildersMAIndicator.java javaDoc。
+        // 从第 101 个元素开始，数据稳定在 0.0001d 精度范围内
         for (int i = 101; i < data.getBarCount(); i++) {
             assertNumEquals(expectedDoubles[i], wildersMa.getValue(i));
         }
@@ -426,15 +422,15 @@ public class WildersMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>
 
             series.setMaximumBarCount(3);
 
-            // Retained values are full-history values (#1666) and are kept.
+            // 保留的数值为全历史数据（编号 1666），并被保留下来。
             WildersMAIndicator reference = new WildersMAIndicator(new ClosePriceIndicator(unbounded), 3);
             for (int i = 3; i <= 5; i++) {
                 assertNumEquals(reference.getValue(i), indicator.getValue(i));
             }
-            // A removed index maps to the first available bar's retained value.
+            // 一个已删除的索引对应着第一个可用的 K 线的保留值。
             assertNumEquals(indicator.getValue(3), indicator.getValue(2));
 
-            // Without cached predecessors the chain seeds at the retained [4, 5, 6].
+            // 在没有缓存的前身的情况下，保留的[4, 5, 6]链种子。
             WildersMAIndicator fresh = new WildersMAIndicator(new ClosePriceIndicator(series), 3);
             assertNumEquals(4, fresh.getValue(3));
             assertNumEquals(5, fresh.getValue(5));
@@ -448,9 +444,7 @@ public class WildersMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>
         TraceTestLogger capture = new TraceTestLogger();
         capture.open();
         try {
-            // Initialization is counted from where the recursion was seeded, so with a
-            // window of barCount + 1 every appended bar continues the recursion instead
-            // of re-entering the retained-head initialization.
+            // 初始化是从递归开始的起点进行计算的，因此，在 barCount+1 的窗口内，每个新增的 K 线会继续递归过程，而不是重新进入保留头部的初始化阶段。
             BarSeries moving = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
             moving.setMaximumBarCount(4);
             BarSeries unbounded = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
@@ -474,7 +468,7 @@ public class WildersMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>
 
         assertTrue(indicator.getValue(0).isNaN());
 
-        // The empty-series read must not leave a value that later appends reuse.
+        // 空系列读取操作不得留下后续会再次使用的数值。
         WildersMAIndicator reference = new WildersMAIndicator(new ClosePriceIndicator(unbounded), 3);
         for (int i = 0; i < 5; i++) {
             series.barBuilder().closePrice(10 + 2 * i).add();

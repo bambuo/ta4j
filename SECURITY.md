@@ -1,38 +1,38 @@
-# Security Policy
+# 安全政策
 
-ta4j is a Java 21+ library. Most risk appears when it is embedded in larger systems. **JSON strategy/indicator restore** and **Java (de)serialization of bar series** require safe handling of untrusted inputs.
+ta4j 是一个 Java 库（当前分支要求 Java 25 或更高版本）。风险大多出现在集成到大型系统后。**从 JSON 还原策略或指标**以及**使用 Java 序列化或反序列化 K 线序列**时，须妥善处理不可信输入。
 
-## Reporting a vulnerability
+## 报告漏洞
 
-**Do not open a public GitHub Issue for security-sensitive reports.**
+**涉及安全敏感信息时，请勿创建公开的 GitHub 议题。**
 
-- **Preferred:** [Report a vulnerability](https://github.com/ta4j/ta4j/security) (GitHub private reporting).
-- **Fallback:** Open a **draft** GitHub Discussion with minimal contact details and ask maintainers to move it to a private channel.
+- 优先使用 GitHub 的[私密漏洞报告功能](https://github.com/ta4j/ta4j/security)。
+- 若无法使用该功能，可创建 GitHub Discussion **草稿**，只提供必要的联系方式，请维护者转到私密渠道沟通。
 
-Include: affected module(s) and version(s), Java runtime, minimal reproduction (snippet or test), impact and preconditions, and optional mitigation ideas. A deterministic unit test speeds things up.
+请提供受影响的模块及版本、Java 运行环境、最小复现用例（代码片段或测试）、影响和触发条件，也可附上缓解建议。能稳定复现问题的单元测试有助于加快处理。
 
-## Supported versions
+## 支持的版本
 
-- **Supported:** latest stable release and `master` (snapshot). Security fixes ship from `master` into the next release.
-- **Best-effort:** older releases (no release branches; upgrade recommended).
-- **Unsupported:** archived or unmaintained forks.
+- **正式支持**　最新稳定版和 `master`（快照版）。安全修复先合入 `master`，随后纳入下一次发布。
+- **尽力支持**　旧版本。项目不维护独立的发布分支，建议升级。
+- **不再支持**　已归档或无人维护的派生仓库。
 
-## Scope
+## 受理范围
 
-**In scope:** unsafe deserialization / gadget chains, DoS or resource exhaustion, data exposure or integrity violations, supply-chain or build issues, vulnerabilities in `ta4j-examples`.
+**受理**　不安全的反序列化及相关利用链、拒绝服务或资源耗尽、数据泄露或完整性受损、供应链或构建问题，以及 `ta4j-examples` 中的漏洞。
 
-**Out of scope:** purely mathematical bugs with no security impact, trading performance claims, “my bot lost money” unless due to an exploitable integrity issue. Unsure? Report privately; maintainers will triage.
+**不受理**　没有安全影响的纯数学错误、交易绩效主张，以及与可利用的数据完整性问题无关的交易机器人亏损。若无法确定，请私下报告，由维护者判断。
 
-## Guidance for users
+## 用户建议
 
-- **Do not deserialize untrusted data.** Avoid Java serialization for user-supplied payloads; if you must, use strong input controls and prefer JSON restore with strict validation.
-- **Treat strategy/indicator JSON as untrusted:** validate types, bound parameters and bar count, enforce compute limits.
-- **Cap compute:** limit max bars per request, avoid unbounded caches keyed by user input, use timeouts around backtests.
+- **不要反序列化不可信数据。** 避免对用户提交的数据使用 Java 序列化。如确有必要，须严格控制输入，并优先选择经过严格验证的 JSON 还原方式。
+- **将策略和指标 JSON 视为不可信输入。** 验证类型、限定参数范围和 K 线数量，并强制执行计算资源限制。
+- **限制计算开销。** 限制每次请求的 K 线数量，避免以用户输入为键建立无限增长的缓存，并为回测设置超时。
 
-## Process
+## 处理流程
 
-We aim to acknowledge within 7 days, fix on `master` with tests, then release and publish a Security Advisory (and CVE if appropriate). Default target: ≤90 days to public disclosure; critical issues may be accelerated.
+我们力争在 7 天内确认收到报告，在 `master` 上完成修复并添加测试，随后发布新版本和安全公告，必要时一并发布 CVE。通常以 90 天内公开披露为目标，严重问题可能加快处理。
 
-GitHub CodeQL, Dependabot, and dependency submission are in use; they are not a substitute for private disclosure of real vulnerabilities.
+项目已使用 GitHub CodeQL、Dependabot 和依赖项提交功能。发现真实漏洞时仍请私下报告。
 
-No bug bounty. We will credit reporters in advisories if you want (tell us your preferred name/handle).
+项目不设漏洞赏金。如果希望在公告中署名，请告知我们你希望使用的姓名或账号。

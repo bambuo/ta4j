@@ -4,29 +4,28 @@
 package org.ta4j.core.analysis.elliott;
 
 /**
- * Explicit outcomes of experimental topology recognition.
+ * 实验性拓扑识别的明确结果。
  *
  * <p>
- * All states are first-class analytical results: the engine never forces a
- * count, and both {@code NO_MATCH} and {@code AMBIGUOUS} are valid answers.
+ * 所有状态都是一流的分析结果：引擎不会强制进行计数，{@code NO_MATCH} 和 {@code AMBIGUOUS} 都是有效的答案。
  */
 enum TopologyStatus {
 
-    /** Too few confirmed pivots to attempt the requested grammar. */
+    /** 尝试所要求的语法时，确认的枢轴点数量不足。 */
     INSUFFICIENT_HISTORY,
 
-    /** Enough history existed, but no candidate satisfied the grammar. */
+    /** 有足够的历史数据，但没有任何候选指标满足语法要求。 */
     NO_MATCH,
 
-    /** A partial prefix of the grammar is present but incomplete. */
+    /** 该语法的部分前缀存在，但不完整。 */
     FORMING,
 
-    /** Exactly one candidate satisfies the grammar under the tie policy. */
+    /** 恰好有一个候选者符合在平局政策下的语法规则。 */
     COMPLETE,
 
-    /** Bounded candidates remain materially tied under the tie policy. */
+    /** 受限制的候选指标在约束政策下仍然受到实质性约束。 */
     AMBIGUOUS,
 
-    /** A previously complete structure was violated by later confirmed pivots. */
+    /** 之前已完成的架构被后续的确认枢轴点所破坏。 */
     INVALIDATED
 }

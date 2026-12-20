@@ -11,27 +11,24 @@ import org.ta4j.core.criteria.AbstractAnalysisCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Standard deviation criterion.
+ * 标准差分析指标。
  *
  * <p>
- * Calculates the standard deviation for a Criterion.
+ * 计算分析指标的标准差。
  */
 public class StandardDeviationCriterion extends AbstractAnalysisCriterion {
 
     /**
-     * If true, then the lower the criterion value the better, otherwise the higher
-     * the criterion value the better. This property is only used for
-     * {@link #betterThan(Num, Num)}.
+     * 如果为真，则指标值越低越好；反之，指标值越高越好。此属性仅用于 {@link #betterThan(Num, Num)}。
      */
     private final boolean lessIsBetter;
 
     private final VarianceCriterion varianceCriterion;
 
     /**
-     * Constructor with {@link #lessIsBetter} = false.
+     * 构造方法，其中 {@link #lessIsBetter} = false。
      *
-     * @param criterion the criterion from which the "standard deviation" is
-     *                  calculated
+     * @param criterion 计算“标准差”的分析指标
      */
     public StandardDeviationCriterion(AnalysisCriterion criterion) {
         this.varianceCriterion = new VarianceCriterion(criterion);
@@ -39,11 +36,10 @@ public class StandardDeviationCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param criterion    the criterion from which the "standard deviation" is
-     *                     calculated
-     * @param lessIsBetter the {@link #lessIsBetter}
+     * @param criterion    计算“标准差”的分析指标
+     * @param lessIsBetter {@link #lessIsBetter}
      */
     public StandardDeviationCriterion(AnalysisCriterion criterion, boolean lessIsBetter) {
         this.varianceCriterion = new VarianceCriterion(criterion);
@@ -64,8 +60,7 @@ public class StandardDeviationCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * If {@link #lessIsBetter} == false, then the lower the criterion value, the
-     * better, otherwise the higher the criterion value the better.
+     * 如果 {@link #lessIsBetter} == false，那么指标值越低越好；反之，指标值越高越好。
      */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {

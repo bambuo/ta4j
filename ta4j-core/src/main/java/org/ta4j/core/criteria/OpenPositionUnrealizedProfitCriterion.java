@@ -13,12 +13,10 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Analysis criterion that returns the unrealized profit/loss for the position
- * active at the end of the effective series or trading-record window.
+ * 分析指标，用于计算在有效交易时段或记录窗口结束时，该持仓的未实现盈亏。
  *
  * <p>
- * Positions exited after the window are treated as open and marked at the last
- * included bar. Returns zero when no position is active at the window end.
+ * 在窗口期间平仓的订单被视为未平仓订单，并标记在最后包含的那根 K 线上。如果在窗口结束时没有活跃订单，则返回零。
  * </p>
  *
  * @since 0.22.2
@@ -48,8 +46,7 @@ public class OpenPositionUnrealizedProfitCriterion extends AbstractAnalysisCrite
     }
 
     /**
-     * Per-lot open positions, so a lot entered after the logical end is excluded on
-     * its own; the aggregated current position keeps the earliest entry.
+     * 每手持仓的未平仓头寸，因此，在逻辑结束之后进入的大量持仓被单独排除在外；累计的当前持仓则保留最早的进入记录。
      */
     static List<Position> openLots(TradingRecord tradingRecord) {
         List<Position> openLots = tradingRecord.getOpenPositions();

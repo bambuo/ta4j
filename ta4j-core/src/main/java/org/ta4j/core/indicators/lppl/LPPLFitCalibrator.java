@@ -31,8 +31,7 @@ final class LPPLFitCalibrator {
     }
 
     /**
-     * Fits the supplied trailing log prices and evaluates the immediately following
-     * log price. The optimizer never receives the evaluated value.
+     * 根据提供的后验对数价格，并计算出紧接着的对数价格。优化器永远不会得到计算出的数值。
      */
     LPPLFit fit(double[] trainingLogPrices, double evaluationLogPrice) {
         int window = trainingLogPrices.length;

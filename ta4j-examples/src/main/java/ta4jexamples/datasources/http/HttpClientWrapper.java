@@ -7,25 +7,22 @@ import java.io.IOException;
 import java.net.http.HttpRequest;
 
 /**
- * Wrapper around {@link java.net.http.HttpClient} to enable easier testing via
- * mocking.
+ * 围绕 {@link java.net.http.HttpClient} 的包装，以便通过模拟测试更方便地进行测试。
  * <p>
- * This wrapper provides a simple interface for HTTP operations that can be
- * easily mocked in unit tests, avoiding the need to mock the final
- * {@link java.net.http.HttpClient} class directly.
+ * 这个包装器提供了一个简单的接口，用于 HTTP 操作，可以在单元测试中轻松地进行模拟，从而无需直接模拟最终的
+ * {@link java.net.http.HttpClient} 类。
  */
 public interface HttpClientWrapper {
 
     /**
-     * Sends the given request using this client, blocking if necessary to get the
-     * response.
+     * 使用此客户端发送给定的请求，在必要时进行阻塞以获取响应。
      *
-     * @param <T>     the response body type
-     * @param request the request
-     * @param handler the response body handler
-     * @return the response wrapper
-     * @throws IOException          if an I/O error occurs when sending or receiving
-     * @throws InterruptedException if the operation is interrupted
+     * @param <T>     响应体类型
+     * @param request 请求
+     * @param handler 响应体处理器
+     * @return 响应包装器
+     * @throws IOException          如果在发送或接收时发生I/O 错误
+     * @throws InterruptedException 如果操作被中断
      */
     <T> HttpResponseWrapper<T> send(HttpRequest request, java.net.http.HttpResponse.BodyHandler<T> handler)
             throws IOException, InterruptedException;

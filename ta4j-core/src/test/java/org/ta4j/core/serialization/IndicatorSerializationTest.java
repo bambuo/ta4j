@@ -71,17 +71,15 @@ public class IndicatorSerializationTest {
         BarSeries series = new MockBarSeriesBuilder().withData(1, 2, 3, 4, 5).build();
         RSIIndicator thirdPartyCollision = new RSIIndicator(series);
 
-        // The simple name resolves to the built-in RSIIndicator, so writing would
-        // emit the built-in type with this class's fields and deserialize as the
-        // wrong indicator: the write must fail instead.
+        // 这个简单名称对应的是内置的
+        // RSIIndicator，因此进行写入操作时，会尝试将内置类型与这个类的字段进行序列化，但结果会是错误的指标，因此写入操作应该会失败。
         IndicatorSerializationException exception = assertThrows(IndicatorSerializationException.class,
                 thirdPartyCollision::toDescriptor);
         assertThat(exception.getMessage()).contains("collides with the built-in simple name: RSIIndicator");
     }
 
     /**
-     * Third-party indicator double whose simple name collides with the built-in
-     * {@code RSIIndicator}.
+     * 第三个第三方指标，其简单名称与内置的 {@code RSIIndicator} 相冲突。
      */
     private static final class RSIIndicator extends CachedIndicator<Num> {
 
@@ -330,34 +328,33 @@ public class IndicatorSerializationTest {
         Indicator<Num> base = new ClosePriceIndicator(series);
         KalmanFilterIndicator indicator = new KalmanFilterIndicator(base, 1e-4, 1e-3);
 
-        // Use the indicator to populate stateful fields (filter and lastProcessedIndex)
+        // 使用指标填充状态字段（过滤和 lastProcessedIndex）
         indicator.getValue(series.getEndIndex());
 
         ComponentDescriptor descriptor = indicator.toDescriptor();
 
-        // Verify the indicator type is correct
+        // 请验证指标类型是否正确
         assertThat(descriptor.getType()).isEqualTo("KalmanFilterIndicator");
 
-        // Verify that transient stateful fields are NOT serialized
+        // 验证瞬态字段不会被序列化
         assertThat(descriptor.getParameters()).doesNotContainKey("lastProcessedIndex");
         assertThat(descriptor.getParameters()).doesNotContainKey("filter");
         assertThat(descriptor.getParameters()).doesNotContainKey("stateIndicator");
 
-        // Dynamic noise is now part of the constructor graph rather than mutable
-        // filter state. Constant-noise constructors serialize through the same graph.
+        // 动态噪声现在成为构造方法的组成部分，而不是可变的过滤状态。具有恒定噪声的构造方法通过相同的图进行序列化。
         assertThat(descriptor.getParameters()).isEmpty();
         assertThat(descriptor.getComponents()).hasSize(3);
         assertThat(descriptor.getComponents().get(1).getType()).isEqualTo("KalmanNoiseIndicator");
         assertThat(descriptor.getComponents().get(2).getType()).isEqualTo("KalmanNoiseIndicator");
 
-        // Verify round-trip deserialization works
+        // 验证往返反序列化功能是否正常工作
         String json = indicator.toJson();
         Indicator<?> reconstructed = Indicator.fromJson(series, json);
 
         assertThat(reconstructed).isInstanceOf(KalmanFilterIndicator.class);
         assertThat(reconstructed.toDescriptor()).isEqualTo(descriptor);
 
-        // Verify the reconstructed indicator produces the same values
+        // 验证重建的指标产生的数值是否相同
         for (int i = series.getBeginIndex(); i <= series.getEndIndex(); i++) {
             assertThat(reconstructed.getValue(i)).isEqualTo(indicator.getValue(i));
         }
@@ -365,9 +362,8 @@ public class IndicatorSerializationTest {
 
     @Test
     public void serializeCircularIndicatorReferenceFailsLoudForUnresolvableType() {
-        // Test-local indicator types cannot be resolved on deserialization. Per the
-        // fail-fast serialization contract, toDescriptor must reject the type before
-        // traversal instead of emitting JSON that can never be read back.
+        // 在反序列化过程中无法解析 Test-local 指标类型。根据严格的序列化契约，toDescriptor
+        // 必须在类型遍历过程中拒绝该类型，而不是输出无法再次读取的 JSON 数据。
         BarSeries series = new MockBarSeriesBuilder().withData(1, 2, 3, 4, 5).build();
         Indicator<Num> base = new ClosePriceIndicator(series);
 
@@ -383,10 +379,7 @@ public class IndicatorSerializationTest {
 
     @Test
     public void serializeSelfReferencingIndicatorFailsLoudForUnresolvableType() {
-        // Same fail-fast contract as above: a self-referencing test-local indicator
-        // is rejected before traversal. The visited-placeholder mechanism remains
-        // defensive for resolvable indicator graphs (first-party indicators cannot
-        // form cycles since children are fixed at construction).
+        // 与上述相同的不容失败的合同：自引用的测试本地指标在遍历前被拒绝。访问占位符机制仍然适用于可解析的指标图（由于子节点在构建时已固定，因此第一方指标无法形成循环）。
         BarSeries series = new MockBarSeriesBuilder().withData(1, 2, 3, 4, 5).build();
         Indicator<Num> base = new ClosePriceIndicator(series);
 
@@ -400,43 +393,33 @@ public class IndicatorSerializationTest {
 
     @Test
     public void deserializeIndicatorWithNoComponents() {
-        // Test that indicators with no child components can be deserialized correctly.
-        // This exercises the code path where components is an empty list, which
-        // exercises
-        // similar defensive logic to the null check in tryInvoke. The null check in
-        // tryInvoke
-        // is defensive programming that protects against a bug or future change, but in
-        // normal
-        // operation components is always initialized as an empty list (never null) when
-        // there
-        // are no child indicators. Since there's no way to pass null components through
-        // the
-        // public API (instantiate always initializes it as new ArrayList<>()), this
-        // test
-        // verifies the related edge case behavior.
+        // 测试没有子组件的指标是否能够正确反序列化。
+        // 这执行了代码路径，其中组件列表为空，这与 tryInvoke 中的空值检查具有类似的防御性逻辑。tryInvoke
+        // 中的空值检查是一种防御性编程，旨在防止错误或未来的变更，但在正常操作中，组件列表总是被初始化为空列表（永远不会为空）。
+        // 没有儿童相关的指标。由于无法通过公共 API 传递空组件（instantiate 总是将其初始化为新的
+        // ArrayList<>()），因此此测试会验证相关的边缘情况。
         BarSeries series = new MockBarSeriesBuilder().withData(1, 2, 3, 4, 5).build();
         Indicator<Num> original = new ClosePriceIndicator(series);
 
-        // Create a descriptor manually with no components (empty list)
+        // 手动创建一个无组件的描述符（空列表）
         ComponentDescriptor descriptor = ComponentDescriptor.builder().withType("ClosePriceIndicator").build();
 
-        // Verify the descriptor has no components
+        // 验证描述符没有组件
         assertThat(descriptor.getComponents()).isEmpty();
 
-        // Deserialize through the public API - this exercises the code path where
-        // components is an empty list (not null, but exercises similar defensive logic)
+        // 通过公共 API 反序列化 - 这执行了组件为空列表时的代码路径（不是因为为 null，而是执行类似的防御逻辑）
         Indicator<?> reconstructed = IndicatorSerialization.fromDescriptor(series, descriptor);
 
-        // Verify the indicator was reconstructed correctly
+        // 验证指标是否被正确重建
         assertThat(reconstructed).isInstanceOf(ClosePriceIndicator.class);
         assertThat(reconstructed.toDescriptor()).isEqualTo(descriptor);
 
-        // Verify it produces the same values
+        // 验证它产生相同的值
         for (int i = series.getBeginIndex(); i <= series.getEndIndex(); i++) {
             assertThat(reconstructed.getValue(i)).isEqualTo(original.getValue(i));
         }
 
-        // Also test via JSON round-trip
+        // 同时通过 JSON 往返方式进行测试
         String json = original.toJson();
         Indicator<?> fromJson = IndicatorSerialization.fromJson(series, json);
         assertThat(fromJson).isInstanceOf(ClosePriceIndicator.class);
@@ -444,9 +427,7 @@ public class IndicatorSerializationTest {
     }
 
     /**
-     * Test indicator class that allows circular references for testing purposes.
-     * This class has a field that can reference another indicator, enabling
-     * circular reference scenarios.
+     * 用于测试目的测试指标类，允许循环引用。 这个类有一个字段，可以引用另一个指标，从而支持循环引用场景。
      */
     private static class CircularTestIndicator extends CachedIndicator<Num> {
         @SuppressWarnings("unused")

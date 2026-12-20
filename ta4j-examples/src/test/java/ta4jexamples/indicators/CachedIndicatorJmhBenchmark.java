@@ -28,29 +28,25 @@ import org.ta4j.core.indicators.numeric.NumericIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * JMH micro-benchmark of {@code CachedIndicator} /
- * {@code RecursiveCachedIndicator} read paths.
+ * JMH 微基准测试，涉及 {@code CachedIndicator}/{@code RecursiveCachedIndicator} 读取路径。
  *
  * <p>
- * Each operation walks every index of a {@value #DEFAULT_BAR_COUNT}-bar series
- * once, the access pattern of a backtest. Scores are reported per bar.
+ * 每项操作都会遍历 {@value #DEFAULT_BAR_COUNT}-K 线序列中的每个索引一次，这是一次回测的访问模式。评分是按每根 K
+ * 线来报告的。
  * <ul>
- * <li>{@code emaFill} - a fresh {@link EMAIndicator}: one cache miss per bar,
- * whose {@code calculate()} reads the cached predecessor while holding the
- * write lock.</li>
- * <li>{@code chainFill} - a fresh {@link PercentRankIndicator} over an EMA/SMA
- * {@link NumericIndicator} chain: a mix of misses and nested hits.</li>
- * <li>{@code emaHits} - a warmed EMA: recursive cache hits only.</li>
- * <li>{@code percentRankHits} - a warmed non-recursive cached indicator: plain
- * {@code getOrCompute} hits (control).</li>
- * <li>{@code sharedEmaHits} - one warmed EMA read by all benchmark threads
- * (read-mostly contention on a shared indicator).</li>
+ * <li>{@code emaFill} - 一个新的 {@link EMAIndicator}：每 K 线出现一次缓存未命中，其
+ * {@code calculate()} 在保持写锁的同时读取缓存的前一个值。</li>
+ * <li>{@code chainFill} - 在 EMA/SMA {@link NumericIndicator} 链上的一个新的
+ * {@link PercentRankIndicator}：混合了未命中与嵌套命中。</li>
+ * <li>{@code emaHits} - 经过优化的 EMA：仅适用于递归缓存命中情况。</li>
+ * <li>{@code percentRankHits} - 一个经过优化的非递归缓存指标：简单的 {@code getOrCompute}
+ * 命中率（控制项）。</li>
+ * <li>{@code sharedEmaHits} - 所有基准测试线程都读取了一个加温的 EMA（在共享指标上通常会导致争用）。</li>
  * </ul>
  *
  * <p>
- * {@code Scope.Thread} state gives every benchmark thread its own series and
- * indicators, as in one backtest per thread. Run single-threaded and with
- * {@code -t <cores>}, for example from the repository root:
+ * {@code Scope.Thread} 状态为每个基准线程提供独立的系列和指标，就像每个线程进行一次回测一样。例如，从仓库根目录运行单线程模式，使用
+ * {@code -t <cores>}。
  *
  * <pre>
  * mvn -pl ta4j-core,ta4j-examples -am install -DskipTests
@@ -60,10 +56,8 @@ import org.ta4j.core.num.Num;
  * </pre>
  *
  * <p>
- * {@code ta4j-core/target/classes} comes first so the benchmark measures the
- * checked-out core, not an older {@code ta4j-core} SNAPSHOT in the local
- * repository; rebuild it ({@code mvn -pl ta4j-core compile}) after switching
- * branches.
+ * {@code ta4j-core/target/classes} 首先出现，因此基准测试测量的是已检查的核心，而不是本地仓库中的较旧的
+ * {@code ta4j-core} SNAPSHOT；在切换分支后重新构建它（{@code mvn -pl ta4j-core compile}）。
  */
 @BenchmarkMode(Mode.AverageTime)
 @OutputTimeUnit(TimeUnit.NANOSECONDS)
@@ -74,7 +68,7 @@ public class CachedIndicatorJmhBenchmark {
 
     static final int DEFAULT_BAR_COUNT = 5_000;
 
-    /** Per-thread series, as in one backtest per thread. */
+    /** 每个线程系列，就像一次回测中的每个线程一样。 */
     @State(Scope.Thread)
     public static class ThreadSeries {
 
@@ -98,7 +92,7 @@ public class CachedIndicatorJmhBenchmark {
         }
     }
 
-    /** One warmed indicator shared by every benchmark thread. */
+    /** 每个基准测试线程都共享的一个 warmed 指标 */
     @State(Scope.Benchmark)
     public static class SharedSeries {
 

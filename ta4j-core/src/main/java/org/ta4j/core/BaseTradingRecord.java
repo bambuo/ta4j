@@ -35,24 +35,21 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Unified {@link TradingRecord} implementation used for backtest and live
- * flows.
+ * 回测和实盘交易共用的 {@link TradingRecord} 实现。
  *
  * <p>
- * This class combines classic index/price/amount operations with fill-aware
- * {@link #operate(Trade)} support, so a single record type can model both
- * simulated and live execution behavior.
+ * 本类支持传统的索引、价格、数量操作，也支持通过 {@link #operate(Trade)}
+ * 记录实际成交，因此同一种记录类型可以描述模拟成交和实盘成交。
  * </p>
  *
  * <p>
- * Usage guidance:
+ * 使用建议如下。
  * </p>
  * <ul>
- * <li>Backtests with synthetic fills: use index/price/amount operations through
- * strategy runners.</li>
- * <li>Broker-confirmed fills: use {@link #operate(TradeFill)} or
- * {@link #operate(Trade)}.</li>
- * <li>Lot matching behavior is controlled by {@link ExecutionMatchPolicy}.</li>
+ * <li>回测中使用模拟成交时，通过策略运行器调用接收索引、价格和数量的操作。</li>
+ * <li>记录经纪商确认的成交时，使用 {@link #operate(TradeFill)} 或
+ * {@link #operate(Trade)}。</li>
+ * <li>由 {@link ExecutionMatchPolicy} 控制交易批次的匹配方式。</li>
  * </ul>
  *
  * @since 0.22.2
@@ -83,15 +80,15 @@ public class BaseTradingRecord implements TradingRecord {
     private transient NumFactory numFactory;
     private long nextSequence;
 
-    /** Constructor with {@link #startingType} = BUY and FIFO matching. */
+    /** Constructor，{@link #startingType} = 买入，且符合 FIFO 规则。 */
     public BaseTradingRecord() {
         this(defaultRecordConfig(TradeType.BUY));
     }
 
     /**
-     * Constructor with {@link #startingType} = BUY and FIFO matching.
+     * Constructor，{@link #startingType} = 买入，且符合 FIFO 规则。
      *
-     * @param name record name
+     * @param name 记录名称
      */
     public BaseTradingRecord(String name) {
         this(defaultRecordConfig(TradeType.BUY));
@@ -99,10 +96,10 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param name      record name
-     * @param tradeType entry trade type
+     * @param name      记录名称
+     * @param tradeType 开仓交易类型
      */
     public BaseTradingRecord(String name, TradeType tradeType) {
         this(defaultRecordConfig(tradeType));
@@ -110,33 +107,33 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Constructor with FIFO matching.
+     * 采用 FIFO 匹配的构建器。
      *
-     * @param startingType entry trade type
+     * @param startingType 开仓交易类型
      */
     public BaseTradingRecord(TradeType startingType) {
         this(defaultRecordConfig(startingType));
     }
 
     /**
-     * Constructor with FIFO matching.
+     * 采用 FIFO 匹配的构建器。
      *
-     * @param startingType         entry trade type
-     * @param transactionCostModel transaction cost model
-     * @param holdingCostModel     holding cost model
+     * @param startingType         开仓交易类型
+     * @param transactionCostModel 交易成本模型
+     * @param holdingCostModel     持仓成本模型
      */
     public BaseTradingRecord(TradeType startingType, CostModel transactionCostModel, CostModel holdingCostModel) {
         this(startingType, ExecutionMatchPolicy.FIFO, transactionCostModel, holdingCostModel, null, null);
     }
 
     /**
-     * Constructor with FIFO matching.
+     * 采用 FIFO 匹配的构建器。
      *
-     * @param startingType         entry trade type
-     * @param startIndex           optional start index
-     * @param endIndex             optional end index
-     * @param transactionCostModel transaction cost model
-     * @param holdingCostModel     holding cost model
+     * @param startingType         开仓交易类型
+     * @param startIndex           可选起始索引
+     * @param endIndex             可选结束索引
+     * @param transactionCostModel 交易成本模型
+     * @param holdingCostModel     持仓成本模型
      */
     public BaseTradingRecord(TradeType startingType, Integer startIndex, Integer endIndex,
             CostModel transactionCostModel, CostModel holdingCostModel) {
@@ -144,14 +141,14 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param startingType         entry trade type
-     * @param matchPolicy          lot matching policy
-     * @param transactionCostModel transaction cost model
-     * @param holdingCostModel     holding cost model
-     * @param startIndex           optional start index
-     * @param endIndex             optional end index
+     * @param startingType         开仓交易类型
+     * @param matchPolicy          批量匹配策略
+     * @param transactionCostModel 交易成本模型
+     * @param holdingCostModel     持仓成本模型
+     * @param startIndex           可选起始索引
+     * @param endIndex             可选结束索引
      */
     public BaseTradingRecord(TradeType startingType, ExecutionMatchPolicy matchPolicy, CostModel transactionCostModel,
             CostModel holdingCostModel, Integer startIndex, Integer endIndex) {
@@ -191,18 +188,18 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param trades trades to record (must not be empty)
+     * @param trades 需要记录的交易记录（不得为空）
      */
     public BaseTradingRecord(Trade... trades) {
         this(tradesConfig(trades));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param position position to record (entry required)
+     * @param position 要记录的持仓，必须包含开仓交易
      * @since 0.22.2
      */
     public BaseTradingRecord(Position position) {
@@ -210,12 +207,12 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
      * <p>
-     * Recorded holding costs are kept; modeled costs become zero.
+     * 记录的持仓成本会被保留；模型计算的成本将变为零。
      *
-     * @param positions positions to record (must not be empty)
+     * @param positions 需要记录的持仓（不得为空）
      * @since 0.22.2
      */
     public BaseTradingRecord(List<Position> positions) {
@@ -223,11 +220,11 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param transactionCostModel transaction cost model
-     * @param holdingCostModel     holding cost model
-     * @param trades               trades to record (must not be empty)
+     * @param transactionCostModel 交易成本模型
+     * @param holdingCostModel     持仓成本模型
+     * @param trades               需要记录的交易记录（不得为空）
      */
     public BaseTradingRecord(CostModel transactionCostModel, CostModel holdingCostModel, Trade... trades) {
         this(tradesConfig(transactionCostModel, holdingCostModel, trades));
@@ -290,7 +287,7 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * @return lot matching policy
+     * @return 批量匹配策略
      * @since 0.22.4
      */
     public ExecutionMatchPolicy getMatchPolicy() {
@@ -303,9 +300,9 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Sets record name.
+     * 设置记录名称。
      *
-     * @param name name
+     * @param name 名称
      * @since 0.22.4
      */
     public void setName(String name) {
@@ -313,13 +310,13 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Records one trade using an auto-incremented index.
+     * 使用自动递增的索引记录一笔交易。
      *
      * <p>
-     * Use {@link #operate(Trade)} in new code.
+     * 在新代码中使用 {@link #operate(Trade)}。
      * </p>
      *
-     * @param trade trade to record
+     * @param trade 交易记录
      * @since 0.22.4
      */
     @Deprecated(since = "0.22.4", forRemoval = true)
@@ -328,14 +325,14 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Records one trade using an explicit index.
+     * 使用明确的索引记录一笔交易。
      *
      * <p>
-     * Use {@link #operate(Trade)} in new code.
+     * 在新代码中使用 {@link #operate(Trade)}。
      * </p>
      *
-     * @param index trade index
-     * @param trade trade to record
+     * @param index 交易索引
+     * @param trade 交易记录
      * @since 0.22.4
      */
     @Deprecated(since = "0.22.4", forRemoval = true)
@@ -344,13 +341,13 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Records one execution fill.
+     * 记录一次实际成交。
      *
      * <p>
-     * Use {@link #operate(TradeFill)} in new code.
+     * 在新代码中使用 {@link #operate(TradeFill)}。
      * </p>
      *
-     * @param fill execution fill
+     * @param fill 实际成交
      * @since 0.22.4
      */
     @Deprecated(since = "0.22.4", forRemoval = true)
@@ -427,8 +424,7 @@ public class BaseTradingRecord implements TradingRecord {
      * {@inheritDoc}
      *
      * <p>
-     * Recorded costs add to the holding cost model; use {@link ZeroCostModel} to
-     * avoid double counting.
+     * 记录的成本会加到持仓成本模型中；使用 {@link ZeroCostModel} 可以避免重复计算。
      *
      * @since 0.30.2
      */
@@ -510,9 +506,9 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Returns open positions.
+     * 返回未平仓头寸。
      *
-     * @return open positions
+     * @return 未平仓头寸
      * @since 0.22.4
      */
     @Override
@@ -521,9 +517,9 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Returns the aggregated net open position.
+     * 返回累计净持仓。
      *
-     * @return net open position, or {@code null} when no lots are open
+     * @return 未平仓头寸，或 {@code null} 表示没有持仓
      * @since 0.22.4
      */
     @Override
@@ -533,7 +529,7 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * @return summed execution costs/fees across all recorded trades
+     * @return 所有已记录交易的总执行成本/费用
      * @since 0.22.4
      */
     public Num getTotalFees() {
@@ -701,9 +697,7 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Returns the open positions as freshly built {@link Position} snapshots. Each
-     * call rebuilds the list so callers never share mutable position instances with
-     * the record or with other calls.
+     * 返回新生成的 {@link Position} 快照中的持仓情况。每次调用都会重新构建列表，因此调用者不会与记录或其他调用共享可变的持仓实例。
      */
     private List<Position> openPositionsSnapshot() {
         lock.readLock().lock();
@@ -903,10 +897,9 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Rehydrates transient cost models after deserialization.
+     * 在反序列化后重新为临时成本模型补水。
      *
-     * @param holdingCostModel holding cost model, null defaults to
-     *                         {@link ZeroCostModel}
+     * @param holdingCostModel 持仓成本模型，空值默认为 {@link ZeroCostModel}
      * @since 0.22.4
      */
     public void rehydrate(CostModel holdingCostModel) {
@@ -914,12 +907,10 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Rehydrates transient cost models after deserialization.
+     * 在反序列化后重新为临时成本模型补水。
      *
-     * @param transactionCostModel transaction cost model, null defaults to
-     *                             {@link ZeroCostModel}
-     * @param holdingCostModel     holding cost model, null defaults to
-     *                             {@link ZeroCostModel}
+     * @param transactionCostModel 交易成本模型，空值默认为 {@link ZeroCostModel}
+     * @param holdingCostModel     持仓成本模型，空值默认为 {@link ZeroCostModel}
      * @since 0.22.4
      */
     public void rehydrate(CostModel transactionCostModel, CostModel holdingCostModel) {
@@ -986,8 +977,7 @@ public class BaseTradingRecord implements TradingRecord {
 
     private Num normalizeSyntheticAmount(Num amount) {
         if (amount != null && !amount.isNaN()) {
-            // Synthetic enter/exit APIs carry direction in the trade type, so signed
-            // quantities are normalized to their absolute magnitudes.
+            // 合成进平仓 API 在交易类型中携带方向信息，因此符号量会被缩放到其绝对值。
             return amount.isNegative() ? amount.abs() : amount;
         }
         return defaultNumFactory().one();
@@ -1221,7 +1211,7 @@ public class BaseTradingRecord implements TradingRecord {
     }
 
     /**
-     * Internal lot-matching ledger for fill-aware trading records.
+     * 内部批量匹配账本，用于具有成交意识的交易记录。
      */
     private static final class PositionBook implements Serializable {
 
@@ -1379,10 +1369,7 @@ public class BaseTradingRecord implements TradingRecord {
         }
 
         /**
-         * Try an entirely exact decimal allocation before applying the existing rounded
-         * allocation. Keep the legacy output contexts, including the residual context,
-         * but require every share and the signed settlement to fit without rounding. No
-         * lot state is changed on either path until all updates validate.
+         * 在采用现有的四舍五入分配方案之前，先尝试进行完全精确的十进制分配。保留原有的输出上下文，包括剩余上下文，但要求每个股份和已签署的结算都能无误差地完成。在两种方案中，除非所有更新都得到验证，否则持仓状态不会发生变化。
          */
         private List<Num> exactDecimalHoldingCostShares(DecimalNum cost) {
             try {
@@ -1399,10 +1386,7 @@ public class BaseTradingRecord implements TradingRecord {
                     minExponent = Math.min(minExponent, exponent);
                     maxExponent = Math.max(maxExponent, exponent);
                 }
-                // A gap wider than the share precision plus the lot-count digits between
-                // two magnitude groups cannot conserve a representable total: the smaller
-                // shares sum to less than one unit of the larger shares' precision. Avoid
-                // expanding a compact decimal with a huge exponent gap in that case.
+                // 两个数量级之间的最大差距大于小数点的精度加上计数位数，这样的差距无法保持一个可表示的总量：较小的数量级之和小于较大数量级精度的单位。在这种情况下，应避免扩展一个具有巨大指数差距的紧凑小数。
                 MathContext totalContext = ((DecimalNum) totalContextZero).getMathContext();
                 if (totalContext.getPrecision() > 0) {
                     long precision = Math.max(totalContext.getPrecision(), remaining.bigDecimalValue().precision());
@@ -1437,8 +1421,7 @@ public class BaseTradingRecord implements TradingRecord {
                 }
                 return shares;
             } catch (ArithmeticException unrepresentable) {
-                // A nonterminating or out-of-precision allocation uses the original
-                // rounding path, with no partially applied exact shares.
+                // 非终止性或超出精度限制的分配方式采用原始的四舍五入路径，不会使用部分应用的精确份额。
                 return List.of();
             }
         }
@@ -1448,8 +1431,7 @@ public class BaseTradingRecord implements TradingRecord {
         }
 
         private static Num contextZero(DecimalNum reference) {
-            // Use normal Num arithmetic on these zero values to select precisely the
-            // same result contexts as the original allocation without rounding data.
+            // 对这些零值使用常规的 Num 算术运算，以选择与原始分配完全相同的结果，且不进行数据四舍五入。
             return DecimalNum.valueOf(BigDecimal.ZERO, reference.getMathContext());
         }
 

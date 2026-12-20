@@ -17,20 +17,15 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Rolling realized edge score for entry signals.
+ * 用于开仓信号的滚动实现边缘得分。
  *
  * <p>
- * The indicator measures how much better a signal performs than an
- * unconditional baseline using only fully matured forward-return observations.
- * At index {@code i}, the score is computed from signal bars whose
- * {@code i + horizonBars} outcome is already known, which avoids look-ahead
- * leakage.
+ * 该指标通过仅使用完全成熟的预期收益率数据，来衡量信号的表现相对于无条件的基线水平有多出色。 在索引 {@code i} 处，得分是根据那些
+ * {@code i + horizonBars} 结果已知的信号条来计算的，这样可以避免预测泄漏的问题。
  * </p>
  *
  * <p>
- * Values are returned in basis points. Positive values indicate the signal's
- * recent realized outcomes beat the unconditional baseline; negative values
- * indicate underperformance.
+ * 数值以基点为单位表示。正值表示信号的最新实现结果优于无条件基线；负值表示表现不佳。
  * </p>
  *
  * @since 0.22.7
@@ -61,12 +56,12 @@ public class EntryEdgeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a long-side edge indicator using close price as the return source.
+     * 使用收盘价作为返回源，创建一种长期趋势边沿指标。
      *
-     * @param signalIndicator indicator returning {@code true} on signal bars
-     * @param series          the bar series
-     * @param horizonBars     the forward-return horizon
-     * @param lookbackSignals the number of matured signal observations to include
+     * @param signalIndicator 在出现信号的 K 线上返回 {@code true} 的指标
+     * @param series          K 线序列
+     * @param horizonBars     远期收益率的计算跨度（以 K 线根数计）
+     * @param lookbackSignals 需要包括的已成熟信号观察结果数量
      * @since 0.22.7
      */
     public EntryEdgeIndicator(Indicator<Boolean> signalIndicator, BarSeries series, int horizonBars,
@@ -75,13 +70,13 @@ public class EntryEdgeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a directional edge indicator using the supplied price source.
+     * 使用提供的价格源创建方向边缘指标。
      *
-     * @param signalIndicator indicator returning {@code true} on signal bars
-     * @param priceIndicator  price indicator used to measure forward returns
-     * @param tradeType       signal direction
-     * @param horizonBars     the forward-return horizon
-     * @param lookbackSignals the number of matured signal observations to include
+     * @param signalIndicator 在出现信号的 K 线上返回 {@code true} 的指标
+     * @param priceIndicator  用于衡量预期收益率的价格指标
+     * @param tradeType       信号方向
+     * @param horizonBars     远期收益率的计算跨度（以 K 线根数计）
+     * @param lookbackSignals 需要包括的已成熟信号观察结果数量
      * @since 0.22.7
      */
     public EntryEdgeIndicator(Indicator<Boolean> signalIndicator, Indicator<Num> priceIndicator, TradeType tradeType,
@@ -154,7 +149,7 @@ public class EntryEdgeIndicator extends CachedIndicator<Num> {
             double current = signedForwardReturn(lastEligibleIndex);
             double outgoing = baselineStart == previousBaselineStart ? Double.NaN
                     : signedForwardReturn(previousBaselineStart);
-            // Preserve the scan's cached classification if the forward outcome changes.
+            // 如果后续操作的结果发生变化，请保留扫描的缓存分类。
             boolean signal = latestMaturedSignalIndexIndicator.getValue(lastEligibleIndex) == lastEligibleIndex;
             Num result = advance(checkpoint, previousBegin, previousBaselineStart, revision, changes, index,
                     baselineStart, current, outgoing, signal, terminal);
@@ -294,7 +289,7 @@ public class EntryEdgeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the signal indicator used to pick entry bars
+     * @return 用来选取开仓 K 线的信号指标
      * @since 0.22.7
      */
     public Indicator<Boolean> getSignalIndicator() {
@@ -302,7 +297,7 @@ public class EntryEdgeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the price indicator used to measure forward returns
+     * @return 用于衡量预期收益率的价格指标
      * @since 0.22.7
      */
     public Indicator<Num> getPriceIndicator() {
@@ -310,7 +305,7 @@ public class EntryEdgeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the trade direction used to sign forward returns
+     * @return 用于计算前向收益率的交易方向
      * @since 0.22.7
      */
     public TradeType getTradeType() {
@@ -318,7 +313,7 @@ public class EntryEdgeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the forward-return horizon
+     * @return 远期收益率的计算跨度（以 K 线根数计）
      * @since 0.22.7
      */
     public int getHorizonBars() {
@@ -326,7 +321,7 @@ public class EntryEdgeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the number of matured signal observations included in the score
+     * @return 得分中包含的已到期信号观察次数
      * @since 0.22.7
      */
     public int getLookbackSignals() {

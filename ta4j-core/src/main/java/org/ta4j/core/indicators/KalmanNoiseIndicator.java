@@ -13,18 +13,14 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Validates and scales a dynamic Kalman noise-variance input.
+ * 验证并缩放动态卡尔曼噪声方差输入。
  *
  * <p>
- * Kalman process and measurement noise values must be finite and strictly
- * positive. This indicator preserves that boundary without silently applying an
- * absolute value or substituting an arbitrary epsilon. Callers that
- * intentionally need a magnitude, square, or floor should compose those
- * transformations before constructing this indicator.
+ * 卡尔曼过程和测量噪声值必须是有限的且严格为正。该指标在应用时不会默默地应用绝对值或替换任意的
+ * epsilon。如果调用者需要获取幅度、平方或向下取整的值，应在构建此指标之前进行相应的转换。
  *
  * <p>
- * The wrapper validates numeric shape, not domain units. A positive price or
- * volume series is not automatically a meaningful variance estimate.
+ * 该包装器验证的是数字形状，而非领域单位。一个正值的价格或成交量序列并不自动构成有意义的方差估计。
  *
  * @since 0.23.1
  */
@@ -34,9 +30,9 @@ public final class KalmanNoiseIndicator extends CachedIndicator<Num> {
     private final Num scalingFactor;
 
     /**
-     * Creates an unscaled dynamic noise indicator.
+     * 创建一个未缩放的动态噪声指标。
      *
-     * @param indicator positive variance source
+     * @param indicator 正向变化源
      * @since 0.23.1
      */
     public KalmanNoiseIndicator(Indicator<Num> indicator) {
@@ -44,10 +40,10 @@ public final class KalmanNoiseIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a scaled dynamic noise indicator.
+     * 创建一个比例化的动态噪声指标。
      *
-     * @param indicator     positive variance source
-     * @param scalingFactor finite, strictly positive scale
+     * @param indicator     正向变化源
+     * @param scalingFactor 有限、严格正的刻度
      * @since 0.23.1
      */
     public KalmanNoiseIndicator(Indicator<Num> indicator, Number scalingFactor) {
@@ -61,11 +57,11 @@ public final class KalmanNoiseIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a constant noise indicator on a bar series.
+     * 在 K 线序列上创建一个恒定的噪声指标。
      *
-     * @param series positive-noise series
-     * @param value  finite, strictly positive variance
-     * @return constant validated noise indicator
+     * @param series 正噪声序列
+     * @param value  有限且严格正的方差
+     * @return 经过验证的恒定噪声指标
      * @since 0.23.1
      */
     public static KalmanNoiseIndicator constant(BarSeries series, Number value) {

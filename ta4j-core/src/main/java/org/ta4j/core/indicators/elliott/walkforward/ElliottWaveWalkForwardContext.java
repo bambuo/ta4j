@@ -11,20 +11,19 @@ import org.ta4j.core.analysis.SeriesSelector;
 import org.ta4j.core.indicators.elliott.ElliottWaveAnalysisRunner;
 
 /**
- * Context used by Elliott walk-forward prediction provider.
+ * Elliott 滚动前推预测提供器使用的上下文。
  *
- * @param runner         configured Elliott analysis runner
- * @param seriesSelector selector used to provide the analysis series for each
- *                       decision index
- * @param maxPredictions max ranked predictions to keep per decision index
- * @param metadata       optional run metadata
+ * @param runner         配置好的艾略特分析运行程序
+ * @param seriesSelector 用于为每个决策指标提供分析序列的选择器
+ * @param maxPredictions 每个决策指数应保留最高排名的预测结果。
+ * @param metadata       可选的运行元数据
  * @since 0.22.4
  */
 public record ElliottWaveWalkForwardContext(ElliottWaveAnalysisRunner runner, SeriesSelector<Integer> seriesSelector,
         int maxPredictions, Map<String, String> metadata) {
 
     /**
-     * Creates a validated context.
+     * 创建经过验证的上下文。
      */
     public ElliottWaveWalkForwardContext {
         runner = Objects.requireNonNull(runner, "runner").copy();
@@ -41,11 +40,11 @@ public record ElliottWaveWalkForwardContext(ElliottWaveAnalysisRunner runner, Se
     }
 
     /**
-     * Creates context with the default prefix selector.
+     * 通过默认的前缀选择器来创建上下文。
      *
-     * @param runner         configured Elliott analysis runner
-     * @param maxPredictions max predictions to retain
-     * @return context
+     * @param runner         配置好的艾略特分析运行程序
+     * @param maxPredictions 保留的最大预测数
+     * @return 上下文
      * @since 0.22.4
      */
     public static ElliottWaveWalkForwardContext of(ElliottWaveAnalysisRunner runner, int maxPredictions) {
@@ -63,11 +62,11 @@ public record ElliottWaveWalkForwardContext(ElliottWaveAnalysisRunner runner, Se
     }
 
     /**
-     * Selects the series for a decision index.
+     * 选择用于决策指数的系列
      *
-     * @param series        root series
-     * @param decisionIndex decision index
-     * @return selected series
+     * @param series        根序列
+     * @param decisionIndex 决策索引
+     * @return 选定的系列
      * @since 0.22.4
      */
     public BarSeries selectSeries(BarSeries series, int decisionIndex) {

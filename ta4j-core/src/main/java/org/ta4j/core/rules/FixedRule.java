@@ -8,26 +8,25 @@ import java.util.Arrays;
 import org.ta4j.core.TradingRecord;
 
 /**
- * Satisfied when any of the specified {@code indexes} match the current bar
- * index.
+ * 当任何指定的 {@code indexes} 与当前 K 线指标或索引匹配时，视为满足条件。
  *
  * <p>
- * This rule does not use the {@code tradingRecord}.
+ * 此规则未使用 {@code tradingRecord}。
  */
 public class FixedRule extends AbstractRule {
 
     private final int[] indexes;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indexes a sequence of indices to be compared to the current bar index
+     * @param indexes 一系列需要与当前 K 线索引进行比较的索引
      */
     public FixedRule(int... indexes) {
         this.indexes = Arrays.copyOf(indexes, indexes.length);
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         boolean satisfied = false;

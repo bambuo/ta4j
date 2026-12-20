@@ -17,13 +17,11 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Indicator overlay that exposes sparse bar-index labels for chart annotations.
+ * 该指标叠加层会显示稀疏的 K 线标签和索引标签，用于图表注释。
  *
  * <p>
- * The primary {@link #getValue(int)} output returns the label Y-value
- * (typically a price) at labeled indices and {@code NaN} elsewhere. Chart
- * renderers can additionally consume {@link #labels()} to attach text
- * annotations at the labeled indices.
+ * 主要的 {@link #getValue(int)} 输出在标记的索引处返回标签Y 值（通常是价格），而在其他位置则使用
+ * {@code NaN}。图表渲染器还可以使用 {@link #labels()} 在标记的索引处添加文本注释。
  */
 public class BarSeriesLabelIndicator extends CachedIndicator<Num> {
 
@@ -67,7 +65,7 @@ public class BarSeriesLabelIndicator extends CachedIndicator<Num> {
                 .collect(Collectors.toUnmodifiableList());
         this.labelsByIndex = this.labels.stream()
                 .collect(Collectors.toUnmodifiableMap(BarLabel::barIndex, label -> label, (left, right) -> {
-                    // Keep the last (right) value for duplicate indices
+                    // 保留最后一个（右侧）的数值，用于重复的指数计算。
                     return right;
                 }));
     }
@@ -84,7 +82,7 @@ public class BarSeriesLabelIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return ordered, immutable label list
+     * @return 有序且不可更改的标签列表
      */
     public List<BarLabel> labels() {
         return List.copyOf(this.labels);

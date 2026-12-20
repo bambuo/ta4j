@@ -15,8 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.ta4j.core.BarSeries;
 
 /**
- * Benchmark for MinimumVarianceOptimizer covariance calculation and
- * optimization.
+ * 用于 MinimumVarianceOptimizer 协方差计算与优化的基准。
  */
 @Tag("benchmark")
 class MinimumVarianceOptimizerBenchmarkTest {
@@ -42,7 +41,7 @@ class MinimumVarianceOptimizerBenchmarkTest {
 
         PortfolioSeries series = new PortfolioSeries(assets);
 
-        // Warmup
+        // 预热期
         for (int i = 0; i < 10; i++) {
             MinimumVarianceOptimizer optimizer = new MinimumVarianceOptimizer(series, BAR_COUNT, BAR_COUNT);
             PortfolioAllocation allocation = optimizer.optimize();

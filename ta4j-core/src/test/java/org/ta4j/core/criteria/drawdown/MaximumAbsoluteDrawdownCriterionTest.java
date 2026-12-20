@@ -37,8 +37,7 @@ public class MaximumAbsoluteDrawdownCriterionTest extends AbstractCriterionTest 
                 1, 100d, 110d, 55d);
         var tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(2, series));
 
-        // Profit is +10 at the window close; the later exit at 55 is unseen, so
-        // neither absolute nor relative drawdown may report its fall.
+        // 在窗口关闭时，盈利为+10；在 55 点时的平仓操作并不容易被发现，因此无论是绝对亏损还是相对亏损都无法被准确反映出来。
         assertNumEquals(0, getCriterion().calculate(series, tradingRecord));
         assertNumEquals(0, new MaximumDrawdownCriterion().calculate(series, tradingRecord));
     }

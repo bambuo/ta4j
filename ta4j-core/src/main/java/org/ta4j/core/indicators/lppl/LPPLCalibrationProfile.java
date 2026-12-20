@@ -6,21 +6,16 @@ package org.ta4j.core.indicators.lppl;
 import java.util.Objects;
 
 /**
- * Immutable calibration settings for a causal Log-Periodic Power Law (LPPL)
- * fit.
+ * 不可变的校准设置，用于拟合因果 Log-Periodic 功率律。
  *
  * <p>
- * Start with {@link #defaults()} and replace only the related group of settings
- * that needs tuning. The fit window ends one bar before the value being
- * evaluated, so every result is usable without look-ahead.
+ * 从 {@link #defaults()} 开始，只替换那些需要调整的相应设置组。拟合窗口在需要评估的值前一根 K
+ * 线结束，因此每个结果都可以在不提前查看的情况下使用。
  *
  * <p>
- * Every fit costs roughly {@code (grid points + maxEvaluations) * window} model
- * evaluations, where the grid holds one point per searched critical offset,
- * exponent and frequency. Profiles are rejected when the grid exceeds 100,000
- * points, the optimizer budget exceeds 10,000 evaluations, or the combined work
- * exceeds 100,000,000 model evaluations per fitted bar. The defaults use well
- * under 1% of that budget.
+ * 每次拟合大约需要 {@code (grid points + maxEvaluations) * window}
+ * 次模型评估，其中网格中每个搜索到的关键偏移点、指数和频率对应一个数据点。 当网格点数超过 100,000 个，优化器预算超过 10,000
+ * 次评估，或者累计工作量超过 100,000,000 次模型评估时，配置文件将被拒绝。 默认情况下，使用的资金额远低于该预算的 1%。
  *
  * @since 0.23.1
  */
@@ -78,7 +73,7 @@ public final class LPPLCalibrationProfile {
             throw new IllegalArgumentException("maxEvaluations must be at most " + MAX_EVALUATIONS);
         }
         long criticalSteps = ((long) maxCriticalOffset - minCriticalOffset) / criticalOffsetStep + 1L;
-        // Bounding each axis first keeps the products below inside long range.
+        // 首先限定每个轴的范围，将产品低于该范围的部分保持在长期范围内。
         if (criticalSteps > MAX_GRID_POINTS || mSteps > MAX_GRID_POINTS || omegaSteps > MAX_GRID_POINTS
                 || criticalSteps * mSteps * omegaSteps > MAX_GRID_POINTS) {
             throw new IllegalArgumentException("grid search must have at most " + MAX_GRID_POINTS
@@ -104,7 +99,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return daily-equity defaults for a 500-session causal LPPL fit
+     * @return 适用于 500 个交易周期的因果性 LPPL 拟合的每日股票默认值
      * @since 0.23.1
      */
     public static LPPLCalibrationProfile defaults() {
@@ -112,8 +107,8 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @param window trailing bars used to calibrate the model before evaluation
-     * @return a profile using the supplied fit window
+     * @param window 在评估前使用现有的固定深度的 K 线进行模型校准
+     * @return 使用提供的拟合窗口进行轮廓分析
      * @since 0.23.1
      */
     public LPPLCalibrationProfile withWindow(int window) {
@@ -122,10 +117,10 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @param minM  lower power-law exponent bound
-     * @param maxM  upper power-law exponent bound
-     * @param steps grid-search steps
-     * @return a profile using the supplied exponent search
+     * @param minM  较低的幂律指数上限
+     * @param maxM  较高的幂律指数上限
+     * @param steps 网格搜索步骤
+     * @return 使用提供的指数搜索进行筛选
      * @since 0.23.1
      */
     public LPPLCalibrationProfile withExponentSearch(double minM, double maxM, int steps) {
@@ -134,10 +129,10 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @param minOmega lower log-periodic frequency bound
-     * @param maxOmega upper log-periodic frequency bound
-     * @param steps    grid-search steps
-     * @return a profile using the supplied frequency search
+     * @param minOmega 较低的对数周期频率界限
+     * @param maxOmega 较高的对数周期频率界限
+     * @param steps    网格搜索步骤
+     * @return 使用提供的频率搜索得到的轮廓
      * @since 0.23.1
      */
     public LPPLCalibrationProfile withFrequencySearch(double minOmega, double maxOmega, int steps) {
@@ -146,13 +141,12 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * Critical offsets are measured from the evaluated bar, not from the final
-     * calibration bar.
+     * 临界偏移是从评估的 K 线开始测量的，而不是从最终校准的 K 线开始。
      *
-     * @param minimumOffset minimum searched critical-time offset
-     * @param maximumOffset maximum searched critical-time offset
-     * @param step          grid-search step
-     * @return a profile using the supplied critical-time search
+     * @param minimumOffset 最小搜索临界时间偏移量
+     * @param maximumOffset 最大搜索临界时间偏移量
+     * @param step          网格搜索步长。
+     * @return 使用提供的临界时间搜索的配置文件。
      * @since 0.23.1
      */
     public LPPLCalibrationProfile withCriticalTimeSearch(int minimumOffset, int maximumOffset, int step) {
@@ -161,9 +155,9 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @param maxEvaluations optimizer evaluation budget per fit
-     * @param minRSquared    minimum qualified in-sample fit quality
-     * @return a profile using the supplied optimizer settings
+     * @param maxEvaluations 每次拟合的优化器评估预算
+     * @param minRSquared    样本拟合质量的最低合格标准
+     * @return 使用提供的优化器设置进行配置
      * @since 0.23.1
      */
     public LPPLCalibrationProfile withOptimizerSettings(int maxEvaluations, double minRSquared) {
@@ -172,7 +166,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return trailing calibration window in bars
+     * @return K 线中的尾部校准窗口
      * @since 0.23.1
      */
     public int window() {
@@ -180,7 +174,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return lower power-law exponent bound
+     * @return 较低的幂律指数上限
      * @since 0.23.1
      */
     public double minM() {
@@ -188,7 +182,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return upper power-law exponent bound
+     * @return 较高的幂律指数上限
      * @since 0.23.1
      */
     public double maxM() {
@@ -196,7 +190,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return exponent grid-search steps
+     * @return 指数网格搜索步骤
      * @since 0.23.1
      */
     public int mSteps() {
@@ -204,7 +198,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return lower log-periodic frequency bound
+     * @return 较低的对数周期频率界限
      * @since 0.23.1
      */
     public double minOmega() {
@@ -212,7 +206,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return upper log-periodic frequency bound
+     * @return 较高的对数周期频率界限
      * @since 0.23.1
      */
     public double maxOmega() {
@@ -220,7 +214,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return frequency grid-search steps
+     * @return 网格搜索步长
      * @since 0.23.1
      */
     public int omegaSteps() {
@@ -228,7 +222,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return minimum critical-time offset from the evaluated bar
+     * @return 与评估的 K 线相关的最小临界时间偏移
      * @since 0.23.1
      */
     public int minCriticalOffset() {
@@ -236,7 +230,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return maximum critical-time offset from the evaluated bar
+     * @return 与评估的 K 线相关的最大临界时间偏移
      * @since 0.23.1
      */
     public int maxCriticalOffset() {
@@ -244,7 +238,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return critical-time grid-search step
+     * @return 临界时间网格搜索步骤
      * @since 0.23.1
      */
     public int criticalOffsetStep() {
@@ -252,7 +246,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return optimizer evaluation budget
+     * @return 优化器评估预算
      * @since 0.23.1
      */
     public int maxEvaluations() {
@@ -260,7 +254,7 @@ public final class LPPLCalibrationProfile {
     }
 
     /**
-     * @return minimum qualified coefficient of determination
+     * @return 最小限定决定系数
      * @since 0.23.1
      */
     public double minRSquared() {

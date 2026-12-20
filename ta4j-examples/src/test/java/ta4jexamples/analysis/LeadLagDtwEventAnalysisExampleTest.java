@@ -13,16 +13,12 @@ import org.junit.jupiter.api.Test;
 import org.ta4j.core.analysis.event.EventMutualInformationResult;
 
 /**
- * Companion regression check for {@link LeadLagDtwEventAnalysisExample}.
+ * {@link LeadLagDtwEventAnalysisExample} 的伴随回归检查
  *
  * <p>
- * Runs the deterministic demo over its committed Coinbase BTC daily dataset and
- * smoke-checks all three capabilities: the TLCC profile covers the full
- * {@code [-20, 20]} lag range with best lag 0, the DTW z-score shape distance
- * is defined, and both event-MI evaluations score 110 clamped samples with the
- * recorded positive counts, a positive target rate, and normalized mutual
- * information inside {@code [0, 1]}. Exact numerical parity stays in the owning
- * indicator and evaluator unit tests.
+ * 在其已承诺的 Coinbase BTC 每日数据集中运行确定性演示，并对所有三个功能进行烟雾测试：TLCC 轮廓覆盖整个
+ * {@code [-20, 20]} 延迟范围，最佳延迟为 0，DTW z 分数形状距离已定义，且事件-MI 评估得分在 {@code [0, 1]}
+ * 范围内，样本数量达到 110，目标比率为正，归一化互信息也满足要求。 精确的数值一致性保持在拥有指标和评估器单元测试中。
  * </p>
  */
 @Tag("analysis-demo")

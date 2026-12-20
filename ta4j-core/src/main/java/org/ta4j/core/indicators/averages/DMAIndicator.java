@@ -9,14 +9,10 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Displaced Moving Average (DMA) indicator.
+ * 位移移动平均线（DMA）指标。
  *
- * Displaced Moving Average (DMA) is a variation of traditional moving averages,
- * where the average is shifted forward or backward in time. This displacement
- * allows traders to anticipate future price movements or analyze historical
- * trends more effectively. DMA is not a standalone moving average but rather a
- * way of adjusting existing ones (such as SMA or EMA) by a certain number of
- * periods.
+ * 位移移动平均线（DMA）是传统移动平均线的一种变体，其中平均值在时间上向前或向后移动。这种位移使得交易者能够预测未来的价格走势或更有效地分析历史趋势。DMA
+ * 并不是一种独立的移动平均线，而是通过一定周期来调整现有的移动平均线（如 SMA 或 EMA）。
  *
  */
 public class DMAIndicator extends SMAIndicator {
@@ -26,12 +22,11 @@ public class DMAIndicator extends SMAIndicator {
     private final int unstableBars;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator    an indicator
-     * @param barCount     the Simple Moving Average time frame
-     * @param displacement the Simple Moving Average displacement, positive or
-     *                     negative
+     * @param indicator    指标
+     * @param barCount     简单移动平均线的时间周期
+     * @param displacement 简单移动平均线的位移，正或负
      */
     public DMAIndicator(Indicator<Num> indicator, int barCount, int displacement) {
         super(indicator, barCount);

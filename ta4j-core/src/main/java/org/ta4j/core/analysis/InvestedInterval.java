@@ -14,12 +14,10 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.indicators.CachedIndicator;
 
 /**
- * Indicates whether each bar interval is part of an invested position.
+ * 该字段表示每根 K 线区间是否属于某个持仓。
  *
  * <p>
- * The indicator marks index {@code i} as invested when the interval between
- * {@code i - 1} and {@code i} belongs to a position in the provided trading
- * record.
+ * 当 {@code i - 1} 与 {@code i} 之间的间隔属于所提供的交易记录中的持仓状态时，该指标将 {@code i} 标记为投资状态。
  *
  * @since 0.22.2
  */
@@ -28,17 +26,15 @@ public class InvestedInterval extends CachedIndicator<Boolean> {
     private final boolean[] investedIntervals;
 
     /**
-     * The series begin index captured when the interval array was materialized.
-     * Later rolling advances of the borrowed series must not rebase the lookup, or
-     * intervals shift onto never-calculated bars.
+     * 该序列从索引捕获时开始，此时区间数组已经具体化。 后续借入序列的上涨不应重新确定查找范围，或者将间隔重新分配到从未计算过的 K 线上。
      */
     private final int materializedBeginIndex;
 
     /**
-     * Creates an indicator that reports invested intervals for the trading record.
+     * 创建一种能够报告交易记录中投资时长的指标。
      *
-     * @param series        the bar series backing the indicator
-     * @param tradingRecord the trading record used to detect invested intervals
+     * @param series        支持该指标的 K 线序列
+     * @param tradingRecord 用于检测投资时段的交易记录
      * @since 0.22.2
      */
     @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Rejecting a window too large to "
@@ -48,12 +44,11 @@ public class InvestedInterval extends CachedIndicator<Boolean> {
     }
 
     /**
-     * Creates an indicator that reports invested intervals for the trading record.
+     * 创建一种能够报告交易记录中投资时长的指标。
      *
-     * @param series               the bar series backing the indicator
-     * @param tradingRecord        the trading record used to detect invested
-     *                             intervals
-     * @param openPositionHandling how open positions should be handled
+     * @param series               支持该指标的 K 线序列
+     * @param tradingRecord        用于检测投资时段的交易记录
+     * @param openPositionHandling 如何处理未平仓头寸
      * @since 0.22.2
      */
     @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Rejecting a window too large to "
@@ -63,9 +58,8 @@ public class InvestedInterval extends CachedIndicator<Boolean> {
         Objects.requireNonNull(series, "series cannot be null");
         Objects.requireNonNull(tradingRecord, "tradingRecord cannot be null");
         Objects.requireNonNull(openPositionHandling, "openPositionHandling cannot be null");
-        // The record's bounds are read before the series lock, and only the bounds
-        // come from the series inside it; the record is traversed afterwards without
-        // holding the series lock.
+        // 在系列锁定之前，会读取记录的范围，并且只读取范围。
+        // 从内部系列中获取；之后在无需保持系列锁定的情况下遍历该记录。
         Integer recordStartIndex = tradingRecord.getStartIndex();
         Integer recordEndIndex = tradingRecord.getEndIndex();
         AnalysisPositionSupport.Window window = series.withReadLock(() -> AnalysisPositionSupport.captureWindow(series,
@@ -75,8 +69,7 @@ public class InvestedInterval extends CachedIndicator<Boolean> {
     }
 
     /**
-     * Returns the captured flag without remapping pruned indices through the live
-     * series cache.
+     * 返回捕获的标记，而不重新映射通过实时系列缓存的修剪索引。
      *
      * @since 0.25.1
      */
@@ -95,8 +88,7 @@ public class InvestedInterval extends CachedIndicator<Boolean> {
     }
 
     /**
-     * @return invested flags over the captured materialized window, independent of
-     *         later changes to the borrowed series bounds
+     * @return 在捕获的已实现窗口上方进行投资，不依赖于后来对借入序列边界的更改。
      * @since 0.25.1
      */
     @Override
@@ -116,8 +108,7 @@ public class InvestedInterval extends CachedIndicator<Boolean> {
                     + ", " + window.bufferEndIndex() + "]");
         }
         boolean[] invested = new boolean[(int) span];
-        // Same position selection as the curves: bound to the logical end, treat exits
-        // after it as open there, and drop those under IGNORE.
+        // 与曲线相同的持仓选择：限制于逻辑终点，将终点之后的出口视为开放状态，并将那些位于“IGNORE”类别下的持仓忽略。
         for (Position position : AnalysisPositionSupport.positionsForAnalysis(tradingRecord, window.finalIndex(),
                 openPositionHandling, EquityCurveMode.MARK_TO_MARKET)) {
             markInvestedIntervals(position, invested, beginIndex, window.endIndex());

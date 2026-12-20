@@ -14,24 +14,18 @@ import org.ta4j.core.indicators.helpers.ClosePriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Facade class that creates and coordinates a complete set of Elliott Wave
- * indicators from a single configuration.
+ * 一个 facade 类，它从单一配置中创建并协调一组完整的艾略特波浪指标。
  *
  * <p>
- * This class simplifies the creation of Elliott Wave analysis indicators by
- * providing factory methods that set up all the necessary components with
- * consistent configuration. All indicators share the same underlying swing
- * detector, ensuring they analyze the same wave structure.
+ * 这个类通过提供工厂方法，简化了艾略特波浪分析指标的创建过程，这些工厂方法可以一次性配置所有必要的组件，确保配置的一致性。所有指标都使用相同的底层波段检测器，从而能够分析相同的波浪结构。
  *
  * <p>
- * <b>Entry point</b>: Start here when you want indicator-style, per-bar access
- * to Elliott Wave outputs (phase, ratios, scenario sets, invalidation levels,
- * and projections). If you need a one-shot analysis pipeline with pluggable
- * swing detectors and confidence profiles, prefer
- * {@link ElliottWaveAnalysisRunner}.
+ * <b>进入点</b>：当您希望以指标式方式，按根 K
+ * 线获取艾略特波浪的输出时，可以从这里开始使用。这包括阶段、比例、情景集、无效级别以及预测等要素。如果您需要一种能够使用可插件的波段检测器和置信度曲线的一次性分析流程，请选择
+ * {@link ElliottWaveAnalysisRunner}。
  *
  * <p>
- * Basic usage:
+ * 基本用法：
  *
  * <pre>
  * ElliottWaveFacade facade = ElliottWaveFacade.fractal(series, 5, ElliottDegree.INTERMEDIATE);
@@ -41,27 +35,27 @@ import org.ta4j.core.num.Num;
  * </pre>
  *
  * <p>
- * Advanced usage with custom configuration:
+ * 具有自定义配置的高级用法：
  *
  * <pre>
- * // Custom Fibonacci tolerance and swing compressor
+ * // 自定义斐波那契容忍度和波段压缩器
  * Num customTolerance = series.numFactory().numOf(0.25);
- * // Convenience constructor: 1% of current price, 2 bars minimum
+ * // 便捷构造方法：当前价格的 1%，至少 2 根 K 线
  * ElliottSwingCompressor compressor = new ElliottSwingCompressor(series);
- * // Or use main constructor with explicit values:
+ * // 或者使用带有显式值的主构造方法：
  * // ElliottSwingCompressor compressor = new ElliottSwingCompressor(
  * //         closePrice.getValue(endIndex).multipliedBy(series.numFactory().numOf(0.01)), 2);
  *
  * ElliottWaveFacade facade = ElliottWaveFacade.zigZag(series, degree, Optional.of(customTolerance),
  *         Optional.of(compressor));
  *
- * // Phase indicator uses custom validator with custom tolerance
+ * // 相位指标使用具有自定义容差范围的自定义验证器
  * ElliottPhase phase = facade.phase().getValue(index);
  *
- * // Filtered wave count uses compressor
+ * // 过滤波数使用压缩器
  * int filteredCount = facade.filteredWaveCount().getValue(index);
  *
- * // Basic wave count (no compression)
+ * // 基本波浪计数（不压缩）
  * int basicCount = facade.waveCount().getValue(index);
  * </pre>
  *
@@ -98,12 +92,12 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Creates an Elliott Wave facade using fractal-based swing detection.
+     * 使用基于分形技术的波动检测来创建艾略特波形态。
      *
-     * @param series source bar series
-     * @param window number of bars to inspect before and after a pivot
-     * @param degree swing degree metadata
-     * @return configured Elliott Wave facade
+     * @param series 源 K 线序列
+     * @param window 在枢轴点前后要检查的 K 线数量
+     * @param degree 波段级别元数据
+     * @return 配置艾略特波浪面板
      * @since 0.22.0
      */
     public static ElliottWaveFacade fractal(final BarSeries series, final int window, final ElliottDegree degree) {
@@ -111,23 +105,17 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Creates an Elliott Wave facade using fractal-based swing detection with
-     * optional custom configuration.
+     * 使用基于分形的波段检测来创建艾略特波形态，并支持可选的自定义配置。
      *
-     * @param series       source bar series
-     * @param window       number of bars to inspect before and after a pivot
-     * @param degree       swing degree metadata
-     * @param fibTolerance optional custom Fibonacci tolerance for phase and
-     *                     scenario validation (default: 0.05). When provided, phase
-     *                     and scenario indicators will use a custom
-     *                     {@link ElliottFibonacciValidator} with this tolerance
-     *                     instead of the default validator.
-     * @param compressor   optional swing compressor for filtered wave counting.
-     *                     When provided, {@link #filteredWaveCount()} will use this
-     *                     compressor to filter swings before counting. If empty,
-     *                     {@link #filteredWaveCount()} returns the same as
-     *                     {@link #waveCount()}.
-     * @return configured Elliott Wave facade
+     * @param series       源 K 线序列
+     * @param window       在枢轴点前后要检查的 K 线数量
+     * @param degree       波段级别元数据
+     * @param fibTolerance 为相位和场景验证提供可选的自定义斐波那契容差（默认值为 0.05）。如果提供此容差，相位和场景指标将使用自定义的
+     *                     {@link ElliottFibonacciValidator} 来替代默认的验证器。
+     * @param compressor   可选的波段压缩器，用于过滤波计数。 当提供时，{@link #filteredWaveCount()}
+     *                     将使用此压缩器在计数之前过滤波动。如果为空，{@link #filteredWaveCount()} 返回的内容与
+     *                     {@link #waveCount()} 相同。
+     * @return 配置艾略特波浪面板
      * @since 0.22.0
      */
     public static ElliottWaveFacade fractal(final BarSeries series, final int window, final ElliottDegree degree,
@@ -140,14 +128,13 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Creates an Elliott Wave facade using fractal-based swing detection with
-     * asymmetric lookback/lookforward.
+     * 使用基于分形的波段检测来创建艾略特波浪的接口，并采用非对称的回顾/前瞻方式。
      *
-     * @param series            source bar series
-     * @param lookbackLength    bars inspected before a pivot candidate
-     * @param lookforwardLength bars inspected after a pivot candidate
-     * @param degree            swing degree metadata
-     * @return configured Elliott Wave facade
+     * @param series            源 K 线序列
+     * @param lookbackLength    在候选点之前检查了 K 线
+     * @param lookforwardLength 在候选枢轴点之后检查的 K 线
+     * @param degree            波段级别元数据
+     * @return 配置艾略特波浪面板
      * @since 0.22.0
      */
     public static ElliottWaveFacade fractal(final BarSeries series, final int lookbackLength,
@@ -156,25 +143,19 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Creates an Elliott Wave facade using fractal-based swing detection with
-     * asymmetric lookback/lookforward and optional custom configuration.
+     * 使用基于分形技术的波动检测来创建艾略特波形态，该检测具有非对称的历史数据回顾/未来数据回顾功能，并支持可选的自定义配置。
      *
-     * @param series            source bar series
-     * @param lookbackLength    bars inspected before a pivot candidate
-     * @param lookforwardLength bars inspected after a pivot candidate
-     * @param degree            swing degree metadata
-     * @param fibTolerance      optional custom Fibonacci tolerance for phase and
-     *                          scenario validation (default: 0.05). When provided,
-     *                          phase and scenario indicators will use a custom
-     *                          {@link ElliottFibonacciValidator} with this
-     *                          tolerance instead of the default validator.
-     * @param compressor        optional swing compressor for filtered wave
-     *                          counting. When provided,
-     *                          {@link #filteredWaveCount()} will use this
-     *                          compressor to filter swings before counting. If
-     *                          empty, {@link #filteredWaveCount()} returns the same
-     *                          as {@link #waveCount()}.
-     * @return configured Elliott Wave facade
+     * @param series            源 K 线序列
+     * @param lookbackLength    在候选点之前检查了 K 线
+     * @param lookforwardLength 在候选枢轴点之后检查的 K 线
+     * @param degree            波段级别元数据
+     * @param fibTolerance      为相位和场景验证提供可选的自定义斐波那契容差（默认值为
+     *                          0.05）。如果提供此容差，相位和场景指标将使用自定义的
+     *                          {@link ElliottFibonacciValidator} 来替代默认的验证器。
+     * @param compressor        可选的波段压缩器，用于过滤波数统计。如果提供此选项，{@link #filteredWaveCount()}
+     *                          将使用该压缩器在计数前过滤波段。如果此选项为空，{@link #filteredWaveCount()}
+     *                          将返回与 {@link #waveCount()} 相同的结果。
+     * @return 配置艾略特波浪面板
      * @since 0.22.0
      */
     public static ElliottWaveFacade fractal(final BarSeries series, final int lookbackLength,
@@ -189,12 +170,11 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Creates an Elliott Wave facade using ZigZag-based swing detection with
-     * ATR(14) reversal threshold.
+     * 使用基于 ZigZag 的波段检测，结合 ATR(14)反转阈值，创建一个艾略特波形态界面。
      *
-     * @param series source bar series
-     * @param degree swing degree metadata
-     * @return configured Elliott Wave facade
+     * @param series 源 K 线序列
+     * @param degree 波段级别元数据
+     * @return 配置艾略特波浪面板
      * @since 0.22.0
      */
     public static ElliottWaveFacade zigZag(final BarSeries series, final ElliottDegree degree) {
@@ -202,22 +182,16 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Creates an Elliott Wave facade using ZigZag-based swing detection with
-     * ATR(14) reversal threshold and optional custom configuration.
+     * 使用基于 ZigZag 的波段检测，结合 ATR(14)反转阈值，以及可选的自定义配置，创建一个艾略特波形态界面。
      *
-     * @param series       source bar series
-     * @param degree       swing degree metadata
-     * @param fibTolerance optional custom Fibonacci tolerance for phase and
-     *                     scenario validation (default: 0.05). When provided, phase
-     *                     and scenario indicators will use a custom
-     *                     {@link ElliottFibonacciValidator} with this tolerance
-     *                     instead of the default validator.
-     * @param compressor   optional swing compressor for filtered wave counting.
-     *                     When provided, {@link #filteredWaveCount()} will use this
-     *                     compressor to filter swings before counting. If empty,
-     *                     {@link #filteredWaveCount()} returns the same as
-     *                     {@link #waveCount()}.
-     * @return configured Elliott Wave facade
+     * @param series       源 K 线序列
+     * @param degree       波段级别元数据
+     * @param fibTolerance 为相位和场景验证提供可选的自定义斐波那契容差（默认值为 0.05）。如果提供此容差，相位和场景指标将使用自定义的
+     *                     {@link ElliottFibonacciValidator} 来替代默认的验证器。
+     * @param compressor   可选的波段压缩器，用于过滤波计数。 当提供时，{@link #filteredWaveCount()}
+     *                     将使用此压缩器在计数之前过滤波动。如果为空，{@link #filteredWaveCount()} 返回的内容与
+     *                     {@link #waveCount()} 相同。
+     * @return 配置艾略特波浪面板
      * @since 0.22.0
      */
     public static ElliottWaveFacade zigZag(final BarSeries series, final ElliottDegree degree,
@@ -230,11 +204,11 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Creates an Elliott Wave facade from a custom swing indicator.
+     * 从自定义的波段指标中创建一个艾略特波浪界面。
      *
-     * @param swingIndicator custom swing indicator
-     * @param priceIndicator price reference for confluence analysis
-     * @return configured Elliott Wave facade
+     * @param swingIndicator 自定义波浪指标
+     * @param priceIndicator 用于汇合分析的价格参考
+     * @return 配置艾略特波浪面板
      * @since 0.22.0
      */
     public static ElliottWaveFacade from(final ElliottSwingIndicator swingIndicator,
@@ -243,22 +217,17 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Creates an Elliott Wave facade from a custom swing indicator with optional
-     * custom configuration.
+     * 从具有可选自定义配置的自定义波段指标中创建艾略特波浪外观。
      *
-     * @param swingIndicator custom swing indicator
-     * @param priceIndicator price reference for confluence analysis
-     * @param fibTolerance   optional custom Fibonacci tolerance for phase and
-     *                       scenario validation (default: 0.05). When provided,
-     *                       phase and scenario indicators will use a custom
-     *                       {@link ElliottFibonacciValidator} with this tolerance
-     *                       instead of the default validator.
-     * @param compressor     optional swing compressor for filtered wave counting.
-     *                       When provided, {@link #filteredWaveCount()} will use
-     *                       this compressor to filter swings before counting. If
-     *                       empty, {@link #filteredWaveCount()} returns the same as
-     *                       {@link #waveCount()}.
-     * @return configured Elliott Wave facade
+     * @param swingIndicator 自定义波浪指标
+     * @param priceIndicator 用于汇合分析的价格参考
+     * @param fibTolerance   为相位和场景验证提供可选的自定义斐波那契容差（默认值为
+     *                       0.05）。如果提供此容差，相位和场景指标将使用自定义的
+     *                       {@link ElliottFibonacciValidator} 来替代默认的验证器。
+     * @param compressor     可选的波段压缩器，用于过滤波计数。 当提供时，{@link #filteredWaveCount()}
+     *                       将使用此压缩器在计数之前过滤波动。如果为空，{@link #filteredWaveCount()}
+     *                       返回的内容与 {@link #waveCount()} 相同。
+     * @return 配置艾略特波浪面板
      * @since 0.22.0
      */
     public static ElliottWaveFacade from(final ElliottSwingIndicator swingIndicator,
@@ -271,7 +240,7 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * @return the underlying bar series
+     * @return 底层 K 线序列
      * @since 0.22.0
      */
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Returns the borrowed caller series by contract; "
@@ -281,7 +250,7 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * @return the swing indicator used by all facade components
+     * @return 所有界面组件所使用的波段指标
      * @since 0.22.0
      */
     public ElliottSwingIndicator swing() {
@@ -289,13 +258,12 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Returns the phase indicator, lazily created on first access.
+     * 返回相位指标，首次访问时动态生成
      * <p>
-     * If a custom Fibonacci tolerance was provided during facade construction, the
-     * phase indicator will use a custom {@link ElliottFibonacciValidator} with that
-     * tolerance. Otherwise, it uses the default validator with a tolerance of 0.05.
+     * 如果在构建界面时提供了自定义的斐波那契容差，相位指标将使用该容差的自定义
+     * {@link ElliottFibonacciValidator}。否则，它将使用默认验证器，其容差为 0.05。
      *
-     * @return the phase indicator (lazily created)
+     * @return 相位指标（延迟创建）
      * @since 0.22.0
      */
     public ElliottPhaseIndicator phase() {
@@ -314,15 +282,14 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * @return a Fibonacci validator carrying the configured custom tolerance; only
-     *         valid to call when {@code fibTolerance} is present
+     * @return 一个斐波那契验证器，带有配置的自定义容忍度；仅在存在 {@code fibTolerance} 时才能调用
      */
     private ElliottFibonacciValidator customFibValidator() {
         return new ElliottFibonacciValidator(series.numFactory(), fibTolerance.get());
     }
 
     /**
-     * @return the ratio indicator (lazily created)
+     * @return 比例指标（延迟创建）
      * @since 0.22.0
      */
     public ElliottRatioIndicator ratio() {
@@ -337,7 +304,7 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * @return the channel indicator (lazily created)
+     * @return 通道指标（延迟创建）
      * @since 0.22.0
      */
     public ElliottChannelIndicator channel() {
@@ -352,7 +319,7 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * @return the wave count indicator (lazily created, without compression)
+     * @return 波形计数指标（懒散创建，未压缩）
      * @since 0.22.0
      */
     public ElliottWaveCountIndicator waveCount() {
@@ -367,18 +334,14 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Returns the filtered wave count indicator, lazily created on first access.
+     * 在首次访问时，会延迟创建并返回过滤后的波形计数指标。
      * <p>
-     * If a swing compressor was provided during facade construction, this method
-     * returns a wave count indicator that filters swings using the compressor
-     * before counting. The compressor removes swings that don't meet minimum
-     * amplitude and/or length thresholds.
+     * 如果在 facade
+     * 建设过程中提供了波段压缩器，这种方法会返回一个波动计数指标，该指标在计数之前使用压缩器过滤掉不规范的波动。压缩器会移除不符合最小振幅和/或长度阈值的波动。
      * <p>
-     * If no compressor was provided, this method returns the same indicator as
-     * {@link #waveCount()}, which counts all swings without filtering.
+     * 如果未提供压缩器，此方法将返回与 {@link #waveCount()} 相同的指标，该指标未经过过滤，仅统计了所有的波动。
      *
-     * @return the filtered wave count indicator (lazily created, with compression
-     *         if compressor is configured)
+     * @return 过滤波数指标（创建较晚，如有压缩工具则进行压缩处理）
      * @see ElliottSwingCompressor
      * @since 0.22.0
      */
@@ -391,7 +354,7 @@ public final class ElliottWaveFacade {
             if (compressor.isPresent()) {
                 filteredWaveCountIndicator = new ElliottWaveCountIndicator(swingIndicator, compressor.get());
             } else {
-                // If no compressor configured, return basic wave count
+                // 如果未配置压缩器，则返回基本波数
                 filteredWaveCountIndicator = waveCountInternal();
             }
         }
@@ -399,7 +362,7 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * @return the confluence indicator (lazily created)
+     * @return 汇聚指标（延迟创建）
      * @since 0.22.0
      */
     public ElliottConfluenceIndicator confluence() {
@@ -414,7 +377,7 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * @return the invalidation indicator (lazily created)
+     * @return 无效指标（临时创建）
      * @since 0.22.0
      */
     public ElliottInvalidationIndicator invalidation() {
@@ -429,8 +392,7 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * @return the scenario indicator providing alternative wave interpretations
-     *         (lazily created)
+     * @return 场景指标提供了替代的波动解释（临时创建的）
      * @since 0.22.0
      */
     public ElliottScenarioIndicator scenarios() {
@@ -451,7 +413,7 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * @return the projection indicator for Fibonacci targets (lazily created)
+     * @return 斐波那契目标点的预测指标（已创建）
      * @since 0.22.0
      */
     public ElliottProjectionIndicator projection() {
@@ -466,7 +428,7 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * @return the invalidation level indicator (lazily created)
+     * @return 无效级别指标（临时创建的）
      * @since 0.22.0
      */
     public ElliottInvalidationLevelIndicator invalidationLevel() {
@@ -481,7 +443,7 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * @return the trend bias indicator derived from scenario direction
+     * @return 从场景方向衍生出的趋势偏差指标。
      * @since 0.22.2
      */
     public ElliottTrendBiasIndicator trendBias() {
@@ -496,10 +458,10 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Gets the base case (highest confidence) scenario at the specified index.
+     * 获取指定索引下的最高置信度基础情况场景。
      *
-     * @param index bar index
-     * @return base case scenario, or empty if no scenarios exist
+     * @param index K 线索引
+     * @return 基础情况场景，或者如果没有场景存在则为空
      * @since 0.22.0
      */
     public Optional<ElliottScenario> primaryScenario(final int index) {
@@ -507,10 +469,10 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Gets alternative scenarios (excluding base case) at the specified index.
+     * 获取指定索引下的替代情景（不包括基础情景）。
      *
-     * @param index bar index
-     * @return list of alternative scenarios sorted by confidence
+     * @param index K 线索引
+     * @return 按置信度排序的替代场景列表
      * @since 0.22.0
      */
     public List<ElliottScenario> alternativeScenarios(final int index) {
@@ -518,11 +480,11 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Gets the confidence score for a specific phase at the specified index.
+     * 获取指定索引处特定阶段的置信度评分。
      *
-     * @param index bar index
-     * @param phase the phase to check confidence for
-     * @return confidence score (0.0 - 1.0), or 0.0 if no matching scenario
+     * @param index K 线索引
+     * @param phase 需要检查的信心阶段
+     * @return 置信度评分（0.0 - 1.0），如果没有匹配的场景则显示为 0.0
      * @since 0.22.0
      */
     public Num confidenceForPhase(final int index, final ElliottPhase phase) {
@@ -534,10 +496,10 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Checks whether all high-confidence scenarios agree on the current phase.
+     * 检查所有高置信度情景在当前阶段是否一致。
      *
-     * @param index bar index
-     * @return {@code true} if scenarios show strong consensus
+     * @param index K 线索引
+     * @return {@code true} 如果情景显示强烈的一致性
      * @since 0.22.0
      */
     public boolean hasScenarioConsensus(final int index) {
@@ -545,10 +507,10 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Gets the consensus phase across high-confidence scenarios.
+     * 在高置信度场景下，获取共识阶段的结果。
      *
-     * @param index bar index
-     * @return consensus phase, or NONE if no agreement
+     * @param index K 线索引
+     * @return 共识阶段，或如果没有共识则选为 NONE
      * @since 0.22.0
      */
     public ElliottPhase scenarioConsensus(final int index) {
@@ -556,10 +518,10 @@ public final class ElliottWaveFacade {
     }
 
     /**
-     * Gets a summary description of scenarios at the specified index.
+     * 获取指定索引下场景的简要描述。
      *
-     * @param index bar index
-     * @return human-readable scenario summary
+     * @param index K 线索引
+     * @return 人类可理解的情景概述
      * @since 0.22.0
      */
     public String scenarioSummary(final int index) {

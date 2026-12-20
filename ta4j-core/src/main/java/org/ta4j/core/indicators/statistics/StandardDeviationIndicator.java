@@ -10,7 +10,7 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Standard deviation indicator.
+ * 标准差指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:standard_deviation_volatility">
@@ -24,21 +24,21 @@ public class StandardDeviationIndicator extends CachedIndicator<Num> {
     private final transient VarianceIndicator variance;
 
     /**
-     * Constructor using {@link SampleType#POPULATION} for backward compatibility.
+     * 构造方法使用 {@link SampleType#POPULATION} 以实现向后兼容性。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
+     * @param indicator 指标
+     * @param barCount  计算周期
      */
     public StandardDeviationIndicator(Indicator<Num> indicator, int barCount) {
         this(indicator, barCount, SampleType.POPULATION);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator  the indicator
-     * @param barCount   the time frame
-     * @param sampleType sample/population variance selection
+     * @param indicator  指标
+     * @param barCount   计算周期
+     * @param sampleType 样本/总体方差选择
      * @since 0.22.4
      */
     public StandardDeviationIndicator(Indicator<Num> indicator, int barCount, SampleType sampleType) {
@@ -51,11 +51,11 @@ public class StandardDeviationIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates an indicator using sample variance ({@code n - 1} divisor).
+     * 使用样本方差（{@code n - 1} 除数）创建一个指标。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
-     * @return a sample-standard-deviation indicator
+     * @param indicator 指标
+     * @param barCount  计算周期
+     * @return 样本标准差指标
      * @since 0.22.4
      */
     public static StandardDeviationIndicator ofSample(Indicator<Num> indicator, int barCount) {
@@ -63,11 +63,11 @@ public class StandardDeviationIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates an indicator using population variance ({@code n} divisor).
+     * 使用总体方差（{@code n} 除数）创建指标。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
-     * @return a population-standard-deviation indicator
+     * @param indicator 指标
+     * @param barCount  计算周期
+     * @return a 总体标准差指标
      * @since 0.22.4
      */
     public static StandardDeviationIndicator ofPopulation(Indicator<Num> indicator, int barCount) {
@@ -80,7 +80,7 @@ public class StandardDeviationIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the number of bars in the rolling window
+     * @return 滚动窗口中的 K 线数量
      * @since 0.29.1
      */
     public int getBarCount() {

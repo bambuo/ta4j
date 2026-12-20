@@ -6,9 +6,7 @@ package org.ta4j.core.rules;
 import org.ta4j.core.rules.named.NamedRule;
 
 /**
- * Test-only named rule that must stay OUTSIDE the default scan package
- * ({@code org.ta4j.core.rules.named}) so registry lookups asserting its absence
- * are independent of scan order.
+ * 仅用于测试的命名规则，必须位于默认扫描包（{@code org.ta4j.core.rules.named}）之外，因此声明其不存在的注册表查找与扫描顺序无关。
  */
 public class TestUnregisterRule extends NamedRule {
 

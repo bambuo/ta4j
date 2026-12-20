@@ -95,17 +95,14 @@ public class KeltnerChannelLowerIndicatorTest extends AbstractIndicatorTest<Indi
         var km = new KeltnerChannelMiddleIndicator(new ClosePriceIndicator(data), 14);
         var kl = new KeltnerChannelLowerIndicator(km, 2, 14);
 
-        // KeltnerChannelLowerIndicator uses KeltnerChannelMiddleIndicator (unstable
-        // period 14) and ATRIndicator (unstable period 14)
-        // So unstable period is 14, indices 0-13 return NaN
+        // KeltnerChannelLowerIndicator 使用 KeltnerChannelMiddleIndicator（不稳定期 14）和
+        // ATRIndicator（不稳定期 14）。因此，不稳定期为 14，索引 0-13 返回 NaN
         for (int i = 0; i < 14; i++) {
             assertThat(Double.isNaN(kl.getValue(i).doubleValue())).isTrue();
         }
 
-        // Values after unstable period should be valid (not NaN)
-        // Note: Values will differ from expected because first EMA/MMA value after
-        // unstable period
-        // is now initialized to current value, not calculated from previous values
+        // 不稳定期后的数值应仍然有效（不得为 NaN）。注意：由于不稳定期后第一个 EMA/MMA
+        // 值现在是从当前值初始化，而非从前的值计算而来，因此数值会与预期有所不同。
         assertThat(Double.isNaN(kl.getValue(14).doubleValue())).isFalse();
         assertThat(Double.isNaN(kl.getValue(15).doubleValue())).isFalse();
         assertThat(Double.isNaN(kl.getValue(16).doubleValue())).isFalse();

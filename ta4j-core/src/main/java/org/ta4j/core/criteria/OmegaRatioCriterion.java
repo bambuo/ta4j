@@ -18,34 +18,29 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Computes the Omega ratio.
+ * 计算欧米茄比率。
  *
  * <p>
- * <b>Definition.</b> For returns {@code r_i} and threshold {@code tau}:
+ * <b>定义：</b> 对于收益 {@code r_i} 和阈值 {@code tau}：
  *
  * <pre>
  * Omega(tau) = sum(max(r_i - tau, 0)) / sum(max(tau - r_i, 0))
  * </pre>
  *
  * <p>
- * The numerator aggregates upside excess returns above the threshold, and the
- * denominator aggregates downside shortfalls below the threshold.
+ * 分子汇总了超过阈值的上涨超额收益率，而分母则汇总了低于阈值的下跌损失。
  *
  * <p>
- * <b>Implementation details.</b> This criterion reuses {@link Returns} with
- * {@link ReturnRepresentation#DECIMAL} to obtain the return series used for the
- * ratio.
+ * <b>实施细节。</b> 该分析指标重用 {@link Returns} 和
+ * {@link ReturnRepresentation#DECIMAL}，以获得用于比率的收益率序列。
  *
  * <p>
- * <b>Open positions:</b> When using {@link EquityCurveMode#MARK_TO_MARKET}, the
- * {@link OpenPositionHandling} setting controls whether open positions
- * contribute to return observations. {@link EquityCurveMode#REALIZED} always
- * ignores open positions regardless of the requested handling.
+ * <b>未平仓头寸：</b> 在使用 {@link EquityCurveMode#MARK_TO_MARKET}
+ * 时，{@link OpenPositionHandling}
+ * 的设置决定了未平仓头寸是否计入收益观测值。{@link EquityCurveMode#REALIZED} 无论要求如何处理，都会忽略未平仓头寸。
  *
  * <p>
- * If downside shortfall is zero and upside excess exists, the theoretical ratio
- * is unbounded; this implementation returns {@link NaN#NaN}. If both upside and
- * downside are zero, it returns zero.
+ * 如果下跌不足为零而上涨过剩存在，则理论比例是无界的；此实现返回 {@link NaN#NaN}。如果上涨和下跌均为零，则返回零。
  *
  * @see <a href=
  *      "https://en.wikipedia.org/wiki/Omega_ratio">https://en.wikipedia.org/wiki/Omega_ratio</a>
@@ -57,7 +52,7 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     private final ReturnRepresentation returnRepresentation;
 
     /**
-     * Constructor with zero threshold.
+     * 构造方法具有零阈值。
      *
      * @since 0.22.5
      */
@@ -67,10 +62,9 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor with explicit ratio return representation.
+     * 以明确的比例表示返回值。
      *
-     * @param returnRepresentation the return representation for the final criterion
-     *                             value
+     * @param returnRepresentation 最终分析指标值采用的收益率表示方式
      * @since 0.22.5
      */
     public OmegaRatioCriterion(ReturnRepresentation returnRepresentation) {
@@ -79,10 +73,9 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor with explicit threshold.
+     * 具有明确阈值的构造方法。
      *
-     * @param threshold return threshold in decimal form (for example {@code 0.01}
-     *                  for 1%)
+     * @param threshold 以小数形式表示的返回阈值（例如 {@code 0.01} 表示 1%）
      * @since 0.22.5
      */
     public OmegaRatioCriterion(double threshold) {
@@ -91,11 +84,10 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor with explicit threshold and ratio return representation.
+     * 具有明确阈值和比例收益率表示的建仓者。
      *
-     * @param threshold            return threshold in decimal form
-     * @param returnRepresentation the return representation for the final criterion
-     *                             value
+     * @param threshold            以小数形式表示的返回阈值
+     * @param returnRepresentation 最终分析指标值采用的收益率表示方式
      * @since 0.22.5
      */
     public OmegaRatioCriterion(double threshold, ReturnRepresentation returnRepresentation) {
@@ -104,9 +96,9 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor using a specific equity curve calculation mode.
+     * 使用特定股票曲线计算模式的构造方法。
      *
-     * @param equityCurveMode the equity curve mode to use
+     * @param equityCurveMode 要使用的权益曲线模式
      * @since 0.22.5
      */
     public OmegaRatioCriterion(EquityCurveMode equityCurveMode) {
@@ -114,11 +106,10 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor with explicit ratio return representation and equity curve mode.
+     * 具有明确比例收益表示和权益曲线模式的构造方法。
      *
-     * @param returnRepresentation the return representation for the final criterion
-     *                             value
-     * @param equityCurveMode      the equity curve mode to use
+     * @param returnRepresentation 最终分析指标值采用的收益率表示方式
+     * @param equityCurveMode      要使用的权益曲线模式
      * @since 0.22.5
      */
     public OmegaRatioCriterion(ReturnRepresentation returnRepresentation, EquityCurveMode equityCurveMode) {
@@ -126,9 +117,9 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor using the provided open position handling.
+     * 构造方法使用提供的开仓处理方式。
      *
-     * @param openPositionHandling how to handle open positions
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.5
      */
     public OmegaRatioCriterion(OpenPositionHandling openPositionHandling) {
@@ -136,12 +127,10 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor with explicit ratio return representation and open position
-     * handling.
+     * 具有明确比例收益率表示和持仓管理的建造者。
      *
-     * @param returnRepresentation the return representation for the final criterion
-     *                             value
-     * @param openPositionHandling how to handle open positions
+     * @param returnRepresentation 最终分析指标值采用的收益率表示方式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.5
      */
     public OmegaRatioCriterion(ReturnRepresentation returnRepresentation, OpenPositionHandling openPositionHandling) {
@@ -149,12 +138,11 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor using specific threshold, equity curve, and open position
-     * handling.
+     * 构造方法使用特定的阈值、权益曲线和持仓处理。
      *
-     * @param threshold            return threshold in decimal form
-     * @param equityCurveMode      the equity curve mode to use
-     * @param openPositionHandling how to handle open positions
+     * @param threshold            以小数形式表示的返回阈值
+     * @param equityCurveMode      要使用的权益曲线模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.5
      */
     public OmegaRatioCriterion(double threshold, EquityCurveMode equityCurveMode,
@@ -163,14 +151,12 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
     }
 
     /**
-     * Constructor with explicit ratio return representation, threshold, equity
-     * curve mode, and open position handling.
+     * 具有明确比例收益率表示、阈值、权益曲线模式以及持仓处理功能的构造方法。
      *
-     * @param returnRepresentation the return representation for the final criterion
-     *                             value
-     * @param threshold            return threshold in decimal form
-     * @param equityCurveMode      the equity curve mode to use
-     * @param openPositionHandling how to handle open positions
+     * @param returnRepresentation 最终分析指标值采用的收益率表示方式
+     * @param threshold            以小数形式表示的返回阈值
+     * @param equityCurveMode      要使用的权益曲线模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.5
      */
     public OmegaRatioCriterion(ReturnRepresentation returnRepresentation, double threshold,
@@ -210,8 +196,7 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
 
         Returns returns = new Returns(series, tradingRecord, ReturnRepresentation.DECIMAL, equityCurveMode,
                 openPositionHandling);
-        // Bounds come from the captured return window, not the live series, so a
-        // series that rolls after materialization cannot shift them.
+        // 边界值来自捕获的返回窗口，而不是实时序列，因此，在素材化之后继续滚动的序列无法改变这些边界值。
         Integer explicitStartIndex = tradingRecord.getStartIndex();
         int beginIndex = explicitStartIndex == null ? returns.getBeginIndex()
                 : Math.max(explicitStartIndex, returns.getBeginIndex());
@@ -223,8 +208,7 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
         Num upsideExcess = zero;
         Num downsideShortfall = zero;
 
-        // Returns can seed a zero placeholder at their first index; include it only
-        // when the trading record has an exit or eligible mark at the window start.
+        // 返回值会在第一个索引位置设置一个零占位符；只有当交易记录在窗口开始处有平仓或符合条件的标记时，才包含该零占位符。
         boolean includeOpenPositionMarks = equityCurveMode != EquityCurveMode.REALIZED
                 && openPositionHandling != OpenPositionHandling.IGNORE;
         long firstRateIndex = marksAt(tradingRecord, beginIndex, returns.getEndIndex(), includeOpenPositionMarks)
@@ -251,7 +235,7 @@ public class OmegaRatioCriterion extends AbstractEquityCurveSettingsCriterion {
         return toRepresentation(ratio);
     }
 
-    /** Returns whether the record has a mark or exit at the bounded start. */
+    /** 返回该记录是否在有限起始点处具有标记或平仓标志。 */
     private static boolean marksAt(TradingRecord tradingRecord, int index, int analysisEndIndex,
             boolean includeOpenPositionMarks) {
         for (Position position : tradingRecord.getPositions()) {

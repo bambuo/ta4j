@@ -8,11 +8,10 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Rate of change (ROCIndicator) indicator (also called "Momentum").
+ * 变化率（ROCIndicator）指标（也称为“动量”指标）。
  *
  * <p>
- * The ROCIndicator calculation compares the current value with the value "n"
- * periods ago.
+ * ROC 指标的计算是将当前值与“n”个周期前的价值进行比较。
  *
  * @see <a href=
  *      "https://www.investopedia.com/terms/p/pricerateofchange.asp">https://www.investopedia.com/terms/p/pricerateofchange.asp</a>
@@ -23,11 +22,11 @@ public class ROCIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame (must not be negative)
-     * @throws IllegalArgumentException if {@code barCount} is negative
+     * @param indicator 指标
+     * @param barCount  时间周期（不能为负数）。
+     * @throws IllegalArgumentException 如果 {@code barCount} 是负数
      */
     public ROCIndicator(Indicator<Num> indicator, int barCount) {
         super(validatedSource(indicator, barCount));
@@ -36,7 +35,7 @@ public class ROCIndicator extends CachedIndicator<Num> {
     }
 
     private static Indicator<Num> validatedSource(Indicator<Num> indicator, int barCount) {
-        // a negative lookback would compare each bar with a later one
+        // 负的回顾时间会将每根 K 线与后面的一个进行比较。
         if (barCount < 0) {
             throw new IllegalArgumentException("barCount must not be negative");
         }
@@ -54,8 +53,7 @@ public class ROCIndicator extends CachedIndicator<Num> {
                     .multipliedBy(getBarSeries().numFactory().hundred());
             return Num.isFinite(roc) ? roc : NaN.NaN;
         } catch (ArithmeticException unrepresentable) {
-            // the active MathContext cannot represent the change or the ratio,
-            // e.g. a non-terminating quotient with unlimited precision
+            // 活跃的 MathContext 无法表示变化或比例，例如，具有无限精度但非终止的商
             return NaN.NaN;
         }
     }

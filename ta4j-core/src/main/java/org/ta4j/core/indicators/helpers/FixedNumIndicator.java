@@ -9,18 +9,18 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.num.Num;
 
 /**
- * A fixed {@code Num} indicator.
+ * 一个固定的 {@code Num} 指标。
  *
  * <p>
- * Returns constant {@link Num} values for a bar.
+ * 为一根 K 线返回固定的 {@link Num} 值。
  */
 public class FixedNumIndicator extends FixedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
-     * @param values the values to be returned by this indicator
+     * @param series K 线序列
+     * @param values 此指标返回的数值
      */
     public FixedNumIndicator(BarSeries series, double... values) {
         super(series);
@@ -30,10 +30,10 @@ public class FixedNumIndicator extends FixedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
-     * @param values the values to be returned by this indicator
+     * @param series K 线序列
+     * @param values 此指标返回的数值
      */
     public FixedNumIndicator(BarSeries series, String... values) {
         super(series);

@@ -12,12 +12,11 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Connors RSI indicator.
+ * Connors RSI 指标。
  *
  * <p>
- * Combines a short-term RSI, RSI of streak length, and the percentile rank of
- * one-bar returns. As in Connors Research's definition, each price change is
- * measured as a percentage of the previous price, not in price units.
+ * 结合了短期 RSI、基于条数长度的 RSI，以及单根 K 线收益率的百分位数排名。按照 Connors Research
+ * 的定义，每个价格变动都以之前价格的一个百分比来表示，而不是以价格单位来衡量。
  *
  * @see <a href=
  *      "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/connorsrsi">
@@ -35,10 +34,10 @@ public class ConnorsRSIIndicator extends CachedIndicator<Num> {
     private final transient PercentRankIndicator percentRankIndicator;
 
     /**
-     * Constructor using the original Connors RSI defaults ({@code rsiPeriod}=3,
-     * {@code streakRsiPeriod}=2, {@code percentRankPeriod}=100).
+     * 构造方法使用原始的 Connors RSI
+     * 默认值（{@code rsiPeriod}=3，{@code streakRsiPeriod}=2，{@code percentRankPeriod}=100）。
      *
-     * @param indicator the {@link Indicator} providing the price series
+     * @param indicator {@link Indicator} 提供价格序列
      * @since 0.20
      */
     public ConnorsRSIIndicator(Indicator<Num> indicator) {
@@ -46,13 +45,12 @@ public class ConnorsRSIIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator         the {@link Indicator} providing the price series
-     * @param rsiPeriod         the look-back period for the price RSI
-     * @param streakRsiPeriod   the look-back period for the streak RSI
-     * @param percentRankPeriod the look-back period for the percentile rank of
-     *                          price changes
+     * @param indicator         {@link Indicator} 提供价格序列
+     * @param rsiPeriod         价格 RSI 的回溯周期
+     * @param streakRsiPeriod   RSI 的回溯期。
+     * @param percentRankPeriod 价格变化百分位排名的回溯期
      * @since 0.20
      */
     public ConnorsRSIIndicator(Indicator<Num> indicator, int rsiPeriod, int streakRsiPeriod, int percentRankPeriod) {
@@ -88,7 +86,7 @@ public class ConnorsRSIIndicator extends CachedIndicator<Num> {
     protected Num calculate(int index) {
         Num priceRsiValue = priceRsi.getValue(index);
         Num streakRsiValue = streakRsi.getValue(index);
-        // Return NaN during unstable period
+        // 在不稳定期间返回的 NaN
         if (index < getCountOfUnstableBars()) {
             return NaN;
         }
@@ -112,7 +110,7 @@ public class ConnorsRSIIndicator extends CachedIndicator<Num> {
 
     @Override
     public int getCountOfUnstableBars() {
-        // Return the maximum unstable period of all three components
+        // 返回所有三个成分中最不稳定的一段时期
         return Math.max(Math.max(priceRsi.getCountOfUnstableBars(), streakRsi.getCountOfUnstableBars()),
                 percentRankIndicator.getCountOfUnstableBars());
     }

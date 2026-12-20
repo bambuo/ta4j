@@ -26,40 +26,29 @@ import org.ta4j.core.indicators.zigzag.ZigZagStateIndicator;
 import ta4jexamples.datasources.JsonFileBarSeriesDataSource;
 
 /**
- * Demonstrates scoring Net Momentum zero crossings against causal ZigZag
- * swing-confirmation events with {@link EventSynchronizationIndicator}.
+ * 展示将净动量零交叉与因果 ZigZag 确认事件以及 {@link EventSynchronizationIndicator} 进行对比的评分方法。
  *
  * <p>
- * The fixture is a committed, ossified Coinbase BTC daily dataset loaded from
- * the examples classpath, so the demo is fully reproducible and needs no
- * network access. Two workflows are scored:
+ * 该测试夹具是一个经过精心设计的、固定的 Coinbase BTC
+ * 日常数据集，从示例类路径中加载，因此该演示可以完全重现，且不需要网络访问。有两个工作流被评估：
  * </p>
  * <ul>
- * <li>swing highs: the momentum battery crossing <em>below</em> zero is the
- * predicted event; {@link ZigZagPivotHighIndicator} turning {@code true} is the
- * reference event</li>
- * <li>swing lows: the momentum battery crossing <em>above</em> zero is the
- * predicted event; {@link ZigZagPivotLowIndicator} turning {@code true} is the
- * reference event</li>
+ * <li>波段高点：累积动量<em>下穿</em>零轴时，为预测事件；{@link ZigZagPivotHighIndicator} 转向
+ * {@code true} 时，为参考事件</li>
+ * <li>Swing 低点：累积动量<em>上穿</em>零轴的现象是预测事件；{@link ZigZagPivotLowIndicator} 转向
+ * {@code true} 则是参考事件。</li>
  * </ul>
  *
  * <p>
- * Each workflow builds a rolling indicator whose {@code getValue(index)} is the
- * F1 score of the closed trailing window {@code [index - barCount + 1, index]};
- * the demo evaluates the terminal window covering the whole stable history and
- * prints the full match diagnostics through {@code getResult(index)}. Because
- * the crossing indicators report 6 unstable bars, the terminal window starts at
- * the crossing boundary instead of 0; windows that include unavailable history
- * resolve to {@code NaN} rather than silently shrinking.
+ * 每个工作流都会生成一个滚动指标，其 {@code getValue(index)} 为关闭的后验窗口
+ * {@code [index - barCount + 1, index]} 的F1 分数； 该演示程序会评估覆盖整个历史数据窗口的终端窗口，并通过
+ * {@code getResult(index)} 打印出完整的匹配诊断信息。由于交叉指标显示了 6
+ * 个不稳定窗口，因此终端窗口的起始位置位于交叉边界，而不是 0 位置；包含不可用历史数据的窗口会指向 {@code NaN}，而不是默默地缩小。
  *
  * <p>
- * <strong>Confirmation-time semantics:</strong> the ZigZag Boolean indicators
- * are {@code true} at the bar where a prior pivot becomes confirmed — the first
- * bar at which the reversal is causally known. The historical pivot bar may be
- * several bars earlier; the F1 calculation and all matches operate on the
- * confirmation indexes. The example prints the historical pivot index only as a
- * diagnostic; projecting a confirmation back to its pivot index is look-ahead
- * information and must never enter a fitness calculation.
+ * <strong>确认时间语义：</strong>的 ZigZag 布尔指标在确认先前枢轴点变化的 K 线处呈现 {@code true}
+ * 状态——即第一个能够确定反转的 K 线。 历史枢轴点可能比实际时间提前几根 K 线；F1 计算及所有匹配操作均基于确认索引进行。
+ * 这个示例仅将历史转折点指数作为诊断工具进行打印；将确认信号追溯到其转折点指数属于未来预测信息，绝不应用于拟合计算。
  *
  * @see EventSynchronizationIndicator
  */
@@ -67,7 +56,7 @@ final class EventSynchronizationExample {
 
     private static final Logger LOG = LogManager.getLogger(EventSynchronizationExample.class);
 
-    /** Committed daily BTC dataset from the examples classpath. */
+    /** 来自示例类路径的已承诺的每日 BTC 数据集。 */
     private static final String DATASET_RESOURCE = "Coinbase-BTC-USD-PT1D-20230616_20231011.json";
 
     private EventSynchronizationExample() {
@@ -82,18 +71,18 @@ final class EventSynchronizationExample {
     }
 
     /**
-     * Scores of the two demo workflows.
+     * 两个演示工作流的得分
      *
-     * @param swingHighs swing-high workflow result
-     * @param swingLows  swing-low workflow result
+     * @param swingHighs 波段高值工作流结果
+     * @param swingLows  Swing-low 工作流结果
      */
     record DemoResult(Result swingHighs, Result swingLows) {
     }
 
     /**
-     * Runs the demo and returns the two workflow results.
+     * 运行演示并返回两个工作流的结果。
      *
-     * @return the swing-high and swing-low terminal-window results
+     * @return Swing-high 和 Swing-low 终端窗口结果
      */
     static DemoResult run() {
         BarSeries series = loadDataset();
@@ -106,17 +95,14 @@ final class EventSynchronizationExample {
         ZigZagPivotHighIndicator swingHighConfirmation = new ZigZagPivotHighIndicator(zigZagState);
         ZigZagPivotLowIndicator swingLowConfirmation = new ZigZagPivotLowIndicator(zigZagState);
 
-        // CrossIndicator is a Boolean indicator whose getCountOfUnstableBars()
-        // is max(child unstable bars) + 1, so the crossing's own warm-up
-        // boundary is honored instead of borrowing the momentum battery's.
+        // CrossIndicator 是一个布尔指标，其 getCountOfUnstableBars()的值为 max(child unstable bars)
+        // + 1，因此交叉点的预热边界会被遵守，而不是借用累积动量的边界。
         Indicator<Boolean> belowZeroCrosses = new CrossIndicator(momentum,
                 new ConstantIndicator<>(series, series.numFactory().zero()));
         Indicator<Boolean> aboveZeroCrosses = new CrossIndicator(
                 new ConstantIndicator<>(series, series.numFactory().zero()), momentum);
 
-        // The terminal window is the closed trailing range ending at the last
-        // bar and starting at the crossing boundary: windows that include the
-        // unstable prefix would be NaN, never silently truncated.
+        // 终端窗口是指最后一个 Bars 结束、以交叉边界为起点的封闭后验范围：包含不稳定前缀的窗口将显示为 NaN，不会被静默截断。
         int stableStart = Math.max(series.getBeginIndex(),
                 Math.max(belowZeroCrosses.getCountOfUnstableBars(), swingHighConfirmation.getCountOfUnstableBars()));
         int barCount = lastIndex - stableStart + 1;
@@ -148,8 +134,7 @@ final class EventSynchronizationExample {
             int confirmationIndex = match.referenceIndex();
             int pivotIndex = swingHighs ? swingHighConfirmation.getLatestSwingHighIndex(confirmationIndex)
                     : swingLowConfirmation.getLatestSwingLowIndex(confirmationIndex);
-            // The pivot index is a diagnostic only; scoring stays on the
-            // confirmation index (the first causally available bar).
+            // 枢轴索引仅用于诊断目的；评分则保留在确认索引中（即第一个可获取的数据条）。
             diagnostics.add("predicted@" + match.predictedIndex() + " -> confirmed@" + confirmationIndex + " (pivot@"
                     + pivotIndex + ", offset " + match.offsetBars() + ")");
         }
@@ -158,9 +143,9 @@ final class EventSynchronizationExample {
     }
 
     /**
-     * Runs the example.
+     * 运行示例。
      *
-     * @param args ignored
+     * @param args 忽略
      */
     public static void main(String[] args) {
         run();

@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Unit tests for the {@link CsvFileBarSeriesDataSource} class.
+ * 对 {@link CsvFileBarSeriesDataSource} 类进行单元测试。
  */
 public class CsvBarSeriesDataSourceTest {
 
@@ -40,9 +40,8 @@ public class CsvBarSeriesDataSourceTest {
 
     @Test
     public void testLoadSeriesWithStandardNamingPattern() {
-        // Test loading AAPL data using domain-driven interface with standard naming
-        // pattern
-        // Pattern: {ticker}-{interval}-{startDate}_{endDate}.csv
+        // 使用具有标准命名模式的领域驱动接口来加载 AAPL 数据
+        // 模式：{ticker}-{interval}-{startDate}_{endDate}.csv
         String expectedFile = "AAPL-PT1D-20130102_20131231.csv";
         InputStream resourceStream = getClass().getClassLoader().getResourceAsStream(expectedFile);
         assumeTrue(resourceStream != null, "File " + expectedFile + " does not exist");
@@ -60,7 +59,7 @@ public class CsvBarSeriesDataSourceTest {
 
     @Test
     public void testLoadSeriesWithDirectFilename() {
-        // Test loading by direct filename (backward compatibility)
+        // 通过直接文件名进行测试（向后兼容性）
         BarSeries series = CsvFileBarSeriesDataSource.loadCsvSeries("AAPL-PT1D-20130102_20131231.csv");
 
         assertNotNull(series, "Should load series from direct filename");
@@ -69,12 +68,8 @@ public class CsvBarSeriesDataSourceTest {
 
     @Test
     public void testRelativeLocalFileDoesNotShadowBundledClasspathResource() throws Exception {
-        // Regression: loadCsvSeries(...) has always resolved a relative filename
-        // against the classpath, and existing callers (loadSeriesFromFile(),
-        // example-driven tooling) rely on the bundled example data. The local-file
-        // support must not silently prefer a stray local file that happens to share
-        // the relative name, because callers would start analyzing different data
-        // without any signal.
+        // 回归分析：loadCsvSeries(...)始终解析相对文件名
+        // 与类路径相对，现有的调用者（loadSeriesFromFile()、基于示例的工具）依赖于打包好的示例数据。本地文件支持不应无意识地优先选择恰好具有相同相对名称的任意本地文件，因为这样会导致调用者在不加任何提示的情况下开始分析不同的数据。
         String bundledFile = "AAPL-PT1D-20130102_20131231.csv";
         long bundledBarCount;
         try (InputStream resourceStream = getClass().getClassLoader().getResourceAsStream(bundledFile)) {
@@ -144,7 +139,7 @@ public class CsvBarSeriesDataSourceTest {
     public void testLoadSeriesWithInvalidDateRange() {
         CsvFileBarSeriesDataSource dataSource = new CsvFileBarSeriesDataSource();
         Instant start = Instant.parse("2013-12-31T23:59:59Z");
-        Instant end = Instant.parse("2013-01-02T00:00:00Z"); // End before start
+        Instant end = Instant.parse("2013-01-02T00:00:00Z"); // 在开始之前结束
 
         assertThrows(IllegalArgumentException.class, () -> {
             dataSource.loadSeries("AAPL", Duration.ofDays(1), start, end);
@@ -196,12 +191,12 @@ public class CsvBarSeriesDataSourceTest {
 
     @Test
     public void testGetSourceNameUsedInFileSearchPattern() {
-        // Verify that getSourceName() returns empty string and files don't use prefix
+        // 验证 getSourceName()返回空字符串，且文件不使用前缀
         CsvFileBarSeriesDataSource dataSource = new CsvFileBarSeriesDataSource();
         String sourceName = dataSource.getSourceName();
         assertTrue(sourceName.isEmpty(), "Source name should be empty for generic CSV files");
 
-        // Test that file search works without source name prefix
+        // 测试该文件搜索功能在无需源名称前缀的情况下能否正常工作
         Instant start = Instant.parse("2013-01-02T00:00:00Z");
         Instant end = Instant.parse("2013-12-31T23:59:59Z");
         String expectedFile = "AAPL-PT1D-20130102_20131231.csv";
@@ -210,8 +205,7 @@ public class CsvBarSeriesDataSourceTest {
 
         BarSeries series = dataSource.loadSeries("AAPL", Duration.ofDays(1), start, end);
         assertNotNull(series, "Should find file without source name prefix");
-        // Verify file doesn't start with a source prefix (like "Bitstamp-" or
-        // "YahooFinance-")
+        // 请确认文件的开头不是以源前缀开头的（如"Bitstamp-"或"YahooFinance-"）。
         assertFalse(expectedFile.startsWith("Bitstamp-"), "Expected file should not start with Bitstamp prefix");
         assertFalse(expectedFile.startsWith("YahooFinance-"),
                 "Expected file should not start with YahooFinance prefix");
@@ -220,12 +214,10 @@ public class CsvBarSeriesDataSourceTest {
 
     @Test
     public void testLoadSeriesWithBroaderPatternWildcardInterval() {
-        // Test that broader pattern search works when exact interval doesn't match
-        // This exercises the wildcard pattern: AAPL-*-20130102_*.csv
-        // The file exists as AAPL-PT1D-20130102_20131231.csv
-        // Request with PT5M interval (which doesn't match) but same dates
-        // Should find the file via broader pattern by trying PT1D for the interval
-        // wildcard
+        // 测试当精确的时间间隔不匹配时，更通用的模式搜索是否仍然有效。这个练习使用了通配符模式：AAPL-*-20130102_*.csv。该文件存在为
+        // AAPL-PT1D-20130102_20131231.csv。请求的时间间隔为 PT5M（这与实际时间不匹配），但日期相同。应通过尝试使用 PT1D
+        // 来处理时间间隔，从而找到该文件。
+        // 通配符
         String expectedFile = "AAPL-PT1D-20130102_20131231.csv";
         InputStream resourceStream = getClass().getClassLoader().getResourceAsStream(expectedFile);
         assumeTrue(resourceStream != null, "File " + expectedFile + " does not exist");
@@ -234,8 +226,8 @@ public class CsvBarSeriesDataSourceTest {
         Instant start = Instant.parse("2013-01-02T00:00:00Z");
         Instant end = Instant.parse("2013-12-31T23:59:59Z");
 
-        // Request with PT5M interval (file has PT1D) - exact pattern won't match
-        // Broader pattern AAPL-*-20130102_*.csv should find it
+        // 以 PT5M 间隔提交的请求（文件为 PT1D） - 精确模式无法与 Broader 模式匹配。AAPL-*-20130102_*.csv
+        // 文件应该能找到该请求。
         BarSeries series = dataSource.loadSeries("AAPL", Duration.ofMinutes(5), start, end);
 
         assertNotNull(series, "Should find file via broader pattern when interval doesn't match exactly");
@@ -245,24 +237,18 @@ public class CsvBarSeriesDataSourceTest {
 
     @Test
     public void testLoadSeriesWithBroaderPatternWildcardEndDate() {
-        // Test that broader pattern search correctly handles multiple wildcards
-        // Pattern: AAPL-*-20130102_*.csv
-        // First wildcard should be replaced with interval (PT1D), second with end date
-        // This verifies the fix where both wildcards were being replaced with the same
-        // value
+        // 测试这种更广泛的模式搜索是否正确处理了多个通配符。模式：AAPL-*-20130102_*.csv。第一个通配符应替换为间隔（PT1D），第二个通配符应替换为结束日期。这验证了将两个通配符都替换为相同值的修复方案。
         String expectedFile = "AAPL-PT1D-20130102_20131231.csv";
         InputStream resourceStream = getClass().getClassLoader().getResourceAsStream(expectedFile);
         assumeTrue(resourceStream != null, "File " + expectedFile + " does not exist");
 
         CsvFileBarSeriesDataSource dataSource = new CsvFileBarSeriesDataSource();
         Instant start = Instant.parse("2013-01-02T00:00:00Z");
-        // Use a slightly different end date that won't match exact pattern
-        // but the broader pattern should still find the file
-        Instant end = Instant.parse("2013-12-31T12:00:00Z"); // Different time, same date
+        // 使用稍微不同的结束日期，不要与确切的模式完全匹配，但更广泛的模式仍然能够找到该文件。
+        Instant end = Instant.parse("2013-12-31T12:00:00Z"); // 不同的时间，相同的日期
 
-        // Request with PT1H interval (file has PT1D) - exact pattern won't match
-        // Broader pattern should find it by trying PT1D for first wildcard and
-        // 20131231 for second wildcard (from end date parameter)
+        // 请求具有 PT1H 间隔（文件具有 PT1D） - 精确模式无法匹配。可以通过为第一个通配符选择 PT1D，为第二个通配符选择
+        // 20131231（来自结束日期参数），来尝试找到更通用的模式。
         BarSeries series = dataSource.loadSeries("AAPL", Duration.ofHours(1), start, end);
 
         assertNotNull(series,
@@ -273,9 +259,7 @@ public class CsvBarSeriesDataSourceTest {
 
     @Test
     public void testLoadSeriesWithBroaderPatternDateOnlyFormat() {
-        // Test that broader pattern search works with date-only format
-        // Pattern: AAPL-*-20130102_*.csv (date-only version)
-        // This exercises the date-only broader pattern fallback
+        // 测试这种基于日期的广泛模式搜索功能。模式：AAPL-*-20130102_*.csv（仅日期版本）。此测试用于验证仅日期的广泛模式回退机制。
         String expectedFile = "AAPL-PT1D-20130102_20131231.csv";
         InputStream resourceStream = getClass().getClassLoader().getResourceAsStream(expectedFile);
         assumeTrue(resourceStream != null, "File " + expectedFile + " does not exist");
@@ -284,9 +268,8 @@ public class CsvBarSeriesDataSourceTest {
         Instant start = Instant.parse("2013-01-02T00:00:00Z");
         Instant end = Instant.parse("2013-12-31T23:59:59Z");
 
-        // Request with PT1H interval (file has PT1D) - exact pattern won't match
-        // The date-only broader pattern AAPL-*-20130102_*.csv should find it
-        // by trying PT1D for first wildcard and 20131231 for second wildcard
+        // 请求具有 PT1H 间隔（文件具有 PT1D）——精确模式无法匹配。仅日期的更通用模式
+        // AAPL-*-20130102_*.csv，可以通过将第一个通配符设为 PT1D，将第二个通配符设为 20131231 来查找该文件。
         BarSeries series = dataSource.loadSeries("AAPL", Duration.ofHours(1), start, end);
 
         assertNotNull(series, "Should find file via date-only broader pattern when exact pattern doesn't match");

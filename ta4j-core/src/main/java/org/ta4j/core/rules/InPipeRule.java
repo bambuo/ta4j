@@ -9,40 +9,39 @@ import org.ta4j.core.indicators.helpers.ConstantIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Satisfied when the value of the {@link Indicator indicator} is between two
- * other indicators or values.
+ * 当 {@link Indicator indicator} 的值介于另外两个指标或数值之间时，表示满意。
  *
  * <p>
- * This rule does not use the {@code tradingRecord}.
+ * 此规则未使用 {@code tradingRecord}。
  */
 public class InPipeRule extends AbstractRule {
 
-    /** The upper indicator */
+    /** 上方面板指标 */
     private final Indicator<Num> upper;
 
-    /** The lower indicator */
+    /** 下方面板指标 */
     private final Indicator<Num> lower;
 
-    /** The evaluated indicator */
+    /** 已评估的指标 */
     private final Indicator<Num> ref;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param ref   the reference indicator
-     * @param upper the upper threshold
-     * @param lower the lower threshold
+     * @param ref   参考指标
+     * @param upper 上限阈值
+     * @param lower 下限阈值
      */
     public InPipeRule(Indicator<Num> ref, Number upper, Number lower) {
         this(ref, ref.getBarSeries().numFactory().numOf(upper), ref.getBarSeries().numFactory().numOf(lower));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param ref   the reference indicator
-     * @param upper the upper threshold
-     * @param lower the lower threshold
+     * @param ref   参考指标
+     * @param upper 上限阈值
+     * @param lower 下限阈值
      */
     public InPipeRule(Indicator<Num> ref, Num upper, Num lower) {
         this(ref, new ConstantIndicator<>(ref.getBarSeries(), upper),
@@ -50,11 +49,11 @@ public class InPipeRule extends AbstractRule {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param ref   the reference indicator
-     * @param upper the upper indicator
-     * @param lower the lower indicator
+     * @param ref   参考指标
+     * @param upper 上方的指标
+     * @param lower 下方的指标
      */
     public InPipeRule(Indicator<Num> ref, Indicator<Num> upper, Indicator<Num> lower) {
         this.upper = upper;
@@ -62,7 +61,7 @@ public class InPipeRule extends AbstractRule {
         this.ref = ref;
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         Num refValue = ref.getValue(index);

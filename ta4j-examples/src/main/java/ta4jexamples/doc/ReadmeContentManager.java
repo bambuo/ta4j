@@ -32,34 +32,28 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Utility class to manage README content including chart images, code snippets,
- * and documentation.
+ * 实用类，用于管理包含图表图像、代码片段和文档的 README 内容。
  *
  * <p>
- * This class serves as the single source of truth for README content. It
- * generates chart images, extracts code snippets from source code using special
- * comment markers, and synchronizes the README with the latest code examples.
+ * 这个类作为 README 内容的唯一来源。它生成图表图像，使用特殊的注释标记从源代码中提取代码片段，并将 README 与最新的代码示例进行同步。
  * <p>
- * <strong>How it works:</strong>
+ * <strong>工作原理：</strong>
  * <ul>
- * <li>Code snippets are marked with {@code // START_SNIPPET: snippet-id} and
- * {@code // END_SNIPPET: snippet-id} comments in the chart generation
- * methods</li>
- * <li>The README.md file contains corresponding HTML comment markers:
- * {@code <!-- START_SNIPPET: snippet-id -->} and
- * {@code <!-- END_SNIPPET: snippet-id -->}</li>
- * <li>Run with argument "update-readme" to automatically extract snippets and
- * update the README:
+ * <li>代码片段在图表生成方法中用 {@code // START_SNIPPET: snippet-id} 和
+ * {@code // END_SNIPPET: snippet-id} 注释进行标记</li>
+ * <li>README.md 文件中包含相应的 HTML 注释标记： {@code <!-- START_SNIPPET: snippet-id -->}
+ * 和 {@code <!-- END_SNIPPET: snippet-id -->}</li>
+ * <li>通过参数“update-readme”运行，可以自动提取片段并更新 README 文件：
  * {@code mvn -pl ta4j-examples exec:java -Dexec.mainClass=ta4jexamples.doc.ReadmeContentManager -Dexec.args=update-readme}</li>
  * </ul>
  * <p>
- * <strong>Usage:</strong>
+ * <strong>使用：</strong>
  * <ul>
- * <li>Generate charts and update README (default):
+ * <li>生成图表并更新 README 文件（默认设置）：
  * {@code mvn -pl ta4j-examples exec:java -Dexec.mainClass=ta4jexamples.doc.ReadmeContentManager}</li>
- * <li>Update README snippets only:
+ * <li>仅更新 README 片段：
  * {@code mvn -pl ta4j-examples exec:java -Dexec.mainClass=ta4jexamples.doc.ReadmeContentManager -Dexec.args=update-readme}</li>
- * <li>View snippets only:
+ * <li>仅显示片段：
  * {@code mvn -pl ta4j-examples exec:java -Dexec.mainClass=ta4jexamples.doc.ReadmeContentManager -Dexec.args=snippets}</li>
  * </ul>
  */
@@ -68,65 +62,64 @@ public class ReadmeContentManager {
     private static final Logger LOG = LogManager.getLogger(ReadmeContentManager.class);
 
     /**
-     * Generates the EMA Crossover chart matching the README quick start example.
+     * 生成与 README 快速入门示例相匹配的 EMA 交叉图表。
      *
-     * @param outputDir the directory to save the chart image (e.g., "docs/charts"
-     *                  or ".")
-     * @return the path to the saved chart image, or empty if saving failed
+     * @param outputDir 保存图表图像的目录（例如："docs/charts" 或 "."）。
+     * @return 保存的图表图像的路径，如果保存失败则为空
      */
     public static Optional<Path> generateEmaCrossoverChart(String outputDir) {
         LOG.info("Generating EMA Crossover chart for README...");
 
-        // Load historical price data
+        // 历史价格数据
         BarSeries fullSeries = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
         LOG.info("Loaded {} bars from Bitstamp series", fullSeries.getBarCount());
 
-        // Use a smaller subset for a cleaner chart (last ~150 bars)
+        // 使用较小的子集以呈现更清晰的图表（最后约 150 根 K 线）
         int totalBars = fullSeries.getBarCount();
         int startIndex = Math.max(0, totalBars - 150);
         BarSeries series = fullSeries.getSubSeries(startIndex, totalBars);
         LOG.info("Using subset: {} bars (indices {} to {})", series.getBarCount(), startIndex, totalBars - 1);
 
-        // Create indicators: calculate moving averages from close prices
+        // 创建指标：从收盘价计算移动平均线。
         ClosePriceIndicator close = new ClosePriceIndicator(series);
-        EMAIndicator fastEma = new EMAIndicator(close, 12); // 12-period EMA
-        EMAIndicator slowEma = new EMAIndicator(close, 26); // 26-period EMA
+        EMAIndicator fastEma = new EMAIndicator(close, 12); // 12 周期 EMA
+        EMAIndicator slowEma = new EMAIndicator(close, 26); // 26 周期 EMA
 
-        // Define entry rule: buy when fast EMA crosses above slow EMA (golden cross)
+        // 定义开仓规则：当快速 EMA 超过慢速 EMA 时买入（金叉）
         Rule entry = new CrossedUpIndicatorRule(fastEma, slowEma);
 
-        // Define exit rule: sell when price gains 3% OR loses 1.5%
-        Rule exit = new StopGainRule(close, 3.0) // take profit at +3%
-                .or(new StopLossRule(close, 1.5)); // or cut losses at -1.5%
+        // 定义平仓规则：当价格上涨 3%或下跌 1.5%时卖出
+        Rule exit = new StopGainRule(close, 3.0) // 获利点为+3%
+                .or(new StopLossRule(close, 1.5)); // 或在 -1.5% 时止损
 
-        // Combine rules into a strategy
+        // 将规则组合成策略
         Strategy strategy = new BaseStrategy("EMA Crossover", entry, exit);
 
-        // Run the strategy on historical data
+        // 在历史数据上运行策略
         BarSeriesManager manager = new BarSeriesManager(series);
         TradingRecord record = manager.run(strategy);
 
         LOG.info("Strategy executed: {} positions", record.getPositionCount());
 
-        // START_SNIPPET: ema-crossover
-        // Generate simplified chart - just price, indicators, and signals (no subchart)
+        // START_SNIPPET：EMA 交叉点
+        // 生成简化的图表——仅显示价格、指标和信号（无子图表）
         ChartWorkflow chartWorkflow = new ChartWorkflow();
         JFreeChart chart = chartWorkflow.builder()
                 .withTitle("EMA Crossover Strategy")
-                .withSeries(series) // Price bars (candlesticks)
-                .withIndicatorOverlay(fastEma) // Overlay indicators on price chart
+                .withSeries(series) // 价格条块（K 线图）
+                .withIndicatorOverlay(fastEma) // 在价格图表上叠加指标。
                 .withIndicatorOverlay(slowEma)
-                .withTradingRecordOverlay(record) // Mark entry/exit points with arrows
+                .withTradingRecordOverlay(record) // 用箭头标记进出点
                 .toChart();
-        chartWorkflow.saveChartImage(chart, series, "ema-crossover-strategy", "output/charts"); // Save as image
-        // END_SNIPPET: ema-crossover
+        chartWorkflow.saveChartImage(chart, series, "ema-crossover-strategy", "output/charts"); // 保存为图片
+        // END_SNIPPET：EMA 交叉点
 
-        // Display chart in interactive window (only in non-headless environments)
+        // 在交互式窗口中显示图表（仅限非无头环境）
         if (!GraphicsEnvironment.isHeadless()) {
             chartWorkflow.displayChart(chart);
         }
 
-        // Save chart image
+        // 保存图表图像
         Optional<Path> savedPath = chartWorkflow.saveChartImage(chart, series, "ema-crossover-readme", outputDir);
 
         if (savedPath.isPresent()) {
@@ -140,32 +133,30 @@ public class ReadmeContentManager {
     }
 
     /**
-     * Generates an RSI Strategy chart with RSI indicator in a subchart.
-     * Demonstrates using subcharts for indicators with different scales.
+     * 生成一个带有 RSI 指标的 RSI 策略图表，该指标被放在一个子图表中。 演示如何使用子图表显示不同尺度的指标。
      *
-     * @param outputDir the directory to save the chart image
-     * @return the path to the saved chart image, or empty if saving failed
+     * @param outputDir 保存图表图像的目录
+     * @return 保存的图表图像的路径，如果保存失败则为空
      */
     public static Optional<Path> generateRsiStrategyChart(String outputDir) {
         LOG.info("Generating RSI Strategy chart with subchart for README...");
 
-        // Load historical price data
+        // 历史价格数据
         BarSeries fullSeries = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
         LOG.info("Loaded {} bars from Bitstamp series", fullSeries.getBarCount());
 
-        // Use a smaller subset for a cleaner chart (last ~150 bars)
+        // 使用较小的子集以呈现更清晰的图表（最后约 150 根 K 线）
         int totalBars = fullSeries.getBarCount();
         int startIndex = Math.max(0, totalBars - 150);
         BarSeries series = fullSeries.getSubSeries(startIndex, totalBars);
         LOG.info("Using subset: {} bars (indices {} to {})", series.getBarCount(), startIndex, totalBars - 1);
 
-        // START_SNIPPET: rsi-strategy
-        // Create indicators
+        // START_SNIPPET: RSI 策略
+        // 创建指标
         ClosePriceIndicator close = new ClosePriceIndicator(series);
         RSIIndicator rsi = new RSIIndicator(close, 14);
 
-        // RSI strategy: buy when RSI crosses below 30 (oversold), sell when RSI crosses
-        // above 70 (overbought)
+        // RSI 策略：当 RSI 跌至 30 以下时买入（超卖），当 RSI 涨至 70 以上时卖出（超买）。
         Rule entry = new CrossedDownIndicatorRule(rsi, 30);
         Rule exit = new CrossedUpIndicatorRule(rsi, 70);
         Strategy strategy = new BaseStrategy("RSI Strategy", entry, exit);
@@ -174,13 +165,13 @@ public class ReadmeContentManager {
         ChartWorkflow chartWorkflow = new ChartWorkflow();
         JFreeChart chart = chartWorkflow.builder()
                 .withTitle("RSI Strategy with Subchart")
-                .withSeries(series) // Price bars (candlesticks)
-                .withTradingRecordOverlay(record) // Mark entry/exit points
-                .withSubChart(rsi) // RSI indicator in separate subchart panel
+                .withSeries(series) // 价格条块（K 线图）
+                .withTradingRecordOverlay(record) // 标记进入/平仓点
+                .withSubChart(rsi) // 单独的子图表面板中显示 RSI 指标。
                 .toChart();
-        // END_SNIPPET: rsi-strategy
+        // END_SNIPPET: RSI 策略
 
-        // Save chart image
+        // 保存图表图像
         Optional<Path> savedPath = chartWorkflow.saveChartImage(chart, series, "rsi-strategy-readme", outputDir);
 
         if (savedPath.isPresent()) {
@@ -194,32 +185,31 @@ public class ReadmeContentManager {
     }
 
     /**
-     * Generates a strategy chart with performance metrics subchart. Demonstrates
-     * visualizing performance analysis criteria over time.
+     * 生成一个策略图表，其中包含绩效指标的子图表。能够展示随时间变化的绩效分析指标。
      *
-     * @param outputDir the directory to save the chart image
-     * @return the path to the saved chart image, or empty if saving failed
+     * @param outputDir 保存图表图像的目录
+     * @return 保存的图表图像的路径，如果保存失败则为空
      */
     public static Optional<Path> generateStrategyPerformanceChart(String outputDir) {
         LOG.info("Generating Strategy Performance chart with metrics subchart for README...");
 
-        // Load historical price data
+        // 历史价格数据
         BarSeries fullSeries = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
         LOG.info("Loaded {} bars from Bitstamp series", fullSeries.getBarCount());
 
-        // Use a smaller subset for a cleaner chart (last ~150 bars)
+        // 使用较小的子集以呈现更清晰的图表（最后约 150 根 K 线）
         int totalBars = fullSeries.getBarCount();
         int startIndex = Math.max(0, totalBars - 150);
         BarSeries series = fullSeries.getSubSeries(startIndex, totalBars);
         LOG.info("Using subset: {} bars (indices {} to {})", series.getBarCount(), startIndex, totalBars - 1);
 
-        // START_SNIPPET: strategy-performance
-        // Create indicators: multiple moving averages
+        // START_SNIPPET: 策略表现
+        // 创建多个移动平均线指标
         ClosePriceIndicator close = new ClosePriceIndicator(series);
         SMAIndicator sma20 = new SMAIndicator(close, 20);
         EMAIndicator ema12 = new EMAIndicator(close, 12);
 
-        // Strategy: buy when EMA crosses above SMA, sell when EMA crosses below SMA
+        // 策略：当 EMA 超过 SMA 时买入，当 EMA 低于 SMA 时卖出。
         Rule entry = new CrossedUpIndicatorRule(ema12, sma20);
         Rule exit = new CrossedDownIndicatorRule(ema12, sma20);
         Strategy strategy = new BaseStrategy("EMA/SMA Crossover", entry, exit);
@@ -228,15 +218,15 @@ public class ReadmeContentManager {
         ChartWorkflow chartWorkflow = new ChartWorkflow();
         JFreeChart chart = chartWorkflow.builder()
                 .withTitle("Strategy Performance Analysis")
-                .withSeries(series) // Price bars (candlesticks)
-                .withIndicatorOverlay(sma20) // Overlay SMA on price chart
-                .withIndicatorOverlay(ema12) // Overlay EMA on price chart
-                .withTradingRecordOverlay(record) // Mark entry/exit points
-                .withSubChart(new MaximumDrawdownCriterion(), record) // Performance metric in subchart
+                .withSeries(series) // 价格条块（K 线图）
+                .withIndicatorOverlay(sma20) // 价格图表上的叠加 SMA
+                .withIndicatorOverlay(ema12) // 价格图表上的叠加 EMA
+                .withTradingRecordOverlay(record) // 标记进入/平仓点
+                .withSubChart(new MaximumDrawdownCriterion(), record) // 子图表中的性能指标
                 .toChart();
-        // END_SNIPPET: strategy-performance
+        // END_SNIPPET: 策略表现
 
-        // Save chart image
+        // 保存图表图像
         Optional<Path> savedPath = chartWorkflow.saveChartImage(chart, series, "strategy-performance-readme",
                 outputDir);
 
@@ -251,35 +241,34 @@ public class ReadmeContentManager {
     }
 
     /**
-     * Generates an advanced multi-indicator strategy chart with multiple subcharts.
-     * Demonstrates full charting capabilities with multiple analysis layers.
+     * 生成一个高级的多指标策略图表，包含多个子图表。 具备完整的图表功能，并支持多个分析层次。
      *
-     * @param outputDir the directory to save the chart image
-     * @return the path to the saved chart image, or empty if saving failed
+     * @param outputDir 保存图表图像的目录
+     * @return 保存的图表图像的路径，如果保存失败则为空
      */
     public static Optional<Path> generateAdvancedStrategyChart(String outputDir) {
         LOG.info("Generating Advanced Multi-Indicator Strategy chart for README...");
 
-        // Load historical price data
+        // 历史价格数据
         BarSeries fullSeries = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
         LOG.info("Loaded {} bars from Bitstamp series", fullSeries.getBarCount());
 
-        // Use a smaller subset for a cleaner chart (last ~150 bars)
+        // 使用较小的子集以呈现更清晰的图表（最后约 150 根 K 线）
         int totalBars = fullSeries.getBarCount();
         int startIndex = Math.max(0, totalBars - 150);
         BarSeries series = fullSeries.getSubSeries(startIndex, totalBars);
         LOG.info("Using subset: {} bars (indices {} to {})", series.getBarCount(), startIndex, totalBars - 1);
 
-        // START_SNIPPET: advanced-strategy
-        // Create indicators
+        // START_SNIPPET: 高级策略
+        // 创建指标
         ClosePriceIndicator close = new ClosePriceIndicator(series);
         SMAIndicator sma50 = new SMAIndicator(close, 50);
         EMAIndicator ema12 = new EMAIndicator(close, 12);
         MACDIndicator macd = new MACDIndicator(close, 12, 26);
         RSIIndicator rsi = new RSIIndicator(close, 14);
 
-        // Strategy: buy when EMA crosses above SMA and RSI > 50, sell when EMA crosses
-        // below SMA
+        // 策略：当 EMA 超过 SMA 且 RSI 大于 50 时买入，当 EMA 再次超过 SMA 时卖出。
+        // 低于 SMA
         Rule entry = new CrossedUpIndicatorRule(ema12, sma50).and(new OverIndicatorRule(rsi, 50));
         Rule exit = new CrossedDownIndicatorRule(ema12, sma50);
         Strategy strategy = new BaseStrategy("Advanced Multi-Indicator Strategy", entry, exit);
@@ -288,17 +277,17 @@ public class ReadmeContentManager {
         ChartWorkflow chartWorkflow = new ChartWorkflow();
         JFreeChart chart = chartWorkflow.builder()
                 .withTitle("Advanced Multi-Indicator Strategy")
-                .withSeries(series) // Price bars (candlesticks)
-                .withIndicatorOverlay(sma50) // Overlay SMA on price chart
-                .withIndicatorOverlay(ema12) // Overlay EMA on price chart
-                .withTradingRecordOverlay(record) // Mark entry/exit points
-                .withSubChart(macd) // MACD indicator in subchart
-                .withSubChart(rsi) // RSI indicator in subchart
-                .withSubChart(new NetProfitLossCriterion(), record) // Net profit/loss performance metric
+                .withSeries(series) // 价格条块（K 线图）
+                .withIndicatorOverlay(sma50) // 价格图表上的叠加 SMA
+                .withIndicatorOverlay(ema12) // 价格图表上的叠加 EMA
+                .withTradingRecordOverlay(record) // 标记进入/平仓点
+                .withSubChart(macd) // 子图表中的 MACD 指标
+                .withSubChart(rsi) // 子图表中的 RSI 指标
+                .withSubChart(new NetProfitLossCriterion(), record) // 净利润/亏损绩效指标
                 .toChart();
-        // END_SNIPPET: advanced-strategy
+        // END_SNIPPET: 高级策略
 
-        // Save chart image
+        // 保存图表图像
         Optional<Path> savedPath = chartWorkflow.saveChartImage(chart, series, "advanced-strategy-readme", outputDir);
 
         if (savedPath.isPresent()) {
@@ -312,16 +301,15 @@ public class ReadmeContentManager {
     }
 
     /**
-     * Finds the project root directory by searching for README.md file. Starts from
-     * the current working directory and walks up the directory tree.
+     * 通过搜索 README.md 文件来查找项目根目录。从当前工作目录开始，遍历目录树。
      *
-     * @return the project root path, or current directory if not found
+     * @return 项目根路径，或当前目录（如果未找到）
      */
     private static Path findProjectRoot() {
         Path current = Paths.get("").toAbsolutePath().normalize();
         Path root = current.getRoot();
 
-        // Walk up the directory tree looking for README.md
+        // 浏览目录树以查找 README.md 文件
         while (current != null && !current.equals(root)) {
             Path readmePath = current.resolve("README.md");
             if (Files.exists(readmePath)) {
@@ -330,15 +318,15 @@ public class ReadmeContentManager {
             current = current.getParent();
         }
 
-        // If not found, return current working directory as fallback
+        // 如果找不到，则返回当前工作目录作为替代方案
         return Paths.get("").toAbsolutePath().normalize();
     }
 
     /**
-     * Converts an absolute path to a relative path from the project root.
+     * 将绝对路径转换为从项目根目录开始的相对路径。
      *
-     * @param absolutePath the absolute path to convert
-     * @return the relative path, or the original path if conversion fails
+     * @param absolutePath 需要转换的绝对路径
+     * @return 相对路径，或者如果转换失败则使用原始路径
      */
     private static Path getRelativePath(Path absolutePath) {
         try {
@@ -355,37 +343,35 @@ public class ReadmeContentManager {
     }
 
     /**
-     * Generates serialization examples for the README. This method demonstrates
-     * serializing indicators, rules, and strategies to JSON. The examples are
-     * extracted via snippet markers for inclusion in the README.
+     * 为 README 生成序列化示例。该方法演示了将指标、规则和策略序列化为 JSON 格式。这些示例是通过代码片段标记提取的，以便包含在 README 中。
      *
-     * @param series the bar series to use for examples
+     * @param series 用于示例的 K 线序列
      */
     @SuppressWarnings("unused")
     public static void generateSerializationExamples(BarSeries series) {
-        // START_SNIPPET: serialize-indicator
-        // Serialize an indicator (RSI) to JSON
+        // START_SNIPPET: 序列化-指标
+        // 将指标（RSI）序列化为 JSON 格式
         ClosePriceIndicator close = new ClosePriceIndicator(series);
         RSIIndicator rsi = new RSIIndicator(close, 14);
         String rsiJson = rsi.toJson();
         LOG.info("Output: {}", rsiJson);
-        // Output:
+        // 输出：
         // {"type":"RSIIndicator","parameters":{"barCount":14},"components":[{"type":"ClosePriceIndicator"}]}
-        // END_SNIPPET: serialize-indicator
+        // END_SNIPPET: 序列化-指标
 
-        // START_SNIPPET: serialize-rule
-        // Serialize a rule (AndRule) to JSON
+        // START_SNIPPET: 序列化规则
+        // 将规则（AndRule）序列化为 JSON 格式
         Rule rule1 = new OverIndicatorRule(rsi, 50);
         Rule rule2 = new UnderIndicatorRule(rsi, 80);
         Rule andRule = new AndRule(rule1, rule2);
         String ruleJson = ComponentSerialization.toJson(RuleSerialization.describe(andRule));
         LOG.info("Output: {}", ruleJson);
-        // Output:
+        // 输出：
         // {"type":"AndRule","label":"AndRule","components":[{"type":"OverIndicatorRule","label":"OverIndicatorRule","components":[{"type":"RSIIndicator","parameters":{"barCount":14},"components":[{"type":"ClosePriceIndicator"}]}],"parameters":{"threshold":50.0}},{"type":"UnderIndicatorRule","label":"UnderIndicatorRule","components":[{"type":"RSIIndicator","parameters":{"barCount":14},"components":[{"type":"ClosePriceIndicator"}]}],"parameters":{"threshold":80.0}}]}
-        // END_SNIPPET: serialize-rule
+        // END_SNIPPET: 序列化规则
 
-        // START_SNIPPET: serialize-strategy
-        // Serialize a strategy (EMA Crossover) to JSON
+        // START_SNIPPET: 序列化策略
+        // 将策略（EMA 交叉点）序列化为 JSON 格式
         EMAIndicator fastEma = new EMAIndicator(close, 12);
         EMAIndicator slowEma = new EMAIndicator(close, 26);
         Rule entry = new CrossedUpIndicatorRule(fastEma, slowEma);
@@ -393,18 +379,17 @@ public class ReadmeContentManager {
         Strategy strategy = new BaseStrategy("EMA Crossover", entry, exit);
         String strategyJson = strategy.toJson();
         LOG.info("Output: {}", strategyJson);
-        // Output: {"type":"BaseStrategy","label":"EMA
-        // Crossover","parameters":{"unstableBars":0},"rules":[{"type":"CrossedUpIndicatorRule","label":"entry","components":[{"type":"EMAIndicator","parameters":{"barCount":12},"components":[{"type":"ClosePriceIndicator"}]},{"type":"EMAIndicator","parameters":{"barCount":26},"components":[{"type":"ClosePriceIndicator"}]}]},{"type":"CrossedDownIndicatorRule","label":"exit","components":[{"type":"EMAIndicator","parameters":{"barCount":12},"components":[{"type":"ClosePriceIndicator"}]},{"type":"EMAIndicator","parameters":{"barCount":26},"components":[{"type":"ClosePriceIndicator"}]}]}]}
-        // END_SNIPPET: serialize-strategy
+        // {"type":"BaseStrategy","label":"EMA
+        // Crossover","parameters":{"unstableBars":0},"rules":[{"type":"CrossedUpIndicatorRule","label":"开仓","components":[{"type":"EMAIndicator","parameters":{"barCount":12},"components":[{"type":"ClosePriceIndicator"}]},{"type":"EMAIndicator","parameters":{"barCount":26},"components":[{"type":"ClosePriceIndicator"}]}]},{"type":"CrossedDownIndicatorRule","label":"平仓","components":[{"type":"EMAIndicator","parameters":{"barCount":12},"components":[{"type":"ClosePriceIndicator"}]},{"type":"EMAIndicator","parameters":{"barCount":26},"components":[{"type":"ClosePriceIndicator"}]}]}]}
+        // END_SNIPPET: 序列化策略
     }
 
     /**
-     * Extracts code between START_SNIPPET and END_SNIPPET markers from the source
-     * file.
+     * 从源文件中提取 START_SNIPPET 和 END_SNIPPET 标记之间的代码。
      *
-     * @param sourceFile the Java source file to read
-     * @param snippetId  the snippet identifier (e.g., "ema-crossover")
-     * @return the extracted code snippet, or empty if not found
+     * @param sourceFile 需要读取的 Java 源文件
+     * @param snippetId  片段标识符（例如，“ema-crossover”）
+     * @return 如果未找到提取的代码片段，则将其置为空。
      */
     public static Optional<String> extractCodeSnippet(Path sourceFile, String snippetId) {
         try {
@@ -424,22 +409,18 @@ public class ReadmeContentManager {
                 return Optional.empty();
             }
 
-            // Extract code between markers (excluding the markers themselves)
+            // 提取标记之间的代码（不包括标记本身）。
             int newlineIndex = content.indexOf('\n', startIndex);
             if (newlineIndex == -1) {
                 LOG.warn("No newline found after start marker for snippet: {}", snippetId);
                 return Optional.empty();
             }
             int codeStart = newlineIndex + 1;
-            // Don't trim here - we need to preserve the exact indentation structure
-            // We'll trim only trailing whitespace from the entire snippet after processing
+            // 不要在这里进行修剪——我们需要保留原始的缩进结构。处理完成后，我们只会修剪整个代码片段末尾的空白字符。
             String snippet = content.substring(codeStart, endIndex);
 
-            // Remove leading indentation (find minimum indentation and remove it)
-            // Strategy: Find the minimum indentation among lines that have indentation > 0,
-            // but if all lines have 0 indentation, use 0. This handles cases where the
-            // first
-            // line (e.g., a comment) has no indentation but subsequent lines do.
+            // 去除首行缩进（找到最小缩进并删除）策略：在缩进大于 0 的行中，找出最小缩进。
+            // 但如果所有行的缩进都为 0，则使用 0。这适用于第一种情况，即第一行（例如，注释行）没有缩进，但后续行有缩进的情况。
             String[] lines = snippet.split("\n");
             int minIndent = Integer.MAX_VALUE;
             int minIndentIncludingZero = Integer.MAX_VALUE;
@@ -463,25 +444,25 @@ public class ReadmeContentManager {
                 }
             }
 
-            // Use the minimum indentation of indented lines if any exist, otherwise use 0
+            // 如果存在缩进较深的行，请使用最小缩进；如果没有缩进，则使用 0
             int indentToRemove = hasIndentedLines ? minIndent
                     : (minIndentIncludingZero == Integer.MAX_VALUE ? 0 : minIndentIncludingZero);
 
-            // Remove minimum indentation from all lines
+            // 取消所有行的最小缩进
             StringBuilder result = new StringBuilder();
             for (String line : lines) {
                 if (line.trim().isEmpty()) {
                     result.append("\n");
                 } else {
-                    // Ensure we don't go beyond the line length
+                    // 确保我们不会超出行长度限制
                     int indentToRemoveForLine = Math.min(indentToRemove, line.length());
                     result.append(line.substring(indentToRemoveForLine)).append("\n");
                 }
             }
 
-            // Trim only trailing whitespace/newlines, preserve leading structure
+            // 仅修剪末尾的空白或换行符，保留开头的格式。
             String resultStr = result.toString();
-            // Remove trailing newlines and whitespace
+            // 删除末尾的换行符和空白字符
             while (resultStr.endsWith("\n") || resultStr.endsWith(" ") || resultStr.endsWith("\r")) {
                 resultStr = resultStr.substring(0, resultStr.length() - 1);
             }
@@ -493,12 +474,11 @@ public class ReadmeContentManager {
     }
 
     /**
-     * Updates the README file by replacing code snippets between HTML comment
-     * markers.
+     * 通过替换 HTML 注释标记之间的代码片段，更新 README 文件。
      *
-     * @param readmePath path to the README.md file
-     * @param sourceFile path to the ReadmeContentManager.java file
-     * @return true if update was successful
+     * @param readmePath 通往 README.md 文件的路径
+     * @param sourceFile ReadmeContentManager.java 文件的路径
+     * @return 如果更新成功，则设置为 true
      */
     public static boolean updateReadmeSnippets(Path readmePath, Path sourceFile) {
         try {
@@ -518,7 +498,7 @@ public class ReadmeContentManager {
                 String startMarker = "<!-- START_SNIPPET: " + snippetId + " -->";
                 String endMarker = "<!-- END_SNIPPET: " + snippetId + " -->";
 
-                // Find the code block between markers
+                // 在标记之间找到代码块
                 Pattern pattern = Pattern.compile(Pattern.quote(startMarker) + ".*?" + Pattern.quote(endMarker),
                         Pattern.DOTALL);
 
@@ -582,20 +562,15 @@ public class ReadmeContentManager {
     }
 
     /**
-     * Main method to generate all README charts and automatically update README
-     * code snippets.
+     * 主要方法用于生成所有 README 图表，并自动更新 README 代码片段。
      *
      * <p>
-     * By default, this method generates all chart images and automatically updates
-     * the README with code snippets extracted from the chart generation methods to
-     * keep them in sync.
+     * 默认情况下，该方法会生成所有图表图像，并自动在 README 文件中更新从图表生成方法中提取的代码片段，以保持同步。
      * </p>
      *
-     * @param args optional arguments: - "update-readme": Only updates README.md
-     *             with code snippets (no chart generation) - "snippets": Only
-     *             prints all code snippets to log (no chart generation) -
-     *             Otherwise: output directory for charts (defaults to
-     *             "ta4j-examples/docs/img")
+     * @param args 可选参数：- "update-readme": 仅更新 README.md 文件中的代码片段（不生成图表）-
+     *             "snippets": 仅将所有代码片段打印到日志中（不生成图表）-
+     *             其他参数：图表的输出目录（默认值为"ta4j-examples/docs/img"）
      */
     public static void main(String[] args) {
         if (args.length > 0 && "update-readme".equals(args[0])) {
@@ -645,7 +620,7 @@ public class ReadmeContentManager {
             return;
         }
 
-        // Chart generation requires a display (non-headless environment)
+        // 图表生成需要显示功能（非无头环境）。
         if (GraphicsEnvironment.isHeadless()) {
             LOG.error("Cannot generate charts in headless environment. Chart generation requires a display.");
             LOG.error("Use 'update-readme' or 'snippets' arguments for headless operations.");
@@ -657,7 +632,7 @@ public class ReadmeContentManager {
         LOG.info("=== README Content Manager ===");
         LOG.info("Output directory: {}", outputDir);
 
-        // Generate all charts
+        // 生成所有图表
         generateEmaCrossoverChart(outputDir);
         generateRsiStrategyChart(outputDir);
         generateStrategyPerformanceChart(outputDir);
@@ -665,7 +640,7 @@ public class ReadmeContentManager {
 
         LOG.info("=== Chart generation complete ===");
 
-        // Automatically update README with code snippets to keep them in sync
+        // 自动更新 README 文件中的代码片段，以保持同步
         LOG.info("=== Updating README with code snippets ===");
         Path projectRoot = findProjectRoot();
         Path sourceFile = projectRoot.resolve("ta4j-examples/src/main/java/ta4jexamples/doc/ReadmeContentManager.java")

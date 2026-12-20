@@ -8,20 +8,20 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Describes a requested analysis window.
+ * 描述了要求的分析窗口
  *
  * <p>
- * A window can be expressed by:
+ * 窗口可以通过以下方式表示：
  * </p>
  * <ul>
- * <li>explicit bar index range (inclusive/inclusive)</li>
- * <li>lookback bars (count of bars ending at an anchor)</li>
- * <li>explicit time range (inclusive/exclusive)</li>
- * <li>lookback duration (duration ending at an anchor)</li>
+ * <li>明确的 K 线索引范围（包含/不包含）</li>
+ * <li>回看 Bars（以某个锚点结束的条数的计数）</li>
+ * <li>明确的时间范围（包含/不包含）</li>
+ * <li>查看期限（以某个基准点结束的期限）</li>
  * </ul>
  *
  * <p>
- * Use one of the static factory methods to create an immutable window.
+ * 使用其中一个静态工厂方法创建一个不可变的窗口。
  * </p>
  *
  * @since 0.22.4
@@ -30,11 +30,11 @@ public sealed interface AnalysisWindow permits AnalysisWindow.BarRange, Analysis
         AnalysisWindow.TimeRange, AnalysisWindow.LookbackDuration {
 
     /**
-     * Creates a window from explicit bar indices.
+     * 根据明确的 K 线指标创建窗口。
      *
-     * @param startIndexInclusive the first bar index to include
-     * @param endIndexInclusive   the last bar index to include
-     * @return the requested bar-range window
+     * @param startIndexInclusive 第一个包含索引的 K 线
+     * @param endIndexInclusive   要包含的最后一根 K 线的索引
+     * @return 所要求的 K 线窗口
      * @since 0.22.4
      */
     static AnalysisWindow barRange(int startIndexInclusive, int endIndexInclusive) {
@@ -42,15 +42,14 @@ public sealed interface AnalysisWindow permits AnalysisWindow.BarRange, Analysis
     }
 
     /**
-     * Creates a window from a lookback bar count.
+     * 根据回顾的 K 线计数创建窗口。
      *
      * <p>
-     * The anchor is resolved at calculation time from {@link AnalysisContext} (or
-     * defaults).
+     * 计算时，锚点从 {@link AnalysisContext} 开始（或采用默认值）。
      * </p>
      *
-     * @param barCount the number of bars to include
-     * @return the requested lookback-bars window
+     * @param barCount 要包含的 K 线的数量
+     * @return 请求的回顾 K 线窗口。
      * @since 0.22.4
      */
     static AnalysisWindow lookbackBars(int barCount) {
@@ -58,15 +57,15 @@ public sealed interface AnalysisWindow permits AnalysisWindow.BarRange, Analysis
     }
 
     /**
-     * Creates a window from an explicit time range.
+     * 在指定的时间范围内创建一个窗口。
      *
      * <p>
-     * Time windows use start-inclusive/end-exclusive semantics.
+     * 时间窗口采用包含开始和结束的语义。
      * </p>
      *
-     * @param startInclusive the start instant (inclusive)
-     * @param endExclusive   the end instant (exclusive)
-     * @return the requested time-range window
+     * @param startInclusive 起始时刻（包括起始时刻）
+     * @param endExclusive   结束时间（排他性）
+     * @return 请求的时间范围窗口
      * @since 0.22.4
      */
     static AnalysisWindow timeRange(Instant startInclusive, Instant endExclusive) {
@@ -74,15 +73,14 @@ public sealed interface AnalysisWindow permits AnalysisWindow.BarRange, Analysis
     }
 
     /**
-     * Creates a window from a lookback duration.
+     * 从指定回溯时间范围内创建一个窗口。
      *
      * <p>
-     * The anchor is resolved at calculation time from {@link AnalysisContext} (or
-     * defaults).
+     * 计算时，锚点从 {@link AnalysisContext} 开始（或采用默认值）。
      * </p>
      *
-     * @param duration the lookback duration
-     * @return the requested lookback-duration window
+     * @param duration lookback 持续时间
+     * @return 要求的回溯期窗口
      * @since 0.22.4
      */
     static AnalysisWindow lookbackDuration(Duration duration) {
@@ -90,19 +88,19 @@ public sealed interface AnalysisWindow permits AnalysisWindow.BarRange, Analysis
     }
 
     /**
-     * Explicit bar-index range window with inclusive boundaries.
+     * 具有包含边界的明确 K 线-索引范围窗口。
      *
-     * @param startIndexInclusive the start index (inclusive)
-     * @param endIndexInclusive   the end index (inclusive)
+     * @param startIndexInclusive 起始索引（包含）
+     * @param endIndexInclusive   结束索引（包含）
      * @since 0.22.4
      */
     record BarRange(int startIndexInclusive, int endIndexInclusive) implements AnalysisWindow {
 
         /**
-         * Creates a bar-index range.
+         * 创建一根 K 线-索引范围。
          *
-         * @param startIndexInclusive the start index (inclusive)
-         * @param endIndexInclusive   the end index (inclusive)
+         * @param startIndexInclusive 起始索引（包含）
+         * @param endIndexInclusive   结束索引（包含）
          */
         public BarRange {
             if (startIndexInclusive < 0) {
@@ -115,17 +113,17 @@ public sealed interface AnalysisWindow permits AnalysisWindow.BarRange, Analysis
     }
 
     /**
-     * Lookback-bar-count window.
+     * 回顾时间-K 线数窗口。
      *
-     * @param barCount number of bars to include
+     * @param barCount 要包含的 K 线数量
      * @since 0.22.4
      */
     record LookbackBars(int barCount) implements AnalysisWindow {
 
         /**
-         * Creates a lookback-bar-count window.
+         * 创建一个具有回溯窗口和计数功能的 K 线。
          *
-         * @param barCount number of bars to include
+         * @param barCount 要包含的 K 线数量
          */
         public LookbackBars {
             if (barCount <= 0) {
@@ -135,19 +133,19 @@ public sealed interface AnalysisWindow permits AnalysisWindow.BarRange, Analysis
     }
 
     /**
-     * Explicit time-range window with start-inclusive/end-exclusive boundaries.
+     * 具有包含起始时间/不包括结束时间边界的明确时间范围窗口。
      *
-     * @param startInclusive the start instant (inclusive)
-     * @param endExclusive   the end instant (exclusive)
+     * @param startInclusive 起始时刻（包括起始时刻）
+     * @param endExclusive   结束时间（排他性）
      * @since 0.22.4
      */
     record TimeRange(Instant startInclusive, Instant endExclusive) implements AnalysisWindow {
 
         /**
-         * Creates a time-range window.
+         * 创建一个时间范围窗口。
          *
-         * @param startInclusive the start instant (inclusive)
-         * @param endExclusive   the end instant (exclusive)
+         * @param startInclusive 起始时刻（包括起始时刻）
+         * @param endExclusive   结束时间（排他性）
          */
         public TimeRange {
             Objects.requireNonNull(startInclusive, "startInclusive");
@@ -159,17 +157,17 @@ public sealed interface AnalysisWindow permits AnalysisWindow.BarRange, Analysis
     }
 
     /**
-     * Lookback-duration window.
+     * Lookback-duration 窗口。
      *
-     * @param duration the lookback duration
+     * @param duration lookback 持续时间
      * @since 0.22.4
      */
     record LookbackDuration(Duration duration) implements AnalysisWindow {
 
         /**
-         * Creates a lookback-duration window.
+         * 创建一个回顾持续时间窗口。
          *
-         * @param duration the lookback duration
+         * @param duration lookback 持续时间
          */
         public LookbackDuration {
             Objects.requireNonNull(duration, "duration");

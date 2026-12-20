@@ -11,17 +11,14 @@ import java.util.Optional;
 import org.ta4j.core.num.Num;
 
 /**
- * Immutable container holding ranked alternative Elliott wave scenarios.
+ * 存储按排名排序的替代艾略特波情景的不可变容器。
  *
  * <p>
- * Scenarios are maintained in descending order by confidence score. The
- * {@link #base()} method returns the highest-confidence interpretation (base
- * case), while {@link #alternatives()} provides all other valid scenarios.
+ * 这些场景按照置信度从高到低的顺序进行排列。{@link #base()} 方法返回最可信的解释（基本情况），而
+ * {@link #alternatives()} 则提供所有其他有效的场景。
  *
  * <p>
- * Use this container when you need to summarize or filter multiple
- * interpretations, derive consensus signals, or compute trend bias across
- * scenarios.
+ * 当您需要汇总或筛选多个解释结果、得出共识信号，或计算不同情景下的趋势偏差时，可以使用此容器。
  *
  * @since 0.22.0
  */
@@ -36,10 +33,10 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Creates an empty scenario set.
+     * 创建空场景集
      *
-     * @param barIndex the bar index this set represents
-     * @return empty scenario set
+     * @param barIndex 该集合所代表的 K 线索引
+     * @return 空情景集
      * @since 0.22.0
      */
     public static ElliottScenarioSet empty(final int barIndex) {
@@ -47,11 +44,11 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Creates a scenario set from the provided scenarios, sorted by confidence.
+     * 根据提供的情景，按置信度排序，创建一组情景。
      *
-     * @param scenarios list of scenarios (will be sorted by confidence descending)
-     * @param barIndex  the bar index this set represents
-     * @return new scenario set with sorted scenarios
+     * @param scenarios 情景列表（按置信度降序排列）
+     * @param barIndex  该集合所代表的 K 线索引
+     * @return 使用排序后的场景设置新场景
      * @since 0.22.0
      */
     public static ElliottScenarioSet of(final List<ElliottScenario> scenarios, final int barIndex) {
@@ -69,7 +66,7 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * @return comparator that sorts scenarios by confidence score descending
+     * @return 比较器根据置信度得分对场景进行排序，按降序排列。
      * @since 0.22.0
      */
     public static Comparator<ElliottScenario> byConfidenceDescending() {
@@ -78,8 +75,7 @@ public final class ElliottScenarioSet {
             final Num bScore = b.confidenceScore();
             final boolean aMissing = Num.isNaNOrNull(aScore);
             final boolean bMissing = Num.isNaNOrNull(bScore);
-            // NaN and missing scores rank last and tie with each other, which
-            // keeps the comparator a total order.
+            // NaN 和缺失的分数排名最后，且彼此并列，这使得排序算法保持完全的顺序。
             if (aMissing || bMissing) {
                 return Boolean.compare(aMissing, bMissing);
             }
@@ -88,7 +84,7 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * @return the bar index this scenario set represents
+     * @return 此情景所设定的 K 线索引
      * @since 0.22.0
      */
     public int barIndex() {
@@ -96,9 +92,9 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Returns the base case (highest-confidence) scenario.
+     * 返回最可信的基础情景。
      *
-     * @return the highest-confidence scenario, or empty if no scenarios exist
+     * @return 最可信的情景，如果不存在情景则返回空
      * @since 0.22.0
      */
     public Optional<ElliottScenario> base() {
@@ -106,7 +102,7 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * @return all scenarios except the base case, sorted by confidence descending
+     * @return 除了基础情况之外的所有情景，按置信度降序排列
      * @since 0.22.0
      */
     public List<ElliottScenario> alternatives() {
@@ -117,7 +113,7 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * @return all scenarios including base case, sorted by confidence descending
+     * @return 包括基础情况在内的所有情景，按置信度降序排列
      * @since 0.22.0
      */
     public List<ElliottScenario> all() {
@@ -125,7 +121,7 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * @return number of scenarios in this set
+     * @return 此集合中的情景数量
      * @since 0.22.0
      */
     public int size() {
@@ -133,7 +129,7 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * @return {@code true} if no scenarios exist
+     * @return {@code true} 如果不存在情景
      * @since 0.22.0
      */
     public boolean isEmpty() {
@@ -141,10 +137,10 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Filters scenarios to those predicting a specific phase.
+     * 将情景过滤为仅预测特定阶段的情景。
      *
-     * @param phase the phase to filter by
-     * @return new scenario set containing only matching scenarios
+     * @param phase 要过滤的阶段
+     * @return 仅包含匹配场景的新场景集
      * @since 0.22.0
      */
     public ElliottScenarioSet byPhase(final ElliottPhase phase) {
@@ -154,10 +150,10 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Filters scenarios to those of a specific pattern type.
+     * 筛选出符合特定模式类型的行情。
      *
-     * @param type the scenario type to filter by
-     * @return new scenario set containing only matching scenarios
+     * @param type 用于过滤的场景类型
+     * @return 仅包含匹配场景的新场景集
      * @since 0.22.0
      */
     public ElliottScenarioSet byType(final ScenarioType type) {
@@ -167,7 +163,7 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * @return count of scenarios with high confidence (>= 0.7)
+     * @return 置信度高的场景数量（>= 0.7）
      * @since 0.22.0
      */
     public int highConfidenceCount() {
@@ -175,7 +171,7 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * @return count of scenarios with low confidence ({@code < 0.3})
+     * @return 置信度较低的场景数量（{@code < 0.3}）。
      * @since 0.22.0
      */
     public int lowConfidenceCount() {
@@ -183,10 +179,9 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Determines the consensus phase across all high-confidence scenarios.
+     * 确定所有高置信度场景中的共识阶段。
      *
-     * @return the agreed-upon phase if all high-confidence scenarios match,
-     *         otherwise {@link ElliottPhase#NONE}
+     * @return 如果所有高置信度情景都匹配，则进入约定的阶段；否则为 {@link ElliottPhase#NONE}
      * @since 0.22.0
      */
     public ElliottPhase consensus() {
@@ -205,9 +200,9 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Computes the aggregate directional bias across all scenarios.
+     * 计算所有情景下的整体趋势偏好。
      *
-     * @return trend bias snapshot
+     * @return 趋势偏好快照
      * @since 0.22.2
      */
     public ElliottTrendBias trendBias() {
@@ -215,11 +210,10 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Computes the aggregate directional bias across all scenarios using a custom
-     * neutral threshold.
+     * 使用自定义的中性阈值，计算所有情景下的整体方向偏好。
      *
-     * @param neutralThreshold absolute score below which bias is neutral
-     * @return trend bias snapshot
+     * @param neutralThreshold 绝对得分低于此值时，偏差为中性
+     * @return 趋势偏好快照
      * @since 0.22.2
      */
     public ElliottTrendBias trendBias(final double neutralThreshold) {
@@ -227,10 +221,9 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Calculates the confidence spread between the base case and next-best
-     * scenario.
+     * 计算基础情况与次优情景之间的置信度差异。
      *
-     * @return confidence difference, or 0 if fewer than 2 scenarios exist
+     * @return 置信度差异，如果少于 2 个情景，则显示为 0
      * @since 0.22.0
      */
     public double confidenceSpread() {
@@ -246,11 +239,9 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Checks whether there is strong consensus (single high-confidence scenario or
-     * large spread).
+     * 检查是否存在强烈的共识（单一高置信度情景或较大的价差）。
      *
-     * @return {@code true} if confidence spread exceeds 0.3 or only one
-     *         high-confidence scenario
+     * @return {@code true}：如果置信度差异超过 0.3，或者只有一种高置信度情景
      * @since 0.22.0
      */
     public boolean hasStrongConsensus() {
@@ -265,14 +256,13 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Returns scenarios that would be invalidated by the given price.
+     * 返回因给定价格而无效的情景。
      *
      * <p>
-     * Scenarios without a known direction are excluded (they cannot be evaluated
-     * for invalidation).
+     * 排除了没有已知方向的情景（这些情景无法被评估以判断其无效性）。
      *
-     * @param price price level to test
-     * @return list of scenarios invalidated by this price
+     * @param price 需要测试的价格水平
+     * @return 因此价格而被无效的情景列表。
      * @since 0.22.0
      */
     public List<ElliottScenario> invalidatedBy(final Num price) {
@@ -286,14 +276,13 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Returns scenarios that remain valid at the given price.
+     * 返回在给定价格下仍然有效的情景。
      *
      * <p>
-     * Scenarios without a known direction are retained (they cannot be evaluated
-     * for invalidation so they are conservatively kept).
+     * 没有已知方向的情景被保留下来（这些情景无法被评估以判断其无效性，因此被保守地保留）。
      *
-     * @param price price level to test
-     * @return new scenario set with only valid scenarios
+     * @param price 需要测试的价格水平
+     * @return 仅包含有效场景的新场景设置
      * @since 0.22.0
      */
     public ElliottScenarioSet validAt(final Num price) {
@@ -307,9 +296,9 @@ public final class ElliottScenarioSet {
     }
 
     /**
-     * Returns a summary string describing the scenario distribution.
+     * 返回一个描述场景分布的摘要字符串。
      *
-     * @return human-readable summary
+     * @return 人类可读的摘要
      * @since 0.22.0
      */
     public String summary() {

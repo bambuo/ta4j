@@ -8,17 +8,17 @@ import org.ta4j.core.indicators.AbstractIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Open price indicator.
+ * 开盘价指标。
  *
  * <p>
- * Returns the open price of a bar.
+ * 返回 K 线的开盘价
  */
 public class OpenPriceIndicator extends AbstractIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public OpenPriceIndicator(BarSeries series) {
         super(series);

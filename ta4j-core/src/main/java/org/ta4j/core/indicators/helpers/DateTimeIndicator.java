@@ -11,29 +11,29 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.indicators.CachedIndicator;
 
 /**
- * DateTime indicator.
+ * DateTime 指标。
  *
  * <p>
- * Returns a {@link Instant} of (or for) a bar.
+ * 返回一根 K 线的 {@link Instant}。
  */
 public class DateTimeIndicator extends CachedIndicator<Instant> {
 
     private final Function<Bar, Instant> action;
 
     /**
-     * Constructor to return {@link Bar#getBeginTime()} of a bar.
+     * 构造方法用于返回 {@link Bar#getBeginTime()} 的 K 线。
      *
-     * @param barSeries the bar series
+     * @param barSeries K 线序列
      */
     public DateTimeIndicator(BarSeries barSeries) {
         this(barSeries, Bar::getBeginTime);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries the bar series
-     * @param action    the action
+     * @param barSeries K 线序列
+     * @param action    该操作
      */
     public DateTimeIndicator(BarSeries barSeries, Function<Bar, Instant> action) {
         super(barSeries);

@@ -27,7 +27,7 @@ import org.ta4j.core.indicators.statistics.StandardDeviationIndicator;
 import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 
 /**
- * This class builds a CSV file containing values from indicators.
+ * 这个类会生成一个包含来自指标数据的 CSV 文件。
  */
 public class IndicatorsToCsv {
 
@@ -36,46 +36,46 @@ public class IndicatorsToCsv {
     public static void main(String[] args) {
 
         /*
-         * Getting bar series
+         * 获取 K 线序列
          */
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
 
         /*
-         * Creating indicators
+         * 创建指标
          */
-        // Close price
+        // 收盘价
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
-        // Typical price
+        // 典型价格
         TypicalPriceIndicator typicalPrice = new TypicalPriceIndicator(series);
-        // Price variation
+        // 价格变动
         ClosePriceRatioIndicator closePriceRatioIndicator = new ClosePriceRatioIndicator(series);
-        // Simple moving averages
+        // 简单移动平均线
         SMAIndicator shortSma = new SMAIndicator(closePrice, 8);
         SMAIndicator longSma = new SMAIndicator(closePrice, 20);
-        // Exponential moving averages
+        // 指数移动平均线
         EMAIndicator shortEma = new EMAIndicator(closePrice, 8);
         EMAIndicator longEma = new EMAIndicator(closePrice, 20);
-        // Percentage price oscillator
+        // 百分比价格振荡器
         PPOIndicator ppo = new PPOIndicator(closePrice, 12, 26);
-        // Rate of change
+        // 变化率
         ROCIndicator roc = new ROCIndicator(closePrice, 100);
-        // Relative strength index
+        // 相对强弱指数
         RSIIndicator rsi = new RSIIndicator(closePrice, 14);
-        // Williams %R
+        // 威廉斯%R
         WilliamsRIndicator williamsR = new WilliamsRIndicator(series, 20);
-        // Average true range
+        // 平均真实波幅
         ATRIndicator atr = new ATRIndicator(series, 20);
-        // Standard deviation
+        // 标准差
         StandardDeviationIndicator sd = new StandardDeviationIndicator(closePrice, 14);
 
         /*
-         * Building header
+         * 构建标题
          */
         StringBuilder sb = new StringBuilder(
                 "timestamp,close,typical,variation,sma8,sma20,ema8,ema20,ppo,roc,rsi,williamsr,atr,sd\n");
 
         /*
-         * Adding indicators values
+         * 添加指标值
          */
         final int nbBars = series.getBarCount();
         for (int i = 0; i < nbBars; i++) {
@@ -110,7 +110,7 @@ public class IndicatorsToCsv {
         }
 
         /*
-         * Writing CSV file
+         * 编写 CSV 文件
          */
         Path outputPath = Path.of("target", "indicators.csv");
         try (BufferedWriter writer = Files.newBufferedWriter(outputPath, StandardCharsets.UTF_8)) {

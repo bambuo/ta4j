@@ -11,11 +11,10 @@ import org.ta4j.core.indicators.statistics.SimpleLinearRegressionIndicator.Simpl
 import org.ta4j.core.num.Num;
 
 /**
- * Rolling slope of an edge indicator.
+ * 边缘指标的倾斜度
  *
  * <p>
- * Positive values indicate the supplied edge indicator is improving over the
- * lookback window, while negative values indicate decay.
+ * 正值表示提供的边缘指标在回溯窗口期间有所改善，而负值则表示指标在衰减。
  * </p>
  *
  * @since 0.22.7
@@ -27,10 +26,10 @@ public class EdgeDecaySlopeIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Creates a slope indicator over the supplied edge series.
+     * 在提供的边缘序列上创建一个斜率指标。
      *
-     * @param edgeIndicator the edge indicator to analyze
-     * @param barCount      the regression lookback
+     * @param edgeIndicator 用于分析的边缘指标
+     * @param barCount      回归观察期
      * @since 0.22.7
      */
     public EdgeDecaySlopeIndicator(Indicator<Num> edgeIndicator, int barCount) {
@@ -75,7 +74,7 @@ public class EdgeDecaySlopeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the edge indicator being analyzed
+     * @return 正在分析的边缘指标
      * @since 0.22.7
      */
     public Indicator<Num> getEdgeIndicator() {
@@ -83,7 +82,7 @@ public class EdgeDecaySlopeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the regression lookback
+     * @return 回归观察期
      * @since 0.22.7
      */
     public int getBarCount() {

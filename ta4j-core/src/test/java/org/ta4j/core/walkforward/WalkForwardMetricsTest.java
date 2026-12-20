@@ -68,13 +68,12 @@ class WalkForwardMetricsTest {
 
         assertThat(f1.compute(List.of()).isNaN()).isTrue();
 
-        // rank-1 rows with no predicted positives and no actual positives leave the
-        // precision denominator zero, so F1 is undefined and must not read as 0.0.
+        // 没有预测为阳性且实际也没有阳性的 rank-1 行会使精度分母为零，因此F1 无法定义，也不应显示为 0.0。
         List<WalkForwardObservation<String, Boolean>> noPredictedPositives = List
                 .of(observation("fold-1", 1, 1, 0.2, false));
         assertThat(f1.compute(noPredictedPositives).isNaN()).isTrue();
 
-        // no true positives nor false negatives (recall denominator zero).
+        // 既无真正的阳性结果，也无真正的阴性结果（召回率分母为零）。
         List<WalkForwardObservation<String, Boolean>> noActualPositives = List
                 .of(observation("fold-1", 1, 1, 0.9, false));
         assertThat(f1.compute(noActualPositives).isNaN()).isTrue();
@@ -86,9 +85,8 @@ class WalkForwardMetricsTest {
                 (prediction, outcome) -> prediction.probability().isGreaterThanOrEqual(NUM_FACTORY.numOf(0.5)),
                 value -> value);
 
-        // Every predicted positive is wrong and every actual positive is missed:
-        // precision and recall are defined (non-zero denominators) and both zero,
-        // so F1 is a defined zero rather than an undefined metric.
+        // 每一个预测正确的结果都是错误的，而每一个实际正确的结果则被遗漏了：
+        // 精确度和召回率被定义为（具有非零分母）且两者均为零，因此F1 是一个明确的零值，而不是一个未定义的指标。
         List<WalkForwardObservation<String, Boolean>> allWrong = List.of(observation("fold-1", 1, 1, 0.9, false),
                 observation("fold-1", 2, 1, 0.2, true));
         assertThat(f1.compute(allWrong)).isEqualTo(NUM_FACTORY.zero());

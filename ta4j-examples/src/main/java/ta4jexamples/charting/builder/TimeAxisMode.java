@@ -4,13 +4,11 @@
 package ta4jexamples.charting.builder;
 
 /**
- * Controls how charts interpret gaps between bars on the domain axis.
+ * 控制图表如何解释时间轴上 K 线之间的间隙。
  *
  * <p>
- * Use {@link #REAL_TIME} to preserve actual time gaps (weekends, holidays, or
- * missing bars). Use {@link #BAR_INDEX} to compress the domain axis so bars are
- * evenly spaced by index, eliminating visual gaps while keeping the underlying
- * data unchanged.
+ * 使用 {@link #REAL_TIME} 来保留实际的时间间隔（周末、节假日或缺失的 K 线）。使用 {@link #BAR_INDEX}
+ * 来压缩域轴，使 K 线按照索引均匀分布，从而在保持底层数据不变的情况下消除视觉上的间隔。
  * </p>
  *
  * @since 0.22.2
@@ -18,14 +16,12 @@ package ta4jexamples.charting.builder;
 public enum TimeAxisMode {
 
     /**
-     * Plot bars using their real timestamps. Missing bars appear as gaps on the
-     * time axis.
+     * 使用真实时间戳绘制 K 线。缺失的 K 线在时间轴上表现为空白。
      */
     REAL_TIME,
 
     /**
-     * Plot bars using their index positions, producing evenly spaced candles and
-     * removing time gaps (e.g., weekends, holidays).
+     * 根据索引位置绘制 K 线，形成等距分布的 K 线图，并排除时间间隔（例如，周末、节假日）。
      */
     BAR_INDEX
 }

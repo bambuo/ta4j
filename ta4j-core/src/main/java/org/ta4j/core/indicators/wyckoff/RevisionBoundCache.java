@@ -9,14 +9,12 @@ import java.util.Objects;
 import org.ta4j.core.BarSeries;
 
 /**
- * Binds index-keyed indicator caches to the {@link BarSeries} revision journal.
+ * 将索引键定的指标缓存绑定到 {@link BarSeries} 修订日志中。
  *
  * <p>
- * Indicator values cached by absolute bar index become stale after any series
- * mutation that alters or shifts bars (historical replacement, removal, or
- * rolling-window expiry). On each {@link #reconcile(Map[])} call the current
- * change snapshot is compared against the last observed one; stale entries are
- * evicted from the supplied caches so that callers recompute them on demand.
+ * 通过绝对 K 线索引缓存的指标值，在任何改变或移动 K 线的操作（如历史替换、移除或滚动窗口到期）后都会变得过时。在每次
+ * {@link #reconcile(Map[])}
+ * 调用中，都会将当前的变化快照与最后观察到的快照进行比较；过期的条目将从提供的缓存中清除，以便调用者在需要时重新计算它们。
  *
  * @since 0.24.2
  */
@@ -26,20 +24,19 @@ final class RevisionBoundCache {
     private BarSeries.BarSeriesChangeSnapshot observed;
 
     /**
-     * Creates a reconciler for the provided series.
+     * 为提供的序列创建了一个协调器。
      *
-     * @param series underlying bar series, must not be null
+     * @param series 基础 K 线序列，不能为空
      */
     RevisionBoundCache(BarSeries series) {
         this.series = Objects.requireNonNull(series, "series");
     }
 
     /**
-     * Evicts stale entries from the provided caches when the series revision,
-     * retained window, or capacity changed since the last observation.
+     * 在序列的修订、保留的窗口或容量自上次观测后发生变化时，从提供的缓存中清除过期的条目。
      *
-     * @param caches index-keyed caches to reconcile
-     * @return {@code true} when at least one entry was evicted
+     * @param caches 需要协调的索引键缓存
+     * @return 当至少有一个条目被移除时，{@code true}
      */
     @SafeVarargs
     final synchronized boolean reconcile(Map<Integer, ?>... caches) {
@@ -47,15 +44,13 @@ final class RevisionBoundCache {
     }
 
     /**
-     * Reconciles {@code windowCaches} like {@link #reconcile(Map[])}, and
-     * {@code retainedCache} like the main cache of a recursive indicator: on a head
-     * advance it keeps the entries at retained indices and drops only those below
-     * the new head, so auxiliary state stays aligned with indicator values that
-     * survive the advance.
+     * 将 {@code windowCaches} 与 {@link #reconcile(Map[])} 进行合并，而
+     * {@code retainedCache} 则类似于递归指标的主缓存：在窗口起点前移期间，它保留在保留索引处的条目，并仅删除那些低于新头部的条目，
+     * thus 辅助状态与在上涨过程中仍然有效的指标值保持一致。
      *
-     * @param retainedCache index-keyed cache aligned with retained indicator values
-     * @param windowCaches  index-keyed caches bound to the retained window
-     * @return {@code true} when at least one entry was evicted
+     * @param retainedCache 与保留的指标值一致的索引缓存
+     * @param windowCaches  与保留窗口绑定的索引缓存
+     * @return 当至少有一个条目被移除时，{@code true}
      */
     @SafeVarargs
     final synchronized boolean reconcileRetaining(Map<Integer, ?> retainedCache, Map<Integer, ?>... windowCaches) {
@@ -71,7 +66,7 @@ final class RevisionBoundCache {
         boolean evicted = false;
         final int invalidateFrom = snapshot.earliestChangedIndex();
         if (observed != null && snapshot.removedThroughIndex() != observed.removedThroughIndex()) {
-            // Removed bars invalidate every window-bound entry.
+            // 被移除的 K 线会使每个与窗口相关的条目失效。
             for (Map<Integer, ?> cache : windowCaches) {
                 evicted |= !cache.isEmpty();
                 cache.clear();

@@ -10,28 +10,25 @@ import org.ta4j.core.Position;
 import org.ta4j.core.num.Num;
 
 /**
- * With the {@code CostModel}, we can include trading costs that may be incurred
- * when opening or closing a position.
+ * 通过 {@code CostModel}，我们可以包括在开仓或平仓时可能产生的交易成本。
  */
 public interface CostModel {
 
     /**
-     * @param position   the position
-     * @param finalIndex the index up to which open positions are considered
-     * @return the trading cost of the single {@code position}
+     * @param position   持仓
+     * @param finalIndex 考虑未平仓头寸的索引上限
+     * @return 单个 {@code position} 的交易成本
      */
     Num calculate(Position position, int finalIndex);
 
     /**
-     * Calculates the cumulative cost at each index of an inclusive range; costs
-     * before entry are zero.
+     * 计算包含范围内每个索引的累计成本；进入前的成本为零。
      *
-     * @param position   the position to evaluate
-     * @param firstIndex the first index, inclusive
-     * @param finalIndex the last index, inclusive
-     * @return cumulative costs; element 0 is at {@code firstIndex}
-     * @throws IllegalArgumentException if the range is negative, reversed or too
-     *                                  long
+     * @param position   需要评估的持仓
+     * @param firstIndex 第一个索引，包括在内
+     * @param finalIndex 则显示最后一个索引，包括在内
+     * @return 累计成本；元素 0 位于 {@code firstIndex} 处
+     * @throws IllegalArgumentException 如果波动范围为负值、反向或过长
      * @since 0.30.2
      */
     default Num[] calculate(Position position, int firstIndex, int finalIndex) {
@@ -66,23 +63,23 @@ public interface CostModel {
     }
 
     /**
-     * @param position the position
-     * @return the trading cost of the single {@code position}
+     * @param position 持仓
+     * @return 单个 {@code position} 的交易成本
      */
     Num calculate(Position position);
 
     /**
-     * @param price  the trade price per asset
-     * @param amount the trade amount (i.e. the number of traded assets)
-     * @return the trading cost for the traded {@code amount}
+     * @param price  每单位资产的成交价
+     * @param amount 交易数量（即交易资产的数量）
+     * @return 已成交的 {@code amount} 的交易成本
      */
     Num calculate(Num price, Num amount);
 
     /**
-     * Evaluates if two models are equal.
+     * 判断两个模型是否相等。
      *
      * @param otherModel
-     * @return true if {@code this} and {@code otherModel} are equal
+     * @return 如果 {@code this} 和 {@code otherModel} 相等，则结果为 true
      */
     boolean equals(CostModel otherModel);
 }

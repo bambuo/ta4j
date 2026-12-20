@@ -8,49 +8,41 @@ import java.util.Objects;
 import org.ta4j.core.analysis.AnalysisContext;
 
 /**
- * Immutable configuration for {@link EventMutualInformationEvaluator}.
+ * 不可变的 {@link EventMutualInformationEvaluator} 配置。
  *
  * <p>
- * A predictor sample at index {@code i} is labeled positive when at least one
- * target event occurs in the bar window
- * {@code [i + targetWindowStartBars, i + targetWindowEndBars]}. Both offsets
- * are non-negative and the window is inclusive, so {@code (0, 0)} labels the
- * current bar and {@code (1, 3)} labels the next three bars. Every target index
- * must lie inside the effective evaluation range; samples whose target window
- * would cross the range boundary are excluded.
+ * 当索引为 {@code i} 的预测样本在 K 线窗口
+ * {@code [i + targetWindowStartBars, i + targetWindowEndBars]}
+ * 中出现至少一个目标事件时，该样本被标记为阳性。 两个偏移量都是非负数，且窗口是包含的，因此 {@code (0, 0)} 标记当前的一根 K 线，而
+ * {@code (1, 3)} 标记接下来三根 K 线。 每个目标索引必须位于有效的评估范围内；那些目标窗口会超出范围边界的样本将被排除在外。
  * </p>
  *
- * @param targetWindowStartBars inclusive lower bound of the target window,
- *                              {@code >= 0}
- * @param targetWindowEndBars   inclusive upper bound of the target window,
- *                              {@code >= targetWindowStartBars}
- * @param predictorBinCount     requested predictor bin count, at least 2 and at
- *                              most {@link #MAX_PREDICTOR_BIN_COUNT}
- * @param binningStrategy       predictor discretization
- * @param historyPolicy         how to treat requested history outside the
- *                              available range;
+ * @param targetWindowStartBars 目标窗口的包含下限，{@code >= 0}
+ * @param targetWindowEndBars   目标窗口的包含上限，{@code >= targetWindowStartBars}
+ * @param predictorBinCount     请求的预测器 bin 计数，至少为 2，最多为
+ *                              {@link #MAX_PREDICTOR_BIN_COUNT}
+ * @param binningStrategy       预测因子离散化
+ * @param historyPolicy         如何处理超出可用范围的请求历史数据；
  *                              {@link AnalysisContext.MissingHistoryPolicy#CLAMP}
- *                              is the default
+ *                              是默认设置
  * @since 0.24.2
  */
 public record EventMutualInformationConfig(int targetWindowStartBars, int targetWindowEndBars, int predictorBinCount,
         BinningStrategy binningStrategy, AnalysisContext.MissingHistoryPolicy historyPolicy) {
 
     /**
-     * Maximum predictor bin count. Bounds the joint-count arrays to a fixed few
-     * megabytes per evaluation and keeps {@code effectiveBinCount * 2} free of
-     * integer overflow.
+     * 最大预测器 bin 计数。将联合计数数组限制在每个评估中固定几个兆字节，并确保 {@code effectiveBinCount * 2}
+     * 不会遇到整数溢出问题。
      */
     public static final int MAX_PREDICTOR_BIN_COUNT = 1_000_000;
 
     /**
-     * Creates a config whose missing history is clamped to the available range
-     * ({@link AnalysisContext.MissingHistoryPolicy#CLAMP}).
+     * 创建一个配置，其缺失的历史数据将被限制在可用范围内（{@link AnalysisContext.MissingHistoryPolicy#CLAMP}）。
      *
-     * @param targetWindowStartBars inclusive lower bound of the target window
-     * @param targetWindowEndBars   inclusive upper bound of the target window
-     * @param predictorBinCount     requested predictor bin count
-     * @param binningStrategy       predictor discretization
+     * @param targetWindowStartBars 目标窗口的包含下限
+     * @param targetWindowEndBars   目标窗口的包含上限
+     * @param predictorBinCount     请求的预测器 bin 计数
+     * @param binningStrategy       预测因子离散化
      * @since 0.24.2
      */
     public EventMutualInformationConfig(int targetWindowStartBars, int targetWindowEndBars, int predictorBinCount,
@@ -60,16 +52,14 @@ public record EventMutualInformationConfig(int targetWindowStartBars, int target
     }
 
     /**
-     * Validates the configuration.
+     * 验证配置是否正确。
      *
-     * @throws IllegalArgumentException if {@code targetWindowStartBars < 0},
-     *                                  {@code targetWindowEndBars <
-     *                                  targetWindowStartBars}, or
-     *                                  {@code predictorBinCount < 2} or
-     *                                  {@code predictorBinCount >
-     *                                  MAX_PREDICTOR_BIN_COUNT}
-     * @throws NullPointerException     if {@code binningStrategy} or
-     *                                  {@code historyPolicy} is null
+     * @throws IllegalArgumentException 如果
+     *                                  {@code targetWindowStartBars < 0}、{@code targetWindowEndBars < targetWindowStartBars}
+     *                                  或 {@code predictorBinCount < 2} 或
+     *                                  {@code predictorBinCount > MAX_PREDICTOR_BIN_COUNT}
+     * @throws NullPointerException     如果 {@code binningStrategy} 或
+     *                                  {@code historyPolicy} 为空
      */
     public EventMutualInformationConfig {
         if (targetWindowStartBars < 0) {

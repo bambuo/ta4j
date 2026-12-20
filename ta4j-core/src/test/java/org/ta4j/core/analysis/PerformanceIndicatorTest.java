@@ -167,7 +167,7 @@ public class PerformanceIndicatorTest extends AbstractIndicatorTest<PerformanceI
 
             @Override
             public void calculatePosition(Position position, int finalIndex) {
-                // no-op for testing default helpers
+                // 测试默认辅助工具的操作不执行
             }
         };
     }

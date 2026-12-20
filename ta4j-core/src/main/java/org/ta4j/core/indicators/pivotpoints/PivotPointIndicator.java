@@ -12,13 +12,12 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.num.Num;
 
 /**
- * Pivot Point indicator.
+ * 枢轴点指标。
  *
  * <p>
- * The {@link java.time.Instant UTC} represents a point in time on the
- * time-line, typically measured in milliseconds. It is independent of time
- * zones, days of the week, or months. However, this rule converts a UTC to a
- * ZonedDateTime in UTC to get the day, week and month in that time zone.
+ * {@link java.time.Instant
+ * UTC}代表时间轴上的一个时间点，通常以毫秒为单位进行测量。它不依赖于时区、星期几或月份。然而，这一规则会将 UTC 转换为
+ * ZonedDateTime，以便在该时区中确定日期、星期和月份。
  *
  * @see <a href=
  *      "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-overlays/pivot-points">
@@ -29,32 +28,27 @@ public class PivotPointIndicator extends AbstractPivotPointIndicator {
     private final Num three;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * Calculates the pivot point based on the time level parameter.
+     * 根据时间级别参数计算枢轴点
      *
-     * @param series    the bar series with adequate endTime of each bar for the
-     *                  given time level.
-     * @param timeLevel the corresponding {@link TimeLevel} for pivot calculation:
+     * @param series    在给定时间级别上，具有足够 endTime 的 K 线序列。
+     * @param timeLevel 用于计算枢轴点的相应 {@link TimeLevel}：
      *                  <ul>
-     *                  <li>1-, 5-, 10- and 15-minute charts use the prior days
-     *                  high, low and close: <b>timeLevelId</b> = TimeLevel.DAY</li>
-     *                  <li>30- 60- and 120-minute charts use the prior week's high,
-     *                  low, and close: <b>timeLevelId</b> = TimeLevel.WEEK</li>
-     *                  <li>Pivot Points for daily charts use the prior month's
-     *                  high, low and close: <b>timeLevelId</b> =
+     *                  <li>1 分钟、5 分钟、10 分钟和 15
+     *                  分钟图表使用前几天的最高价、最低价和收盘价：<b>timeLevelId</b> =
+     *                  TimeLevel.DAY</li>
+     *                  <li>30- 60- 和 120 分钟图表使用上周的最高价、最低价和收盘价：<b>timeLevelId</b> =
+     *                  TimeLevel.WEEK</li>
+     *                  <li>日常图表中的枢轴点使用上月的最高价、最低价和收盘价：<b>timeLevelId</b> =
      *                  TimeLevel.MONTH</li>
-     *                  <li>Pivot Points for weekly and monthly charts use the prior
-     *                  year's high, low and close: <b>timeLevelId</b> =
-     *                  TimeLevel.YEAR (= 4)</li>
-     *                  <li>If you want to use just the last bar data:
-     *                  <b>timeLevelId</b> = TimeLevel.BARBASED</li>
+     *                  <li>针对周度和月度的图表，使用前一年的最高价、最低价和收盘价作为枢轴点：<b>timeLevelId</b> =
+     *                  TimeLevel.YEAR（= 4）</li>
+     *                  <li>如果您只想使用最后一根 K 线的数据： <b>timeLevelId</b> =
+     *                  TimeLevel.BARBASED</li>
      *                  </ul>
-     *                  The user has to make sure that there are enough previous
-     *                  bars to calculate correct pivots at the first bar that
-     *                  matters. For example for PIVOT_TIME_LEVEL_ID_MONTH there
-     *                  will be only correct pivot point values (and reversals)
-     *                  after the first complete month
+     *                  用户必须确保有足够的先前数据，以便在第一个重要的数据条上计算出正确的转折点。例如，对于
+     *                  PIVOT_TIME_LEVEL_ID_MONTH，只有在第一个完整月份之后，才会得到正确的转折点数值（以及反转情况）。
      */
     public PivotPointIndicator(BarSeries series, TimeLevel timeLevel) {
         super(series, timeLevel);

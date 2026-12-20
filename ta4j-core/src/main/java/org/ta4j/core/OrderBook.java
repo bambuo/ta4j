@@ -16,20 +16,16 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * One immutable, coherent L2 observation for a venue, instrument and quantity
- * unit. Levels describe displayed aggregate quantity, not orders or guaranteed
- * fills. Implementations publish unique numeric prices, best first, using their
- * owning numeric factory. No bar series is required. Derived measurements
- * return NaN when a calculation cannot be completed in the active numeric
- * context, including intermediate overflow or exact decimal arithmetic that
- * would require rounding. They do not substitute another precision.
+ * 针对某个场所、工具以及数量单位，有一个不可更改且一致的L2 观测值。 这些水平描述的是显示的总数量，而不是订单或保证的成交数量。
+ * 实现者使用各自的数值生成器，以独特的数值价格进行发布，并优先选择价格最高的商品。 不需要 K 线序列。
+ * 当计算无法在当前的数字环境中完成时，派生测量值会返回 NaN，这包括需要四舍五入的中间结果溢出或精确的十进制算术。 它们不替代其他精度。
  *
  * @since 0.27.1
  */
 public interface OrderBook extends Serializable {
 
     /**
-     * Book sides, independent of execution direction.
+     * 书籍两侧，与执行方向无关
      *
      * @since 0.27.1
      */
@@ -38,7 +34,7 @@ public interface OrderBook extends Serializable {
     }
 
     /**
-     * Known feed/reconstruction continuity.
+     * 已知的数据源/重建的连续性
      *
      * @since 0.27.1
      */
@@ -47,28 +43,24 @@ public interface OrderBook extends Serializable {
     }
 
     /**
-     * Immutable observation identity and coverage. An incomplete side is a known
-     * contiguous best-price prefix. Completeness refers only to displayed depth.
-     * Source sequence is opaque; resets alone do not establish a gap. Event and
-     * availability clocks may be skewed.
+     * 不可改变的观察身份和覆盖范围。不完整的侧面是一个已知连续的最佳价格前缀。完整性仅指显示的深度。
+     * 源序列不透明；仅进行重置并不能形成间隙。事件和可用性时钟可能存在偏差。
      *
-     * @param venue          nonblank venue
-     * @param instrument     nonblank instrument
-     * @param quantityUnit   nonblank displayed quantity unit (e.g. BTC or
-     *                       contracts)
-     * @param eventTime      source timestamp, or null when unknown
-     * @param availableTime  when the observation or validated continuity became
-     *                       available, never rebuild/query time
-     * @param sourceSequence opaque source sequence, or null when absent
-     * @param state          known synchronization state
-     * @param completeBids   whether the entire displayed bid side is known
-     * @param completeAsks   whether the entire displayed ask side is known
+     * @param venue          非空白的场地
+     * @param instrument     非空白工具
+     * @param quantityUnit   非空白显示的计量单位（例如 BTC 或合约）。
+     * @param eventTime      源时间戳，如果未知则为空
+     * @param availableTime  当观察到或验证出连续性后，不再进行重建/查询操作。
+     * @param sourceSequence 不透明的源序列，或当不存在时返回 null。
+     * @param state          已知的同步状态
+     * @param completeBids   是否已知全部显示的买入侧信息
+     * @param completeAsks   是否已知全部显示的卖出侧信息
      * @since 0.27.1
      */
     record Metadata(String venue, String instrument, String quantityUnit, Instant eventTime, Instant availableTime,
             String sourceSequence, State state, boolean completeBids, boolean completeAsks) implements Serializable {
         /**
-         * Validates required identity, availability and state.
+         * 验证所需的身份、可用性和状态。
          * 
          * @since 0.27.1
          */
@@ -85,35 +77,35 @@ public interface OrderBook extends Serializable {
     }
 
     /**
-     * @return owning numeric factory
+     * @return 数值工厂的拥有权
      *
      * @since 0.27.1
      */
     NumFactory numFactory();
 
     /**
-     * @return immutable observation metadata
+     * @return 不可修改的观测元数据
      *
      * @since 0.27.1
      */
     Metadata getMetadata();
 
     /**
-     * @return immutable positive-amount bids in strictly descending price order
+     * @return 以严格降序的方式排列不可变的正数出价。
      *
      * @since 0.27.1
      */
     List<OrderBookLevel> getBids();
 
     /**
-     * @return immutable positive-amount asks in strictly ascending price order
+     * @return 按价格升序排列，不可变的正数量请求
      *
      * @since 0.27.1
      */
     List<OrderBookLevel> getAsks();
 
     /**
-     * @return best bid, including retained unsynchronized quotes
+     * @return 包括保留的未同步报价在内的最佳买入价
      *
      * @since 0.27.1
      */
@@ -122,7 +114,7 @@ public interface OrderBook extends Serializable {
     }
 
     /**
-     * @return best ask, including retained unsynchronized quotes
+     * @return 包括保留的未同步报价在内的最佳卖出价
      *
      * @since 0.27.1
      */
@@ -131,12 +123,11 @@ public interface OrderBook extends Serializable {
     }
 
     /**
-     * Tests coverage independently of synchronization. A complete side can end
-     * before N, including at zero levels; an incomplete side must contain N levels.
+     * 测试覆盖度与同步无关。一个完整的边可以在N 之前结束，包括在零级别上；一个不完整的边必须包含N 个级别。
      *
-     * @param side       required side
-     * @param levelCount positive requested depth
-     * @return whether the requested depth is known
+     * @param side       所需侧
+     * @param levelCount 请求的积极深度
+     * @return 是否已知请求的深度
      * @since 0.27.1
      */
     default boolean hasDepth(Side side, int levelCount) {
@@ -149,9 +140,7 @@ public interface OrderBook extends Serializable {
     }
 
     /**
-     * @return ask minus bid, or NaN for unsynchronized, one-sided or crossed quotes
-     *         or a calculation that cannot complete in the numeric context; locked
-     *         quotes have zero spread
+     * @return 卖出价减去买入价，或者 NaN 表示不同步、单边或交叉报价，或者在数字环境中无法完成的计算；锁定报价的价差为零
      * @since 0.27.1
      */
     default Num getSpread() {
@@ -169,11 +158,9 @@ public interface OrderBook extends Serializable {
     }
 
     /**
-     * Averages quotes in their numeric context, rounding decimal averages only
-     * after both quotes have been halved exactly.
+     * 平均价以数字形式呈现，仅在两个报价数值相等时才会对小数平均值进行四舍五入。
      *
-     * @return quote midpoint for synchronized, two-sided, noncrossed quotes, or NaN
-     *         otherwise or when calculation cannot complete in the numeric context
+     * @return 对于同步的、双侧的、不交叉的报价，或者 NaN，或者在无法在数值环境中完成计算的情况下，计算报价中点。
      * @since 0.27.1
      */
     default Num getMidPrice() {
@@ -188,7 +175,7 @@ public interface OrderBook extends Serializable {
             if (ask instanceof DecimalNum decimalAsk) {
                 midpoint = decimalMidpoint((DecimalNum) bid, decimalAsk, (DecimalNum) two);
             } else {
-                // Sum primitive quotes first to preserve subnormal prices.
+                // 为了保留次低价格，先显示 Sum 原语引用。
                 Num sum = ask.plus(bid);
                 midpoint = Num.isFinite(sum) ? sum.dividedBy(two) : ask.dividedBy(two).plus(bid.dividedBy(two));
             }
@@ -206,19 +193,16 @@ public interface OrderBook extends Serializable {
         if (two.getMathContext().getPrecision() > context.getPrecision()) {
             context = two.getMathContext();
         }
-        // Num division rounds each half too early; exact delegate halving is
-        // bounded by the input precision and leaves only the final sum to round.
+        // 每半部分的划分轮次过早结束；精确的代理人减半受到输入精度的限制，只保留最终的总和进行四舍五入。
         Num halfAsk = DecimalNum.valueOf(ask.getDelegate().divide(two.getDelegate()), context);
         Num halfBid = DecimalNum.valueOf(bid.getDelegate().divide(two.getDelegate()), context);
         return halfAsk.plus(halfBid);
     }
 
     /**
-     * @param side       required side
-     * @param levelCount positive requested depth
-     * @return displayed quantity up to N levels, zero for a complete empty side, or
-     *         NaN for unsynchronized/insufficient coverage or a calculation that
-     *         cannot complete in the numeric context
+     * @param side       所需侧
+     * @param levelCount 请求的积极深度
+     * @return 显示的数量最多为N 级，如果为完全空白侧则为零，或者对于未同步/覆盖范围不足或无法在数值环境中完成的计算，则显示为 NaN。
      * @since 0.27.1
      */
     default Num getDepth(Side side, int levelCount) {
@@ -239,11 +223,9 @@ public interface OrderBook extends Serializable {
     }
 
     /**
-     * @param levelCount positive requested depth on both sides
-     * @return (bid depth - ask depth) / total depth, or NaN without normal quotes,
-     *         sufficient coverage and finite positive total quantity, or when
-     *         calculation cannot complete in the numeric context; this is not a
-     *         probability
+     * @param levelCount 双方请求的深度均为正数。
+     * @return （买卖价差 / 卖价价差） / 总价差，或者没有正常报价、覆盖充分且总数量有限的
+     *         NaN，或者在计算中无法在数值范围内完成；这不是一个概率。
      * @since 0.27.1
      */
     default Num getImbalance(int levelCount) {

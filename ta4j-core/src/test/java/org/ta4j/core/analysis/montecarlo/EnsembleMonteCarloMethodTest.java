@@ -22,9 +22,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Verifies the ensemble decorator: the pooled distribution halves the budget
- * between two techniques, derives sub-generators from the context source, and
- * honors the seam null/wrong-count contract.
+ * 验证集成装饰器：池化分布将预算平均分配给两种技术，从上下文源中派生子生成器，并遵守“缝合空/错误计数”契约。
  */
 public class EnsembleMonteCarloMethodTest {
 
@@ -38,7 +36,7 @@ public class EnsembleMonteCarloMethodTest {
 
         List<Num> samples = method.terminalReturns(context(4, 5, window(0.01d, -0.01d, 0.01d), moments(0d), 7L));
 
-        // IterationCount 5: first gets 2, second gets 3.
+        // IterationCount 5：第一个得到 2，第二个得到 3。
         assertEquals(5, samples.size());
         assertEquals(FACTORY.numOf(1.0d), samples.get(0));
         assertEquals(FACTORY.numOf(1.0d), samples.get(1));
@@ -118,7 +116,7 @@ public class EnsembleMonteCarloMethodTest {
         MonteCarloMethod method = new EnsembleMonteCarloMethod(fixedSamplesOfSize(1, 1.0d),
                 fixedSamplesOfSize(1, 2.0d));
 
-        // IterationCount 4 -> half 2, remainder 2; first returns 1 (wrong count).
+        // IterationCount 4 -> 一半为 2，剩余为 2；第一次返回 1（计数错误）。
         assertNull(method.terminalReturns(context(4, 4, window(0.01d, -0.01d, 0.01d), moments(0d), 7L)));
     }
 
@@ -127,15 +125,14 @@ public class EnsembleMonteCarloMethodTest {
         MonteCarloMethod method = new EnsembleMonteCarloMethod(fixedSamplesOfSize(2, 1.0d),
                 fixedSamplesOfSize(2, 2.0d));
 
-        // A single draw cannot be split 50/50; the decorator refuses instead of
-        // building a count-0 sub-context (MonteCarloContext requires >= 1).
+        // 单笔收益不能平分 50/50；装饰器拒绝这样做。
+        // 构建计数子上下文（MonteCarloContext 要求 >= 1）。
         assertNull(method.terminalReturns(context(4, 1, window(0.01d, -0.01d, 0.01d), moments(0d), 7L)));
     }
 
     @Test
     public void nonFiniteComponentPropagatesAsUnstable() {
-        // First component returns 2 samples, the last of which is NaN (correct
-        // count but non-finite), so the ensemble must degrade to null.
+        // 第一个组件返回 2 个样本，最后一个样本为 NaN（计数正确但非无穷大），因此整体结果必须降为 null。
         MonteCarloMethod method = new EnsembleMonteCarloMethod(nonFiniteSamplesOfSize(2, Double.NaN),
                 fixedSamplesOfSize(3, 1.0d));
 

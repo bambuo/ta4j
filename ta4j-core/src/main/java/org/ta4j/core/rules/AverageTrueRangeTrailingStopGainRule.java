@@ -13,14 +13,11 @@ import org.ta4j.core.num.Num;
 import static java.util.Objects.requireNonNull;
 
 /**
- * A trailing stop-gain rule based on Average True Range (ATR).
- *
+ * 基于平均真实波幅（ATR）的移动止盈规则。
  * <p>
- * The stop-gain distance is derived from ATR and trails the most favorable
- * price by that distance, triggering on retracement.
- *
+ * 由 ATR 确定止盈距离，止盈价按该距离跟踪最有利价格。价格回撤至止盈价时触发。
  * <p>
- * This rule uses the {@code tradingRecord}.
+ * 此规则使用 {@code tradingRecord}。
  *
  * @since 0.22.3
  */
@@ -32,24 +29,24 @@ public class AverageTrueRangeTrailingStopGainRule extends BaseVolatilityTrailing
     private final int barCount;
 
     /**
-     * Constructor with default close price as reference.
+     * 默认使用收盘价作为参考价。
      *
-     * @param series         the bar series
-     * @param atrBarCount    the number of bars used for ATR calculation
-     * @param atrCoefficient the coefficient to multiply ATR
+     * @param series         K 线序列
+     * @param atrBarCount    计算 ATR 使用的 K 线数量
+     * @param atrCoefficient ATR 的乘数
      */
     public AverageTrueRangeTrailingStopGainRule(BarSeries series, int atrBarCount, Number atrCoefficient) {
         this(validatedConfig(series, atrBarCount, atrCoefficient, Integer.MAX_VALUE));
     }
 
     /**
-     * Constructor with custom reference price.
+     * 使用自定义参考价。
      *
-     * @param series         the bar series
-     * @param referencePrice the reference price indicator
-     * @param atrBarCount    the number of bars used for ATR calculation
-     * @param atrCoefficient the coefficient to multiply ATR
-     * @param barCount       the number of bars to look back for the calculation
+     * @param series         K 线序列
+     * @param referencePrice 参考价指标
+     * @param atrBarCount    计算 ATR 使用的 K 线数量
+     * @param atrCoefficient ATR 的乘数
+     * @param barCount       计算时回溯的 K 线数量
      */
     public AverageTrueRangeTrailingStopGainRule(final BarSeries series, final Indicator<Num> referencePrice,
             final int atrBarCount, final Number atrCoefficient, int barCount) {
@@ -57,12 +54,12 @@ public class AverageTrueRangeTrailingStopGainRule extends BaseVolatilityTrailing
     }
 
     /**
-     * Constructor with custom reference price and default bar count.
+     * 使用自定义参考价和默认回溯期。
      *
-     * @param series         the bar series
-     * @param referencePrice the reference price indicator
-     * @param atrBarCount    the number of bars used for ATR calculation
-     * @param atrCoefficient the coefficient to multiply ATR
+     * @param series         K 线序列
+     * @param referencePrice 参考价指标
+     * @param atrBarCount    计算 ATR 使用的 K 线数量
+     * @param atrCoefficient ATR 的乘数
      */
     public AverageTrueRangeTrailingStopGainRule(final BarSeries series, final Indicator<Num> referencePrice,
             final int atrBarCount, final Number atrCoefficient) {
@@ -70,11 +67,11 @@ public class AverageTrueRangeTrailingStopGainRule extends BaseVolatilityTrailing
     }
 
     /**
-     * Constructor with custom reference price and ATR indicator.
+     * 使用自定义参考价和 ATR 指标。
      *
-     * @param referencePrice the reference price indicator
-     * @param atrIndicator   ATR indicator
-     * @param atrCoefficient the coefficient to multiply ATR
+     * @param referencePrice 参考价指标
+     * @param atrIndicator   ATR 指标
+     * @param atrCoefficient ATR 的乘数
      * @since 0.22.3
      */
     public AverageTrueRangeTrailingStopGainRule(final Indicator<Num> referencePrice, final ATRIndicator atrIndicator,
@@ -83,13 +80,12 @@ public class AverageTrueRangeTrailingStopGainRule extends BaseVolatilityTrailing
     }
 
     /**
-     * Constructor with custom reference price, ATR indicator, and lookback.
+     * 使用自定义参考价、ATR 指标和回溯期。
      *
-     * @param referencePrice the reference price indicator
-     * @param atrIndicator   ATR indicator
-     * @param atrCoefficient the coefficient to multiply ATR
-     * @param barCount       the number of bars to look back for trailing
-     *                       calculation
+     * @param referencePrice 参考价指标
+     * @param atrIndicator   ATR 指标
+     * @param atrCoefficient ATR 的乘数
+     * @param barCount       计算移动阈值时回溯的 K 线数量
      * @since 0.22.3
      */
     public AverageTrueRangeTrailingStopGainRule(final Indicator<Num> referencePrice, final ATRIndicator atrIndicator,

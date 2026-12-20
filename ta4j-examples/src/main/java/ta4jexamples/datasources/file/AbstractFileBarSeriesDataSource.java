@@ -15,25 +15,24 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Abstract base class for file-based BarSeries data sources.
+ * 基于文件式 BarSeries 数据源的抽象基类。
  * <p>
- * This class provides common infrastructure for file-based data sources,
- * including:
+ * 此类为基于文件的数据源提供了通用基础设施，包括：
  * <ul>
- * <li>Parameter validation for ticker, interval, and date range</li>
- * <li>Filename pattern building based on interval and date range</li>
- * <li>Date range filtering for BarSeries</li>
- * <li>DateTimeFormatter utilities for filename formatting</li>
+ * <li>关于符号、间隔和日期范围的参数验证</li>
+ * <li>根据间隔和日期范围构建文件名模式</li>
+ * <li>日期范围筛选用于 BarSeries</li>
+ * <li>DateTimeFormatter 用于文件格式化的工具</li>
  * </ul>
  * <p>
- * Subclasses should implement the file format-specific logic such as:
+ * 子类应实现与文件格式相关的逻辑，例如：
  * <ul>
- * <li>Loading and parsing files (CSV, JSON, etc.)</li>
- * <li>File searching with format-specific patterns</li>
- * <li>Format-specific data transformation</li>
+ * <li>加载和解析文件（CSV、JSON 等格式）</li>
+ * <li>使用特定格式的模式进行文件搜索</li>
+ * <li>特定格式的数据转换</li>
  * </ul>
  * <p>
- * <strong>Example usage:</strong>
+ * <strong>示例用法：</strong>
  *
  * <pre>
  * public class MyFileDataSource extends AbstractFileBarSeriesDataSource {
@@ -41,7 +40,7 @@ import java.time.format.DateTimeFormatter;
  *         super("MySource");
  *     }
  *
- *     // Implement abstract methods for format-specific loading
+ *     // 实现特定格式加载的抽象方法
  * }
  * </pre>
  *
@@ -52,17 +51,17 @@ public abstract class AbstractFileBarSeriesDataSource implements BarSeriesDataSo
     private static final Logger LOG = LogManager.getLogger(AbstractFileBarSeriesDataSource.class);
 
     /**
-     * Date format for filenames: yyyyMMdd
+     * 文件名日期格式：yyyyMMdd
      */
     protected static final DateTimeFormatter FILENAME_DATE_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd");
 
     /**
-     * Date-time format for filenames with hours: yyyyMMddHH
+     * 文件名中的日期时间格式，包含小时：yyyyMMddHH。
      */
     protected static final DateTimeFormatter FILENAME_DATETIME_HOUR_FORMAT = DateTimeFormatter.ofPattern("yyyyMMddHH");
 
     /**
-     * Date-time format for filenames with minutes: yyyyMMddHHmm
+     * 文件名的时间格式，分钟部分：yyyyMMddHHmm
      */
     protected static final DateTimeFormatter FILENAME_DATETIME_MINUTE_FORMAT = DateTimeFormatter
             .ofPattern("yyyyMMddHHmm");
@@ -70,11 +69,9 @@ public abstract class AbstractFileBarSeriesDataSource implements BarSeriesDataSo
     private final String sourceName;
 
     /**
-     * Creates a new AbstractFileBarSeriesDataSource with the specified source name.
+     * 创建一个新的 AbstractFileBarSeriesDataSource，使用指定的源名称。
      *
-     * @param sourceName the source name for building file search patterns (e.g.,
-     *                   "Bitstamp", "Coinbase"). Use empty string for generic
-     *                   sources without a prefix.
+     * @param sourceName 构建文件搜索模式的源名称（例如，“Bitstamp”、“Coinbase”）。如果为无前缀的通用源，则使用空字符串。
      */
     protected AbstractFileBarSeriesDataSource(String sourceName) {
         this.sourceName = sourceName != null ? sourceName : "";
@@ -89,23 +86,22 @@ public abstract class AbstractFileBarSeriesDataSource implements BarSeriesDataSo
     public BarSeries loadSeries(String ticker, Duration interval, Instant start, Instant end) {
         validateParameters(ticker, interval, start, end);
 
-        // Build search patterns for filename matching
-        // Standard pattern:
+        // 构建用于文件名匹配的搜索模式标准模式：
         // {sourcePrefix}{ticker}-{interval}-{startDateTime}_{endDateTime}.{extension}
-        // DateTime format depends on interval: minutes -> HHmm, hours -> HH, days ->
-        // date only
+        // DateTime 格式取决于间隔：分钟 -> HHmm，小时 -> HH，天数 ->
+        // 仅日期。
         DateTimeFormatter dateTimeFormatter = getDateTimeFormatterForInterval(interval);
         String startDateTimeStr = start.atZone(ZoneOffset.UTC).format(dateTimeFormatter);
         String endDateTimeStr = end.atZone(ZoneOffset.UTC).format(dateTimeFormatter);
 
-        // Also prepare date-only format since existing files use this format
+        // 另外，还需要准备仅日期格式的文件，因为现有文件使用的是这种格式。
         String startDateStr = start.atZone(ZoneOffset.UTC).format(FILENAME_DATE_FORMAT);
         String endDateStr = end.atZone(ZoneOffset.UTC).format(FILENAME_DATE_FORMAT);
 
         String intervalStr = formatIntervalForFilename(interval);
         String sourcePrefix = sourceName.isEmpty() ? "" : sourceName + "-";
 
-        // Delegate to subclass for format-specific file searching
+        // 代表特定格式的文件搜索，用于子类的委托
         BarSeries series = searchAndLoadFile(ticker, intervalStr, sourcePrefix, startDateTimeStr, endDateTimeStr,
                 startDateStr, endDateStr, interval, start, end);
 
@@ -119,13 +115,13 @@ public abstract class AbstractFileBarSeriesDataSource implements BarSeriesDataSo
     }
 
     /**
-     * Validates the parameters for loading a series.
+     * 验证加载序列所需的参数是否正确。
      *
-     * @param ticker   the ticker symbol
-     * @param interval the bar interval
-     * @param start    the start date/time
-     * @param end      the end date/time
-     * @throws IllegalArgumentException if any parameter is invalid
+     * @param ticker   股票代码
+     * @param interval K 线间隔
+     * @param start    开始日期/时间
+     * @param end      结束日期/时间
+     * @throws IllegalArgumentException 如果任何参数无效
      */
     protected void validateParameters(String ticker, Duration interval, Instant start, Instant end) {
         if (ticker == null || ticker.trim().isEmpty()) {
@@ -146,68 +142,60 @@ public abstract class AbstractFileBarSeriesDataSource implements BarSeriesDataSo
     }
 
     /**
-     * Searches for and loads a file matching the specified patterns. Subclasses
-     * should implement this method to handle format-specific file searching logic.
+     * 搜索并加载与指定模式匹配的文件。子类应实现此方法，以处理特定格式的文件搜索逻辑。
      * <p>
-     * This method is called by
-     * {@link #loadSeries(String, Duration, Instant, Instant)} with pre-formatted
-     * date strings and interval strings. Subclasses should try multiple patterns
-     * (exact match, date-only format, broader patterns) and return the first
-     * matching file.
+     * 该方法由 {@link #loadSeries(String, Duration, Instant, Instant)}
+     * 调用，传入预格式化的日期字符串和间隔字符串。子类应尝试多种模式（精确匹配、仅日期格式、更宽泛的模式），并返回第一个匹配的文件。
      *
-     * @param ticker           the ticker symbol (already validated)
-     * @param intervalStr      the formatted interval string (e.g., "PT1D", "PT5M")
-     * @param sourcePrefix     the source prefix (e.g., "Bitstamp-", or empty
-     *                         string)
-     * @param startDateTimeStr the formatted start date-time string
-     * @param endDateTimeStr   the formatted end date-time string
-     * @param startDateStr     the formatted start date string (date only)
-     * @param endDateStr       the formatted end date string (date only)
-     * @param interval         the interval duration
-     * @param start            the start date/time
-     * @param end              the end date/time
-     * @return the loaded BarSeries, or null if no matching file is found
+     * @param ticker           股票代码（已验证）
+     * @param intervalStr      格式化后的时间间隔字符串（例如，“PT1D”、“PT5M”）
+     * @param sourcePrefix     使用源前缀（例如“Bitstamp-”，或空字符串）
+     * @param startDateTimeStr 格式化后的开始时间字符串
+     * @param endDateTimeStr   格式化后的结束日期时间字符串
+     * @param startDateStr     格式化后的开始日期字符串（仅日期格式）
+     * @param endDateStr       格式化后的结束日期字符串（仅日期）
+     * @param interval         间隔持续时间
+     * @param start            开始日期/时间
+     * @param end              结束日期/时间
+     * @return 加载的 BarSeries，如果未找到匹配的文件则为空
      */
     protected abstract BarSeries searchAndLoadFile(String ticker, String intervalStr, String sourcePrefix,
             String startDateTimeStr, String endDateTimeStr, String startDateStr, String endDateStr, Duration interval,
             Instant start, Instant end);
 
     /**
-     * Returns the file extension (without the dot) for this data source. Used in
-     * log messages and file pattern building.
+     * 返回此数据源的文件扩展名（不包括点）。用于日志消息和文件模式构建。
      *
-     * @return the file extension (e.g., "csv", "json")
+     * @return 文件扩展名（例如，“csv”、“json”）。
      */
     protected abstract String getFileExtension();
 
     /**
-     * Determines the appropriate DateTimeFormatter for filename datetime formatting
-     * based on the interval. For minute-level intervals, includes hours and
-     * minutes. For hour-level intervals, includes hours. For day-level intervals,
-     * uses date only.
+     * 根据时间间隔，确定适用于文件名日期时间格式化的
+     * DateTimeFormatter。对于分钟级时间间隔，包括小时和分钟；对于小时级时间间隔，仅包括小时；对于日级时间间隔，仅使用日期。
      *
-     * @param interval the bar interval
-     * @return the appropriate DateTimeFormatter
+     * @param interval K 线间隔
+     * @return 相应的 DateTimeFormatter
      */
     protected DateTimeFormatter getDateTimeFormatterForInterval(Duration interval) {
         long seconds = interval.getSeconds();
         if (seconds < 3600) {
-            // Interval is in minutes or seconds - include hours and minutes
+            // 时间间隔以分钟或秒为单位——包括小时和分钟
             return FILENAME_DATETIME_MINUTE_FORMAT;
         } else if (seconds < 86400) {
-            // Interval is in hours - include hours
+            // 间隔以小时为单位——包含小时数
             return FILENAME_DATETIME_HOUR_FORMAT;
         } else {
-            // Interval is in days or longer - date only
+            // 间隔以天或更长的时间为单位 - 仅日期
             return FILENAME_DATE_FORMAT;
         }
     }
 
     /**
-     * Formats a Duration as an ISO 8601 interval string for use in filenames.
+     * 将期限格式化为 ISO 8601 的间隔字符串，用于文件名中。
      *
-     * @param interval the duration to format
-     * @return the ISO 8601 duration string (e.g., "PT1D", "PT5M", "PT1H")
+     * @param interval 格式化所需时间
+     * @return ISO 8601 持续时间字符串（例如："PT1D"、"PT5M"、"PT1H"）
      */
     protected String formatIntervalForFilename(Duration interval) {
         long seconds = interval.getSeconds();
@@ -223,13 +211,12 @@ public abstract class AbstractFileBarSeriesDataSource implements BarSeriesDataSo
     }
 
     /**
-     * Filters a BarSeries to only include bars within the specified date range.
+     * 筛选出 BarSeries 中仅包含指定日期范围内的 K 线数据。
      *
-     * @param series the series to filter
-     * @param start  the start date (inclusive)
-     * @param end    the end date (inclusive)
-     * @return a new BarSeries containing only bars within the date range, or null
-     *         if no bars match
+     * @param series 要过滤的序列
+     * @param start  起始日期（含）
+     * @param end    结束日期（包含）
+     * @return 在指定日期范围内仅包含 K 线的新 BarSeries 对象，如果没有 K 线匹配，则输出 null。
      */
     protected BarSeries filterSeriesByDateRange(BarSeries series, Instant start, Instant end) {
         if (series == null || series.isEmpty()) {

@@ -10,12 +10,10 @@ import org.ta4j.core.criteria.pnl.NetProfitLossRatioCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Expectancy criterion (also called "Kelly Criterion").
+ * 预期分析指标（也称为“Kelly 分析指标”）。
  *
  * <p>
- * Measures the positive or negative expectancy. The higher the positive number,
- * the better a winning expectation. A negative number means there is only
- * losing expectations.
+ * 衡量正预期或负预期。正数值越高，获胜的预期就越好。负数则表示只有负预期。
  *
  * @see <a href=
  *      "https://www.straightforex.com/advanced-forex-course/money-management/two-important-things-to-be-considered/">https://www.straightforex.com/advanced-forex-course/money-management/two-important-things-to-be-considered/</a>
@@ -43,7 +41,7 @@ public class ExpectancyCriterion extends AbstractAnalysisCriterion {
         return calculate(series, profitLossRatio, numberOfWinningPositions, numberOfPositions);
     }
 
-    /** The higher the criterion value, the better. */
+    /** 分析指标值越高越好。 */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {
         return criterionValue1.isGreaterThan(criterionValue2);
@@ -54,7 +52,7 @@ public class ExpectancyCriterion extends AbstractAnalysisCriterion {
         if (numberOfAllPositions.isZero() || profitLossRatio.isZero()) {
             return series.numFactory().zero();
         }
-        // Expectancy = ((1 + AW/AL) * ProbabilityToWinOnePosition) - 1
+        // 期望值 = ((1 + AW/AL) * ProbabilityToWinOnePosition) - 1
         Num one = series.numFactory().one();
         Num probabiltyToWinOnePosition = numberOfWinningPositions.dividedBy(numberOfAllPositions);
         return (one.plus(profitLossRatio)).multipliedBy(probabiltyToWinOnePosition).minus(one);

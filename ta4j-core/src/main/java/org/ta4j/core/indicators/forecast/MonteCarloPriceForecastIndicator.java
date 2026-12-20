@@ -25,21 +25,17 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Exact Monte Carlo terminal-price forecast indicator.
+ * 精确的蒙特卡洛终端价格预测指标。
  *
  * <p>
- * Each cumulative log-return path is converted to its terminal price before the
- * empirical distribution is summarized, so every returned moment and quantile
- * describes the same transformed paths. Paths are simulated in IEEE-754 double
- * precision by {@link MonteCarloKernel} whatever the series {@code Num} type;
- * terminal prices are mapped in the price's own {@code Num} type.
+ * 在总结经验分布之前，每个累积对数收益率路径都会被转换为其最终价格，因此每个返回的时刻和分位数都描述了相同的转换后的路径。这些路径通过
+ * {@link MonteCarloKernel} 在 IEEE-754 双精度格式中模拟，无论系列 {@code Num} 的类型如何。
+ * 终端价格被映射到价格自身的 {@code Num} 类型中。
  *
  * <p>
- * An installed acceleration provider (for example a GPU) can compute this
- * indicator inside an {@link AccelerationRuntime} scope, with results bitwise
- * identical to the CPU. See {@link AccelerationRuntime} for how acceleration is
- * enabled. A custom {@link MonteCarloMethod} builds a
- * {@link CustomMonteCarloPriceForecastIndicator} instead.
+ * 安装的加速提供者（例如 GPU）可以在 {@link AccelerationRuntime} 范围内计算该指标，其结果与 CPU
+ * 的计算结果完全相同。有关如何启用加速的详细信息，请参见 {@link AccelerationRuntime}。自定义的
+ * {@link MonteCarloMethod} 则构建 {@link CustomMonteCarloPriceForecastIndicator}。
  *
  * @since 0.22.9
  */
@@ -53,9 +49,9 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     private final int simulationUnstableBars;
 
     /**
-     * Creates a one-bar forecast and infers price from {@link LogReturnIndicator}.
+     * 创建一条单根 K 线的预测，并从 {@link LogReturnIndicator} 中推断价格。
      *
-     * @param stateIndicator log-return moment state source
+     * @param stateIndicator 对数收益率统计矩的状态源
      * @since 0.22.9
      */
     public MonteCarloPriceForecastIndicator(ReturnForecastStateIndicator<? extends ReturnMomentState> stateIndicator) {
@@ -63,10 +59,10 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     }
 
     /**
-     * Creates a forecast and infers price from {@link LogReturnIndicator}.
+     * 从 {@link LogReturnIndicator} 中创建预测并推断价格。
      *
-     * @param stateIndicator log-return moment state source
-     * @param horizon        positive forecast horizon in bars
+     * @param stateIndicator 对数收益率统计矩的状态源
+     * @param horizon        在 K 线中的正面预测范围
      * @since 0.22.9
      */
     public MonteCarloPriceForecastIndicator(ReturnForecastStateIndicator<? extends ReturnMomentState> stateIndicator,
@@ -75,10 +71,10 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     }
 
     /**
-     * Creates a one-bar forecast with an explicit price source.
+     * 创建一个具有明确价格来源的单一 K 线预测。
      *
-     * @param priceIndicator price source
-     * @param stateIndicator log-return moment state source
+     * @param priceIndicator 价格来源
+     * @param stateIndicator 对数收益率统计矩的状态源
      * @since 0.23.1
      */
     public MonteCarloPriceForecastIndicator(Indicator<Num> priceIndicator,
@@ -87,11 +83,11 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     }
 
     /**
-     * Creates a forecast with an explicit price source and horizon.
+     * 以明确的价格来源和期限创建预测。
      *
-     * @param priceIndicator price source
-     * @param stateIndicator log-return moment state source
-     * @param horizon        positive forecast horizon in bars
+     * @param priceIndicator 价格来源
+     * @param stateIndicator 对数收益率统计矩的状态源
+     * @param horizon        在 K 线中的正面预测范围
      * @since 0.23.1
      */
     public MonteCarloPriceForecastIndicator(Indicator<Num> priceIndicator,
@@ -110,10 +106,10 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     }
 
     /**
-     * Returns a builder that infers the price source.
+     * 返回一个用于推断价格来源的构建器。
      *
-     * @param stateIndicator log-return moment state source
-     * @return exact price projection builder
+     * @param stateIndicator 对数收益率统计矩的状态源
+     * @return 精确的价格预测构建器
      * @since 0.23.1
      */
     public static Builder builder(ReturnForecastStateIndicator<? extends ReturnMomentState> stateIndicator) {
@@ -121,11 +117,11 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     }
 
     /**
-     * Returns a builder with an explicit price source.
+     * 返回一个具有明确价格来源的构建器。
      *
-     * @param priceIndicator price source
-     * @param stateIndicator log-return moment state source
-     * @return exact price projection builder
+     * @param priceIndicator 价格来源
+     * @param stateIndicator 对数收益率统计矩的状态源
+     * @return 精确的价格预测构建器
      * @since 0.23.1
      */
     public static Builder builder(Indicator<Num> priceIndicator,
@@ -134,8 +130,7 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     }
 
     /**
-     * Snapshots the spot price and the stable log-return moments of a decision
-     * index, normalized to double precision.
+     * 快照显示决策指数的现货价格和稳定对数收益率统计矩，并进行了双精度归一化处理。
      *
      * @since 0.27.1
      */
@@ -171,7 +166,7 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     }
 
     /**
-     * Returns the historical log return of a bar, normalized to double precision.
+     * 返回单根 K 线的历史对数收益率，并转换为双精度浮点数。
      *
      * @since 0.27.1
      */
@@ -181,8 +176,7 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     }
 
     /**
-     * Maps simulated cumulative log-returns to terminal prices and summarizes them;
-     * any non-finite return or terminal price makes the forecast unstable.
+     * 将模拟的累计对数收益率映射到终端价格，并对其进行总结； 任何非有限性的收益率或终止价格都会使预测变得不稳定。
      *
      * @since 0.27.1
      */
@@ -210,7 +204,7 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     }
 
     /**
-     * Returns an unstable forecast.
+     * 返回一个不稳定的预测结果。
      *
      * @since 0.27.1
      */
@@ -220,17 +214,14 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     }
 
     /**
-     * Maps one simulated cumulative log-return to its terminal price, shared by
-     * every Monte Carlo price forecast so all apply the same exponential and
-     * guards.
+     * 将模拟的累积对数收益率与其最终价格进行映射，该最终价格由每个蒙特卡洛价格预测共享，因此所有预测都应用相同的指数和保障措施。
      *
-     * @return terminal price, or {@code null} when the return exceeds the exponent
-     *         limit, does not survive normalization, or the price underflows
+     * @return 当收益率超过指数限制时，终端价格或 {@code null} 在标准化后无法持续存在，或者价格会出现下跌
      */
     static Num terminalPrice(Num price, Num cumulativeReturn, Num exponentLimit) {
         NumFactory numFactory = price.getNumFactory();
-        // A double's decimal round trip is the identity except that -0.0 becomes
-        // +0.0, which adding 0.0 reproduces without the per-sample BigDecimal.
+        // 双数小数的往返过程与恒等关系相同，只是-0.0 会变成
+        // +0.0，加上 0.0 后，可以再现没有每个样本 BigDecimal 的情况。
         Num normalizedReturn = cumulativeReturn instanceof DoubleNum && numFactory instanceof DoubleNumFactory
                 ? DoubleNum.valueOf(cumulativeReturn.doubleValue() + 0.0d)
                 : numFactory.numOf(cumulativeReturn.bigDecimalValue());
@@ -244,10 +235,8 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     }
 
     /**
-     * Normalizes a series value to a double, or returns NaN when it is not finite
-     * or underflows to zero. For a {@link DoubleNum} the decimal round trip is the
-     * identity except that {@code -0.0} becomes {@code +0.0}, which adding
-     * {@code 0.0} reproduces without the per-value decimal conversion.
+     * 将序列值转换为双精度数，如果值不是有限值或低于零，则返回 NaN。对于 {@link DoubleNum}，十进制舍入过程本质上是恒等操作，只是
+     * {@code -0.0} 变为 {@code +0.0}，再加上 {@code 0.0}，就可以在不进行每值十进制转换的情况下得到结果。
      */
     private static double toDouble(Num value) {
         if (value instanceof DoubleNum) {
@@ -289,9 +278,7 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
      * {@inheritDoc}
      *
      * <p>
-     * Online change-point states restart their estimation after a head advance, so
-     * every cached forecast must be discarded and recomputed from the restarted
-     * posterior.
+     * 在线变点状态在窗口起点前移后重新开始他们的估计，因此所有缓存的预测都必须被丢弃，并从重新启动的后验中重新计算。
      *
      * @since 0.24.2
      */
@@ -331,7 +318,7 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
     }
 
     /**
-     * Builder for advanced exact price simulations.
+     * 用于高级精确价格模拟的构建器。
      *
      * @since 0.23.1
      */
@@ -355,10 +342,10 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
         }
 
         /**
-         * Sets the positive forecast horizon in bars.
+         * 在 K 线中设置正向预测范围。
          *
-         * @param value horizon in bars, at most 10,000
-         * @return this builder
+         * @param value K 线中的范围，最多为 10,000
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder horizon(int value) {
@@ -367,11 +354,10 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
         }
 
         /**
-         * Sets the positive number of simulated terminal prices.
+         * 设置模拟终端价格的正整数值。
          *
-         * @param value number of paths, at most 1,000,000 and at most 1,000,000,000
-         *              path steps (horizon times paths)
-         * @return this builder
+         * @param value 路径数量，最多为 1,000,000，且路径步骤数（时间跨度乘以路径数）最多为 1,000,000,000
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder iterationCount(int value) {
@@ -380,10 +366,10 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
         }
 
         /**
-         * Sets the positive historical-return lookback.
+         * 设置历史收益率的回溯期，必须为正数。
          *
-         * @param value lookback in bars
-         * @return this builder
+         * @param value K 线中的回溯时间
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder lookbackBarCount(int value) {
@@ -392,10 +378,10 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
         }
 
         /**
-         * Sets the deterministic base seed.
+         * 设置确定性的基础种子。
          *
-         * @param value base seed
-         * @return this builder
+         * @param value 基础随机种子
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder seed(long value) {
@@ -404,10 +390,10 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
         }
 
         /**
-         * Sets the simulated shock source.
+         * 设置模拟的冲击源。
          *
-         * @param value shock model
-         * @return this builder
+         * @param value 冲击模型
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder shockModel(MonteCarloReturnProjectionIndicator.ShockModel value) {
@@ -416,10 +402,10 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
         }
 
         /**
-         * Sets within-path volatility behavior.
+         * 设定在路径中的波动率行为。
          *
-         * @param value volatility update mode
-         * @return this builder
+         * @param value 波动率更新模式
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder volatilityUpdateMode(MonteCarloReturnProjectionIndicator.VolatilityUpdateMode value) {
@@ -428,10 +414,10 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
         }
 
         /**
-         * Sets the EWMA decay used by within-path volatility updates.
+         * 设置用于路径内波动率更新的 EWMA 衰减。
          *
-         * @param value decay factor in {@code (0, 1)}
-         * @return this builder
+         * @param value {@code (0, 1)} 中的衰减因子
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder volatilityDecayFactor(double value) {
@@ -440,10 +426,10 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
         }
 
         /**
-         * Sets the quantile probabilities summarized from terminal prices.
+         * 设置从终端价格中总结出的分位数概率。
          *
-         * @param probabilities probabilities in {@code [0, 1]}
-         * @return this builder
+         * @param probabilities {@code [0, 1]} 中的概率
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder quantiles(double... probabilities) {
@@ -457,13 +443,10 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
         }
 
         /**
-         * Replaces the shock-path simulation with a custom Monte Carlo technique. The
-         * returned builder keeps this builder's sources, horizon, iteration count,
-         * lookback, seed, and quantiles; the shock model, volatility update mode, and
-         * decay factor do not apply to a custom technique.
+         * 将冲击路径模拟替换为自定义的蒙特卡洛技术。返回的构建器保留了该构建器的源代码、时间范围、迭代次数、回溯期、种子值以及分位数；冲击模型、波动率更新方式以及衰减因子不适用于自定义技术。
          *
-         * @param value technique generating terminal samples
-         * @return builder of a {@link CustomMonteCarloPriceForecastIndicator}
+         * @param value 技术生成终端样本
+         * @return {@link CustomMonteCarloPriceForecastIndicator} 的构建者
          * @since 0.24.2
          */
         public CustomMonteCarloPriceForecastIndicator.Builder monteCarloMethod(MonteCarloMethod value) {
@@ -476,9 +459,9 @@ public final class MonteCarloPriceForecastIndicator extends KernelIndicator<Fore
         }
 
         /**
-         * Builds the validated exact price projection.
+         * 构建已验证的精确价格预测。
          *
-         * @return configured price projection
+         * @return 配置的价格预测
          * @since 0.23.1
          */
         public MonteCarloPriceForecastIndicator build() {

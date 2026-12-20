@@ -7,7 +7,7 @@ import org.ta4j.core.num.Num;
 import java.util.List;
 
 /**
- * Validates that wave 4 does not overlap the price extreme terminating wave 1.
+ * 验证第 4 波不会与结束第 1 波的价格极端重叠。
  */
 final class Wave4NonOverlapRule implements RelationshipRule {
 

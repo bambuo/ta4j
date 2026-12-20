@@ -12,32 +12,26 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Recent-volatility widening behind
- * {@link MonteCarloMethod#widenedByRecentVolatility(int, double)}.
+ * {@link MonteCarloMethod#widenedByRecentVolatility(int, double)} 之后的近期波动率明显扩大。
  *
  * <p>
- * The state {@link ReturnMoments#volatility()} is a smoothed estimate that lags
- * a volatility spike. When the RMS of the trailing {@code recentBarCount}
- * historical log returns exceeds it, the inner samples are scaled outward
- * around their own mean:
+ * 状态 {@link ReturnMoments#volatility()} 是一个平滑估计值，它会滞后于波动的峰值。当最近
+ * {@code recentBarCount} 个历史对数收益率的均方根超过该值时，内部样本会围绕其自身均值向外缩放：
  *
  * <pre>
  * factor = min(maxWiden, max(1, recentRealizedVol / stateVol))
  * path   = mean(samples) + factor * (sample - mean(samples))
  * </pre>
  *
- * Widening around the sample mean never shifts location, so re-locating inner
- * techniques (whose center is not {@code h * drift}) stay unbiased. The
- * forecast is unstable when the inner technique breaks the seam contract, the
- * moments are unstable, the recent window holds fewer than two finite returns,
- * or the state volatility is zero or non-finite.
+ * 围绕样本均值的变化位置不会发生变化，因此重新定位内部技术（其中心不位于
+ * {@code h * drift}）能够保持无偏见。当内部技术打破接缝合约时，预测结果不稳定，矩不稳定，最近的时间窗口内的有效收益率次数少于两次，或者状态波动率为零或非有限时，预测结果也不稳定。
  */
 final class RecentVolatilityWideningMonteCarloMethod implements MonteCarloMethod {
 
-    /** Default width of the trailing realized-volatility window in bars. */
+    /** 以 K 线表示的 trailing realized-volatility 窗口的默认宽度。 */
     static final int DEFAULT_RECENT_BAR_COUNT = 10;
 
-    /** Default upper bound on the widening factor. */
+    /** 扩大因子的默认上限。 */
     static final double DEFAULT_MAX_WIDEN = 4d;
 
     private final MonteCarloMethod inner;
@@ -83,8 +77,7 @@ final class RecentVolatilityWideningMonteCarloMethod implements MonteCarloMethod
         Num one = numFactory.one();
         Num cap = numFactory.numOf(maxWiden);
         Num factor = ratio.compareTo(one) < 0 ? one : ratio.compareTo(cap) > 0 ? cap : ratio;
-        // A factor of one leaves every sample unchanged, so no empirical center is
-        // necessary (or safe to accumulate).
+        // 一个因子可以使每个样本保持不变，因此不需要经验中心（或者可以安全地不积累）。
         if (factor.compareTo(one) == 0) {
             return samples;
         }
@@ -92,8 +85,7 @@ final class RecentVolatilityWideningMonteCarloMethod implements MonteCarloMethod
         int count = 0;
         for (Num sample : samples) {
             Num divisor = numFactory.numOf(++count);
-            // Same-sign subtraction cannot overflow. Opposite signs need a
-            // weighted sum instead, since their difference may exceed Num's range.
+            // 同符号的减法不会溢出。相反符号则需要进行加权求和，因为它们的差值可能会超出 Num 的范围。
             center = sample.isNegative() == center.isNegative() ? center.plus(sample.minus(center).dividedBy(divisor))
                     : center.minus(center.dividedBy(divisor)).plus(sample.dividedBy(divisor));
         }
@@ -113,11 +105,9 @@ final class RecentVolatilityWideningMonteCarloMethod implements MonteCarloMethod
     }
 
     /**
-     * RMS of the trailing realized returns, accumulated in the active {@code Num}
-     * domain so magnitudes beyond the primitive {@code double} range neither
-     * overflow (squares to infinity) nor underflow (tiny squares to zero) before
-     * the root. Returns {@code null} when the window does not contain at least two
-     * finite returns.
+     * 在活跃的 {@code Num} 领域内，累计的后续实现收益的 RMS，其数值超出原始 {@code double}
+     * 范围，既不会达到无穷大（无限大的平方值），也不会达到零（微小的平方值），然后取根号。当窗口中至少包含两个有限收益时，则产生 {@code null}
+     * 收益。
      */
     private Num recentVolatilityRms(List<Num> window, NumFactory numFactory) {
         int from = Math.max(0, window.size() - recentBarCount);
@@ -141,9 +131,8 @@ final class RecentVolatilityWideningMonteCarloMethod implements MonteCarloMethod
             return maximum;
         }
 
-        // Normalize before squaring. This keeps every square in [0, 1], so
-        // finite DoubleNum windows above sqrt(MAX_VALUE) remain usable while
-        // DecimalNum subnormal windows retain their high-precision magnitude.
+        // 在平方之前进行归一化处理。这样可以确保所有平方值在[0, 1]区间内，因此当有限大小的 DoubleNum 窗口值大于
+        // sqrt(MAX_VALUE)时，这些窗口仍然可以使用；而 DecimalNum 以下的子正态窗口则能保持高精度的值。
         Num sumSquares = numFactory.zero();
         for (int i = from; i < window.size(); i++) {
             Num normalized = window.get(i).dividedBy(maximum);

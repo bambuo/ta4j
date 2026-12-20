@@ -19,7 +19,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Testing the RWILowIndicator
+ * 测试 RWILowIndicator
  */
 public class RWILowIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> {
 
@@ -85,7 +85,7 @@ public class RWILowIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> {
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
                 () -> new RWILowIndicator(series, RWILowIndicator.MAX_BAR_COUNT + 1));
         RWILowIndicator rwi = new RWILowIndicator(series, 4);
-        // ATR -> Wilder average -> true range
+        // ATR -> 华尔德平均 -> 真实波幅
         Indicator<?> firstTrueRange = rwi.getDependencies().get(0).getDependencies().get(0).getDependencies().get(0);
         for (Indicator<?> atr : rwi.getDependencies()) {
             assertThat(atr.getDependencies().get(0).getDependencies()).containsExactly(firstTrueRange);

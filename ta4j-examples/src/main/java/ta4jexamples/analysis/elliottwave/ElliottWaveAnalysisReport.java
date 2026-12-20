@@ -51,22 +51,14 @@ import com.google.gson.TypeAdapter;
 import com.google.gson.Gson;
 
 /**
- * Domain model capturing the Elliott Wave analysis results produced by
- * {@link ElliottWaveIndicatorSuiteDemo}.
+ * 领域模型，用于捕获由 {@link ElliottWaveIndicatorSuiteDemo} 生成的艾略特波浪分析结果。
  * <p>
- * This class provides structured access to analysis results including swing
- * snapshots, phase information, ratio and channel data, confluence scores,
- * scenario summaries, trend bias, and detailed base case and alternative
- * scenario information.
+ * 该类提供了对分析结果的结构化访问，包括波动快照、阶段信息、比率和通道数据、汇合分数、情景概述、趋势偏好，以及详细的基准情景和替代情景信息。
  * <p>
- * The class contains pre-rendered chart images (PNG format, base64-encoded) for
- * all scenarios, allowing charts to be viewed without requiring external data
- * or chart generation libraries. Charts are embedded as base64-encoded PNG byte
- * arrays, making them directly viewable in browsers, reports, or any system
- * that supports PNG images.
+ * 该类包含适用于所有场景的预渲染图表图像（PNG 格式，Base64 编码），无需外部数据或图表生成库即可查看图表。图表以 Base64 编码的 PNG
+ * 字节数组形式嵌入，可在浏览器、报告中或任何支持 PNG 图像的系统中直接查看。
  * <p>
- * The class is serializable to JSON using Gson, providing a structured
- * representation suitable for storage, transmission, or further processing.
+ * 该类可以通过 Gson 转换为 JSON 格式，提供适合存储、传输或进一步处理的结构化表示。
  *
  * @see ElliottWaveIndicatorSuiteDemo
  * @since 0.22.4
@@ -135,22 +127,20 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     };
 
     /**
-     * Creates an analysis result from the current analysis state.
+     * 根据当前的分析状态生成分析结果。
      *
-     * @param degree                the Elliott wave degree used
-     * @param swingMetadata         swing metadata snapshot
-     * @param phaseIndicator        phase indicator (for latest phase and
-     *                              confirmation flags)
-     * @param ratioIndicator        ratio indicator (for latest ratio)
-     * @param channelIndicator      channel indicator (for latest channel)
-     * @param confluenceIndicator   confluence indicator (for latest confluence)
-     * @param invalidationIndicator invalidation indicator (for latest invalidation)
-     * @param scenarioSet           scenario set (for scenario summary and
-     *                              scenarios)
-     * @param endIndex              index at which to evaluate indicators
-     * @param baseCaseChartPlan     chart plan for base case scenario (optional)
-     * @param alternativeChartPlans chart plans for alternative scenarios
-     * @return analysis result capturing all logged data and chart images
+     * @param degree                所使用的艾略特波浪等级
+     * @param swingMetadata         波段元数据快照
+     * @param phaseIndicator        阶段指标（用于最新阶段和确认标志）
+     * @param ratioIndicator        比率指标（用于获取最新比率）
+     * @param channelIndicator      通道指标（用于最新通道）
+     * @param confluenceIndicator   汇合指标（用于最新汇合情况）
+     * @param invalidationIndicator 无效化指标（针对最新的无效化情况）。
+     * @param scenarioSet           场景集（用于场景摘要和场景）
+     * @param endIndex              评估指标的索引
+     * @param baseCaseChartPlan     基础情景的图表计划（可选）
+     * @param alternativeChartPlans 替代情景的图表规划
+     * @return 分析结果中，包含所有记录的数据和图表图像
      */
     public static ElliottWaveAnalysisReport from(ElliottDegree degree, ElliottSwingMetadata swingMetadata,
             ElliottPhaseIndicator phaseIndicator, ElliottRatioIndicator ratioIndicator,
@@ -202,24 +192,23 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Serializes this analysis result to JSON using Gson.
+     * 使用 Gson 将此分析结果序列化为 JSON 格式。
      * <p>
-     * By default, chart image data is excluded to keep the JSON size manageable.
-     * Use {@link #toJson(boolean)} with {@code true} to include chart images.
+     * 默认情况下，为了控制 JSON 文件的大小，会排除图表图像数据。 使用 {@link #toJson(boolean)} 和 {@code true}
+     * 来包含图表图像。
      *
-     * @return JSON representation of the analysis result (without chart images)
+     * @return 分析结果的 JSON 表示（不包括图表图像）
      */
     public String toJson() {
         return toJson(false);
     }
 
     /**
-     * Serializes this analysis result to JSON using Gson.
+     * 使用 Gson 将此分析结果序列化为 JSON 格式。
      *
-     * @param includeChartData if {@code true}, includes base64-encoded PNG chart
-     *                         images; if {@code false}, excludes chart images to
-     *                         reduce JSON size
-     * @return JSON representation of the analysis result
+     * @param includeChartData 如果 {@code true}，则包含 Base64 编码的 PNG 图表图像；如果
+     *                         {@code false}，则排除图表图像以减小 JSON 文件的大小
+     * @return 分析结果的 JSON 表示
      */
     public String toJson(boolean includeChartData) {
         GsonBuilder builder = new GsonBuilder().setPrettyPrinting()
@@ -244,12 +233,12 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Swing snapshot data capturing the current state of detected swings.
+     * 捕捉当前检测到的波动状态的波动快照数据。
      *
-     * @param valid  whether the snapshot contains valid prices for each swing
-     * @param swings number of swings represented
-     * @param high   highest price touched by any swing
-     * @param low    lowest price touched by any swing
+     * @param valid  快照中是否包含每个交易日的有效价格
+     * @param swings 所代表的波动次数
+     * @param high   最高价被任何波动触及
+     * @param low    任何波动触及的最低价
      */
     public record SwingSnapshot(boolean valid, int swings, double high, double low) {
         static SwingSnapshot from(ElliottSwingMetadata metadata) {
@@ -259,18 +248,17 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Latest analysis results at the evaluation index.
+     * 在评估指标上最新的分析结果。
      *
-     * @param phase               current Elliott phase
-     * @param impulseConfirmed    whether impulse waves are confirmed
-     * @param correctiveConfirmed whether corrective waves are confirmed
-     * @param ratioType           type of ratio relationship (retracement/extension)
-     * @param ratioValue          measured ratio value
-     * @param channel             channel data (null if invalid)
-     * @param confluenceScore     confluence score
-     * @param confluent           whether confluence threshold is met
-     * @param invalidation        whether current price action invalidates the wave
-     *                            count
+     * @param phase               当前艾略特阶段
+     * @param impulseConfirmed    是否确认了冲浪波
+     * @param correctiveConfirmed 是否确认了修正波
+     * @param ratioType           比率关系类型（回弹/延伸）
+     * @param ratioValue          测量比率值
+     * @param channel             通道数据（如果无效则设为 null）
+     * @param confluenceScore     交汇点得分
+     * @param confluent           是否满足汇合阈值
+     * @param invalidation        当前价格走势是否使波数计数无效
      */
     public record LatestAnalysis(ElliottPhase phase, boolean impulseConfirmed, boolean correctiveConfirmed,
             RatioType ratioType, double ratioValue, ChannelData channel, double confluenceScore, boolean confluent,
@@ -301,12 +289,12 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Channel boundary data.
+     * 通道边界数据
      *
-     * @param valid  whether the channel is valid
-     * @param upper  expected resistance boundary
-     * @param lower  expected support boundary
-     * @param median arithmetic midline between upper and lower bounds
+     * @param valid  通道是否有效
+     * @param upper  预期的阻力位
+     * @param lower  预期支撑边界
+     * @param median 上下限之间的算术中线
      */
     public record ChannelData(boolean valid, double upper, double lower, double median) {
         static ChannelData from(ElliottChannel channel) {
@@ -316,14 +304,11 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Scenario summary across all scenarios.
+     * 所有情景下的情景总结。
      *
-     * @param summary         human-readable summary describing scenario
-     *                        distribution
-     * @param strongConsensus whether there is strong consensus (single
-     *                        high-confidence scenario or large spread)
-     * @param consensusPhase  agreed-upon phase if all high-confidence scenarios
-     *                        match, otherwise NONE
+     * @param summary         描述场景分布的易于理解的描述性摘要
+     * @param strongConsensus 是否存在强烈的共识（单一高置信度情景或较大的价差）
+     * @param consensusPhase  如果所有高置信度场景都一致，则进入约定阶段；否则则不进入该阶段。
      */
     public record ScenarioSummary(String summary, boolean strongConsensus, ElliottPhase consensusPhase) {
         static ScenarioSummary from(ElliottScenarioSet scenarioSet) {
@@ -333,11 +318,11 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Metadata describing how probabilities were calibrated for this analysis run.
+     * 描述如何为本次分析校准概率的元数据。
      *
-     * @param profile      calibration profile id sourced from walk-forward tuning
-     * @param method       calibration transform identifier
-     * @param shrinkFactor shrink factor applied to centered scenario probabilities
+     * @param profile      从滚动前推调优中获取的校准配置文件 ID
+     * @param method       校准转换标识符
+     * @param shrinkFactor 应用于居中场景概率的收缩因子
      */
     public record ProbabilityCalibration(String profile, String method, double shrinkFactor) {
         static ProbabilityCalibration from(double shrinkFactor) {
@@ -348,24 +333,21 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Directional outlook gate status.
+     * 方向视图门的状态。
      *
      * <p>
-     * The gate blocks directional publication when scenario probabilities are too
-     * crowded or consensus signals are weak.
+     * 当情景概率过于集中或共识信号较弱时，将禁止定向发布。
      *
-     * @param eligible                 whether directional outlook can be published
-     * @param outlookLabel             directional label or {@code NEUTRAL}
-     * @param reason                   concise gate decision explanation
-     * @param topScenarioProbability   top raw scenario probability
-     * @param calibratedTopProbability top calibrated scenario probability
-     * @param topTwoSpread             spread between top-1 and top-2 raw
-     *                                 probabilities
-     * @param topThreeSpread           spread between top-1 and top-3 raw
-     *                                 probabilities
-     * @param strongConsensus          whether strong scenario consensus is present
-     * @param directionalConsensus     whether directional consensus is present
-     * @param trendStrength            trend bias strength (0.0-1.0)
+     * @param eligible                 是否可以发布方向性展望
+     * @param outlookLabel             方向标签或 {@code NEUTRAL}
+     * @param reason                   明确的决策解释
+     * @param topScenarioProbability   顶级原始场景概率
+     * @param calibratedTopProbability 最高校准场景概率
+     * @param topTwoSpread             前 1 位与前 2 位原始概率之间的差距
+     * @param topThreeSpread           前 1 位与前 3 位原始概率之间的差距
+     * @param strongConsensus          是否存在强烈的情景共识
+     * @param directionalConsensus     是否存在方向性共识
+     * @param trendStrength            趋势偏见强度（0.0-1.0）
      */
     public record OutlookGate(boolean eligible, String outlookLabel, String reason, double topScenarioProbability,
             double calibratedTopProbability, double topTwoSpread, double topThreeSpread, boolean strongConsensus,
@@ -430,35 +412,31 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Internal result container for calibrated probabilities and calibration
-     * metadata.
+     * 用于校准概率和校准元数据的内部结果容器。
      */
     private record CalibrationResult(Map<String, Double> calibratedProbabilities, ProbabilityCalibration calibration) {
     }
 
     /**
-     * Base case scenario details.
+     * 基础情景的详细信息
      *
-     * @param currentPhase          the phase this scenario assigns to current price
-     *                              action
-     * @param type                  pattern type classification
-     * @param overallConfidence     overall confidence percentage (0-100)
-     * @param scenarioProbability   raw scenario probability ratio (0.0-1.0)
-     * @param calibratedProbability walk-forward calibrated scenario probability
-     *                              ratio (0.0-1.0)
-     * @param confidenceLevel       confidence level (HIGH, MEDIUM, or LOW)
-     * @param fibonacciScore        Fibonacci proximity score as percentage (0-100)
-     * @param timeScore             time proportion score as percentage (0-100)
-     * @param alternationScore      alternation quality score as percentage (0-100)
-     * @param channelScore          channel adherence score as percentage (0-100)
-     * @param completenessScore     structure completeness score as percentage
-     *                              (0-100)
-     * @param primaryReason         human-readable description of dominant factor
-     * @param weakestFactor         description of the weakest scoring factor
-     * @param direction             direction (BULLISH or BEARISH)
-     * @param invalidationPrice     price level that would invalidate this count
-     * @param primaryTarget         primary Fibonacci projection target
-     * @param swings                swing sequence for building wave labels
+     * @param currentPhase          该情景为当前价格走势分配的阶段
+     * @param type                  模式类型分类
+     * @param overallConfidence     整体信心百分比（0-100）
+     * @param scenarioProbability   原始场景概率比例（0.0-1.0）
+     * @param calibratedProbability 滚动前推校准情景概率比（0.0-1.0）
+     * @param confidenceLevel       置信度（高、中等或低）
+     * @param fibonacciScore        斐波那契接近度得分百分比（0-100）
+     * @param timeScore             时间比例得分百分比（0-100）
+     * @param alternationScore      交替质量得分百分比（0-100）
+     * @param channelScore          通道遵守分数以百分比表示（0-100）
+     * @param completenessScore     结构完整性得分，以百分比表示（0-100）
+     * @param primaryReason         对主要因素的描述易于理解。
+     * @param weakestFactor         最弱的评分因素的描述
+     * @param direction             趋势方向（牛市或熊市）
+     * @param invalidationPrice     会使此计数无效的价格水平
+     * @param primaryTarget         主要的斐波那契投影目标
+     * @param swings                为构建波浪标签确定波段序列
      */
     public record BaseCaseScenario(ElliottPhase currentPhase, ScenarioType type, double overallConfidence,
             @JsonAdapter(ScenarioProbabilityAdapter.class) double scenarioProbability,
@@ -501,16 +479,14 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Alternative scenario details.
+     * 替代情景详情。
      *
-     * @param currentPhase          the phase this scenario assigns to current price
-     *                              action
-     * @param type                  pattern type classification
-     * @param confidencePercent     overall confidence percentage (0-100)
-     * @param scenarioProbability   raw scenario probability ratio (0.0-1.0)
-     * @param calibratedProbability walk-forward calibrated scenario probability
-     *                              ratio (0.0-1.0)
-     * @param swings                swing sequence for building wave labels
+     * @param currentPhase          该情景为当前价格走势分配的阶段
+     * @param type                  模式类型分类
+     * @param confidencePercent     整体信心百分比（0-100）
+     * @param scenarioProbability   原始场景概率比例（0.0-1.0）
+     * @param calibratedProbability 滚动前推校准情景概率比（0.0-1.0）
+     * @param swings                为构建波浪标签确定波段序列
      */
     public record AlternativeScenario(ElliottPhase currentPhase, ScenarioType type, double confidencePercent,
             @JsonAdapter(ScenarioProbabilityAdapter.class) double scenarioProbability,
@@ -532,13 +508,13 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Swing data for building wave labels.
+     * 用于构建波浪标签的波动数据。
      *
-     * @param fromIndex starting bar index
-     * @param toIndex   ending bar index
-     * @param fromPrice starting price
-     * @param toPrice   ending price
-     * @param isRising  whether the swing is rising
+     * @param fromIndex 起始 K 线索引
+     * @param toIndex   结束 K 线索引
+     * @param fromPrice 起始价格
+     * @param toPrice   结束价格
+     * @param isRising  判断波动是否处于上升通道
      */
     public record SwingData(int fromIndex, int toIndex, double fromPrice, double toPrice, boolean isRising) {
         static SwingData from(ElliottSwing swing) {
@@ -548,12 +524,10 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Computes scenario probabilities by applying adaptive contrast to confidence
-     * scores, then tilting toward overlapping consensus factors (phase, type, and
-     * direction).
+     * 通过应用自适应对比度来计算场景概率，然后根据重叠的共识因素（阶段、类型和方向）进行调整。
      *
-     * @param scenarioSet scenario set to evaluate
-     * @return scenario probability ratios keyed by scenario id
+     * @param scenarioSet 要评估的场景集
+     * @return 根据场景 ID 确定的场景概率比率
      */
     static Map<String, Double> computeScenarioProbabilities(ElliottScenarioSet scenarioSet) {
         Objects.requireNonNull(scenarioSet, "scenarioSet");
@@ -668,13 +642,10 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Applies walk-forward-informed probability calibration using centered
-     * shrinkage followed by renormalization.
+     * 采用滚动前推方法，结合居中收缩和重新归一化技术，进行滚动前推-informed 概率校准。
      *
      * <p>
-     * The transform shrinks probabilities toward the uniform prior to reduce
-     * over-confident tails while preserving ordering signals from the raw scenario
-     * model.
+     * 该变换将概率值缩小到均匀先验的范围内，从而减少过度自信的尾部现象，同时保留原始场景模型中的排序信号。
      */
     private static CalibrationResult calibrateScenarioProbabilities(Map<String, Double> rawProbabilities,
             ScenarioSummary summary, ElliottTrendBias trendBias) {
@@ -808,11 +779,11 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Encodes a chart plan as a base64-encoded PNG image string.
+     * 将图表计划编码为 Base64 编码的 PNG 图像字符串。
      *
-     * @param chartWorkflow the chart workflow for rendering
-     * @param chartPlan     the chart plan to encode
-     * @return base64-encoded PNG image string, or null if encoding fails
+     * @param chartWorkflow 渲染的图表工作流
+     * @param chartPlan     要编码的图表计划
+     * @return Base64 编码的 PNG 图像字符串，如果编码失败则为空
      */
     private static String encodeChartAsBase64(ChartWorkflow chartWorkflow, ChartPlan chartPlan) {
         try {
@@ -825,10 +796,10 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Safely converts a Num to a confidence score, treating invalid values as zero.
+     * 将 Num 安全地转换为置信度得分，将无效值视为零。
      *
-     * @param num the numeric value to convert
-     * @return double value, or 0.0 if null or invalid
+     * @param num 要转换的数值
+     * @return 双精度值，如果为 null 或无效则输出 0.0
      */
     private static double safeScoreValue(Num num) {
         if (num == null || !Num.isValid(num)) {
@@ -842,10 +813,10 @@ public record ElliottWaveAnalysisReport(ElliottDegree degree, int endIndex, Swin
     }
 
     /**
-     * Safely converts a Num to double, handling null and NaN cases.
+     * 安全地将 Num 转换为 double，处理 null 和 NaN 情况。
      *
-     * @param num the numeric value to convert
-     * @return double value, or NaN if null or invalid
+     * @param num 要转换的数值
+     * @return 双精度值，如果为 null 或无效则输出 NaN
      */
     private static double safeDoubleValue(Num num) {
         if (num == null || !Num.isValid(num)) {

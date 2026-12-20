@@ -9,7 +9,7 @@ import org.ta4j.core.indicators.RecursiveCachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Positive Volume Index (PVI) indicator.
+ * 正量指标（PVI）
  *
  * @see <a href=
  *      "http://www.metastock.com/Customer/Resources/TAAZ/Default.aspx?p=92">
@@ -20,9 +20,9 @@ import org.ta4j.core.num.Num;
 public class PVIIndicator extends RecursiveCachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public PVIIndicator(BarSeries series) {
         super(series);

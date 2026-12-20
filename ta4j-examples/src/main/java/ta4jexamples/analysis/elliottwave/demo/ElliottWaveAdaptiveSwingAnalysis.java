@@ -24,8 +24,7 @@ import org.ta4j.core.analysis.elliott.swing.SwingDetectors;
 import ta4jexamples.analysis.elliottwave.support.OssifiedElliottWaveSeriesLoader;
 
 /**
- * Demonstrates adaptive ZigZag and composite swing detection for Elliott Wave
- * analysis.
+ * 演示了用于艾略特波浪分析的自适应 ZigZag 和复合波段检测功能。
  *
  * @since 0.22.2
  */
@@ -35,9 +34,9 @@ public class ElliottWaveAdaptiveSwingAnalysis {
     private static final String DEFAULT_OHLCV_RESOURCE = "Coinbase-BTC-USD-PT1D-20230616_20231011.json";
 
     /**
-     * Runs the adaptive swing analysis demo.
+     * 运行自适应波动分析演示。
      *
-     * @param args command-line arguments (unused)
+     * @param args 命令行参数（未使用）
      */
     public static void main(String[] args) {
         BarSeries series = loadSeries();
@@ -71,11 +70,11 @@ public class ElliottWaveAdaptiveSwingAnalysis {
     }
 
     /**
-     * Logs scenario-level confidence breakdown details.
+     * 记录场景级别的信心分解细节。
      *
-     * @param label    scenario label
-     * @param scenario scenario to log
-     * @param result   analysis result containing factor breakdowns
+     * @param label    场景标签
+     * @param scenario 要记录的场景
+     * @param result   包含因素分解的分析结果
      */
     private static void logScenario(String label, ElliottScenario scenario, ElliottAnalysisResult result) {
         LOG.info("{} SCENARIO: {} ({}) - confidence={}%%", label, scenario.currentPhase(), scenario.type(),
@@ -92,9 +91,9 @@ public class ElliottWaveAdaptiveSwingAnalysis {
     }
 
     /**
-     * Loads the ossified BTC-USD dataset from classpath resources.
+     * 从类路径资源中加载了固化的 BTC-USD 数据集。
      *
-     * @return loaded bar series, or {@code null} if unavailable
+     * @return 加载的 K 线序列，如果不可用则使用 {@code null}
      */
     private static BarSeries loadSeries() {
         return OssifiedElliottWaveSeriesLoader.loadSeries(ElliottWaveAdaptiveSwingAnalysis.class,

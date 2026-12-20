@@ -23,13 +23,12 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Example demonstrating partial trade fills and custom trading records.
+ * 示例展示了部分交易成交和自定义交易记录。
  *
  * <p>
- * This example shows how to use {@link org.ta4j.core.TradeFill} events directly
- * on a {@link org.ta4j.core.TradingRecord}. This is useful when connecting ta4j
- * to broker APIs that confirm orders asynchronously or execute orders in
- * multiple parts.
+ * 这个例子展示了如何直接在 {@link org.ta4j.core.TradingRecord} 上使用
+ * {@link org.ta4j.core.TradeFill} 事件。当将 ta4j 连接到能够异步确认订单或在多个部分中执行订单的经纪商 API
+ * 时，这一点非常有用。
  * </p>
  */
 public class TradeFillRecordingExample {

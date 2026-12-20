@@ -14,33 +14,19 @@ import org.ta4j.core.Trade;
 import org.ta4j.core.TradingRecord;
 
 /**
- * Keeps an always-active rule live while allowing one or more trigger/delegate
- * stages to arm and evaluate later bars.
- *
+ * 在每根 K 线上评估一条始终生效的规则，同时允许一个或多个阶段在触发后对后续 K 线执行委托规则。
  * <p>
- * This rule is useful for staged exits and other lifecycle-based rule
- * compositions. A stage becomes active when its trigger rule is satisfied. Once
- * active, the stage delegates satisfaction checks to its delegate rule until
- * the stage expires or is reset by its configured {@link ResetPolicy}. The
- * activation window counts from the bar that armed the stage: the trigger
- * firing again while the stage is armed does not extend it, and a stage that
- * expired re-arms only after its trigger has been unsatisfied for at least one
- * bar.
+ * 适用于分阶段平仓等有生命周期的规则组合。触发规则成立时，阶段进入激活状态。此后由委托规则判断条件是否满足，直到窗口到期或按
+ * {@link ResetPolicy} 重置。激活窗口从触发当根 K 线开始计数。激活期间重复触发不会延长窗口。阶段到期后，触发规则须至少有一根 K
+ * 线不成立，此后才能再次激活该阶段。
  * </p>
- *
  * <p>
- * Triggered state is tied to one sequential rule evaluation pass. Any change of
- * {@link TradingRecord} instance (including {@code null} ↔ non-{@code null}
- * transitions), or evaluating an earlier bar index after a later one, resets
- * all armed stages to avoid leaking staged state across backtest runs.
+ * 触发状态仅在一次按顺序执行的规则评估中有效。若 {@link TradingRecord} 实例发生变化（包括在 {@code null} 与非
+ * {@code null} 之间切换），或评估完较大索引后又评估较小索引，则重置所有已激活阶段，避免不同回测之间相互影响。
  * </p>
- *
  * <p>
- * This rule is stateful and not thread-safe. Use a fresh instance for each
- * independent strategy, backtest run, or evaluation thread. TradingRecord
- * identity is tracked weakly, so if a caller drops its own strong reference and
- * the record is garbage-collected between evaluations, stage state may be reset
- * on the next call.
+ * 此规则有状态且非线程安全。每个独立策略、每次回测、每个评估线程都应使用独立实例。规则通过弱引用跟踪 TradingRecord
+ * 实例。若调用方释放强引用，且交易记录在两次评估之间被垃圾回收，则下次调用时阶段状态可能被重置。
  * </p>
  *
  * @since 0.22.7
@@ -48,57 +34,54 @@ import org.ta4j.core.TradingRecord;
 public class TriggeredRule extends AbstractRule {
 
     /**
-     * Sentinel activation window for stages that should stay active until they
-     * explicitly satisfy or reset.
+     * 特殊窗口值，表示阶段一经激活便保持有效，直到委托规则成立或阶段被重置。
      *
      * @since 0.22.7
      */
     public static final int UNBOUNDED_WINDOW = Integer.MAX_VALUE;
 
     /**
-     * Reset policies supported by {@link TriggeredRule} stages.
+     * {@link TriggeredRule} 各阶段支持的重置策略。
      *
      * @since 0.22.7
      */
     public enum ResetPolicy {
 
         /**
-         * Reset the stage after its delegate rule is satisfied.
+         * 委托规则成立后重置当前阶段。
          */
         ON_SATISFACTION,
 
         /**
-         * Reset the stage when the observed trading-record position changes.
+         * 观测到交易记录中的持仓发生变化时重置当前阶段。
          */
         ON_POSITION_CHANGE,
 
         /**
-         * Reset the stage when the optional explicit reset rule is satisfied.
+         * 可选的显式重置规则成立时重置当前阶段。
          */
         ON_EXPLICIT_RESET_RULE
     }
 
     /**
-     * Immutable configuration for a single trigger/delegate stage.
+     * 单个触发与委托阶段的不可变配置。
      *
-     * @param triggerRule                the rule that arms the stage
-     * @param delegateRule               the rule evaluated once the stage is armed
-     * @param activationWindowBars       the number of bars the stage may remain
-     *                                   armed, or {@link #UNBOUNDED_WINDOW}
-     * @param primeDelegateWhileInactive true to evaluate the delegate while the
-     *                                   stage is inactive so stateful delegates can
-     *                                   warm up
-     * @param resetPolicy                the stage reset policy
+     * @param triggerRule                激活本阶段的触发规则
+     * @param delegateRule               本阶段激活后评估的委托规则
+     * @param activationWindowBars       阶段可保持激活状态的 K 线根数，或使用
+     *                                   {@link #UNBOUNDED_WINDOW}
+     * @param primeDelegateWhileInactive 为 true 时，即使阶段尚未激活也会评估委托规则，供有状态的委托规则预热
+     * @param resetPolicy                阶段重置策略
      * @since 0.22.7
      */
     public record Stage(Rule triggerRule, Rule delegateRule, int activationWindowBars,
             boolean primeDelegateWhileInactive, ResetPolicy resetPolicy) {
 
         /**
-         * Creates an unbounded stage that resets after delegate satisfaction.
+         * 创建一个没有时限的阶段，委托规则成立后重置。
          *
-         * @param triggerRule  the rule that arms the stage
-         * @param delegateRule the rule evaluated once the stage is armed
+         * @param triggerRule  激活本阶段的触发规则
+         * @param delegateRule 本阶段激活后评估的委托规则
          * @since 0.22.7
          */
         public Stage(Rule triggerRule, Rule delegateRule) {
@@ -106,12 +89,11 @@ public class TriggeredRule extends AbstractRule {
         }
 
         /**
-         * Creates a stage that resets after delegate satisfaction.
+         * 创建一个在委托规则成立后重置的阶段。
          *
-         * @param triggerRule          the rule that arms the stage
-         * @param delegateRule         the rule evaluated once the stage is armed
-         * @param activationWindowBars the number of bars the stage may remain armed, or
-         *                             {@link #UNBOUNDED_WINDOW}
+         * @param triggerRule          激活本阶段的触发规则
+         * @param delegateRule         本阶段激活后评估的委托规则
+         * @param activationWindowBars 阶段可保持激活状态的 K 线根数，或使用 {@link #UNBOUNDED_WINDOW}
          * @since 0.22.7
          */
         public Stage(Rule triggerRule, Rule delegateRule, int activationWindowBars) {
@@ -119,7 +101,7 @@ public class TriggeredRule extends AbstractRule {
         }
 
         /**
-         * Creates a stage with the supplied lifecycle configuration.
+         * 按指定的生命周期配置创建阶段。
          *
          * @since 0.22.7
          */
@@ -159,11 +141,10 @@ public class TriggeredRule extends AbstractRule {
     private transient boolean evaluationStarted;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param alwaysActiveRule the rule evaluated on every bar, or {@code null} to
-     *                         use a permanently false base rule
-     * @param stages           the triggered stages
+     * @param alwaysActiveRule 每根 K 线都要评估的规则。传入 {@code null} 时，基础规则始终返回 false
+     * @param stages           由触发规则激活的各个阶段
      * @since 0.22.7
      */
     public TriggeredRule(Rule alwaysActiveRule, Stage... stages) {
@@ -171,14 +152,12 @@ public class TriggeredRule extends AbstractRule {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param alwaysActiveRule  the rule evaluated on every bar, or {@code null} to
-     *                          use a permanently false base rule
-     * @param explicitResetRule the rule that resets
-     *                          {@link ResetPolicy#ON_EXPLICIT_RESET_RULE} stages
-     *                          when satisfied
-     * @param stages            the triggered stages
+     * @param alwaysActiveRule  每根 K 线都要评估的规则。传入 {@code null} 时，基础规则始终返回 false
+     * @param explicitResetRule 显式重置规则，成立时重置使用
+     *                          {@link ResetPolicy#ON_EXPLICIT_RESET_RULE} 的阶段
+     * @param stages            由触发规则激活的各个阶段
      * @since 0.22.7
      */
     public TriggeredRule(Rule alwaysActiveRule, Rule explicitResetRule, Stage... stages) {
@@ -186,17 +165,15 @@ public class TriggeredRule extends AbstractRule {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param alwaysActiveRule             the rule evaluated on every bar, or
-     *                                     {@code null} to use a permanently false
-     *                                     base rule
-     * @param explicitResetRule            the rule that resets
+     * @param alwaysActiveRule             每根 K 线都要评估的规则。传入 {@code null} 时，基础规则始终返回
+     *                                     false
+     * @param explicitResetRule            显式重置规则，成立时重置使用
      *                                     {@link ResetPolicy#ON_EXPLICIT_RESET_RULE}
-     *                                     stages when satisfied
-     * @param resetAllStagesOnSatisfaction true to reset every active stage whenever
-     *                                     any delegate is satisfied
-     * @param stages                       the triggered stages
+     *                                     的阶段
+     * @param resetAllStagesOnSatisfaction 为 true 时，只要任一委托规则成立，就重置所有已激活的阶段
+     * @param stages                       由触发规则激活的各个阶段
      * @since 0.22.7
      */
     public TriggeredRule(Rule alwaysActiveRule, Rule explicitResetRule, boolean resetAllStagesOnSatisfaction,
@@ -205,17 +182,15 @@ public class TriggeredRule extends AbstractRule {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param alwaysActiveRule             the rule evaluated on every bar, or
-     *                                     {@code null} to use a permanently false
-     *                                     base rule
-     * @param explicitResetRule            the rule that resets
+     * @param alwaysActiveRule             每根 K 线都要评估的规则。传入 {@code null} 时，基础规则始终返回
+     *                                     false
+     * @param explicitResetRule            显式重置规则，成立时重置使用
      *                                     {@link ResetPolicy#ON_EXPLICIT_RESET_RULE}
-     *                                     stages when satisfied
-     * @param resetAllStagesOnSatisfaction true to reset every active stage whenever
-     *                                     any delegate is satisfied
-     * @param stages                       the triggered stages
+     *                                     的阶段
+     * @param resetAllStagesOnSatisfaction 为 true 时，只要任一委托规则成立，就重置所有已激活的阶段
+     * @param stages                       由触发规则激活的各个阶段
      * @since 0.22.7
      */
     public TriggeredRule(Rule alwaysActiveRule, Rule explicitResetRule, boolean resetAllStagesOnSatisfaction,
@@ -224,23 +199,19 @@ public class TriggeredRule extends AbstractRule {
     }
 
     /**
-     * Constructor used by rule serialization for triggered rules without an
-     * explicit reset rule.
-     *
+     * 用于序列化未指定显式重置规则的触发式规则。
      * <p>
-     * All arrays are defensively copied and must have the same length.
+     * 所有数组的长度必须相同，构造时会对它们进行防御性复制。
      * </p>
      *
-     * @param alwaysActiveRule             the rule evaluated on every bar, or
-     *                                     {@code null} to use a permanently false
-     *                                     base rule
-     * @param resetAllStagesOnSatisfaction true to reset every active stage whenever
-     *                                     any delegate is satisfied
-     * @param triggerRules                 stage trigger rules
-     * @param delegateRules                stage delegate rules
-     * @param activationWindowBars         stage activation windows
-     * @param primeDelegateWhileInactive   stage delegate priming flags
-     * @param resetPolicies                stage reset policies
+     * @param alwaysActiveRule             每根 K 线都要评估的规则。传入 {@code null} 时，基础规则始终返回
+     *                                     false
+     * @param resetAllStagesOnSatisfaction 为 true 时，只要任一委托规则成立，就重置所有已激活的阶段
+     * @param triggerRules                 各阶段的触发规则
+     * @param delegateRules                各阶段的委托规则
+     * @param activationWindowBars         各阶段的激活窗口
+     * @param primeDelegateWhileInactive   各阶段是否预热委托规则的标志
+     * @param resetPolicies                各阶段的重置策略
      * @since 0.22.7
      */
     public TriggeredRule(Rule alwaysActiveRule, boolean resetAllStagesOnSatisfaction, Rule[] triggerRules,
@@ -251,26 +222,22 @@ public class TriggeredRule extends AbstractRule {
     }
 
     /**
-     * Constructor used by rule serialization and advanced callers that need compact
-     * array-based configuration.
-     *
+     * 供规则序列化和需要用数组紧凑配置各阶段的高级调用方使用。
      * <p>
-     * All arrays are defensively copied and must have the same length.
+     * 所有数组的长度必须相同，构造时会对它们进行防御性复制。
      * </p>
      *
-     * @param alwaysActiveRule             the rule evaluated on every bar, or
-     *                                     {@code null} to use a permanently false
-     *                                     base rule
-     * @param explicitResetRule            the rule that resets
+     * @param alwaysActiveRule             每根 K 线都要评估的规则。传入 {@code null} 时，基础规则始终返回
+     *                                     false
+     * @param explicitResetRule            显式重置规则，成立时重置使用
      *                                     {@link ResetPolicy#ON_EXPLICIT_RESET_RULE}
-     *                                     stages when satisfied
-     * @param resetAllStagesOnSatisfaction true to reset every active stage whenever
-     *                                     any delegate is satisfied
-     * @param triggerRules                 stage trigger rules
-     * @param delegateRules                stage delegate rules
-     * @param activationWindowBars         stage activation windows
-     * @param primeDelegateWhileInactive   stage delegate priming flags
-     * @param resetPolicies                stage reset policies
+     *                                     的阶段
+     * @param resetAllStagesOnSatisfaction 为 true 时，只要任一委托规则成立，就重置所有已激活的阶段
+     * @param triggerRules                 各阶段的触发规则
+     * @param delegateRules                各阶段的委托规则
+     * @param activationWindowBars         各阶段的激活窗口
+     * @param primeDelegateWhileInactive   各阶段是否预热委托规则的标志
+     * @param resetPolicies                各阶段的重置策略
      * @since 0.22.7
      */
     public TriggeredRule(Rule alwaysActiveRule, Rule explicitResetRule, boolean resetAllStagesOnSatisfaction,
@@ -327,9 +294,7 @@ public class TriggeredRule extends AbstractRule {
 
             final boolean triggered = triggerRules[stageIndex].isSatisfied(index, tradingRecord);
             if (triggered) {
-                // An armed stage keeps its original activation bar, and an expired
-                // stage waits for the trigger to release: re-arming on every bar a
-                // persistent trigger holds would keep the window open forever.
+                // 激活阶段会保持其原始的激活栏，而已过期的阶段则等待触发信号释放：在每一个栏上重新进行持续触发操作，将永远保持窗口开启状态。
                 if (!state.active && !state.awaitingTriggerRelease) {
                     state.activate(index);
                 }
@@ -345,7 +310,7 @@ public class TriggeredRule extends AbstractRule {
             }
 
             if (isExpired(stageIndex, state, index)) {
-                // Only a trigger still held on the expiring bar must release first.
+                // 首先必须释放在到期 K 线上仍然保留的触发器。
                 state.expire(triggered);
                 continue;
             }

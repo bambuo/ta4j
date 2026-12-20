@@ -10,11 +10,11 @@ import org.ta4j.core.indicators.helpers.MedianPriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Awesome oscillator (AO) indicator.
+ * Awesome Oscillator（AO）指标。
  *
  * @see <a href=
  *      "https://www.tradingview.com/wiki/Awesome_Oscillator_(AO)">TradingView:
- *      Awesome Oscillator</a>
+ *      - Awesome Oscillator</a>
  */
 public class AwesomeOscillatorIndicator extends CachedIndicator<Num> {
 
@@ -25,11 +25,11 @@ public class AwesomeOscillatorIndicator extends CachedIndicator<Num> {
     private final transient SMAIndicator sma34;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator    (normally {@link MedianPriceIndicator})
-     * @param barCountSma1 (normally 5)
-     * @param barCountSma2 (normally 34)
+     * @param indicator    （通常 {@link MedianPriceIndicator}）
+     * @param barCountSma1 (通常为 5)
+     * @param barCountSma2 （通常为 34 行）
      */
     public AwesomeOscillatorIndicator(Indicator<Num> indicator, int barCountSma1, int barCountSma2) {
         super(indicator);
@@ -41,21 +41,21 @@ public class AwesomeOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor with:
+     * 使用以下默认参数构造指标：
      *
      * <ul>
      * <li>{@code barCountSma1} = 5
      * <li>{@code barCountSma2} = 34
      * </ul>
      *
-     * @param indicator (normally {@link MedianPriceIndicator})
+     * @param indicator （通常 {@link MedianPriceIndicator}）
      */
     public AwesomeOscillatorIndicator(Indicator<Num> indicator) {
         this(indicator, 5, 34);
     }
 
     /**
-     * Constructor with:
+     * 使用以下默认参数构造指标：
      *
      * <ul>
      * <li>{@code indicator} = {@link MedianPriceIndicator}
@@ -63,7 +63,7 @@ public class AwesomeOscillatorIndicator extends CachedIndicator<Num> {
      * <li>{@code barCountSma2} = 34
      * </ul>
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public AwesomeOscillatorIndicator(BarSeries series) {
         this(new MedianPriceIndicator(series), 5, 34);

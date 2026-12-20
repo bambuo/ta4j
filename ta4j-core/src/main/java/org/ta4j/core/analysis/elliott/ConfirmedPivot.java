@@ -9,18 +9,16 @@ import org.ta4j.core.analysis.elliott.swing.SwingPivotType;
 import org.ta4j.core.num.Num;
 
 /**
- * Degree-free swing pivot carrying causal confirmation provenance.
+ * 无度数的波段枢轴点，带有已证实的因果确认来源。
  *
  * <p>
- * Experimental topology-kernel input type: {@code pivotIndex} is the bar index
- * of the detected extreme, {@code confirmationIndex} is the first bar index at
- * which the pivot was visible as confirmed. No state derived from this pivot
- * may be consumed before {@code confirmationIndex}.
+ * 实验性拓扑-核心输入类型：{@code pivotIndex} 是检测到的极端值的 K 线索引，{@code confirmationIndex}
+ * 是确认枢轴可见的第一根 K 线索引。在 {@code confirmationIndex} 之前，不得消耗源自该枢轴的任何状态。
  *
- * @param pivotIndex        bar index of the pivot extreme
- * @param confirmationIndex first bar index at which the pivot was confirmed
- * @param price             pivot price level
- * @param type              pivot type (high/low)
+ * @param pivotIndex        枢轴极值的 K 线指标
+ * @param confirmationIndex 确认枢轴点出现的第一根 K 线索引
+ * @param price             枢轴价格水平
+ * @param type              pivote 类型（高/低）
  */
 record ConfirmedPivot(int pivotIndex, int confirmationIndex, Num price, SwingPivotType type) {
 

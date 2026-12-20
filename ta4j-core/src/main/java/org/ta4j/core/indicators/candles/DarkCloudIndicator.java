@@ -10,22 +10,18 @@ import org.ta4j.core.indicators.trend.UpTrendIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Dark cloud candle indicator.
+ * 暗云 K 线指标
  *
  * <p>
- * <strong>Deprecated.</strong> Use {@link DarkCloudCoverIndicator} instead.
- * This class models a divergent formula retained for backward compatibility: it
- * measures the gap against the prior <em>close</em> (instead of the prior
- * high), classifies both bodies with a fixed percentage of the open price
- * (instead of the shared adaptive long-body baseline), and gates the signal on
- * a preceding uptrend. Migrating to {@link DarkCloudCoverIndicator} means
- * adopting that behavior — gap against the prior high, adaptive long-body, no
- * trend gate — not delegating to it.
+ * <strong>Deprecated.</strong> 请改用 {@link DarkCloudCoverIndicator}。
+ * 这个模型采用了一种用于向后兼容的差异化公式：它用前一个<em>close</em>与当前价格之间的差距来衡量波动，用固定比例的开盘价来分类两个交易体（而不是使用共享的适应性长体基线），并在之前的上涨趋势中触发信号。
+ * 迁移到 {@link DarkCloudCoverIndicator}
+ * 意味着采用那种行为——突破前期高点，采取自适应长阳形态，没有趋势门控——不将其委托给其他系统。
  *
  * @see <a href="https://www.investopedia.com/terms/d/darkcloud.asp">
  *      https://www.investopedia.com/terms/d/darkcloud.asp</a>
  * @since 0.22.2
- * @deprecated use {@link DarkCloudCoverIndicator} instead
+ * @deprecated 用 {@link DarkCloudCoverIndicator} 代替
  */
 @Deprecated
 public class DarkCloudIndicator extends CachedIndicator<Boolean> {
@@ -35,20 +31,19 @@ public class DarkCloudIndicator extends CachedIndicator<Boolean> {
     private final Num bigBodyThresholdPercentage;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public DarkCloudIndicator(final BarSeries series) {
         this(series, series.numFactory().numOf(0.03));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series                     the bar series
-     * @param bigBodyThresholdPercentage percentage to determine whether a candle
-     *                                   has a big body or not
+     * @param series                     K 线序列
+     * @param bigBodyThresholdPercentage 百分比用于判断一根 K 线是否有较大的实体
      */
     public DarkCloudIndicator(final BarSeries series, final Num bigBodyThresholdPercentage) {
         super(series);
@@ -59,7 +54,7 @@ public class DarkCloudIndicator extends CachedIndicator<Boolean> {
 
     @Override
     protected Boolean calculate(int index) {
-        // Confirmation state advances on every bar, not only when a pattern matches.
+        // 确认状态在每根 K 线上都会上升，而不仅仅是当模式匹配时。
         boolean upTrend = trendIndicator.getValue(index);
         if (index < getCountOfUnstableBars()) {
             return false;

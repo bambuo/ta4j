@@ -4,11 +4,10 @@
 package org.ta4j.core.indicators.elliott.confidence;
 
 /**
- * Categories for confidence factors.
+ * 用于确定置信度的因素类别
  *
  * <p>
- * Categories are used to group diagnostics and summarize which dimensions
- * contribute most to overall confidence.
+ * 类别用于分组诊断信息，并总结哪些维度对整体信心贡献最大。
  *
  * @since 0.22.2
  */

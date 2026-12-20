@@ -8,37 +8,26 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.num.Num;
 
 /**
- * Bullish Harami pattern indicator.
- *
+ * 看涨孕线（Harami）形态指标。
  * <p>
- * Detected at index {@code i} when the two-candle sequence ending at {@code i}
- * satisfies
+ * 在索引 {@code i} 处检查以 {@code i} 结尾的两根 K 线。满足以下条件时识别出该形态。
  *
  * <pre>
  * prev.isBearish() &amp;&amp; isLongBody(i - 1) &amp;&amp; curr.isBullish() &amp;&amp; isShortBody(i) &amp;&amp; bodyTop(i) &lt;= bodyTop(i - 1)
  *         &amp;&amp; bodyBottom(i) &gt;= bodyBottom(i - 1)
  * </pre>
  *
- * where {@code bodyTop = max(open, close)} and
- * {@code bodyBottom = min(open, close)}, {@code isLongBody} requires a body
- * strictly greater than the {@code averagePeriod}-bar prior average body
- * (factor 1.0) and {@code isShortBody} requires a body strictly smaller than it
- * (factor 0.5). Containment is inclusive: the current body may share an
- * endpoint with the previous body and still match.
- *
+ * 实体上沿为 {@code bodyTop = max(open, close)}，下沿为
+ * {@code bodyBottom = min(open, close)}。 {@code isLongBody} 要求实体长度严格大于此前
+ * {@code averagePeriod} 根 K 线的平均实体长度（系数 1.0）。 {@code isShortBody}
+ * 要求实体长度严格小于此前平均实体长度的一半（系数 0.5）。当前实体须包含在前一实体内，允许端点重合。
  * <p>
- * The default {@code averagePeriod} is
- * {@value CandleThresholdSupport#DEFAULT_AVERAGE_PERIOD} bars.
- *
+ * {@code averagePeriod} 默认为
+ * {@value CandleThresholdSupport#DEFAULT_AVERAGE_PERIOD} 根 K 线。
  * <p>
- * The direction of the pattern is owned by the first candle: for the bullish
- * Harami the first candle must be bearish and the second candle must be
- * bullish, the opposite color.
- *
+ * 第一根 K 线决定孕线形态的方向。看涨孕线要求第一根为阴线，第二根为阳线。
  * <p>
- * This indicator does not evaluate trend or direction context: it reports the
- * two-candle morphology only. The conventional bullish reversal interpretation
- * after a downtrend is context this class does not own.
+ * 此指标只识别两根 K 线构成的形态。若要按传统用法将该形态解读为下跌趋势后的看涨反转信号，调用方还需判断此前的趋势。
  *
  * @see <a href="http://www.investopedia.com/terms/b/bullishharami.asp">
  *      http://www.investopedia.com/terms/b/bullishharami.asp</a>
@@ -48,20 +37,19 @@ public class BullishHaramiIndicator extends CandlePatternIndicator {
     private final int averagePeriod;
 
     /**
-     * Constructor with the default period of 5 for the adaptive baselines.
+     * 使用默认周期为 5 天的自适应基线。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public BullishHaramiIndicator(BarSeries series) {
         this(series, CandleThresholdSupport.DEFAULT_AVERAGE_PERIOD);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series        the bar series
-     * @param averagePeriod the number of preceding candles averaged into the
-     *                      long/short body baselines (at least 1)
+     * @param series        K 线序列
+     * @param averagePeriod 前一根 K 线的数量被平均到长空/空仓的基线中（至少 1 个）
      * @since 0.24.2
      */
     public BullishHaramiIndicator(BarSeries series, int averagePeriod) {
@@ -77,7 +65,7 @@ public class BullishHaramiIndicator extends CandlePatternIndicator {
     @Override
     protected Boolean calculate(int index) {
         if (index - 1 < getBarSeries().getBeginIndex()) {
-            // Harami is a 2-candle pattern
+            // Harami 是一种双烛线形态
             return false;
         }
         Bar prevBar = getBarSeries().getBar(index - 1);
@@ -88,9 +76,8 @@ public class BullishHaramiIndicator extends CandlePatternIndicator {
             Num prevBodyBottom = prevBar.getOpenPrice().min(prevBar.getClosePrice());
             Num currBodyTop = currBar.getOpenPrice().max(currBar.getClosePrice());
             Num currBodyBottom = currBar.getOpenPrice().min(currBar.getClosePrice());
-            // Signed zero is normalized in the inclusive clauses: DoubleNum
-            // orders -0.0 below +0.0, so two numerically zero endpoints must
-            // still count as equal (containment is inclusive).
+            // 在包含性子句中，带符号的零被规范化：DoubleNum 订单在 -0.0 以下，即小于
+            // +0.0，因此两个数值为零的端点仍然被视为相等（包含性意味着两者相等）。
             boolean topContained = currBodyTop.isLessThanOrEqual(prevBodyTop)
                     || (currBodyTop.isZero() && prevBodyTop.isZero());
             boolean bottomContained = currBodyBottom.isGreaterThanOrEqual(prevBodyBottom)

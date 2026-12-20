@@ -96,7 +96,7 @@ public class SqnCriterionTest extends AbstractCriterionTest {
                 .build();
         TradingRecord record = boundedRecord(series, 2, 8);
 
-        // Profits [20, 5]: mean 12.5, standard deviation 7.5, count 2.
+        // 利润[20, 5]：平均值 12.5，标准差 7.5，数量 2。
         assertNumEquals((12.5 / 7.5) * Math.sqrt(2), getCriterion().calculate(series, record));
     }
 
@@ -107,7 +107,7 @@ public class SqnCriterionTest extends AbstractCriterionTest {
                 .build();
         TradingRecord record = boundedRecord(series, 8, 8);
 
-        // The source retains four closed positions, but none belongs to [8, 8].
+        // 源代码中保留了四个已平仓头寸，但没有任何一个属于[8, 8]。
         assertFalse(record.getPositions().isEmpty());
         assertNumEquals(0, getCriterion().calculate(series, record));
     }

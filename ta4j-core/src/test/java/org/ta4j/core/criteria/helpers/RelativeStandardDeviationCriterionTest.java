@@ -68,7 +68,7 @@ public class RelativeStandardDeviationCriterionTest extends AbstractCriterionTes
                 .build();
         TradingRecord record = boundedRecord(series, 2, 8);
 
-        // Profits [20, 5] have standard deviation 7.5 and mean 12.5.
+        // 利润[20, 5]的标准差为 7.5，平均为 12.5。
         assertNumEquals(0.6, getCriterion(new NetProfitLossCriterion()).calculate(series, record));
     }
 
@@ -79,7 +79,7 @@ public class RelativeStandardDeviationCriterionTest extends AbstractCriterionTes
                 .build();
         TradingRecord record = boundedRecord(series, 8, 8);
 
-        // The source retains four closed positions, but none belongs to [8, 8].
+        // 源代码中保留了四个已平仓头寸，但没有任何一个属于[8, 8]。
         assertFalse(record.getPositions().isEmpty());
         assertNumEquals(0, getCriterion(new NetProfitLossCriterion()).calculate(series, record));
     }

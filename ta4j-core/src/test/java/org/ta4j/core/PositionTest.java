@@ -657,7 +657,7 @@ public class PositionTest {
     @MethodSource("numFactories")
     public void mixedLiveAndBaseTradesRetainTheirRecordedFeeModel(NumFactory factory) throws Exception {
         TraceTestLogger capture = new TraceTestLogger();
-        // Legacy-trade compatibility deliberately triggers its deprecation notice.
+        // Legacy-trade 兼容性功能会故意触发其淘汰通知。
         capture.open();
         try {
             for (TradeType type : TradeType.values()) {
@@ -793,7 +793,7 @@ public class PositionTest {
         ByteArrayOutputStream renamed = new ByteArrayOutputStream();
         try (DataInputStream input = new DataInputStream(new ByteArrayInputStream(bytes.toByteArray()));
                 DataOutputStream output = new DataOutputStream(renamed)) {
-            // Rename the class descriptor to the legacy Position layout.
+            // 将类描述符重命名为传统的 Position 布局。
             output.write(input.readNBytes(6));
             assertEquals(LegacySerializedPositionState.class.getName(), input.readUTF());
             output.writeUTF(Position.class.getName());
@@ -805,7 +805,7 @@ public class PositionTest {
     }
 
     /**
-     * Matches Position's persisted fields without mutating production internals.
+     * 匹配 Position 的持久化字段，不修改生产代码的内部状态。
      */
     private static final class SerializedPositionState implements Serializable {
         @Serial
@@ -823,7 +823,7 @@ public class PositionTest {
         }
     }
 
-    /** Position fields before recorded allocations were retained. */
+    /** 保留了记录分配前的持仓字段。 */
     private static final class LegacySerializedPositionState implements Serializable {
         @Serial
         private static final long serialVersionUID = -5484709075767220358L;

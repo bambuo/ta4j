@@ -9,14 +9,13 @@ import org.ta4j.core.Rule;
 import org.ta4j.core.TradingRecord;
 
 /**
- * An OR combination of two {@link Rule rules}.
+ * 两个 {@link Rule rules} 的 OR 组合。
  *
  * <p>
- * Satisfied when one of the two rules is satisfied. It doesn't matter which
- * one.
+ * 当其中一条规则得到满足时，也表示满意。具体是哪一条规则并不重要。
  *
  * <p>
- * <b>Warning:</b> The second rule is not tested if the first rule is satisfied.
+ * <b>警告：</b> 如果满足第一条规则，则不会测试第二条规则。
  */
 public class OrRule extends AbstractRule {
 
@@ -24,10 +23,10 @@ public class OrRule extends AbstractRule {
     private final Rule rule2;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param rule1 a trading rule
-     * @param rule2 another trading rule
+     * @param rule1 一个交易规则
+     * @param rule2 另一条交易规则
      */
     public OrRule(Rule rule1, Rule rule2) {
         this.rule1 = Objects.requireNonNull(rule1, "rule1 cannot be null");
@@ -55,12 +54,12 @@ public class OrRule extends AbstractRule {
         return satisfied;
     }
 
-    /** @return the first rule */
+    /** @return 第一条规则 */
     public Rule getRule1() {
         return RuleCopies.copy(rule1);
     }
 
-    /** @return the second rule */
+    /** @return 第二条规则 */
     public Rule getRule2() {
         return RuleCopies.copy(rule2);
     }

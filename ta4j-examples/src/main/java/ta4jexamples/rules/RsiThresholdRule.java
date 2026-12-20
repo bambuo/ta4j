@@ -13,12 +13,11 @@ import org.ta4j.core.rules.named.NamedRule;
 import java.util.Objects;
 
 /**
- * Named RSI threshold rule for exploratory CLI and example workflows.
+ * 为探索性 CLI 和示例工作流制定了名为“RSI 阈值规则”的规范。
  *
  * <p>
- * Labels follow {@code RsiThresholdRule_<ABOVE|BELOW>_<period>_<threshold>}.
- * For example, {@code RsiThresholdRule_BELOW_14_30} is satisfied when RSI(14)
- * drops strictly below {@code 30}.
+ * 标签遵循 {@code RsiThresholdRule_<ABOVE|BELOW>_<period>_<threshold>}。 例如，当
+ * RSI(14)严格低于 {@code 30} 时，{@code RsiThresholdRule_BELOW_14_30} 得到满足。
  * </p>
  *
  * @since 0.29.1
@@ -36,14 +35,13 @@ public final class RsiThresholdRule extends NamedRule {
     private transient RSIIndicator rsiIndicator;
 
     /**
-     * Creates a named RSI threshold rule from reconstruction-friendly components.
+     * 从易于重建的组件中创建一个具有名称的 RSI 阈值规则。
      *
-     * @param closePriceIndicator close-price indicator
-     * @param period              RSI period
-     * @param threshold           threshold to compare against; must be a finite
-     *                            value
-     * @param direction           comparison direction
-     * @throws IllegalArgumentException if {@code threshold} is not a finite value
+     * @param closePriceIndicator 关闭价格指标
+     * @param period              RSI 周期
+     * @param threshold           需要比较的阈值；必须是一个有限值。
+     * @param direction           比较方向
+     * @throws IllegalArgumentException 如果 {@code threshold} 不是一个有限值
      * @since 0.29.1
      */
     public RsiThresholdRule(ClosePriceIndicator closePriceIndicator, int period, Num threshold,
@@ -59,12 +57,12 @@ public final class RsiThresholdRule extends NamedRule {
     }
 
     /**
-     * Creates a named RSI threshold rule from strongly typed parameters.
+     * 从强类型参数中创建具有名称的 RSI 阈值规则。
      *
-     * @param series    backing bar series
-     * @param direction comparison direction
-     * @param period    RSI period
-     * @param threshold threshold to compare against
+     * @param series    支撑 K 线序列
+     * @param direction 比较方向
+     * @param period    RSI 周期
+     * @param threshold 用于比较的阈值
      * @since 0.29.1
      */
     public RsiThresholdRule(BarSeries series, ThresholdDirection direction, int period, double threshold) {
@@ -73,10 +71,10 @@ public final class RsiThresholdRule extends NamedRule {
     }
 
     /**
-     * Reconstructs the rule from compact label parameters.
+     * 从简洁的标签参数中重构规则。
      *
-     * @param series backing bar series
-     * @param params compact label parameters
+     * @param series 支撑 K 线序列
+     * @param params 简洁标签参数
      * @since 0.29.1
      */
     public RsiThresholdRule(BarSeries series, String... params) {
@@ -85,11 +83,11 @@ public final class RsiThresholdRule extends NamedRule {
     }
 
     /**
-     * Tests whether the RSI value is above or below the configured threshold.
+     * 测试 RSI 值是否高于或低于配置的阈值。
      *
-     * @param index         the bar index
-     * @param tradingRecord trading record context
-     * @return {@code true} when the threshold condition is satisfied
+     * @param index         K 线索引
+     * @param tradingRecord 交易记录上下文
+     * @return {@code true} 当阈值条件满足时
      * @since 0.29.1
      */
     @Override
@@ -128,10 +126,8 @@ public final class RsiThresholdRule extends NamedRule {
     }
 
     private static Num normalizeThreshold(ClosePriceIndicator closePriceIndicator, Num threshold) {
-        // The threshold may be supplied in a different NumFactory than the one
-        // backing the close-price series; comparison and label reconstruction
-        // must both use the series factory so cross-factory Num instances never
-        // leak into isSatisfied or into the round-tripped label.
+        // 阈值可以以与通常不同的 NumFactory 格式提供。
+        // 支持关闭价格序列；比较和标签重建必须都使用该序列工厂，因此跨工厂的 Num 实例永远不会泄漏到 isSatisfied 或到循环遍历的标签中。
         Num validated = validateThreshold(threshold);
         return validateThreshold(closePriceIndicator.getBarSeries().numFactory().numOf(validated.getDelegate()));
     }
@@ -166,18 +162,17 @@ public final class RsiThresholdRule extends NamedRule {
 
     private static String formatThreshold(Num threshold) {
         String canonical = threshold.toString();
-        // Compact only when the canonical decimal string is an exact integer.
-        // Never round through double: high-precision values such as
-        // "30.0000000000000000000001" would collapse to "30" and break label
-        // round-trips through rule JSON reconstruction.
+        // 仅在规范的小数字符串为精确整数时才保持紧凑。
+        // 切勿对双精度数值进行四舍五入处理：像“30.0000000000000000000001”这样的高精度数值会被缩放到“30”，并且会破坏通过 JSON
+        // 格式重建时的标签精度。
         try {
             java.math.BigDecimal value = new java.math.BigDecimal(canonical);
             if (value.stripTrailingZeros().scale() <= 0) {
                 return value.toBigIntegerExact().toString();
             }
         } catch (NumberFormatException ignored) {
-            // Non-decimal canonical form (for example a custom Num toString);
-            // keep the canonical string verbatim.
+            // 非十进制规范形式（例如，自定义的 Num toString）；
+            // 保持规范字符串原样。
         }
         return canonical;
     }
@@ -189,7 +184,7 @@ public final class RsiThresholdRule extends NamedRule {
     }
 
     /**
-     * Direction used for threshold comparison.
+     * 用于阈值比较的方向。
      *
      * @since 0.29.1
      */

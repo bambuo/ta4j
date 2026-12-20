@@ -9,14 +9,11 @@ import org.ta4j.core.indicators.helpers.HighPriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Recent Fractal Swing High Indicator.
+ * 最近的分形 Swing High 指标。
  * <p>
- * Identifies the price of the most recently confirmed swing high, i.e., a bar
- * whose high is greater than the surrounding bars as defined by the supplied
- * look-back and look-forward windows. The definition mirrors the common
- * description of a swing high in technical analysis literature, using a
- * fractal-based window detection approach similar to Bill Williams' Fractal
- * indicator.
+ * 该工具用于识别最近一次确认的高点价格，即其高点高于周围 K
+ * 线的高点，这一判断基于提供的回溯窗口和展望窗口。该定义与技术分析文献中对高点的常见描述一致，采用了类似于 Bill Williams 的 Fractal
+ * 指标的基于分形窗口检测的方法。
  *
  * @see RecentSwingIndicator
  * @see <a href=
@@ -31,19 +28,15 @@ public class RecentFractalSwingHighIndicator extends AbstractRecentFractalSwingI
     private final int allowedEqualBars;
 
     /**
-     * Constructs a RecentFractalSwingHighIndicator.
+     * 用于构建 RecentFractalSwingHighIndicator。
      *
-     * @param indicator          the indicator providing the values to inspect for
-     *                           swing highs
-     * @param precedingLowerBars number of immediately preceding bars that must have
-     *                           strictly lower values than the candidate swing high
-     * @param followingLowerBars number of immediately following bars that must have
-     *                           strictly lower values than the candidate swing high
-     * @param allowedEqualBars   maximum additional bars in a flat-high plateau
-     * @throws IllegalArgumentException if {@code precedingLowerBars} is less than
-     *                                  {@code 1}
-     * @throws IllegalArgumentException if {@code followingLowerBars} is negative
-     * @throws IllegalArgumentException if {@code allowedEqualBars} is negative
+     * @param indicator          提供用于检测波动高峰值的指标
+     * @param precedingLowerBars 必须严格低于候选波段高点的、紧邻之前的 K 线数量
+     * @param followingLowerBars 必须严格低于候选波段高点的、紧接其后的若干根 K 线的数量
+     * @param allowedEqualBars   在平稳上涨的高位平台中，最大可增加的 K 线数量
+     * @throws IllegalArgumentException 如果 {@code precedingLowerBars} 小于 {@code 1}
+     * @throws IllegalArgumentException 如果 {@code followingLowerBars} 是负数
+     * @throws IllegalArgumentException 如果 {@code allowedEqualBars} 是负数
      */
     public RecentFractalSwingHighIndicator(Indicator<Num> indicator, int precedingLowerBars, int followingLowerBars,
             int allowedEqualBars) {
@@ -55,22 +48,19 @@ public class RecentFractalSwingHighIndicator extends AbstractRecentFractalSwingI
     }
 
     /**
-     * Constructs a RecentFractalSwingHighIndicator that uses the high price of each
-     * bar and a symmetric window on both sides of the candidate swing high.
+     * 构建一个 RecentFractalSwingHighIndicator，它利用每根 K 线的最高价以及候选波段高点两侧的对称窗口。
      *
-     * @param series               the {@link BarSeries} to analyse
-     * @param surroundingLowerBars number of bars on each side that must remain
-     *                             below the candidate swing high
+     * @param series               要分析的 {@link BarSeries}
+     * @param surroundingLowerBars 必须保持低于候选波段高点的每一侧的 K 线数量。
      */
     public RecentFractalSwingHighIndicator(BarSeries series, int surroundingLowerBars) {
         this(new HighPriceIndicator(series), surroundingLowerBars, surroundingLowerBars, 0);
     }
 
     /**
-     * Constructs a RecentFractalSwingHighIndicator that uses a 3-bar symmetric
-     * window and no tolerance for equal highs.
+     * 构造一个 RecentFractalSwingHighIndicator 结构，该结构采用 3 根 K 线对称窗口，并且不允许多个高点出现。
      *
-     * @param series the {@link BarSeries} to analyse
+     * @param series 要分析的 {@link BarSeries}
      */
     public RecentFractalSwingHighIndicator(BarSeries series) {
         this(series, 3);

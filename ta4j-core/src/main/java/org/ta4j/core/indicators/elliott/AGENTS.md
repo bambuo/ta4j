@@ -1,29 +1,29 @@
-# Elliott indicators conventions
+# 艾略特指标的使用规范
 
-- Prefer lightweight records (for example `ElliottRatio`, `ElliottChannel`, `ElliottConfidence`, `ElliottScenario`) when exposing multiple related values from an indicator calculation.
+- 在从指标计算中输出多个相关值时，优先使用轻量级的记录（例如 `ElliottRatio`、`ElliottChannel`、`ElliottConfidence`、`ElliottScenario`）。
 
-- Keep new indicators resilient to sparse swing output: when insufficient swings are available, return `NaN`-backed records and mark ratio/channel types as `NONE` rather than throwing.
+- 保持新指标对稀疏波动输出的适应性：当可用的波动不足时，返回由 `NaN`支持的记录，并将比率/通道类型标记为 `NONE`，而不是放弃处理。
 
-- When projecting price channels reuse the most recent two highs and lows and rely on the series `NumFactory` for slope math to avoid cross-factory precision mistakes.
+- 在绘制价格通道时，会重新使用最近的两个最高点和最低点，并依靠 `NumFactory`系列数据进行斜率计算，以避免工厂精度误差。
 
-- Expose helper methods (such as `ElliottRatioIndicator#isNearLevel` and `ElliottConfluenceIndicator#isConfluent`) so tests and downstream rules can interrogate intermediate state without duplicating calculations.
+- 公开辅助方法（如 `ElliottRatioIndicator#isNearLevel`和 `ElliottConfluenceIndicator#isConfluent`），以便测试和下游规则能够在不重复计算的情况下查询中间状态。
 
-- Keep Elliott phase logic pure and metadata-driven: prefer `ElliottSwingMetadata` for slicing swing windows and `ElliottFibonacciValidator` for ratio checks so recursive indicators remain side-effect free.
+- 保持艾略特相位逻辑纯净，并以元数据驱动：建议使用 `ElliottSwingMetadata`来分割波段窗口，使用 `ElliottFibonacciValidator`来进行比率检查，这样递归指标就不会产生副作用。
 
-- When signalling invalidations prefer boolean indicators that reuse existing validators (for example see `ElliottInvalidationIndicator`).
+- 在信号无效时，优先使用能够重用现有验证器的布尔指标（例如参见 `ElliottInvalidationIndicator`）。
 
-## Scenario-based analysis
+## 基于情景的分析
 
-- Use `ElliottScenarioIndicator` when multiple plausible wave interpretations are needed. It returns an `ElliottScenarioSet` containing ranked alternatives with confidence scores.
+- 当需要多种可能的波浪解释时，使用 `ElliottScenarioIndicator`。它返回一个 `ElliottScenarioSet`，其中包含具有置信度得分的排名后的选项。
 
-- The `ElliottConfidenceScorer` calculates confidence from five weighted factors: Fibonacci proximity (35%), time proportions (20%), alternation quality (15%), channel adherence (15%), and structure completeness (15%). Custom weights can be provided.
+- `ElliottConfidenceScorer`通过五个加权因素来计算置信度：斐波那契接近度（35%）、时间比例（20%）、交替质量（15%）、通道遵守度（15%）以及结构完整性（15%）。可以自定义权重。
 
-- Use `ElliottScenarioGenerator` to produce alternative scenarios by exploring different starting points, pattern types (impulse vs corrective), and degree variations. It automatically prunes low-confidence scenarios (default threshold 0.15).
+- 使用 `ElliottScenarioGenerator`通过探索不同的起始点、模式类型（冲动型与修正型）以及程度变化来生成不同的情景。它能够自动剔除置信度较低的情景（默认阈值 0.15）。
 
-- Access scenario methods via `ElliottWaveFacade#scenarios()`, `#primaryScenario(int)`, `#alternativeScenarios(int)`, `#confidenceForPhase(int, ElliottPhase)`, and `#scenarioConsensus(int)`.
+- 通过 `ElliottWaveFacade#scenarios()`、`#primaryScenario(int)`、`#alternativeScenarios(int)`、`#confidenceForPhase(int, ElliottPhase)`和 `#scenarioConsensus(int)`实现访问场景方法。
 
-- For invalidation levels, prefer `ElliottInvalidationLevelIndicator` over the boolean `ElliottInvalidationIndicator` when you need the actual price level. Three modes are available: PRIMARY (from top scenario), CONSERVATIVE (tightest across high-confidence scenarios), AGGRESSIVE (widest across all scenarios).
+- 在无效化级别方面，当您需要实际的价格级别时，优先选择 `ElliottInvalidationLevelIndicator`而非布尔值 `ElliottInvalidationIndicator`。有三种模式可供选择：PRIMARY（从最高级别场景开始）、CONSERVATIVE（在高置信度场景下保持最紧密的范围）、AGGRESSIVE（在所有场景下保持最宽的范围）。
 
-- Use `ElliottProjectionIndicator` for Fibonacci-based price targets derived from the primary scenario. Call `#allTargets(int)` to get multiple target levels.
+- 使用 `ElliottProjectionIndicator`来设定基于斐波那契原理的价格目标，这些目标源自主要情景。调用 `#allTargets(int)`以获取多个目标水平。
 
-- The `ElliottScenarioComparator` utility provides methods to compare scenarios: `divergenceScore()`, `sharedInvalidation()`, `consensusPhase()`, `hasDirectionalConsensus()`, and `commonTargetRange()`.
+- `ElliottScenarioComparator`工具提供了比较场景的方法：`divergenceScore()`、`sharedInvalidation()`、`consensusPhase()`、`hasDirectionalConsensus()`和 `commonTargetRange()`。

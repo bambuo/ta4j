@@ -20,13 +20,12 @@ public class XLSCriterionTest implements ExternalCriterionTest {
     private final NumFactory numFactory;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param clazz           class containing the file resources
-     * @param fileName        file name of the file containing the workbook
-     * @param criterionColumn column number containing the calculated criterion
-     *                        values
-     * @param statesColumn    column number containing the trading record states
+     * @param clazz           包含文件资源的类
+     * @param fileName        包含工作簿的文件名
+     * @param criterionColumn 包含计算出的指标值的列号
+     * @param statesColumn    包含交易记录的列编号
      */
     public XLSCriterionTest(Class<?> clazz, String fileName, int criterionColumn, int statesColumn,
             NumFactory numFactory) {
@@ -38,11 +37,10 @@ public class XLSCriterionTest implements ExternalCriterionTest {
     }
 
     /**
-     * Gets the BarSeries from the XLS file. The BarSeries is cached so that
-     * subsequent calls do not execute getSeries.
+     * 从 XLS 文件中获取 BarSeries。BarSeries 被缓存，以便后续调用无需执行 getSeries。
      *
-     * @return BarSeries from the file
-     * @throws Exception if getSeries throws IOException or DataFormatException
+     * @return BarSeries 来自该文件
+     * @throws Exception 如果 getSeries 抛出 IOException 或 DataFormatException
      */
     @Override
     public BarSeries getSeries() throws Exception {
@@ -53,11 +51,11 @@ public class XLSCriterionTest implements ExternalCriterionTest {
     }
 
     /**
-     * Gets the final criterion value from the XLS file given the parameters.
+     * 从给定的参数中从 XLS 文件中获取最终的指标值。
      *
-     * @param params criterion parameters
-     * @return Num final criterion value
-     * @throws Exception if getFinalCriterionValue throws IOException or
+     * @param params 分析指标参数
+     * @return 最终指标值
+     * @throws Exception 如果 getFinalCriterionValue 抛出 IOException 或
      *                   DataFormatException
      */
     @Override
@@ -66,9 +64,9 @@ public class XLSCriterionTest implements ExternalCriterionTest {
     }
 
     /**
-     * Gets the trading record from the XLS file.
+     * 从 XLS 文件中获取交易记录。
      *
-     * @return TradingRecord from the file
+     * @return TradingRecord 来自该文件
      */
     @Override
     public TradingRecord getTradingRecord() throws Exception {

@@ -16,31 +16,26 @@ import java.util.Set;
 import org.ta4j.core.BarSeries;
 
 /**
- * Immutable configuration for walk-forward execution and tuning.
+ * 不可变的配置，用于滚动前推和调优。
  *
  * <p>
- * The configuration defines fold geometry, optimization and reporting horizons,
- * ranking depth, holdout behavior, and deterministic seed values.
+ * 该配置定义了折几何形状、优化和报告范围、排名深度、持有行为以及确定性的种子值。
  *
  * <p>
- * For tuning governance and fair candidate comparison, choose one baseline
- * configuration for a given study and keep it fixed across all candidate runs.
- * You can still inject a custom configuration, but changing fold geometry or
- * horizon settings between runs invalidates direct metric comparability.
+ * 为了调整治理和公平的候选项比较，为特定的研究选择一个基准配置，并在所有候选者运行中保持不变。
+ * 您仍然可以插入自定义配置，但是在不同运行之间更改折几何形状或地平线设置会破坏直接指标的可比性。
  *
- * @param minTrainBars       minimum number of bars required in each training
- *                           prefix
- * @param testBars           number of bars in each test fold
- * @param stepBars           index step used to advance to the next fold
- * @param purgeBars          bars excluded before each test fold
- * @param embargoBars        bars excluded between train and test boundaries
- * @param holdoutBars        number of trailing bars reserved for holdout
- * @param primaryHorizonBars primary optimization horizon in bars
- * @param reportingHorizons  additional reporting horizons in bars
- * @param optimizationTopK   ranking depth used for optimization
- * @param reportingTopKs     additional ranking depths for reporting
- * @param seed               deterministic seed for candidate ordering and
- *                           reproducibility
+ * @param minTrainBars       每个训练前缀中所需的 K 线最小数量。
+ * @param testBars           每个测试折中的 K 线数量
+ * @param stepBars           用于前进到下一个折的索引步骤
+ * @param purgeBars          在每次测试之前排除 K 线
+ * @param embargoBars        在训练集和测试集的边界之间排除 K 线
+ * @param holdoutBars        预留用于持有者的最后几根 K 线数量
+ * @param primaryHorizonBars 主要优化范围在 K 线中表示
+ * @param reportingHorizons  额外的报告时域在 K 线中。
+ * @param optimizationTopK   用于优化的排名深度
+ * @param reportingTopKs     额外的排名深度用于报告。
+ * @param seed               确定性的种子，用于候选排序和可重复性
  * @since 0.22.4
  */
 public record WalkForwardConfig(int minTrainBars, int testBars, int stepBars, int purgeBars, int embargoBars,
@@ -60,7 +55,7 @@ public record WalkForwardConfig(int minTrainBars, int testBars, int stepBars, in
     private static final long DEFAULT_SEED = 42L;
 
     /**
-     * Creates a validated walk-forward configuration.
+     * 创建一个经过验证的滚动前推配置。
      */
     public WalkForwardConfig {
         if (minTrainBars <= 0) {
@@ -101,14 +96,12 @@ public record WalkForwardConfig(int minTrainBars, int testBars, int stepBars, in
     }
 
     /**
-     * Creates a walk-forward configuration auto-derived from the supplied series.
+     * 创建一个从所提供的系列中自动派生的滚动前推配置。
      *
      * <p>
-     * This constructor applies series-size heuristics intended for general-purpose
-     * walk-forward studies. The generated geometry is deterministic for a given
-     * series length.
+     * 该构造方法适用于用于通用滚动前推研究的系列尺寸启发式方法。生成的几何形状在给定系列长度时是确定性的。
      *
-     * @param series input series used to derive geometry and horizons
+     * @param series 用于推导几何形状和时区的输入序列
      * @since 0.22.4
      */
     public WalkForwardConfig(BarSeries series) {
@@ -116,13 +109,12 @@ public record WalkForwardConfig(int minTrainBars, int testBars, int stepBars, in
     }
 
     /**
-     * Creates the default global walk-forward configuration.
+     * 创建默认的全局滚动前推配置。
      *
      * <p>
-     * These defaults are intentionally general-purpose and not tied to any
-     * asset-specific tuning profile.
+     * 这些默认设置是出于通用目的而设定的，并不与任何特定资产的相关调整配置文件相关联。
      *
-     * @return default configuration
+     * @return 默认配置
      * @since 0.22.4
      */
     public static WalkForwardConfig defaultConfig() {
@@ -132,20 +124,16 @@ public record WalkForwardConfig(int minTrainBars, int testBars, int stepBars, in
     }
 
     /**
-     * Creates a series-aware default walk-forward configuration.
+     * 创建一个具有系列意识的默认滚动前推配置。
      *
      * <p>
-     * The generated values are derived from bar-count heuristics: approximately 60%
-     * training bars, 15% test bars, 10% holdout bars, and horizon depths sized from
-     * test bars.
+     * 生成的值源自 K 线计数启发式方法：大约 60%为训练用 K 线，15%为测试用 K 线，10%为保留用 K 线，而水平线深度则根据测试用 K 线来设定。
      *
      * <p>
-     * Treat the generated configuration as locked for a comparison cycle. If you
-     * rerun candidate studies, avoid changing generated values run-to-run for the
-     * same dataset.
+     * 将生成的配置视为锁定状态，用于比较周期。如果重新运行候选研究，请避免对同一数据集的生成的数值进行重复赋值。
      *
-     * @param series input series used to derive geometry and horizons
-     * @return derived configuration
+     * @param series 用于推导几何形状和时区的输入序列
+     * @return 衍生配置
      * @since 0.22.4
      */
     public static WalkForwardConfig defaultConfig(BarSeries series) {
@@ -153,8 +141,7 @@ public record WalkForwardConfig(int minTrainBars, int testBars, int stepBars, in
     }
 
     /**
-     * @return all horizons (primary first, then additional unique reporting
-     *         horizons)
+     * @return 所有时间范围（先列出主要的时间范围，然后列出其他独特的报告时间范围）
      * @since 0.22.4
      */
     public List<Integer> allHorizons() {
@@ -165,7 +152,7 @@ public record WalkForwardConfig(int minTrainBars, int testBars, int stepBars, in
     }
 
     /**
-     * @return all ranking depths ({@code k}) used for optimization and reporting
+     * @return 所有用于优化和报告的排名深度（{@code k}）
      * @since 0.22.4
      */
     public List<Integer> allTopKs() {
@@ -176,18 +163,14 @@ public record WalkForwardConfig(int minTrainBars, int testBars, int stepBars, in
     }
 
     /**
-     * Creates a deterministic, collision-safe configuration hash useful for
-     * manifests.
+     * 创建一个具有确定性的、可避免冲突的配置文件哈希值，该哈希值适用于清单文件。
      *
      * <p>
-     * The hash is the lowercase hexadecimal encoding (64 characters) of the SHA-256
-     * digest over the canonical configuration serialization, so semantically-equal
-     * configurations produce equal hashes while distinct configurations are
-     * effectively collision-free. Previously this method returned the 32-bit
-     * {@link String#hashCode()} value truncated to 8 hex characters; callers that
-     * persisted the old format must regenerate their stored identity keys.
+     * 哈希值是对规范配置序列化结果进行 SHA-256 散列后得到的十六进制小写编码（共 64
+     * 个字符）。因此，语义上相同的配置会产生相同的哈希值，而不同的配置则几乎不会发生冲突。 以前，这种方法返回的是 32 位的
+     * {@link String#hashCode()} 值，该值会被截断为 8 个十六进制字符；那些继续使用旧格式的应用程序必须重新生成其存储的身份密钥。
      *
-     * @return stable hash string for this configuration
+     * @return 此配置的稳定哈希字符串
      * @since 0.22.4
      */
     public String configHash() {

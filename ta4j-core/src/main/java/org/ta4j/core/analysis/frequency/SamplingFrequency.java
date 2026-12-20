@@ -4,12 +4,11 @@
 package org.ta4j.core.analysis.frequency;
 
 /**
- * Supported return sampling granularities.
+ * 支持的返回采样粒度。
  *
  * <p>
- * Bar and time-based values can be resolved from a
- * {@link org.ta4j.core.BarSeries} alone. {@link #TRADE} requires an API that
- * also receives a {@link org.ta4j.core.TradingRecord}.
+ * 仅通过 {@link org.ta4j.core.BarSeries} 即可解析 K 线和时间相关的值。{@link #TRADE} 需要一个 API，该
+ * API 还需要接收 {@link org.ta4j.core.TradingRecord}。
  *
  * @since 0.22.2
  */
@@ -17,14 +16,12 @@ public enum SamplingFrequency {
     BAR, SECOND, MINUTE, HOUR, DAY, WEEK, MONTH,
 
     /**
-     * Samples one return per included position interval.
+     * 每个包含的位置间隔返回一个样本。
      *
      * <p>
-     * Use this with criteria that can inspect positions, such as
-     * {@link org.ta4j.core.criteria.SharpeRatioCriterion} and
-     * {@link org.ta4j.core.criteria.SortinoRatioCriterion}. Helpers that only group
-     * bar indices, such as {@link SamplingFrequencyIndexes}, reject this value
-     * because they cannot see the trading record.
+     * 使用可以检查持仓的分析指标，例如 {@link org.ta4j.core.criteria.SharpeRatioCriterion} 和
+     * {@link org.ta4j.core.criteria.SortinoRatioCriterion}。那些只对 K 线索引进行分组的辅助工具，例如
+     * {@link SamplingFrequencyIndexes}，会拒绝这个值，因为它们无法查看交易记录。
      *
      * @since 0.23.1
      */

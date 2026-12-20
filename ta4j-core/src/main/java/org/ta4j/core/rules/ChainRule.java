@@ -13,32 +13,27 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.rules.helper.ChainLink;
 
 /**
- * A {@code ChainRule} has an initial rule that has to be satisfied before a
- * list of {@link ChainLink chain links} are evaluated. If the initial rule is
- * satisfied, each rule in {@link ChainRule#rulesInChain chain links} has to be
- * satisfied within a specified "number of bars (= threshold)".
+ * A {@code ChainRule} 有一个初始规则，在评估 {@link ChainLink chain
+ * links}的列表之前必须满足该规则。如果初始规则得到满足，那么 {@link ChainRule#rulesInChain chain
+ * links}中的每个规则都必须在指定的“条数（=阈值）”内得到满足。
  */
 public class ChainRule extends AbstractRule {
 
     private final Rule initialRule;
     private final LinkedList<ChainLink> rulesInChain = new LinkedList<>();
     /**
-     * Link rule copies, refreshed only when a link's rule is replaced.
-     * {@link ChainLink#getRule()} returns a fresh copy on every call, so reading it
-     * per evaluation would rebuild each link rule through serialization for every
-     * bar and threshold step and would discard the state of stateful link rules.
+     * 链接规则副本，仅在链接的规则被替换时更新。 {@link ChainLink#getRule()}
+     * 在每次调用时都会返回一个新的副本，因此每次评估时读取它都会通过序列化为每根 K 线和阈值步骤重新构建每个链接规则，并会丢弃状态存储链接规则的状态。
      */
     private transient Rule[] linkRules;
     private transient int[] linkRuleVersions;
 
-    /** The backing series used to resolve the live begin index, or {@code null}. */
+    /** 用于解析实时开始索引的辅助序列，或称为 {@code null}。 */
     private final BarSeries series;
 
     /**
-     * @param initialRule the first rule that has to be satisfied before
-     *                    {@link ChainLink} are evaluated
-     * @param chainLinks  {@link ChainLink} that has to be satisfied after the
-     *                    initial rule within their thresholds
+     * @param initialRule 在评估 {@link ChainLink} 之前，必须满足的第一条规则是：
+     * @param chainLinks  在初始规则之后，必须满足 {@link ChainLink} 条件，且需符合其阈值。
      */
     public ChainRule(Rule initialRule, ChainLink... chainLinks) {
         this.initialRule = Objects.requireNonNull(initialRule, "initialRule cannot be null");
@@ -51,7 +46,7 @@ public class ChainRule extends AbstractRule {
 
     private Rule linkRule(final ChainLink link, final int linkIndex) {
         if (linkRules == null) {
-            // Also rebuilds the copies after Java deserialization.
+            // 此外，在 Java 反序列化后还会重新生成副本。
             linkRules = new Rule[rulesInChain.size()];
             linkRuleVersions = new int[rulesInChain.size()];
         }
@@ -74,8 +69,7 @@ public class ChainRule extends AbstractRule {
 
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
-        // Resolve the retained begin index at evaluation time: on a rolling
-        // series the constructor-time value goes stale as bars are evicted.
+        // 在评估时解析保留的起始索引：在滚动序列中，由于条目的移除，构造时设定的值会失效，表现为 K 线。索引则保持不变。
         final int beginIndex = series == null ? 0 : series.getBeginIndex();
         int lastRuleWasSatisfiedAfterBars = 0;
         int startIndex = index;

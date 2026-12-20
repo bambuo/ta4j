@@ -4,10 +4,10 @@
 package org.ta4j.core.analysis.elliott.swing;
 
 /**
- * Pivot classification for swing points.
+ * 波段拐点的枢轴分类。
  *
  * <p>
- * Used by {@link SwingPivot} and swing detectors to label highs and lows.
+ * 由 {@link SwingPivot} 和波段检测器用于标记高点与低点
  *
  * @since 0.22.2
  */

@@ -8,46 +8,39 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.num.Num;
 
 /**
- * Evening star candle indicator.
+ * 黄昏星形态指标。
  *
  * <p>
- * Matches the documented three-candle evening star morphology at {@code index}
- * for the candles at {@code index - 2} (first), {@code index - 1} (star), and
- * {@code index} (third):
+ * 在 {@code index} 处检查 {@code index - 2}（第一根）、{@code index - 1}（星线）和
+ * {@code index}（第三根）这三根 K 线是否构成黄昏星形态：
  *
  * <pre>
- * first is bullish with a long body:
+ * 第一根为长实体阳线：
  *     body(first) &gt; priorAverageBody(first)
- * star has a short body and its real body gaps strictly above the first body:
+ * 星线实体较短，且向上跳空，实体下沿严格高于第一根的实体上沿：
  *     body(star) &lt; 0.5 * priorAverageBody(star)
  *     bodyBottom(star) &gt; bodyTop(first)
- * third is bearish, has a long body, and its close penetrates the first body
- * inclusively:
+ * 第三根为长实体阴线，收盘价深入第一根的实体，
+ * 达到阈值即满足条件：
  *     body(third) &gt; priorAverageBody(third)
  *     close(third) &lt;= bodyTop(first) - penetration * body(first)
  * </pre>
  *
  * <p>
- * {@code body} is the absolute close-to-open difference, {@code bodyTop} and
- * {@code bodyBottom} are the higher and lower of a candle's open and close
- * prices, and the body thresholds are evaluated against the shared adaptive
- * baselines of the preceding {@code averagePeriod} candles. The long-body,
- * short-body, and real-body gap conditions are strict; the penetration
- * condition is inclusive, so a close exactly at the penetration level matches.
+ * {@code body} 是收盘价与开盘价之差的绝对值。{@code bodyTop} 和 {@code bodyBottom}
+ * 分别取开盘价与收盘价中的较大值和较小值。实体阈值使用此前 {@code averagePeriod} 根 K
+ * 线的共享自适应基准计算。长实体、短实体和实体跳空均采用严格比较。穿透条件包含边界，收盘价恰好达到穿透价位也满足条件。
  *
  * <p>
- * The default constructor uses a five-candle baseline ({@code averagePeriod} =
- * 5) and a {@code penetration} of 0.5.
+ * 默认构造方法使用 5 根 K 线计算基准（{@code averagePeriod} = 5），穿透比例 {@code penetration} 为
+ * 0.5。
  *
  * <p>
- * This indicator is stable after {@code averagePeriod + 2} bars. Before that
- * boundary, or when the retained history does not reach back to the first
- * candle, it returns {@code false}.
+ * 经过 {@code averagePeriod + 2} 根 K 线后指标才稳定。此前，或保留的历史数据不包含第一根 K 线时，返回
+ * {@code false}。
  *
  * <p>
- * Traditionally interpreted as a bearish reversal signal after an uptrend. This
- * indicator does not evaluate the preceding trend or any direction context; the
- * reversal context must be composed explicitly by the caller.
+ * 传统上，黄昏星出现在上涨趋势之后时被视为看跌反转信号。本指标不判断前期趋势或其他方向条件，调用方须显式组合相应规则才能判断反转背景。
  *
  * @see <a href="https://www.investopedia.com/terms/e/eveningstar.asp">
  *      https://www.investopedia.com/terms/e/eveningstar.asp</a>
@@ -55,7 +48,7 @@ import org.ta4j.core.num.Num;
  */
 public class EveningStarIndicator extends CandlePatternIndicator {
 
-    /** Default penetration of the first body required by the third close. */
+    /** 第三根收盘价需要穿入第一根实体的默认比例。 */
     private static final double DEFAULT_PENETRATION = 0.5;
 
     private final int averagePeriod;
@@ -65,9 +58,9 @@ public class EveningStarIndicator extends CandlePatternIndicator {
     private final transient Num oneMinusPenetrationFactor;
 
     /**
-     * Constructor with the default average period and penetration.
+     * 使用默认平均周期和穿透度的构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public EveningStarIndicator(final BarSeries series) {
         super(CandleThresholdSupport.validateSeriesAndAveragePeriodAndPenetration(series,
@@ -85,17 +78,14 @@ public class EveningStarIndicator extends CandlePatternIndicator {
     }
 
     /**
-     * Constructor with a custom average period and penetration.
+     * 具有自定义平均周期和穿透性的构造方法。
      *
-     * @param series        the bar series
-     * @param averagePeriod the number of preceding candles averaged into each body
-     *                      baseline
-     * @param penetration   the fraction of the first body the third close must
-     *                      penetrate
-     * @throws IllegalArgumentException if {@code averagePeriod} is below 1 or above
-     *                                  {@link CandleThresholdSupport#MAX_AVERAGE_PERIOD},
-     *                                  or if {@code penetration} is not finite, is
-     *                                  not positive, or exceeds 1
+     * @param series        K 线序列
+     * @param averagePeriod 之前 K 线的数量平均到每个实体的基线中
+     * @param penetration   第一波上涨走势中，第三收盘点必须穿透该波上涨走势的一定比例。
+     * @throws IllegalArgumentException 如果 {@code averagePeriod} 低于 1 或高于
+     *                                  {@link CandleThresholdSupport#MAX_AVERAGE_PERIOD}，或者
+     *                                  {@code penetration} 不是有限的，不是正的，或者超过 1
      * @since 0.24.2
      */
     public EveningStarIndicator(final BarSeries series, final int averagePeriod, final double penetration) {
@@ -121,10 +111,8 @@ public class EveningStarIndicator extends CandlePatternIndicator {
         Num penetrationLevel = CandleThresholdSupport.weightedPoint(firstBodyTop, oneMinusPenetrationFactor,
                 firstBodyBottom, penetrationFactor);
         Num thirdClose = thirdBar.getClosePrice();
-        // Signed zero is normalized at the strict gap and the inclusive
-        // penetration boundary: DoubleNum orders -0.0 below +0.0, so two
-        // numerically equal zero endpoints must never form a gap and must
-        // still satisfy the inclusive penetration level.
+        // 在严格的间隙和包含性穿透边界处，带符号的零被规范化：DoubleNum 订单在 -0.0 以下，而 +0.0
+        // 以上。因此，两个数值上相等的零端点绝不能形成间隙，并且必须满足包含性穿透水平。
         return firstBar.isBullish() && thresholds.isLongBody(index - 2) && thresholds.isShortBody(index - 1)
                 && !(bodyBottom(starBar).isZero() && firstBodyTop.isZero())
                 && bodyBottom(starBar).isGreaterThan(firstBodyTop) && thirdBar.isBearish()
@@ -139,16 +127,16 @@ public class EveningStarIndicator extends CandlePatternIndicator {
     }
 
     /**
-     * @param bar the candle
-     * @return the lower of the open and close prices
+     * @param bar K 线
+     * @return 开盘价与收盘价中的较低者
      */
     private static Num bodyBottom(Bar bar) {
         return bar.getOpenPrice().min(bar.getClosePrice());
     }
 
     /**
-     * @param bar the candle
-     * @return the higher of the open and close prices
+     * @param bar K 线
+     * @return 开盘价与收盘价中的较高者
      */
     private static Num bodyTop(Bar bar) {
         return bar.getOpenPrice().max(bar.getClosePrice());

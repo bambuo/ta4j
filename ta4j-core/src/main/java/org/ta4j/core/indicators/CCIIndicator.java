@@ -10,7 +10,7 @@ import org.ta4j.core.indicators.statistics.MeanDeviationIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Commodity Channel Index (CCI) indicator.
+ * 商品通道指数（CCI）指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:commodity_channel_in">
@@ -25,10 +25,10 @@ public class CCIIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame (normally 20)
+     * @param series   K 线序列
+     * @param barCount 时间周期（通常为 20）
      */
     public CCIIndicator(BarSeries series, int barCount) {
         super(series);

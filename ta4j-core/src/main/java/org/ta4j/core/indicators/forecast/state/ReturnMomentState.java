@@ -7,18 +7,17 @@ import org.ta4j.core.criteria.ReturnRepresentation;
 import org.ta4j.core.num.Num;
 
 /**
- * Forecast state that exposes one validated return-moment component.
+ * 预测状态揭示了其中一个经过验证的收益率统计矩组件。
  *
  * <p>
- * Rich estimators can compose {@link ReturnMoments} with model-specific fields
- * without repeating lifecycle, representation, and dispersion validation.
+ * 丰富的估计器可以组合 {@link ReturnMoments} 与特定于模型的字段，而无需重复生命周期、表示和分散性验证。
  *
  * @since 0.23.1
  */
 public interface ReturnMomentState extends ForecastState {
 
     /**
-     * @return validated return moments
+     * @return 验证后的收益率统计矩
      * @since 0.23.1
      */
     ReturnMoments moments();
@@ -44,7 +43,7 @@ public interface ReturnMomentState extends ForecastState {
     }
 
     /**
-     * @return observations incorporated by the estimator
+     * @return 被估计器纳入的观测值。
      * @since 0.23.1
      */
     default int observationCount() {
@@ -52,7 +51,7 @@ public interface ReturnMomentState extends ForecastState {
     }
 
     /**
-     * @return return representation
+     * @return 收益率表示方式
      * @since 0.23.1
      */
     default ReturnRepresentation representation() {
@@ -60,7 +59,7 @@ public interface ReturnMomentState extends ForecastState {
     }
 
     /**
-     * @return mean return
+     * @return 平均收益率
      * @since 0.23.1
      */
     default Num mean() {
@@ -68,7 +67,7 @@ public interface ReturnMomentState extends ForecastState {
     }
 
     /**
-     * @return forward drift assumption
+     * @return 前向漂移假设
      * @since 0.23.1
      */
     default Num drift() {
@@ -76,7 +75,7 @@ public interface ReturnMomentState extends ForecastState {
     }
 
     /**
-     * @return canonical return variance
+     * @return 规范收益率方差
      * @since 0.23.1
      */
     default Num variance() {
@@ -84,7 +83,7 @@ public interface ReturnMomentState extends ForecastState {
     }
 
     /**
-     * @return volatility derived from variance
+     * @return 波动率由方差得出
      * @since 0.23.1
      */
     default Num volatility() {

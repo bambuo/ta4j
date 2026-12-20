@@ -18,19 +18,17 @@ import org.ta4j.core.serialization.ComponentDescriptor;
 import org.ta4j.core.serialization.ComponentSerialization;
 
 /**
- * VWAP-based bands computed as VWAP +/- multiplier * standard deviation.
+ * 基于 VWAP 的带价区间，计算方式为 VWAP 加上乘数再乘以标准差。
  * <p>
- * The bands mirror Bollinger Bands semantics for VWAP and anchored VWAP use
- * cases, providing a quick read on value areas, stretch and potential mean
- * reversion. Uses the same VWAP window/anchor definition as the supplied
- * indicators.
+ * 这些带状图遵循了 Bollinger Bands 在 VWAP 和锚定 VWAP
+ * 案例中的语义，能够快速了解价值区间、波动范围以及潜在的平均回归趋势。其使用的 VWAP 窗口/锚定定义与所提供的其他指标一致。
  *
  * @since 0.19
  */
 public class VWAPBandIndicator extends CachedIndicator<Num> {
 
     /**
-     * Band direction to compute relative to VWAP.
+     * 计算支撑带的方向，以 VWAP 为基准
      *
      * @since 0.19
      */
@@ -45,12 +43,12 @@ public class VWAPBandIndicator extends CachedIndicator<Num> {
     private final BandType bandType;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param vwapIndicator              the VWAP indicator
-     * @param standardDeviationIndicator the VWAP standard deviation indicator
-     * @param multiplier                 number of standard deviations to offset
-     * @param bandType                   upper or lower band selection
+     * @param vwapIndicator              VWAP 指标
+     * @param standardDeviationIndicator VWAP 标准差指标
+     * @param multiplier                 偏移的标准差数量
+     * @param bandType                   上轨或下轨选择
      *
      * @since 0.19
      */
@@ -94,12 +92,11 @@ public class VWAPBandIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Convenience constructor using {@link VWAPStandardDeviationIndicator} for the
-     * supplied VWAP definition.
+     * 使用 {@link VWAPStandardDeviationIndicator} 的便利构造方法，根据提供的 VWAP 定义进行处理。
      *
-     * @param vwapIndicator the VWAP indicator
-     * @param multiplier    number of standard deviations to offset
-     * @param bandType      upper or lower band selection
+     * @param vwapIndicator VWAP 指标
+     * @param multiplier    偏移的标准差数量
+     * @param bandType      上轨或下轨选择
      * @since 0.22.3
      */
     public VWAPBandIndicator(AbstractVWAPIndicator vwapIndicator, Number multiplier, BandType bandType) {
@@ -111,7 +108,7 @@ public class VWAPBandIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the indicator value at the requested index.
+     * 在请求的索引处计算指标值。
      */
     @Override
     protected Num calculate(int index) {
@@ -119,7 +116,7 @@ public class VWAPBandIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the number of unstable bars required before values become reliable.
+     * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -127,7 +124,7 @@ public class VWAPBandIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Implements to descriptor.
+     * 实现到描述符。
      */
     @Override
     public ComponentDescriptor toDescriptor() {
@@ -143,7 +140,7 @@ public class VWAPBandIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the JSON representation of this component.
+     * 返回此组件的 JSON 表示形式。
      */
     @Override
     public String toJson() {
@@ -151,7 +148,7 @@ public class VWAPBandIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns a string representation of this component.
+     * 返回此组件的字符串表示形式。
      */
     @Override
     public String toString() {
@@ -159,7 +156,7 @@ public class VWAPBandIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Implements normalize multiplier.
+     * 采用标准化乘数。
      */
     private static String normalizeMultiplier(Num value) {
         if (value == null) {
@@ -169,7 +166,7 @@ public class VWAPBandIndicator extends CachedIndicator<Num> {
         try {
             BigDecimal decimal = new BigDecimal(raw).stripTrailingZeros();
             if (Math.abs((long) decimal.scale()) > 1_000) {
-                // Avoid expanding a compact exponent into millions of plain digits.
+                // 避免将紧凑的指数扩展为数百万个普通数字。
                 return decimal.toString();
             }
             if (decimal.scale() < 0) {

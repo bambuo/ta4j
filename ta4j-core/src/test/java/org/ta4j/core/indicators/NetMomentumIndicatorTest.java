@@ -29,7 +29,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
     @BeforeEach
     public void setUp() {
         this.series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
-        // Create a series with values that will produce known RSI values
+        // 创建一个序列，其中的数值能够产生已知的 RSI 值
         series.barBuilder().closePrice(44.34).add();
         series.barBuilder().closePrice(44.09).add();
         series.barBuilder().closePrice(44.15).add();
@@ -60,10 +60,8 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         NetMomentumIndicator subject = NetMomentumIndicator.forRsi(rsi, 5);
         NetMomentumIndicator decayed = NetMomentumIndicator.forRsiWithDecay(rsi, 5, 0.9);
 
-        // Do not evaluate values because RSI has NaN early which is incompatible with
-        // DecimalNum.
-        // Instead, validate unstable bar propagation behavior without invoking
-        // calculations.
+        // 不要评估数值，因为 RSI 的 NaN 值过早出现，这与 DecimalNum 的不兼容是不相容的。
+        // 相反，在不调用计算的情况下，验证不稳定的 K 线传播行为。
         assertTrue(subject.getCountOfUnstableBars() >= rsi.getCountOfUnstableBars());
         assertTrue(decayed.getCountOfUnstableBars() >= rsi.getCountOfUnstableBars());
     }
@@ -83,7 +81,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
     @Test
     public void testGeneralConstructor() {
-        // Create a simple oscillating indicator for testing
+        // 创建一个简单的振荡指标用于测试
         CachedIndicator<Num> oscillator = new CachedIndicator<>(closePrice) {
             @Override
             public int getCountOfUnstableBars() {
@@ -92,7 +90,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
             @Override
             protected Num calculate(int index) {
-                // Oscillates between 0 and 100
+                // 在 0 到 100 之间波动
                 return numOf(50 + 30 * Math.sin(index * 0.5));
             }
         };
@@ -104,7 +102,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
     @Test
     public void testPositiveAndNegativeBalance() {
-        // Create an indicator that alternates above and below neutral
+        // 创建一个在中性水平上下交替的指标
         CachedIndicator<Num> alternatingIndicator = new CachedIndicator<>(closePrice) {
             @Override
             public int getCountOfUnstableBars() {
@@ -113,14 +111,13 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
             @Override
             protected Num calculate(int index) {
-                return numOf(index % 2 == 0 ? 60 : 40); // Alternates above/below 50
+                return numOf(index % 2 == 0 ? 60 : 40); // 高于或低于 50 的替代情况
             }
         };
 
         NetMomentumIndicator subject = new NetMomentumIndicator(alternatingIndicator, 3, 50);
 
-        // At index 2: [60, 40, 60] - after smoothing and differencing, should have
-        // mixed balance
+        // 在索引 2 处：[60, 40, 60]——经过平滑处理和差分处理后，各项数值应达到平衡
         Num value = subject.getValue(2);
         assertNotNull(value);
     }
@@ -131,13 +128,13 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         NetMomentumIndicator subject = NetMomentumIndicator.forRsi(rsi, 5);
 
         int unstableBars = subject.getCountOfUnstableBars();
-        assertTrue(unstableBars >= 5); // At least the timeframe
-        assertTrue(unstableBars >= rsi.getCountOfUnstableBars()); // At least the RSI unstable bars
+        assertTrue(unstableBars >= 5); // 至少时间周期
+        assertTrue(unstableBars >= rsi.getCountOfUnstableBars()); // 至少要有不稳定的 RSIK 线
     }
 
     @Test
     public void testCachedValues() {
-        // Use a stable oscillator without NaN to exercise caching
+        // 使用无 NaN 的稳定振荡器进行缓存操作
         CachedIndicator<Num> oscillator = new CachedIndicator<>(closePrice) {
             @Override
             public int getCountOfUnstableBars() {
@@ -151,16 +148,16 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         };
         NetMomentumIndicator subject = new NetMomentumIndicator(oscillator, 5, 50);
 
-        // Get value twice - should be cached
+        // 获取两次值 - 应被缓存
         Num firstCall = subject.getValue(15);
         Num secondCall = subject.getValue(15);
 
-        assertSame(firstCall, secondCall); // Should be the same object due to caching
+        assertSame(firstCall, secondCall); // 由于缓存的原因，应该为相同对象
     }
 
     @Test
     public void testBullishPressureDepletesBattery() {
-        // Create a trending indicator (consistently above neutral)
+        // 创建一个趋势性指标（始终高于中性水平）
         CachedIndicator<Num> trendingUp = new CachedIndicator<>(closePrice) {
             @Override
             public int getCountOfUnstableBars() {
@@ -169,13 +166,13 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
             @Override
             protected Num calculate(int index) {
-                return numOf(70); // Consistently above 50
+                return numOf(70); // 始终高于 50
             }
         };
 
         NetMomentumIndicator subject = new NetMomentumIndicator(trendingUp, 5, 50);
 
-        // After several bars, above-pivot pressure should deplete rebound battery.
+        // 经过几根 K 线后，高于开盘价的压力应该会减弱，从而推动股价反弹。
         Num balance = subject.getValue(10);
         assertTrue(balance.isNegative());
     }
@@ -193,7 +190,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
     @Test
     public void testWithDifferentNeutralPivots() {
-        // Use a non-NaN oscillator to compare pivot sensitivity
+        // 使用非 NaN 振荡器来比较枢轴点的敏感性
         CachedIndicator<Num> oscillator = new CachedIndicator<>(closePrice) {
             @Override
             public int getCountOfUnstableBars() {
@@ -210,7 +207,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         NetMomentumIndicator subject50 = new NetMomentumIndicator(oscillator, 5, 50);
         NetMomentumIndicator subject70 = new NetMomentumIndicator(oscillator, 5, 70);
 
-        // Different pivot values should produce different results
+        // 不同的枢轴点值应该产生不同的结果
         Num value30 = subject30.getValue(19);
         Num value50 = subject50.getValue(19);
         Num value70 = subject70.getValue(19);
@@ -259,7 +256,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         NetMomentumIndicator noDecay = new NetMomentumIndicator(constantAbove, timeFrame, 50);
         NetMomentumIndicator decayed = new NetMomentumIndicator(constantAbove, timeFrame, 50, 0.8);
 
-        // After the window fills, the decayed series should be closer to zero.
+        // 在窗口填充完成后，衰减的序列应该更接近零。
         int targetIndex = Math.max(timeFrame, series.getBarCount() - 1);
         Num noDecayValue = noDecay.getValue(targetIndex);
         Num decayedValue = decayed.getValue(targetIndex);
@@ -337,7 +334,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
     @Test
     public void testConstructorNullIndicator() {
-        // Current implementation will throw a NullPointerException when passing null
+        // 当前实现在传递 null 时将会抛出一个 NullPointerException 异常。
         assertThrows(NullPointerException.class, () -> new NetMomentumIndicator(null, 5, 50));
 
         assertThrows(NullPointerException.class, () -> new NetMomentumIndicator(closePrice, 5, null));
@@ -474,14 +471,13 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         RSIIndicator rsi = new RSIIndicator(closePrice, 14);
         NetMomentumIndicator subject = NetMomentumIndicator.forRsi(rsi, 5);
 
-        // Validate count relationship without evaluating values
+        // 在不评估数值的情况下验证计数关系
         assertTrue(subject.getCountOfUnstableBars() >= rsi.getCountOfUnstableBars());
     }
 
     @Test
     public void testTimeframeOneNeutralZero() {
-        // Oscillator constantly equals pivot (50). With timeframe=1, balance should be
-        // zero.
+        // 振荡器始终等于枢轴点（50）。在时间周期为 1 时，余额应为零。
         CachedIndicator<Num> constant50 = new CachedIndicator<>(closePrice) {
             @Override
             public int getCountOfUnstableBars() {
@@ -496,7 +492,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
         NetMomentumIndicator subject = new NetMomentumIndicator(constant50, 1, 50);
 
-        // Check a few indices
+        // 检查几个索引
         for (int i = 0; i < series.getBarCount(); i++) {
             assertTrue(subject.getValue(i).isZero(), "Expected zero at index " + i);
         }
@@ -504,7 +500,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
     @Test
     public void testTimeframeOneSignMatchesBatteryOrientation() {
-        // Oscillator always above pivot
+        // Oscillator 始终高于枢轴点
         CachedIndicator<Num> constantAbove = new CachedIndicator<>(closePrice) {
             @Override
             public int getCountOfUnstableBars() {
@@ -517,7 +513,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
             }
         };
 
-        // Oscillator always below pivot
+        // Oscillator 始终低于枢轴点
         CachedIndicator<Num> constantBelow = new CachedIndicator<>(closePrice) {
             @Override
             public int getCountOfUnstableBars() {
@@ -541,7 +537,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
     @Test
     public void testUnstableBarsEqualsOscillatorUnstableWhenZero() {
-        // Create oscillator with zero unstable bars
+        // 创建无不稳定 K 线的振荡器
         CachedIndicator<Num> osc = new CachedIndicator<>(closePrice) {
             @Override
             public int getCountOfUnstableBars() {
@@ -744,9 +740,8 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
                 movingSeries.barBuilder().closePrice(55 + i).add();
             }
 
-            // A constant oscillator keeps every contribution exactly -12
-            // (Kalman-smoothed delta 10, convex-weighted by pivot 50), so the
-            // expected partial-window sum at retained position k is -12 * (k + 1).
+            // 一个恒定的振荡器使得每个贡献值都恰好为-12（卡尔曼平滑后的 delta 为 10，通过枢轴点加权后的凸值為 50），因此，在保留的位置k
+            // 处，预期的局部窗口和值为-12 * (k + 1)。
             CachedIndicator<Num> constantOscillator = new CachedIndicator<>(movingSeries) {
                 @Override
                 public int getCountOfUnstableBars() {
@@ -786,7 +781,7 @@ public class NetMomentumIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
             @Override
             protected Num calculate(int index) {
-                // Smooth oscillation between 35 and 65
+                // 在 35 至 65 之间平稳波动
                 return numOf(50 + 15 * Math.sin(index * 0.35));
             }
         };

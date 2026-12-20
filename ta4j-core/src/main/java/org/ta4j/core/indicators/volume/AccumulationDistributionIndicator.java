@@ -10,19 +10,16 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Accumulation-distribution indicator.
+ * 累积分布指标。
  *
  * <p>
- * A live instance carries accumulated money flow across retained-head advances,
- * including one-bar windows. Without a cached predecessor it starts from the
- * retained bar's money flow; index zero retains its zero baseline.
+ * 实时实例通过保留的头部进展来承载累积的资金流动，包括单根 K 线窗口。如果没有缓存的前一个数据，则从保留的 K 线资金流动开始；索引零则保持其零基线。
  * </p>
  *
  * <p>
- * A money flow volume or running sum that is not finite, or that the active
- * {@code MathContext} cannot represent (e.g. {@code RoundingMode.UNNECESSARY}
- * where rounding would be needed), returns {@code NaN}; later values stay
- * {@code NaN} because they build on it.
+ * 若资金流量或累计值非有限，或当前 {@code MathContext} 无法表示该值（例如
+ * {@code RoundingMode.UNNECESSARY} 需要舍入时），则返回 {@code NaN}。后续值依赖该结果，因此也保持为
+ * {@code NaN}。
  * </p>
  */
 public class AccumulationDistributionIndicator extends RecursiveCachedIndicator<Num> {
@@ -30,9 +27,9 @@ public class AccumulationDistributionIndicator extends RecursiveCachedIndicator<
     private final transient CloseLocationValueIndicator clvIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public AccumulationDistributionIndicator(BarSeries series) {
         this(new CloseLocationValueIndicator(series));
@@ -49,18 +46,17 @@ public class AccumulationDistributionIndicator extends RecursiveCachedIndicator<
             return getBarSeries().numFactory().zero();
         }
 
-        // Calculating the money flow multiplier
+        // 计算资金流量乘数
         Num moneyFlowMultiplier = clvIndicator.getValue(index);
         Num previous = index == getBarSeries().getBeginIndex() ? getCachedValueOrNull(index - 1) : getValue(index - 1);
 
         try {
-            // Calculating the money flow volume
+            // 计算资金流量
             Num moneyFlowVolume = moneyFlowMultiplier.multipliedBy(getBarSeries().getBar(index).getVolume());
             Num ad = moneyFlowVolume.plus(previous == null ? getBarSeries().numFactory().zero() : previous);
             return Num.isFinite(ad) ? ad : NaN.NaN;
         } catch (ArithmeticException unrepresentable) {
-            // the active MathContext cannot represent the money flow volume or the
-            // sum, e.g. a product or sum that RoundingMode.UNNECESSARY would round
+            // 活跃的 MathContext 无法表示资金流量或总额，例如，一个由 RoundingMode 产生的产品或总额。不必要的部分会被四舍五入。
             return NaN.NaN;
         }
     }

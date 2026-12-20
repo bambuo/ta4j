@@ -12,7 +12,7 @@ import org.ta4j.core.Indicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Private sequential state; the owning indicator's cache validates its inputs.
+ * 私有连续状态；所属指标的缓存会验证其输入数据。
  */
 final class RollingExtrema {
     private record Entry(int index, Num value) {

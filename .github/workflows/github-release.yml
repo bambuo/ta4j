@@ -35,14 +35,14 @@ jobs:
         run: |
           INPUT_TAG="${{ github.event.inputs.tag }}"
           if [[ -n "$INPUT_TAG" ]]; then
-            # For workflow_dispatch, construct tag ref from input
+            # 对于workflow_dispatch，从输入中构建标签引用
             if [[ "$INPUT_TAG" == refs/tags/* ]]; then
               INPUT_TAG="${INPUT_TAG#refs/tags/}"
             fi
             CHECKOUT_REF="refs/tags/${INPUT_TAG}"
             echo "tag=${INPUT_TAG}" >> $GITHUB_OUTPUT
           else
-            # For tag push events, use the ref directly
+            # 对于标签推送事件，直接使用ref。
             CHECKOUT_REF="${GITHUB_REF}"
           fi
           echo "ref=${CHECKOUT_REF}" >> $GITHUB_OUTPUT
@@ -94,7 +94,7 @@ jobs:
           echo "dryRun=$dry_run" >> $GITHUB_OUTPUT
 
       # ------------------------------------------------------------
-      # Determine Tag + Validate Release Notes File
+      # 确定标签 + 验证发布说明文件
       # ------------------------------------------------------------
       - name: Determine Version
         id: version
@@ -190,11 +190,10 @@ jobs:
           PY
 
       # ------------------------------------------------------------
-      # Prepare Release Notes Body
+      # 准备发布说明文档
       # ------------------------------------------------------------
       # ------------------------------------------------------------
-      # Build artifacts: core, examples, ALL modules
-      # Produces:
+      # 构建产物：核心部分、示例、所有模块 生成的文件：
       #   - *.jar
       #   - *-javadoc.jar
       #   - *-sources.jar
@@ -262,7 +261,7 @@ jobs:
           fi
 
       # ------------------------------------------------------------
-      # Upload full artifact set to GitHub Release
+      # 将完整的工件集上传至GitHub版本
       # ------------------------------------------------------------
       - name: Create GitHub Release
         if: steps.dry_run.outputs.dryRun != 'true'

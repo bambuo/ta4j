@@ -12,8 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Aggregates a list of {@link BaseBar bars} into another one by following
- * Heikin-Ashi logic
+ * 按照 Heikin-Ashi 逻辑，将 {@link BaseBar bars} 中的列表合并到另一个列表中
  */
 public class HeikinAshiBarAggregator implements BarAggregator {
 

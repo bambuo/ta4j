@@ -29,15 +29,15 @@ import org.ta4j.core.indicators.helpers.ClosePriceIndicator;
 import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 
 /**
- * This class builds a traditional candlestick chart.
+ * 此类用于构建传统的 K 线图。
  */
 public class CandlestickChart {
 
     /**
-     * Builds a JFreeChart OHLC dataset from a ta4j bar series.
+     * 从 ta4j 的 K 线序列中构建 JFreeChart OHLC 数据集。
      *
-     * @param series the bar series
-     * @return an Open-High-Low-Close dataset
+     * @param series K 线序列
+     * @return 一个开盘价-最高价-最低价-收盘价的数据集
      */
     private static OHLCDataset createOHLCDataset(BarSeries series) {
         final int nbBars = series.getBarCount();
@@ -63,10 +63,10 @@ public class CandlestickChart {
     }
 
     /**
-     * Builds an additional JFreeChart dataset from a ta4j bar series.
+     * 从 ta4j K 线序列中构建另一个 JFreeChart 数据集。
      *
-     * @param series the bar series
-     * @return an additional dataset
+     * @param series K 线序列
+     * @return 额外的数据集
      */
     private static TimeSeriesCollection createAdditionalDataset(BarSeries series) {
         ClosePriceIndicator indicator = new ClosePriceIndicator(series);
@@ -82,18 +82,17 @@ public class CandlestickChart {
     }
 
     /**
-     * Displays a chart in a frame. The frame is configured to avoid stealing focus
-     * when launched from tests or scripts.
+     * 在框架中显示图表。该框架被配置为在从测试或脚本中启动时避免焦点被窃取。
      *
-     * @param chart the chart to be displayed
+     * @param chart 要显示的图表
      */
     private static void displayChart(JFreeChart chart) {
-        // Chart panel
+        // 图表面板
         ChartPanel panel = new ChartPanel(chart);
         panel.setFillZoomRectangle(true);
         panel.setMouseWheelEnabled(true);
         panel.setPreferredSize(new Dimension(740, 300));
-        // Application frame
+        // 应用框架
         ApplicationFrame frame = new ApplicationFrame("Ta4j example - Candlestick chart");
         frame.setContentPane(panel);
         frame.pack();
@@ -106,37 +105,37 @@ public class CandlestickChart {
 
     public static void main(String[] args) {
         /*
-         * Getting bar series
+         * 获取 K 线序列
          */
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
 
         /*
-         * Creating the OHLC dataset
+         * 创建 OHLC 数据集
          */
         OHLCDataset ohlcDataset = createOHLCDataset(series);
 
         /*
-         * Creating the additional dataset
+         * 创建额外的数据集
          */
         TimeSeriesCollection xyDataset = createAdditionalDataset(series);
 
         /*
-         * Creating the chart
+         * 创建图表
          */
         JFreeChart chart = ChartFactory.createCandlestickChart("Bitstamp BTC price", "Time", "USD", ohlcDataset, true);
-        // Candlestick rendering
+        // K 线图渲染
         CandlestickRenderer renderer = new CandlestickRenderer();
         renderer.setAutoWidthMethod(CandlestickRenderer.WIDTHMETHOD_SMALLEST);
         XYPlot plot = chart.getXYPlot();
         plot.setRenderer(renderer);
-        // Additional dataset
+        // 附加数据集
         int index = 1;
         plot.setDataset(index, xyDataset);
         plot.mapDatasetToRangeAxis(index, 0);
         XYLineAndShapeRenderer renderer2 = new XYLineAndShapeRenderer(true, false);
         renderer2.setSeriesPaint(index, Color.blue);
         plot.setRenderer(index, renderer2);
-        // Misc
+        // 其他
         plot.setRangeGridlinePaint(Color.lightGray);
         plot.setBackgroundPaint(Color.white);
         NumberAxis numberAxis = (NumberAxis) plot.getRangeAxis();
@@ -144,7 +143,7 @@ public class CandlestickChart {
         plot.setDatasetRenderingOrder(DatasetRenderingOrder.FORWARD);
 
         /*
-         * Displaying the chart
+         * 显示图表
          */
         displayChart(chart);
     }

@@ -24,21 +24,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.ta4j.core.TestUtils.assertNumEquals;
 
 /**
- * Concurrency regression tests for {@link RecursiveCachedIndicator} that are
- * independent of the {@code NumFactory} parameterization: the heavyweight
- * 200k-bar prefill scenario runs once per suite instead of once per factory.
+ * 与 {@code NumFactory} 参数化无关的、针对 {@link RecursiveCachedIndicator} 的并发回归测试：重装
+ * 200K 的 K 线预填充场景，每个套件运行一次，而不是每个工厂运行一次。
  */
 public class RecursiveCachedIndicatorConcurrencyTest {
 
     @Test
     public void recursivePrefillSurvivesConcurrentSeriesRevisionChange() throws Exception {
-        // A recursive indicator's iterative prefill must survive a concurrent series
-        // revision change. The snapshot reconciliation introduced with the moving-
-        // series cache sync truncates the ring buffer from within the nested
-        // getValue() calls of an in-flight prefill; the gap cannot be refilled
-        // iteratively (the prefill depth guard skips the nested prefill), and the
-        // recursive fallback then walks the gap index by index until the stack
-        // overflows.
+        // 递归指标的迭代填充必须能够承受并发系列修订更改。通过移动系列缓存同步引入的快照协调会截断嵌套结构中的环形缓冲区。
+        // getValue()
+        // 在飞行中的预填充调用；该间隙无法被重复填充（预填充深度保护机制会跳过嵌套的预填充），然后递归回退机制会按索引顺序处理该间隙，直到堆栈溢出。
         int barCount = 200_000;
         int latchIndex = 150_000;
         ConcurrentBarSeries series = new ConcurrentBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
@@ -60,10 +55,8 @@ public class RecursiveCachedIndicatorConcurrencyTest {
                 }
             });
 
-            // Wait until the prefill is in flight at the latch index, then mutate a
-            // bar BELOW the prefill position while the reader is blocked inside
-            // calculate(), so the next nested getValue() deterministically observes
-            // the revision change (the mutation cannot be overtaken by the prefill).
+            // 在预填充处于锁定索引时，等待预填充完成，然后在计算函数内部，当读取器被阻塞时，修改预填充位置下方的 K 线。这样，下一个嵌套的
+            // getValue()就会确定性地观察到修订变化（该修改不会被预填充所覆盖）。
             assertTrue(indicator.reached.await(120, TimeUnit.SECONDS), "prefill never reached the latch index");
             Bar bar = series.getBar(latchIndex);
             Bar replacement = series.barBuilder()

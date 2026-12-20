@@ -34,22 +34,18 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Benchmark focused on the performance characteristics of
- * {@link CachedIndicator}.
+ * 基准测试重点关注 {@link CachedIndicator} 的性能特性。
  *
  * <p>
- * This is intended for before/after comparisons across branches: run this
- * benchmark on the feature branch, then checkout {@code master} and run it
- * again.
+ * 这是为了在分支之间进行前后对比而设计的：先在功能分支上运行此基准测试，然后检查 {@code master}，再重新运行一次。
  *
  * <p>
- * Scenarios:
+ * 场景：
  * <ul>
- * <li>Bounded cache eviction (hot path for streaming/rolling windows)</li>
- * <li>Reverse reads across a bounded cache window</li>
- * <li>Concurrent cache-hit reads (contention on read-mostly workloads)</li>
- * <li>Repeated reads of the last bar (common in live feeds where the last bar
- * is queried frequently)</li>
+ * <li>有限缓存驱逐机制（适用于流式/滚动窗口的处理方式）。</li>
+ * <li>在有限的缓存窗口内反向读取数据</li>
+ * <li>并发缓存命中读取（主要在读取密集型工作负载中的竞争）</li>
+ * <li>对最后一根 K 线的重复读取（在实时行情中常见，因为经常需要查询最后一根 K 线）</li>
  * </ul>
  *
  * @since 0.22.0
@@ -154,7 +150,7 @@ public class CachedIndicatorBenchmark {
         Indicator<Integer> indicator = new IndexIndicator(series);
         int endIndex = series.getEndIndex();
 
-        // Warm-up the cache machinery a bit (avoid timing the "first use" path).
+        // 稍微预热一下缓存机制（避免选择“首次使用”路径）。
         for (int i = 0; i < Math.min(endIndex, maximumBarCountHint + 16); i++) {
             indicator.getValue(i);
         }
@@ -258,7 +254,7 @@ public class CachedIndicatorBenchmark {
 
         int endIndex = series.getEndIndex();
 
-        // Warm up: compute once so cache-hit behavior is measured.
+        // 预热：一次性计算，以测量缓存命中行为。
         Num expected = sma.getValue(endIndex);
 
         long checksum = 0;

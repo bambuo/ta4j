@@ -25,7 +25,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.ta4j.core.num.Num;
 
 /**
- * Base implementation of a {@link Bar}.
+ * {@link Bar} 的基础实现。
  */
 public class BaseBar implements Bar {
     private static final long serialVersionUID = 8038383777467488147L;
@@ -36,9 +36,7 @@ public class BaseBar implements Bar {
             .comparingLong(ConcurrentBarSeries::retainedMutationLockOrder);
 
     /**
-     * Weak retaining-series registrations. The common single-owner case keeps only
-     * one weak registration; a map and reference queue are promoted lazily when a
-     * bar is shared by multiple series.
+     * 通过弱引用登记持有本根 K 线的序列。通常只有一个序列持有它，此时只需一条弱引用记录。只有多个序列共享同一根 K 线时，才创建映射表和引用队列。
      */
     private transient RetainingSeriesRegistration retainingSeriesOwner;
     private transient Map<RetainingSeriesRegistration, RetainingSeriesRegistration> retainingSeries;
@@ -128,9 +126,8 @@ public class BaseBar implements Bar {
     }
 
     /**
-     * Thread-local scope of a bar mutation. A scope that defers nested publication
-     * collects the publications of every other bar the mutation changes, so they
-     * run only after the mutating thread has released the write leases it holds.
+     * K 线变异的线程局部作用域。这种作用域会延迟嵌套的发布操作，收集被该变异改变的每根 K
+     * 线的发布操作，这些操作仅在变异的线程释放了它持有的写租约之后才会执行。
      */
     static final class MutationState {
 
@@ -164,8 +161,7 @@ public class BaseBar implements Bar {
         }
 
         /**
-         * @return the series whose write locks the mutation collecting nested
-         *         publications holds; they may publish while it runs
+         * @return 那些在变异收集嵌套出版物时持有写锁的系列；它们在运行期间可能会发布。
          */
         private ConcurrentBarSeries[] nestedPublicationLeases() {
             return nestedPublicationSink.leases;
@@ -188,9 +184,7 @@ public class BaseBar implements Bar {
     }
 
     /**
-     * A weak identity registration stores one series and all of its retained
-     * indexes. Shared bars use registrations as both weak map keys and values,
-     * avoiding a separate identity-key allocation.
+     * 一个弱的身份注册可以存储一个序列及其所有保留的索引。共享的 K 线将注册作为弱映射键和值，避免了单独分配身份键。
      */
     private static final class RetainingSeriesRegistration extends WeakReference<BaseBarSeries> {
 
@@ -262,72 +256,61 @@ public class BaseBar implements Bar {
         }
     }
 
-    /** The time period (e.g. 1 day, 15 min, etc.) of the bar. */
+    /** K 线周期，例如 1 天或 15 分钟。 */
     private final Duration timePeriod;
 
-    /** The begin time of the bar period (in UTC). */
+    /** K 线周期的起始时间（UTC）。 */
     private final Instant beginTime;
 
-    /** The end time of the bar period (in UTC). */
+    /** K 线周期的结束时间（UTC）。 */
     private final Instant endTime;
 
-    /** The open price of the bar period. */
+    /** 该周期的开盘价。 */
     private Num openPrice;
 
-    /** The high price of the bar period. */
+    /** 该周期的最高价。 */
     private Num highPrice;
 
-    /** The low price of the bar period. */
+    /** 该周期的最低价。 */
     private Num lowPrice;
 
-    /** The close price of the bar period. */
+    /** 该周期的收盘价。 */
     private Num closePrice;
 
-    /** The total traded volume of the bar period. */
+    /** 该周期的总成交量。 */
     private Num volume;
 
-    /** The total traded amount of the bar period. */
+    /** 该周期的总成交额。 */
     private Num amount;
 
-    /** The number of trades of the bar period. */
+    /** 该周期的成交笔数。 */
     private long trades;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
      * <ul>
-     * <li>If {@link #timePeriod} is not provided, it will be calculated as
-     * {@link #endTime} - {@link #beginTime}.
-     * <li>If {@link #beginTime} is not provided, it will be calculated as
-     * {@link #endTime} - {@link #timePeriod}.
-     * <li>If {@link #endTime} is not provided, it will be calculated as
-     * {@link #beginTime} + {@link #timePeriod}.
+     * <li>如果未提供 {@link #timePeriod}，则将其计算为 {@link #endTime} - {@link #beginTime}。
+     * <li>如果未提供 {@link #beginTime}，则将其计算为 {@link #endTime} - {@link #timePeriod}。
+     * <li>如果未提供 {@link #endTime}，则将其计算为 {@link #beginTime} + {@link #timePeriod}。
      * </ul>
      *
-     * @param timePeriod the time period (optional if beginTime and endTime is
-     *                   given)
-     * @param beginTime  the begin time of the bar period (in UTC) (optional if
-     *                   endTime is given)
-     * @param endTime    the end time of the bar period (in UTC) (optional if
-     *                   beginTime is given)
-     * @param openPrice  the open price of the bar period
-     * @param highPrice  the highest price of the bar period
-     * @param lowPrice   the lowest price of the bar period
-     * @param closePrice the close price of the bar period
-     * @param volume     the total traded volume of the bar period
-     * @param amount     the total traded amount of the bar period
-     * @param trades     the number of trades of the bar period
-     * @throws NullPointerException     if given or calculated {@link #timePeriod},
-     *                                  {@link #beginTime} or {@link #endTime}
-     *                                  values are {@code null}
-     * @throws IllegalArgumentException if the calculated timePeriod between the
-     *                                  provided beginTime and endTime does not
-     *                                  match the provided timePeriod, if the high
-     *                                  price is below the low price, the open
-     *                                  price, or the close price, if the low price
-     *                                  is above the open price or the close price,
-     *                                  if volume or amount is negative, or if the
-     *                                  number of trades is negative
+     * @param timePeriod 时间区间（如果给定了 beginTime 和 endTime 则可选）
+     * @param beginTime  K 线周期的开始时间（以 UTC 表示）（如果指定了 endTime，则此为可选字段）
+     * @param endTime    K 线周期结束时间（以 UTC 表示）（如果指定了 beginTime，则此项为可选）
+     * @param openPrice  该周期的开盘价
+     * @param highPrice  该 K 线周期的最高价
+     * @param lowPrice   该 K 线周期的最低价
+     * @param closePrice 该周期的收盘价
+     * @param volume     该周期的总成交量
+     * @param amount     该 K 线期间的总交易金额。
+     * @param trades     该周期的成交笔数
+     * @throws NullPointerException     如果给定或计算出的
+     *                                  {@link #timePeriod}、{@link #beginTime} 或
+     *                                  {@link #endTime} 值为 {@code null}
+     * @throws IllegalArgumentException 如果计算出的 timePeriod 与提供的 beginTime 和 endTime
+     *                                  之间的差值不等于提供的
+     *                                  timePeriod，如果最高价低于最低价、开盘价或收盘价，如果最低价高于开盘价或收盘价，如果成交量或数量为负数，或者如果交易数量为负数，
      */
     public BaseBar(Duration timePeriod, Instant beginTime, Instant endTime, Num openPrice, Num highPrice, Num lowPrice,
             Num closePrice, Num volume, Num amount, long trades) {
@@ -349,15 +332,13 @@ public class BaseBar implements Bar {
     }
 
     /**
-     * Validates the OHLC invariant: for every non-null price pair, the high price
-     * must be greater than or equal to both the open and the close price, and the
-     * low price must be less than or equal to both the open and the close price.
+     * 验证 OHLC 不变性：对于每一对非空价格数据，最高价必须大于或等于开盘价和收盘价，最低价必须小于或等于开盘价和收盘价。
      *
-     * @param openPrice  the open price, may be {@code null}
-     * @param highPrice  the high price, may be {@code null}
-     * @param lowPrice   the low price, may be {@code null}
-     * @param closePrice the close price, may be {@code null}
-     * @throws IllegalArgumentException if the OHLC invariant is violated
+     * @param openPrice  开盘价，可能为 {@code null}
+     * @param highPrice  最高价，可能为 {@code null}
+     * @param lowPrice   低价格，可能为 {@code null}
+     * @param closePrice 收盘价，可能为 {@code null}
+     * @throws IllegalArgumentException 如果 OHLC 不变性被违反
      */
     private static void validatePrices(Num openPrice, Num highPrice, Num lowPrice, Num closePrice) {
         if (highPrice != null && lowPrice != null && highPrice.isLessThan(lowPrice)) {
@@ -383,12 +364,9 @@ public class BaseBar implements Bar {
     }
 
     /**
-     * Validated constructor input. {@link #of} resolves the time span and the
-     * canonical constructor enforces the price, volume, amount and trade
-     * invariants, so an invalid bar is rejected while the arguments of
-     * {@code this(...)} are evaluated, before any {@code BaseBar} instance exists.
-     * A failed construction therefore never leaves a partially initialized bar for
-     * a subclass (or its finalizer) to observe.
+     * 已验证的构造方法输入。{@link #of} 定义了时间跨度，而规范构造方法则强制要求价格、成交量、数量和交易数量等属性保持不变，因此无效的 K
+     * 线会被拒绝。而在 {@code this(...)} 的参数被评估之前，{@code BaseBar} 的实例尚未出现。
+     * 因此，失败的构建永远不会留下一个部分初始化的 K 线，供子类（或其终结器）观察。
      */
     private record BarValues(Duration timePeriod, Instant beginTime, Instant endTime, Num openPrice, Num highPrice,
             Num lowPrice, Num closePrice, Num volume, Num amount, long trades) {
@@ -591,9 +569,8 @@ public class BaseBar implements Bar {
      * {@inheritDoc}
      *
      * <p>
-     * Called directly on a bar retained by {@link ConcurrentBarSeries} instances,
-     * this takes their write locks before any field changes; see
-     * {@link #addPrice(Num)}.
+     * 直接调用由 {@link ConcurrentBarSeries} 实例保留的 K 线，这会在任何字段发生变化之前获取它们的写锁；请参阅
+     * {@link #addPrice(Num)}。
      */
     @Override
     public void addTrade(Num tradeVolume, Num tradePrice) {
@@ -652,8 +629,8 @@ public class BaseBar implements Bar {
     private RetainedBarMutationPublication completeDeferredMutation(final MutationState previousState,
             final MutationState deferredState, final BaseBarSeries origin, final Throwable failure) {
         final boolean nestedMutation = previousState != null && previousState.defersNestedPublication();
-        // Subclass overrides and partial failures may mutate without publishing.
-        // Match the originating series' fallback for every retaining series.
+        // 子类覆盖和部分失败可能在不发布的情况下发生变化。
+        // 为每个保留的系列匹配原始系列的备用方案。
         final int publicationCount = Math.max(1, deferredState.publicationCount);
         final RetainedBarMutationPublication primaryPublication = captureRetainedBarMutation(publicationCount, origin,
                 deferredState.leases, failure);
@@ -684,9 +661,7 @@ public class BaseBar implements Bar {
     }
 
     /**
-     * Applies the common OHLCV update for a trade without publishing its retained
-     * bar mutation. Subclasses that add trade fields call this before publishing
-     * their complete update.
+     * 对交易应用常见的 OHLCV 更新，而不发布其保留的 K 线变化。添加交易字段的子类在发布完整更新之前会调用此操作。
      */
     @SuppressFBWarnings(value = "AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE", justification = "BaseBar mutators are intentionally mutable; concurrent callers must synchronize at the series boundary.")
     final void applyTrade(Num tradeVolume, Num tradePrice) {
@@ -715,8 +690,7 @@ public class BaseBar implements Bar {
             amount = amount.plus(tradeVolume.multipliedBy(tradePrice));
             trades++;
         } catch (RuntimeException | Error failure) {
-            // A price hook can change OHLC before throwing. Restore the enclosing
-            // scope first so direct and nested calls publish through its sink.
+            // 在抛出之前，价格钩子可以更改 OHLC。首先恢复包围的作用域，以便直接和嵌套的调用通过其接收器进行发布。
             publishRetainedBarMutationAfterFailure(failure);
             throw failure;
         }
@@ -733,32 +707,21 @@ public class BaseBar implements Bar {
     }
 
     /**
-     * Adds a price to the bar, folding the existing open and close prices into
-     * freshly initialized extrema so the OHLC invariant survives every mutation
-     * path.
+     * 将价格添加到 K 线中，将现有的开盘价和收盘价合并到新初始化的极值中，以确保 OHLC 属性在每次突变路径中保持不变。
      *
      * <p>
-     * Called directly on a bar retained by {@link ConcurrentBarSeries} instances,
-     * this takes each series' write lock before any field changes and publishes the
-     * mutation to those series before releasing the locks. A reader holding a
-     * series read lock therefore never sees the new values under the previous
-     * history revision, and the call waits for such readers to finish. The locks
-     * are taken in series creation order and the call never waits for one while
-     * holding another, so concurrent mutations of a bar shared by several series
-     * cannot deadlock each other. Calls made through a series, inside
-     * {@link ConcurrentBarSeries#withWriteLock(Runnable)} or from another bar
-     * mutation take no further locks: the enclosing operation already serializes
-     * its series and publishes the others after the outermost lease is released.
-     * Bars retained only by {@link BaseBarSeries} instances, or by no series, take
-     * no locks.
+     * 直接调用了由 {@link ConcurrentBarSeries} 实例保留的 K
+     * 线，在修改任何字段之前，会先获取每个序列的写锁，并在释放锁之前将变更信息发布给这些序列。
+     * 持有系列读取锁的读者因此永远无法看到在之前的歷史修订版本下的新值，而调用操作则等待这些读者完成操作。
+     * 锁的获取按照序列创建的顺序进行，调用一个锁时不会等待另一个锁，因此多个序列共享的 K 线在并发状态下进行突变时，不会互相造成死锁。 在
+     * {@link ConcurrentBarSeries#withWriteLock(Runnable)} 内或另一根 K
+     * 线突变中进行的调用不会进一步锁定：包含的操作已经对其系列进行了序列化，并在最外层的租约释放后发布其他系列。 仅由
+     * {@link BaseBarSeries} 实例保留的 K 线，或者没有系列保留的 K 线，不会占用锁资源。
      *
      * <p>
-     * The guarantee covers the series retaining the bar when the locks are taken. A
-     * series that starts retaining it afterwards, and the series of a companion bar
-     * that a subclass also changes, are published only after the locks are
-     * released: waiting for their locks meanwhile could deadlock with a mutation
-     * that holds them. Their readers can therefore see the bar mid-update. A
-     * companion bar is not locked or changed atomically with this one.
+     * 该保证涵盖在锁定状态下仍保留该 K 线的系列。 一个系列在之后开始保留它，而一个伴随的 K
+     * 线序列，以及一个子类也发生变化，这些在锁被释放后才会被公布：在此期间，等待它们的锁可能会与一个持有它们的突变导致死锁。 因此，读者可以在更新过程中看到该
+     * K 线。 另一根 K 线没有锁定，也没有被原子化地更改。
      */
     @Override
     public void addPrice(Num price) {
@@ -810,16 +773,13 @@ public class BaseBar implements Bar {
     }
 
     /**
-     * Validates the deserialized state so serialized bars written by external or
-     * legacy callers are verified against domain invariants (time attributes, OHLC
-     * invariants, non-negative volume/amount/trades) upon deserialization.
+     * 验证反序列化状态，确保由外部或旧版本调用者编写的序列化 K 线、指标和索引在反序列化过程中符合领域不变量（时间属性、OHLC
+     * 不变量、非负成交量/金额/交易数量）。
      *
-     * @param stream the object stream
-     * @throws IOException            if deserialization fails
-     * @throws ClassNotFoundException if a serialized class is unavailable
-     * @throws InvalidObjectException if any serialized field violates domain
-     *                                invariants or OHLC numeric implementations
-     *                                cannot be compared
+     * @param stream 对象流
+     * @throws IOException            如果反序列化失败
+     * @throws ClassNotFoundException 如果序列化类不可用
+     * @throws InvalidObjectException 如果任何序列化字段违反了领域不变量，或者 OHLC 数值实现无法进行比较
      */
     private void readObject(ObjectInputStream stream) throws IOException, ClassNotFoundException {
         stream.defaultReadObject();
@@ -853,21 +813,15 @@ public class BaseBar implements Bar {
     }
 
     /**
-     * Starts a direct mutation of this bar by taking the write lock of every
-     * {@link ConcurrentBarSeries} retaining it before any field changes, so the
-     * mutation and its history revisions become visible to readers of those series
-     * together. Takes nothing when a series operation, an enclosing
-     * {@link ConcurrentBarSeries#withWriteLock(Runnable)} lease or another bar
-     * mutation on this thread already scopes the mutation, and for bars retained
-     * only by {@link BaseBarSeries} instances or by no series.
+     * 通过锁定所有 {@link ConcurrentBarSeries} 的写锁来直接修改当前条目的内容，这样修改过程及其历史版本就会对阅读这些序列的人可见。
+     * 当进行一系列操作时，如果某个封闭 {@link ConcurrentBarSeries#withWriteLock(Runnable)}
+     * 租赁或此线程上的其他 K 线突变已经涵盖了该突变，则不会采取任何行动；而对于仅由 {@link BaseBarSeries} 实例或没有系列操作的 K
+     * 线，则不会采取任何行动。
      *
      * <p>
-     * A series that starts retaining the bar before the locks are held is locked
-     * too. One that starts afterwards is published only after the locks are
-     * released, like the series of any other bar the mutation changes.
+     * 在锁定时开始保留该 K 线的系列，也会被锁定。而在之后开始保留的系列，则只有在锁定时释放后才会被发布，就像其他 K 线的系列一样，其状态会发生变化。
      *
-     * @return the scope to pass to {@link #endDirectMutation}, or {@code null} if
-     *         no lock was taken
+     * @return 传递给 {@link #endDirectMutation} 的范围，如果未采取锁定措施，则传递给 {@code null}
      */
     final MutationState beginDirectMutation() {
         if (MUTATION_STATE.get() != null || ConcurrentBarSeries.isDeferringRetainedMutationCallbacks()) {
@@ -888,15 +842,10 @@ public class BaseBar implements Bar {
     }
 
     /**
-     * Ends a direct mutation. Publishes to the series whose locks the mutation
-     * holds before releasing them, and to every other series after: waiting for
-     * another series' lock while holding these could deadlock with a mutation that
-     * holds it.
+     * 终止直接突变。将突变所持有的锁发布到该系列中，并在释放之前发布到其他所有系列中；在等待另一个系列的锁时，持有这些锁可能会导致与持有该锁的突变发生死锁。
      *
-     * @param scope   the scope returned by {@link #beginDirectMutation()}
-     * @param failure the failure the mutation ended with, or {@code null}; it is
-     *                thrown after publication, with publication failures suppressed
-     *                into it
+     * @param scope   {@link #beginDirectMutation()} 返回的范围
+     * @param failure 该突变的失败以 {@code null} 结束；在发布后会被丢弃，发布失败的情况会被合并到其中
      */
     final void endDirectMutation(final MutationState scope, final Throwable failure) {
         if (scope == null) {
@@ -913,12 +862,8 @@ public class BaseBar implements Bar {
     }
 
     /**
-     * Takes every lock without awaiting one while holding another, so concurrent
-     * mutations of a bar shared by several series cannot wait on each other in a
-     * cycle. On contention all locks are released, the contended one is awaited and
-     * acquisition starts over. Beginning with the first lock in creation order
-     * makes competing mutations queue on the same lock, so one of them always
-     * proceeds.
+     * 在持有另一个锁的情况下，会立即获取当前锁；因此，多个序列共享的 K
+     * 线在并发时发生的突变无法在循环中等待对方。在争用状态下，所有锁都会被释放，然后等待正在争用的锁，获取过程重新开始。按照创建顺序的第一个锁开始，使得竞争中的突变在同一锁上排队，这样总能有一个突变能够继续下去。
      */
     private static void acquireWriteLeases(final ConcurrentBarSeries[] series) {
         while (true) {
@@ -953,8 +898,7 @@ public class BaseBar implements Bar {
     }
 
     /**
-     * @return whether a concurrent series that is not in {@code leases} retains
-     *         this bar
+     * @return 无论是不在 {@code leases} 中的同时进行的交易序列，是否保留此 K 线；
      */
     private boolean isRetainedByUnleasedConcurrentSeries(final ConcurrentBarSeries[] leases) {
         synchronized (this) {
@@ -972,10 +916,8 @@ public class BaseBar implements Bar {
     }
 
     /**
-     * Snapshots the concurrent series retaining this bar in lock order. The bar
-     * monitor is held only for the snapshot: series operations take their write
-     * lock before this monitor, so locking a series while holding it would invert
-     * that order.
+     * 快照保留了当前并发的系列，并以锁定顺序保存此根 K 线。根 K
+     * 线监控仅用于快照操作：系列操作在访问此监控之前会获取写锁，因此在保持锁定状态下锁定一个系列会破坏这种顺序。
      */
     private ConcurrentBarSeries[] concurrentRetainingSeries() {
         synchronized (this) {
@@ -1043,11 +985,7 @@ public class BaseBar implements Bar {
                 }
             }
         }
-        // The originating series and the leased series hold their write locks for
-        // the full mutation: publish their revisions before unlock. Waiting for any
-        // other series' lock here could deadlock with a mutation that holds it, so
-        // those callbacks stay with the publication for the caller to run after
-        // release.
+        // 原始系列和租赁系列在完整变更期间会保持写锁状态：在解锁之前会发布它们的修订版本。等待其他系列在此处的锁可能会与持有该锁的变更操作产生死锁，因此这些回调会在释放后留在发布函数中，供调用者调用。
         Throwable publicationFailure = failure;
         if (origin != null || leases.length > 0) {
             final Iterator<RetainedSeriesMutation> iterator = mutations.iterator();

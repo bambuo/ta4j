@@ -212,10 +212,7 @@ class ProminenceSwingDetectorTest {
         }
 
         private void armDetectorScope() {
-            // Only the detector's own observation scopes re-arm a persistent
-            // mutation (through any series view), so each detection attempt sees exactly
-            // one change while
-            // the indicator graph's internal reads stay stable.
+            // 只有探测器自身的观测范围能够重新激活持续存在的突变（通过任何系列视图），因此每次检测尝试只会看到一次变化，而指标图的内部读数则保持稳定。
             if (StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE)
                     .walk(frames -> frames
                             .dropWhile(frame -> BarSeries.class.isAssignableFrom(frame.getDeclaringClass()))
@@ -236,7 +233,7 @@ class ProminenceSwingDetectorTest {
             if (index == triggerIndex && mutation != null && armed && readScopeDepth == 0) {
                 Runnable action = mutation;
                 if (persistentMutation) {
-                    // Re-armed by the next read scope: one mutation per attempt.
+                    // 在下一个读取范围内重新启用触发器，确保每次尝试只修改一次数据。
                     armed = false;
                 } else {
                     mutation = null;

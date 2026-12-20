@@ -13,27 +13,25 @@ import org.ta4j.core.indicators.helpers.VolumeIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Bill Williams Market Facilitation Index (BW MFI).
+ * 比尔·威廉姆斯市场促进指数（BW MFI）。
  * <p>
- * The Bill Williams Market Facilitation Index measures price movement per unit
- * of volume:
+ * 比尔·威廉姆斯市场催化指数衡量的是每单位成交量的价格变动：
  *
  * <pre>
  * BW MFI = (high - low) / volume
  * </pre>
  *
- * This is different from the Money Flow Index ("MFI") oscillator.
+ * 这与资金流量指数（“MFI”）振荡器不同。
  * <p>
- * Undefined inputs (NaN) and zero volume produce {@code NaN}.
+ * 未定义的输入（NaN）和零成交量会产生 {@code NaN}。
  * <p>
- * Interaction note: Bill Williams often interprets BW MFI together with bar
- * volume change classes ("green", "fade", "fake", "squat") while analyzing
- * alligator/fractal setups.
+ * 互动提示：比尔·威廉姆斯在分析鳄鱼/分形形态时，通常会将 BW MFI 与 K
+ * 线成交量变化类别（“绿色”、“褪色”、“虚假”、“蹲姿”）结合起来进行解读。
  *
  * @see org.ta4j.core.indicators.volume.MoneyFlowIndexIndicator
  * @see <a href=
  *      "https://www.investopedia.com/terms/m/marketfacilitationindex.asp">Investopedia:
- *      Market Facilitation Index</a>
+ *      市场便利指数</a>
  * @since 0.22.3
  */
 public class MarketFacilitationIndexIndicator extends CachedIndicator<Num> {
@@ -43,13 +41,12 @@ public class MarketFacilitationIndexIndicator extends CachedIndicator<Num> {
     private final Indicator<Num> volume;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param highPrice high-price indicator
-     * @param lowPrice  low-price indicator
-     * @param volume    volume indicator
-     * @throws IllegalArgumentException when any indicator is null or when
-     *                                  indicators do not share the same series
+     * @param highPrice 高价指标
+     * @param lowPrice  低价格指标
+     * @param volume    成交量指标
+     * @throws IllegalArgumentException 当任何指标为 null 时，或者当指标不属于同一系列时
      * @since 0.22.3
      */
     public MarketFacilitationIndexIndicator(Indicator<Num> highPrice, Indicator<Num> lowPrice, Indicator<Num> volume) {
@@ -62,9 +59,9 @@ public class MarketFacilitationIndexIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor using bar high/low/volume values.
+     * 构造方法使用 K 线的高位/低位/成交量值。
      *
-     * @param series the series
+     * @param series 序列
      * @since 0.22.3
      */
     public MarketFacilitationIndexIndicator(BarSeries series) {

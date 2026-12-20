@@ -186,12 +186,10 @@ class ElliottResearchTraceTest {
         assertTrue(forward.stream().allMatch(version -> version.startsWith(key + "@")), forward.toString());
         assertEquals(forward.get(0), forward.get(1));
         assertNotEquals(forward.get(0), forward.get(2));
-        // Identical evidence names the same version whatever the file or emission
-        // order.
+        // 相同的证据无论文件或发射顺序如何，都指向相同的版本。
         assertEquals(forward.get(0), reverse.get(1));
         assertEquals(forward.get(2), reverse.get(0));
-        // The shared helper relation records reuse names exactly the version the
-        // trace writes.
+        // 共享的辅助关系记录会完全重用追踪程序所写入的版本名称。
         assertEquals(forward.get(0), ElliottResearchTrace.candidateVersion(first, passing));
         assertEquals(forward.get(2), ElliottResearchTrace.candidateVersion(first, failing));
     }
@@ -310,8 +308,7 @@ class ElliottResearchTraceTest {
         assertFalse(partial.complete());
         assertEquals(recordCount - 1, partial.records().size());
 
-        // Only an unterminated final line counts as a partial write; a terminated
-        // corrupt line is corruption.
+        // 只有未结束的最终行才算为部分完成；已结束但已损坏的行则属于损坏。
         final Path terminatedTail = directory.resolve("terminated-tail.jsonl");
         Files.writeString(terminatedTail, String.join("\n", partialLines) + "\n{\"dataset\":\n",
                 StandardCharsets.UTF_8);
@@ -320,8 +317,7 @@ class ElliottResearchTraceTest {
         assertTrue(terminatedError.getMessage().contains("line " + (partialLines.size() + 1)),
                 terminatedError.getMessage());
 
-        // The retention filter bounds kept records without changing validation or the
-        // footer count.
+        // 保留过滤器限制不会更改验证或页脚计数，仅保留符合条件的记录。
         final ElliottResearchTrace.TraceFile firstOnly = ElliottResearchTrace.read(file,
                 record -> record.get("asOfIndex").getAsInt() == 0);
         assertTrue(firstOnly.complete());
@@ -355,8 +351,7 @@ class ElliottResearchTraceTest {
                 () -> ElliottResearchTrace.read(wrongCount));
         assertTrue(countError.getMessage().contains("line " + lines.size()), countError.getMessage());
 
-        // A partial write is tolerated only before the footer; after it the
-        // trace is corrupt, not complete.
+        // 仅在页脚之前允许部分写入；之后，如果痕迹损坏，则视为未完成。
         final Path tailAfterFooter = directory.resolve("tail-after-footer.jsonl");
         Files.writeString(tailAfterFooter, String.join("\n", lines) + "\n{\"dataset\":", StandardCharsets.UTF_8);
         final IllegalArgumentException tailError = assertThrows(IllegalArgumentException.class,
@@ -391,7 +386,7 @@ class ElliottResearchTraceTest {
                     assertTrue(error.getMessage().contains("do not match header dataset=BTC, nullBlockLength="),
                             error.getMessage());
                     if (!"dataset".equals(field)) {
-                        // An out-of-range integer must not wrap back to the header's int.
+                        // 超出范围的整数不得重新回到头标的 int 中。
                         foreign.addProperty(field, original.get(field).getAsLong() + (1L << 32));
                         final IllegalArgumentException overflow = assertMalformedAtLine(lines, foreign, index + 1,
                                 field);
@@ -408,7 +403,7 @@ class ElliottResearchTraceTest {
         for (final boolean selectedNull : List.of(false, true)) {
             final Path file = coordinateTrace("header-" + selectedNull + ".jsonl", selectedNull);
             final List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
-            // Header validation also applies when there are no observations to retain.
+            // 即使没有需要保留的观测数据，标题验证仍然适用。
             final List<String> emptyLines = List.of(lines.get(0), "{\"complete\":true,\"records\":0}");
             final JsonObject original = JsonParser.parseString(lines.get(0)).getAsJsonObject();
             for (final String field : List.of("dataset", "traceMode", "nullBlockLength", "nullMemberIndex")) {
@@ -567,8 +562,8 @@ class ElliottResearchTraceTest {
 
     @Test
     public void recordLinesMissingWrittenFieldsAreRejectedWithLocation() throws Exception {
-        // Regression: any object with a "kind" member counted as an observation,
-        // so a hand-edited line matched the footer count and fed inspection.
+        // 回归：任何具有“kind”成员的对象都被计为观测值，
+        // 因此，一条手工编辑的线条与页脚计数匹配，并用于检查。
         final Path file = directory.resolve("BTC.real.jsonl");
         traceEvaluation(file, buildSeries(24), 0, 19);
         final List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
@@ -592,8 +587,8 @@ class ElliottResearchTraceTest {
         alternative.remove("labels");
         assertMalformedAtLine2(lines, alternative, "labels");
 
-        // Regression: nested entries were unchecked, so a malformed candidate or rule
-        // crashed inspection instead of reporting the corrupt line.
+        // 回归分析：嵌套条目未被勾选，因此是一个有缺陷的候选规则或规则
+        // 进行了检查，但没有报告有问题的行。
         final JsonObject nested = lines.stream()
                 .skip(1)
                 .map(line -> JsonParser.parseString(line).getAsJsonObject())
@@ -1241,7 +1236,7 @@ class ElliottResearchTraceTest {
                     case "missing-end-pivot" -> damaged.getAsJsonArray("pivots").remove(2);
                     default -> throw new AssertionError(mutation);
                     }
-                    // Keep the label self-consistent: bounds must be valid independently.
+                    // 保持标签的一致性：边界必须独立有效。
                     damaged.add("labels", labelArray("forming:BULLISH:" + damaged.get("formingStartBarIndex").getAsInt()
                             + "-" + damaged.get("formingEndBarIndex").getAsInt()));
                     assertMalformedAtLine(lines, damaged, i + 1, "forming");
@@ -1257,7 +1252,7 @@ class ElliottResearchTraceTest {
             final JsonObject differentExplanation = invalidated.deepCopy();
             differentExplanation.addProperty("explanation", "different captured reason");
             assertMalformedAtLine(lines, differentExplanation, line, "labels");
-            // The model requires non-null text, not a new prose grammar or nonblankness.
+            // 该模型需要非空文本，而不是新的散文语法或非空值。
             final JsonObject emptyExplanation = invalidated.deepCopy();
             emptyExplanation.addProperty("explanation", "");
             emptyExplanation.add("labels", labelArray("invalidated:"));
@@ -1418,8 +1413,7 @@ class ElliottResearchTraceTest {
                 }
             }
             assertTrue(partialOverlap, "the stream includes a nontrivial COMPLETE-to-AMBIGUOUS overlap");
-            // Every Jaccard numerator/denominator survived the bijection. The reader
-            // must reject the stream nonetheless, even when retaining no records.
+            // 每个 Jaccard 分子/分母都通过了双射映射。尽管如此，读者仍然必须拒绝该流，即使不保留任何记录也是如此。
             assertMalformedAtLine(changed, forged.getFirst(), 2, "labels");
         }
     }
@@ -1465,7 +1459,7 @@ class ElliottResearchTraceTest {
                     while (pivots.size() > length) {
                         pivots.remove(pivots.size() - 1);
                     }
-                    // Confirmation order is not pivot order; every pivot is causal.
+                    // 确认订单不是旋转订单；每个旋转订单都是因果性的。
                     pivots.get(0)
                             .getAsJsonObject()
                             .addProperty("confirmationIndex", record.get("asOfIndex").getAsInt());
@@ -1848,7 +1842,7 @@ class ElliottResearchTraceTest {
         return new TopologyCandidate(TopologyGrammar.MOTIVE_5, WaveDirection.BULLISH, alternating(prices));
     }
 
-    /** Status and evidence tallies rebuilt from trace records. */
+    /** 状态和证据从跟踪记录中重新构建。 */
     private static final class Counts {
         private long evaluations;
         private long complete;

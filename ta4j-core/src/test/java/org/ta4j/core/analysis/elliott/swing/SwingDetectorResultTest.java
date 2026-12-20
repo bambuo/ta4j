@@ -89,10 +89,7 @@ class SwingDetectorResultTest {
 
     @Test
     void rejectsDisconnectedSwingChain() {
-        // The pivot-chain derivation only inspects the first swing's origin and
-        // each swing's destination, so a disconnected pair would pass the
-        // consistency equality even though the second swing cannot follow the
-        // first or be reconstructed from those pivots.
+        // 枢轴链推导仅检查了第一个波段的起点和每个波段的终点，因此即使第二波段无法跟随第一个波段或无法从这些枢轴点重建，一个不连通的配对仍然能通过一致性等式。
         List<ElliottSwing> swings = List.of(swing(1, 2, 100, 110), swing(5, 6, 210, 200));
         List<SwingPivot> derived = List.of(pivot(1, 100, SwingPivotType.LOW), pivot(2, 110, SwingPivotType.HIGH),
                 pivot(6, 200, SwingPivotType.LOW));

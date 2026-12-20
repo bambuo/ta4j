@@ -4,10 +4,7 @@
 package org.ta4j.acceleration;
 
 /**
- * Reports a native lane failure: library load, device probe, chunk evaluation,
- * or a malformed sample vector. The core maps these to provider quarantine and
- * scalar fallback; the message always names the backend first so quarantines
- * stay attributable.
+ * 报告了本地通道故障：库加载、设备探测、块评估或格式错误的样本向量。核心将这些故障映射到提供者隔离和标量回退机制；消息总是以后端名称开头，因此隔离情况会保持可识别。
  *
  * @since 0.29.1
  */

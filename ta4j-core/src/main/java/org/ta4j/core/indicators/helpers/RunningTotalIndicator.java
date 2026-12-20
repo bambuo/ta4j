@@ -13,7 +13,7 @@ import org.ta4j.core.num.DecimalNum;
 import org.ta4j.core.num.Num;
 
 /**
- * Running Total aka Cumulative Sum indicator
+ * 累计总和指标
  *
  * @see <a href=
  *      "https://en.wikipedia.org/wiki/Running_total">https://en.wikipedia.org/wiki/Running_total</a>
@@ -54,20 +54,15 @@ public class RunningTotalIndicator extends CachedIndicator<Num> {
                 && snapshot.earliestChangedIndex() == snapshot.endIndex()
                 && snapshot.removedThroughIndex() == previous.removedThroughIndex()
                 && snapshot.maximumBarCount() == previous.maximumBarCount();
-        // Revision equality alone does not capture window eviction: a constrained
-        // series can advance removedThroughIndex/beginIndex without bumping the
-        // history revision, which would keep a partial sum that still includes
-        // the evicted bar. Treat the sum as unchanged only when the complete
-        // snapshot state matches.
+        // 仅通过修订平等性并不能捕捉窗口淘汰的情况：一个受限的序列可以在不破坏历史修订的情况下推进
+        // removedThroughIndex/beginIndex，这样仍然可以保留包含被淘汰条目的部分总和。只有当完整的快照状态一致时，才将总和视为未改变。
         final boolean unchanged = snapshot.revision() == previous.revision()
                 && snapshot.endIndex() == previous.endIndex()
                 && snapshot.earliestChangedIndex() == previous.earliestChangedIndex()
                 && snapshot.removedThroughIndex() == previous.removedThroughIndex()
                 && snapshot.maximumBarCount() == previous.maximumBarCount();
-        // serial access can benefit from previous partial sums
-        // which saves a lot of CPU work for very long barCounts.
-        // A partial sum remains valid as long as the series is unchanged or has
-        // only been appended to, because neither change alters previous values.
+        // 串行访问可以从之前的部分求和中受益，这大大节省了 CPU 的工作时间，尤其是在 barCounts 这么长的过程中。
+        // 只要序列保持不变或仅进行了追加操作，部分和仍然有效，因为这两种变化都不会改变之前的值。
         final boolean partialSumUsable = partial != null && partial.index() == index - 1
                 && partial.index() >= Math.max(0, series.getBeginIndex()) && (unchanged || appendOnly);
         if (partialSumUsable && Num.isFinite(partial.sum())) {
@@ -182,10 +177,9 @@ public class RunningTotalIndicator extends CachedIndicator<Num> {
         final BarSeries series = getBarSeries();
         Num sum = series.numFactory().zero();
         final int beginIndex = series.getBeginIndex();
-        // Below beginIndex the series clamps reads to the first remaining bar,
-        // so the legacy 0-anchored window is preserved (existing contract).
-        // At/above beginIndex the window is anchored at beginIndex so that
-        // getValue(beginIndex) equals the front bar's value, not barCount times it.
+        // 在 beginIndex 以下，序列的锁定范围一直持续到第一个剩余的 K 线，因此保留了传统的以 0 为基准的窗口结构（现有合约）。
+        // 在 beginIndex 窗口中，该窗口被固定在 beginIndex 位置，使得 getValue（beginIndex）等于前导栏的值，而不是
+        // barCount 倍的那个数值。
         final int firstInWindow = index < beginIndex ? Math.max(0, index - barCount + 1)
                 : Math.max(Math.max(0, beginIndex), index - barCount + 1);
         for (int i = firstInWindow; i <= index; i++) {

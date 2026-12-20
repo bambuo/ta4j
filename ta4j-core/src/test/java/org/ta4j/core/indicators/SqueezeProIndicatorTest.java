@@ -519,7 +519,7 @@ public class SqueezeProIndicatorTest extends AbstractIndicatorTest<Indicator<Num
         Map<LocalDate, Integer> indexByDate = new HashMap<>();
 
         try (BufferedReader reader = new BufferedReader(new StringReader(csv))) {
-            String line = reader.readLine(); // header
+            String line = reader.readLine(); // 标题
             if (line == null) {
                 throw new IllegalArgumentException("Empty CSV test dataset: " + seriesName);
             }

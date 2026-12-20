@@ -1,72 +1,32 @@
-# Codex correctness watch
+# 代码正确性检查
 
-The PR event workflow sends only the action, PR number and head SHA. The
-worker confirms those fields against GitHub metadata before reviewing a bounded
-slice. The first-time contributor approval setting can delay fork events.
-Weekly reconciliation checks GitHub metadata and advances up to three changed
-or unfinished PRs. It reserves the first slot for the oldest merged PR without
-a checkpoint, ordered by merge time, not by its latest activity. Missing
-events, merge conflicts and old checkpoints can wait for reconciliation.
-PR metadata changes alone do not reach Codex.
+PR 事件工作流仅发送操作信息、PR 编号和头部 SHA 值。在审核受限制的部分之前，工作人员会将这些字段与 GitHub 元数据进行比对。首次贡献者批准设置可能会延迟分支事件的发生。
+每周核对 GitHub 元数据以及已提交但未完成的三项 PR。首先为最老的合并 PR 保留时间，该 PR 没有检查点，排序依据为合并时间，而非最新的活动记录。缺失的事件、合并冲突以及旧的检查点可以等待重新核对。
+仅 PR 元数据的变化并不传递到 Codex 中。
 
-The worker uses a fresh read-only Codex session. It does not check out or
-execute a contributor head. The publisher validates the latest head and
-checkpoint, submits only non-blocking COMMENT reviews, and limits corrective
-writes to watch-owned branches. Corrective commits must be GitHub-verified.
-Static corrections with a concrete regression test may open as draft PRs.
-The repository's Actions settings govern CI for those PRs. A later maintainer
-must review, validate and merge them.
+该工人使用了一个全新的只读版 Codex 会话。它不会检查或执行贡献者头信息。发布者会验证最新的头信息和检查点，仅提交非阻塞的 COMMENT 评论，并将纠正性提交限制为由 watch 管理的分支。纠正性提交必须经过 GitHub 验证。
+具有具体回归测试的静态修正可能会以草案形式呈现。
+仓库的“操作”设置管理了那些拉取请求中的持续集成。后续的维护者必须审查、验证并合并这些操作。
 
-The `automation/codex-watch-state` branch stores one small JSON file per PR.
-It is the coverage checkpoint, with reviewed inputs and links to published
-GitHub evidence. GitHub reviews, linked corrective PRs and thread status are
-authoritative. Patches beyond the comparison or per-file size limit stay incomplete. Unchanged oversized patches do not repeatedly invoke Codex. The state branch is public and must contain only public
-identifiers, hashes, disposition and coverage metadata. It is not tied to
-Actions artifact or cache expiry. The baseline file identifies the unfinished
-prior coverage and does not count it as reviewed.
+`automation/codex-watch-state`分支为每个 PR 存储一个小的 JSON 文件。
+这是覆盖检查点，包含已审核的输入和链接到已发布的 GitHub 证据。 GitHub 的评审记录、关联的纠正性 PR 以及主题状态都是权威的。 超出比较范围或文件大小限制的补丁将保持不完整。 未改变的超大区域不会反复触发代码集。 状态分支是公开的，并且只能包含公开的标识符、哈希值、处置和覆盖元数据。 它不依赖于动作产物或缓存到期时间。 基线文件标识了之前未完成的覆盖范围，并不将其视为已审核内容。
 
-## Prove the canary before cutover
+## 在切换之前先验证可行性
 
-Keep the existing hourly watch running. Open one maintainer-owned PR with
-two small, independent changes suitable for review, and verify the Actions
-OpenAI key has an enforced spend limit. Set
-`TA4J_CORRECTNESS_WATCH_PREVIEW_PR` to its number, then set
-`TA4J_CORRECTNESS_WATCH_MODE` to `preview`. Use a real push to trigger a review.
-This mode writes only `canary/<PR>.json` on the checkpoint branch; it cannot
-post reviews or create corrective PRs.
+保持现有的每小时监控运行。打开一个由维护者拥有的 PR，其中包含两个适合审查的微小独立变更，并验证 Actions OpenAI 键具有强制性的支出限制。将 `TA4J_CORRECTNESS_WATCH_PREVIEW_PR`设置为其数字，然后将 `TA4J_CORRECTNESS_WATCH_MODE`设置为 `preview`。使用真正的推动来触发审查。
+这种模式只会在检查点分支上写入 `canary/<PR>.json`；它无法发布评论或创建修正性的 PR。
 
-1. Record the relay and downstream worker run URLs and the signed state
-   commit. Verify `canary/<PR>.json` names that head and worker run and covers
-   both changes.
-2. Before the relay artifact expires (one day), rerun all jobs of the
-   **downstream watch** run without changing the PR head or base. Record the
-   attempt and verify the model step and publisher are skipped and the
-   checkpoint is unchanged.
-3. Push a change to one of the two files. Record the new runs and signed
-   checkpoint. Verify the checkpoint names the new head and carries forward
-   the unchanged file's coverage while updating coverage of the changed file.
+1. 记录中继和下游工作节点的运行网址以及已签名的状态提交信息。核实 `canary/<PR>.json`名称，这些名称应涵盖工作节点和下游节点的变化。
+2. 在中继构建产物到期之前（一天内），重新运行**下游监控**任务中的所有作业，无需更改 PR 头或基础版本。记录该尝试过程，并验证模型步骤和发布者已被跳过，且检查点未发生变化。
+3. 将两个文件中的内容进行合并。记录新的运行结果，并签署新的检查点。确认检查点名称能够准确反映新的头部信息，同时保留未更改文件的覆盖范围，并更新已更改文件的覆盖范围。
 
-Restore the prior mode and selector, then close the temporary PR and remove
-its branch. Retain the signed checkpoint commits as evidence. Manual PR
-preview cannot prove checkpoint recovery because it never writes state.
-Only after the live proof passes should a maintainer pause the hourly watch,
-set the mode to `active`, and remove the preview selector. To roll back active
-mode, remove the mode variable and cancel every queued or running watch run
-that could publish, including those whose publisher has not yet started.
+恢复之前的模式和选择器，然后关闭临时的 PR 并移除其分支。保留有签名的检查点提交作为证据。手动的 PR 预览无法证明检查点的恢复，因为它从不记录状态。
+只有在实时验证通过后，维护人员才应暂停每小时的监控，将模式设置为 `active`，并移除预览选择器。要回退到活动模式，需要移除模式变量，并取消所有正在排队或运行的监控任务，包括那些尚未开始执行的监控任务。
 
-## Inspect the reconciliation queue or preview one PR
+## 检查对账队列或预览一个版本控制文件
 
-In **Codex correctness watch** → **Run workflow** on `master`, select
-`reconcile_preview` and leave `pr` blank. The summary reports how many PRs
-are eligible, how many are missed merges, the oldest waiting merge, and
-which PRs the next pass would select and why. This works even with the watch
-disabled and does not start the worker, call Codex, publish, or write checkpoints.
+在 **Codex 运行监控** 中，在 `master` 上选择 **Run workflow**，并保留 `reconcile_preview` 而忽略 `pr`。该摘要会显示有多少 PR 符合资格、有多少合并被遗漏、最老的等待合并情况，以及下一次迭代将选择哪些 PR 及其原因。即使监控功能处于禁用状态，此功能仍然有效，并且不会启动工作器、调用 Codex、发布或编写检查点。
 
-For a single-PR preview, leave `reconcile_preview` off, enter the PR number,
-and leave `preview` on. Once the watch is active, a maintainer can advance
-an individual PR without waiting for the weekly pass by turning `preview`
-off. That dispatch can publish and write a checkpoint.
+在单次 PR 预览中，关闭 `reconcile_preview`，输入 PR 编号，并开启 `preview`。一旦监控处于活动状态，维护人员可以关闭 `preview`来推进单个 PR，而无需等待每周的通过时间。该调度可以发布和编写检查点。
 
-The relay summary shows whether downstream intake is disabled, limited to
-the designated canary, or active. A successful relay does not mean the
-worker reviewed or checkpointed the PR.
+该摘要显示了下游的进气是否被禁用、限制在特定范围内，还是处于激活状态。成功的传输并不意味着工人已经审核或检查了 PR。

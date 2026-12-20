@@ -17,15 +17,11 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Variable Weighted Moving Average (VWMA) indicator.
+ * 变量加权移动平均线指标。
  *
- * Variable Weighted Moving Average (VWMA) is a type of moving average where
- * each data point's weight is dynamically adjusted based on market conditions
- * or other factors such as price, volume, or volatility. This makes the VWMA a
- * powerful tool for analyzing trends in varying market conditions, offering
- * both responsiveness and stability.
+ * 变量加权移动平均线是一种移动平均线，其中每个数据点的权重会根据市场状况或其他因素（如价格、成交量或波动率）动态调整。这使得变量加权移动平均线成为分析不同市场状况中趋势的强大工具，同时具备响应能力和稳定性。
  *
- * VWMA_t = (Sum(Weight_i * Price_i)) / (Sum(Weight_i))
+ * VWMA_t = (Weight_i * Price_i 之和) / (Weight_i 之和)
  *
  */
 public class VWMAIndicator extends CachedIndicator<Num> {
@@ -36,22 +32,21 @@ public class VWMAIndicator extends CachedIndicator<Num> {
     private final transient Indicator<Num> volumeWeightedIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator price based indicator
-     * @param barCount       the time frame
+     * @param priceIndicator 基于价格的指标
+     * @param barCount       计算周期
      */
     public VWMAIndicator(Indicator<Num> priceIndicator, int barCount) {
         this(defaultConfig(priceIndicator, barCount));
     }
 
     /**
-     * Constructor using the default SMA averaging strategy with explicit price and
-     * volume inputs.
+     * 构造过程使用默认的 SMA 平均策略，并明确输入了价格和成交量数据。
      *
-     * @param priceIndicator  price based indicator
-     * @param volumeIndicator volume based indicator
-     * @param barCount        the time frame
+     * @param priceIndicator  基于价格的指标
+     * @param volumeIndicator 基于成交量的指标
+     * @param barCount        计算周期
      * @since 0.23.1
      */
     public VWMAIndicator(Indicator<Num> priceIndicator, Indicator<Num> volumeIndicator, int barCount) {
@@ -59,13 +54,12 @@ public class VWMAIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor allowing custom averaging strategies.
+     * 构造方法允许自定义平均策略。
      *
-     * @param priceIndicator  price based indicator
-     * @param volumeIndicator volume based indicator
-     * @param barCount        the time frame
-     * @param averageFactory  factory creating moving-average indicators for the
-     *                        provided {@link Indicator} and {@code barCount}
+     * @param priceIndicator  基于价格的指标
+     * @param volumeIndicator 基于成交量的指标
+     * @param barCount        计算周期
+     * @param averageFactory  正在为提供的 {@link Indicator} 和 {@code barCount} 创建移动平均线指标
      * @since 0.19
      */
     public VWMAIndicator(Indicator<Num> priceIndicator, Indicator<Num> volumeIndicator, int barCount,

@@ -70,22 +70,22 @@ public class RuleNameTest {
         String originalExitName = exitRule.getName();
         String originalCompositeName = andRule.getName();
 
-        // Verify initial state: composite has generated simple name
+        // 验证初始状态：复合体已生成简单名称
         assertEquals("AndRule(Entry,Exit)", originalCompositeName);
 
-        // Set custom name on composite
+        // 在复合对象上设置自定义名称
         andRule.setName("My Custom Composite Rule");
 
-        // Verify composite name is now the custom name
+        // 验证复合名称现在为自定义名称
         assertEquals("My Custom Composite Rule", andRule.getName());
 
-        // Verify child rule names remain unchanged
+        // 验证子规则名称保持不变。
         assertEquals(originalEntryName, entryRule.getName());
         assertEquals(originalExitName, exitRule.getName());
         assertEquals("Entry", entryRule.getName());
         assertEquals("Exit", exitRule.getName());
 
-        // Verify child rules accessed through composite also have unchanged names
+        // 通过复合方式访问的子规则也具有不变的名称
         assertEquals(originalEntryName, andRule.getRule1().getName());
         assertEquals(originalExitName, andRule.getRule2().getName());
     }
@@ -160,7 +160,7 @@ public class RuleNameTest {
         AtomicInteger seenCustom = new AtomicInteger(0);
 
         Thread reader = new Thread(() -> {
-            // Signal that polling has started before the writer publishes the name.
+            // 在作者发布名称之前，已发出 polls 开始的信号。
             readerStarted.countDown();
             long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(2);
             while (System.nanoTime() < deadline) {
@@ -174,9 +174,8 @@ public class RuleNameTest {
         }, "custom-name-reader");
 
         reader.start();
-        // The latch only orders the start of polling against the write; the writer's
-        // setName() and the reader's subsequent getName() calls are not synchronized,
-        // so the assertion still exercises a genuine cross-thread visibility publish.
+        // 锁机制仅规定了对数据的轮询开始的顺序；写入者的 setName()调用和读取者的后续
+        // getName()调用并未同步，因此该断言仍然具有真正的跨线程可见性。
         Thread writer = new Thread(() -> {
             try {
                 readerStarted.await();

@@ -12,22 +12,17 @@ import org.ta4j.core.num.NumFactory;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Least Squares Moving Average (LSMA) Indicator.
+ * 最小二乘法移动平均线（LSMA）指标。
  *
- * Least Squares Moving Average (LSMA), also known as the Linear Regression Line
- * or End Point Moving Average, is a unique type of moving average that
- * minimizes the sum of squared differences between data points and a regression
- * line. Unlike other moving averages that calculate a simple or weighted
- * average of prices, the LSMA fits a straight line to the price data over a
- * specific period and uses the end point of that line as the average. This
- * makes LSMA effective at forecasting trends while reducing lag, making it
- * popular in technical analysis.
+ * 最小二乘移动平均线（LSMA），也被称为线性回归线或终点移动平均线，是一种独特的移动平均方法，它最小化了数据点与回归线之间的平方差之和。
+ * 与其他计算价格简单或加权平均值的移动平均线不同，LSMA 将直线拟合到特定时期的价格数据上，并以这条线的终点作为平均值。 这使得 LSMA
+ * 在预测趋势方面非常有效，同时减少了延迟，因此在技术分析中非常受欢迎。
  *
- * slope = (N * ∑(X * Y) - ∑(X) * ∑(Y)) / (N * ∑(X^2) - (∑(X))^2)
+ * 斜率 = (N * ∑(X * Y) - ∑(X) * ∑(Y)) / (N * ∑(X^2) - (∑(X))^2)
  *
- * intercept = (∑(Y) - slope * ∑(X)) / N
+ * 截距 = (∑(Y) - 斜率 * ∑(X)) / N
  *
- * lsma = slope * x + intercept
+ * lsma = 斜率 * x + 截距
  *
  */
 public class LSMAIndicator extends CachedIndicator<Num> {
@@ -39,10 +34,10 @@ public class LSMAIndicator extends CachedIndicator<Num> {
     private final transient RunningTotalIndicator total;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator an indicator
-     * @param barCount  the moving average time window
+     * @param indicator 指标
+     * @param barCount  移动平均线的时间窗口
      */
     public LSMAIndicator(Indicator<Num> indicator, int barCount) {
         super(indicator);
@@ -74,8 +69,8 @@ public class LSMAIndicator extends CachedIndicator<Num> {
         int startIdx = index - barCount + 1;
         for (int i = 0; i < barCount; i++) {
             int currentIndex = startIdx + i;
-            Num x = numFactory.numOf(i + 1); // 1-based index for X
-            Num y = indicator.getValue(currentIndex); // Y values are prices
+            Num x = numFactory.numOf(i + 1); // 以 1 为基数的指数X
+            Num y = indicator.getValue(currentIndex); // Y 值为价格
 
             sumX = sumX.plus(x);
             sumY = sumY.plus(y);
@@ -85,7 +80,7 @@ public class LSMAIndicator extends CachedIndicator<Num> {
 
         Num numBarCount = numFactory.numOf(barCount);
 
-        // Calculate slope
+        // 计算斜率
         Num numerator = numBarCount.multipliedBy(sumXY).minus(sumX.multipliedBy(sumY));
         Num denominator = numBarCount.multipliedBy(sumX2).minus(sumX.multipliedBy(sumX));
 

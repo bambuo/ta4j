@@ -38,22 +38,17 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 /**
- * Research-run artifact for explicit parent/child scale relations.
+ * 用于明确父子级别关系的研究运行产物。
  *
  * <p>
- * A run whose recipe declares a {@code hierarchy} writes one sidecar file per
- * dataset, {@code relations/<dataset>.jsonl}: a header, one {@code frame} line
- * per observation that changed the relation set or its extraction bookkeeping,
- * and a footer. Frames carry immutable lifecycle events; a later frame never
- * rewrites an earlier one, so the active relation set at any as-of index is
- * recovered by replaying frames up to that index. Parent and child versions are
- * the {@link ElliottResearchTrace#candidateVersion topology-only candidate
- * versions}, so an edge's candidate keys join any observation-trace record of
- * the same run.
+ * 在 {@code hierarchy} 的配方中，每个数据集会生成一个副文件；{@code relations/<dataset>.jsonl}
+ * 则包括一个标题，以及每个改变了关系集或提取记录的观测值对应的 {@code frame} 行；最后还有一个 footer。
+ * 帧携带不可更改的生命周期事件；后面的帧不会重写之前的帧，因此，在任意当前索引处的活跃关系集可以通过重放直到该索引的帧来恢复。 父版本和子版本都是
+ * {@link ElliottResearchTrace#candidateVersion topology-only candidate
+ * versions}，因此一个边缘的候选键会连接同一运行中的任何观察记录。
  *
  * <p>
- * The file is a research artifact, not a released API; the run's observation
- * trace, comparison rows and reports are unchanged by it.
+ * 该文件是一个研究成果，并非已发布的 API；其中的运行观察记录、比较数据以及报告均未发生变化。
  */
 final class ElliottResearchRelations {
 
@@ -75,14 +70,12 @@ final class ElliottResearchRelations {
     }
 
     /**
-     * One declared scale of a recipe hierarchy.
+     * 声明了一个配方层次结构的比例尺度。
      *
-     * @param detector  name of a configured detector (primary or robustness)
-     * @param degree    optional label, recorded as metadata only
-     * @param dataset   optional dataset the scale claims to read, must equal the
-     *                  hierarchy's dataset
-     * @param timeframe optional bar period the scale claims to read, must equal the
-     *                  series' bar period
+     * @param detector  配置的检测器名称（主要或鲁棒性检测器）
+     * @param degree    可选标签，仅作为元数据记录
+     * @param dataset   可选的数据集，其声明中的规模必须等于层次结构中的数据集。
+     * @param timeframe 可选的 K 线周期，该参数声明要与序列的 K 线周期保持一致
      */
     record HierarchyScale(String detector, String degree, String dataset, Duration timeframe) {
         HierarchyScale {
@@ -91,11 +84,11 @@ final class ElliottResearchRelations {
     }
 
     /**
-     * An explicit, ordered (coarse to fine) scale chain.
+     * 一个明确的、有序的（从粗到细）的等级链。
      *
-     * @param scales   two or three declared scales
-     * @param interior interior-anchor policy
-     * @param edgeCap  retained edges per observation
+     * @param scales   两个或三个已声明的等级
+     * @param interior 内部锚定策略
+     * @param edgeCap  每次观察中保留的边缘
      */
     record Hierarchy(List<HierarchyScale> scales, ScaleRelation.Interior interior, int edgeCap) {
         Hierarchy {
@@ -119,8 +112,7 @@ final class ElliottResearchRelations {
         }
 
         /**
-         * Checks the declared timeframes against the series the study will read, before
-         * any detector runs.
+         * 在任何检测器运行之前，先检查所声明的时间周期与将要进行研究的序列是否一致。
          */
         void validateSeries(final String datasetId, final BarSeries series) {
             for (int i = 0; i < scales.size(); i++) {
@@ -156,18 +148,17 @@ final class ElliottResearchRelations {
         }
     }
 
-    /** Exact totals of one written relation file. */
+    /** 写入关系文件的精确总数。 */
     record Totals(long frames, long events, long truncatedFrames, long incompleteFrames, int peakRetainedEdges) {
     }
 
     // ---------------------------------------------------------------- write
 
     /**
-     * Replays the declared scales over {@code [start, end]} and writes the relation
-     * file.
+     * 在 {@code [start, end]} 上重放已声明的比例，并写入关系文件。
      *
-     * @return exact totals, also recorded in the footer
-     * @throws IOException on filesystem failure
+     * @return 确切的总数，也记录在页脚中
+     * @throws IOException 在文件系统失败情况下
      */
     static Totals write(final Path file, final String datasetId, final String revision, final String fingerprint,
             final String sourceSha256, final Hierarchy hierarchy, final List<ScaleRelationStudy.ScaleInput> inputs,
@@ -327,30 +318,27 @@ final class ElliottResearchRelations {
 
     // ----------------------------------------------------------------- read
 
-    /** Header, footer and counts of one relation file; frames go to a sink. */
+    /** 页眉、页脚以及关联文件的计数；框架会流向汇流区。 */
     record Meta(JsonObject header, JsonObject footer, long frames, boolean complete) {
     }
 
     /**
-     * Streams a relation file, validating every line and handing each frame to
-     * {@code sink}; memory is bounded by what the sink retains.
+     * 流式传输一个关系文件，验证每一行数据，并将每一帧数据传递给 {@code sink}；内存大小由接收端所保留的数据量决定。
      *
-     * @throws IllegalArgumentException naming file and line when the schema is
-     *                                  unsupported or a line is corrupt
+     * @throws IllegalArgumentException 当模式不受支持或某行损坏时，需指定命名文件和行号
      */
     static Meta read(final Path path, final Consumer<JsonObject> sink) throws IOException {
         return read(path, SCHEMA, ElliottResearchRelations::requireFrame, sink);
     }
 
-    /** Checks one frame line's shape, throwing {@link IllegalArgumentException}. */
+    /** 检查一帧画面的形状，如果不符合要求则设置 {@link IllegalArgumentException}。 */
     @FunctionalInterface
     interface FrameCheck {
         void check(Path path, long line, JsonObject frame);
     }
 
     /**
-     * Streams a header/frame/footer artifact of {@code schema}; shared by the
-     * artifacts that follow the relation file's line protocol.
+     * 流式传输 {@code schema} 的标题/框架/页脚文件；与关系文件的行协议之后的文件共享。
      */
     static Meta read(final Path path, final String schema, final FrameCheck frameCheck, final Consumer<JsonObject> sink)
             throws IOException {
@@ -523,7 +511,7 @@ final class ElliottResearchRelations {
         }
     }
 
-    /** Serialized labels of {@code type}: lower case, hyphenated. */
+    /** {@code type} 的序列化标签：小写字母，连字符。 */
     static <E extends Enum<E>> Set<String> labels(final Class<E> type) {
         final Set<String> labels = new LinkedHashSet<>();
         for (final E constant : type.getEnumConstants()) {
@@ -602,7 +590,7 @@ final class ElliottResearchRelations {
         return new IllegalArgumentException(path + ": line " + line + ": " + message);
     }
 
-    /** Reads only the final byte, so the check costs O(1) memory and I/O. */
+    /** 仅读取最后一位字节，因此检查的成本为O(1)内存和I/O。 */
     private static boolean endsWithNewline(final Path path) throws IOException {
         try (SeekableByteChannel channel = Files.newByteChannel(path)) {
             final long size = channel.size();
@@ -617,19 +605,17 @@ final class ElliottResearchRelations {
 
     // --------------------------------------------------------------- replay
 
-    /** Active relation edges at one as-of index and the evidence behind them. */
+    /** 在某一索引处活跃的关联边，以及其背后的证据。 */
     record Replay(Integer cursor, String cursorTime, JsonObject coverage, Map<String, JsonObject> active,
             Map<String, Integer> observedByState, Map<String, Integer> endedByReason, List<JsonObject> history,
             long truncatedFrames, long incompleteFrames) {
     }
 
     /**
-     * Replays frames up to and including {@code asOf}.
+     * 重播帧数包括 {@code asOf}
      *
-     * @param asOf    last as-of index to include, or {@code null} for the whole
-     *                file
-     * @param edgeKey edge whose events are collected into {@link Replay#history()},
-     *                or {@code null}
+     * @param asOf    最后的指数应包含在内，或者整个文件的 {@code null}
+     * @param edgeKey 将事件收集到 {@link Replay#history()} 或 {@code null} 中的边缘
      */
     static Replay replay(final Path path, final Integer asOf, final String edgeKey) throws IOException {
         final Map<String, JsonObject> active = new TreeMap<>();
@@ -676,14 +662,14 @@ final class ElliottResearchRelations {
     // --------------------------------------------------------------- render
 
     /**
-     * Prints the relation set at an as-of index.
+     * 在指定索引处显示关系集。
      *
-     * @param out     destination
-     * @param path    relation file
-     * @param asOf    as-of index, or {@code null} for the last recorded frame
-     * @param limit   most edges printed
-     * @param edgeKey edge whose full event history is also printed, or {@code null}
-     * @return {@code false} when the file is incomplete
+     * @param out     目的地
+     * @param path    关系文件
+     * @param asOf    截至指数，或 {@code null} 为最后记录帧
+     * @param limit   大部分边缘被打印出来
+     * @param edgeKey 边缘，其完整的事件历史也一并被打印出来，或者 {@code null}
+     * @return {@code false} 当文件不完整时
      */
     static boolean print(final PrintStream out, final Path path, final Integer asOf, final int limit,
             final String edgeKey) throws IOException {
@@ -787,8 +773,7 @@ final class ElliottResearchRelations {
     }
 
     /**
-     * Evidence lines of one stored edge version: the child pivot sequence with each
-     * pivot's confirmation time, then every predicate with its explanation.
+     * 存储的其中一个边缘版本的证据线：每个枢轴点的确认时间，然后是每个谓词及其解释。
      */
     private static List<String> evidence(final JsonObject edge, final String indent) {
         final List<String> lines = new ArrayList<>();
@@ -824,11 +809,9 @@ final class ElliottResearchRelations {
     }
 
     /**
-     * Markdown lines summarising one dataset's relation file for
-     * {@code summary.md}. The file is cross-checked against the run before any
-     * claim is made.
+     * Markdown 行总结了 {@code summary.md} 数据集中关系文件的内容。在做出任何声明之前，该文件会与之前的运行结果进行交叉核对。
      *
-     * @param expectedHeader header fields the file must carry to belong to the run
+     * @param expectedHeader 文件必须携带的头部字段应属于该运行范围
      */
     static List<String> summaryLines(final Path path, final String datasetId, final JsonObject expectedHeader) {
         final List<String> lines = new ArrayList<>();

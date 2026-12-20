@@ -50,8 +50,7 @@ public class TriggeredRuleTest {
 
     @Test
     public void persistentTriggerDoesNotExtendActivationWindow() {
-        // Trigger holds on bars 2..20; the window must still close two bars after
-        // the arming bar instead of re-arming on every bar.
+        // 触发条件在 K 线 2 到 20 期间成立；该窗口必须在触发条之后关闭，而不是在每一根 K 线上重新触发。
         Rule persistentTrigger = new CountingRule(index -> index >= 2 && index <= 20 || index >= 22);
         Rule delegate = new CountingRule(index -> index == 10 || index == 23);
         TriggeredRule rule = new TriggeredRule(BooleanRule.FALSE,
@@ -60,7 +59,7 @@ public class TriggeredRuleTest {
         for (int index = 0; index <= 21; index++) {
             assertFalse(rule.isSatisfied(index, null), "bar " + index);
         }
-        // The trigger released on bar 21, so bar 22 arms a fresh window.
+        // 在 21 号 K 线上触发了释放条件，因此 22 号 K 线会开启一个新的窗口。
         assertFalse(rule.isSatisfied(22, null));
         assertTrue(rule.isSatisfied(23, null));
     }

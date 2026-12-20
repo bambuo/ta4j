@@ -58,13 +58,11 @@ public class StrategySerializationTest {
     }
 
     /**
-     * Cleans up static registrations made by test fixtures to prevent interference
-     * between test runs, especially when tests execute in parallel or the test
-     * suite runs multiple times in the same JVM.
+     * 清理由测试夹具生成的静态注册信息，以避免测试运行之间的干扰，特别是在测试并行执行或测试套件在同一 JVM 中多次运行时。
      */
     @AfterEach
     public void tearDown() {
-        // Unregister test-specific named strategies that use static initializers
+        // 取消注册使用静态初始化器的特定测试命名策略。
         NamedStrategy.unregisterImplementation(ToggleNamedStrategy.class);
         NamedStrategy.unregisterImplementation(MultiLevelToggleNamedStrategy.class);
         NamedStrategy.unregisterImplementation(AutoScanNamedStrategy.class);
@@ -85,10 +83,10 @@ public class StrategySerializationTest {
         assertThat(descriptor.getComponents()).hasSize(2);
         assertThat(descriptor.getComponents()).anySatisfy(child -> {
             assertThat(child.getLabel()).isEqualTo("entry");
-            // SerializableRule is an inner class, so it uses fully qualified name
+            // SerializableRule 是一个内部类，因此使用完全限定名。
             assertThat(child.getType()).isEqualTo(SerializableRule.class.getName());
             assertThat(child.getParameters()).containsEntry("satisfied", true);
-            // __args metadata is no longer serialized
+            // __args 元数据不再序列化
         });
     }
 
@@ -1208,7 +1206,7 @@ public class StrategySerializationTest {
     @Test
     public void namedStrategyLegacyTypeDescriptorStillWorks() {
         BarSeries series = new MockBarSeriesBuilder().withData(1, 2, 3).build();
-        ToggleNamedStrategy.create(series, true, false, 2); // ensure registration
+        ToggleNamedStrategy.create(series, true, false, 2); // 确保注册
 
         ComponentDescriptor descriptor = ComponentDescriptor.builder()
                 .withType(ToggleNamedStrategy.class.getName())
@@ -1239,12 +1237,11 @@ public class StrategySerializationTest {
 
     @Test
     public void fromDescriptorFailsLoudForUnresolvableStrategyType() {
-        // Strategies outside org.ta4j.core carry fully qualified names, but a type
-        // that cannot be resolved on the classpath must fail loudly instead of
-        // silently falling back to BaseStrategy.
+        // 在 org.ta4j.core 之外的策略中，可以使用完全限定的名称。但是，如果无法在类路径中解析某个类型，则必须显示地抛出错误，而不是默默地回退到
+        // BaseStrategy。
         BarSeries series = new MockBarSeriesBuilder().withData(1, 2, 3, 4).build();
 
-        // Create a descriptor with a fully qualified name outside org.ta4j.core
+        // 创建一个在 org.ta4j.core 之外的具有完全限定名称的描述符
         ComponentDescriptor descriptor = ComponentDescriptor.builder()
                 .withType("com.example.CustomStrategy")
                 .withLabel("TestStrategy")
@@ -1268,9 +1265,7 @@ public class StrategySerializationTest {
 
     @Test
     public void fromDescriptorRejectsNonStrategyTypeLikeMissingTypeWithoutInitializingIt() {
-        // A resolvable class that does not implement Strategy must fail loudly, must
-        // not run its static initializer, and must be indistinguishable from a
-        // missing class so descriptor input cannot probe the classpath.
+        // 一个可解析的类如果未实现 Strategy 接口，则必须抛出异常，不得运行其静态初始化方法，并且必须与不存在的类难以区分，因此描述符输入无法探测到类路径。
         BarSeries series = new MockBarSeriesBuilder().withData(1, 2, 3, 4).build();
         String probeType = StaticInitializerProbe.class.getName();
 
@@ -1327,8 +1322,7 @@ public class StrategySerializationTest {
 
     @Test
     public void customStrategyInTestPackageRoundTrips() {
-        // Test that a custom strategy in the test package (org.ta4j.core.serialization)
-        // can be round-tripped correctly
+        // 测试测试包中的自定义策略（org.ta4j.core.serialization）是否能够正确返回结果
         BarSeries series = new MockBarSeriesBuilder().withData(1, 2, 3, 4).build();
         Rule entry = new SerializableRule(true);
         Rule exit = new SerializableRule(false);
@@ -1337,7 +1331,7 @@ public class StrategySerializationTest {
         String json = original.toJson();
         Strategy restored = StrategySerialization.fromJson(series, json);
 
-        // Should restore as the same type, not BaseStrategy
+        // 应恢复到相同的类型，而不是 BaseStrategy
         assertThat(restored).isInstanceOf(CustomTestStrategy.class);
         assertThat(restored.getName()).isEqualTo(original.getName());
         assertThat(restored.getUnstableBars()).isEqualTo(original.getUnstableBars());
@@ -1349,8 +1343,8 @@ public class StrategySerializationTest {
 
     @Test
     public void strategyFromLegacyChildrenPayloadRoundTrips() {
-        // Regression: BaseStrategy JSON using legacy "children" instead of "rules"
-        // must parse and reconstruct correctly (ComponentSerialization routing)
+        // 回归测试：使用传统的“children”而不是“rules”的 BaseStrategy JSON 格式。
+        // 必须正确解析和重建（ComponentSerialization 路由）
         BarSeries series = new MockBarSeriesBuilder().withData(1, 2, 3, 4).build();
         String legacyJson = "{\"type\":\"BaseStrategy\",\"label\":\"Legacy\",\"parameters\":{\"unstableBars\":2},"
                 + "\"children\":[{\"type\":\"" + SerializableRule.class.getName()
@@ -1392,9 +1386,7 @@ public class StrategySerializationTest {
     private static final AtomicInteger STATIC_INITIALIZER_PROBE_RUNS = new AtomicInteger();
 
     /**
-     * Neither a strategy nor a rule; descriptor resolution must never initialize
-     * it. The type name deliberately omits "Rule" so rule descriptors reach the
-     * strategy-side rule resolver.
+     * 既不是策略，也不是规则；描述符的解析永远不应初始化它。类型名称故意省略了“规则”，以便规则描述符能够到达策略侧的规则解析器。
      */
     @Test
     public void untrustedJsonRejectsCustomTypesThatTrustedJsonRestores() {

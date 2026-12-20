@@ -10,13 +10,10 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Asymmetric Triangular Moving Average (ATMA) Indicator.
+ * 非对称三角移动平均线指标
  *
- * ATMA is a double-smoothing of the Simple Moving Average (SMA), however unlike
- * the Triangular Moving Average (TMA) the modified equation creates a smoother
- * and slightly lagged moving average compared to the traditional TMA. By
- * varying the smoothing lengths asymmetrically, it balances responsiveness to
- * initial price changes with reduced noise in the final result.
+ * ATMA
+ * 是对简单移动平均线（SMA）的双重平滑处理，但与三角移动平均线（TMA）不同，其修改后的公式能够生成更平滑且略微滞后于实际价格的移动平均线。通过不对称地调整平滑长度，它既保持了对初始价格变化的快速响应，又减少了最终结果中的噪声。
  *
  */
 public class ATMAIndicator extends CachedIndicator<Num> {
@@ -29,11 +26,10 @@ public class ATMAIndicator extends CachedIndicator<Num> {
     private final transient SMAIndicator smaSma;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator an indicator
-     * @param barCount  the Simple Moving Average time frame. Odd time frames use
-     *                  the rounded-up half as the fast smoothing length.
+     * @param indicator 指标
+     * @param barCount  简单移动平均时间周期。奇数时间周期使用向上取整的半周期作为快速平滑长度。
      */
     public ATMAIndicator(Indicator<Num> indicator, int barCount) {
         super(indicator);

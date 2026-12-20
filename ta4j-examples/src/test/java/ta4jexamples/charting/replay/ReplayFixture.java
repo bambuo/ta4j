@@ -25,18 +25,13 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonParser;
 
 /**
- * Writes a small but complete {@code elliott-research-run/1} bundle in the
- * persisted format of the research recorder, so the replay adapter is tested
- * against the file contract and not against test classes of another module.
+ * 以研究记录器的持久格式编写了一个小型但完整的 {@code elliott-research-run/1}
+ * 包，因此回放适配器会针对该文件进行测试，而不是针对另一个模块的测试类。
  *
  * <p>
- * The bundle holds {@value #BARS} daily bars, the complete configured row
- * inventory and its six recorded streams: motive topology, four cycle ablations
- * and the competing recognizer. All candidate pivots are strictly ordered,
- * alternating and confirmed before first appearance. Bullish cycle candidate A
- * exists from bar 23 and has revised rule evidence at bar 33; bearish candidate
- * B exists on bars 33 to 40. Their keys and versions follow the research writer
- * protocol.
+ * 该数据包包含 {@value #BARS} 天的 K 线数据、完整的配置行清单以及其记录的六个数据流：推动浪拓扑、四个周期的衰减过程以及竞争识别器。
+ * 所有候选枢轴点都按严格顺序排列，在首次出现之前会交替出现并得到确认。 看涨周期候选A 从第 23 根 K 线开始，并在第 33 根 K
+ * 线中有规则证据；看跌周期候选B 则出现在第 33 根到第 40 根 K 线之间。 其密钥和版本遵循研究编写者的协议。
  */
 final class ReplayFixture {
 
@@ -58,36 +53,36 @@ final class ReplayFixture {
     static final String A_VERSION_1 = candidate(0, false, true).get("version").getAsString();
     static final String A_VERSION_2 = candidate(0, true, true).get("version").getAsString();
     static final String B_VERSION_1 = candidate(1, false, true).get("version").getAsString();
-    /** Price offset of recorded null-member bars versus the real bars. */
+    /** 记录中的空成员 K 线与真实 K 线的价格偏差。 */
     static final int NULL_BAR_OFFSET = 1000;
     private static final String HEADER = "key,dataset,asset,section,mode,grammar,activeRules,detector,policy,partition,metric,nullBlockLength,observed,numerator,denominator,validNullMembers,requestedNullMembers,unavailableNullMembers,nullMedian,nullLow,nullHigh,observedMinusNullMedian,empiricalReferenceRank,availability";
 
     private ReplayFixture() {
     }
 
-    /** Fixture knobs; defaults produce a valid bundle. */
+    /** 固定旋钮；默认设置会产生有效的捆绑。 */
     static final class Options {
-        /** First bar index whose prices are replaced by different ones, or -1. */
+        /** 第一根 K 线的索引，其价格已被替换为不同的数值，或者为-1。 */
         int mutateBarsFrom = -1;
-        /** Emits a pivot that is only confirmed after the record's as-of bar. */
+        /** 生成一个在记录的截止 K 线之后才能确认的枢轴点。 */
         boolean leakFuturePivot;
-        /** Omits the completion footer of the trace. */
+        /** 省略了 trace 的完成页脚。 */
         boolean truncateTrace;
-        /** Omits the priceBars entry from run.json. */
+        /** 从 run.json 中省略了 priceBars 条目。 */
         boolean omitPriceBars;
-        /** Skips writing the bars sidecar file. */
+        /** 跳过编写 K 线侧载文件。 */
         boolean omitBarsFile;
-        /** Writes the trace without a trace entry in the dataset. */
+        /** 在数据集中没有记录的情况下写入日志。 */
         boolean omitTrace;
-        /** Source digest recorded in the run's dataset, or null for none. */
+        /** 在运行数据集中记录的源摘要，如果没有则为空。 */
         String datasetSource;
-        /** Source digest recorded in the trace headers, or null for none. */
+        /** 在跟踪头中记录的源摘要，如果没有则为空。 */
         String traceSource;
-        /** Also writes a selected-null-member trace with recorded member bars. */
+        /** 还编写了包含已记录成员 K 线的选定空成员跟踪。 */
         boolean nullTrace;
-        /** Omits the bar record from the null trace. */
+        /** 省略了 null trace 中的 K 线记录。 */
         boolean nullTraceWithoutBars;
-        /** Block length written in the null trace header and records. */
+        /** 在空跟踪头和记录中写入的块长度。 */
         int nullBlockLength = 20;
         String runSchema = "elliott-research-run/1";
         String traceSchema = "elliott-research-trace/1";
@@ -342,7 +337,7 @@ final class ReplayFixture {
         Files.writeString(file, out.toString(), StandardCharsets.UTF_8);
     }
 
-    /** Rewrites a real record into the producer's null-member stream format. */
+    /** 将真实记录重写为生产者的空成员流格式。 */
     private static void asNullMember(final JsonObject record, final String mode, final int asOf,
             final Options options) {
         record.addProperty("section", "null");
@@ -382,7 +377,7 @@ final class ReplayFixture {
         return record;
     }
 
-    /** One recorded as-of line of a stream. */
+    /** 记录为当前行。 */
     static JsonObject record(final int asOf, final String mode, final boolean rules, final Options options) {
         final JsonObject record = new JsonObject();
         record.addProperty("dataset", DATASET);
@@ -439,10 +434,10 @@ final class ReplayFixture {
     }
 
     /**
-     * One as-of line of the {@code competing-3+3} stream in the exact shape of
-     * {@code StudyRunner.evaluateAlternativeGrammar}: kind {@code alternative}, a
-     * lowercase outcome as status, a null direction, an empty candidates array and
-     * the sorted match labels. The first {@code ambiguous} record is bar 33.
+     * {@code competing-3+3} 流的一条横条，其形状与
+     * {@code StudyRunner.evaluateAlternativeGrammar} 完全一致：类型
+     * {@code alternative}，结果状态为小写，方向为空，候选数组为空，匹配标签已排序。第一条 {@code ambiguous} 记录是第 33
+     * 条横条。
      */
     static JsonObject competingRecord(final int asOf) {
         final String outcome;

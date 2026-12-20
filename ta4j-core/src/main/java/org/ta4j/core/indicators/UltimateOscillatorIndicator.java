@@ -15,11 +15,10 @@ import org.ta4j.core.indicators.helpers.TRIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Ultimate Oscillator indicator.
+ * 终极振荡器指标。
  *
  * <p>
- * The Ultimate Oscillator combines short, medium, and long buying-pressure
- * averages to reduce false divergences from a single look-back period.
+ * “终极振荡指标”结合了短期、中期和长期的买入压力平均值，以减少由于单一回顾周期导致的虚假背离现象。
  *
  * <pre>
  * BP = close(i) - min(low(i), close(i-1))
@@ -33,18 +32,18 @@ import org.ta4j.core.num.Num;
  * </pre>
  *
  * @see <a href="https://en.wikipedia.org/wiki/Ultimate_oscillator">Wikipedia:
- *      Ultimate Oscillator</a>
+ *      终极振荡器</a>
  * @since 0.22.3
  */
 public class UltimateOscillatorIndicator extends CachedIndicator<Num> {
 
-    /** Default short period. */
+    /** 默认短期 */
     public static final int DEFAULT_SHORT_PERIOD = 7;
 
-    /** Default middle period. */
+    /** 默认中间周期。 */
     public static final int DEFAULT_MIDDLE_PERIOD = 14;
 
-    /** Default long period. */
+    /** 默认长期。 */
     public static final int DEFAULT_LONG_PERIOD = 28;
 
     private final int shortPeriod;
@@ -75,9 +74,9 @@ public class UltimateOscillatorIndicator extends CachedIndicator<Num> {
     private final transient Num hundred;
 
     /**
-     * Constructor using the canonical (7, 14, 28) periods.
+     * 使用标准周期（7、14、28）进行构建
      *
-     * @param series the bar series
+     * @param series K 线序列
      * @since 0.22.3
      */
     public UltimateOscillatorIndicator(BarSeries series) {
@@ -85,12 +84,12 @@ public class UltimateOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series       the bar series
-     * @param shortPeriod  short look-back period
-     * @param middlePeriod middle look-back period
-     * @param longPeriod   long look-back period
+     * @param series       K 线序列
+     * @param shortPeriod  短期回顾周期
+     * @param middlePeriod 中间回顾周期
+     * @param longPeriod   长期回溯期
      * @since 0.22.3
      */
     public UltimateOscillatorIndicator(BarSeries series, int shortPeriod, int middlePeriod, int longPeriod) {
@@ -98,11 +97,11 @@ public class UltimateOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor using the canonical (7, 14, 28) periods.
+     * 使用标准周期（7、14、28）进行构建
      *
-     * @param highPriceIndicator  high-price indicator
-     * @param lowPriceIndicator   low-price indicator
-     * @param closePriceIndicator close-price indicator
+     * @param highPriceIndicator  高价指标
+     * @param lowPriceIndicator   低价格指标
+     * @param closePriceIndicator 关闭价格指标
      * @since 0.22.3
      */
     public UltimateOscillatorIndicator(Indicator<Num> highPriceIndicator, Indicator<Num> lowPriceIndicator,
@@ -112,16 +111,14 @@ public class UltimateOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param highPriceIndicator  high-price indicator
-     * @param lowPriceIndicator   low-price indicator
-     * @param closePriceIndicator close-price indicator
-     * @param shortPeriod         short look-back period (must be greater than 0)
-     * @param middlePeriod        middle look-back period (must be greater than
-     *                            shortPeriod)
-     * @param longPeriod          long look-back period (must be greater than
-     *                            middlePeriod)
+     * @param highPriceIndicator  高价指标
+     * @param lowPriceIndicator   低价格指标
+     * @param closePriceIndicator 关闭价格指标
+     * @param shortPeriod         短期回溯期（必须大于 0）
+     * @param middlePeriod        中间回溯期（必须大于 shortPeriod）
+     * @param longPeriod          长期回溯期（必须大于 middlePeriod）
      * @since 0.22.3
      */
     public UltimateOscillatorIndicator(Indicator<Num> highPriceIndicator, Indicator<Num> lowPriceIndicator,
@@ -211,11 +208,10 @@ public class UltimateOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Computes one buying-pressure/true-range average for a validated index.
+     * 计算一个经过验证的指数的一个购买压力/真实波幅平均值。
      *
      * <p>
-     * Callers are expected to enforce unstable-bar boundaries before invoking this
-     * method.
+     * 在调用此方法之前，需要强制遵守不稳定 K 线的边界条件。
      * </p>
      */
     private Num calculateAverage(int index, RunningTotalIndicator buyingPressureSumIndicator,

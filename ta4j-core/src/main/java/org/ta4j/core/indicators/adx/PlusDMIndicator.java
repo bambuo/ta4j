@@ -9,17 +9,17 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * +DM indicator.
+ * +DM 指标。
  *
  * <p>
- * Part of the Directional Movement System.
+ * 方向性移动系统的一部分
  */
 public class PlusDMIndicator extends CachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public PlusDMIndicator(BarSeries series) {
         super(series);

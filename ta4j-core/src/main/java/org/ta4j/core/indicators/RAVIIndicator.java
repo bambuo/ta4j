@@ -8,10 +8,10 @@ import org.ta4j.core.indicators.averages.SMAIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Chande's Range Action Verification Index (RAVI) indicator.
+ * Chande 的区间动作验证指数（RAVI）指标。
  *
  * <p>
- * To preserve trend direction, default calculation does not use absolute value.
+ * 为了保持趋势方向，默认计算时不使用绝对值。
  */
 public class RAVIIndicator extends CachedIndicator<Num> {
 
@@ -22,11 +22,11 @@ public class RAVIIndicator extends CachedIndicator<Num> {
     private final transient SMAIndicator longSma;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param price            the price
-     * @param shortSmaBarCount the time frame for the short SMA (usually 7)
-     * @param longSmaBarCount  the time frame for the long SMA (usually 65)
+     * @param price            价格
+     * @param shortSmaBarCount 短期 SMA 的时间周期（通常为 7）
+     * @param longSmaBarCount  长期 SMA 的时间周期（通常为 65）
      */
     public RAVIIndicator(Indicator<Num> price, int shortSmaBarCount, int longSmaBarCount) {
         super(price);

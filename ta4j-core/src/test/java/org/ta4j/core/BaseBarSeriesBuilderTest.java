@@ -63,8 +63,7 @@ public class BaseBarSeriesBuilderTest extends AbstractIndicatorTest<BarSeries, N
     @Test
     public void testBuildWithBars() {
 
-        // When we create a series with predefined bars, we need to make sure that the
-        // NumFactory of the series and the NumFactory of the bars are the same.
+        // 当我们创建一个带有预定义 K 线序列时，需要确保该序列的 NumFactory 和 K 线的 NumFactory 保持一致。
 
         final NumFactory doubleNumFactory = DoubleNumFactory.getInstance();
 
@@ -72,7 +71,7 @@ public class BaseBarSeriesBuilderTest extends AbstractIndicatorTest<BarSeries, N
         final Instant endTime = Instant.parse("2014-06-25T01:00:00Z");
         final Duration duration = Duration.between(beginTime, endTime);
 
-        // we build bars with DoubleNumFactory
+        // 我们构建以 DoubleNumFactory 为开头的 K 线图
         final var bar1 = new TimeBarBuilder(doubleNumFactory).timePeriod(duration)
                 .endTime(endTime)
                 .openPrice(BigDecimal.valueOf(101.0))
@@ -87,11 +86,10 @@ public class BaseBarSeriesBuilderTest extends AbstractIndicatorTest<BarSeries, N
         final var bars = new ArrayList<Bar>();
         bars.add(bar1);
 
-        // User does not assign a numFactory, therefore use the numFactory of the bars
-        // instead of the default
+        // 用户未分配 numFactory，因此请使用 K 线的 numFactory 而不是默认值。
         final var series = new BaseBarSeriesBuilder().withBars(bars).build();
 
-        // We add another bar with NumFactory assigned to series
+        // 我们为系列添加了另一个带有 NumFactory 标记的 K 线
         final var bar2 = series.barBuilder()
                 .timePeriod(duration)
                 .endTime(endTime.plus(duration))
@@ -252,8 +250,7 @@ public class BaseBarSeriesBuilderTest extends AbstractIndicatorTest<BarSeries, N
     public void testBuildWithBarsAndWithNumFactory() {
         assertThrows(IllegalArgumentException.class, () -> {
 
-            // When we create a series with predefined bars, we need to make sure that the
-            // NumFactory of the series and the NumFactory of the bars are the same.
+            // 当我们创建一个带有预定义 K 线序列时，需要确保该序列的 NumFactory 和 K 线的 NumFactory 保持一致。
 
             final NumFactory doubleNumFactory = DoubleNumFactory.getInstance();
             final NumFactory decimalNumFactory = DecimalNumFactory.getInstance();
@@ -262,7 +259,7 @@ public class BaseBarSeriesBuilderTest extends AbstractIndicatorTest<BarSeries, N
             final Instant endTime = Instant.parse("2014-06-25T01:00:00Z");
             final Duration duration = Duration.between(beginTime, endTime);
 
-            // we build bars with DoubleNumFactory
+            // 我们构建以 DoubleNumFactory 为开头的 K 线图
             final var bar1 = new TimeBarBuilder(doubleNumFactory).timePeriod(duration)
                     .endTime(endTime)
                     .openPrice(BigDecimal.valueOf(101.0))
@@ -277,8 +274,7 @@ public class BaseBarSeriesBuilderTest extends AbstractIndicatorTest<BarSeries, N
             final var bars = new ArrayList<Bar>();
             bars.add(bar1);
 
-            // The user explicitly assigns DecimalNumFactory to the series, but the bar
-            // uses DoubleNumFactory, therefore throw an exception.
+            // 用户明确将 DecimalNumFactory 分配给该系列，但 K 线却使用 DoubleNumFactory，因此会抛出异常。
             final var series = new BaseBarSeriesBuilder().withNumFactory(decimalNumFactory).withBars(bars).build();
         });
     }
@@ -288,8 +284,7 @@ public class BaseBarSeriesBuilderTest extends AbstractIndicatorTest<BarSeries, N
     public void testBuildWithBarsWithDifferentNumFactory() {
         assertThrows(IllegalArgumentException.class, () -> {
 
-            // When we create a series with predefined bars, we need to make sure that the
-            // NumFactory of all the bars are the same.
+            // 当我们创建具有预定义 K 线序列时，需要确保所有 K 线的 NumFactory 值相同。
 
             final NumFactory doubleNumFactory = DoubleNumFactory.getInstance();
             final NumFactory decimalNumFactory = DecimalNumFactory.getInstance();
@@ -298,7 +293,7 @@ public class BaseBarSeriesBuilderTest extends AbstractIndicatorTest<BarSeries, N
             final Instant endTime = Instant.parse("2014-06-25T01:00:00Z");
             final Duration duration = Duration.between(beginTime, endTime);
 
-            // we build bars with DoubleNumFactory
+            // 我们构建以 DoubleNumFactory 为开头的 K 线图
             final var bar1 = new TimeBarBuilder(doubleNumFactory).timePeriod(duration)
                     .endTime(endTime)
                     .openPrice(BigDecimal.valueOf(101.0))
@@ -310,7 +305,7 @@ public class BaseBarSeriesBuilderTest extends AbstractIndicatorTest<BarSeries, N
                     .amount(BigDecimal.valueOf(4020))
                     .build();
 
-            // we build bars with DecimalNumFactory
+            // 我们构建以 DecimalNumFactory 为开头的 K 线图
             final var bar2 = new TimeBarBuilder(decimalNumFactory).timePeriod(duration)
                     .endTime(endTime)
                     .openPrice(BigDecimal.valueOf(101.0))
@@ -326,7 +321,7 @@ public class BaseBarSeriesBuilderTest extends AbstractIndicatorTest<BarSeries, N
             bars.add(bar1);
             bars.add(bar2);
 
-            // bar1 and bar2 have different numFactories, therefore throw an exception.
+            // bar1 和 bar2 的 numFactories 不同，因此会抛出异常。
             final var series = new BaseBarSeriesBuilder().withBars(bars).build();
         });
     }

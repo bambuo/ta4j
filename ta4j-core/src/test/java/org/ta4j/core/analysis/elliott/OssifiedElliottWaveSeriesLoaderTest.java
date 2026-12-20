@@ -81,7 +81,7 @@ class OssifiedElliottWaveSeriesLoaderTest {
 
     @Test
     public void checksAllCadenceBeforeConstructingDailyBars() {
-        // Missing OHLC fields would fail bar construction if it preceded validation.
+        // 缺失的 OHLC 字段会导致 K 线构建在验证之前失败。
         final byte[] json = "{\"candles\":[{\"start\":0},{\"start\":86400},{\"start\":90000}]}"
                 .getBytes(StandardCharsets.UTF_8);
         final IllegalArgumentException failure = assertThrows(IllegalArgumentException.class,

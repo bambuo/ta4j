@@ -4,7 +4,7 @@ set -euo pipefail
 # =============================================================================
 # test_resolve_release_tags.sh
 #
-# Validates release tag baseline selection and first-parent diagnostics.
+# 验证发布标签的基础选择以及首次父级诊断。
 # =============================================================================
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

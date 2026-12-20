@@ -9,10 +9,10 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Average high-low indicator.
+ * 平均高低指标。
  *
  * <p>
- * Returns the median price of a bar using the following formula:
+ * 使用以下公式返回一根 K 线的中位数价格：
  *
  * <pre>
  * MedianPrice = (highPrice + lowPrice) / 2
@@ -21,9 +21,9 @@ import org.ta4j.core.num.Num;
 public class MedianPriceIndicator extends CachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public MedianPriceIndicator(BarSeries series) {
         super(series);

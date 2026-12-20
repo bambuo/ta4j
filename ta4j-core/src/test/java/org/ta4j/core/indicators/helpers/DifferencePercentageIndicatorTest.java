@@ -102,8 +102,8 @@ public class DifferencePercentageIndicatorTest extends AbstractIndicatorTest<Ind
     private record ConcurrentReplay(DifferencePercentageIndicator indicator, Num replayResult) {
     }
 
-    // Pauses the replay of index 4 at bar 0 while setLastNotification(3) commits
-    // 103 from the test thread, then releases bar 0 as a transient or real read.
+    // 在索引 4 的回放过程中，暂停了第 0 根 K 线的显示，同时 setLastNotification(3)从测试线程中提交了 103 条记录。之后，第
+    // 0 根 K 线作为临时或实际读取被释放。
     private ConcurrentReplay replayAcrossConcurrentSetter(boolean transientRead) throws Exception {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(100, 101, 102, 103, 104)
@@ -135,8 +135,7 @@ public class DifferencePercentageIndicatorTest extends AbstractIndicatorTest<Ind
                 return 0;
             }
         };
-        // Only bar 0 goes through the paused cache, so the setter's read is not
-        // blocked behind it.
+        // 只有第 0 根 K 线会经过暂停的缓存，因此设置器的读取操作不会受到阻塞。
         Indicator<Num> source = new AbstractIndicator<>(series) {
             @Override
             public Num getValue(int index) {
@@ -221,7 +220,7 @@ public class DifferencePercentageIndicatorTest extends AbstractIndicatorTest<Ind
             indicator.getValue(i);
         }
 
-        // A full rescan per bar would read about barCount^2 / 2 = 12.5M values.
+        // 按 K 线进行完全重新扫描后，会得到 barCount^2 / 2 = 12.5 百万个数值。
         assertThat(reads.get()).isLessThan(50L * barCount);
     }
 
@@ -261,8 +260,7 @@ public class DifferencePercentageIndicatorTest extends AbstractIndicatorTest<Ind
         assertThat(actual.getValue(3).isEqual(want)).as("value %s", actual.getValue(3)).isTrue();
     }
 
-    // The replay semantics before the incremental trajectory: every calculation
-    // rescans the retained prefix from the carried notification.
+    // 在增量轨迹之前的重放语义：每个计算都会重新扫描从携带的通知中保留的前缀。
     private static final class FullReplay extends CachedIndicator<Num> {
         private final Indicator<Num> indicator;
         private final Num threshold;

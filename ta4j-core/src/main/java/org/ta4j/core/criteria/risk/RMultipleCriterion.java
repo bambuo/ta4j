@@ -10,12 +10,11 @@ import org.ta4j.core.criteria.AbstractAnalysisCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * R-multiple criterion based on per-trade risk.
+ * 基于每笔交易风险的R 倍数分析指标。
  *
  * <p>
- * Computes {@code profit / risk} for each closed position using the provided
- * {@link PositionRiskModel}. For a trading record, the criterion returns the
- * average R-multiple across closed positions with valid risk values.
+ * 使用提供的 {@link PositionRiskModel} 计算每个已平仓头寸的
+ * {@code profit / risk}。对于交易记录，该指标会返回具有有效风险值的已平仓头寸的平均R 倍数。
  *
  * @since 0.22.3
  */
@@ -24,9 +23,9 @@ public class RMultipleCriterion extends AbstractAnalysisCriterion {
     private final PositionRiskModel riskModel;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param riskModel model that provides per-trade risk amounts
+     * @param riskModel 提供每笔交易风险金额的模型
      */
     public RMultipleCriterion(PositionRiskModel riskModel) {
         this(validatedConfig(riskModel));
@@ -44,11 +43,11 @@ public class RMultipleCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Calculates R-multiple for a single closed position.
+     * 计算单个已平仓头寸的 R 倍数。
      *
-     * @param series   the bar series
-     * @param position the position to evaluate
-     * @return {@code profit / risk} for the position, or zero when unavailable
+     * @param series   K 线序列
+     * @param position 需要评估的持仓
+     * @return {@code profit / risk} 代表该持仓的量化数据，如果不可用则为零。
      * @since 0.22.3
      */
     @Override
@@ -58,11 +57,11 @@ public class RMultipleCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Calculates average R-multiple over all closed positions in a trading record.
+     * 计算交易记录中所有已平仓头寸的平均 R 倍数。
      *
-     * @param series        the bar series
-     * @param tradingRecord the trading record to evaluate
-     * @return mean R-multiple across positions with valid positive risk
+     * @param series        K 线序列
+     * @param tradingRecord 用于评估的交易记录。
+     * @return 跨所有有效正风险持仓的均值R 倍数
      * @since 0.22.3
      */
     @Override
@@ -103,11 +102,11 @@ public class RMultipleCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Indicates that higher R-multiples are better.
+     * 表明R 倍数越高越好。
      *
-     * @param criterionValue1 first value
-     * @param criterionValue2 second value
-     * @return {@code true} when first value is greater
+     * @param criterionValue1 第一个数值
+     * @param criterionValue2 第二个值
+     * @return 当第一个数值大于 {@code true} 时。
      */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {

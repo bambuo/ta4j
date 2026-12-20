@@ -307,8 +307,7 @@ public class AbstractEvaluatedRuleTest {
 }
 
 /**
- * Constructor-backed evaluated rule fixture. Top level so rule serialization
- * can resolve it by simple name in {@code org.ta4j.core.rules}.
+ * 由构造方法支持的评估规则固定库。由于规则序列化可以通过简单的名称在 {@code org.ta4j.core.rules} 中解析，因此处于最高级别。
  */
 final class ThresholdGateRule extends AbstractEvaluatedRule<AbstractEvaluatedRuleTest.Gate> {
 

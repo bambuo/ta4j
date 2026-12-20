@@ -28,12 +28,12 @@ import ta4jexamples.charting.workflow.ChartWorkflow;
 import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 
 /**
- * Strategy showing the volatility-normalized MACD-V workflow:
+ * 展示基于波动率标准化的 MACD-V 工作流策略：
  *
  * <ul>
- * <li>custom signal-line injection ({@link SMAIndicator})</li>
- * <li>histogram polarity configuration</li>
- * <li>momentum-state filtering via {@link MACDVMomentumProfile}</li>
+ * <li>自定义信号线插入（{@link SMAIndicator}）</li>
+ * <li>直方图极性配置</li>
+ * <li>通过 {@link MACDVMomentumProfile} 进行动量状态过滤</li>
  * </ul>
  */
 public class MACDVMomentumStateStrategy {
@@ -48,8 +48,8 @@ public class MACDVMomentumStateStrategy {
     private static final MACDVMomentumProfile MOMENTUM_PROFILE = new MACDVMomentumProfile(25, 80, -25, -80);
 
     /**
-     * @param series bar series
-     * @return strategy based on volatility-normalized MACD-V momentum-state helpers
+     * @param series K 线序列
+     * @return 基于波动率标准化的 MACD-V 动量状态辅助策略
      */
     public static Strategy buildStrategy(BarSeries series) {
         if (series == null) {

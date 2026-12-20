@@ -17,13 +17,12 @@ import org.ta4j.core.num.DoubleNumFactory;
 import org.ta4j.core.num.Num;
 
 /**
- * Regression instrument for the CF-454 DTW baseline performance: rolling
- * windows of 64, 128, 512, and 2,048 bars under Sakoe–Chiba radii 0, 5, and 20.
+ * 用于 CF-454 DTW 基线性能的回归工具：在 Sakoe–Chiba 半径分别为 0、5 和 20 的情况下，分别采用 64、128、512 和
+ * 2,048 个条目的滚动窗口。
  *
  * <p>
- * This is not a brittle wall-clock assertion: it verifies result correctness at
- * scale and records calculated-index time for the log. Excluded from the
- * default and full gates via the {@code benchmark} tag.
+ * 这并非一种简单的时钟断言：它能够在大规模情况下验证结果的正确性，并记录计算出的指数时间。通过 {@code benchmark}
+ * 标签，该功能被排除在默认和完全功能之外。
  * </p>
  */
 @Tag("benchmark")

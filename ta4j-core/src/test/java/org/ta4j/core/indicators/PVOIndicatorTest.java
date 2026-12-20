@@ -36,10 +36,8 @@ public class PVOIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
     @Test
     public void createPvoIndicator() {
         var pvo = new PVOIndicator(barSeries);
-        // PVO uses PPO with shortBarCount=12, longBarCount=26, so unstable period is 26
-        // Series only has 7 bars, so all indices (0-6) are in unstable period
-        // All values will return NaN because long EMA returns NaN during its unstable
-        // period
+        // PO 使用 PPO，其中 shortBarCount=12，longBarCount=26，因此不稳定期为 26。系列只有 7 根 K
+        // 线，所以所有索引（0-6）都处于不稳定期。所有数值都将恢复到 NaN，因为长期 EMA 在其不稳定期间会恢复到 NaN。
         for (int i = 0; i < barSeries.getBarCount(); i++) {
             assertThat(Double.isNaN(pvo.getValue(i).doubleValue())).isTrue();
         }

@@ -2,7 +2,7 @@ name: AI Semantic Release Scheduler
 
 on:
   schedule:
-    - cron: "0 9 * * 1" # Every other Monday, anchored at 2026-06-29 by scheduler.py.
+    - cron: "0 9 * * 1" # 每隔一周的周一运行，scheduler.py 以 2026-06-29 为基准。
   workflow_dispatch:
     inputs:
       dryRun:
@@ -24,8 +24,7 @@ concurrency:
   group: semantic-release-ai-${{ github.repository }}
   cancel-in-progress: false
 
-# Model jobs never receive mutation permissions. Only the named handoff and
-# notification jobs can write, and neither executes model-generated commands.
+# 模型作业永远不会获得变异权限。只有指定的交接和通知作业可以写入数据，而且这些作业也不会执行模型生成的命令。
 permissions:
   contents: read
 
@@ -45,8 +44,7 @@ jobs:
       contents: read
       actions: read
       pull-requests: read
-    # Each output is consumed by a dependency or the final outcome. Repository
-    # evidence remains in an artifact, never in outputs or the console.
+    # 每个输出都由一个依赖项或最终结果所消耗。仓库中的证据会保留在工件中，而不会出现在输出或控制台中。
     outputs:
       artifact_name: ${{ steps.artifact.outputs.artifact-id && env.ARTIFACT_NAME || '' }}
       eligible: ${{ steps.policy.outputs.eligible }}
@@ -104,7 +102,7 @@ jobs:
       - name: Checkout the trusted context controller and release history
         uses: actions/checkout@v6
         with:
-          # Eligibility and freeze verify this trusted revision equals source_sha.
+          # 资格审核和冻结验证，确保此可信版本与source_sha相等。
           ref: ${{ github.workflow_sha }}
           fetch-depth: 0
           persist-credentials: false
@@ -178,7 +176,7 @@ jobs:
       - name: Checkout the trusted version policy and release history
         uses: actions/checkout@v6
         with:
-          # Plan verifies this trusted revision equals the assessed source_sha.
+          # 计划验证这一可信的修订与评估的source_sha相等。
           ref: ${{ github.workflow_sha }}
           fetch-depth: 0
           persist-credentials: false

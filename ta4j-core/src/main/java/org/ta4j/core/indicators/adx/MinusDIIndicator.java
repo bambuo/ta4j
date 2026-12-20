@@ -10,10 +10,10 @@ import org.ta4j.core.indicators.averages.MMAIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * -DI indicator.
+ * -DI 指标。
  *
  * <p>
- * Part of the Directional Movement System.
+ * 方向性移动系统的一部分
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:average_directional_index_adx">
@@ -29,11 +29,10 @@ public class MinusDIIndicator extends CachedIndicator<Num> {
     private final transient MMAIndicator avgMinusDMIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the bar count for {@link #atrIndicator} and
-     *                 {@link #avgMinusDMIndicator}
+     * @param series   K 线序列
+     * @param barCount {@link #atrIndicator} 和 {@link #avgMinusDMIndicator} 的 K 线计数
      */
     public MinusDIIndicator(BarSeries series, int barCount) {
         this(barCount, new MinusDMIndicator(series), new ATRIndicator(series, barCount));
@@ -71,7 +70,7 @@ public class MinusDIIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return {@code true}, because the Wilder averages retain full-history state
+     * @return {@code true}，因为 Wilder 平均法保留了完整历史状态
      * @since 0.27.1
      */
     @Override

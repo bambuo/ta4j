@@ -55,9 +55,7 @@ public class SimpleMovingAverageRangeBacktestTest {
 
     @Test
     public void smaResearchNarrativeExplainsCandidateSpaceHoldoutAndTakeaway() {
-        // The narrative formatter reads only counts and leaderboards, so build a
-        // report fixture instead of re-running the 60-proposal sweep this test
-        // is not about.
+        // 叙述格式化工具只读取计数和排行榜数据，因此应构建报告功能，而不是重新运行 60 项建议的测试。这项测试并不涉及重新运行。
         ParameterResearchReport report = narrativeReportFixture();
 
         String narrative = SimpleMovingAverageRangeBacktest.formatResearchNarrative(report, 2);

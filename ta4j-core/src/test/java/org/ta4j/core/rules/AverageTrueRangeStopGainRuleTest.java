@@ -81,11 +81,11 @@ public class AverageTrueRangeStopGainRuleTest {
         var rules = constructRules(3, 2.0);
 
         for (var rule : rules) {
-            assertFalse(rule.isSatisfied(1, tradingRecord)); // Price is still below stop gain
-            assertFalse(rule.isSatisfied(2, tradingRecord)); // Price is still below stop gain
+            assertFalse(rule.isSatisfied(1, tradingRecord)); // 价格仍低于止损位
+            assertFalse(rule.isSatisfied(2, tradingRecord)); // 价格仍低于止损位
         }
 
-        // Simulate a price rise to trigger stop gain
+        // 模拟价格上涨以触发获利了结
         series.barBuilder()
                 .endTime(series.getLastBar().getEndTime().plus(Duration.ofDays(1)))
                 .openPrice(16)
@@ -96,7 +96,7 @@ public class AverageTrueRangeStopGainRuleTest {
                 .add();
 
         for (var rule : rules) {
-            assertTrue(rule.isSatisfied(5, tradingRecord)); // Stop gain should trigger now
+            assertTrue(rule.isSatisfied(5, tradingRecord)); // 现在应触发停止收益
         }
     }
 
@@ -108,11 +108,11 @@ public class AverageTrueRangeStopGainRuleTest {
         var rules = constructRules(3, 1);
 
         for (var rule : rules) {
-            assertFalse(rule.isSatisfied(1, tradingRecord)); // Price is still above stop gain
-            assertFalse(rule.isSatisfied(2, tradingRecord)); // Price is still above stop gain
+            assertFalse(rule.isSatisfied(1, tradingRecord)); // 价格仍高于止损位
+            assertFalse(rule.isSatisfied(2, tradingRecord)); // 价格仍高于止损位
         }
 
-        // Simulate a price drop to trigger stop gain
+        // 模拟价格下跌以触发获利了结
         series.barBuilder()
                 .endTime(series.getLastBar().getEndTime().plus(Duration.ofDays(1)))
                 .openPrice(7)
@@ -123,7 +123,7 @@ public class AverageTrueRangeStopGainRuleTest {
                 .add();
 
         for (var rule : rules) {
-            assertTrue(rule.isSatisfied(5, tradingRecord)); // Stop gain should trigger now
+            assertTrue(rule.isSatisfied(5, tradingRecord)); // 现在应触发停止收益
         }
     }
 
@@ -147,7 +147,7 @@ public class AverageTrueRangeStopGainRuleTest {
         var rules = constructRules(3, 2.0);
 
         for (var rule : rules) {
-            // No trade, so the rule should never be satisfied
+            // 没有交易，因此该规则永远不应被满足
             assertFalse(rule.isSatisfied(0, tradingRecord));
             assertFalse(rule.isSatisfied(1, tradingRecord));
             assertFalse(rule.isSatisfied(2, tradingRecord));

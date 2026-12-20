@@ -15,8 +15,7 @@ import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Test fixture for {@link NamedStrategy} that captures constructor invocation
- * counts and validates indicator parameter handling.
+ * 测试夹具用于 {@link NamedStrategy}，该夹具能够捕获构造方法调用次数，并验证指标参数处理是否正确。
  */
 public final class NamedStrategyFixture extends NamedStrategy {
 

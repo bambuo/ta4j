@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Indicator to calculate the average of a list of other indicators.
+ * 用于计算其他指标列表的平均值的指标
  */
 public class AverageIndicator extends CachedIndicator<Num> {
     private final List<Indicator<Num>> indicators;
@@ -36,12 +36,11 @@ public class AverageIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Validates that the given list of indicators is not null or empty and returns
-     * the first indicator.
+     * 验证给定的指标列表不为空或为空，并返回第一个指标。
      *
-     * @param indicators the list of indicators to validate
-     * @return the first indicator in the list
-     * @throws IllegalArgumentException if the list is null or empty
+     * @param indicators 需要验证的指标列表
+     * @return 列表中的第一个指标
+     * @throws IllegalArgumentException 如果列表为 null 或为空
      */
     private static Indicator<Num> validateAndGetFirst(List<Indicator<Num>> indicators) {
         if (indicators == null || indicators.isEmpty()) {

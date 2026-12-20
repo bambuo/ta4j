@@ -95,7 +95,7 @@ public class GrossReturnCriterionTest extends AbstractPnlCriterionTest {
         record.operate(Trade.buyAt(7, series, numFactory.one()));
         record.operate(Trade.sellAt(9, series, numFactory.one()));
         GrossReturnCriterion criterion = new GrossReturnCriterion(ReturnRepresentation.MULTIPLICATIVE);
-        // Compound only 120/100 and 105/100.
+        // 仅计算 120/100 和 105/100。
         assertNumEquals(1.26, criterion.calculate(series, record));
         AnalysisWindow window = AnalysisWindow.barRange(2, 8);
         AnalysisContext context = AnalysisContext.defaults();

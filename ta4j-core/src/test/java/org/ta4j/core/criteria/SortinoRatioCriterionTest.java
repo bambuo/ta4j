@@ -169,18 +169,18 @@ public class SortinoRatioCriterionTest extends AbstractCriterionTest {
     public void groupingZoneIdMakesSortinoNaNInOneZoneButNotTheOther() {
         BarSeries series = getBarSeries("zone_test_sortino");
 
-        Instant[] endTimes = new Instant[] { Instant.parse("2024-01-01T23:30:00Z"), // NY: Jan 1
-                Instant.parse("2024-01-02T00:30:00Z"), // NY: Jan 1 -> day boundary happens between this and next
-                Instant.parse("2024-01-02T23:30:00Z"), // NY: Jan 2
-                Instant.parse("2024-01-03T00:30:00Z"), // NY: Jan 2 -> day boundary happens between this and next
-                Instant.parse("2024-01-03T23:30:00Z"), // NY: Jan 3
-                Instant.parse("2024-01-04T00:30:00Z") // NY: Jan 3 (last)
+        Instant[] endTimes = new Instant[] { Instant.parse("2024-01-01T23:30:00Z"), // 纽约：1 月 1 日
+                Instant.parse("2024-01-02T00:30:00Z"), // 纽约：1 月 1 日——这一日期与下一个日期之间为日边界。
+                Instant.parse("2024-01-02T23:30:00Z"), // 纽约：1 月 2 日
+                Instant.parse("2024-01-03T00:30:00Z"), // 纽约：1 月 2 日 -> 这一日和下一个日边界之间会发生
+                Instant.parse("2024-01-03T23:30:00Z"), // 纽约：1 月 3 日
+                Instant.parse("2024-01-04T00:30:00Z") // 纽约：1 月 3 日（最后）
         };
 
-        // NY daily sampling uses indices (1, 3, 5) -> constant positive returns ->
-        // downside deviation = 0 -> NaN
-        // UTC daily sampling uses indices (2, 4, 5) -> includes a negative return ->
-        // finite Sortino
+        // 纽约日报抽样使用索引（1、3、5）-> 恒定的正收益率 ->
+        // 负面偏差 = 0 -> NaN
+        // UTC 每日采样使用索引（2、4、5）-> 包含负返回值 ->
+        // 有限排序
         double[] closes = new double[] { 100d, 150d, 80d, 225d, 300d, 337.5d };
 
         IntStream.range(0, closes.length).forEach(i -> {

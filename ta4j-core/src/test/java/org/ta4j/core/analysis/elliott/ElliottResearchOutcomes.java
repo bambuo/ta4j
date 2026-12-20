@@ -39,41 +39,29 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
 /**
- * Future-aware, offline outcome labels and aggregates for
- * {@link ElliottResearchEvents}.
+ * 具备未来意识，{@link ElliottResearchEvents} 的离线结果标签和汇总数据。
  *
  * <p>
- * Two questions are answered independently for every enrolled event and every
- * configured horizon {@code h}, with decision index {@code d}:
+ * 对于每个已注册的事件和每个配置好的时间范围 {@code h}，会分别回答两个问题，决策索引为 {@code d}：
  * </p>
  * <ul>
- * <li><strong>Structural</strong>: the first absorbing structural result
- * {@code r} is the earliest of correction completion, withdrawal, and
- * invalidation. {@code r <= d} is {@link Structural#ALREADY_RESOLVED already
- * resolved at enrollment} and leaves the prospective denominator.
- * {@code r - d <= h} (a confirmation exactly at the boundary is included, one
- * bar later is not) is a success or an invalidation/withdrawal. Otherwise a
- * stream that observed bar {@code d + h} reports a
- * {@link Structural#HORIZON_EXPIRED full-horizon failure}; a stream that ended
- * earlier is right-censored. A tie between an invalidation and a completion on
- * the same observation resolves as invalidation.</li>
- * <li><strong>Price</strong>: raw and motive-direction-aligned close-to-close
- * return and future-only excursions over {@code d+1..d+h}, only when the whole
- * window lies inside the stream's partition. Structural resolution never makes
- * a truncated price window available. Same-bar target and invalidation touches
- * are {@link Touch#UNRESOLVED_INTRABAR_ORDER unresolved} under the research
- * policy; the legacy policy, which equals the released
- * {@code ElliottWaveOutcomeLabeler} same-bar rule, is reported alongside.</li>
+ * <li><strong>结构</strong>：第一个被吸收的结构化结果 {@code r}
+ * 是修正完成、撤资和无效化的最早阶段。{@code r <= d} 是 {@link Structural#ALREADY_RESOLVED already
+ * resolved at enrollment}，并留下了预期分母。 {@code r - d <= h}（包括恰好在边界处的确认，而下一根 K
+ * 线则不包括）表示成功或无效/撤单。否则，一个观测到 {@code d + h} 的流会报告
+ * {@link Structural#HORIZON_EXPIRED full-horizon
+ * failure}；较早结束的流则会被右删。如果无效和完成在同一观测点发生，则结果被判定为无效。</li>
+ * <li><strong>价格</strong>：原始且推动浪导向的接近接近的收益率，以及仅针对 {@code d+1..d+h}
+ * 的远期波动，仅当整个窗口位于流的分割区域内时才会发生。 结构解析不会提供截断的价格窗口。 相同 K 线目标和无效触摸在研究政策下为
+ * {@link Touch#UNRESOLVED_INTRABAR_ORDER unresolved}；与已发布的
+ * {@code ElliottWaveOutcomeLabeler} 相同 K 线规则相同，该政策也被一并报告。</li>
  * </ul>
  *
  * <p>
- * Aggregates are additive {@link Tally tallies} per stream (real data or one
- * identified null member), partition, and horizon, plus an {@code ALL} row that
- * sums a stream's partitions. Resolved rate is {@code success / resolved}; the
- * assumption-free cohort bounds are {@code success / prospective} to
- * {@code (success + censored) / prospective}. Candidate and horizon events
- * overlap, so the deterministic non-overlapping cohort is a sensitivity view
- * only and no significance is computed. Nothing here is read by recognition.
+ * 按数据流（真实数据或指定的一个零假设样本）、分区和预测期分别汇总可相加的 {@link Tally tallies}，另用一行 {@code ALL}
+ * 汇总同一数据流的各分区。 解决率为 {@code success / resolved}；无假设的情况下的范围范围为
+ * {@code success / prospective} 至 {@code (success + censored) / prospective}。
+ * 候选事件与地平线事件有重叠，因此确定性的非重叠队列仅作为敏感性视图，不计算任何显著性。 此处没有任何内容是通过识别方式读取的。
  * </p>
  *
  * @since 0.26.1
@@ -86,7 +74,7 @@ final class ElliottResearchOutcomes {
     static final String SUMMARY_FILE = "outcomes-summary.csv";
     static final String ALL_PARTITIONS = "ALL";
     /**
-     * Trailing close-to-close lookback of the frozen momentum-direction baseline.
+     * 冻结动量-方向基线的追踪关闭-接近关闭回查。
      */
     static final int MOMENTUM_BARS = 20;
     static final List<Integer> DEFAULT_HORIZONS = List.of(5, 20, 60);
@@ -114,7 +102,7 @@ final class ElliottResearchOutcomes {
     private ElliottResearchOutcomes() {
     }
 
-    /** Terminal structural state of one event at one horizon. */
+    /** 某一事件在某一时间点的终端结构状态。 */
     enum Structural {
         CORRECTION_COMPLETED("correction-completed"), INVALIDATED_OR_WITHDRAWN("invalidated/withdrawn"),
         HORIZON_EXPIRED("horizon-expired-without-completion"), CENSORED("censored"),
@@ -131,7 +119,7 @@ final class ElliottResearchOutcomes {
         }
     }
 
-    /** First structural level touched inside the price window. */
+    /** 首先，在价格窗口内进行了结构层面的测试。 */
     enum Touch {
         TARGET_FIRST("target-first"), INVALIDATION_FIRST("invalidation-first"),
         UNRESOLVED_INTRABAR_ORDER("unresolved-intrabar-order"), NEITHER("neither");
@@ -147,11 +135,11 @@ final class ElliottResearchOutcomes {
         }
     }
 
-    /** How motive invalidation is declared, identically for real and null data. */
+    /** 如何声明推动浪无效，无论是针对真实数据还是空数据。 */
     enum Invalidation {
-        /** A later confirmed counter-pivot beyond the motive origin price. */
+        /** 随后确认的反向枢轴点超过推动浪起始价格。 */
         ORIGIN_PIVOT("origin-pivot"),
-        /** Any later bar extreme beyond the motive origin price. */
+        /** 任何之后的 K 线极端值超出起始价格。 */
         ORIGIN_PRICE("origin-price");
 
         private final String id;
@@ -176,14 +164,11 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Declared outcome recipe settings. Horizons are example bar counts, not tuned
-     * values.
+     * 声明了结果配方设置。Horizons 是示例的 K 线计数，而非调整后的数值。
      *
-     * @param horizons       strictly increasing positive horizons in bars
-     * @param structuralMode H2 study mode whose complete cycle candidates define
-     *                       correction completion; the run rejects a mode its
-     *                       runner does not evaluate
-     * @param invalidation   invalidation policy
+     * @param horizons       在 K 线中严格呈现递增的正向趋势
+     * @param structuralMode H2 研究模式，其完整周期候选者定义了修正的完成；该模式被拒绝，因为其执行者无法进行评估
+     * @param invalidation   无效策略
      */
     record Settings(List<Integer> horizons, String structuralMode, Invalidation invalidation) {
 
@@ -211,7 +196,7 @@ final class ElliottResearchOutcomes {
             return new Settings(DEFAULT_HORIZONS, DEFAULT_STRUCTURAL_MODE, Invalidation.ORIGIN_PIVOT);
         }
 
-        /** Parses the optional recipe object; absent fields keep their defaults. */
+        /** 解析可选的配方对象；如果字段不存在，则保持默认设置。 */
         static Settings parse(final JsonObject json) {
             final Settings defaults = defaults();
             if (json == null) {
@@ -274,18 +259,18 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Price-window facts of one event at one horizon.
+     * 某一事件在某一时间窗口内的价格信息。
      *
-     * @param available     whether the whole future window was observed
-     * @param reason        {@code null} when available, else
-     *                      {@code HORIZON_BEYOND_PARTITION}, {@code INVALID_PRICE},
-     *                      or {@code NO_TAPE}
+     * @param available     是否观察了整个未来窗口
+     * @param reason        {@code null} 如果可用，否则使用
+     *                      {@code HORIZON_BEYOND_PARTITION}、{@code INVALID_PRICE} 或
+     *                      {@code NO_TAPE}
      * @param raw           {@code C[d+h]/C[d]-1}
-     * @param aligned       raw return signed by motive direction
-     * @param favorable     maximum favorable excursion over {@code d+1..d+h}
-     * @param adverse       maximum adverse excursion over {@code d+1..d+h}
-     * @param researchTouch target/invalidation order, same bar unresolved
-     * @param legacyTouch   same, with same-bar invalidation first
+     * @param aligned       按推动浪方向确定正负号的原始收益率
+     * @param favorable     超过 {@code d+1..d+h} 的最大有利波动幅度
+     * @param adverse       {@code d+1..d+h} 以上的最大不利波动
+     * @param researchTouch 目标/无效化顺序，同一 K 线未解析。
+     * @param legacyTouch   条件相同，但优先处理同一根 K 线上的失效事件
      */
     record Price(boolean available, String reason, double raw, double aligned, double favorable, double adverse,
             Touch researchTouch, Touch legacyTouch) {
@@ -296,32 +281,29 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * One event's labels at one horizon.
+     * 一个事件在某一时间点的标签
      *
-     * @param event           enrolled event
-     * @param horizon         horizon in bars
-     * @param structural      terminal structural state
-     * @param cause           {@code completed}, {@code withdrawn},
-     *                        {@code pivot-invalidation},
-     *                        {@code origin-price-invalidation}, or {@code none}
-     * @param resolutionIndex index of the absorbing result, or {@code -1}
-     * @param price           price-window facts
+     * @param event           已注册事件
+     * @param horizon         以 K 线数量表示的预测期
+     * @param structural      终端结构状态中
+     * @param cause           {@code completed}、{@code withdrawn}、{@code pivot-invalidation}、{@code origin-price-invalidation}
+     *                        或 {@code none}
+     * @param resolutionIndex 吸收结果的索引，即 {@code -1}
+     * @param price           价格窗口数据
      */
     record Label(Event event, int horizon, Structural structural, String cause, int resolutionIndex, Price price) {
 
         /**
-         * @return last bar of the label's window, saturating at
-         *         {@link Integer#MAX_VALUE} so a horizon beyond the index range ends
-         *         after every observable bar instead of wrapping negative
+         * @return 标签窗口的最后一根 K 线，饱和度达到 {@link Integer#MAX_VALUE}，因此每个可观察 K
+         *         线的末尾会超出索引范围，而不会在最后一根 K 线处结束，从而避免出现负数情况。
          */
         int windowEnd() {
             return (int) Math.min((long) event.enrollIndex + horizon, Integer.MAX_VALUE);
         }
 
         /**
-         * @return first index at which the structural label is administratively known,
-         *         or {@link Integer#MAX_VALUE} for a censored label that never resolves
-         *         inside its stream
+         * @return 第一个索引，在该索引处，结构标签在行政上已被确认，或者对于从未在其流中解析出的被审查标签，其
+         *         {@link Integer#MAX_VALUE} 值即为该索引。
          */
         int structuralAvailableIndex() {
             return switch (structural) {
@@ -333,15 +315,14 @@ final class ElliottResearchOutcomes {
         }
 
         /**
-         * @return first index at which the price label is administratively known, or
-         *         {@link Integer#MAX_VALUE} when it is unavailable
+         * @return 第一个索引，即价格标签在行政上已知的位置，或者当该位置不可用时使用 {@link Integer#MAX_VALUE}。
          */
         int priceAvailableIndex() {
             return price.available() ? windowEnd() : Integer.MAX_VALUE;
         }
     }
 
-    /** An event with its labels per configured horizon. */
+    /** 根据配置的时间范围，标注了相关事件。 */
     record Evaluated(Event event, List<Label> labels) {
         Evaluated {
             labels = List.copyOf(labels);
@@ -349,30 +330,28 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Keeps only labels whose structural result is administratively available by a
-     * future fit cutoff, so a fitted model never trains on labels that resolve
-     * after the cutoff.
+     * 只保留那些结构结果可以通过未来的拟合截止时间在行政上获得的标签，因此拟合模型不会训练那些在截止时间之后仍然有效的标签。
      *
-     * @param labels      candidate training labels
-     * @param cutoffIndex last source index a fit may have observed
-     * @return labels resolved at or before the cutoff
+     * @param labels      候选训练标签
+     * @param cutoffIndex 最后一个源索引，可能已观察到匹配情况
+     * @return 在截止时间或之前解析的标签
      */
     static List<Label> purgeStructural(final List<Label> labels, final int cutoffIndex) {
         return labels.stream().filter(label -> label.structuralAvailableIndex() <= cutoffIndex).toList();
     }
 
     /**
-     * Keeps only labels whose whole price window ended at or before the cutoff.
+     * 仅保留那些整个价格窗口结束于或早于截止点的标签。
      *
-     * @param labels      candidate training labels
-     * @param cutoffIndex last source index a fit may have observed
-     * @return labels with an available price window ending at or before the cutoff
+     * @param labels      候选训练标签
+     * @param cutoffIndex 最后一个源索引，可能已观察到匹配情况
+     * @return 具有有效价格窗口的标签，该窗口的结束时间或之前
      */
     static List<Label> purgePrice(final List<Label> labels, final int cutoffIndex) {
         return labels.stream().filter(label -> label.priceAvailableIndex() <= cutoffIndex).toList();
     }
 
-    /** Additive counters of one stream, partition, and horizon. */
+    /** 一个流、分区和地平线的加法计数器。 */
     static final class Tally {
         long enrolled;
         long alreadyResolved;
@@ -480,7 +459,7 @@ final class ElliottResearchOutcomes {
                 case HORIZON_EXPIRED -> cohortExpired++;
                 case CENSORED -> cohortCensored++;
                 case ALREADY_RESOLVED -> {
-                    // already-resolved events never enter the prospective cohort
+                    // 已解决的事件永远不会进入预期队列
                 }
                 }
                 return;
@@ -573,24 +552,23 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * One summary line.
+     * 一条总结行。
      *
-     * @param stream    {@code real} or {@code null-b<block>-m<member>}
-     * @param partition partition name or {@link #ALL_PARTITIONS}
-     * @param horizon   horizon in bars
-     * @param tally     counters
+     * @param stream    {@code real} 或 {@code null-b<block>-m<member>}
+     * @param partition 分区名称或 {@link #ALL_PARTITIONS}
+     * @param horizon   以 K 线数量表示的预测期
+     * @param tally     计数器
      */
     record SummaryRow(String stream, String partition, int horizon, Tally tally) {
     }
 
     /**
-     * All outcome output of one dataset.
+     * 一个数据集中的所有结果输出
      *
-     * @param dataset  dataset id
-     * @param settings recipe settings the labels were produced under
-     * @param events   evaluated events in stream order
-     * @param summary  per stream, partition, and horizon aggregates, partition rows
-     *                 before the {@code ALL} row of each stream and horizon
+     * @param dataset  数据集 ID
+     * @param settings 标签设置是在以下情况下生成的。
+     * @param events   按流顺序评估事件
+     * @param summary  在每条数据流、分区和时域的聚合中，需要在每条数据流的 {@code ALL} 行和时域之前的行进行分区处理。
      */
     record Result(String dataset, Settings settings, List<Evaluated> events, List<SummaryRow> summary) {
         Result {
@@ -598,7 +576,7 @@ final class ElliottResearchOutcomes {
             summary = List.copyOf(summary);
         }
 
-        /** @return the aggregate row of one stream and horizon, or {@code null} */
+        /** @return 一个流和时域的聚合行，或 {@code null} */
         SummaryRow all(final String stream, final int horizon) {
             return summary.stream()
                     .filter(row -> row.stream().equals(stream) && row.horizon() == horizon
@@ -609,13 +587,12 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Labels every recorded event and aggregates the labels.
+     * 为每一个记录的事件添加标签，并对这些标签进行汇总。
      *
-     * @param dataset  dataset id
-     * @param recorder recorder that observed the run
-     * @param settings declared recipe settings; {@code maxHorizon} must not exceed
-     *                 the recorder's tracked lifecycle
-     * @return labelled events and summaries
+     * @param dataset  数据集 ID
+     * @param recorder 记录器，观察运行
+     * @param settings 声明了配方设置；{@code maxHorizon} 不得超过记录器的跟踪生命周期
+     * @return 标记的事件和摘要。
      */
     static Result evaluate(final String dataset, final ElliottResearchEvents recorder, final Settings settings) {
         final List<Evaluated> evaluated = new ArrayList<>();
@@ -679,17 +656,15 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Labels one event at one horizon.
+     * 为每个事件分配一个时间范围
      *
-     * @param event            enrolled event
-     * @param horizon          horizon in bars
-     * @param lastObserved     last index the event's stream observed; no result
-     *                         beyond it is known
-     * @param tape             price tape, or {@code null}
-     * @param settings         recipe settings
-     * @param originPriceIndex first origin-price breach index, or {@code -1}; only
-     *                         consulted for the origin-price policy
-     * @return the label
+     * @param event            已注册事件
+     * @param horizon          以 K 线数量表示的预测期
+     * @param lastObserved     最后一个索引是事件流被观察到的；除此之外的情况尚不清楚
+     * @param tape             价格条，或 {@code null}
+     * @param settings         配方设置
+     * @param originPriceIndex 第一个原始价格突破指标，即 {@code -1}；仅用于原始价格策略的参考。
+     * @return 标签：
      */
     static Label label(final Event event, final int horizon, final int lastObserved, final Tape tape,
             final Settings settings, final int originPriceIndex) {
@@ -809,10 +784,8 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Whether a decision date's whole forward window is priced: positive, non-NaN
-     * closes at the decision and horizon bars and a positive, non-NaN high and low
-     * on every bar in between. Event price labels and comparator dates share this
-     * policy so base rates and event outcomes cover the same availability.
+     * 无论决策日期的整个前伸窗口是否都有定价：如果是“正”，则决策日和预测范围内的所有 K 线都将以“正”价格结束；如果是“非 NaN”，则中间的所有 K
+     * 线都将以“正”价格或“非 NaN”价格结束。事件价格标签和比较日期遵循相同的规则，因此基准价格和事件结果将涵盖相同的可用性。
      */
     private static boolean eligibleWindow(final Tape tape, final int decision, final int horizon) {
         if (close(tape, decision) == null || close(tape, decision + horizon) == null) {
@@ -827,13 +800,11 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Deterministic non-overlapping sensitivity cohort: prospective events in
-     * decision order with the candidate key breaking same-time ties; an event is
-     * skipped while the previously kept event's horizon is still running.
+     * 确定性非重叠敏感性队列：按决策顺序处理预期事件，当候选键出现相同时间冲突时，会跳过该事件；在之前保留的事件的时间范围仍在持续时，该事件会被跳过。
      *
-     * @param labels  one stream's labels at {@code horizon}
-     * @param horizon horizon in bars
-     * @return kept labels in decision order
+     * @param labels  {@code horizon} 流中的标签
+     * @param horizon 以 K 线数量表示的预测期
+     * @return 按决策顺序保留标签
      */
     static List<Label> cohortLabels(final List<Label> labels, final int horizon) {
         final List<Label> prospective = labels.stream()
@@ -853,8 +824,7 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Tallies the {@link #cohortLabels sensitivity cohort} of one stream and
-     * horizon.
+     * 记录一个流和地平线的 {@link #cohortLabels sensitivity cohort}。
      */
     static void cohort(final List<Label> labels, final int horizon, final Tally tally) {
         final long prospective = labels.stream()
@@ -869,9 +839,7 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Unconditional and momentum-direction price comparators over the stream's
-     * eligible decision dates: every observed date whose full {@code h} window lies
-     * inside the partition.
+     * 在流中符合条件的决策日期范围内，无条件且符合动量方向的比较器：即所有其完整 {@code h} 窗口位于该分区内的观测日期。
      */
     private static void comparators(final Stream stream, final Tape tape, final List<Label> labels, final int horizon,
             final Tally tally) {
@@ -911,8 +879,7 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Sign of the trailing close change over {@link #MOMENTUM_BARS}; 0 if unknown
-     * or flat.
+     * trailing close 变化的符号，以 {@link #MOMENTUM_BARS} 表示；如果未知或持平，则表示为 0。
      */
     private static int momentumSign(final Tape tape, final int date) {
         if ((long) date - MOMENTUM_BARS < tape.first()) {
@@ -963,14 +930,14 @@ final class ElliottResearchOutcomes {
     // ---------------------------------------------------------------- artifacts
 
     /**
-     * Writes {@code events.jsonl}: a header, one record per event, then the footer
-     * {@code {"complete":true,"records":N}}.
+     * 写入 {@code events.jsonl}：一个标题，每个事件对应一条记录，然后是
+     * {@code {"complete":true,"records":N}}的页脚。
      *
-     * @param path        target file
-     * @param fingerprint recipe fingerprint of the run
-     * @param settings    recipe settings
-     * @param results     per-dataset results in dataset order
-     * @throws IOException on write failure
+     * @param path        目标文件
+     * @param fingerprint 该交易的配方特征
+     * @param settings    配方设置
+     * @param results     按数据集顺序显示的结果
+     * @throws IOException 写入失败时
      */
     static void writeEvents(final Path path, final String fingerprint, final Settings settings,
             final List<Result> results) throws IOException {
@@ -1077,7 +1044,7 @@ final class ElliottResearchOutcomes {
         return Double.isFinite(value) ? new JsonPrimitive(value) : JsonNull.INSTANCE;
     }
 
-    /** Writes {@code outcomes.csv}: one row per event and horizon. */
+    /** 写入 {@code outcomes.csv}：每个事件对应一行，并设定一个时间范围。 */
     static void writeOutcomes(final Path path, final List<Result> results) {
         final List<List<String>> table = new ArrayList<>();
         for (final Result result : results) {
@@ -1103,8 +1070,7 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Writes {@code outcomes-summary.csv}: one row per stream, partition, and
-     * horizon.
+     * 写入 {@code outcomes-summary.csv}：每个流、分区和期限对应一行数据。
      */
     static void writeSummary(final Path path, final List<Result> results) {
         final List<List<String>> table = new ArrayList<>();
@@ -1121,13 +1087,12 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Row counts of the artifacts {@link #writeEvents}, {@link #writeOutcomes}, and
-     * {@link #writeSummary} publish for {@code results}. A run declares them only
-     * after those artifacts are written, so {@link #verifyArtifacts} can tell a
-     * complete run from an interrupted or truncated one.
+     * {@link #writeEvents}、{@link #writeOutcomes} 和 {@link #writeSummary} 这些产物的计数在
+     * {@code results} 中有所体现。一个运行周期只有在这些产物被写入之后才会被声明，因此 {@link #verifyArtifacts}
+     * 可以从一个中断或截断的运行周期中推断出完整的运行过程。
      *
-     * @param results per-dataset results in dataset order
-     * @return {@code events}, {@code outcomes}, and {@code summary} row counts
+     * @param results 按数据集顺序显示的结果
+     * @return {@code events}、{@code outcomes} 和 {@code summary} 行计数
      */
     static JsonObject recordCounts(final List<Result> results) {
         long events = 0;
@@ -1148,16 +1113,14 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Checks the published artifacts against the counts the run declared for them.
-     * A header-only file, a prefix of whole rows, a cut through the last row, or a
-     * blank required identity is rejected before a reader presents partial
-     * evidence.
+     * 检查已发布的文件与为它们声明的运行次数是否一致。
+     * 一个仅包含标题的文件、整行的前缀、穿过最后一行的内容，或者一个空白的所需标识，在读者提供部分证据之前会被拒绝。
      *
      * @param events   {@code events.jsonl}
      * @param outcomes {@code outcomes.csv}
      * @param summary  {@code outcomes-summary.csv}
-     * @param declared counts from {@link #recordCounts}
-     * @throws IllegalArgumentException naming the first artifact that disagrees
+     * @param declared 来自 {@link #recordCounts} 的计数
+     * @throws IllegalArgumentException 命名第一个与当前观点不同的成果
      */
     static void verifyArtifacts(final Path events, final Path outcomes, final Path summary, final JsonObject declared) {
         verifyEvents(events, declaredCount(declared, "events"));
@@ -1166,12 +1129,12 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * The record count a run declares for one artifact.
+     * 记录数量为一个运行所声明的一个产物。
      *
-     * @param declared record counts a run declared
-     * @param name     artifact name inside {@code declared}
-     * @return the declared count
-     * @throws IllegalArgumentException when the run declares no numeric count
+     * @param declared 记录了一个已声明的运行
+     * @param name     {@code declared} 中的产物名称
+     * @return 已申报的计数
+     * @throws IllegalArgumentException 当运行声明没有数字计数时
      */
     static long declaredCount(final JsonObject declared, final String name) {
         final JsonElement count = declared.get(name);
@@ -1218,7 +1181,7 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * The record count of a {@code {"complete":true,"records":N}} line, else -1.
+     * {@code {"complete":true,"records":N}}行的记录数量，否则为-1。
      */
     private static long footerRecords(final String line) {
         try {
@@ -1236,14 +1199,13 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Checks one written CSV artifact against its declared record count, exact
-     * header, complete rows, and nonblank required scope identities.
+     * 将一份以 CSV 格式保存的文档与其声明的记录数量、精确的标题、完整的行以及非空白的必填字段身份进行比对。
      *
-     * @param path             artifact to check
-     * @param header           header the artifact must start with
-     * @param declared         row count the run recorded
-     * @param requiredIdentity columns whose identity values must not be blank
-     * @throws IllegalArgumentException naming the first disagreement
+     * @param path             检查产物
+     * @param header           头文件必须以该字符开头
+     * @param declared         行计数：已记录的运行
+     * @param requiredIdentity 其身份值不能为空的列。
+     * @throws IllegalArgumentException 命名第一个分歧点
      */
     static void verifyRows(final Path path, final List<String> header, final long declared,
             final List<String> requiredIdentity) {
@@ -1275,7 +1237,7 @@ final class ElliottResearchOutcomes {
         }
     }
 
-    /** Whether the file ends with the CRLF every written row is terminated by. */
+    /** 文件是否以 CRLF 结尾，以及每列数据是否以换行符结束。 */
     private static boolean endsWithLineBreak(final Path path) {
         try (SeekableByteChannel channel = Files.newByteChannel(path)) {
             final ByteBuffer tail = ByteBuffer.allocate(2);
@@ -1284,7 +1246,7 @@ final class ElliottResearchOutcomes {
             }
             channel.position(channel.size() - tail.capacity());
             while (tail.hasRemaining() && channel.read(tail) >= 0) {
-                // read until the two trailing bytes are in
+                // 读取直到两个尾随字节在
             }
             return !tail.hasRemaining() && tail.get(0) == '\r' && tail.get(1) == '\n';
         } catch (final IOException e) {
@@ -1293,12 +1255,11 @@ final class ElliottResearchOutcomes {
     }
 
     /**
-     * Compact Markdown section over the {@code ALL} rows of a written
-     * {@code outcomes-summary.csv}, so {@code summarize} regenerates it from the
-     * recorded artifact.
+     * 在 {@code ALL} 行以上的 Compact Markdown 部分，位于已编写的 {@code outcomes-summary.csv}
+     * 文档中，因此 {@code summarize} 会从记录的档案中重新生成该部分。
      *
      * @param summaryCsv {@code outcomes-summary.csv}
-     * @return the Markdown section
+     * @return Markdown 部分
      */
     static String summaryMarkdown(final Path summaryCsv) {
         final List<List<String>> table = ElliottResearchReport.parseCsv(summaryCsv);

@@ -9,39 +9,30 @@ import org.ta4j.core.Indicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Bullish kicker candle indicator.
+ * 看跌看涨踢脚 K 线指标。
  *
  * <p>
- * Detected at index {@code i} when the two-candle sequence ending at {@code i}
- * satisfies
+ * 在索引 {@code i} 处检测到，此时以 {@code i} 结束的两次 K 线序列满足以下条件：
  *
  * <pre>
  * first.isBearish() &amp;&amp; second.isBullish() &amp;&amp; isMarubozu(i - 1) &amp;&amp; isMarubozu(i) &amp;&amp; bodyBottom(i) &gt; bodyTop(i - 1)
  * </pre>
  *
- * where {@code bodyTop = max(open, close)} and
- * {@code bodyBottom = min(open, close)}, and
- * {@code isMarubozu(k) = isLongBody(k) &amp;&amp; isShortShadow(k, upper)
- * &amp;&amp; isShortShadow(k, lower)}. {@code isLongBody} requires a body
- * strictly greater than the {@code averagePeriod}-bar prior average body
- * (factor 1.0) and {@code isShortShadow} requires a shadow no larger than
- * {@code 0.1} of the prior average range, so both candles are marubozu (long
- * body, negligible shadows). The real-body gap is strict: the second body must
- * open strictly above the top of the first body.
+ * 其中 {@code bodyTop = max(open, close)}、{@code bodyBottom = min(open, close)} 和
+ * {@code isMarubozu(k) = isLongBody(k) &amp;&amp; isShortShadow(k, upper) &amp;&amp; isShortShadow(k, lower)}
+ * {@code isLongBody} 要求实体长度严格大于 {@code averagePeriod}-K 线之前的平均实体长度（因子 1.0），而
+ * {@code isShortShadow} 要求影线长度不超过 {@code 0.1} 之前平均范围，因此这两根 K 线都是连体 K
+ * 线（长实体，影线可以忽略不计）。 实体体的差距是严格的：第二个实体体的开盘价必须严格高于第一个实体的最高价。
  *
  * <p>
- * The default {@code averagePeriod} is
- * {@value CandleThresholdSupport#DEFAULT_AVERAGE_PERIOD} bars.
+ * 默认的 {@code averagePeriod} 为
+ * {@value CandleThresholdSupport#DEFAULT_AVERAGE_PERIOD} 根 K 线。
  *
  * <p>
- * The polarity of the pattern is owned by the second candle: for the bullish
- * kicker the second candle is bullish and the first candle is bearish, both
- * opposite and gap-separated.
+ * 该模式的极性由第二根 K 线决定：对于看涨的 Kicker 形态，第二根 K 线为看涨形态，而第一根 K 线为看跌形态，两者呈相反趋势，并以缺口分隔。
  *
  * <p>
- * This indicator does not evaluate trend or direction context: it reports the
- * two-candle morphology only. The conventional bullish reversal interpretation
- * is context this class does not own.
+ * 该指标不评估趋势或方向背景：它仅报告两根 K 线的形态。传统的看涨反转解读并不适用于此类指标。
  *
  * @see <a href="https://www.investopedia.com/terms/k/kickerpattern.asp">
  *      https://www.investopedia.com/terms/k/kickerpattern.asp</a>
@@ -54,20 +45,19 @@ public class BullishKickerIndicator extends CandlePatternIndicator {
     private final transient Indicator<Num> lowerShadow;
 
     /**
-     * Constructor with the default period of 5 for the adaptive baselines.
+     * 使用默认周期为 5 天的自适应基线。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public BullishKickerIndicator(final BarSeries series) {
         this(series, CandleThresholdSupport.DEFAULT_AVERAGE_PERIOD);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series        the bar series
-     * @param averagePeriod the number of preceding candles averaged into the
-     *                      long-body and short-shadow baselines (at least 1)
+     * @param series        K 线序列
+     * @param averagePeriod 前一支 K 线的数量被平均到长体线和短影线基线中（至少 1 个）。
      * @since 0.24.2
      */
     public BullishKickerIndicator(final BarSeries series, final int averagePeriod) {
@@ -85,22 +75,19 @@ public class BullishKickerIndicator extends CandlePatternIndicator {
     @Override
     protected Boolean calculate(int index) {
         if (index - 1 < getBarSeries().getBeginIndex()) {
-            // Kicker is a 2-candle pattern
+            // 反击线（Kicker）形态由两根 K 线构成
             return false;
         }
         Bar firstBar = getBarSeries().getBar(index - 1);
         Bar secondBar = getBarSeries().getBar(index);
-        // Optional OHLC endpoints carry no body or shadow geometry; the body
-        // and shadow indicators would dereference null prices before the
-        // non-finite guard.
+        // 可选的 OHLC 端点不携带实体或影线几何信息；实体和影线指标会在非有限保护区内引用空价格。
         if (firstBar.getOpenPrice() == null || firstBar.getHighPrice() == null || firstBar.getLowPrice() == null
                 || firstBar.getClosePrice() == null || secondBar.getOpenPrice() == null
                 || secondBar.getHighPrice() == null || secondBar.getLowPrice() == null
                 || secondBar.getClosePrice() == null) {
             return false;
         }
-        // Non-finite shadow measurements are undefined; the negated
-        // short-shadow checks would otherwise treat them as negligible.
+        // 非有限影线测量是未定义的；如果采用取反的短影线检查方式，这些测量将被视为可以忽略不计。
         if (!Num.isFinite(upperShadow.getValue(index - 1)) || !Num.isFinite(lowerShadow.getValue(index - 1))
                 || !Num.isFinite(upperShadow.getValue(index)) || !Num.isFinite(lowerShadow.getValue(index))) {
             return false;
@@ -112,9 +99,7 @@ public class BullishKickerIndicator extends CandlePatternIndicator {
         if (firstMarubozu && secondMarubozu) {
             Num firstBodyTop = firstBar.getOpenPrice().max(firstBar.getClosePrice());
             Num secondBodyBottom = secondBar.getOpenPrice().min(secondBar.getClosePrice());
-            // The second body must open strictly above the first body. Signed
-            // zero is normalized first: DoubleNum orders -0.0 below +0.0, so two
-            // numerically zero endpoints would otherwise register a phantom gap.
+            // 第二个主体必须严格高于第一个主体。符号零首先被标准化：DoubleNum 订单在 +0.0 以下 -0.0，因此两个数值为零的终点将表现为一个虚拟的缺口。
             return !(secondBodyBottom.isZero() && firstBodyTop.isZero())
                     && secondBodyBottom.isGreaterThan(firstBodyTop);
         }

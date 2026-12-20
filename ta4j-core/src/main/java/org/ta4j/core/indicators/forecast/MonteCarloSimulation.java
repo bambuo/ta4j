@@ -23,19 +23,15 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Simulation engine shared by all Monte Carlo forecast indicators.
+ * 所有蒙特卡洛预测指标共享的模拟引擎。
  *
  * <p>
- * Owns everything that is technique-independent: stability gating, historical
- * window assembly, deterministic seed derivation, terminal value mapping, and
- * forecast assembly. The swappable {@link MonteCarloMethod} receives a prepared
- * {@link MonteCarloContext} and generates the terminal samples.
+ * 拥有所有与技术无关的功能：稳定性门控、历史窗口组装、确定性种子导出、终端值映射以及预测组装。可更换的 {@link MonteCarloMethod}
+ * 接收准备好的 {@link MonteCarloContext} 并生成终端样本。
  *
  * <p>
- * Every simulated path draws from its own deterministic stream
- * ({@link MonteCarloContext#randomForPath(int)}), so forecasts are reproducible
- * regardless of path execution order -- the property that lets accelerated
- * evaluation match the CPU lane bit for bit.
+ * 每条模拟路径都源自其自身的确定性流（{@link MonteCarloContext#randomForPath(int)}），因此无论路径执行顺序如何，预测结果都是可重复的——这一特性使得加速评估能够逐位匹配
+ * CPU 处理速度。
  */
 final class MonteCarloSimulation {
 
@@ -53,10 +49,9 @@ final class MonteCarloSimulation {
     }
 
     /**
-     * Whether the underlying state restarts its estimation after a head advance,
-     * forcing dependent projections to discard their full caches.
+     * 在窗口起点前移之后，标的资产是否会重新开始其估值过程，这迫使相关预测者丢弃他们所有的缓存数据。
      *
-     * @return {@code true} when the state restarts after a head advance
+     * @return 当状态在窗口起点前移后重新开始时，{@code true}
      * @since 0.24.2
      */
     boolean stateRestartsAfterHeadAdvance() {
@@ -121,7 +116,7 @@ final class MonteCarloSimulation {
     }
 
     /**
-     * Returns the first index whose state and full return window are stable.
+     * 返回状态稳定且完整收益率窗口稳定的第一个索引。
      */
     static int countOfUnstableBars(ReturnForecastStateIndicator<? extends ReturnMomentState> stateIndicator,
             ReturnIndicator returnIndicator, MonteCarloSettings settings) {
@@ -146,8 +141,7 @@ final class MonteCarloSimulation {
     }
 
     /**
-     * Validates a log-return state source and returns its return indicator, which
-     * must belong to the state's series.
+     * 校验对数收益率状态源并返回其收益率指标。该指标必须与状态使用同一序列。
      */
     static ReturnIndicator validatedReturnIndicator(
             ReturnForecastStateIndicator<? extends ReturnMomentState> stateIndicator) {
@@ -186,8 +180,7 @@ final class MonteCarloSimulation {
     }
 
     /**
-     * Counter-based deterministic random generator whose stream for one simulated
-     * path depends only on the seed derivation inputs, never on execution order.
+     * 基于计数器确定的随机生成器，其用于一个模拟路径的流仅依赖于种子衍生输入，而从不依赖于执行顺序。
      */
     static final class DeterministicRandom implements RandomGenerator {
 
@@ -201,7 +194,7 @@ final class MonteCarloSimulation {
             return new DeterministicRandom(MonteCarloKernel.initialPathState(seed, decisionIndex, horizon, pathIndex));
         }
 
-        /** Restarts this generator at the first draw of another path's stream. */
+        /** 在另一个路径的流首次出现时重新启动此生成器。 */
         void resetToPath(long seed, int decisionIndex, int horizon, int pathIndex) {
             state = MonteCarloKernel.initialPathState(seed, decisionIndex, horizon, pathIndex);
         }
@@ -273,8 +266,7 @@ final class MonteCarloSimulation {
          */
         @Override
         public float nextFloat() {
-            // 24 random mantissa bits keep the result strictly below 1.0f; narrowing
-            // nextDouble() would round draws near 1 up to exactly 1.0f.
+            // 24 个随机的尾数位可以确保结果严格低于 1.0f；缩小 nextDouble()的值会将接近 1 的结果四舍五入到正好为 1.0f。
             return (nextLong() >>> 40) * 0x1.0p-24f;
         }
 

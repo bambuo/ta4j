@@ -10,11 +10,9 @@ import org.ta4j.core.serialization.ComponentDescriptor;
 import org.ta4j.core.serialization.ComponentSerialization;
 
 /**
- * Volume-weighted standard deviation of price within a VWAP window.
+ * 在 VWAP 窗口内，价格的标准差加权值。
  * <p>
- * This indicator is useful for building VWAP bands that highlight value areas
- * and extensions away from the anchored or rolling VWAP. Uses the same VWAP
- * window/anchor definition as the supplied reference indicator.
+ * 该指标有助于构建 VWAP 带，以突出价值区域以及远离固定或滚动 VWAP 的延伸部分。其使用的 VWAP 窗口/锚点定义与所提供的参考指标相同。
  *
  * @since 0.19
  */
@@ -23,10 +21,9 @@ public class VWAPStandardDeviationIndicator extends AbstractVWAPIndicator {
     private final AbstractVWAPIndicator reference;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param reference the VWAP indicator sharing the same price, volume and window
-     *                  definition
+     * @param reference 具有相同价格、成交量和窗口定义的 VWAP 指标
      *
      * @since 0.19
      */
@@ -50,7 +47,7 @@ public class VWAPStandardDeviationIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Resolves window start index.
+     * 解决窗口开始索引。
      */
     @Override
     protected int resolveWindowStartIndex(int index) {
@@ -58,7 +55,7 @@ public class VWAPStandardDeviationIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Maps the intermediate VWAP values to the exposed indicator value.
+     * 将中间 VWAP 值映射到已公开的指标值上。
      */
     @Override
     protected Num map(VWAPValues values) {
@@ -72,7 +69,7 @@ public class VWAPStandardDeviationIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Returns the number of unstable bars required before values become reliable.
+     * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -80,7 +77,7 @@ public class VWAPStandardDeviationIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Implements to descriptor.
+     * 实现到描述符。
      */
     @Override
     public ComponentDescriptor toDescriptor() {
@@ -91,7 +88,7 @@ public class VWAPStandardDeviationIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Returns the JSON representation of this component.
+     * 返回此组件的 JSON 表示形式。
      */
     @Override
     public String toJson() {
@@ -99,7 +96,7 @@ public class VWAPStandardDeviationIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Returns a string representation of this component.
+     * 返回此组件的字符串表示形式。
      */
     @Override
     public String toString() {

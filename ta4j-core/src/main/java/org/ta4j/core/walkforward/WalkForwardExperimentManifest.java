@@ -9,20 +9,20 @@ import java.util.Objects;
 import java.util.TreeMap;
 
 /**
- * Stable experiment manifest for reproducible walk-forward runs.
+ * 用于可重复执行的滚动前推的稳定实验说明。
  *
- * @param datasetId   dataset identifier
- * @param candidateId candidate identifier
- * @param configHash  deterministic configuration hash
- * @param seed        deterministic seed
- * @param metadata    optional metadata values
+ * @param datasetId   数据集标识符
+ * @param candidateId 候选项标识符
+ * @param configHash  确定性配置哈希
+ * @param seed        确定性种子
+ * @param metadata    可选的元数据值
  * @since 0.22.4
  */
 public record WalkForwardExperimentManifest(String datasetId, String candidateId, String configHash, long seed,
         Map<String, String> metadata) {
 
     /**
-     * Creates a validated experiment manifest.
+     * 创建一个经过验证的实验清单。
      */
     public WalkForwardExperimentManifest {
         Objects.requireNonNull(datasetId, "datasetId");

@@ -1,150 +1,74 @@
-# AGENTS instructions for `org.ta4j.core.indicators`
+# `org.ta4j.core.indicators`的代理指令
 
-Applies to this package unless a deeper `AGENTS.md` overrides it.
+除非有更详细的 `AGENTS.md`覆盖它，否则此规则适用于此包。
 
-## Constructors and composition
+## 构造方法与组合
 
-- First-class public indicators in this package tree must implement `Indicator`
-  and be named `*Indicator`. Do not introduce a public top-level `*Detector`,
-  `*Config`, `*Result`, `*Filter`, `*Runner`, `*Facade`, or generic helper in
-  `org.ta4j.core.indicators...` unless it is a nested support type owned by a
-  specific indicator or an explicitly documented compatibility exception.
-- Non-indicator strategy, analysis, detector, configuration, result, runner,
-  facade, and model APIs belong outside the indicator namespace, typically under
-  `org.ta4j.core.analysis...`, `org.ta4j.core.strategy...`,
-  `org.ta4j.core.backtest...`, or another domain package that matches their
-  primary abstraction.
-- Indicator factories may use plural/factory names such as
-  `RecentSwingIndicators`, but their Javadocs must state that they are factories,
-  not `Indicator` implementations, and they must return first-class
-  `*Indicator` types or clearly named value objects.
-- Before adding or moving public types in this package tree, audit the file name,
-  package, implemented interfaces, Javadocs, wiki inventory, examples, and
-  imports together so configuration/helper APIs are not presented as indicators.
+- 此包树中的一级公共指标必须实现 `Indicator`接口，并命名为 `*Indicator`。除非该指标属于某个特定指标所拥有的嵌套支持类型，或者属于明确记录的兼容性例外情况，否则不得引入公共的顶级 `*Detector`、`*Config`、`*Result`、`*Filter`、`*Runner`、`*Facade`或通用辅助类 `org.ta4j.core.indicators...`。
+- 非指标策略、分析、检测器、配置、结果、执行器、外观层和模型 API 属于指标命名空间之外，通常位于 `org.ta4j.core.analysis...`、`org.ta4j.core.strategy...`、`org.ta4j.core.backtest...`或与其主要抽象相匹配的其他领域包中。
+- 指标工厂可以使用多个工厂名称，例如 `RecentSwingIndicators`，但它们的 Javadocs 必须说明它们是工厂，而不是 `Indicator`的实现，并且它们必须返回一等 `*Indicator`类型或具有明确命名的值对象。
+- 在添加或移动此包树中的公共类型之前，请审核文件名、包、实现的接口、Javadocs、wiki 清单、示例以及导入内容，以确保配置/辅助 API 不会作为指标显示。
 
-- Provide a `BarSeries` convenience constructor and overloads that accept the underlying source indicator when applicable.
-- Prefer existing helper indicators (`BinaryOperationIndicator`, `VolumeIndicator`, numeric/statistics helpers) over reimplementing arithmetic.
-- Extract reusable building blocks before adding context-specific wrappers.
-- Prefer immutability; if stateful properties are required, make sure they are thread-safe.
-- Keep logical source indicators serializable; mark derived/cached helper fields (`EMA` stacks, internal arithmetic helpers) as `transient` when they are reconstruction artifacts.
-- Thread-safety and `transient` are orthogonal: only reconstruction-only runtime helpers should be `transient`.
-- When composing indicators, avoid keeping fields that are only constructor-local intermediates and are not reused outside construction.
-- Cross-series dependencies invalidate caches using their absolute indices directly.
-  Same-index reads require corresponding observations at the same absolute index;
-  neither equal ranges nor different retained windows establish correspondence.
-  Do not infer offsets from retained heads or map invalidation without mapping reads.
-- Avoid look-ahead bias: result at index `i` may never depend on data after `i`. Inputs read at
-  calculation time must come from `getBeginIndex()` through `i`; indicators with unbounded
-  historical dependencies (`hasRecursiveDependencies()`) may additionally carry state they
-  computed from bars a bounded series has since removed.
+- 提供一个 `BarSeries`便捷构造方法，并定义接受底层数据源指标的重载方法（如适用）。
+- 优先使用现有的辅助指标（`BinaryOperationIndicator`、`VolumeIndicator`、数值/统计辅助工具），而非重新实现算术运算。
+- 在添加特定上下文的包装器之前，先提取可重复使用的构建块。
+- 偏好不可变性；如果需要具有状态属性的属性，请确保它们具有线程安全性。
+- 将逻辑源指标进行序列化；将派生/缓存的帮助字段（`EMA`堆栈、内部算术帮助工具）标记为 `transient`，当它们是重建的伪象时。
+- 线程安全性与 `transient`是正交的：只有用于重建的运行时辅助工具应该是 `transient`。
+- 在编写指标时，应避免保留仅在构造方法内部使用的变量，因为这些变量在外部无法被重用。
+- 跨序列的依赖性会直接利用其绝对索引来使缓存失效。
+  相同索引的读数需要在相同的绝对索引处进行相应的观察；
+  相等的范围或不同的保留窗口之间不存在对应关系。
+  在读取映射结果时，不得从保留的头部信息中推断偏移量，也不得对映射结果进行无效化处理。
+- 避免预测偏差：在索引 `i`时的结果可能永远不会依赖于 `i`之后的数据。在计算时输入的变量必须来自 `getBeginIndex()`到 `i`；具有无界历史依赖性的指标（`hasRecursiveDependencies()`）可能会携带它们从有界序列的 K 线中移除的状态。
 
-## Numerical safety
+## 数值安全性
 
-- Guard against zero-volume and undefined inputs; return `NaN.NaN` for undefined results and never throw from
-  `getValue` / `calculate` (see the calculation-time failure contract in `org/ta4j/core/AGENTS.md`).
-- `Indicator<Num>` calculations should preserve `Num` through rolling windows, comparisons, accumulation, and return conversion. Limit `doubleValue()` to explicit `DoubleNum` validation, external interop, or unavoidable primitive-only math.
-- Validate both `Num.isNaN()` and raw `Double`/`Float` delegate NaN or infinity where relevant because primitive-backed factories can surface non-finite values.
-- Finite-value checks must not reject finite `DecimalNum` values just because their primitive `double` representation overflows.
-- Guard both current values and neighbors used in calculation; prefer returning `NaN` over propagating invalid data silently.
-- Keep flat/plateau handling symmetric for highs and lows when scanning neighboring bars.
-- For EMA-like smoothing, prefer extending `AbstractEMAIndicator` to preserve NaN reset behavior and unstable-period handling.
-- Prefer exposing helper methods (for example returning the source index of a detected event) when they improve testing and downstream reuse.
+- 要防范零成交量和无定义输入的情况；对于未定义的结果，返回 `NaN.NaN`，并且从 `getValue` / `calculate`开始时绝不出现异常（参见 `org/ta4j/core/AGENTS.md`中的计算时间失败条款）。
+- `Indicator<Num>`计算应通过滚动窗口、比较、累积和返回转换来保持 `Num`。将 `doubleValue()`限制为明确的 `DoubleNum`验证、外部互操作性或不可避免的仅使用原语的数学运算。
+- 在相关情况下，需要验证 `Num.isNaN()`和原始 `Double`/`Float`代表 NaN 或无限值，因为基于原生的工厂可能会生成非有限值。
+- 有限值检查不得仅仅因为原始 `double`表示形式溢出，就拒绝有限的 `DecimalNum`值。
+- 保护用于计算的当前值和相邻值；优先返回 `NaN`，而不是默默传播无效数据。
+- 在扫描相邻的 K 线时，保持高低点处理对称。
+- 对于类似 EMA 的平滑处理，建议延长 `AbstractEMAIndicator`的时间，以保留 NaN 的复位行为以及不稳定周期的处理方式。
+- 在辅助方法（例如返回检测到的事件的源索引）能够改进测试并便于后续使用时，更倾向于使用这些辅助方法。
 
-## Retained bar mutation contract
+## 保留 K 线突变合约。
 
-- Retained bars must publish their mutations to the retaining series, or must
-  not be mutated after a newer bar is appended.
-  `CachedIndicator` fingerprints non-publishing custom bars only while terminal;
-  the former-terminal promotion recheck does not provide ongoing historical
-  mutation detection.
-- Preserve `BaseBar` and `BaseRealtimeBar` notifications for supported mutations
-  at any retained index in `BaseBarSeries` and `ConcurrentBarSeries`. Do not
-  impose historical immutability on these publishing bars or weaken an
-  indicator's explicitly stronger mutation guarantees.
-- Test supported publication and terminal-promotion behavior in existing test
-  classes. Do not assert stale results from unsupported, unannounced historical
-  mutations as the expected indicator contract.
+- 保留的 K 线必须将其变化发布到保留系列中，或者在添加了新的 K 线之后不得发生变化。
+  `CachedIndicator` 指纹仅在终端状态下不显示非出版自定义 K 线；
+  前端的晋升重新检查并不提供持续的历史变异检测。
+- 为 `BaseBarSeries`和 `ConcurrentBarSeries`中任何保留的索引上支持的变化保留 `BaseBar`和 `BaseRealtimeBar`通知。不要对这些发布的 K 线施加历史不变性要求，也不要削弱指标在变化能力方面的明确优势。
+- 测试支持在现有测试类中实现发布和终端提升行为。不要将来自不受支持、未宣布的历史突变的陈旧结果作为预期的指标合同。
 
-## Unstable bar contract
+## - 不稳定 K 线合约
 
-- `getCountOfUnstableBars()` must represent the first index with stable output.
-- `Indicator<Num>` implementations should guard warm-up with `if (index < getCountOfUnstableBars()) return NaN;` unless delegated safely to composed indicators.
-- Non-`Num` indicators should return deterministic warm-up values (`false`, `NONE`, etc.) without reading pre-warmup history.
-- Derive unstable periods from the component graph:
-  - Sequential pipelines are typically additive when each stage adds warm-up.
-  - Parallel merges should use `max` across branches.
-  - Include explicit lookback offsets required by local logic.
-  - Avoid double-counting upstream unstable contributions already included by components.
-- Indicator-specific caveats still apply when composing:
-  - `EMAIndicator` does not include input unstable bars in its own count, so EMA-on-EMA chains are typically additive.
-  - `SMAIndicator` includes upstream unstable bars in its reported count (`input + barCount - 1`), so do not add upstream again.
-- Pattern indicators that combine fixed candle lookback with trend/confirmation indicators should use the stricter boundary, for example `Math.max(patternLookback, trendIndicator.getCountOfUnstableBars())`.
-- Keep test assertions aligned with the contract: assert unstable count directly and verify warm-up boundaries (`unstable - 1` versus `unstable`).
-- The head-advance cache floor in `CachedIndicator` applies by default to
-  every indicator; only indicators with genuinely unbounded historical
-  dependencies (opting in via `hasRecursiveDependencies()`) keep their
-  pre-advance values on bounded series, so do not rely on reseeding
-  semantics for them. Fixed-window recursive indicators such as
-  `VolumeIndicator` and `PearsonCorrelationIndicator` keep the default
-  floor and are recomputed like any windowed indicator: the floor retains
-  a cached suffix while evicting the band below it, and a read inside the
-  evicted band is served by iteratively prefilling from the first missing
-  index. `CachedBuffer.recursivePrefillStart` also resumes from the ring's actual
-  upper bound after a disjoint backward read, not the historical indicator
-  high-water mark. Do not override
-  `minimumCacheableIndexAfterHeadAdvance(int)` to return
-  `Integer.MAX_VALUE` for such indicators: discarding the whole cache on
-  head advance would restore an O(`maximumBarCount`) rebuild after every
-  append to a full bounded series.
-- Unbounded-history indicators continue their recurrence across head
-  advances: retained cached values are full-history values and the next
-  appended bar extends the chain from its cached predecessor, so a moving
-  series matches an unbounded one at a per-bar cost independent of
-  `maximumBarCount` (#1666). Numeric floors raised by sources (for example
-  `TRIndicator` evicting its first retained entry) do not propagate into
-  them, because the chain already consumed those values while their inputs
-  existed; only a source that explicitly overrides
-  `requiresFullCacheInvalidationAfterHeadAdvance()` breaks the chain. Do not
-  add full-reset overrides to smoothing leaves (`AbstractEMAIndicator`,
-  `ATRIndicator`, `SMMAIndicator`, `WildersMAIndicator`) or to consumers of
-  them. A recursion re-seeds at the retained head only when no cached
-  predecessor exists, and `AbstractEMAIndicator` counts warm-up from that seed.
-  `CachedIndicator` keeps a recursive indicator's former terminal value when a
-  bar is appended, and applies the same rule to dependency-series head
-  advances.
-- A conditional recursion is not itself a reason to reset. Klinger trend
-  direction carries the previous direction along equal-basis stretches; its
-  trend, cumulative measurement, volume force, both ordinary EMAs and outer
-  oscillator continue together. Prime the dependency chain during warm-up
-  before its primitive inputs can leave short windows.
-- Indicators whose contract deliberately reanchors to the retained window
-  override `requiresFullCacheInvalidationAfterHeadAdvance()` to return
-  `true`. `StochasticIndicator` follows this policy and extends
-  `RecursiveCachedIndicator` so inherited prefill rebuilds long flat
-  stretches iteratively after eviction. The private stochastic stages in
-  `SchaffTrendCycleIndicator` instead continue their flat-range carry with
-  the MACD and smoothing chain; standalone stochastic semantics are unchanged.
-- An explicit reanchoring source invalidates every downstream component,
-  including otherwise continuing Klinger chains. Keep all actual inputs
-  registered so a reset on either high or low propagates through daily
-  measurement, trend, cumulative measurement and both EMAs.
-- `RecursiveCachedIndicator` opts in by default because its subclasses
-  compute each value from its predecessors; recursive subclasses over a
-  fixed trailing window, such as `VolumeIndicator` and
-  `PearsonCorrelationIndicator`, must override back to `false` so their
-  stale bands are recomputed like any windowed indicator. Direct
-  `CachedIndicator` subclasses that recurse into earlier `getValue`
-  results must override the hook back to `true`;
-  `RecursiveCachedIndicator` subclasses inherit `true` and must not
-  redeclare the override.
+- `getCountOfUnstableBars()`必须代表具有稳定输出的第一个索引。
+- `Indicator<Num>`的实现应该通过 `if (index < getCountOfUnstableBars()) return NaN;`来保障预热过程的安全，除非该任务被安全地委托给复合指标来处理。
+- 非 `Num`指标应能够返回确定性的预热值（`false`、`NONE`等），而无需读取预热历史数据。
+- 从成分图中推导出不稳定期：
+  - 顺序管道通常具有加性特性，即每个阶段都会增加预热时间。
+  - 并行合并应在分支间使用 `max`。
+  - 包含本地逻辑所需的明确回溯偏移量。
+  - 避免重复计算已由组件包含的上游不稳定贡献。
+- 在编写时仍需遵守以下特定于指标的注意事项：
+  - `EMAIndicator`在计数中不包括输入的不稳定 K 线，因此 EMA-on-EMA 链通常是加法的。
+  - `SMAIndicator`在其报告的数量中包含了上游的不稳定 K 线（`input + barCount - 1`），因此不再重复添加上游的 K 线。
+- 那些结合固定 K 线形态回顾与趋势/确认指标的图表分析工具，应该使用更严格的边界值，例如 `Math.max(patternLookback, trendIndicator.getCountOfUnstableBars())`。
+- 确保测试断言与合同保持一致：直接断言不稳定计数，并验证预热边界（`unstable - 1`与 `unstable`）。
+- 在 `CachedIndicator`中，窗口起点前移缓存底层的设置默认适用于所有指标；只有那些具有真正无限制的历史依赖关系的指标（通过 `hasRecursiveDependencies()`进行启用）才会在有限序列上保持其推进前的数值，因此无需依赖重新播种的语义逻辑。 像 `VolumeIndicator`和 `PearsonCorrelationIndicator`这样的固定窗口递归指标会保持默认的 Floor，并且像任何窗口化指标一样重新计算：在清除下方区间时，Floor 会保留一个缓存的后缀，而来自被清除区间内的数据则通过从第一个缺失的索引开始逐步填充来提供。 `CachedBuffer.recursivePrefillStart`也从环的实际上限开始，经过一次不连续的反向阅读后，而不是从历史指标的高点开始。 不要覆盖 `minimumCacheableIndexAfterHeadAdvance(int)`以返回 `Integer.MAX_VALUE`，因为对于此类指标，放弃整个缓存会导致每次向有界序列添加数据后都需要重新构建O(`maximumBarCount`)的缓存。
+- 无边界历史指标在窗口起点前移期间持续重复出现：保留的缓存值属于全历史值，而下一个添加的 K 线则从其缓存的前一个值延续该序列，因此一个移动序列与无边界序列在每根 K 线上的匹配是独立于 `maximumBarCount`的（#1666）。 由来源增加的数值下限（例如 `TRIndicator`会移除其第一个保留的条目）不会传播到这些条目中，因为在其输入存在时，这些数值已经被链消耗掉了；只有明确覆盖 `requiresFullCacheInvalidationAfterHeadAdvance()`的源才会破坏这一规则。 不要为平滑处理过的对象（`AbstractEMAIndicator`、`ATRIndicator`、`SMMAIndicator`、`WildersMAIndicator`）或它们的使用者添加完全重置的覆盖选项。 当没有缓存的前驱时，递归种子仅在保留的头部处重新播种，而 `AbstractEMAIndicator`则从该种子开始进行预热。
+  当一根 K 线被添加时，`CachedIndicator`会保留递归指标之前的终端值，并对依赖序列的头部进展也应用同样的规则。
+- 条件递归本身不足以成为重置的理由。当用于判定方向的基准值连续相等时，Klinger 趋势方向沿用前值。趋势、累计度量、成交量力度、两条常规 EMA 和外层振荡器都应延续原有状态。在预热期间，须在原始输入滑出短窗口前初始化整条依赖链。
+- 那些合约被故意重新锚定在保留窗口中的指标，会覆盖 `requiresFullCacheInvalidationAfterHeadAdvance()`以返回 `true`。 `StochasticIndicator`遵循此策略，并扩展 `RecursiveCachedIndicator`，使得在驱逐后，继承的预填充会迭代地重新构建长时间的平坦区域。 在 `SchaffTrendCycleIndicator`阶段，私有的随机指标继续以平坦区间形态运行，同时 MACD 和平滑链也保持不变；独立随机指标的含义没有变化。
+- 明确的重新锚定源会使所有下游组件失效，包括原本继续的克林格链。确保所有实际输入都被记录下来，这样在高位或低位进行重置时，都能通过日常测量、趋势、累积测量以及两个 EMA 来传递。
+- `RecursiveCachedIndicator`默认采用选择式计算，因为其子类会从其前驱值计算每个值；在固定后延窗口内的递归子类，例如 `VolumeIndicator`和 `PearsonCorrelationIndicator`，必须重写到 `false`，以便它们的陈旧带状区域能够像任何带窗口指标一样重新计算。 直接继承自 `CachedIndicator`子类的子类，如果递归调用更早的 `getValue`结果，则必须重写到 `true`；
+  `RecursiveCachedIndicator`子类继承 `true`，并且不得重新声明该覆盖方法。
 
-## NetMomentumIndicator specifics
+## NetMomentumIndicator 具体细节
 
-- Preserve battery semantics: below-pivot oscillator pressure contributes positive rebound energy,
-  above-pivot pressure contributes negative depletion, and distance from the pivot is convex-weighted.
-- Preserve decay semantics: `decay = 1` keeps the undecayed windowed battery sum; values below `1`
-  apply exponential fade.
-- Keep the recursive weighted-sum formulation intact (do not reintroduce `RunningTotalIndicator`).
-- For deterministic expectations, use the steady-state reference formula
-  `contribution * (1 - decay^window) / (1 - decay)`.
-- Prefer `NetMomentumIndicator.forRsi(...)` and `NetMomentumIndicator.forRsiWithDecay(...)` in tests/examples to avoid constructor ambiguity.
+- 保留电池语义：折中价以下振荡器压力会带来正向反弹能量，折中价以上压力会带来负向消耗，而距折中价的距离则采用凸值加权。
+- 保留衰减语义：`decay = 1`保持未衰减的电池总电量；`1`以下的值会应用指数式衰减。
+- 保持递归加权和的公式不变（不要重新引入 `RunningTotalIndicator`）。
+- 对于确定性的预期，使用稳态参考公式 `contribution * (1 - decay^window) / (1 - decay)`。
+- 在测试/示例中优先选择 `NetMomentumIndicator.forRsi(...)`和 `NetMomentumIndicator.forRsiWithDecay(...)`，以避免构造方法的歧义。

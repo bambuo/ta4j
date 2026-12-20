@@ -26,27 +26,24 @@ import org.ta4j.core.research.ParameterResearch.SearchPlan;
 import ta4jexamples.datasources.CsvFileBarSeriesDataSource;
 
 /**
- * Example parameter research workflow over a relationship objective.
+ * 关于一个相关目标的参数研究工作流示例。
  *
  * <p>
- * The example tunes the lookback of a momentum zero-cross signal so its events
- * best synchronize with short-horizon rally events (close up at least
- * {@value #RISE_THRESHOLD_PERCENT}% over the next {@value #FORECAST_BARS}
- * bars). Candidates are scored with the terminal-window F1 of an
- * {@link EventSynchronizationIndicator}, then the top training candidates are
- * rebuilt and rescored on a holdout window.
+ * 这个示例调整了动量零交叉信号的回顾时间，使其事件最好与短期趋势事件同步（在接下来的 {@value #FORECAST_BARS} 根 K
+ * 线中，收盘价至少上涨 {@value #RISE_THRESHOLD_PERCENT}%）。候选指标通过
+ * {@link EventSynchronizationIndicator} 终端窗口的F1
+ * 功能进行评分，然后筛选出最佳训练指标，并在保留窗口中重新进行评分。
  * </p>
  *
  * <p>
- * Every indicator is constructed from the evaluation window only, so training
- * scores never read holdout bars; switching engines is a one-line change in
- * {@link #main(String[])} between {@code SearchPlan.grid(...)},
- * {@code SearchPlan.genetic(...)}, and {@code SearchPlan.particleSwarm(...)}.
+ * 每个指标都是仅基于评估窗口构建的，因此训练得分中不会显示保留的 K 线；切换引擎在 {@link #main(String[])} 中是一个在
+ * {@code SearchPlan.grid(...)}、{@code SearchPlan.genetic(...)} 和
+ * {@code SearchPlan.particleSwarm(...)} 之间的单线变化。
  * </p>
  *
  * <p>
- * The class and {@link #main(String[])} stay {@code public} because the Maven
- * {@code exec:java} workflow invokes them reflectively.
+ * 由于 Maven {@code exec:java} 工作流会反射调用 class 和 {@link #main(String[])}，因此它们会保持在
+ * {@code public} 状态。
  * </p>
  */
 public class RelationshipObjectiveSearchExample {
@@ -56,8 +53,7 @@ public class RelationshipObjectiveSearchExample {
     private static final String F1 = "F1";
     private static final String PRECISION = "Precision";
     private static final String RECALL = "Recall";
-    // Package-private so the regression tests can pin the synchronization
-    // evaluation semantics.
+    // 封装级别，以便回归测试能够验证同步评估的语义。
     static final int FORECAST_BARS = 5;
     private static final double RISE_THRESHOLD_PERCENT = 1.5;
     static final int SYNC_WINDOW_BARS = 120;
@@ -67,7 +63,7 @@ public class RelationshipObjectiveSearchExample {
 
     public static void main(String[] args) {
         BarSeries series = CsvFileBarSeriesDataSource.loadSeriesFromFile();
-        // 29 lookback candidates + topK(3) holdout reservation.
+        // 29 个回顾候选项 + topK(3)保留名额。
         ParameterResearchReport report = runRelationshipResearch(series, SearchPlan.grid(29 + DEFAULT_TOP_CANDIDATES),
                 DEFAULT_VALIDATION_BARS);
 
@@ -75,16 +71,15 @@ public class RelationshipObjectiveSearchExample {
     }
 
     /**
-     * Runs the momentum/rally synchronization parameter research workflow. The
-     * search plan is the single engine switch: exhaustive
-     * {@code SearchPlan.grid(32)}, seeded {@code SearchPlan.genetic(29, 42L)}, or
-     * seeded {@code SearchPlan.particleSwarm(29, 42L)}. The grid budget covers the
-     * full 29-lookback space plus the topK(3) holdout reservation.
+     * 运行动量/反弹同步参数研究工作流。搜索计划包括单一引擎切换：穷尽式 {@code SearchPlan.grid(32)}、种子式
+     * {@code SearchPlan.genetic(29, 42L)} 或种子式
+     * {@code SearchPlan.particleSwarm(29, 42L)}。网格预算涵盖了完整的 29 个回顾空间，以及
+     * topK(3)的保留区域。
      *
-     * @param series         full series
-     * @param plan           search engine and evaluation budget
-     * @param validationBars final bars held out for validation
-     * @return structured research report
+     * @param series         完整系列
+     * @param plan           搜索引擎与评估预算
+     * @param validationBars 为验证而保留的最终 K 线
+     * @return 结构化研究报告
      */
     static ParameterResearchReport runRelationshipResearch(BarSeries series, SearchPlan plan, int validationBars) {
         Objects.requireNonNull(series, "series cannot be null");
@@ -101,21 +96,18 @@ public class RelationshipObjectiveSearchExample {
     }
 
     /**
-     * Builds momentum zero-cross-up events for one evaluation window.
+     * 为一个评估窗口构建零交叉上升的动量事件。
      *
-     * @param series   window series (never the full dataset)
-     * @param lookback momentum lookback in bars
-     * @return event indicator that is true on bars where momentum over
-     *         {@code lookback} bars crosses above zero
+     * @param series   窗口序列（不包括完整的数据集）
+     * @param lookback 以 K 线表示的动量回查
+     * @return 在那些动量超过 {@code lookback} 根 K 线且超过零点的 K 线中，该事件指标为 true
      */
     static Indicator<Boolean> momentumCrossUpEvents(BarSeries series, int lookback) {
         ClosePriceIndicator close = new ClosePriceIndicator(series);
         int begin = series.getBeginIndex();
         int end = series.getEndIndex();
         int barCount = end - begin + 1;
-        // Iterate by a bounded local offset: with a terminal bar at
-        // Integer.MAX_VALUE, an inclusive index++ loop would wrap the index
-        // negative and read an invalid bar.
+        // 以有限的局部偏移量进行迭代：在整数 MAX_VALUE 处出现终端 K 线时，包含性索引++循环会导致索引为负数，并读取无效的 K 线。
         Boolean[] events = new Boolean[barCount];
         for (int localIndex = 0; localIndex < barCount; localIndex++) {
             int index = begin + localIndex;
@@ -131,11 +123,9 @@ public class RelationshipObjectiveSearchExample {
     }
 
     /**
-     * Scores a predicted event stream against rally events on the same window. The
-     * reference reads the window only, so no holdout information leaks into
-     * training scores. The final {@value #FORECAST_BARS} bars cannot be labeled, so
-     * both streams are evaluated only through the last evaluable bar and the
-     * synchronization window is sized from the evaluable bar count.
+     * 将预测的事件流与同一窗口中的上涨事件进行对比。参考数据仅读取该窗口的数据，因此没有持仓信息泄露到训练评分中。最终的
+     * {@value #FORECAST_BARS} 根 K 线无法被标记，因此两条数据流仅通过最后一条可评估的 K 线进行评估，同步窗口的大小由可评估的 K
+     * 线数量决定。
      */
     static ObjectiveEvaluation scoreSynchronization(Indicator<Boolean> predicted, ResearchWindow window) {
         BarSeries series = window.series();
@@ -153,9 +143,8 @@ public class RelationshipObjectiveSearchExample {
         if (!Num.isFinite(f1Score)) {
             return ObjectiveEvaluation.failed("no events in the evaluation window");
         }
-        // A one-sided event stream leaves precision or recall non-finite:
-        // publish only finite diagnostics so a zero-F1 candidate stays
-        // rankable without NaN metrics.
+        // 单边事件流会导致精确度或召回率不是有限的：
+        // 仅发布有限的诊断结果，因此没有 NaN 指标的零-F1 候选项仍然具有排名资格。
         Map<String, Num> metrics = new LinkedHashMap<>();
         if (Num.isFinite(result.precision())) {
             metrics.put(PRECISION, result.precision());
@@ -172,7 +161,7 @@ public class RelationshipObjectiveSearchExample {
         int end = series.getEndIndex();
         double threshold = RISE_THRESHOLD_PERCENT / 100.0;
         int barCount = end - begin + 1;
-        // Bounded local-offset loop: see momentumCrossUpEvents.
+        // 有限局部偏移循环：参见 momentumCrossUpEvents。
         Boolean[] events = new Boolean[barCount];
         for (int localIndex = 0; localIndex < barCount; localIndex++) {
             int index = begin + localIndex;
@@ -185,8 +174,7 @@ public class RelationshipObjectiveSearchExample {
     }
 
     /**
-     * Fixed boolean values aligned with a window's begin index. Absolute series
-     * indices are translated to local array slots on read.
+     * 将布尔值固定为与窗口的开始索引对齐的状态。绝对序列索引在读取时会被转换为本地数组的相应位置。
      */
     private static final class BeginTranslatedBooleanIndicator extends AbstractIndicator<Boolean> {
         private final Boolean[] values;

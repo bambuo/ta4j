@@ -14,7 +14,7 @@ import org.ta4j.core.walkforward.OutcomeLabeler;
 import org.ta4j.core.walkforward.RankedPrediction;
 
 /**
- * Builds fixed-horizon realized outcomes for Elliott predictions.
+ * 为艾略特预测构建固定时段的实现结果。
  *
  * @since 0.22.4
  */

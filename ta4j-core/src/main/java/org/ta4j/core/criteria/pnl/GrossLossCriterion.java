@@ -7,7 +7,7 @@ import org.ta4j.core.Position;
 import org.ta4j.core.num.Num;
 
 /**
- * Gross loss criterion.
+ * - 总损失分析指标
  */
 public class GrossLossCriterion extends AbstractPnlCriterion {
 

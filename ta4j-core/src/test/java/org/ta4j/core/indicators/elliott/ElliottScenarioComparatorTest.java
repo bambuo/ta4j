@@ -151,7 +151,7 @@ class ElliottScenarioComparatorTest {
 
         Num shared = comparator.sharedInvalidation(List.of(s1, s2));
 
-        // For bullish, should return the lower (more conservative) invalidation
+        // 对于看涨的情况，应返回较低的（更保守的）无效值
         assertThat(shared.doubleValue()).isCloseTo(95, within(0.01));
     }
 
@@ -162,7 +162,7 @@ class ElliottScenarioComparatorTest {
 
         Num shared = comparator.sharedInvalidation(List.of(s1, s2));
 
-        // For bearish, should return the higher (more conservative) invalidation
+        // 对于下跌的情况，应该返回更高（更保守的）无效值
         assertThat(shared.doubleValue()).isCloseTo(105, within(0.01));
     }
 
@@ -173,7 +173,7 @@ class ElliottScenarioComparatorTest {
 
         Num shared = comparator.sharedInvalidation(List.of(bullish, bearish));
 
-        // Mixed directions produce incompatible invalidation levels
+        // 混合的方向会产生不兼容的无效级别
         assertThat(shared.isNaN()).isTrue();
     }
 

@@ -20,27 +20,24 @@ import org.ta4j.core.indicators.statistics.StandardDeviationIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Mobius/TTM Squeeze Pro momentum indicator (LazyBear/TradingView parity).
+ * Mobius/TTM Squeeze Pro 动量指标（LazyBear/TradingView 平行）。
  *
  * <p>
- * The "Pro" variant exposes three compression levels, measured by how tightly
- * the Bollinger Bands fit inside progressively wider Keltner Channels:
+ * “专业”模式提供了三个压缩级别，通过布林带在逐渐变宽的凯尔特纳通道内的紧密程度来衡量：
  * <ul>
- * <li>HIGH: Bollinger Bands fully inside KC using {@code kcHigh}</li>
- * <li>MID: Bollinger Bands fully inside KC using {@code kcMid}</li>
- * <li>LOW: Bollinger Bands fully inside KC using {@code kcLow}</li>
- * <li>NONE: no squeeze</li>
+ * <li>高：布林带完全位于 K 线内部，使用 {@code kcHigh} 表示</li>
+ * <li>MID: Bollinger Bands 完全位于 KC 内部，使用 {@code kcMid}</li>
+ * <li>LOW：布林带完全位于 K 线内部，使用 {@code kcLow} 指标</li>
+ * <li>NONE：无挤压</li>
  * </ul>
- * The indicator value itself is the squeeze momentum histogram from the
- * original LazyBear implementation: a linear regression of the detrended price
- * series ({@code close - avg(avg(highest(high), lowest(low)), sma(close))})
- * over {@code barCount}. Compression state can be queried via
- * {@link #getSqueezeLevel(int)} or the convenience {@link #isInSqueeze(int)}.
+ * 该指标值源自原始 LazyBear
+ * 版本中的挤压动量直方图：即经过去趋势处理后的价格序列（{@code close - avg(avg(highest(high), lowest(low)), sma(close))}）在
+ * {@code barCount} 期间的线性回归结果。压缩状态可通过 {@link #getSqueezeLevel(int)} 或便捷的
+ * {@link #isInSqueeze(int)} 进行查询。
  *
  * <p>
- * To mirror TradingView defaults this implementation uses SMA-based Bollinger
- * Bands and a simple moving average of True Range for the Keltner channel width
- * (not Wilder's ATR smoothing).
+ * 为了反映 TradingView 的默认设置，该实现采用了基于 SMA 的布林带，以及 True Range 的简单移动平均线作为 Keltner
+ * 通道的宽度（不是 Wilder 的 ATR 平滑处理）。
  */
 public class SqueezeProIndicator extends CachedIndicator<Num> {
 
@@ -63,24 +60,24 @@ public class SqueezeProIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor with default parameters.
+     * 使用默认参数的构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public SqueezeProIndicator(BarSeries series, int barCount) {
         this(series, barCount, 2, 1, 1.5, 2);
     }
 
     /**
-     * Constructor with custom parameters.
+     * 自定义参数的构造方法。
      *
-     * @param series                 the bar series
-     * @param barCount               the time frame
-     * @param bollingerBandK         the Bollinger Band multiplier
-     * @param keltnerShiftFactorHigh the Keltner Channel high band multiplier
-     * @param keltnerShiftFactorMid  the Keltner Channel middle band multiplier
-     * @param keltnerShiftFactorLow  the Keltner Channel low band multiplier
+     * @param series                 K 线序列
+     * @param barCount               计算周期
+     * @param bollingerBandK         布林格带乘数
+     * @param keltnerShiftFactorHigh 凯尔特纳通道高带乘数
+     * @param keltnerShiftFactorMid  凯尔特纳通道中间带乘数
+     * @param keltnerShiftFactorLow  Keltner 通道低 band 乘数
      */
     public SqueezeProIndicator(BarSeries series, int barCount, double bollingerBandK, double keltnerShiftFactorHigh,
             double keltnerShiftFactorMid, double keltnerShiftFactorLow) {
@@ -106,10 +103,10 @@ public class SqueezeProIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the Squeeze Pro histogram value for a specific index.
+     * 计算特定指数的 Squeeze Pro 直方图值。
      *
-     * @param index the index
-     * @return squeeze momentum histogram value, or NaN during the unstable period
+     * @param index 索引
+     * @return 压缩动量直方图值，或在不稳定期间将 NaN 值保留
      */
     @Override
     protected Num calculate(int index) {
@@ -128,11 +125,10 @@ public class SqueezeProIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the squeeze level at the given index.
+     * 返回给定索引的挤压水平。
      *
-     * @param index the index to check
-     * @return squeeze level, or {@link SqueezeLevel#NONE} if no compression is
-     *         detected
+     * @param index 需要检查的索引
+     * @return 压缩级别，或者如果未检测到压缩，则表示为 {@link SqueezeLevel#NONE}
      */
     public SqueezeLevel getSqueezeLevel(int index) {
         if (index < getCountOfUnstableBars()) {
@@ -157,11 +153,10 @@ public class SqueezeProIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns whether the Bollinger Bands are inside any of the configured Keltner
-     * channels at the given index.
+     * 返回布尔值，表示布林带是否位于给定索引对应的 Keltner 通道内。
      *
-     * @param index the index to check
-     * @return true when any squeeze level is active
+     * @param index 需要检查的索引
+     * @return 当任何挤压级别活跃时，结果为“true”
      */
     public boolean isInSqueeze(int index) {
         return getSqueezeLevel(index) != SqueezeLevel.NONE;

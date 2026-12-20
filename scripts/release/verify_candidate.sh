@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run in the exact candidate checkout, using the controller at immutable B.
+# 在精确的候选检查过程中，使用不可变的B控制器。
 set -euo pipefail
 controller="$(cd "$(dirname "$0")" && pwd)"
 kind="${1:?release or snapshot required}"
@@ -8,9 +8,9 @@ mkdir -p "$evidence"
 [[ "$kind" == release || "$kind" == snapshot ]] || exit 1
 [[ "$(git rev-parse HEAD)" == "$(if [[ "$kind" == release ]]; then echo "$RELEASE_SHA"; else echo "$SNAPSHOT_SHA"; fi)" ]] || exit 1
 export QUIET_BUILD_TIMEOUT_SECONDS=1800
-# The canonical gate validates all non-demo tags and never repairs this checkout.
+# 规范的大门会验证所有非演示标签，并且从不修复此检查问题。
 xvfb-run scripts/run-full-build-quiet.sh --validate-only
-# Keep the exact gate log as evidence, including the aggregated test summary.
+# 保留详细的测试日志作为证据，包括汇总的测试摘要。
 cp "$(ls -t .agents/logs/full-build-*.log | head -n 1)" "$evidence/full-build.log"
 if [[ "$kind" == release ]]; then
     ./mvnw -B -q -pl ta4j-examples -am -DskipTests install

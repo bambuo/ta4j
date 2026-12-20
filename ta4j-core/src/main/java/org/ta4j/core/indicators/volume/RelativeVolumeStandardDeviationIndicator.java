@@ -13,20 +13,14 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Relative Volume Standard Deviation Indicator. This class is an indicator that
- * calculates the standard deviation of the relative volume.
+ * 相对成交量标准差指标。这个指标用于计算相对成交量的标准差。
  * <p>
- * Relative Volume (often times called RVOL) is an indicator that tells traders
- * how current trading volume is compared to past trading volume over a given
- * period.
+ * 相对成交量（通常称为 RVOL）是一个指标，它告诉交易者在特定时期内当前成交量与过去成交量的对比情况。
  * <p>
- * It is calculated as the ratio of the current volume to the average volume for
- * the same period. The standard deviation of the relative volume is then
- * calculated to understand volatility.
+ * 该指标是通过将当前成交量与同一时期的平均成交量之比来计算的。随后会计算相对成交量的标准差，以了解市场的波动率。
  *
  * @see <a href=
- *      "https://www.tradingview.com/script/Eize4T9L-Relative-Volume-Standard-Deviation/">Relative
- *      Volume Standard Deviation</a>
+ *      "https://www.tradingview.com/script/Eize4T9L-Relative-Volume-Standard-Deviation/">相对成交量标准差</a>
  */
 public class RelativeVolumeStandardDeviationIndicator extends CachedIndicator<Num> {
 
@@ -36,10 +30,10 @@ public class RelativeVolumeStandardDeviationIndicator extends CachedIndicator<Nu
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public RelativeVolumeStandardDeviationIndicator(BarSeries series, int barCount) {
         super(series);
@@ -51,12 +45,12 @@ public class RelativeVolumeStandardDeviationIndicator extends CachedIndicator<Nu
 
     @Override
     protected Num calculate(int index) {
-        // If the index is less than the required unstable bars, return NaN
+        // 如果索引小于所需的不稳定 K 线数，则返回 NaN
         if (index < this.getCountOfUnstableBars()) {
             return NaN;
         }
 
-        // Calculate the relative volume standard deviation
+        // 计算相对成交量标准差
         return this.volume.getValue(index)
                 .minus(this.averageVolume.getValue(index))
                 .dividedBy(this.volumeStandardDeviation.getValue(index));

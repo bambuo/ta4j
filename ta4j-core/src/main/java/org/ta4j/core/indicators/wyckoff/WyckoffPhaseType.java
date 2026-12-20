@@ -4,25 +4,25 @@
 package org.ta4j.core.indicators.wyckoff;
 
 /**
- * Enumerates the lettered Wyckoff phases within a market cycle.
+ * 列举市场周期内的字母标识 Wyckoff 阶段。
  *
  * @since 0.22.3
  */
 public enum WyckoffPhaseType {
 
-    /** Phase A: stopping action. */
+    /** 阶段A：停止操作。 */
     PHASE_A('A'),
 
-    /** Phase B: building a cause. */
+    /** 阶段B：构建原因。 */
     PHASE_B('B'),
 
-    /** Phase C: testing. */
+    /** 阶段C：测试。 */
     PHASE_C('C'),
 
-    /** Phase D: trend confirmation. */
+    /** 阶段D：趋势确认。 */
     PHASE_D('D'),
 
-    /** Phase E: trend in motion. */
+    /** 阶段E：趋势持续。 */
     PHASE_E('E');
 
     private final char letter;
@@ -32,9 +32,9 @@ public enum WyckoffPhaseType {
     }
 
     /**
-     * Returns the canonical phase letter.
+     * 返回规范的阶段字母。
      *
-     * @return the letter representing the phase
+     * @return 代表阶段的字母
      * @since 0.22.3
      */
     public char getLetter() {

@@ -28,7 +28,7 @@ class InversePerpetualFuturesBacktestTest {
     void oneInverseContractMatchesItsBaseCoinPayoffAndFees() {
         BarSeries prices = PerpetualFuturesBacktest.createSeries(20_000, 25_000);
         BarSeries reciprocal = InversePerpetualFuturesBacktest.reciprocalSeries(prices);
-        // One contract has a face value of 100 quote-currency units.
+        // 一份合约的面值為 100 个报价货币单位。
         TradingRecord record = InversePerpetualFuturesBacktest.run(reciprocal, PositionSizer.fixed(100), 0);
         Position position = record.getPositions().getFirst();
         double grossProfit = 100 * (1.0 / 20_000 - 1.0 / 25_000);

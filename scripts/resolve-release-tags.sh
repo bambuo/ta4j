@@ -4,12 +4,12 @@ set -euo pipefail
 # =============================================================================
 # resolve-release-tags.sh
 #
-# Emits release-tag state as key=value lines for the supplied target ref.
+# 将发布标签状态以键值对的形式输出，用于提供的目标引用。
 #
-# Usage:
-#   scripts/resolve-release-tags.sh [target-ref]
+# 使用：
+#   scripts/resolve-release-tags.sh [目标-参考]
 #
-# Output:
+# 输出：
 #   latest_tag=<tag|none>
 #   last_reachable_tag=<tag|none>
 #   last_first_parent_tag=<tag|none>

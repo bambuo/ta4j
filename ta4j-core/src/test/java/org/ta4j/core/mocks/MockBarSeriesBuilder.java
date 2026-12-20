@@ -15,8 +15,7 @@ import org.ta4j.core.BaseBarSeriesBuilder;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Generates BaseBar implementations with mocked time or duration if not set by
- * tester.
+ * 如果测试人员没有设置，则生成具有模拟时间或持续时间的 BaseBar 实现。
  */
 public class MockBarSeriesBuilder extends BaseBarSeriesBuilder {
 
@@ -30,10 +29,10 @@ public class MockBarSeriesBuilder extends BaseBarSeriesBuilder {
     }
 
     /**
-     * Generates bars with given close prices.
+     * 根据给定的收盘价生成 K 线图
      *
-     * @param data close prices
-     * @return this
+     * @param data 收盘价
+     * @return 这个
      */
     public MockBarSeriesBuilder withData(final List<Double> data) {
         this.data = data;
@@ -41,10 +40,10 @@ public class MockBarSeriesBuilder extends BaseBarSeriesBuilder {
     }
 
     /**
-     * Generates bars with given close prices.
+     * 根据给定的收盘价生成 K 线图
      *
-     * @param data close prices
-     * @return this
+     * @param data 收盘价
+     * @return 这个
      */
     public MockBarSeriesBuilder withData(final double... data) {
         withData(DoubleStream.of(data).boxed().collect(Collectors.toList()));

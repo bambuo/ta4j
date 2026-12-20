@@ -8,22 +8,20 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Rate of change of volume (ROCVIndicator) indicator (also called "Momentum of
- * Volume").
+ * 成交量变化率（ROCVIndicator）指标（也称为“成交量动量”）。
  *
  * <p>
- * The ROCVIndicator calculation compares the current volume with the volume "n"
- * periods ago.
+ * ROCV 指标的计算是将当前成交量与“n”个周期前的成交量进行比较。
  */
 public class ROCVIndicator extends CachedIndicator<Num> {
 
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public ROCVIndicator(BarSeries series, int barCount) {
         super(series);

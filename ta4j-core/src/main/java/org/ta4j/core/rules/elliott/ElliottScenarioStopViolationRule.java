@@ -15,7 +15,7 @@ import org.ta4j.core.rules.OverOrEqualIndicatorRule;
 import org.ta4j.core.rules.UnderOrEqualIndicatorRule;
 
 /**
- * Checks whether the price has breached the corrective stop.
+ * 判断价格是否触及或越过调整浪止损位。
  *
  * @since 0.22.2
  */
@@ -24,12 +24,11 @@ public class ElliottScenarioStopViolationRule extends AbstractRule {
     private final Rule stopRule;
 
     /**
-     * Creates a stop-violation rule.
+     * 创建判断价格是否触及或越过止损位的规则。
      *
-     * @param scenarioIndicator indicator supplying scenario sets
-     * @param priceIndicator    reference price indicator
-     * @param bullish           {@code true} for bullish evaluation, {@code false}
-     *                          for bearish
+     * @param scenarioIndicator 提供情景集合的指标
+     * @param priceIndicator    参考价指标
+     * @param bullish           {@code true} 表示按看涨方向评估，{@code false} 表示按看跌方向评估
      * @since 0.22.2
      */
     public ElliottScenarioStopViolationRule(final Indicator<ElliottScenarioSet> scenarioIndicator,

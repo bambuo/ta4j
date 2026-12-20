@@ -17,12 +17,10 @@ import org.ta4j.core.indicators.helpers.ConstantIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Blocks new entries for a configurable number of bars after a losing position.
+ * 在亏损持仓之后，为可配置数量的 K 线添加新条目。
  *
  * <p>
- * The rule inspects the most recent closed position, optionally filters by
- * entry side, and returns {@code false} until the cooldown has elapsed. A reset
- * rule may short-circuit the cooldown early.
+ * 该规则会检查最新的已平仓头寸，并可选地进行按买入侧过滤，然后在冷却期结束前返回 {@code false}。重置规则可能会提前结束冷却期。
  * </p>
  *
  * @since 0.22.7
@@ -34,10 +32,10 @@ public class LossTriggeredCooldownRule extends AbstractRule {
     private final TradeType tradeType;
 
     /**
-     * Creates a cooldown rule that applies to any entry side.
+     * 创建一个适用于任何开仓的冷却规则。
      *
-     * @param series       the bar series
-     * @param cooldownBars cooldown length in bars
+     * @param series       K 线序列
+     * @param cooldownBars K 线中的冷却长度
      * @since 0.22.7
      */
     public LossTriggeredCooldownRule(BarSeries series, Number cooldownBars) {
@@ -45,12 +43,12 @@ public class LossTriggeredCooldownRule extends AbstractRule {
     }
 
     /**
-     * Creates a cooldown rule with an optional reset rule and side filter.
+     * 创建一个冷却规则，并带有可选的重置规则和侧边过滤器。
      *
-     * @param series       the bar series
-     * @param cooldownBars cooldown length in bars
-     * @param resetRule    optional rule that can clear the cooldown early
-     * @param tradeType    optional entry-side filter
+     * @param series       K 线序列
+     * @param cooldownBars K 线中的冷却长度
+     * @param resetRule    可以提前清除冷却期的可选规则
+     * @param tradeType    可选的开仓侧边过滤器
      * @since 0.22.7
      */
     public LossTriggeredCooldownRule(BarSeries series, Number cooldownBars, Rule resetRule, TradeType tradeType) {
@@ -59,11 +57,11 @@ public class LossTriggeredCooldownRule extends AbstractRule {
     }
 
     /**
-     * Creates a cooldown rule from an explicit cooldown indicator.
+     * 从明确的冷却指标中创建冷却规则。
      *
-     * @param cooldownBarsIndicator indicator supplying the minimum cooldown
-     * @param resetRule             optional rule that can clear the cooldown early
-     * @param tradeType             optional entry-side filter
+     * @param cooldownBarsIndicator 提供最小冷却时间的指标。
+     * @param resetRule             可以提前清除冷却期的可选规则
+     * @param tradeType             可选的开仓侧边过滤器
      * @since 0.22.7
      */
     public LossTriggeredCooldownRule(Indicator<Num> cooldownBarsIndicator, Rule resetRule, TradeType tradeType) {
@@ -105,7 +103,7 @@ public class LossTriggeredCooldownRule extends AbstractRule {
     }
 
     /**
-     * @return the cooldown-bar indicator
+     * @return 冷却时间-K 线指标。
      * @since 0.22.7
      */
     public Indicator<Num> getCooldownBarsIndicator() {
@@ -113,7 +111,7 @@ public class LossTriggeredCooldownRule extends AbstractRule {
     }
 
     /**
-     * @return the optional reset rule
+     * @return 可选的重置规则
      * @since 0.22.7
      */
     public Rule getResetRule() {
@@ -121,7 +119,7 @@ public class LossTriggeredCooldownRule extends AbstractRule {
     }
 
     /**
-     * @return the optional side filter
+     * @return 可选的侧边过滤器
      * @since 0.22.7
      */
     public TradeType getTradeType() {

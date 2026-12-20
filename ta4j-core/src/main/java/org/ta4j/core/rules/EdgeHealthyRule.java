@@ -11,14 +11,10 @@ import org.ta4j.core.indicators.helpers.ConstantIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Requires an edge indicator to stay above configured thresholds before an
- * entry is allowed.
+ * 在允许进入之前，需要有一个边缘指标保持在设定的阈值以上。
  *
  * <p>
- * The rule can enforce both a minimum edge level and an optional minimum edge
- * slope, which makes it useful for gating entries on both absolute quality and
- * whether that quality is still improving or at least not deteriorating too
- * quickly.
+ * 该规则可以强制执行最低收益水平以及可选的最低收益斜率，这使得它适用于根据绝对质量以及该质量是否仍在改善或至少不会过快恶化来触发交易信号。
  * </p>
  *
  * @since 0.22.7
@@ -31,10 +27,10 @@ public class EdgeHealthyRule extends AbstractRule {
     private final Indicator<Num> minimumSlopeIndicator;
 
     /**
-     * Creates a threshold-only edge rule.
+     * 创建一个仅基于阈值的边缘规则。
      *
-     * @param edgeIndicator the edge indicator to evaluate
-     * @param minimumEdge   the minimum acceptable edge value
+     * @param edgeIndicator 用于评估的边界指标。
+     * @param minimumEdge   最小可接受收益值
      * @since 0.22.7
      */
     public EdgeHealthyRule(Indicator<Num> edgeIndicator, Number minimumEdge) {
@@ -45,14 +41,12 @@ public class EdgeHealthyRule extends AbstractRule {
     }
 
     /**
-     * Creates an edge rule with optional slope filtering.
+     * 包含可选的斜率过滤功能的边缘规则。
      *
-     * @param edgeIndicator         the edge indicator to evaluate
-     * @param minimumEdgeIndicator  indicator providing the minimum acceptable edge
-     * @param edgeSlopeIndicator    optional edge slope indicator
-     * @param minimumSlopeIndicator optional minimum acceptable slope; defaults to
-     *                              zero when omitted and a slope indicator is
-     *                              provided
+     * @param edgeIndicator         用于评估的边界指标。
+     * @param minimumEdgeIndicator  提供最小可接受利润的指标
+     * @param edgeSlopeIndicator    可选的边缘斜率指标
+     * @param minimumSlopeIndicator 可选的最小可接受斜率；如果省略了此参数且提供了斜率指标，则默认值为零。
      * @since 0.22.7
      */
     public EdgeHealthyRule(Indicator<Num> edgeIndicator, Indicator<Num> minimumEdgeIndicator,
@@ -94,7 +88,7 @@ public class EdgeHealthyRule extends AbstractRule {
     }
 
     /**
-     * @return the edge indicator
+     * @return 边缘指标
      * @since 0.22.7
      */
     public Indicator<Num> getEdgeIndicator() {
@@ -102,7 +96,7 @@ public class EdgeHealthyRule extends AbstractRule {
     }
 
     /**
-     * @return the minimum acceptable edge indicator
+     * @return 最小可接受的边缘指标。
      * @since 0.22.7
      */
     public Indicator<Num> getMinimumEdgeIndicator() {
@@ -110,7 +104,7 @@ public class EdgeHealthyRule extends AbstractRule {
     }
 
     /**
-     * @return the optional edge slope indicator
+     * @return 可选的收益斜率指标
      * @since 0.22.7
      */
     public Indicator<Num> getEdgeSlopeIndicator() {
@@ -118,7 +112,7 @@ public class EdgeHealthyRule extends AbstractRule {
     }
 
     /**
-     * @return the optional minimum slope indicator
+     * @return 可选的最小斜率指标
      * @since 0.22.7
      */
     public Indicator<Num> getMinimumSlopeIndicator() {

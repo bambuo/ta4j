@@ -20,17 +20,14 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * A position that enters before an analysis window {@code [2, 4]} and is priced
- * by a holding-cost model reading the close of its entry bar, a bar the window
- * does not contain. On its first evaluation the model updates that close in
- * place without publishing the mutation, so only a value comparison of the bar
- * can reveal it.
+ * 持仓在分析窗口 {@code [2, 4]} 开始前已开仓。持仓成本模型读取开仓 K 线的收盘价进行估值，而该 K 线位于窗口之外。
+ * 首次求值时，模型直接更新这个收盘价且不发布变更通知，因此只有比较该 K 线的实际值才能发现变化。
  */
 final class PreWindowCostRace {
 
-    /** First index of the analysis window. */
+    /** 分析窗口中的第一个索引。 */
     static final int WINDOW_BEGIN = 2;
-    /** Last index of the analysis window. */
+    /** 分析窗口的最后一个索引。 */
     static final int WINDOW_END = 4;
     private static final int ENTRY_INDEX = 1;
 
@@ -47,8 +44,7 @@ final class PreWindowCostRace {
                 .getBarData();
         Bar entryBar = bars.get(ENTRY_INDEX);
         entryClose = new Num[] { entryBar.getClosePrice() };
-        // A custom bar whose close changes in place without publishing the mutation,
-        // so the series revision cannot reveal it.
+        // 一个自定义 K 线，其收盘位置发生变动，但并未发布相关变更信息，因此系列修订不会显示这一变化。
         Bar mutableEntryBar = new BaseBar(entryBar.getTimePeriod(), entryBar.getBeginTime(), entryBar.getEndTime(),
                 entryBar.getOpenPrice(), entryBar.getHighPrice(), entryBar.getLowPrice(), entryBar.getClosePrice(),
                 entryBar.getVolume(), entryBar.getAmount(), entryBar.getTrades()) {
@@ -66,7 +62,7 @@ final class PreWindowCostRace {
         return series;
     }
 
-    /** @return a record windowed to {@code [2, 5]} that holds the position */
+    /** @return 一个被限制在 {@code [2, 5]} 中的记录窗口，用于保存该持仓信息 */
     BaseTradingRecord recordWithPosition() {
         BaseTradingRecord record = new BaseTradingRecord(TradeType.BUY, WINDOW_BEGIN, WINDOW_END + 1,
                 new ZeroCostModel(), new EntryCloseCost());
@@ -75,19 +71,19 @@ final class PreWindowCostRace {
         return record;
     }
 
-    /** @return a record with the same window and no positions */
+    /** @return 在相同的窗口内没有持仓的记录 */
     BaseTradingRecord emptyRecord() {
         return new BaseTradingRecord(TradeType.BUY, WINDOW_BEGIN, WINDOW_END + 1, new ZeroCostModel(),
                 new ZeroCostModel());
     }
 
-    /** @return a position priced by the racing holding-cost model */
+    /** @return 由赛车持仓成本模型计算出的持仓价格 */
     Position position() {
         return new Position(Trade.buyAt(ENTRY_INDEX, numFactory.numOf(110d), numFactory.one()),
                 Trade.sellAt(3, numFactory.numOf(130d), numFactory.one()), new ZeroCostModel(), new EntryCloseCost());
     }
 
-    /** @return the entry close after every model evaluation has settled */
+    /** @return 在每次模型评估完成后，头寸将关闭 */
     Num entryClose() {
         return series.getBar(ENTRY_INDEX).getClosePrice();
     }

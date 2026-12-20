@@ -119,7 +119,7 @@ static void initializeMetal(void) {
             initializationFailure = @"metal_device_unavailable";
             return;
         }
-        // Match ShockPathErrorBound's rounded FP32 arithmetic, including precise sqrt.
+        // 匹配 ShockPathErrorBound 的四舍五入的 FP32 算术，包括精确的 sqrt 运算。
         MTLCompileOptions *options = [[MTLCompileOptions alloc] init];
 #if __MAC_OS_X_VERSION_MAX_ALLOWED >= 150000
         if (@available(macOS 15.0, *)) {
@@ -128,7 +128,7 @@ static void initializeMetal(void) {
         } else
 #endif
         {
-            // Required on pre-macOS 15 runtimes; the modern branch uses mathMode.
+            // 在预 macOS 15 运行时间中需要执行；现代版本使用 mathMode。
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
             options.fastMathEnabled = NO;
@@ -259,7 +259,7 @@ Java_org_ta4j_acceleration_JniMetalNativeBridge_nativeEvaluate(
             return nil;
         }
         NSUInteger cellCount = (NSUInteger)decisionCount * (NSUInteger)iterationCount;
-        // Row r samples the shared returns history[r .. r + lookback - 1].
+        // 第 r 行采样了共享回报历史[r..r+lookback-1]。
         NSUInteger historyCount = (NSUInteger)decisionCount + (NSUInteger)lookbackBarCount - 1U;
         if (cellCount > INT32_MAX || historyCount > INT32_MAX
                 || (*environment)->GetArrayLength(environment, meansArray) != decisionCount

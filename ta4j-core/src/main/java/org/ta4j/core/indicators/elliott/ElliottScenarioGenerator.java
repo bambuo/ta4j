@@ -20,29 +20,23 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Generates multiple alternative Elliott wave interpretations for a swing
- * sequence.
+ * 对于波段序列，生成了多种不同的艾略特波分析结果。
  *
  * <p>
- * The generator explores different starting points, pattern interpretations,
- * and wave assignments to produce a ranked set of plausible scenarios. Each
- * scenario receives a confidence score, and low-confidence interpretations are
- * pruned from the final output.
+ * 该生成器探索了不同的起始点、模式解释和波浪分配，以产生一组排名有序的潜在情景。每个情景都会获得一个置信度评分，而低置信度的解释会被从最终输出中剔除。
  *
  * <p>
- * Use this generator when you need programmatic access to alternative wave
- * interpretations outside of the indicator framework (for example in batch
- * analysis or custom pipelines). It is the engine behind
- * {@link ElliottScenarioIndicator} and {@link ElliottWaveAnalysisRunner}.
+ * 在需要程序化访问指标框架之外的替代波浪解释时（例如批量分析或自定义管道中），请使用此生成器。它是
+ * {@link ElliottScenarioIndicator} 和 {@link ElliottWaveAnalysisRunner} 背后的引擎。
  *
  * @since 0.22.0
  */
 public final class ElliottScenarioGenerator {
 
-    /** Default minimum confidence threshold for retaining scenarios. */
+    /** 保留场景的默认最小置信度阈值。 */
     public static final double DEFAULT_MIN_CONFIDENCE = 0.15;
 
-    /** Maximum number of scenarios to retain after pruning. */
+    /** 在剪除后保留的情景的最大数量。 */
     public static final int DEFAULT_MAX_SCENARIOS = 5;
     private static final double IMPULSE_STRUCTURE_REJECTION_SCORE = 0.0;
     private static final int MAX_DECOMPOSITION_PIVOTS = 16;
@@ -59,9 +53,9 @@ public final class ElliottScenarioGenerator {
             .empty();
 
     /**
-     * Creates a generator with default settings.
+     * 创建一个具有默认设置的生成器。
      *
-     * @param numFactory factory for creating numeric values
+     * @param numFactory 用于生成数值工厂
      * @since 0.22.0
      */
     public ElliottScenarioGenerator(final NumFactory numFactory) {
@@ -70,11 +64,10 @@ public final class ElliottScenarioGenerator {
     }
 
     /**
-     * Creates a generator with default settings but a caller-supplied Fibonacci
-     * validator (typically carrying a custom tolerance).
+     * 创建一个具有默认设置的生成器，但调用者会提供一个斐波那契验证器（通常带有自定义容差）。
      *
-     * @param numFactory   factory for creating numeric values
-     * @param fibValidator Fibonacci validator (typically with a custom tolerance)
+     * @param numFactory   用于生成数值工厂
+     * @param fibValidator 斐波那契验证器（通常具有自定义的容忍度）
      * @since 0.22.7
      */
     ElliottScenarioGenerator(final NumFactory numFactory, final ElliottFibonacciValidator fibValidator) {
@@ -83,11 +76,11 @@ public final class ElliottScenarioGenerator {
     }
 
     /**
-     * Creates a generator with custom pruning thresholds.
+     * 创建一个具有自定义修剪阈值的生成器。
      *
-     * @param numFactory    factory for creating numeric values
-     * @param minConfidence minimum confidence to retain a scenario (0.0 - 1.0)
-     * @param maxScenarios  maximum number of scenarios to return
+     * @param numFactory    用于生成数值工厂
+     * @param minConfidence 保留一个情景的最低置信度范围（0.0 - 1.0）。
+     * @param maxScenarios  返回的场景最大数量
      * @since 0.22.0
      */
     public ElliottScenarioGenerator(final NumFactory numFactory, final double minConfidence, final int maxScenarios) {
@@ -95,13 +88,13 @@ public final class ElliottScenarioGenerator {
     }
 
     /**
-     * Creates a generator with custom pruning thresholds and scoring model.
+     * 创建一个具有自定义修剪阈值和评分模型的生成器。
      *
-     * @param numFactory      factory for creating numeric values
-     * @param minConfidence   minimum confidence to retain a scenario (0.0 - 1.0)
-     * @param maxScenarios    maximum number of scenarios to return
-     * @param confidenceModel confidence model used to score scenarios
-     * @param patternSet      enabled pattern set
+     * @param numFactory      用于生成数值工厂
+     * @param minConfidence   保留一个情景的最低置信度范围（0.0 - 1.0）。
+     * @param maxScenarios    返回的场景最大数量
+     * @param confidenceModel 用于评分的场景的置信度模型
+     * @param patternSet      启用的模式设置
      * @since 0.22.2
      */
     public ElliottScenarioGenerator(final NumFactory numFactory, final double minConfidence, final int maxScenarios,
@@ -111,16 +104,14 @@ public final class ElliottScenarioGenerator {
     }
 
     /**
-     * Creates a generator with custom pruning thresholds, scoring model, and
-     * Fibonacci validator.
+     * 创建一个具有自定义修剪阈值、评分模型和斐波那契验证器的生成器。
      *
-     * @param numFactory      factory for creating numeric values
-     * @param minConfidence   minimum confidence to retain a scenario (0.0 - 1.0)
-     * @param maxScenarios    maximum number of scenarios to return
-     * @param confidenceModel confidence model used to score scenarios
-     * @param patternSet      enabled pattern set
-     * @param fibValidator    Fibonacci validator (typically with a custom
-     *                        tolerance)
+     * @param numFactory      用于生成数值工厂
+     * @param minConfidence   保留一个情景的最低置信度范围（0.0 - 1.0）。
+     * @param maxScenarios    返回的场景最大数量
+     * @param confidenceModel 用于评分的场景的置信度模型
+     * @param patternSet      启用的模式设置
+     * @param fibValidator    斐波那契验证器（通常具有自定义的容忍度）
      * @since 0.22.7
      */
     private ElliottScenarioGenerator(final NumFactory numFactory, final double minConfidence, final int maxScenarios,
@@ -150,12 +141,12 @@ public final class ElliottScenarioGenerator {
     }
 
     /**
-     * Generates all valid scenarios for the given swing sequence.
+     * 为给定的波段序列生成所有有效的场景。
      *
-     * @param swings  the swing sequence to analyze
-     * @param degree  the wave degree for generated scenarios
-     * @param channel optional channel for scoring (may be null)
-     * @return scenario set containing ranked alternatives
+     * @param swings  用于分析的振荡序列
+     * @param degree  生成的情景的波度
+     * @param channel 可选的评分通道（可能为空）
+     * @return 包含排名后的替代方案的情景集
      * @since 0.22.0
      */
     public ElliottScenarioSet generate(final List<ElliottSwing> swings, final ElliottDegree degree,
@@ -164,13 +155,13 @@ public final class ElliottScenarioGenerator {
     }
 
     /**
-     * Generates all valid scenarios for the given swing sequence.
+     * 为给定的波段序列生成所有有效的场景。
      *
-     * @param swings   the swing sequence to analyze
-     * @param degree   the wave degree for generated scenarios
-     * @param channel  optional channel for scoring (may be null)
-     * @param barIndex the bar index for the resulting scenario set
-     * @return scenario set containing ranked alternatives
+     * @param swings   用于分析的振荡序列
+     * @param degree   生成的情景的波度
+     * @param channel  可选的评分通道（可能为空）
+     * @param barIndex 所生成场景的 K 线索引。
+     * @return 包含排名后的替代方案的情景集
      * @since 0.22.0
      */
     public ElliottScenarioSet generate(final List<ElliottSwing> swings, final ElliottDegree degree,
@@ -187,15 +178,14 @@ public final class ElliottScenarioGenerator {
         int impulsePrunedBranchCount = 0;
         int correctivePrunedBranchCount = 0;
 
-        // Explore every feasible starting point so long multi-swing histories can
-        // still surface a valid structure that begins after early noise.
+        // 探索每一个可行的起点，这样即使历史记录中包含多个波段，也能找到一个在早期噪声之后开始的有效结构。
         for (int startIndex = 0; startIndex < swings.size(); startIndex++) {
             final List<ElliottSwing> segment = swings.subList(startIndex, swings.size());
             if (segment.isEmpty()) {
                 continue;
             }
 
-            // Try impulse interpretation
+            // 尝试冲动性解释
             if (patternSet.allows(ScenarioType.IMPULSE)) {
                 final GenerationBranchCounts counts = generateImpulseScenarios(segment, degree, channel, startIndex,
                         candidates, seenSignatures);
@@ -203,7 +193,7 @@ public final class ElliottScenarioGenerator {
                 impulsePrunedBranchCount += counts.prunedBranchCount();
             }
 
-            // Try corrective interpretation
+            // 尝试进行修正性解读
             if (patternSet.allows(ScenarioType.CORRECTIVE_ZIGZAG) || patternSet.allows(ScenarioType.CORRECTIVE_FLAT)
                     || patternSet.allows(ScenarioType.CORRECTIVE_TRIANGLE)
                     || patternSet.allows(ScenarioType.CORRECTIVE_COMPLEX)) {
@@ -214,7 +204,7 @@ public final class ElliottScenarioGenerator {
             }
         }
 
-        // Prune and rank scenarios
+        // 修剪和排序场景。
         final List<ElliottScenario> pruned = prune(candidates);
         lastDiagnostics = new ElliottAnalysisResult.AnalysisDiagnostics(candidates.size(), pruned.size(),
                 impulseBranchCount, correctiveBranchCount, impulsePrunedBranchCount, correctivePrunedBranchCount);
@@ -223,9 +213,9 @@ public final class ElliottScenarioGenerator {
     }
 
     /**
-     * Returns the diagnostics captured by the most recent generation pass.
+     * 返回最近一代过程中捕获的诊断信息。
      *
-     * @return last generation diagnostics
+     * @return 上一轮诊断结果
      * @since 0.22.4
      */
     public ElliottAnalysisResult.AnalysisDiagnostics lastDiagnostics() {
@@ -244,7 +234,7 @@ public final class ElliottScenarioGenerator {
             return GenerationBranchCounts.empty();
         }
 
-        // Try to identify impulse waves 1-5
+        // 尝试识别第 1-5 个冲动波段
         for (int waveCount = 1; waveCount <= Math.min(5, swings.size()); waveCount++) {
             final List<ElliottSwing> impulseSwings = swings.subList(0, waveCount);
             final ElliottPhase phase = determineImpulsePhase(impulseSwings);
@@ -303,12 +293,12 @@ public final class ElliottScenarioGenerator {
             return GenerationBranchCounts.empty();
         }
 
-        // Try zigzag (A-B-C with C exceeding A)
+        // 尝试采用之字形排列（A-B-C，其中C 大于A）
         if (patternSet.allows(ScenarioType.CORRECTIVE_ZIGZAG) && swings.size() >= 1) {
             generateZigzagScenario(swings, degree, channel, startIndex, candidates, seenSignatures);
         }
 
-        // Try flat (A-B-C with B retracing most of A)
+        // 尝试平开（A-B-C 形态，其中B 部分回弹）。
         if (patternSet.allows(ScenarioType.CORRECTIVE_FLAT) && swings.size() >= 2) {
             generateFlatScenario(swings, degree, channel, startIndex, candidates, seenSignatures);
         }
@@ -381,7 +371,7 @@ public final class ElliottScenarioGenerator {
             final ElliottChannel channel, final int startIndex, final List<ElliottScenario> candidates,
             final Set<String> seenSignatures) {
 
-        // Flat requires wave B to retrace at least 78.6% of wave A
+        // 平盘要求B 波至少回弹至A 波的 78.6%
         if (swings.size() < 2) {
             return;
         }
@@ -389,8 +379,8 @@ public final class ElliottScenarioGenerator {
         final ElliottSwing waveA = swings.get(0);
         final ElliottSwing waveB = swings.get(1);
 
-        // Flat patterns require wave B to retrace at least 78.6% of wave A.
-        // The validator handles zero-amplitude checks internally.
+        // 平态形态要求波B 的回调幅度至少达到波A 的 78.6%。
+        // 验证器在内部处理零振幅检查。
         if (!fibValidator.isWaveBFlatRetracementValid(waveA, waveB)) {
             return;
         }
@@ -744,13 +734,9 @@ public final class ElliottScenarioGenerator {
     }
 
     /**
-     * Returns the pivots searched by anchor-first decompositions: every pivot of a
-     * short segment, or the first and last pivot plus evenly spread internal pivots
-     * of a long one.
+     * 返回通过锚点优先分解方法找到的枢轴点：短段的每个枢轴点，或者长段的第一个和最后一个枢轴点，加上均匀分布的内部枢轴点。
      * <p>
-     * Every starting point of a long swing history runs this selection, so it reads
-     * only the pivots it keeps instead of materializing the whole segment;
-     * otherwise one generation pass would be quadratic in the swing count.
+     * 每一段长期趋势的起始点都遵循这一选择，因此它只读取它保留的转折点，而不是整个段落的内容； 否则，一代过程在波动次数上的影响将是二次方级的。
      */
     List<SwingPivotPoint> decompositionPivots(final List<ElliottSwing> swings) {
         final int pivotCount = swings.size() + 1;
@@ -1263,12 +1249,12 @@ public final class ElliottScenarioGenerator {
             return numFactory.zero();
         }
 
-        // Validate that phase is an impulse phase
+        // 验证该阶段为冲力阶段
         if (phase == null || !phase.isImpulse()) {
             return numFactory.zero();
         }
 
-        // Invalidation is the start of wave 1 for waves 2-5
+        // 无效化是第二至第五波的第一次启动过程。
         return swings.get(0).fromPrice();
     }
 
@@ -1277,13 +1263,13 @@ public final class ElliottScenarioGenerator {
             return numFactory.zero();
         }
 
-        // Validate that phase is a corrective phase
+        // 验证该阶段是否为修正阶段
         if (phase == null || !phase.isCorrective()) {
             return numFactory.zero();
         }
 
         final ElliottSwing waveA = swings.get(0);
-        // For corrective, invalidation is typically above/below wave A start
+        // 对于修正情况，无效值通常位于A 波起点之上/之下
         return waveA.fromPrice();
     }
 
@@ -1294,7 +1280,7 @@ public final class ElliottScenarioGenerator {
             return targets;
         }
 
-        // Validate that phase is an impulse phase
+        // 验证该阶段为冲力阶段
         if (phase == null || !phase.isImpulse()) {
             return targets;
         }
@@ -1303,9 +1289,9 @@ public final class ElliottScenarioGenerator {
         final Num wave1Amp = wave1.amplitude();
         final boolean bullish = wave1.isRising();
 
-        // Calculate targets based on current phase
+        // 根据当前阶段计算目标
         if (phase.impulseIndex() >= 2 && swings.size() >= 2) {
-            // Wave 3 target: 1.618 extension of wave 1 from wave 2 end
+            // 第三波目标：将第一波从第二波末端延伸 1.618 倍
             final Num wave2End = swings.get(1).toPrice();
             final Num target3 = bullish ? wave2End.plus(wave1Amp.multipliedBy(numFactory.numOf(1.618)))
                     : wave2End.minus(wave1Amp.multipliedBy(numFactory.numOf(1.618)));
@@ -1313,12 +1299,12 @@ public final class ElliottScenarioGenerator {
         }
 
         if (phase.impulseIndex() >= 4 && swings.size() >= 4) {
-            // Wave 5 target: 1.0 extension of wave 1 from wave 4 end
+            // 第五波目标：将第一波从第四波末端延伸 1.0 波
             final Num wave4End = swings.get(3).toPrice();
             final Num target5 = bullish ? wave4End.plus(wave1Amp) : wave4End.minus(wave1Amp);
             targets.add(target5);
 
-            // Alternative: 0.618 extension
+            // 替代方案：0.618 扩展
             final Num target5Alt = bullish ? wave4End.plus(wave1Amp.multipliedBy(numFactory.numOf(0.618)))
                     : wave4End.minus(wave1Amp.multipliedBy(numFactory.numOf(0.618)));
             targets.add(target5Alt);
@@ -1334,23 +1320,23 @@ public final class ElliottScenarioGenerator {
             return targets;
         }
 
-        // Validate that phase is a corrective phase
+        // 验证该阶段是否为修正阶段
         if (phase == null || !phase.isCorrective()) {
             return targets;
         }
 
         final ElliottSwing waveA = swings.get(0);
         final Num waveAAmp = waveA.amplitude();
-        // Corrective wave A direction determines target calculation
+        // 修正波A 的方向决定了目标计算
         final boolean waveAFalling = !waveA.isRising();
 
-        // Wave C target: equality with wave A
+        // C 波目标：与A 波相等
         if (phase.correctiveIndex() >= 2 && swings.size() >= 2) {
             final Num waveBEnd = swings.get(1).toPrice();
             final Num targetC = waveAFalling ? waveBEnd.minus(waveAAmp) : waveBEnd.plus(waveAAmp);
             targets.add(targetC);
 
-            // Alternative: 1.618 extension
+            // 替代方案：1.618 扩展
             final Num targetC618 = waveAFalling ? waveBEnd.minus(waveAAmp.multipliedBy(numFactory.numOf(1.618)))
                     : waveBEnd.plus(waveAAmp.multipliedBy(numFactory.numOf(1.618)));
             targets.add(targetC618);
@@ -1359,7 +1345,7 @@ public final class ElliottScenarioGenerator {
         return targets;
     }
 
-    // Package-private for tests.
+    // 用于测试时采用包级私有方式。
     List<ElliottScenario> prune(final List<ElliottScenario> candidates) {
         if (maxScenarios <= 0) {
             return List.of();
@@ -1424,9 +1410,8 @@ public final class ElliottScenarioGenerator {
     }
 
     /**
-     * Rejects scores below the minimum, and NaN scores: a {@code DoubleNum} NaN
-     * compares above every finite value, so it would otherwise pass the minimum and
-     * outrank every valid scenario.
+     * 拒绝得分低于最低标准，而 NaN 得分：{@code DoubleNum} 与 NaN
+     * 的比较结果高于任何有限值，因此它将超过最低标准，并优于所有有效场景。
      */
     private boolean belowMinimumConfidence(final Num score) {
         return Num.isNaNOrNull(score) || score.isLessThan(minConfidenceNum);

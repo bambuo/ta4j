@@ -9,32 +9,27 @@ import java.util.Objects;
 import org.ta4j.core.num.Num;
 
 /**
- * Captures the aggregate directional bias across Elliott wave scenarios.
+ * 捕捉了艾略特波浪情景中的整体趋势偏好。
  *
  * <p>
- * Use this record when you need a single bullish/bearish/neutral summary of
- * scenario outcomes, for example to filter trades or annotate reports. It is
- * produced by {@link ElliottScenarioSet#trendBias()} and
- * {@link ElliottTrendBiasIndicator}.
+ * 在需要单独列出看涨、看跌或中性情景结果时，可以使用此记录，例如用于筛选交易或编写报告。它由
+ * {@link ElliottScenarioSet#trendBias()} 和 {@link ElliottTrendBiasIndicator}
+ * 生成。
  *
- * @param direction     directional bias classification
- * @param score         signed bias score (-1.0 to 1.0). Positive values
- *                      indicate bullish dominance, negative values indicate
- *                      bearish dominance, and values near zero indicate
- *                      neutrality.
- * @param bullishWeight sum of confidence weights for bullish scenarios
- * @param bearishWeight sum of confidence weights for bearish scenarios
- * @param bullishCount  number of bullish scenarios contributing to the bias
- * @param bearishCount  number of bearish scenarios contributing to the bias
- * @param unknownCount  number of scenarios without known direction
- * @param consensus     {@code true} when high-confidence scenarios agree on
- *                      direction
+ * @param direction     方向性偏差分类
+ * @param score         符号偏差评分（-1.0 至 1.0）。正值表示看涨占优，负值表示看跌占优，接近零的值表示中立。
+ * @param bullishWeight 牛市情景下的信心权重总和
+ * @param bearishWeight 熊市情景的信心权重总和
+ * @param bullishCount  对趋势有正面影响的看涨情景数量
+ * @param bearishCount  对趋势有负面影响的看跌情景数量
+ * @param unknownCount  无已知方向的情景数量
+ * @param consensus     {@code true} 当高置信度场景在方向上一致时
  * @since 0.22.2
  */
 public record ElliottTrendBias(Direction direction, double score, double bullishWeight, double bearishWeight,
         int bullishCount, int bearishCount, int unknownCount, boolean consensus) {
 
-    /** Default threshold under which bias is treated as neutral. */
+    /** 将偏差视为中立的默认阈值。 */
     public static final double DEFAULT_NEUTRAL_THRESHOLD = 0.15;
 
     public ElliottTrendBias {
@@ -42,7 +37,7 @@ public record ElliottTrendBias(Direction direction, double score, double bullish
     }
 
     /**
-     * @return {@code true} when the bias is bullish
+     * @return 当偏差为看涨时，{@code true}
      * @since 0.22.2
      */
     public boolean isBullish() {
@@ -50,7 +45,7 @@ public record ElliottTrendBias(Direction direction, double score, double bullish
     }
 
     /**
-     * @return {@code true} when the bias is bearish
+     * @return {@code true} 表示方向偏向看跌
      * @since 0.22.2
      */
     public boolean isBearish() {
@@ -58,7 +53,7 @@ public record ElliottTrendBias(Direction direction, double score, double bullish
     }
 
     /**
-     * @return {@code true} when the bias is neutral
+     * @return {@code true} 当偏差为中性时
      * @since 0.22.2
      */
     public boolean isNeutral() {
@@ -66,7 +61,7 @@ public record ElliottTrendBias(Direction direction, double score, double bullish
     }
 
     /**
-     * @return {@code true} when no directional bias could be computed
+     * @return 当无法计算方向偏差时，{@code true} 表示
      * @since 0.22.2
      */
     public boolean isUnknown() {
@@ -74,7 +69,7 @@ public record ElliottTrendBias(Direction direction, double score, double bullish
     }
 
     /**
-     * @return absolute strength of the bias (0.0-1.0), or NaN when unknown
+     * @return 偏差的绝对强度（0.0-1.0），或 NaN 在未知情况下
      * @since 0.22.2
      */
     public double strength() {
@@ -85,7 +80,7 @@ public record ElliottTrendBias(Direction direction, double score, double bullish
     }
 
     /**
-     * @return total number of scenarios considered
+     * @return 已考虑的情景总数
      * @since 0.22.2
      */
     public int totalScenarios() {
@@ -93,7 +88,7 @@ public record ElliottTrendBias(Direction direction, double score, double bullish
     }
 
     /**
-     * @return number of scenarios with a known direction
+     * @return 具有已知方向的场景数量
      * @since 0.22.2
      */
     public int knownDirectionCount() {
@@ -101,11 +96,10 @@ public record ElliottTrendBias(Direction direction, double score, double bullish
     }
 
     /**
-     * Creates an {@link ElliottTrendBias} from the given scenarios using the
-     * default neutral threshold.
+     * 使用默认的中性阈值，从给定的情景中创建一个 {@link ElliottTrendBias}。
      *
-     * @param scenarios scenarios to evaluate
-     * @return computed trend bias
+     * @param scenarios 需要评估的场景
+     * @return 计算出的趋势偏差
      * @since 0.22.2
      */
     public static ElliottTrendBias fromScenarios(final List<ElliottScenario> scenarios) {
@@ -113,11 +107,11 @@ public record ElliottTrendBias(Direction direction, double score, double bullish
     }
 
     /**
-     * Creates an {@link ElliottTrendBias} from the given scenarios.
+     * 从给定的场景中创建一个 {@link ElliottTrendBias}。
      *
-     * @param scenarios        scenarios to evaluate
-     * @param neutralThreshold absolute score below which bias is neutral
-     * @return computed trend bias
+     * @param scenarios        需要评估的场景
+     * @param neutralThreshold 绝对得分低于此值时，偏差为中性
+     * @return 计算出的趋势偏差
      * @since 0.22.2
      */
     public static ElliottTrendBias fromScenarios(final List<ElliottScenario> scenarios, final double neutralThreshold) {
@@ -200,7 +194,7 @@ public record ElliottTrendBias(Direction direction, double score, double bullish
     }
 
     /**
-     * @return a bias instance representing unknown direction
+     * @return 一个代表未知方向的偏差实例
      * @since 0.22.2
      */
     public static ElliottTrendBias unknown() {
@@ -208,7 +202,7 @@ public record ElliottTrendBias(Direction direction, double score, double bullish
     }
 
     /**
-     * Directional bias classification.
+     * 方向偏差分类。
      *
      * @since 0.22.2
      */

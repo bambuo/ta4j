@@ -12,11 +12,10 @@ import java.util.function.Supplier;
 import org.ta4j.core.acceleration.AccelerationRuntime.Backend;
 
 /**
- * Khronos OpenCL provider for {@code MONTE_CARLO_SHOCK_PATHS_V1}.
+ * Khronos OpenCL 是 {@code MONTE_CARLO_SHOCK_PATHS_V1} 的提供程序。
  *
  * <p>
- * The FP64 native lane returns row-major per-sample cumulative log-returns and
- * is loaded lazily after assessment selects this provider.
+ * FP64 原生路径返回逐样本累积对数收益率，并以行式顺序排列，在评估并选择此提供者后延迟加载。
  *
  * @since 0.29.1
  */
@@ -28,7 +27,7 @@ public final class OpenClAccelerationProvider extends ShockPathKernelProvider {
     private final OpenClNativeBridge nativeBridge;
 
     /**
-     * Creates a lazy OpenCL provider.
+     * 创建一个懒惰的 OpenCL 提供程序。
      *
      * @since 0.29.1
      */

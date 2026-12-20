@@ -29,11 +29,10 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 /**
- * This class builds a Ta4j bar series from a CSV file containing bars.
+ * 这个类从包含 K 线的 CSV 文件中构建 Ta4j K 线序列。
  * <p>
- * Implements {@link BarSeriesDataSource} to support domain-driven loading by
- * ticker, interval, and date range. Searches for CSV files matching the
- * specified criteria in the classpath.
+ * 实现 {@link BarSeriesDataSource} 功能，以支持通过 ticker、间隔和日期范围进行领域驱动加载。在类路径中搜索符合指定条件的
+ * CSV 文件。
  */
 public class CsvFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource {
 
@@ -42,7 +41,7 @@ public class CsvFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource 
     private static final String DEFAULT_APPLE_BAR_FILE = "AAPL-PT1D-20130102_20131231.csv";
 
     /**
-     * Creates a new CsvFileBarSeriesDataSource with no source prefix.
+     * 创建一个新的 CsvFileBarSeriesDataSource，不添加源前缀。
      */
     public CsvFileBarSeriesDataSource() {
         super("");
@@ -57,7 +56,7 @@ public class CsvFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource 
     protected BarSeries searchAndLoadFile(String ticker, String intervalStr, String sourcePrefix,
             String startDateTimeStr, String endDateTimeStr, String startDateStr, String endDateStr, Duration interval,
             Instant start, Instant end) {
-        // Try exact pattern with interval-appropriate format:
+        // 采用适合间隔格式的精确模式：
         // {ticker}-{interval}-{startDateTime}_{endDateTime}.csv
         String exactPattern = ticker.toUpperCase() + "-" + intervalStr + "-" + startDateTimeStr + "_" + endDateTimeStr
                 + ".csv";
@@ -66,7 +65,7 @@ public class CsvFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource 
             return series;
         }
 
-        // Fallback to date-only format for existing files
+        // 对于现有文件， fallback 至仅日期格式。
         String exactPatternDateOnly = ticker.toUpperCase() + "-" + intervalStr + "-" + startDateStr + "_" + endDateStr
                 + ".csv";
         series = loadCsvSeries(exactPatternDateOnly);
@@ -74,21 +73,21 @@ public class CsvFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource 
             return series;
         }
 
-        // Try broader pattern: {ticker}-*-{startDateTime}_*.csv
+        // 尝试更通用的格式：{ticker}-*-{startDateTime}_*.csv
         String broaderPattern = ticker.toUpperCase() + "-*-" + startDateTimeStr + "_*.csv";
         series = searchAndLoadCsvFile(broaderPattern, start, end);
         if (series != null && !series.isEmpty()) {
             return series;
         }
 
-        // Fallback to date-only format for broader pattern
+        // 则采用仅日期格式来处理更广泛的数据模式
         String broaderPatternDateOnly = ticker.toUpperCase() + "-*-" + startDateStr + "_*.csv";
         series = searchAndLoadCsvFile(broaderPatternDateOnly, start, end);
         if (series != null && !series.isEmpty()) {
             return series;
         }
 
-        // Try even broader: {ticker}-*.csv (then filter by date range)
+        // 尝试更广泛的范围：{ticker}-*.csv（然后按日期范围进行筛选）
         String broadestPattern = ticker.toUpperCase() + "-*.csv";
         series = searchAndLoadCsvFile(broadestPattern, start, end);
         if (series != null && !series.isEmpty()) {
@@ -107,24 +106,24 @@ public class CsvFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource 
     }
 
     /**
-     * Searches for a CSV file matching the pattern and loads it if found.
+     * 搜索与模式匹配的 CSV 文件，如果找到则加载它。
      *
-     * @param pattern the filename pattern to search for (supports wildcards)
-     * @param start   the start date (for validation)
-     * @param end     the end date (for validation)
-     * @return the loaded BarSeries, or null if not found
+     * @param pattern 要搜索的文件名模式（支持通配符）。
+     * @param start   起始日期（用于验证）
+     * @param end     结束日期（用于验证）
+     * @return 加载的 BarSeries，如果未找到则输出 null
      */
     private BarSeries searchAndLoadCsvFile(String pattern, Instant start, Instant end) {
-        // Try direct pattern match as resource
+        // 尝试使用资源中的直接模式匹配
         if (!pattern.contains("*")) {
             return loadCsvSeries(pattern);
         }
 
-        // Count wildcards to determine replacement strategy
+        // 使用通配符计数以确定替换策略
         long wildcardCount = pattern.chars().filter(ch -> ch == '*').count();
 
         if (wildcardCount == 1) {
-            // Single wildcard: try common interval values
+            // 使用单一的通配符：尝试常见的间隔值
             String[] intervalVariations = { "PT1D", "PT5M", "PT1H", "" };
             for (String interval : intervalVariations) {
                 String variation = pattern.replaceFirst("\\*", interval);
@@ -134,22 +133,21 @@ public class CsvFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource 
                 }
             }
         } else if (wildcardCount >= 2) {
-            // Multiple wildcards: replace the first (interval) with common values,
-            // and the second (end date) with the actual end date from parameters
+            // 多个通配符：将第一个（区间）替换为常见值，将第二个（结束日期）替换为参数中的实际结束日期
             String[] intervalVariations = { "PT1D", "PT5M", "PT1H" };
-            // Format end date in both date-only and datetime formats
+            // 在日期仅表示形式与日期时间表示形式中，均指定格式结束日期。
             String endDateStr = end.atZone(ZoneOffset.UTC).format(FILENAME_DATE_FORMAT);
             String endDateTimeStr = end.atZone(ZoneOffset.UTC)
                     .format(getDateTimeFormatterForInterval(Duration.ofDays(1)));
 
             for (String interval : intervalVariations) {
-                // Replace first wildcard with interval, second with end date (date-only format)
+                // 将第一个通配符替换为区间，第二个通配符替换为结束日期（仅日期格式）
                 String variation = pattern.replaceFirst("\\*", interval).replaceFirst("\\*", endDateStr);
                 BarSeries series = loadCsvSeries(variation);
                 if (series != null && !series.isEmpty()) {
                     return series;
                 }
-                // Also try with datetime format for the end date
+                // 同时尝试使用具有小时部分的日期时间格式来处理结束日期。
                 variation = pattern.replaceFirst("\\*", interval).replaceFirst("\\*", endDateTimeStr);
                 series = loadCsvSeries(variation);
                 if (series != null && !series.isEmpty()) {
@@ -162,54 +160,44 @@ public class CsvFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource 
     }
 
     /**
-     * Loads a bar series from the default CSV file.
+     * 从默认的 CSV 文件中加载一根 K 线序列。
      *
-     * @return the bar series loaded from the default CSV file
+     * @return 从默认 CSV 文件加载的 K 线序列
      */
     public static BarSeries loadSeriesFromFile() {
         return loadSeriesFromFile(DEFAULT_APPLE_BAR_FILE);
     }
 
     /**
-     * Loads a bar series from the specified CSV file. This is a convenience method
-     * that delegates to {@link #loadCsvSeries(String)}.
+     * 从指定的 CSV 文件中加载一根 K 线序列。这是一种便捷的方法，其操作由 {@link #loadCsvSeries(String)} 负责。
      *
-     * @param csvFile the path to the CSV file containing bar data
-     * @return the bar series loaded from the specified CSV file
+     * @param csvFile 包含 K 线数据文件的路径
+     * @return 从指定的 CSV 文件加载的 K 线序列数据
      */
     public static BarSeries loadSeriesFromFile(String csvFile) {
         return loadCsvSeries(csvFile);
     }
 
     /**
-     * Loads a bar series from a CSV file with the specified filename. The CSV file
-     * is expected to contain daily stock market data with the following columns:
-     * date ({@code yyyy-MM-dd}), open price, high price, low price, close price,
-     * and volume. Blank lines are ignored and malformed data rows are logged at
-     * WARN and skipped. Bytes that are not valid UTF-8 are replaced rather than
-     * rejected, so a non-UTF-8 header still loads.
+     * 从指定的 CSV 文件中加载一根 K 线序列。该 CSV 文件应包含以下列的每日股市数据：
+     * 日期（{@code yyyy-MM-dd}）、开盘价、最高价、最低价、收盘价和成交量。空行将被忽略，而格式错误的数据行将在 WARN
+     * 日志中记录并跳过。无效的 UTF-8 字节将被替换而不是拒绝处理，因此仍然可以加载非 UTF-8 头文件。
      *
-     * @param filename the name of the CSV file to load
-     * @return the bar series containing stock data loaded from the specified CSV
-     *         file, or null if the file is not found, has no valid rows, or has
-     *         invalid CSV syntax
-     * @throws UncheckedIOException if the file exists but cannot be read to
-     *                              completion
+     * @param filename 要加载的 CSV 文件的名称
+     * @return 从指定的 CSV 文件加载的包含股票数据的 K 线序列，如果找不到该文件、没有有效行或 CSV 语法无效，则结果为空。
+     * @throws UncheckedIOException 如果文件存在但无法完整读取
      */
     public static BarSeries loadCsvSeries(String filename) {
         return loadCsvSeries(filename, null, false);
     }
 
     /**
-     * Loads daily CSV data like {@link #loadCsvSeries(String)}, but rejects the
-     * entire input when any data row is malformed instead of skipping that row.
-     * Blank lines and non-UTF-8 header bytes remain tolerated.
+     * 加载像 {@link #loadCsvSeries(String)} 这样的每日 CSV
+     * 数据，但如果任何数据行格式错误，则会拒绝整个输入数据，而不是跳过该行。 允许存在空白行以及非 UTF-8 编码的头部字节。
      *
-     * @param filename the name of the CSV file to load
-     * @return the loaded series, or null if the file is not found, has no valid
-     *         rows, has invalid CSV syntax, or has a malformed data row
-     * @throws UncheckedIOException if the file exists but cannot be read to
-     *                              completion
+     * @param filename 要加载的 CSV 文件的名称
+     * @return 加载的系列，或者如果文件未找到、没有有效行、具有无效的 CSV 语法，或者数据行格式错误，则结果为空
+     * @throws UncheckedIOException 如果文件存在但无法完整读取
      * @since 0.29.1
      */
     public static BarSeries loadCsvSeriesStrict(String filename) {
@@ -217,8 +205,7 @@ public class CsvFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource 
     }
 
     /**
-     * Loads a CSV series, resolving a relative local path against
-     * {@code workingDirectory} (the process working directory when null).
+     * 加载一个 CSV 文件，将相对本地路径与 {@code workingDirectory}（当为 null 时，即工作目录）进行解析。
      */
     static BarSeries loadCsvSeries(String filename, Path workingDirectory) {
         return loadCsvSeries(filename, workingDirectory, false);
@@ -233,10 +220,8 @@ public class CsvFileBarSeriesDataSource extends AbstractFileBarSeriesDataSource 
         } catch (InvalidPathException exception) {
             LOG.debug("CSV filename is not a valid local path; trying the classpath: {}", filename, exception);
         }
-        // Classpath resources keep precedence so existing callers that load bundled
-        // example data by relative name are not silently redirected to a stray
-        // local file with the same name. Local files (typically absolute paths from
-        // the CLI) are the fallback.
+        // 类路径资源具有优先级，因此通过相对名称加载打包示例数据的现有调用者不会被无提示地重定向到同名本地文件。本地文件（通常是来自 CLI
+        // 的绝对路径）是备选方案。
         stream = CsvFileBarSeriesDataSource.class.getClassLoader().getResourceAsStream(filename);
         if (stream == null && localPath != null && Files.isRegularFile(localPath)) {
             try {

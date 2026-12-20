@@ -30,9 +30,8 @@ class NamedRuleTest {
 
     @org.junit.jupiter.api.BeforeEach
     void resetScanState() {
-        // SCANNED_PACKAGES / DEFAULT_PACKAGES_INITIALIZED persist for the whole
-        // JVM, so without a reset each test observes registry contents produced
-        // by whichever scan ran first. Restore a deterministic scan baseline.
+        // SCANNED_PACKAGES / DEFAULT_PACKAGES_INITIALIZED 在整个 JVM
+        // 中持续存在，因此无需重置即可观察到由先运行的扫描产生的注册表内容。恢复一个确定的扫描基线。
         NamedRule.resetRegistryStateForTests();
     }
 
@@ -59,8 +58,7 @@ class NamedRuleTest {
     void lookupResolvesDefaultScannedRulesWithoutPriorInitialization() {
         NamedRule.unregisterImplementation(ScanOnlyProbeRule.class);
 
-        // lookup is the first registry call after the reset, so only its implicit
-        // default-package scan can register the probe.
+        // 查找是重置后的第一个注册调用，因此只有其隐式的默认-package 扫描能够注册该探针。
         assertThat(NamedRule.lookup("ScanOnlyProbeRule")).isPresent();
     }
 
@@ -82,7 +80,7 @@ class NamedRuleTest {
 
     @Test
     void buildLabelRejectsAnonymousTypes() {
-        // buildLabel only reads the simple name, so any anonymous class exercises it.
+        // buildLabel 仅读取简单名称，因此任何匿名类都可以对其进行操作。
         @SuppressWarnings("unchecked")
         Class<? extends NamedRule> anonymousType = (Class<? extends NamedRule>) (Class<?>) new Object() {
         }.getClass();

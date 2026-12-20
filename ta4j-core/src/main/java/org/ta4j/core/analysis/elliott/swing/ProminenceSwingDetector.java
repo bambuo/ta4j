@@ -15,21 +15,16 @@ import org.ta4j.core.indicators.elliott.ElliottDegree;
 import org.ta4j.core.indicators.elliott.ElliottSwingIndicator;
 
 /**
- * Swing detector backed by bounded price-prominence highs and lows.
+ * 由有限的价格高点和低点支撑的摆动检测器。
  *
  * <p>
- * Prominence provides a distinct middle ground between fixed-neighbor fractals
- * and reversal-distance ZigZag: candidates must be local extrema and must stand
- * materially above or below their surrounding baselines.
+ * Prominence 在固定相邻分形和反转距离 ZigZag 之间提供了一个独特的中间地带：候选对象必须是局部极值，并且必须明显高于或低于其周围的基线。
  *
  * <p>
- * Series without bar-history revisions are revalidated by retained high, low
- * and close values before and after evaluation. A changed history rebuilds the
- * detector's dependent indicators; supported revisions keep constant-size
- * history checks. Indicator evaluation runs outside the detector's series read
- * scopes. Queries retry until the before/after observations agree, at most
- * eight times; a query against a series that keeps changing throws
- * {@link java.util.ConcurrentModificationException}.
+ * 没有 K 线历史数据的系列在评估前后通过保留的高值、低值和收盘价来重新验证有效性。
+ * 当历史记录发生更改时，会重新生成检测器的相关指标；支持的对历史记录进行修正操作则能保持恒定大小的历史记录检查。 指标评估在探测器系列读取范围之外进行。
+ * 在查询重试过程中，直到“before/after”观察结果一致为止，最多可重试八次；如果针对一个不断变化的序列进行查询，则会抛出
+ * {@link java.util.ConcurrentModificationException} 错误。
  *
  * @since 0.23.1
  */
@@ -43,7 +38,7 @@ public final class ProminenceSwingDetector implements SwingDetector {
     private SwingHistorySnapshot observedHistory;
 
     /**
-     * Creates a detector with {@link ProminenceSwingConfig#defaults()}.
+     * 创建具有 {@link ProminenceSwingConfig#defaults()} 的检测器
      *
      * @since 0.23.1
      */
@@ -52,9 +47,9 @@ public final class ProminenceSwingDetector implements SwingDetector {
     }
 
     /**
-     * Creates a detector with the supplied configuration.
+     * 使用提供的配置创建了一个检测器。
      *
-     * @param config prominence configuration
+     * @param config 突出度配置
      * @since 0.23.1
      */
     public ProminenceSwingDetector(final ProminenceSwingConfig config) {
@@ -65,8 +60,8 @@ public final class ProminenceSwingDetector implements SwingDetector {
     public SwingDetectorResult detect(final BarSeries series, final int index, final ElliottDegree degree) {
         Objects.requireNonNull(series, "series");
         Objects.requireNonNull(degree, "degree");
-        // Never wait for an owner that may itself be waiting to read this series.
-        // A caller can already hold the series lock; contention uses a fresh graph.
+        // 永远不要等待可能本身也在等待读取此系列内容的所有者。
+        // 呼叫者已经可以持有该系列锁；争用会使用一个新的图表。
         if (!detectionLock.tryLock()) {
             return new ProminenceSwingDetector(config).detect(series, index, degree);
         }
@@ -93,8 +88,8 @@ public final class ProminenceSwingDetector implements SwingDetector {
                 SwingDetectorResult result = null;
                 IndexOutOfBoundsException evaluationFailure = null;
                 try {
-                    // Indicator caches acquire their own locks before reading bars.
-                    // The graph must run outside our short series read scopes.
+                    // 指标缓存在读取 K 线之前会获取自己的锁。
+                    // 图表必须在我们的短期阅读范围之外运行。
                     result = SwingDetectorResult.fromSwings(cachedIndicator.getValue(clampedIndex));
                 } catch (IndexOutOfBoundsException exception) {
                     evaluationFailure = exception;
@@ -104,8 +99,7 @@ public final class ProminenceSwingDetector implements SwingDetector {
                 if (!changedDuringEvaluation && evaluationFailure == null) {
                     return result;
                 }
-                // Discard the complete dependent graph, including ATR and recursive
-                // state, so a retry cannot inherit values from another history.
+                // 丢弃整个依赖图，包括 ATR 和递归状态，这样重试操作就无法从其他历史记录中继承值。
                 cachedIndicator = null;
                 observedHistory = null;
                 if (!changedDuringEvaluation) {
@@ -119,7 +113,7 @@ public final class ProminenceSwingDetector implements SwingDetector {
     }
 
     /**
-     * @return prominence configuration
+     * @return 突出度配置
      * @since 0.23.1
      */
     public ProminenceSwingConfig getConfig() {

@@ -17,21 +17,19 @@ import org.ta4j.core.bars.TimeBarBuilder;
 import org.ta4j.core.num.Num;
 
 /**
- * Aggregates a list of {@link BaseBar bars} into another one by
- * {@link BaseBar#timePeriod duration}.
+ * 将 {@link BaseBar bars} 列表通过 {@link BaseBar#timePeriod duration} 汇总到另一个列表中。
  */
 public class DurationBarAggregator implements BarAggregator {
 
-    /** The target time period that aggregated bars should have. */
+    /** 聚合 K 线应呈现的目标时间周期。 */
     private final Duration timePeriod;
 
     private final boolean onlyFinalBars;
 
     /**
-     * Duration based bar aggregator. Only bars with elapsed time (final bars) will
-     * be created.
+     * 基于持续时间的 K 线聚合器。仅创建具有经过时间的 K 线（最终 K 线）。
      *
-     * @param timePeriod the target time period that aggregated bars should have
+     * @param timePeriod 汇总 K 线数据的目标时间区间
      */
     @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Rejecting a non-positive period is a "
             + "documented fail-fast constructor contract; the aggregator holds no resources to leak.")
@@ -40,12 +38,11 @@ public class DurationBarAggregator implements BarAggregator {
     }
 
     /**
-     * Duration based bar aggregator.
+     * 基于持续时间的 K 线聚合器
      *
-     * @param timePeriod    the target time period that aggregated bars should have
-     * @param onlyFinalBars if true, only bars with elapsed time (final bars) will
-     *                      be created, otherwise also pending bars
-     * @throws IllegalArgumentException if {@code timePeriod} is not positive
+     * @param timePeriod    汇总 K 线数据的目标时间区间
+     * @param onlyFinalBars 如果为 true，则仅创建经过时间后的 K 线（最终 K 线），否则也会创建待处理的 K 线。
+     * @throws IllegalArgumentException 如果 {@code timePeriod} 不为正
      */
     @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Rejecting a non-positive period is a "
             + "documented fail-fast constructor contract; the aggregator holds no resources to leak.")
@@ -55,13 +52,12 @@ public class DurationBarAggregator implements BarAggregator {
     }
 
     /**
-     * Aggregates the {@code bars} into another one by {@link #timePeriod}.
+     * 将 {@code bars} 通过 {@link #timePeriod} 汇总为另一个值。
      *
-     * @param bars the actual bars with actual {@code timePeriod}
-     * @return the aggregated bars with new {@link #timePeriod}
-     * @throws IllegalArgumentException if the source bars have no positive time
-     *                                  period, or {@link #timePeriod} is not a
-     *                                  multiplication of actual {@code timePeriod}
+     * @param bars 实际的 K 线与实际的 {@code timePeriod}
+     * @return 带有新 {@link #timePeriod} 标记的汇总 K 线
+     * @throws IllegalArgumentException 如果源 K 线没有正值时期，或者 {@link #timePeriod} 不是实际
+     *                                  {@code timePeriod} 的乘积
      */
     @Override
     public List<Bar> aggregate(List<Bar> bars) {
@@ -70,11 +66,10 @@ public class DurationBarAggregator implements BarAggregator {
             return aggregated;
         }
         final Bar firstBar = bars.getFirst();
-        // get the actual time period
+        // 获取实际的时间段
         final Duration actualDur = requirePositive(firstBar.getTimePeriod(), "source bar timePeriod");
-        // check if new timePeriod is a multiplication of actual time period;
-        // compare whole durations so sub-second bars neither divide by zero nor
-        // pass on their truncated seconds alone
+        // 检查新的 timePeriod 是否实际上是当前时间段的乘积；
+        // 比较整个持续时间时，亚秒级的时间条不会除以零，也不会仅以截断的秒数进行传递。
         final boolean isMultiplication = isMultipleOf(timePeriod, actualDur);
         if (!isMultiplication) {
             throw new IllegalArgumentException(

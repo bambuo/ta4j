@@ -4,11 +4,11 @@ set -euo pipefail
 # =============================================================================
 # test_prepare_release.sh
 #
-# Tests the responsibilities of prepare-release.sh:
-#   - CHANGELOG transformation
-#   - README version updates
-#   - Release notes file creation
-#   - Output variables
+# 测试prepare-release.sh的职责：
+#   - CHANGELOG转换
+#   - README版本的更新
+#   - 发布说明文件创建
+#   - 输出变量
 # =============================================================================
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -67,7 +67,7 @@ finish_test() {
 }
 
 # -----------------------------------------------------------------------------
-# TEST 1: Basic Release Flow
+# 测试1：基本发布流程
 # -----------------------------------------------------------------------------
 test_basic_flow() {
   echo "Running test_basic_flow"
@@ -144,7 +144,7 @@ EOF
 }
 
 # -----------------------------------------------------------------------------
-# TEST 2: Missing Unreleased Section
+# 测试2：缺失的未发布部分
 # -----------------------------------------------------------------------------
 test_missing_unreleased() {
   echo "Running test_missing_unreleased"
@@ -182,7 +182,7 @@ EOF
 }
 
 # -----------------------------------------------------------------------------
-# TEST 3: Empty CHANGELOG
+# 测试3：空CHANGELOG
 # -----------------------------------------------------------------------------
 test_empty_changelog() {
   echo "Running test_empty_changelog"
@@ -217,7 +217,7 @@ EOF
 }
 
 # -----------------------------------------------------------------------------
-# TEST 4: Snapshot Version Increment (major.minor.patch)
+# 测试4：快照版本增量（主要部分+次要部分）
 # -----------------------------------------------------------------------------
 test_snapshot_patch_increment() {
   echo "Running test_snapshot_patch_increment"
@@ -271,7 +271,7 @@ EOF
 }
 
 # -----------------------------------------------------------------------------
-# TEST 5: Missing README Sentinel
+# 测试5：README说明文件缺失
 # -----------------------------------------------------------------------------
 test_missing_readme_sentinel() {
   echo "Running test_missing_readme_sentinel"
@@ -300,7 +300,7 @@ EOF
 }
 
 # -----------------------------------------------------------------------------
-# TEST 6: Invalid Release Version
+# 测试6：发布版本无效
 # -----------------------------------------------------------------------------
 test_invalid_release_version() {
   echo "Running test_invalid_release_version"
@@ -345,7 +345,7 @@ test_repository_release_preparation() {
   echo "Running test_repository_release_preparation"
   run_test
 
-  # Exercise the real pending changelog and README without touching the checkout.
+  # 在不触碰checkout的情况下，执行真正的待定更改日志和README文件。
   cp "$ROOT/CHANGELOG.md" "$ROOT/README.md" .
   cp -R "$ROOT/release" release
   local version

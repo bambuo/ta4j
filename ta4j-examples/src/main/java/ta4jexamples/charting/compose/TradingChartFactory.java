@@ -67,8 +67,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Builds {@link JFreeChart} instances with different overlays for TA4J trading
- * data.
+ * 为 TA4J 交易数据构建具有不同图表的 {@link JFreeChart} 实例。
  *
  * @since 0.19
  */
@@ -106,20 +105,18 @@ public final class TradingChartFactory {
     private final OverlayRendererFactory overlayRendererFactory = new OverlayRendererFactory();
 
     /**
-     * Returns a locale-aware date formatter for daily charts. Uses the default
-     * locale's date format preferences.
+     * 返回一个支持本地化日期格式化的日期格式化工具，适用于日线图表。使用默认本地化日期格式偏好。
      *
-     * @return DateFormat instance for daily date formatting
+     * @return 用于每日日期格式化的 DateFormat 实例。
      */
     private static DateFormat getDailyDateFormat() {
         return DateFormat.getDateInstance(DateFormat.MEDIUM, Locale.getDefault());
     }
 
     /**
-     * Returns a locale-aware date-time formatter for intraday charts. Uses the
-     * default locale's date and time format preferences.
+     * 返回一个适用于日内图表的、能够识别本地语言的日期时间格式化器。使用默认本地语言的日期和时间格式偏好。
      *
-     * @return DateFormat instance for intraday date-time formatting
+     * @return 用于日内时间格式化的 DateFormat 实例
      */
     private static DateFormat getIntradayDateFormat() {
         return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.MEDIUM, Locale.getDefault());
@@ -138,12 +135,10 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Truncates a label to fit within the maximum axis label length, adding
-     * ellipsis if needed. This prevents axis labels from overlapping in
-     * multi-subplot charts.
+     * 将标签截断，以符合最大轴标签长度的限制，必要时会添加省略号。这样可以防止多子图中的轴标签相互重叠。
      *
-     * @param label the original label text
-     * @return truncated label with ellipsis if needed, or original label if it fits
+     * @param label 原始标签文本
+     * @return 如果需要，则使用省略号表示截断的标签，如果符合要求，则使用原始标签
      */
     private static String truncateAxisLabel(String label) {
         if (label == null || label.length() <= MAX_AXIS_LABEL_LENGTH) {
@@ -276,17 +271,14 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Creates a trading-record chart using labels that begin at the supplied source
-     * position number.
+     * 使用从提供的源位置编号开始的标签来创建交易记录图表。
      *
-     * @param series              the bar series to chart
-     * @param strategyName        the strategy name shown in the chart title
-     * @param tradingRecord       the trading record to render
-     * @param timeAxisMode        the chart time-axis mode
-     * @param sourcePositionStart the 1-based source number for the first rendered
-     *                            position
-     * @return a chart with position bands and trade labels using source position
-     *         numbers
+     * @param series              要绘制的 K 线序列
+     * @param strategyName        图表标题中显示的策略名称
+     * @param tradingRecord       需要渲染的交易记录
+     * @param timeAxisMode        图表时间轴模式
+     * @param sourcePositionStart 图中第一笔持仓在源数据中的编号，从 1 开始
+     * @return 标有持仓区间和交易标签的图表，持仓编号沿用源数据中的编号
      * @since 0.22.9
      */
     public JFreeChart createTradingRecordChart(BarSeries series, String strategyName, TradingRecord tradingRecord,
@@ -317,18 +309,15 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Creates a trading-record chart with indicator subplots using labels that
-     * begin at the supplied source position number.
+     * 使用从提供的源位置编号开始的标签，创建一个带有指标子图的交易记录图表。
      *
-     * @param series              the bar series to chart
-     * @param strategyName        the strategy name shown in the chart title
-     * @param tradingRecord       the trading record to render
-     * @param timeAxisMode        the chart time-axis mode
-     * @param sourcePositionStart the 1-based source number for the first rendered
-     *                            position
-     * @param indicators          optional indicators rendered in subplots
-     * @return a chart with position bands and trade labels using source position
-     *         numbers
+     * @param series              要绘制的 K 线序列
+     * @param strategyName        图表标题中显示的策略名称
+     * @param tradingRecord       需要渲染的交易记录
+     * @param timeAxisMode        图表时间轴模式
+     * @param sourcePositionStart 图中第一笔持仓在源数据中的编号，从 1 开始
+     * @param indicators          在子图中显示的可选指标
+     * @return 标有持仓区间和交易标签的图表，持仓编号沿用源数据中的编号
      * @since 0.22.9
      */
     @SafeVarargs
@@ -377,7 +366,7 @@ public final class TradingChartFactory {
             Indicator<Num>... indicators) {
         TimeAxisMode resolvedTimeAxisMode = requireTimeAxisMode(timeAxisMode);
         if (indicators == null || indicators.length == 0) {
-            // No indicators, return simple OHLC chart
+            // 无指标时，显示简单的 OHLC 图表
             ChartBarSnapshot snapshot = ChartBarSnapshot.capture(series);
             DefaultOHLCDataset data = datasetFactory.createChartDataset(snapshot, resolvedTimeAxisMode);
             return buildChart(resolveSeriesTitle(series, snapshot), snapshot, data, resolvedTimeAxisMode);
@@ -390,11 +379,11 @@ public final class TradingChartFactory {
             Indicator<Num>[] indicators) {
         ChartBarSnapshot snapshot = captures.of(series);
 
-        // Create shared domain axis (X-axis)
+        // 创建共享域轴（X 轴）
         ValueAxis domainAxis = createDomainAxis(snapshot, timeAxisMode, resolveDomainAxisLabel(timeAxisMode), 0.03,
                 0.07);
 
-        // Create combined plot
+        // 创建组合图表
         CombinedDomainXYPlot combinedPlot = new CombinedDomainXYPlot(domainAxis);
         combinedPlot.setGap(10.0);
         combinedPlot.setOrientation(PlotOrientation.VERTICAL);
@@ -403,18 +392,18 @@ public final class TradingChartFactory {
         combinedPlot.setDomainGridlinePaint(GRIDLINE_COLOR);
         combinedPlot.setRangeGridlinePaint(GRIDLINE_COLOR);
 
-        // Create main OHLC candlestick plot
+        // 创建主要的 OHLCK 线图
         DefaultOHLCDataset ohlcData = datasetFactory.createChartDataset(snapshot, timeAxisMode);
         XYPlot mainPlot = createOHLCPlot(snapshot, ohlcData, timeAxisMode);
         combinedPlot.add(mainPlot, calculateMainPlotWeight(indicators.length));
 
-        // Create a separate subplot for each indicator
+        // 为每个指标创建单独的子图
         for (Indicator<Num> indicator : indicators) {
             XYPlot indicatorPlot = createIndicatorSubplot(captures, snapshot, indicator, timeAxisMode);
             combinedPlot.add(indicatorPlot, calculateIndicatorPlotWeight(indicators.length));
         }
 
-        // Create chart with combined plot
+        // 使用组合图表创建图表
         JFreeChart chart = new JFreeChart(resolveSeriesTitle(series, snapshot), null, combinedPlot, true);
         applyChartStyling(chart);
 
@@ -436,8 +425,7 @@ public final class TradingChartFactory {
                 "Base plot cannot be null");
 
         TimeAxisMode timeAxisMode = requireTimeAxisMode(metadata.timeAxisMode());
-        // Every definition.series() call returns a new copy: read it once per plot so
-        // the shared axis and the plot's datasets are built from the same capture.
+        // 每次 definition.series()调用都会返回一个新的副本：每个图只需读取一次，这样共享的轴和图的数据集都来自同一个捕获结果。
         ChartBarSnapshots captures = new ChartBarSnapshots();
         BarSeries baseSeries = baseDefinition.series();
         ChartBarSnapshot baseSnapshot = captures.of(baseDefinition, baseSeries);
@@ -516,14 +504,13 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Adds an analysis criterion to an existing chart, converting it to a dual-axis
-     * chart if necessary.
+     * 为现有图表增加一项分析指标，必要时将其转换为双轴图表。
      *
-     * @param chart              the chart to modify
-     * @param series             the bar series
-     * @param criterionIndicator the analysis criterion indicator
-     * @param criterionLabel     the label for the criterion axis
-     * @return the modified chart (may be a new instance if conversion was needed)
+     * @param chart              需要修改的图表
+     * @param series             K 线序列
+     * @param criterionIndicator 用于绘制分析指标值的指标
+     * @param criterionLabel     分析指标轴的标签
+     * @return 修改后的图表（如果需要进行转换，则可能是新的实例）
      */
     JFreeChart addAnalysisCriterionToChart(JFreeChart chart, BarSeries series, Indicator<Num> criterionIndicator,
             String criterionLabel) {
@@ -531,7 +518,7 @@ public final class TradingChartFactory {
             return chart;
         }
 
-        // Get the main plot
+        // 获取主图
         XYPlot mainPlot;
         if (chart.getPlot() instanceof CombinedDomainXYPlot combinedPlot) {
             List<XYPlot> subplots = combinedPlot.getSubplots();
@@ -645,10 +632,9 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Builds one plot of a composed chart. {@code plotSeries} is the definition's
-     * series, resolved once by the caller because every
-     * {@link ChartBuilder.PlotDefinition#series()} call returns a new copy; every
-     * dataset, axis and tooltip of the plot reads the capture registered for it.
+     * 构建一幅复合图。{@code plotSeries} 是定义系列，由调用者一次性解析，因为每个
+     * {@link ChartBuilder.PlotDefinition#series()}
+     * 调用都会返回一个新的副本；每幅图的数据集、轴和工具提示都会读取为其保留的捕获数据。
      */
     private XYPlot buildPlotFromDefinition(ChartBuilder.PlotDefinition definition, BarSeries plotSeries,
             ChartBarSnapshots captures, TimeAxisMode timeAxisMode) {
@@ -686,7 +672,7 @@ public final class TradingChartFactory {
                 new ClosePriceIndicator(plotSeries), timeAxisMode);
         plot.setDataset(0, dataset);
 
-        // Create and configure domain axis
+        // 创建并配置域轴
         plot.setDomainAxis(createDomainAxis(snapshot, timeAxisMode, resolveDomainAxisLabel(timeAxisMode), 0.02, 0.02));
 
         NumberAxis rangeAxis = new NumberAxis("Trade price");
@@ -751,8 +737,7 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Resolves the capture of the series an indicator evaluates on, falling back to
-     * the plot's own capture for indicators that are not attached to a series.
+     * 解决了该系列指标所评估的捕获问题，回到了图表自身对未与系列关联的指标的捕获处理。
      */
     private static ChartBarSnapshot resolveIndicatorSnapshot(Indicator<Num> indicator, ChartBarSnapshots captures,
             ChartBarSnapshot plotSnapshot) {
@@ -768,7 +753,7 @@ public final class TradingChartFactory {
         }
         ChartBarSnapshot snapshot = resolveIndicatorSnapshot(indicator, captures, plotSnapshot);
         if (!snapshot.isEmpty()) {
-            indicator.getValue(snapshot.endIndex()); // warm caches so retrospective swing markers render
+            indicator.getValue(snapshot.endIndex()); // 暖色缓存，以便回溯性波段标记能够呈现
         }
         boolean connectGaps = overlay.style().connectGaps();
         String label = overlay.label() != null ? overlay.label() : indicator.toString();
@@ -786,9 +771,7 @@ public final class TradingChartFactory {
                     ? datasetFactory.createIndexSeriesDataset(snapshot, indicator, label, connectGaps)
                     : datasetFactory.createTimeSeriesDataset(snapshot, indicator, label, connectGaps);
         }
-        // Add dataset at the next available index (after base OHLC dataset)
-        // This ensures overlays (including swing markers) are rendered on top of
-        // candles
+        // 在下一个可用的索引位置添加数据集（在基础 OHLC 数据集之后）。这样可以确保叠加层（包括波段标记）能够显示在 K 线之上。
         int datasetIndex = plot.getDatasetCount();
         plot.setDataset(datasetIndex, dataset);
 
@@ -797,8 +780,7 @@ public final class TradingChartFactory {
                     overlayRendererFactory.createBarSeriesLabelRenderer(dataset, overlay, snapshot, timeAxisMode));
             attachBarSeriesLabelAnnotations(plot, snapshot, labelIndicator, overlay, timeAxisMode);
         } else if (indicator instanceof SwingPointMarkerIndicator) {
-            // Swing markers are rendered after the base dataset, ensuring they appear in
-            // front of candles
+            // 波段标记在基础数据集之后显示，确保它们出现在 K 线之前。
             plot.setRenderer(datasetIndex,
                     overlayRendererFactory.createSwingMarkerRenderer(dataset, overlay, snapshot, timeAxisMode));
         } else {
@@ -851,10 +833,10 @@ public final class TradingChartFactory {
             boolean connectLines = overlay.style().connectGaps();
             XYLineAndShapeRenderer renderer = new XYLineAndShapeRenderer(connectLines, true);
             Color baseColor = overlay.style().color();
-            // Swing markers default to 90% opacity (0.9) if using default opacity (1.0)
+            // 如果使用默认的不透明度（1.0），则波动标记的默认不透明度为 90%（0.9）。
             float opacity = overlay.style().opacity();
             if (opacity == 1.0f) {
-                opacity = SWING_MARKER_DEFAULT_OPACITY; // Default to 90% opacity for swing markers
+                opacity = SWING_MARKER_DEFAULT_OPACITY; // 将透明度默认设置为 90%，用于波段标记
             }
             Color colorWithOpacity = new Color(baseColor.getRed(), baseColor.getGreen(), baseColor.getBlue(),
                     Math.round(opacity * 255));
@@ -987,7 +969,7 @@ public final class TradingChartFactory {
         }
 
         if (trade.getIndex() > snapshot.endIndex()) {
-            // Recorded after the snapshot was taken: the chart has no bar for this trade.
+            // 在快照拍摄之后记录：该交易没有对应的 K 线。
             LOG.debug("Trade at index {} not added to chart - after the last charted bar {}", trade.getIndex(),
                     snapshot.endIndex());
             return;
@@ -1082,8 +1064,7 @@ public final class TradingChartFactory {
 
     private void addPositionBand(XYPlot plot, ChartBarSnapshot snapshot, int localPositionIndex,
             int displayPositionNumber, Trade entry, Trade exit, TimeAxisMode timeAxisMode) {
-        // Trades recorded after the snapshot lie beyond the charted bars: such an entry
-        // gets no band and an exit there ends the band at the last charted bar.
+        // 在快照之后进行的交易将超出图表所显示的范围：这样的开仓不会获得带宽，而平仓则会在最后一个图表显示的那根 K 线上结束带宽。
         if (entry == null || entry.getIndex() > snapshot.endIndex()) {
             return;
         }
@@ -1148,17 +1129,17 @@ public final class TradingChartFactory {
         XYPlot plot = new XYPlot();
         plot.setDataset(0, data);
 
-        // Configure domain axis
+        // 配置领域轴
         plot.setDomainAxis(createDomainAxis(snapshot, timeAxisMode, resolveDomainAxisLabel(timeAxisMode), 0.02, 0.02));
 
-        // Configure range axis
+        // 配置范围轴
         NumberAxis rangeAxis = new NumberAxis("Price (USD)");
         rangeAxis.setAutoRangeIncludesZero(false);
         rangeAxis.setTickLabelPaint(Color.LIGHT_GRAY);
         rangeAxis.setLabelPaint(Color.LIGHT_GRAY);
         plot.setRangeAxis(rangeAxis);
 
-        // Configure candlestick renderer
+        // 配置 K 线图渲染方式
         configureCandlestickRenderer(plot, snapshot, timeAxisMode);
         configurePlotAppearance(plot);
 
@@ -1173,11 +1154,10 @@ public final class TradingChartFactory {
         XYPlot plot = new XYPlot();
         plot.setDataset(0, dataset);
 
-        // Configure domain axis (will be shared by CombinedDomainXYPlot, but we set it
-        // for consistency)
+        // 配置域轴（将由 CombinedDomainXYPlot 共享，但我们为了一致性而进行了设置）
         plot.setDomainAxis(createDomainAxis(snapshot, timeAxisMode, null, 0.02, 0.02));
 
-        // Configure range axis with indicator label (truncated to prevent overlap)
+        // 使用指标标签配置范围轴（为避免重叠而进行了截断）
         String indicatorLabel = truncateAxisLabel(indicator.toString());
         NumberAxis rangeAxis = new NumberAxis(indicatorLabel);
         rangeAxis.setAutoRangeIncludesZero(false);
@@ -1185,10 +1165,9 @@ public final class TradingChartFactory {
         rangeAxis.setLabelPaint(Color.LIGHT_GRAY);
         plot.setRangeAxis(rangeAxis);
 
-        // Configure renderer
+        // 配置渲染器
         StandardXYItemRenderer renderer = new StandardXYItemRenderer();
-        // Set tooltip generator to show series name, date, and value
-        // For XYSeriesCollection with epoch milliseconds, use a custom format
+        // 将工具提示生成器设置为显示系列名称、日期和值。对于 XYSeriesCollection，使用自定义格式表示纪元毫秒数。
         renderer.setDefaultToolTipGenerator(createSeriesToolTipGenerator(snapshot, timeAxisMode));
         plot.setRenderer(0, renderer);
         configurePlotAppearance(plot);
@@ -1197,20 +1176,19 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Creates an appropriate RegularTimePeriod for a given date and bar duration.
+     * 为给定的日期和 K 线持续时间创建一个合适的 RegularTimePeriod。
      * <p>
-     * Selects the time unit based on the bar duration to avoid duplicate time
-     * periods:
+     * 根据 K 线的持续时间选择时间单位，以避免重复的时间段：
      * <ul>
-     * <li>Daily or longer: uses {@link Day}</li>
-     * <li>Hourly (1-23 hours): uses {@link Hour}</li>
-     * <li>Minute-level (1-59 minutes): uses {@link Minute}</li>
-     * <li>Second-level or shorter: uses {@link Second}</li>
+     * <li>每日或更长时间：使用 {@link Day}</li>
+     * <li>每小时（1-23 点）：使用 {@link Hour}</li>
+     * <li>分钟级（1-59 分钟）：使用 {@link Minute}</li>
+     * <li>二级或更短：使用 {@link Second}</li>
      * </ul>
      *
-     * @param barDate  the date/time for the time period
-     * @param duration the bar duration
-     * @return an appropriate RegularTimePeriod instance
+     * @param barDate  该时间段的具体日期/时间
+     * @param duration K 线时长
+     * @return 一个合适的 RegularTimePeriod 实例
      */
     private RegularTimePeriod createTimePeriod(Date barDate, Duration duration) {
         long days = duration.toDays();
@@ -1229,14 +1207,12 @@ public final class TradingChartFactory {
     }
 
     private int calculateMainPlotWeight(int indicatorCount) {
-        // Give main plot proportionally more space when there are more indicators
-        // Base weight of 50, scale down slightly with more indicators
+        // 当指标数量较多时，给主要情节分配更多的空间。基础权重为 50，指标数量增加则缩略程度会稍小。
         return Math.max(30, 60 - (indicatorCount * 5));
     }
 
     private int calculateIndicatorPlotWeight(int indicatorCount) {
-        // Distribute remaining space evenly among indicators
-        // Each indicator gets equal weight
+        // 将剩余空间均匀分配给各个指标。每个指标具有相同的权重。
         return Math.max(10, 40 / indicatorCount);
     }
 
@@ -1259,13 +1235,12 @@ public final class TradingChartFactory {
         }
 
         /**
-         * Creates an XYSeriesCollection from an indicator, treating NaN values as gaps.
-         * When NaN values are encountered, the series is split into multiple segments
-         * to create visual gaps in the chart.
+         * 根据指标创建一个 XYSeriesCollection，将 NaN 的值视为缺口。 当遇到 NaN
+         * 值时，该序列会被分割为多个部分，从而在图表中形成可视化的间隔。
          *
-         * @param snapshot  the captured bars of the indicator's series
-         * @param indicator the indicator to convert
-         * @return XYSeriesCollection containing one or more series segments
+         * @param snapshot  指标系列中已捕获的 K 线
+         * @param indicator 要转换的指标
+         * @return XYSeriesCollection 包含一个或多个序列段
          */
         private XYSeriesCollection createDataSeriesForIndicator(ChartBarSnapshot snapshot, Indicator<Num> indicator,
                 TimeAxisMode timeAxisMode) {
@@ -1280,7 +1255,7 @@ public final class TradingChartFactory {
                 boolean isValid = Num.isValid(value);
 
                 if (isValid) {
-                    // Start a new segment if we don't have one
+                    // 如果没有新段落，则开始一个新的段落
                     if (currentSegment == null) {
                         String segmentName = segmentIndex == 0 ? baseName
                                 : baseName + " (segment " + segmentIndex + ")";
@@ -1290,7 +1265,7 @@ public final class TradingChartFactory {
                     double orderDateTime = toDomainValue(snapshot, i, timeAxisMode);
                     currentSegment.add(orderDateTime, value.doubleValue());
                 } else {
-                    // NaN encountered - finish current segment if it exists
+                    // NaN 遇到时，如果当前段落存在，则结束该段落。
                     if (currentSegment != null) {
                         collection.addSeries(currentSegment);
                         currentSegment = null;
@@ -1298,7 +1273,7 @@ public final class TradingChartFactory {
                 }
             }
 
-            // Add the last segment if it exists
+            // 如果存在，则添加最后一段数据。
             if (currentSegment != null) {
                 collection.addSeries(currentSegment);
             }
@@ -1307,17 +1282,14 @@ public final class TradingChartFactory {
         }
 
         /**
-         * Creates a TimeSeriesCollection from an indicator. When connectGaps is false,
-         * NaN values are treated as gaps and the series is split into multiple
-         * segments. When connectGaps is true, NaN values are skipped but non-NaN values
-         * are connected in a single series.
+         * 从指标中创建一个 TimeSeriesCollection。当 connectGaps 为 false 时，NaN
+         * 的值被视为间隙，序列被分割成多个部分。当 connectGaps 为 true 时，NaN 的值被跳过，但非 NaN 的值则连接在一个序列中。
          *
-         * @param snapshot    the captured bars of the series
-         * @param indicator   the indicator to convert
-         * @param seriesName  the base name for the series
-         * @param connectGaps if true, connect non-NaN values across NaN gaps; if false,
-         *                    split on NaN
-         * @return TimeSeriesCollection containing one or more series segments
+         * @param snapshot    该系列的已捕获 K 线
+         * @param indicator   要转换的指标
+         * @param seriesName  该系列的基名
+         * @param connectGaps 如果为“true”，则将非 NaN 的值连接在 NaN 的间隔上；如果为“false”，则将在 NaN 处进行分割。
+         * @return TimeSeriesCollection 包含一个或多个序列段
          */
         private TimeSeriesCollection createTimeSeriesDataset(ChartBarSnapshot snapshot, Indicator<Num> indicator,
                 String seriesName, boolean connectGaps) {
@@ -1332,7 +1304,7 @@ public final class TradingChartFactory {
                 boolean isValid = Num.isValid(value);
 
                 if (isValid) {
-                    // Start a new segment if we don't have one
+                    // 如果没有新段落，则开始一个新的段落
                     if (currentSegment == null) {
                         String segmentName = segmentIndex == 0 ? seriesName
                                 : seriesName + " (segment " + segmentIndex + ")";
@@ -1342,12 +1314,11 @@ public final class TradingChartFactory {
                     RegularTimePeriod timePeriod = createTimePeriod(barDate, barDuration);
                     currentSegment.addOrUpdate(timePeriod, value.doubleValue());
                 } else {
-                    // NaN encountered
+                    // 已遇到的 NaN
                     if (connectGaps) {
-                        // When connecting gaps, just skip NaN values and continue with current segment
-                        // No action needed - the segment continues
+                        // 在连接间隙时，只需跳过 NaN 位置的值，然后继续处理当前段。无需操作 - 该段将继续处理。
                     } else {
-                        // When not connecting gaps, finish current segment if it exists
+                        // 在不需要连接间隔的情况下，如果当前段存在，则完成该段。
                         if (currentSegment != null) {
                             collection.addSeries(currentSegment);
                             currentSegment = null;
@@ -1356,7 +1327,7 @@ public final class TradingChartFactory {
                 }
             }
 
-            // Add the last segment if it exists
+            // 如果存在，则添加最后一段数据。
             if (currentSegment != null) {
                 collection.addSeries(currentSegment);
             }
@@ -1455,7 +1426,7 @@ public final class TradingChartFactory {
             Duration barDuration = snapshot.timePeriod();
             for (Integer index : swingIndexes) {
                 if (index > snapshot.endIndex()) {
-                    // Detected after the snapshot was taken: the chart has no bar for it.
+                    // 在快照拍摄后检测到：该图表中没有任何 K 线。
                     continue;
                 }
                 Num value = marker.getPriceIndicator().getValue(index);
@@ -1486,7 +1457,7 @@ public final class TradingChartFactory {
             XYSeries swingSeries = new XYSeries(seriesName);
             for (Integer index : swingIndexes) {
                 if (index > snapshot.endIndex()) {
-                    // Detected after the snapshot was taken: the chart has no bar for it.
+                    // 在快照拍摄后检测到：该图表中没有任何 K 线。
                     continue;
                 }
                 Num value = marker.getPriceIndicator().getValue(index);
@@ -1604,8 +1575,7 @@ public final class TradingChartFactory {
             annotation.setPaint(applyOpacity(annotationColor, opacity));
             annotation.setBackgroundPaint(TRADE_LABEL_BACKGROUND);
             annotation.setTextAnchor(resolveBarLabelAnchor(label, snapshot));
-            // Annotations are automatically rendered on top of data series in JFreeChart
-            // Adding them after the data series ensures they appear in front
+            // 注释会自动显示在数据系列上，位于 JFreeChart 中。在数据系列之后添加注释可以确保它们显示在数据系列之前。
             plot.addAnnotation(annotation);
         }
     }
@@ -1683,11 +1653,11 @@ public final class TradingChartFactory {
         plot.setDataset(datasetIndex, dataset);
         plot.mapDatasetToRangeAxis(datasetIndex, 1);
         StandardXYItemRenderer secondaryRenderer = new StandardXYItemRenderer();
-        // Apply styling to all series segments (for gap handling with NaN values)
+        // 对所有系列段应用样式设置（用于处理具有 NaN 值的间隙）
         for (int i = 0; i < dataset.getSeriesCount(); i++) {
             secondaryRenderer.setSeriesPaint(i, Color.BLUE);
         }
-        // Set tooltip generator to show series name, date, and value
+        // 将工具提示生成器设置为显示序列名称、日期和数值
         if (timeAxisMode == TimeAxisMode.BAR_INDEX) {
             DateFormat dateFormat = resolveDateFormat(snapshot.timePeriod());
             secondaryRenderer.setDefaultToolTipGenerator(new BarIndexToolTipGenerator(snapshot.timeline(), dateFormat));
@@ -1712,7 +1682,7 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Serializable tooltip generator for TimeSeriesCollection datasets.
+     * 为 TimeSeriesCollection 数据集提供可序列化的工具提示生成器。
      */
     private static final class TimeSeriesToolTipGenerator implements XYToolTipGenerator, Serializable {
 
@@ -1731,8 +1701,7 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Serializable tooltip generator for XYSeriesCollection datasets with epoch
-     * milliseconds.
+     * 适用于 XYSeriesCollection 数据集的序列化工具提示生成器，包含以毫秒为单位的纪元。
      */
     private static final class XYSeriesToolTipGenerator implements XYToolTipGenerator, Serializable {
 
@@ -1754,15 +1723,12 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Serializable snapshot of the bar end times addressed by bar-index charts.
+     * 通过 K 线索引图表表示的 K 线结束时间的可序列化快照。
      * <p>
-     * Bar-index charts keep this neutral representation instead of the caller's
-     * {@link BarSeries}. Any public {@code BarSeries} implementation can therefore
-     * be charted and deep-copied without widening the display serialization
-     * allowlist, and later series mutations never change the chart's date labels.
-     * The timeline is read exactly once per series by
-     * {@link ChartBarSnapshot#capture(BarSeries)} and shared by every dataset, axis
-     * and tooltip built for that series so they describe the same retained window.
+     * K 线索引图表采用这种中立的表示方式，而不是调用者的 {@link BarSeries}。因此，任何公开的 {@code BarSeries}
+     * 实现都可以被绘制和复制，而无需扩大显示序列化允许列表。此外，后续的系列修改也不会改变图表的日期标签。 时间线由
+     * {@link ChartBarSnapshot#capture(BarSeries)}
+     * 一次性读取，并且被每个数据集、轴以及为该系列构建的工具提示共享，因此它们描述了相同的保留窗口。
      */
     private static final class BarIndexTimeline implements Serializable {
 
@@ -1792,9 +1758,8 @@ public final class TradingChartFactory {
         }
 
         /**
-         * Resolves a bar index to its offset in the captured window with the
-         * {@link BarSeries#getBar(int)} convention: indexes below the first retained
-         * bar address that bar, indexes outside the series are rejected.
+         * 根据 {@link BarSeries#getBar(int)} 约定，将 K 线的索引解析为捕获窗口中的偏移量：位于第一个保留的 K
+         * 线地址以下的索引将被忽略，位于系列之外的索引将被拒绝。
          */
         private int offsetOf(int barIndex) {
             if (barIndex < 0 || barIndex > endIndex()) {
@@ -1818,26 +1783,20 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Immutable bar field references copied from one bar while its series is read.
-     * The {@link Num} values are converted to primitives only when a dataset is
-     * built, so null or NaN prices behave exactly as they did before snapshots.
+     * 在读取某个系列的 K 线时，会复制该 K 线中的字段引用。 在构建数据集时，才会将 {@link Num} 值转换为基本类型。因此，空值或 NaN
+     * 价格的行为与快照时完全相同。
      */
     private record BarPrices(Num open, Num high, Num low, Num close, Num volume) {
     }
 
     /**
-     * Raw bars of one series, read once under the series' read lock.
+     * 一个系列的原始 K 线，在系列的阅读锁下阅读一次。
      * <p>
-     * The retained indices, end times and OHLCV references are captured together.
-     * Candle datasets, axis labels, tooltips and trade-marker placement for the
-     * series derive from this capture, even if the live series is later appended
-     * to, trimmed or cleared.
+     * 保留的索引、结束时间以及 OHLCV 参考信息均被记录下来。 即使后续添加了、删除了或清除了实时数据，该捕获数据所生成的 K
+     * 线图数据集、轴标签、工具提示以及交易标记的位置，仍然适用于该系列数据。
      * <p>
-     * Indicator values are live reads, not part of this snapshot. Indicators and
-     * other callbacks run after the lock is released, for the captured index range
-     * (see {@link BarSeries#withReadLock}). Their values may change, or evaluation
-     * may fail, if the source is trimmed or cleared meanwhile. This snapshot is
-     * transient construction state: charts retain only its serializable timeline.
+     * 指标数值是实时读取的，并非此快照的一部分。指标和其他回调在锁被释放后运行，针对所捕获的索引范围（参见
+     * {@link BarSeries#withReadLock}）。如果在此期间源数据被修剪或清除，这些数值可能会发生变化，或者评估可能会失败。此快照是瞬态的构建状态：图表仅保留其可序列化的时间线。
      */
     private static final class ChartBarSnapshot {
 
@@ -1904,8 +1863,7 @@ public final class TradingChartFactory {
         }
 
         /**
-         * Returns the time period of the first captured bar, failing like
-         * {@link BarSeries#getFirstBar()} when the series was empty.
+         * 返回第一个被捕获的 K 线的持续时间，如果序列为空，则返回 {@link BarSeries#getFirstBar()}。
          */
         private Duration timePeriod() {
             if (timePeriod == null) {
@@ -1924,10 +1882,8 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Hands out one {@link ChartBarSnapshot} per distinct series while a chart is
-     * built, so every consumer of a series shares the same capture. Series are
-     * matched like indicators match their source series, so a read-only view and
-     * the series it wraps resolve to one snapshot.
+     * 在构建图表时，会为每个不同的序列提供一个
+     * {@link ChartBarSnapshot}，这样每个序列的消费者都可以共享相同的数据。序列的匹配方式类似于指标与源序列的匹配方式，因此只读视图以及包裹该视图的序列都归结为一个快照。
      */
     private static final class ChartBarSnapshots {
 
@@ -1964,7 +1920,7 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Tooltip generator that maps bar-indexed X values back to bar timestamps.
+     * 能够将以 K 线索引表示的X 值映射到 K 线时间戳的工具提示生成器。
      */
     private static final class BarIndexToolTipGenerator implements XYToolTipGenerator, Serializable {
 
@@ -1991,7 +1947,7 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Tooltip generator for OHLC datasets when bars are plotted by index.
+     * 当根据索引绘制 K 线时，工具提示生成器会为 OHLC 数据集生成工具提示。
      */
     private static final class BarIndexOhlcToolTipGenerator implements XYToolTipGenerator, Serializable {
 
@@ -2021,7 +1977,7 @@ public final class TradingChartFactory {
     }
 
     /**
-     * Number format that maps bar-index tick values to bar timestamps.
+     * 将 K 线、指标、索引和持仓等量化数据转换为对应的数字格式，使得 K 线索引、指标索引和持仓数据能够对应到数字上。
      */
     private static final class BarIndexDateFormat extends NumberFormat implements Serializable {
 

@@ -9,7 +9,7 @@ import org.ta4j.core.indicators.helpers.MedianPriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Acceleration-deceleration indicator.
+ * 加速-减速指标。
  */
 public class AccelerationDecelerationIndicator extends CachedIndicator<Num> {
 
@@ -19,11 +19,11 @@ public class AccelerationDecelerationIndicator extends CachedIndicator<Num> {
     private final transient SMAIndicator sma;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series       the bar series
-     * @param barCountSma1 the bar count for {@link #awesome}
-     * @param barCountSma2 the bar count for {@link #sma}
+     * @param series       K 线序列
+     * @param barCountSma1 {@link #awesome} 的 K 线计数
+     * @param barCountSma2 {@link #sma} 的 K 线计数
      */
     public AccelerationDecelerationIndicator(BarSeries series, int barCountSma1, int barCountSma2) {
         super(series);
@@ -34,9 +34,9 @@ public class AccelerationDecelerationIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor with {@code barCountSma1} = 5 and {@code barCountSma2} = 34.
+     * Constructor，其中 {@code barCountSma1} = 5 且 {@code barCountSma2} = 34。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public AccelerationDecelerationIndicator(BarSeries series) {
         this(series, 5, 34);

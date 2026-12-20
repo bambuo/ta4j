@@ -14,14 +14,11 @@ import org.ta4j.core.indicators.numeric.NumericIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Composite contraction score built from ATR, Bollinger bandwidth, and Donchian
- * width.
+ * 由 ATR、布林带宽度和达文尼宽度构成的复合收缩得分。
  *
  * <p>
- * Each component is converted to a rolling percentile rank, then inverted so a
- * higher score means a tighter market regime. The final indicator returns a
- * score on a {@code 0-100} scale, where values closer to {@code 100} indicate
- * stronger compression.
+ * 每个组成部分都被转换为滚动百分比等级，然后取倒数，这样较高的分数意味着市场管制更为严格。最终的指标返回一个 {@code 0-100}
+ * 等级的分数，其中接近 {@code 100} 的数值表示市场管制更为严格。
  * </p>
  *
  * @since 0.22.7
@@ -41,11 +38,10 @@ public class CompressionIndicator extends CachedIndicator<Num> {
     private final int percentileBarCount;
 
     /**
-     * Creates a compression score using the same bar count for the underlying
-     * windows and the percentile lookback.
+     * 使用与基础窗口相同的 K 线计数和百分比区间回测，创建一个压缩评分。
      *
-     * @param series   the bar series
-     * @param barCount the metric and percentile window size
+     * @param series   K 线序列
+     * @param barCount 指标和百分位窗口大小。
      * @since 0.22.7
      */
     public CompressionIndicator(BarSeries series, int barCount) {
@@ -53,11 +49,11 @@ public class CompressionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a compression score from price-derived volatility inputs.
+     * 从价格衍生的波动率输入中创建压缩分数。
      *
-     * @param series             the bar series
-     * @param barCount           the window used for ATR/Bollinger/Donchian metrics
-     * @param percentileBarCount the rolling lookback used for percentile ranking
+     * @param series             K 线序列
+     * @param barCount           用于 ATR/布林指标/狄克森指标的窗口。
+     * @param percentileBarCount 用于百分比排名的滚动回顾时间
      * @since 0.22.7
      */
     public CompressionIndicator(BarSeries series, int barCount, int percentileBarCount) {
@@ -65,14 +61,13 @@ public class CompressionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a compression score from explicit component indicators.
+     * 从明确的成分指标中计算出压缩得分。
      *
-     * @param atrPercentIndicator     ATR expressed as a percentage of price
-     * @param bollingerWidthIndicator Bollinger bandwidth indicator
-     * @param donchianWidthIndicator  Donchian width indicator
-     * @param barCount                the window used by the underlying metrics
-     * @param percentileBarCount      the rolling lookback used for percentile
-     *                                ranking
+     * @param atrPercentIndicator     以价格百分比表示的 ATR
+     * @param bollingerWidthIndicator 布林格带宽指标
+     * @param donchianWidthIndicator  唐奇宽度指标
+     * @param barCount                基础指标所使用的窗口
+     * @param percentileBarCount      用于百分比排名的滚动回顾时间
      * @since 0.22.7
      */
     public CompressionIndicator(Indicator<Num> atrPercentIndicator, Indicator<Num> bollingerWidthIndicator,
@@ -142,7 +137,7 @@ public class CompressionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the ATR-based compression sub-score
+     * @return 基于 ATR 的压缩子分数
      * @since 0.22.7
      */
     public Indicator<Num> getAtrCompressionIndicator() {
@@ -150,7 +145,7 @@ public class CompressionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the Bollinger-bandwidth compression sub-score
+     * @return 布林带宽度压缩子分数
      * @since 0.22.7
      */
     public Indicator<Num> getBollingerCompressionIndicator() {
@@ -158,7 +153,7 @@ public class CompressionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the Donchian-width compression sub-score
+     * @return 唐吉诃德宽度压缩子分数
      * @since 0.22.7
      */
     public Indicator<Num> getDonchianCompressionIndicator() {
@@ -166,7 +161,7 @@ public class CompressionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the metric bar count used to build the component inputs
+     * @return 构建组件输入时用于计算度量值的 K 线数量
      * @since 0.22.7
      */
     public int getBarCount() {
@@ -174,7 +169,7 @@ public class CompressionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the percentile lookback used to normalize the component inputs
+     * @return 用于标准化成分输入的百分位回溯方法
      * @since 0.22.7
      */
     public int getPercentileBarCount() {

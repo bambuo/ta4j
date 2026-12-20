@@ -18,11 +18,10 @@ import org.ta4j.core.rules.named.NamedRule;
 import java.util.Objects;
 
 /**
- * Named close-price crossover rule against an SMA or EMA.
+ * 针对 SMA 或 EMA 的命名收盘价交叉规则
  *
  * <p>
- * Labels follow
- * {@code ClosePriceCrossedMovingAverageRule_<UP|DOWN>_<SMA|EMA>_<period>}.
+ * 标签遵循 {@code ClosePriceCrossedMovingAverageRule_<UP|DOWN>_<SMA|EMA>_<period>}。
  * </p>
  *
  * @since 0.29.1
@@ -41,12 +40,12 @@ public final class ClosePriceCrossedMovingAverageRule extends NamedRule {
     private transient Rule delegateRule;
 
     /**
-     * Creates a crossover rule from reconstruction-friendly components.
+     * 从易于重建的组件中创建交叉规则。
      *
-     * @param closePriceIndicator close-price indicator
-     * @param period              moving-average period
-     * @param averageType         average family
-     * @param direction           crossover direction
+     * @param closePriceIndicator 关闭价格指标
+     * @param period              移动平均期数
+     * @param averageType         平均家庭
+     * @param direction           交叉方向
      * @since 0.29.1
      */
     public ClosePriceCrossedMovingAverageRule(ClosePriceIndicator closePriceIndicator, int period,
@@ -60,12 +59,12 @@ public final class ClosePriceCrossedMovingAverageRule extends NamedRule {
     }
 
     /**
-     * Creates a crossover rule from strongly typed parameters.
+     * 从强类型参数中创建交叉规则。
      *
-     * @param series      backing bar series
-     * @param averageType average family
-     * @param direction   crossover direction
-     * @param period      moving-average period
+     * @param series      支撑 K 线序列
+     * @param averageType 平均家庭
+     * @param direction   交叉方向
+     * @param period      移动平均期数
      * @since 0.29.1
      */
     public ClosePriceCrossedMovingAverageRule(BarSeries series, AverageType averageType, CrossDirection direction,
@@ -74,10 +73,10 @@ public final class ClosePriceCrossedMovingAverageRule extends NamedRule {
     }
 
     /**
-     * Reconstructs the rule from compact label parameters.
+     * 从简洁的标签参数中重构规则。
      *
-     * @param series backing bar series
-     * @param params compact label parameters
+     * @param series 支撑 K 线序列
+     * @param params 简洁标签参数
      * @since 0.29.1
      */
     public ClosePriceCrossedMovingAverageRule(BarSeries series, String... params) {
@@ -85,11 +84,11 @@ public final class ClosePriceCrossedMovingAverageRule extends NamedRule {
     }
 
     /**
-     * Tests whether the configured crossover happened at the given index.
+     * 测试在给定指数时是否发生了配置的交叉点。
      *
-     * @param index         the bar index
-     * @param tradingRecord trading record context
-     * @return {@code true} when the crossover condition is satisfied
+     * @param index         K 线索引
+     * @param tradingRecord 交易记录上下文
+     * @return {@code true} 当交叉条件满足时
      * @since 0.29.1
      */
     @Override
@@ -163,7 +162,7 @@ public final class ClosePriceCrossedMovingAverageRule extends NamedRule {
     }
 
     /**
-     * Moving-average family used for the crossover.
+     * 用于交叉分析的移动平均线家族。
      *
      * @since 0.29.1
      */
@@ -172,7 +171,7 @@ public final class ClosePriceCrossedMovingAverageRule extends NamedRule {
     }
 
     /**
-     * Direction used for the crossover test.
+     * 用于交叉测试的方向
      *
      * @since 0.29.1
      */

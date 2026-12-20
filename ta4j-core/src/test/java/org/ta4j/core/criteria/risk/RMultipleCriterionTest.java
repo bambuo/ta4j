@@ -119,7 +119,7 @@ public class RMultipleCriterionTest extends AbstractCriterionTest {
                 .build();
         TradingRecord record = boundedRecord(series, 2, 8);
 
-        // Selected profits [20, 5] at risk 5 produce R-multiples [4, 1].
+        // 在风险为 5 的情况下，选定的收益[20, 5]会产生R 倍数为[4, 1]的结果。
         assertNumEquals(2.5, getCriterion(riskModel).calculate(series, record));
     }
 
@@ -130,7 +130,7 @@ public class RMultipleCriterionTest extends AbstractCriterionTest {
                 .build();
         TradingRecord record = boundedRecord(series, 8, 8);
 
-        // The source retains four closed positions, but none belongs to [8, 8].
+        // 源代码中保留了四个已平仓头寸，但没有任何一个属于[8, 8]。
         assertFalse(record.getPositions().isEmpty());
         assertNumEquals(0, getCriterion(riskModel).calculate(series, record));
     }

@@ -24,16 +24,14 @@ import org.ta4j.core.walkforward.WalkForwardRuntimeReport;
 import org.ta4j.core.walkforward.WalkForwardSplit;
 
 /**
- * Wraps walk-forward execution output for one strategy.
+ * 为一项策略输出滚动前推执行结果。
  *
- * @param barSeries     immutable, offset-preserving snapshot of the series
- *                      window used for execution
- * @param strategy      evaluated strategy
- * @param config        walk-forward configuration
- * @param folds         fold-level execution results
- * @param runtimeReport aggregate runtime report across folds
- * @param foldFailures  per-fold execution failures encountered during the run;
- *                      healthy folds remain fully represented in {@code folds}
+ * @param barSeries     用于执行的系列窗口的不可变、保持偏移量的快照
+ * @param strategy      评估策略
+ * @param config        滚动前推配置
+ * @param folds         fold 级别的执行结果
+ * @param runtimeReport 跨轮次的总运行时间报告
+ * @param foldFailures  运行期间遇到的每次开单执行失败次数； 在 {@code folds} 中，健康的组合仍然具有完全的代表性
  * @since 0.22.4
  */
 public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy strategy, WalkForwardConfig config,
@@ -43,15 +41,13 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
             TradingStatementExecutionResult<WalkForwardRuntimeReport> {
 
     /**
-     * Creates a validated result with no recorded fold failures.
+     * 创建了一个无记录失败验证的结果。
      *
-     * @param barSeries     series used for execution; its retained window is copied
-     *                      into an immutable, offset-preserving snapshot before
-     *                      storage
-     * @param strategy      evaluated strategy
-     * @param config        walk-forward configuration
-     * @param folds         fold-level execution results
-     * @param runtimeReport aggregate runtime report across folds
+     * @param barSeries     用于执行的系列数据；其保留的窗口在存储之前会被复制到一个不可更改、具有偏移量保持功能的快照中
+     * @param strategy      评估策略
+     * @param config        滚动前推配置
+     * @param folds         fold 级别的执行结果
+     * @param runtimeReport 跨轮次的总运行时间报告
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy strategy, WalkForwardConfig config,
@@ -60,16 +56,14 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * Creates a validated result.
+     * 生成经过验证的结果
      *
-     * @param barSeries     series used for execution; its retained window is copied
-     *                      into an immutable, offset-preserving snapshot before
-     *                      storage
-     * @param strategy      evaluated strategy
-     * @param config        walk-forward configuration
-     * @param folds         fold-level execution results
-     * @param runtimeReport aggregate runtime report across folds
-     * @param foldFailures  per-fold execution failures encountered during the run
+     * @param barSeries     用于执行的系列数据；其保留的窗口在存储之前会被复制到一个不可更改、具有偏移量保持功能的快照中
+     * @param strategy      评估策略
+     * @param config        滚动前推配置
+     * @param folds         fold 级别的执行结果
+     * @param runtimeReport 跨轮次的总运行时间报告
+     * @param foldFailures  运行期间遇到的每折执行失败次数
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutionResult {
@@ -82,10 +76,9 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * Returns the immutable, offset-preserving series snapshot owned by this
-     * result.
+     * 返回由该结果所拥有的、不可修改且保留偏移量的序列快照。
      *
-     * @return the immutable series snapshot captured for this execution
+     * @return 为此次执行而捕获的不可更改的系列快照
      */
     @Override
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Returns the immutable, offset-preserving series snapshot owned by this result.")
@@ -99,7 +92,7 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * @return the optional holdout fold execution result
+     * @return 可选的等待期执行结果
      * @since 0.22.4
      */
     public Optional<FoldResult> holdoutFold() {
@@ -107,7 +100,7 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * @return all non-holdout folds
+     * @return 除留出折以外的所有折
      * @since 0.22.4
      */
     public List<FoldResult> inSampleFolds() {
@@ -115,7 +108,7 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * @return all holdout folds
+     * @return 所有留出折
      * @since 0.22.4
      */
     public List<FoldResult> outOfSampleFolds() {
@@ -123,7 +116,7 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * @return fold trading statements in execution order
+     * @return 按执行顺序排列的交易报告
      * @since 0.22.4
      */
     @Override
@@ -132,7 +125,7 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * @return fold trading records in execution order
+     * @return 按执行顺序整理交易记录
      * @since 0.22.4
      */
     @Override
@@ -141,10 +134,10 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * Evaluates one criterion for every fold.
+     * 为每个交易记录评估一个分析指标
      *
-     * @param criterion analysis criterion
-     * @return criterion values in fold execution order
+     * @param criterion 分析指标
+     * @return 按各折执行顺序排列的分析指标值
      * @since 0.22.4
      */
     @Override
@@ -153,10 +146,10 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * Evaluates one criterion for every in-sample fold.
+     * 在每个样本内折上计算一个分析指标。
      *
-     * @param criterion analysis criterion
-     * @return criterion values in fold execution order
+     * @param criterion 分析指标
+     * @return 按各折执行顺序排列的分析指标值
      * @since 0.22.4
      */
     public List<Num> inSampleCriterionValues(AnalysisCriterion criterion) {
@@ -164,10 +157,10 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * Evaluates one criterion for every out-of-sample fold.
+     * 针对每个样本外周期，评估一个分析指标。
      *
-     * @param criterion analysis criterion
-     * @return criterion values in fold execution order
+     * @param criterion 分析指标
+     * @return 按各折执行顺序排列的分析指标值
      * @since 0.22.4
      */
     public List<Num> outOfSampleCriterionValues(AnalysisCriterion criterion) {
@@ -175,10 +168,10 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * Evaluates one criterion for the holdout fold when present.
+     * 若存在留出折，则在该折上计算一个分析指标。
      *
-     * @param criterion analysis criterion
-     * @return optional criterion value for the holdout fold
+     * @param criterion 分析指标
+     * @return 保留策略组合的可选指标值
      * @since 0.22.4
      */
     public Optional<Num> holdoutCriterionValue(AnalysisCriterion criterion) {
@@ -187,10 +180,10 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * Evaluates one criterion and returns values keyed by fold id.
+     * 评估一个分析指标，并返回以 fold id 为键的值。
      *
-     * @param criterion analysis criterion
-     * @return ordered fold-id to criterion value map
+     * @param criterion 分析指标
+     * @return 从折 ID 到分析指标值的有序映射
      * @since 0.22.4
      */
     public Map<String, Num> criterionValuesByFold(AnalysisCriterion criterion) {
@@ -208,25 +201,24 @@ public record StrategyWalkForwardExecutionResult(BarSeries barSeries, Strategy s
     }
 
     /**
-     * Fold-level walk-forward execution output.
+     * 滚动前推测试中单折的执行结果。
      *
-     * @param split            fold boundary metadata
-     * @param tradingRecord    generated trading record for the fold's test window
-     * @param tradingStatement generated trading statement for the fold's test
-     *                         window
-     * @param runtime          fold runtime duration
+     * @param split            该折的边界元数据
+     * @param tradingRecord    为该测试窗口生成交易记录
+     * @param tradingStatement 为该折的测试窗口生成的交易报告
+     * @param runtime          该折的运行时长
      * @since 0.22.4
      */
     public record FoldResult(WalkForwardSplit split, TradingRecord tradingRecord, TradingStatement tradingStatement,
             Duration runtime) {
 
         /**
-         * Creates a validated fold result.
+         * 创建已验证的平仓结果。
          *
-         * @param split            fold boundary metadata
-         * @param tradingRecord    generated trading record for the fold
-         * @param tradingStatement generated trading statement for the fold
-         * @param runtime          fold runtime duration
+         * @param split            该折的边界元数据
+         * @param tradingRecord    该折生成的交易记录
+         * @param tradingStatement 该折生成的交易报告
+         * @param runtime          该折的运行时长
          * @since 0.22.4
          */
         public FoldResult {

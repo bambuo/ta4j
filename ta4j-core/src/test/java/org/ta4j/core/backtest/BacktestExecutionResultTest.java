@@ -219,8 +219,7 @@ public class BacktestExecutionResultTest {
         BarSeries source = new BaseBarSeriesBuilder().withNumFactory(numFactory).build();
         BarSeries baseline = BacktestExecutionResult.snapshot(source);
 
-        // The first append moves an empty series' begin from -1 to 0 without
-        // touching any captured bar.
+        // 第一次追加操作将空序列的起始位置从-1 移动到 0，同时没有触碰任何已捕获的 K 线。
         source.addBar(source.barBuilder()
                 .timePeriod(Duration.ofDays(1))
                 .endTime(Instant.parse("2024-01-02T00:00:00Z"))
@@ -256,8 +255,7 @@ public class BacktestExecutionResultTest {
                 20d, 30d);
         BarSeries trailingBaseline = BacktestExecutionResult.snapshot(trailing);
 
-        // Runs never read the raw bars retained after the logical end, and the
-        // earliest change reported after the window rules out changes inside it.
+        // 运行结果中从未读取过在逻辑结束之后仍然保留的原始数据，而窗口规则中最早出现的变更则排除了窗口内部发生的变更。
         trailing.getBar(2).addPrice(numFactory.numOf(35));
         BacktestExecutionResult.verifyUnchanged(trailing, trailingBaseline);
 
@@ -272,8 +270,7 @@ public class BacktestExecutionResultTest {
         BarSeries leading = ConstrainedSeriesSupport.offsetSeries("hidden-leading", numFactory, 1, 2, 0, 10d, 20d, 30d);
         BarSeries baseline = BacktestExecutionResult.snapshot(leading);
 
-        // The revision reports only the earliest change, so a change to a hidden
-        // leading bar could mask an in-window change that was reverted since.
+        // 修订报告仅显示最早的变化，因此，对隐藏的前导 K 线所做的更改可能会掩盖后来被撤销的窗口内发生的更改。
         leading.getBar(0).addPrice(numFactory.numOf(15));
 
         ConcurrentModificationException change = assertThrows(ConcurrentModificationException.class,
@@ -286,7 +283,7 @@ public class BacktestExecutionResultTest {
         BarSeries terminal = ConstrainedSeriesSupport.terminalOneBarSeries("terminal", numFactory, 10d);
         BarSeries baseline = BacktestExecutionResult.snapshot(terminal);
 
-        // The comparison must stop after the terminal bar instead of wrapping.
+        // 比较必须在终端栏之后停止，而不是在结尾处结束。
         BacktestExecutionResult.verifyUnchanged(terminal, baseline);
     }
 
@@ -347,8 +344,7 @@ public class BacktestExecutionResultTest {
         List<Bar> bars = new ArrayList<>(
                 new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10d, 20d, 30d).build().getBarData());
         long[] pinnedRevision = { -1L };
-        // Pinning the revision simulates a BaseBar whose fields already changed
-        // while its mutation has not yet been published under the write lock.
+        // 锁定修订版本模拟了一个字段已更改但修改尚未发布的 BaseBar，此时处于写锁状态。
         BarSeries series = new BaseBarSeries("unpublished", bars) {
             @Override
             public synchronized long getBarHistoryRevision() {
@@ -366,7 +362,7 @@ public class BacktestExecutionResultTest {
         assertTrue(change.getMessage().contains("bar 1 was replaced or updated"), change.getMessage());
     }
 
-    /** A custom bar whose in-place price updates the series cannot observe. */
+    /** 一个自定义 K 线，其实时价格无法在序列中观察到。 */
     private static final class MutableCustomBar implements Bar {
 
         private final Bar source;
@@ -463,32 +459,31 @@ public class BacktestExecutionResultTest {
 
     @Test
     public void getTopStrategiesWithSingleCriterionSortsCorrectly() {
-        // Create a bar series with price movement
+        // 创建一个具有价格变动的 K 线序列
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(100, 105, 110, 115, 120, 125, 130, 135, 140, 145)
                 .build();
 
-        // Strategy 1: Buy at 0, sell at 5 (profit from 100 to 125)
+        // 策略 1：在 0 处买入，在 5 处卖出（利润从 100 到 125）
         Strategy strategy1 = new BaseStrategy("Strategy1", new FixedRule(0), new FixedRule(5));
 
-        // Strategy 2: Buy at 2, sell at 7 (profit from 110 to 135)
+        // 策略 2：在 2 处买入，在 7 处卖出（利润从 110 到 135）
         Strategy strategy2 = new BaseStrategy("Strategy2", new FixedRule(2), new FixedRule(7));
 
-        // Strategy 3: Buy at 4, sell at 9 (profit from 120 to 145)
+        // 策略 3：在 4 处买入，在 9 处卖出（利润从 120 到 145）
         Strategy strategy3 = new BaseStrategy("Strategy3", new FixedRule(4), new FixedRule(9));
 
         List<Strategy> strategies = List.of(strategy1, strategy2, strategy3);
         BacktestExecutionResult result = createBacktestResult(series, strategies, new int[] { 0, 5 },
                 new int[] { 2, 7 }, new int[] { 4, 9 });
 
-        // Get top 2 strategies by net profit
+        // 根据净利润获取前 2 个策略
         AnalysisCriterion netProfitCriterion = new NetProfitCriterion();
         List<TradingStatement> topStrategies = result.getTopStrategies(2, netProfitCriterion);
 
         assertEquals(2, topStrategies.size(), "Should return 2 strategies");
 
-        // Verify the strategies are sorted by profit (strategy3 should be best, then
-        // strategy2)
+        // 验证这些策略按利润排序是正确的（策略 3 应该是最好的，其次是策略 2）
         Num profit1 = netProfitCriterion.calculate(result.barSeries(), topStrategies.get(0).getTradingRecord());
         Num profit2 = netProfitCriterion.calculate(result.barSeries(), topStrategies.get(1).getTradingRecord());
         assertTrue(netProfitCriterion.betterThan(profit1, profit2) || profit1.equals(profit2),
@@ -501,7 +496,7 @@ public class BacktestExecutionResultTest {
                 .withData(100, 105, 110, 115, 120, 125, 130, 135, 140, 145)
                 .build();
 
-        // Create strategies with different trading patterns
+        // 使用不同的交易模式
         Strategy strategy1 = new BaseStrategy("Strategy1", new FixedRule(0, 5), new FixedRule(2, 7));
         Strategy strategy2 = new BaseStrategy("Strategy2", new FixedRule(1, 6), new FixedRule(3, 8));
         Strategy strategy3 = new BaseStrategy("Strategy3", new FixedRule(2), new FixedRule(7));
@@ -510,24 +505,24 @@ public class BacktestExecutionResultTest {
         BacktestExecutionResult result = createBacktestResult(series, strategies, new int[] { 0, 2, 5, 7 },
                 new int[] { 1, 3, 6, 8 }, new int[] { 2, 7 });
 
-        // Sort by number of positions first, then by expectancy for ties
+        // 首先按持仓数量排序，如果结果相同则按预期收益排序
         AnalysisCriterion positionsCriterion = new NumberOfPositionsCriterion();
         AnalysisCriterion expectancyCriterion = new ExpectancyCriterion();
         List<TradingStatement> topStrategies = result.getTopStrategies(3, positionsCriterion, expectancyCriterion);
 
         assertEquals(3, topStrategies.size(), "Should return all 3 strategies");
 
-        // Verify ordering by primary criterion
+        // 根据主要分析指标验证排序
         for (int i = 0; i < topStrategies.size() - 1; i++) {
             Num positions1 = positionsCriterion.calculate(result.barSeries(), topStrategies.get(i).getTradingRecord());
             Num positions2 = positionsCriterion.calculate(result.barSeries(),
                     topStrategies.get(i + 1).getTradingRecord());
 
-            // First criterion should be better or equal
+            // 第一个分析指标的结果应优于或等于第二个
             assertTrue(positionsCriterion.betterThan(positions1, positions2) || positions1.equals(positions2),
                     "Strategies should be sorted by primary criterion");
 
-            // If equal on first criterion, second criterion should be better or equal
+            // 如果第一个分析指标相同，那么第二个分析指标应更好或更相等
             if (positions1.equals(positions2)) {
                 Num expectancy1 = expectancyCriterion.calculate(result.barSeries(),
                         topStrategies.get(i).getTradingRecord());
@@ -650,17 +645,17 @@ public class BacktestExecutionResultTest {
         AnalysisCriterion netProfitCriterion = new NetProfitCriterion();
         AnalysisCriterion expectancyCriterion = new ExpectancyCriterion();
 
-        // Call with varargs
+        // 带参数调用
         List<TradingStatement> varargsResult = result.getTopStrategies(2, netProfitCriterion, expectancyCriterion);
 
-        // Call with List
+        // 与列表相关的调用
         List<TradingStatement> listResult = result.getTopStrategies(2,
                 Arrays.asList(netProfitCriterion, expectancyCriterion));
 
         assertEquals(varargsResult.size(), listResult.size(),
                 "Varargs and List methods should return same number of results");
 
-        // Verify same strategies in same order
+        // 以相同顺序验证相同策略
         for (int i = 0; i < varargsResult.size(); i++) {
             assertEquals(varargsResult.get(i).getStrategy().getName(), listResult.get(i).getStrategy().getName(),
                     "Varargs and List methods should return same strategies in same order");
@@ -700,15 +695,15 @@ public class BacktestExecutionResultTest {
 
         assertEquals(3, topStrategies.size(), "Should return all 3 strategies");
 
-        // Verify that criterion scores are stored and accessible
+        // 验证分析指标评分是否已存储且可访问
         for (TradingStatement statement : topStrategies) {
-            // Check that scores are available via getCriterionScore
+            // 检查通过 getCriterionScore 是否可以获取分数
             assertTrue(statement.getCriterionScore(netProfitCriterion).isPresent(),
                     "Net profit score should be available");
             assertTrue(statement.getCriterionScore(expectancyCriterion).isPresent(),
                     "Expectancy score should be available");
 
-            // Verify the scores match what we would calculate
+            // 验证分数与我们计算的结果一致
             Num storedNetProfit = statement.getCriterionScore(netProfitCriterion).get();
             Num calculatedNetProfit = netProfitCriterion.calculate(result.barSeries(), statement.getTradingRecord());
             assertEquals(storedNetProfit, calculatedNetProfit, "Stored net profit should match calculated value");
@@ -717,7 +712,7 @@ public class BacktestExecutionResultTest {
             Num calculatedExpectancy = expectancyCriterion.calculate(result.barSeries(), statement.getTradingRecord());
             assertEquals(storedExpectancy, calculatedExpectancy, "Stored expectancy should match calculated value");
 
-            // Check that all scores are available via getCriterionScores
+            // 确保所有评分都可以通过 getCriterionScores 获取
             var allScores = statement.getCriterionScores();
             assertEquals(2, allScores.size(), "Should have 2 criterion scores stored");
             assertTrue(allScores.containsKey(netProfitCriterion), "Should contain net profit criterion");

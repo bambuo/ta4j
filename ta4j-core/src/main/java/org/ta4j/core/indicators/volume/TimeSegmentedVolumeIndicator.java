@@ -14,18 +14,14 @@ import org.ta4j.core.num.DecimalNum;
 import org.ta4j.core.num.Num;
 
 /**
- * Time Segmented Volume (TSV) indicator.
+ * 时间分段成交量指标。
  *
- * This class calculates the Time Segmented Volume (TSV). TSV is a volume-based
- * indicator that gauges the supply and demand for a security based on the price
- * changes and volume of each period (or "segment") in the given time frame.
+ * 这个类计算时间分段成交量（TSV）。TSV 是一个基于成交量的指标，它根据给定时间周期内每个时期（或“分段”）的价格变化和成交量来衡量证券的供需情况。
  *
- * The calculation involves multiplying the volume of each period by the
- * difference between the close price and the open price, and summing up these
- * values over the given period.
+ * 该计算涉及将每个时段的成交量与收盘价与开盘价之间的差值相乘，然后汇总给定时间段内的这些乘积。
  *
  * @see <a href="https://www.investopedia.com/terms/t/tsv.asp">Time Segmented
- *      Volume (TSV)</a>
+ *      成交量（TSV）</a>
  */
 public class TimeSegmentedVolumeIndicator extends CachedIndicator<Num> {
     private final DifferenceIndicator closePriceDifference;
@@ -33,10 +29,10 @@ public class TimeSegmentedVolumeIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public TimeSegmentedVolumeIndicator(BarSeries series, int barCount) {
         super(series);
@@ -58,14 +54,14 @@ public class TimeSegmentedVolumeIndicator extends CachedIndicator<Num> {
 
     @Override
     protected Num calculate(int index) {
-        // If the index is less than the required unstable bars, return NaN
+        // 如果索引小于所需的不稳定 K 线数，则返回 NaN
         if (index < this.getCountOfUnstableBars()) {
             return NaN;
         }
 
         Num tsv = getBarSeries().numFactory().zero();
 
-        // Calculate the TSV for the given period
+        // 计算给定时期的 TSV 数据
         int startIndex = Math.max(0, index - barCount + 1);
         if (barCount > 1 && startIndex >= getBarSeries().getBeginIndex()
                 && (!(getBarSeries().numFactory().zero() instanceof DecimalNum decimal)

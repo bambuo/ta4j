@@ -25,8 +25,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Verifies the Normal-Inverse-Gamma posterior-predictive technique against
- * independently derived closed-form predictive moments.
+ * 验证 Normal-Inverse-Gamma 后验预测技术是否适用于独立推导出的封闭形式预测矩。
  */
 public class NormalInverseGammaForecastMethodTest {
 
@@ -57,8 +56,8 @@ public class NormalInverseGammaForecastMethodTest {
         double mn = n * mean / kn;
         double an = 2d + n / 2.0;
         double bn = squaredDeviationSum / 2.0 + 1d * n * mean * mean / (2.0 * kn);
-        // One-step predictive is Student-t with variance scale^2 * nu / (nu - 2)
-        // which collapses to bn * (kn + 1) / (kn * (an - 1)).
+        // 一步预测是 Student-t 分布，其方差缩放^2 * nu / (nu - 2) 可以简化为 bn * (kn + 1) / (kn * (an -
+        // 1))。
         double expectedVariance = bn * (kn + 1) / (kn * (an - 1));
 
         double sampleMean = 0d;

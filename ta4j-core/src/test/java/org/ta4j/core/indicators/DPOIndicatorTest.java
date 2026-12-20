@@ -55,7 +55,7 @@ public class DPOIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         var sma = new SMAIndicator(cp, 9);
         int timeShift = 9 / 2 + 1;
 
-        // compare results to alternative calculation for each index
+        // 将结果与其他计算方法进行比较，针对每个索引进行比对。
         for (int i = series.getBeginIndex(); i <= series.getEndIndex(); i++) {
             assertEquals(dpo.getValue(i),
                     i - timeShift < 0 ? NaN.NaN : cp.getValue(i).minus(sma.getValue(i - timeShift)));

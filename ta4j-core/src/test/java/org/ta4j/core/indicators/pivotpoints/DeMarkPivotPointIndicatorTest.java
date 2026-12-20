@@ -31,8 +31,7 @@ public class DeMarkPivotPointIndicatorTest extends AbstractIndicatorTest<BarSeri
         DeMarkReversalIndicator resistance = new DeMarkReversalIndicator(pivot, DeMarkPivotLevel.RESISTANCE);
         DeMarkReversalIndicator support = new DeMarkReversalIndicator(pivot, DeMarkPivotLevel.SUPPORT);
 
-        // The preceding bars close below, above, and exactly at their open,
-        // respectively.
+        // 之前的 K 线分别低于开盘价、高于开盘价，并且与开盘价持平。
         double[] pivotValues = { 9.75, 12, 10.5 };
         double[] resistanceValues = { 11.5, 16, 13 };
         double[] supportValues = { 5.5, 10, 7 };

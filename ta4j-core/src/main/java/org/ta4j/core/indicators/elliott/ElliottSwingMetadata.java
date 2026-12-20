@@ -12,13 +12,11 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Immutable snapshot of swing statistics helpful for Elliott wave validation.
+ * 不可变的波段统计快照，有助于验证艾略特波浪。
  *
  * <p>
- * Use this helper when you need quick access to aggregated swing attributes
- * (highest/lowest prices, validity checks, or slicing helpers) without
- * re-walking the swing list. {@link ElliottPhaseIndicator} uses it to validate
- * impulse and correction segments.
+ * 在需要快速访问聚合的波动属性（最高/最低价、有效性检查或分割辅助工具）时，无需重新遍历波段列表，可以使用此辅助工具。{@link ElliottPhaseIndicator}
+ * 用它来验证冲力段和修正段。
  *
  * @since 0.22.0
  */
@@ -38,12 +36,11 @@ public final class ElliottSwingMetadata {
     }
 
     /**
-     * Builds metadata around the provided swing history.
+     * 围绕提供的波动历史记录构建元数据。
      *
-     * @param swings     ordered swing list produced by
-     *                   {@link ElliottSwingIndicator}
-     * @param numFactory number factory backing the swings
-     * @return immutable metadata view
+     * @param swings     由 {@link ElliottSwingIndicator} 生成的有序波段列表
+     * @param numFactory 支撑波形的数值工厂
+     * @return 不可变元数据视图
      * @since 0.22.0
      */
     public static ElliottSwingMetadata of(final List<ElliottSwing> swings, final NumFactory numFactory) {
@@ -79,8 +76,7 @@ public final class ElliottSwingMetadata {
     }
 
     /**
-     * @return whether the snapshot contains valid prices (not null and not NaN) for
-     *         each swing
+     * @return 快照中每个波段的报价是否有效（不为空且不为 NaN）
      * @since 0.22.0
      */
     public boolean isValid() {
@@ -88,7 +84,7 @@ public final class ElliottSwingMetadata {
     }
 
     /**
-     * @return number of swings represented
+     * @return 所代表的波动次数
      * @since 0.22.0
      */
     public int size() {
@@ -96,7 +92,7 @@ public final class ElliottSwingMetadata {
     }
 
     /**
-     * @return {@code true} when no swings are present
+     * @return {@code true} 表示没有波动
      * @since 0.22.0
      */
     public boolean isEmpty() {
@@ -104,7 +100,7 @@ public final class ElliottSwingMetadata {
     }
 
     /**
-     * @return highest price touched by any swing or {@code zero()} when invalid
+     * @return 当任何波动或 {@code zero()} 触及时，最高价被触及
      * @since 0.22.0
      */
     public Num highestPrice() {
@@ -112,7 +108,7 @@ public final class ElliottSwingMetadata {
     }
 
     /**
-     * @return lowest price touched by any swing or {@code zero()} when invalid
+     * @return 当无效时，任何波动或 {@code zero()} 触及的最低价
      * @since 0.22.0
      */
     public Num lowestPrice() {
@@ -120,9 +116,8 @@ public final class ElliottSwingMetadata {
     }
 
     /**
-     * @param length requested prefix length
-     * @return immutable leading portion of the swing list (trimmed to available
-     *         size)
+     * @param length 请求的前缀长度
+     * @return 波段列表的不可变前导部分（已修剪至可用大小）
      * @since 0.22.0
      */
     public List<ElliottSwing> leading(final int length) {
@@ -134,9 +129,8 @@ public final class ElliottSwingMetadata {
     }
 
     /**
-     * @param length requested suffix length
-     * @return immutable trailing portion of the swing list (trimmed to available
-     *         size)
+     * @param length 请求的后缀长度
+     * @return 不可更改的波段列表的尾部部分（已修剪至可用大小）
      * @since 0.22.0
      */
     public List<ElliottSwing> trailing(final int length) {
@@ -148,9 +142,9 @@ public final class ElliottSwingMetadata {
     }
 
     /**
-     * @param fromIndex inclusive starting index
-     * @param toIndex   exclusive ending index
-     * @return immutable sub-list bounded to the available range
+     * @param fromIndex 包含性起始索引。
+     * @param toIndex   独占结束索引
+     * @return 不可修改的子列表，限制在可用范围内
      * @since 0.22.0
      */
     public List<ElliottSwing> subList(final int fromIndex, final int toIndex) {
@@ -166,8 +160,8 @@ public final class ElliottSwingMetadata {
     }
 
     /**
-     * @param index index within the swing list
-     * @return swing at the requested index
+     * @param index 列表中的索引
+     * @return 在要求的索引处进行振荡
      * @since 0.22.0
      */
     public ElliottSwing swing(final int index) {
@@ -175,7 +169,7 @@ public final class ElliottSwingMetadata {
     }
 
     /**
-     * @return immutable copy of all swings
+     * @return 所有振荡的不可更改的副本
      * @since 0.22.0
      */
     public List<ElliottSwing> swings() {

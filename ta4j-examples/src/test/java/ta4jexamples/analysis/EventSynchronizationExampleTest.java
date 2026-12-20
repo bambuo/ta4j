@@ -11,15 +11,12 @@ import org.junit.jupiter.api.Test;
 import org.ta4j.core.indicators.statistics.event.EventSynchronizationIndicator.Result;
 
 /**
- * Companion regression check for {@link EventSynchronizationExample}.
+ * {@link EventSynchronizationExample} 的伴随回归检查
  *
  * <p>
- * Runs the demo over its committed Coinbase BTC daily dataset and verifies both
- * workflows score the momentum crossings against causal ZigZag confirmation
- * events exactly: the swing-high workflow matches all 7 predictions against 25
- * confirmations (F1 7/16) and the swing-low workflow matches all 8 predictions
- * against 24 confirmations (F1 1/2), with every offset inside the configured
- * ±12 tolerance window.
+ * 该工具通过其提供的 Coinbase BTC 日常数据集来运行演示，并验证两种工作流在判断动量穿越与因果 ZigZag
+ * 确认事件之间的关系时的准确性：波段高工作流在 25 个确认事件中正确预测了 7 次，准确率为 7/16；波段低工作流在 24 个确认事件中正确预测了 8
+ * 次，准确率为 1/2。所有预测结果都在配置的±12 公差范围内。
  */
 @Tag("analysis-demo")
 class EventSynchronizationExampleTest {
@@ -46,8 +43,7 @@ class EventSynchronizationExampleTest {
         assertEquals(predictedCount, result.predictedCount());
         assertEquals(referenceCount, result.referenceCount());
         assertEquals(matchedCount, result.matchedCount());
-        // Every prediction matches, so precision is exactly 1.0 and recall is
-        // the matched share of the reference events.
+        // 每个预测都完全匹配，因此精确度恰好为 1.0，而召回率则是匹配到的参考事件的比例。
         assertEquals(1.0, result.precision().doubleValue(), 1e-12);
         assertEquals((double) matchedCount / referenceCount, result.recall().doubleValue(), 1e-12);
         assertEquals(f1Score, result.f1Score().doubleValue(), 1e-12);

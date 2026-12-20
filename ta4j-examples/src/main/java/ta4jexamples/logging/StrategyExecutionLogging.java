@@ -17,7 +17,7 @@ import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 import ta4jexamples.strategies.CCICorrectionStrategy;
 
 /**
- * Strategy execution logging example.
+ * 策略执行日志记录示例。
  */
 public class StrategyExecutionLogging {
 
@@ -27,9 +27,7 @@ public class StrategyExecutionLogging {
     private static String previousConfigurationFile;
 
     /**
-     * Loads the Log4j configuration from a resource file. Only here to avoid
-     * polluting other examples with logs. Could be replaced by a simple log4j2.xml
-     * file in the resource folder.
+     * 从资源文件中加载 Log4j 配置。仅在此处避免在其他示例中因日志而污染。可以通过在资源文件夹中创建一个简单的 log4j2.xml 文件来替代。
      */
     private static void loadLoggerConfiguration() {
         if (LOG4J_CONFIGURATION == null) {
@@ -66,20 +64,20 @@ public class StrategyExecutionLogging {
     }
 
     public static void main(String[] args) {
-        // Loading the Log4j configuration
+        // 加载 Log4j 配置
         loadLoggerConfiguration();
 
-        // Getting the bar series
+        // 获取 K 线序列
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
 
-        // Building the trading strategy
+        // 构建交易策略
         Strategy strategy = CCICorrectionStrategy.buildStrategy(series);
 
-        // Running the strategy
+        // 运行策略
         BarSeriesManager seriesManager = new BarSeriesManager(series);
         seriesManager.run(strategy);
 
-        // Unload the Log4j configuration
+        // 卸载 Log4j 配置
         unloadLoggerConfiguration();
     }
 }

@@ -42,17 +42,12 @@ import javax.swing.event.AncestorEvent;
 import javax.swing.event.AncestorListener;
 
 /**
- * Swing-based {@link ChartDisplayer} that renders charts in a {@link JFrame}.
+ * 基于波动率的 {@link ChartDisplayer}，以 {@link JFrame} 格式显示图表。
  *
  * <p>
- * This implementation displays charts in a Swing window with zoom and pan
- * capabilities. By default it auto-sizes the chart to 80% of the available
- * display bounds, while still allowing callers to supply an explicit preferred
- * size for display-specific use cases. Each window closes independently using
- * {@link JFrame#DISPOSE_ON_CLOSE} to prevent closing one window from affecting
- * others. When all chart windows are closed, the program automatically exits.
- * Windows are also configured as non-focusable so chart rendering in automated
- * runs does not steal desktop focus.
+ * 该实现在 Swing 窗口中显示图表，并具备缩放和平移功能。 默认情况下，图表会自动调整为可用显示范围的
+ * 80%，同时仍允许调用者为特定显示需求提供明确的偏好尺寸。 每个窗口都独立关闭，使用 {@link JFrame#DISPOSE_ON_CLOSE}
+ * 来防止一个窗口的关闭影响到其他窗口。 当所有图表窗口关闭后，程序会自动退出。 窗口也被配置为不可聚焦的，这样在自动化操作中，图表渲染就不会抢走桌面的焦点。
  * </p>
  *
  * @since 0.19
@@ -60,30 +55,28 @@ import javax.swing.event.AncestorListener;
 public final class SwingChartDisplayer implements ChartDisplayer {
 
     /**
-     * System property key for chart display scale configuration.
+     * 用于配置图表显示比例的系统属性键。
      *
      * @since 0.19
      */
     static final String DISPLAY_SCALE_PROPERTY = "ta4j.chart.displayScale";
 
     /**
-     * System property key for mouseover hover delay in milliseconds.
+     * 鼠标悬停时延迟的系统属性键，以毫秒为单位。
      *
      * @since 0.19
      */
     static final String HOVER_DELAY_PROPERTY = "ta4j.chart.hoverDelay";
 
     /**
-     * System property key to disable chart display (useful for automated tests).
-     * When set to "true", charts will not be displayed and the display method will
-     * return immediately without creating any windows.
+     * 系统属性键，用于禁用图表显示（对自动化测试很有用）。 当设置为“true”时，图表将不会显示，显示方法将立即返回，而不会创建任何窗口。
      *
      * @since 0.19
      */
     public static final String DISABLE_DISPLAY_PROPERTY = "ta4j.chart.disableDisplay";
 
     /**
-     * Default chart display scale.
+     * 默认图表显示比例。
      *
      * @since 0.19
      */
@@ -94,11 +87,10 @@ public final class SwingChartDisplayer implements ChartDisplayer {
     private static final int MIN_DISPLAY_HEIGHT = 600;
 
     /**
-     * Default mouseover hover delay in milliseconds.
+     * 默认的鼠标悬停延迟，以毫秒为单位。
      * <p>
-     * Set to 500ms to align with UX best practices. Nielsen Norman Group recommends
-     * 300-500ms, and Microsoft uses 500ms for tooltips. This prevents accidental
-     * tooltip activations when users move their cursor across the chart.
+     * 设置为 500 毫秒，以符合用户体验的最佳实践。Nielsen Norman Group 建议为 300-500 毫秒，而 Microsoft 则使用
+     * 500 毫秒作为工具提示的持续时间。这样可以避免用户在光标在图表上移动时意外激活工具提示。
      *
      * @since 0.19
      */
@@ -107,16 +99,14 @@ public final class SwingChartDisplayer implements ChartDisplayer {
     private static final Logger LOG = LogManager.getLogger(SwingChartDisplayer.class);
 
     /**
-     * Static counter to track window positions for cascading multiple chart
-     * windows.
+     * 用于跟踪多个图表窗口的窗口位置的静态计数器。
      */
     private static final AtomicInteger windowCounter = new AtomicInteger();
     private static final int CASCADE_OFFSET_X = 30;
     private static final int CASCADE_OFFSET_Y = 30;
 
     /**
-     * Set of all open chart windows. Used to track when all windows are closed so
-     * the program can exit.
+     * 所有打开的图表窗口集合。用于跟踪所有窗口何时关闭，以便程序能够退出。
      */
     private static final Set<JFrame> openWindows = ConcurrentHashMap.newKeySet();
 
@@ -132,19 +122,18 @@ public final class SwingChartDisplayer implements ChartDisplayer {
 
     @Override
     public void display(JFreeChart chart, String windowTitle, Dimension preferredSize) {
-        // Validate input parameter
+        // 验证输入参数
         if (chart == null) {
             throw new IllegalArgumentException("Chart cannot be null");
         }
 
-        // Check if display is disabled via system property (useful for automated tests)
+        // 通过系统属性检查是否禁用显示功能（对自动化测试非常有用）
         if (isDisplayDisabled()) {
             LOG.debug("Chart display is disabled via system property {}", DISABLE_DISPLAY_PROPERTY);
             return;
         }
 
-        // Serialize and deserialize the chart to create a deep copy that prevents
-        // ChartPanel from modifying the original
+        // 序列化与反序列化图表，以创建深度拷贝，防止 ChartPanel 对原始对象进行修改。
         JFreeChart chartClone;
         try {
             chartClone = deepCopyChart(chart);
@@ -164,7 +153,7 @@ public final class SwingChartDisplayer implements ChartDisplayer {
         panel.setDisplayToolTips(false);
         panel.setPreferredSize(resolveDisplaySize(preferredSize));
 
-        // Create info panel for mouseover data
+        // 为鼠标悬停数据创建信息面板。
         JLabel infoLabel = new JLabel(" ");
         infoLabel.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 12));
         infoLabel.setForeground(Color.LIGHT_GRAY);
@@ -172,21 +161,21 @@ public final class SwingChartDisplayer implements ChartDisplayer {
         infoLabel.setOpaque(true);
         infoLabel.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 8, 4, 8));
 
-        // Create container panel with chart and info label
+        // 创建带有图表和信息标签的容器面板。
         JPanel containerPanel = new JPanel(new BorderLayout());
         containerPanel.add(panel, BorderLayout.CENTER);
         containerPanel.add(infoLabel, BorderLayout.NORTH);
 
-        // Add mouseover listener
+        // 添加鼠标悬停监听器
         int hoverDelay = resolveHoverDelay();
         ChartMouseoverListener mouseoverListener = new ChartMouseoverListener(infoLabel, hoverDelay);
         panel.addChartMouseListener(mouseoverListener);
 
-        // Add ancestor listener to cleanup timer when component is removed
+        // 在组件被移除时，添加祖先监听器以清理计时器。
         panel.addAncestorListener(new AncestorListener() {
             @Override
             public void ancestorAdded(AncestorEvent event) {
-                // No action needed
+                // 无需采取行动
             }
 
             @Override
@@ -196,39 +185,39 @@ public final class SwingChartDisplayer implements ChartDisplayer {
 
             @Override
             public void ancestorMoved(AncestorEvent event) {
-                // No action needed
+                // 无需采取行动
             }
         });
 
         String title = windowTitle != null && !windowTitle.trim().isEmpty() ? windowTitle : "Ta4j-examples";
-        // Use JFrame instead of ApplicationFrame to avoid EXIT_ON_CLOSE behavior
-        // ApplicationFrame sets EXIT_ON_CLOSE which closes all windows
+        // 使用 JFrame 而不是 ApplicationFrame，以避免 EXIT_ON_CLOSE 行为 ApplicationFrame 会设置
+        // EXIT_ON_CLOSE，这会关闭所有窗口
         JFrame frame = new JFrame(title);
         frame.setContentPane(containerPanel);
         frame.pack();
         frame.setAlwaysOnTop(false);
         frame.setAutoRequestFocus(false);
         frame.setFocusableWindowState(false);
-        // Set to DISPOSE_ON_CLOSE so closing one window doesn't close all windows
+        // 设置为 DISPOSE_ON_CLOSE，以便关闭一个窗口不会关闭所有窗口
         frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
-        // Track this window and add listener to exit when all windows are closed
+        // 跟踪这个窗口，并在所有窗口关闭时添加监听器以触发平仓操作
         openWindows.add(frame);
         frame.addWindowListener(new WindowListener() {
             @Override
             public void windowOpened(WindowEvent e) {
-                // No action needed
+                // 无需采取行动
             }
 
             @Override
             public void windowClosing(WindowEvent e) {
-                // No action needed - DISPOSE_ON_CLOSE handles the closing
+                // 无需操作 - DISPOSE_ON_CLOSE 负责处理收盘数据
             }
 
             @Override
             public void windowClosed(WindowEvent e) {
                 openWindows.remove(frame);
-                // If all windows are closed, exit the program
+                // 如果所有窗口都已关闭，则退出程序
                 if (openWindows.isEmpty()) {
                     if (isDisplayDisabled()) {
                         LOG.debug("All chart windows closed while display is disabled; skipping System.exit(0)");
@@ -241,33 +230,33 @@ public final class SwingChartDisplayer implements ChartDisplayer {
 
             @Override
             public void windowIconified(WindowEvent e) {
-                // No action needed
+                // 无需采取行动
             }
 
             @Override
             public void windowDeiconified(WindowEvent e) {
-                // No action needed
+                // 无需采取行动
             }
 
             @Override
             public void windowActivated(WindowEvent e) {
-                // No action needed
+                // 无需采取行动
             }
 
             @Override
             public void windowDeactivated(WindowEvent e) {
-                // No action needed
+                // 无需采取行动
             }
         });
 
-        // Cascade windows by offsetting each new window
+        // 通过偏移每个新窗口来排列窗口。
         int windowIndex = windowCounter.getAndIncrement();
         try {
             Rectangle screenBounds = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
             if (screenBounds != null) {
                 int x = screenBounds.x + (windowIndex * CASCADE_OFFSET_X);
                 int y = screenBounds.y + (windowIndex * CASCADE_OFFSET_Y);
-                // Ensure window stays within screen bounds
+                // 确保窗口在屏幕范围内
                 Dimension frameSize = frame.getSize();
                 if (x + frameSize.width > screenBounds.width) {
                     x = screenBounds.x + ((windowIndex % 10) * CASCADE_OFFSET_X);
@@ -358,9 +347,9 @@ public final class SwingChartDisplayer implements ChartDisplayer {
     }
 
     /**
-     * Checks if chart display is disabled via system property.
+     * 检查系统属性是否禁用了图表显示。
      *
-     * @return true if display is disabled, false otherwise
+     * @return 如果显示功能已禁用，则为“true”；否则为“false”
      */
     boolean isDisplayDisabled() {
         String disableDisplay = System.getProperty(DISABLE_DISPLAY_PROPERTY);
@@ -388,8 +377,7 @@ public final class SwingChartDisplayer implements ChartDisplayer {
     }
 
     /**
-     * Mouse listener that displays OHLC data for candles and indicator values on
-     * mouseover.
+     * 一个鼠标监听器，能够在鼠标悬停在图表上时显示 K 线的 OHLC 数据以及指标值。
      *
      * @since 0.19
      */
@@ -414,27 +402,27 @@ public final class SwingChartDisplayer implements ChartDisplayer {
 
         @Override
         public void chartMouseClicked(ChartMouseEvent event) {
-            // No action on click
+            // 点击无操作
         }
 
         @Override
         public void chartMouseMoved(ChartMouseEvent event) {
-            // Cancel any pending timer
+            // 取消任何待处理的计时器
             if (hoverTimer != null) {
                 hoverTimer.stop();
                 hoverTimer = null;
             }
 
-            // Clear display immediately when mouse moves
+            // 鼠标移动时立即显示结果
             if (lastDisplayedText != null) {
                 infoLabel.setText(" ");
                 lastDisplayedText = null;
             }
 
-            // Store the event for later use
+            // 存储该事件以备后续使用
             lastEvent = event;
 
-            // Start new timer to show data after delay
+            // 开始新的计时器，在延迟后显示数据
             hoverTimer = new Timer(hoverDelay, new ActionListener() {
                 @Override
                 public void actionPerformed(ActionEvent e) {
@@ -446,8 +434,7 @@ public final class SwingChartDisplayer implements ChartDisplayer {
         }
 
         /**
-         * Stops the hover timer and clears all references to prevent memory leaks when
-         * the component is disposed or the listener is removed.
+         * 停止悬停计时器，并清除所有引用，以防止在组件被销毁或监听器被移除时导致内存泄漏。
          */
         void disposeHoverTimer() {
             if (hoverTimer != null) {

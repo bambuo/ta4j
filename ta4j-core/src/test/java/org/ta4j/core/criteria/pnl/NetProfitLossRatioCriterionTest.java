@@ -82,8 +82,7 @@ public class NetProfitLossRatioCriterionTest extends AbstractPnlCriterionTest {
                 .build();
         TradingRecord record = boundedRecord(series, 2, 8);
 
-        // One selected profit 20 and one selected loss -5 give average-profit/loss
-        // ratio 4.
+        // 一个选定的盈利 20 和一个选定的亏损-5，得出的平均盈利/亏损比率为 4。
         assertNumEquals(4, getCriterion().calculate(series, record));
     }
 
@@ -94,7 +93,7 @@ public class NetProfitLossRatioCriterionTest extends AbstractPnlCriterionTest {
                 .build();
         TradingRecord record = boundedRecord(series, 8, 8);
 
-        // The source retains four closed positions, but none belongs to [8, 8].
+        // 源代码中保留了四个已平仓头寸，但没有任何一个属于[8, 8]。
         assertFalse(record.getPositions().isEmpty());
         assertNumEquals(0, getCriterion().calculate(series, record));
     }

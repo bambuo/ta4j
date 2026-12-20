@@ -16,15 +16,11 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * An indicator that visualizes an {@link AnalysisCriterion} over time by
- * calculating the criterion value at each bar index using a partial trading
- * record.
+ * 一个通过计算每根 K 线指标值来可视化 {@link AnalysisCriterion} 随时间变化的指标，该指标值基于部分交易记录。
  *
  * <p>
- * For each bar index, this indicator creates a partial trading record
- * containing only positions that have been entered (and optionally closed) up
- * to that index, then calculates the criterion value for that partial record.
- * This allows analysis criteria to be visualized as time series on charts.
+ * 对于每根 K 线索引，该指标会创建一个部分交易记录，其中仅包含截至该索引为止已进入（以及可选择平仓的）持仓，然后为该部分记录计算指标值。
+ * 这允许将分析指标以时间序列的形式在图表中可视化呈现。
  * </p>
  *
  * @since 0.19
@@ -37,12 +33,12 @@ public class AnalysisCriterionIndicator extends CachedIndicator<Num> {
     private final String label;
 
     /**
-     * Constructs an AnalysisCriterionIndicator.
+     * 构建 AnalysisCriterionIndicator。
      *
-     * @param series        the bar series
-     * @param criterion     the analysis criterion to visualize
-     * @param tradingRecord the full trading record
-     * @throws NullPointerException if any parameter is null
+     * @param series        K 线序列
+     * @param criterion     用于可视化的分析指标
+     * @param tradingRecord 完整的交易记录
+     * @throws NullPointerException 如果任何参数为空
      */
     public AnalysisCriterionIndicator(BarSeries series, AnalysisCriterion criterion, TradingRecord tradingRecord) {
         super(series);
@@ -54,29 +50,27 @@ public class AnalysisCriterionIndicator extends CachedIndicator<Num> {
 
     @Override
     protected Num calculate(int index) {
-        // Create a partial trading record with trades up to this index
+        // 创建部分交易记录，交易额最高可达该指数。
         TradingRecord partialRecord = createPartialTradingRecord(index);
 
-        // Calculate criterion value for the partial record
+        // 计算部分记录的指标值
         return criterion.calculate(getBarSeries(), partialRecord);
     }
 
     @Override
     public int getCountOfUnstableBars() {
-        // Analysis criteria don't have unstable bars - they calculate from trading
-        // records
+        // 分析指标没有不稳定的 K 线——它们是根据交易记录进行计算的
         return 0;
     }
 
     /**
-     * Creates a partial trading record containing only trades that have occurred up
-     * to the specified index.
+     * 还会创建一个部分交易记录，其中仅包含截至指定索引为止发生的交易。
      *
-     * @param upToIndex the maximum bar index to include
-     * @return a partial trading record
+     * @param upToIndex 需要包含的最大 K 线索引
+     * @return 部分交易记录
      */
     private TradingRecord createPartialTradingRecord(int upToIndex) {
-        // Filter trades where trade index <= upToIndex
+        // 筛选交易条件，即交易索引小于等于 upToIndex 的交易
         List<Trade> partialTrades = new ArrayList<>();
         for (Trade trade : allTrades) {
             if (trade.getIndex() <= upToIndex) {
@@ -84,9 +78,9 @@ public class AnalysisCriterionIndicator extends CachedIndicator<Num> {
             }
         }
 
-        // Create new trading record from filtered trades
+        // 从筛选后的交易记录中创建新的交易记录
         if (partialTrades.isEmpty()) {
-            // Return empty record with same cost models and starting type
+            // 返回具有相同成本模型和起始类型的空记录
             return new BaseTradingRecord(fullTradingRecord.getStartingType(),
                     fullTradingRecord.getTransactionCostModel(), fullTradingRecord.getHoldingCostModel());
         }

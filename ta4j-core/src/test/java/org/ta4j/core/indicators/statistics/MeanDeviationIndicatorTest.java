@@ -54,19 +54,19 @@ public class MeanDeviationIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void anchorsWindowAtBeginIndexAfterRemoval() {
-        // Evict the first four closes (1..4) so beginIndex = 4; the retained closes
-        // [5,6,7,8,9,10] live at absolute indices 4..9.
+        // 提取前四个收盘价（1..4），使得 beginIndex = 4；保留的收盘价
+        // [5,6,7,8,9,10] 在绝对索引 4..9 处活跃
         BarSeries pruned = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
                 .withMaxBarCount(6)
                 .build();
         var meanDeviation = new MeanDeviationIndicator(new ClosePriceIndicator(pruned), 6);
 
-        // Window [4..7] = {5,6,7,8}: mean 6.5, deviations 1.5 + 0.5 + 0.5 + 1.5
+        // 窗口[4..7] = {5,6,7,8}：平均值 6.5，偏差 1.5 + 0.5 + 0.5 + 1.5
         assertNumEquals(1.0, meanDeviation.getValue(7));
-        // Window [4..8] = {5,6,7,8,9}: mean 7, deviations 2 + 1 + 0 + 1 + 2
+        // 窗口[4..8] = {5,6,7,8,9}：平均值 7，偏差 2 + 1 + 0 + 1 + 2
         assertNumEquals(1.2, meanDeviation.getValue(8));
-        // Window [4..9] = {5,6,7,8,9,10}: mean 7.5, deviations 2.5 + 1.5 + 0.5 + 0.5 +
+        // 窗口[4..9] = {5,6,7,8,9,10}：平均值 7.5，偏差 2.5 + 1.5 + 0.5 + 0.5 +
         // 1.5 + 2.5
         assertNumEquals(1.5, meanDeviation.getValue(9));
     }

@@ -22,10 +22,8 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Verifies {@link PosteriorSmoothedResidualMonteCarloMethod} against the seam's
- * contract: single-source determinism from {@code context.random()}, exact
- * iteration-count and finite-sample guarantees, null propagation, and count
- * propagation through the wrapper.
+ * 验证 {@link PosteriorSmoothedResidualMonteCarloMethod} 与接缝的契约是否一致：来自
+ * {@code context.random()} 的单一来源确定性、精确的迭代次数和有限样本保证、空值传播，以及通过包装器进行的计数传播。
  */
 public class PosteriorSmoothedResidualMonteCarloMethodTest {
 
@@ -54,7 +52,7 @@ public class PosteriorSmoothedResidualMonteCarloMethodTest {
         assertEquals(expected, actual);
     }
 
-    /** Inner technique returning a fixed sample per iteration. */
+    /** 内部技术每次迭代返回一个固定样本。 */
     private static MonteCarloMethod fixedInner(Num value) {
         return context -> {
             List<Num> samples = new ArrayList<>(context.iterationCount());
@@ -98,9 +96,7 @@ public class PosteriorSmoothedResidualMonteCarloMethodTest {
 
     @Test
     public void constantWindowCollapsesToPosteriorMeanDriftAccumulation() {
-        // Constant window drives posterior variance (and hence the parameter draw's
-        // sigma) to zero, so every path is the posterior mean drift over the
-        // horizon, independent of the inner residual path.
+        // 常数窗口驱动使后验方差（因此参数抽样的σ）趋于零，因此每条路径都是后验均值的稳定趋势，与内部残差路径无关。
         List<Num> constantWindow = List.of(FACTORY.numOf(0.01d), FACTORY.numOf(0.01d), FACTORY.numOf(0.01d));
         MonteCarloMethod method = POSTERIOR.overResiduals(fixedInner(FACTORY.one()));
         List<Num> samples = method.terminalReturns(context(3, 10, constantWindow, 7L));
@@ -175,9 +171,7 @@ public class PosteriorSmoothedResidualMonteCarloMethodTest {
 
     @Test
     public void posteriorScaleWidensDistributionOverInnerShape() {
-        // A non-degenerate window with positive variance should make the terminal
-        // distribution wider than a zero-variance panel, detected by sample
-        // variance being strictly positive across draws.
+        // 具有正方差的非退化窗口应该使得终端分布比零方差面板更宽，这可以通过样本方差在多次抽样中始终严格为正来检测。
         MonteCarloMethod method = POSTERIOR.overResiduals(fixedInner(FACTORY.zero()));
         List<Num> samples = method.terminalReturns(context(4, 4000, window(WINDOW_FINITE), 42L));
 

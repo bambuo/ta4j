@@ -19,40 +19,28 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.analysis.elliott.swing.SwingPivotType;
 
 /**
- * Causal once-per-candidate event enrollment over the study observation stream.
+ * 在研究的观察流中，因果性候选事件注册。
  *
  * <p>
- * The recorder is a {@link StudyObserver}: it only witnesses the observations
- * the runner already produced and never feeds anything back into recognition. A
- * complete or ambiguous {@code MOTIVE_5} candidate of the {@code h1} hypothesis
- * stream (or of the selected null member's {@code MOTIVE_5} stream) becomes one
- * {@link Event} at the first observation that shows its full pivot placement;
- * later observations of the same placement never enroll again, and a changed
- * placement is a new event. Streams are keyed by
- * {@code (null block, null member, partition)}, so labels derived from an event
- * can never read beyond its own partition tape and null members keep their
- * identity.
+ * 记录器是一个 {@link StudyObserver}：它仅记录跑步者已经产生的观察结果，而不会将任何信息反馈到识别系统中。在 {@code h1}
+ * 假设的完整或模糊的 {@code MOTIVE_5} 候选者（或所选空成员的 {@code MOTIVE_5}
+ * 流）中，一旦在第一次观察中显示出其完整的枢轴位置，该候选者就会成为 {@link Event}。
+ * 后来对同一位置进行的观察不再被记录，而一个已更改的位置则被视为一个新的事件。流通过
+ * {@code (null block, null member, partition)}
+ * 进行标识，因此从某个事件派生的标签永远无法读取其自身分区之外的内容，而空成员则保持其身份不变。
  * </p>
  *
  * <p>
- * For every enrolled event the recorder tracks, through the longest configured
- * horizon, the facts that follow causally from later observations of the same
- * stream: <em>withdrawal</em> (a pivot of the placement is no longer visible),
- * <em>display retirement</em> (the placement is no longer reported although
- * every pivot is still visible; informational only), <em>pivot
- * invalidation</em> (a later confirmed counter-pivot beyond the motive origin
- * price), and <em>correction completion</em> (the first observation of the
- * selected structural mode whose {@code CYCLE_5_3} candidate starts with
- * exactly the enrolled six pivots and has no failing, pending, or unavailable
- * active rule). Horizon classification itself lives in
- * {@link ElliottResearchOutcomes}. Instances are not thread-safe.
+ * 对于每一个被记录的事件，记录器会追踪从后来对同一数据流进行的观察中得出的因果关系：<em>取款、</em>（放置的枢轴点已不再可见）、<em>显示退休、</em>（尽管每个枢轴点仍然可见，但该放置点已不再被报告；仅用于信息目的）、<em>无效枢轴点、</em>（在推动浪起始价格之后确认的反向枢轴点）、以及<em>修正完成、</em>（所选结构模式的第一个观察结果，其
+ * {@code CYCLE_5_3} 候选点恰好包含被记录的六个枢轴点，并且没有失败、待定或不可用的活动规则）。 地平线分类本身位于
+ * {@link ElliottResearchOutcomes} 中。 实例不具备线程安全性。
  * </p>
  *
  * @since 0.26.1
  */
 final class ElliottResearchEvents implements StudyObserver {
 
-    /** Pivot count of an enrolled motive placement. */
+    /** 已注册推动浪放置的枢轴点计数。 */
     static final int MOTIVE_PIVOTS = 6;
 
     private final String structuralMode;
@@ -62,9 +50,8 @@ final class ElliottResearchEvents implements StudyObserver {
     private Tape realTape;
 
     /**
-     * @param structuralMode study mode whose {@code CYCLE_5_3} observations define
-     *                       correction completion
-     * @param maxHorizon     longest horizon in bars whose lifecycle is tracked
+     * @param structuralMode 研究模式，其 {@code CYCLE_5_3} 观测值定义了修正的完成。
+     * @param maxHorizon     在生命周期被追踪的 K 线中，最长的持有期限
      * @since 0.26.1
      */
     ElliottResearchEvents(final String structuralMode, final int maxHorizon) {
@@ -76,11 +63,10 @@ final class ElliottResearchEvents implements StudyObserver {
     }
 
     /**
-     * Tees one observation stream into several observers; {@code null} members are
-     * skipped.
+     * 将一份观测流分发给多个观察者；跳过 {@code null} 个成员。
      *
-     * @param observers receiving observers in call order
-     * @return the single observer, a tee, or {@code null} when none is present
+     * @param observers 接收观察员按调用顺序排列
+     * @return 当没有观察者时，即 {@code null}
      * @since 0.26.1
      */
     static StudyObserver tee(final StudyObserver... observers) {
@@ -128,10 +114,9 @@ final class ElliottResearchEvents implements StudyObserver {
     }
 
     /**
-     * Binds the real tape that real-stream labels read. The series is read only for
-     * labelling after the run; recognition never sees it through this recorder.
+     * 绑定了真实流标签所读取的真实磁带。该系列仅在运行后用于标签读取；识别系统从未通过此记录器看到过它。
      *
-     * @param series real source series
+     * @param series 真实源系列
      * @since 0.26.1
      */
     void bindRealTape(final BarSeries series) {
@@ -139,7 +124,7 @@ final class ElliottResearchEvents implements StudyObserver {
     }
 
     /**
-     * @return the streams in first-observation order
+     * @return 数据流按首次观测顺序排列
      * @since 0.26.1
      */
     List<Stream> streams() {
@@ -147,9 +132,8 @@ final class ElliottResearchEvents implements StudyObserver {
     }
 
     /**
-     * @param stream observed stream
-     * @return the tape that stream's labels read, or {@code null} when none was
-     *         announced
+     * @param stream 观察到的数据流
+     * @return 那些标签显示为“stream”的磁带，或者在没有公告时显示为“{@code null}”的磁带
      * @since 0.26.1
      */
     Tape tapeOf(final Stream stream) {
@@ -184,7 +168,7 @@ final class ElliottResearchEvents implements StudyObserver {
     @Override
     public void alternative(final Scope scope, final String partition, final int recordedIndex, final Instant asOfEnd,
             final List<ConfirmedPivot> visiblePivots, final String outcome, final Set<String> labels) {
-        // alternative grammars never define events
+        // 不同的语法规则从未定义过事件
     }
 
     private void enroll(final Scope scope, final String partition, final int index, final Instant asOfEnd,
@@ -314,7 +298,7 @@ final class ElliottResearchEvents implements StudyObserver {
     }
 
     /**
-     * Whether every placement pivot is still among the visible confirmed pivots.
+     * 每个放置枢轴点是否仍然在可见的已确认枢轴点中。
      */
     private static boolean visibleAll(final List<ConfirmedPivot> placement, final List<ConfirmedPivot> visible) {
         for (int at = placement.size() - 1; at >= 0; at--) {
@@ -338,8 +322,7 @@ final class ElliottResearchEvents implements StudyObserver {
     }
 
     /**
-     * Whether a confirmed counter-pivot after the motive end sits beyond the motive
-     * origin price.
+     * 在推动浪端位于推动浪起始价格之后时，是否进行确认性的反向操作。
      */
     private static boolean invalidatedBy(final Event event, final List<ConfirmedPivot> visible) {
         final ConfirmedPivot origin = event.origin();
@@ -372,10 +355,10 @@ final class ElliottResearchEvents implements StudyObserver {
     }
 
     /**
-     * Price tape one stream's labels read, addressed in source coordinates.
+     * 价格条带的标签以源坐标表示，并在其中进行说明。
      *
-     * @param series       bars
-     * @param sourceOffset source index of the series' index zero
+     * @param series       K 线
+     * @param sourceOffset 该序列索引的源索引为零
      */
     record Tape(BarSeries series, int sourceOffset) {
 
@@ -397,12 +380,11 @@ final class ElliottResearchEvents implements StudyObserver {
     }
 
     /**
-     * Identity of one observation stream: a real partition or one null member's
-     * partition.
+     * 一个观测流的同一性：一个真实分割或某个空成员的分割。
      *
-     * @param nullBlockLength null block length, or {@code -1} for real data
-     * @param nullMemberIndex null member index, or {@code -1} for real data
-     * @param partition       locked partition name
+     * @param nullBlockLength 空块长度，或 {@code -1} 用于真实数据
+     * @param nullMemberIndex 空成员索引，或真实数据中的 {@code -1}
+     * @param partition       锁定分区的名称。
      */
     record StreamKey(int nullBlockLength, int nullMemberIndex, String partition) {
 
@@ -410,13 +392,13 @@ final class ElliottResearchEvents implements StudyObserver {
             return nullBlockLength < 0;
         }
 
-        /** @return {@code real} or {@code null-b<block>-m<member>} */
+        /** @return {@code real} 或 {@code null-b<block>-m<member>} */
         String label() {
             return real() ? "real" : "null-b" + nullBlockLength + "-m" + nullMemberIndex;
         }
     }
 
-    /** Events and observed extent of one stream. */
+    /** 事件和观察到的一种流的范围。 */
     static final class Stream {
         private final StreamKey key;
         private final List<Event> events = new ArrayList<>();
@@ -441,19 +423,18 @@ final class ElliottResearchEvents implements StudyObserver {
             return key;
         }
 
-        /** @return enrolled events in enrollment order */
+        /** @return 按注册顺序登记的事件 */
         List<Event> events() {
             return List.copyOf(events);
         }
 
-        /** @return first observed index in source coordinates */
+        /** @return 源坐标中首次观测到的索引 */
         int firstObserved() {
             return first;
         }
 
         /**
-         * @return last observed index in source coordinates: the partition's label
-         *         horizon, beyond which no future bar may be read
+         * @return 在源坐标中最后一次观测到的索引：该分区的标签范围，在此范围之后将无法读取未来的 K 线。
          */
         int lastObserved() {
             return last;
@@ -461,8 +442,7 @@ final class ElliottResearchEvents implements StudyObserver {
     }
 
     /**
-     * One enrolled motive candidate with its frozen decision-time identity and the
-     * lifecycle facts observed afterwards.
+     * 一个具有冻结决策时间特性的注册推动浪候选者，以及之后观察到的生命周期事实。
      */
     static final class Event {
         final StreamKey stream;
@@ -496,27 +476,24 @@ final class ElliottResearchEvents implements StudyObserver {
             this.tiedCandidateKeys = tiedCandidateKeys;
         }
 
-        /** @return the motive's first pivot, whose price is the origin */
+        /** @return 推动浪的第一个转折点，其价格为起点 */
         ConfirmedPivot origin() {
             return pivots.get(0);
         }
 
-        /** @return the wave-4 pivot, the correction target level */
+        /** @return 第 4 浪拐点，即调整目标价位 */
         ConfirmedPivot wave4() {
             return pivots.get(MOTIVE_PIVOTS - 2);
         }
 
-        /** @return the wave-5 pivot that ends the motive */
+        /** @return 标志驱动浪结束的第 5 浪拐点 */
         ConfirmedPivot end() {
             return pivots.get(MOTIVE_PIVOTS - 1);
         }
 
         /**
-         * @return first index at which the whole placement was confirmed, the latest
-         *         confirmation among its pivots because an older pivot can be confirmed
-         *         after a newer one; earlier than {@link #enrollIndex} when the
-         *         placement was already confirmed before the partition's first
-         *         observation
+         * @return 第一个索引，即整个交易计划被确认的位置；在多个枢轴点中，这是最新的确认，因为较旧的枢轴点可以在较新的枢轴点之后被确认；早于
+         *         {@link #enrollIndex}，当时交易计划已经在分割后的第一次观察中被确认了。
          */
         int availableIndex() {
             int available = Integer.MIN_VALUE;
@@ -531,7 +508,7 @@ final class ElliottResearchEvents implements StudyObserver {
         }
 
         /**
-         * @return true when the placement is ambiguity-tied at enrollment
+         * @return 在注册时放置与歧义相关的条件时为真
          */
         boolean ambiguous() {
             return status == TopologyStatus.AMBIGUOUS;

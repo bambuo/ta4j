@@ -27,25 +27,22 @@ public class VolumeBarBuilderFactory implements BarBuilderFactory {
     private transient SeriesBuilderCache<VolumeBarBuilder> barBuilders;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param volumeThreshold the threshold at which a new bar should be created;
-     *                        must be positive
-     * @throws IllegalArgumentException if {@code volumeThreshold} is not positive
+     * @param volumeThreshold 生成新 K 线的触发阈值， 必须为正值
+     * @throws IllegalArgumentException 如果 {@code volumeThreshold} 不为正
      */
     public VolumeBarBuilderFactory(final int volumeThreshold) {
         this(volumeThreshold, false, RemainderCarryOverPolicy.NONE);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param volumeThreshold the threshold at which a new bar should be created;
-     *                        must be positive
-     * @param realtimeBars    {@code true} to build {@link BaseRealtimeBar}
-     *                        instances
+     * @param volumeThreshold 生成新 K 线的触发阈值， 必须为正值
+     * @param realtimeBars    {@code true} 用于构建 {@link BaseRealtimeBar} 实例
      *
-     * @throws IllegalArgumentException if {@code volumeThreshold} is not positive
+     * @throws IllegalArgumentException 如果 {@code volumeThreshold} 不为正
      * @since 0.22.2
      */
     public VolumeBarBuilderFactory(final int volumeThreshold, final boolean realtimeBars) {
@@ -53,13 +50,12 @@ public class VolumeBarBuilderFactory implements BarBuilderFactory {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param volumeThreshold the threshold at which a new bar should be created;
-     *                        must be positive
-     * @param carryOverPolicy policy for handling side/liquidity remainder splits
+     * @param volumeThreshold 生成新 K 线的触发阈值， 必须为正值
+     * @param carryOverPolicy 处理侧边/流动性剩余股份分割的政策
      *
-     * @throws IllegalArgumentException if {@code volumeThreshold} is not positive
+     * @throws IllegalArgumentException 如果 {@code volumeThreshold} 不为正
      * @since 0.22.0
      */
     public VolumeBarBuilderFactory(final int volumeThreshold, final RemainderCarryOverPolicy carryOverPolicy) {
@@ -67,15 +63,13 @@ public class VolumeBarBuilderFactory implements BarBuilderFactory {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param volumeThreshold the threshold at which a new bar should be created;
-     *                        must be positive
-     * @param realtimeBars    {@code true} to build {@link BaseRealtimeBar}
-     *                        instances
-     * @param carryOverPolicy policy for handling side/liquidity remainder splits
+     * @param volumeThreshold 生成新 K 线的触发阈值， 必须为正值
+     * @param realtimeBars    {@code true} 用于构建 {@link BaseRealtimeBar} 实例
+     * @param carryOverPolicy 处理侧边/流动性剩余股份分割的政策
      *
-     * @throws IllegalArgumentException if {@code volumeThreshold} is not positive
+     * @throws IllegalArgumentException 如果 {@code volumeThreshold} 不为正
      * @since 0.22.2
      */
     public VolumeBarBuilderFactory(final int volumeThreshold, final boolean realtimeBars,
@@ -105,7 +99,7 @@ public class VolumeBarBuilderFactory implements BarBuilderFactory {
         return builders().get(requestedSeries, this::createBoundBuilder);
     }
 
-    // Package-private for tests.
+    // 用于测试时采用包级私有方式。
     SeriesBuilderCache<VolumeBarBuilder> builders() {
         if (barBuilders == null) {
             barBuilders = new SeriesBuilderCache<>();

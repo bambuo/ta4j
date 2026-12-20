@@ -11,17 +11,15 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Facade that creates and coordinates Wyckoff cycle indicators from a single
- * configuration.
+ * 创建并协调从单一配置出发的 Wyckoff 周期指标的工具。
  *
  * <p>
- * <b>Entry point</b>: Start here when you want indicator-style, per-bar access
- * to Wyckoff outputs for composing into rules and strategies. If you need a
- * one-shot analysis snapshot across one or more degrees/configurations, prefer
- * {@link WyckoffCycleAnalysisRunner}.
+ * <b>进入点</b>：当您希望以指标式方式，按根 K 线方式访问 Wyckoff
+ * 输出结果，以便将其用于规则和策略时，可以从这里开始。如果您需要在一个或多个程度/配置下进行一次性分析快照，请选择
+ * {@link WyckoffCycleAnalysisRunner}。
  *
  * <p>
- * Basic usage:
+ * 基本用法：
  *
  * <pre>
  * WyckoffCycleFacade facade = WyckoffCycleFacade.builder(series).build();
@@ -47,7 +45,7 @@ public final class WyckoffCycleFacade {
     private final WyckoffPhaseIndicator phaseIndicator;
 
     /**
-     * Creates a new WyckoffCycleFacade instance.
+     * 创建一个新的 WyckoffCycleFacade 实例。
      */
     private WyckoffCycleFacade(Builder builder) {
         this.series = Objects.requireNonNull(builder.series, "series");
@@ -66,10 +64,10 @@ public final class WyckoffCycleFacade {
     }
 
     /**
-     * Creates a facade with default configuration.
+     * 创建一个具有默认配置的外观层。
      *
-     * @param series bar series under analysis
-     * @return configured facade
+     * @param series 正在分析的 K 线序列
+     * @return 配置的外立面
      * @since 0.22.3
      */
     public static WyckoffCycleFacade of(BarSeries series) {
@@ -77,10 +75,10 @@ public final class WyckoffCycleFacade {
     }
 
     /**
-     * Creates a builder for the facade.
+     * 为界面创建构建器
      *
-     * @param series bar series under analysis
-     * @return builder
+     * @param series 正在分析的 K 线序列
+     * @return 构建器
      * @since 0.22.3
      */
     public static Builder builder(BarSeries series) {
@@ -88,9 +86,9 @@ public final class WyckoffCycleFacade {
     }
 
     /**
-     * Returns the underlying bar series.
+     * 返回基础 K 线序列。
      *
-     * @return bar series
+     * @return K 线序列
      * @since 0.22.3
      */
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Returns the borrowed caller series by contract; "
@@ -100,9 +98,9 @@ public final class WyckoffCycleFacade {
     }
 
     /**
-     * Returns the phase indicator configured by this facade.
+     * 返回由此接口配置的阶段指标。
      *
-     * @return Wyckoff phase indicator
+     * @return Wyckoff 阶段指标
      * @since 0.22.3
      */
     public WyckoffPhaseIndicator phase() {
@@ -110,10 +108,10 @@ public final class WyckoffCycleFacade {
     }
 
     /**
-     * Returns the Wyckoff phase for {@code index}.
+     * 返回 {@code index} 的 Wyckoff 阶段。
      *
-     * @param index bar index
-     * @return inferred phase
+     * @param index K 线索引
+     * @return 推断阶段
      * @since 0.22.3
      */
     public WyckoffPhase phase(int index) {
@@ -121,10 +119,10 @@ public final class WyckoffCycleFacade {
     }
 
     /**
-     * Returns the current trading-range high for {@code index}.
+     * 返回 {@code index} 的当前交易范围最高价。
      *
-     * @param index bar index
-     * @return trading-range high or {@code NaN}
+     * @param index K 线索引
+     * @return 交易区间最高价或 {@code NaN}
      * @since 0.22.3
      */
     public Num tradingRangeHigh(int index) {
@@ -133,10 +131,10 @@ public final class WyckoffCycleFacade {
     }
 
     /**
-     * Returns the current trading-range low for {@code index}.
+     * 返回 {@code index} 的当前交易区间低点。
      *
-     * @param index bar index
-     * @return trading-range low or {@code NaN}
+     * @param index K 线索引
+     * @return 交易区间较低或 {@code NaN}
      * @since 0.22.3
      */
     public Num tradingRangeLow(int index) {
@@ -145,11 +143,10 @@ public final class WyckoffCycleFacade {
     }
 
     /**
-     * Returns the last phase transition index observed up to {@code index}.
+     * 返回截至 {@code index} 为止观测到的最后一个阶段转变索引。
      *
-     * @param index bar index
-     * @return index of the most recent phase transition, or {@code -1} if none were
-     *         recorded
+     * @param index K 线索引
+     * @return 最近一次阶段转换的索引，如果没有记录，则使用 {@code -1}。
      * @since 0.22.3
      */
     public int lastPhaseTransitionIndex(int index) {
@@ -158,9 +155,9 @@ public final class WyckoffCycleFacade {
     }
 
     /**
-     * Returns the number of unstable bars for the configured phase indicator.
+     * 返回配置的阶段指标中不稳定 K 线的数量。
      *
-     * @return unstable bar count
+     * @return 不稳定期的 K 线数量
      * @since 0.22.3
      */
     public int unstableBars() {
@@ -174,7 +171,7 @@ public final class WyckoffCycleFacade {
     }
 
     /**
-     * Fluent builder for {@link WyckoffCycleFacade}.
+     * {@link WyckoffCycleFacade} 的流利构建器。
      *
      * @since 0.22.3
      */
@@ -193,7 +190,7 @@ public final class WyckoffCycleFacade {
         private Num dryUpThreshold;
 
         /**
-         * Implements builder.
+         * 实现了构建器。
          */
         private Builder(BarSeries series) {
             this.series = Objects.requireNonNull(series, "series");
@@ -205,13 +202,12 @@ public final class WyckoffCycleFacade {
         }
 
         /**
-         * Sets swing-point configuration.
+         * 设置波段拐点配置。
          *
-         * @param precedingSwingBars bars preceding a swing point (must be {@code >= 1})
-         * @param followingSwingBars bars following a swing point (must be {@code >= 0})
-         * @param allowedEqualBars   number of equal bars allowed in swing detection
-         *                           (must be {@code >= 0})
-         * @return builder
+         * @param precedingSwingBars 在波段拐点之前的 K 线（必须是 {@code >= 1}）
+         * @param followingSwingBars 在 Swing 点之后的 K 线（必须是 {@code >= 0}）
+         * @param allowedEqualBars   在波段检测中允许出现的相等 K 线数量（必须为 {@code >= 0}）
+         * @return 构建器
          * @since 0.22.3
          */
         public Builder withSwingConfiguration(int precedingSwingBars, int followingSwingBars, int allowedEqualBars) {
@@ -231,11 +227,11 @@ public final class WyckoffCycleFacade {
         }
 
         /**
-         * Sets volume window lengths.
+         * 设置成交量窗口长度
          *
-         * @param shortWindow short volume SMA window (must be {@code >= 1})
-         * @param longWindow  long volume SMA window (must be {@code >= shortWindow})
-         * @return builder
+         * @param shortWindow 短期成交量 SMA 窗口（必须为 {@code >= 1}）
+         * @param longWindow  长期成交量 SMA 窗口（必须大于等于 {@code >= shortWindow}）
+         * @return 构建器
          * @since 0.22.3
          */
         public Builder withVolumeWindows(int shortWindow, int longWindow) {
@@ -251,11 +247,11 @@ public final class WyckoffCycleFacade {
         }
 
         /**
-         * Sets breakout and retest tolerances.
+         * 设置突破和重新测试的容忍度
          *
-         * @param breakoutTolerance breakout tolerance applied to range bounds
-         * @param retestTolerance   retest tolerance applied to range bounds
-         * @return builder
+         * @param breakoutTolerance 应用于区间边界的突破容忍度。
+         * @param retestTolerance   应用于区间边界的重新测试容忍度
+         * @return 构建器
          * @since 0.22.3
          */
         public Builder withTolerances(Num breakoutTolerance, Num retestTolerance) {
@@ -273,11 +269,11 @@ public final class WyckoffCycleFacade {
         }
 
         /**
-         * Sets volume climax and dry-up thresholds.
+         * 设置成交量高潮点和干涸阈值。
          *
-         * @param climaxThreshold ratio above which volume is treated as a climax
-         * @param dryUpThreshold  ratio below which volume is treated as drying up
-         * @return builder
+         * @param climaxThreshold 超过该比例的数据量被视为高潮期
+         * @param dryUpThreshold  将低于此比例的成交量视为正在减少
+         * @return 构建器
          * @since 0.22.3
          */
         public Builder withVolumeThresholds(Num climaxThreshold, Num dryUpThreshold) {
@@ -295,9 +291,9 @@ public final class WyckoffCycleFacade {
         }
 
         /**
-         * Builds the configured facade.
+         * 构建已配置的外层结构。
          *
-         * @return facade instance
+         * @return 表面实例
          * @since 0.22.3
          */
         public WyckoffCycleFacade build() {

@@ -39,7 +39,7 @@ class RecentSwingIndicatorTest {
         assertThrows(UnsupportedOperationException.class, () -> swings.add(9));
     }
 
-    /** Implements only the abstract methods, so the default method is tested. */
+    /** 仅实现抽象方法，因此默认方法也被测试过了。 */
     private static final class ListSwingIndicator implements RecentSwingIndicator {
 
         private final List<Integer> swingIndexes;

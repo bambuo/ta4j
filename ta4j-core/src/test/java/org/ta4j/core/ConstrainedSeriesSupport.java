@@ -26,9 +26,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Test support for series whose retention or logical bounds require
- * package-private constructors. Analysis tests share these factories without
- * exposing additional production constructors.
+ * 测试那些保留或逻辑边界需要包级私有构造方法的序列。分析测试会共享这些构造方法，而不会暴露额外的生产构造方法。
  */
 public final class ConstrainedSeriesSupport {
 
@@ -48,7 +46,7 @@ public final class ConstrainedSeriesSupport {
     private ConstrainedSeriesSupport() {
     }
 
-    /** Builds a retained series backed by the supplied read/write lock. */
+    /** 构建一个由提供的读写锁支持的保留系列。 */
     public static ConcurrentBarSeries seriesWithReadWriteLock(BarSeries source, ReadWriteLock readWriteLock) {
         ConcurrentBarSeries series = new ConcurrentBarSeries("observed-read-lease",
                 new ArrayList<>(source.getBarData()), source.getBeginIndex(), source.getEndIndex(), false,
@@ -58,10 +56,8 @@ public final class ConstrainedSeriesSupport {
     }
 
     /**
-     * Builds a retained series backed by the supplied read/write lock that runs
-     * {@code beforeBarRead} with the requested index before each
-     * {@link BarSeries#getBar(int)} call acquires the lock, so a test can pause a
-     * reader in the middle of an indicator evaluation.
+     * 构建一个由提供的读写锁支持的保留系列，该系列在每次 {@link BarSeries#getBar(int)} 调用之前都会以请求的索引运行
+     * {@code beforeBarRead}，从而在指标评估过程中可以暂停读取器。
      */
     public static ConcurrentBarSeries seriesWithReadWriteLock(BarSeries source, ReadWriteLock readWriteLock,
             IntConsumer beforeBarRead) {
@@ -79,16 +75,14 @@ public final class ConstrainedSeriesSupport {
     }
 
     /**
-     * Builds a constrained series holding every {@code closes} bar in raw storage
-     * while exposing only the logical window {@code [0, endIndex]}. The trailing
-     * bars after {@code endIndex} stay addressable so analyses can price exits that
-     * landed beyond the window.
+     * 构建一个受限序列，在原始存储中持有每个 {@code closes} K 线，同时仅显示逻辑窗口
+     * {@code [0, endIndex]}。{@code endIndex} 之后的尾随 K 线仍然可寻址，因此可以分析超出窗口的平仓价。
      *
-     * @param name       the series name
-     * @param numFactory the number factory
-     * @param endIndex   the last index of the exposed logical window
-     * @param closes     the raw close prices, at least {@code endIndex + 1} entries
-     * @return the constrained series
+     * @param name       系列名称
+     * @param numFactory 数值工厂
+     * @param endIndex   暴露的逻辑窗口的最后一个索引
+     * @param closes     原始收盘价，至少要有 {@code endIndex + 1} 个成交记录
+     * @return 受限制的序列
      */
     public static BarSeries trailingConstrainedSeries(String name, NumFactory numFactory, int endIndex,
             double... closes) {
@@ -98,13 +92,12 @@ public final class ConstrainedSeriesSupport {
     }
 
     /**
-     * Builds a series whose raw bars remain retained while its logical window is
-     * empty. Raw index zero is still addressable for direct trade exits.
+     * 构建一个序列，其原始 K 线被保留，而逻辑窗口为空。原始索引零仍然可以寻址，适用于直接交易平仓操作。
      *
-     * @param name       the series name
-     * @param numFactory the number factory
-     * @param closes     the retained raw close prices
-     * @return a constrained series with an empty logical window
+     * @param name       系列名称
+     * @param numFactory 数值工厂
+     * @param closes     保留的原始收盘价，
+     * @return 一个具有空逻辑窗口的受限序列
      */
     public static BarSeries emptyLogicalSeries(String name, NumFactory numFactory, double... closes) {
         BarSeries source = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(closes).build();
@@ -113,15 +106,15 @@ public final class ConstrainedSeriesSupport {
     }
 
     /**
-     * Builds a series with an explicit logical/raw index offset.
+     * 构建一个具有明确逻辑/原始索引偏移的系列。
      *
-     * @param name             the series name
-     * @param numFactory       the number factory
-     * @param beginIndex       first logical index
-     * @param endIndex         last logical index
-     * @param removedBarsCount number of leading raw indexes
-     * @param closes           raw close prices
-     * @return the offset series
+     * @param name             系列名称
+     * @param numFactory       数值工厂
+     * @param beginIndex       第一个逻辑索引
+     * @param endIndex         最后一个逻辑索引
+     * @param removedBarsCount 领先原始指数的数量，
+     * @param closes           原始收盘价
+     * @return 偏移序列
      */
     public static BarSeries offsetSeries(String name, NumFactory numFactory, int beginIndex, int endIndex,
             int removedBarsCount, double... closes) {
@@ -131,14 +124,13 @@ public final class ConstrainedSeriesSupport {
     }
 
     /**
-     * Narrows a fully retained series to a logical window, keeping its bars and
-     * their times.
+     * 将完全保留的序列限制在一个合理的窗口内，保留其 K 线及其时间。
      *
-     * @param name       the series name
-     * @param source     the series whose bars are reused, starting at index 0
-     * @param beginIndex first logical index
-     * @param endIndex   last logical index
-     * @return the offset series
+     * @param name       系列名称
+     * @param source     那些被重复使用的 K 线，从索引 0 开始
+     * @param beginIndex 第一个逻辑索引
+     * @param endIndex   最后一个逻辑索引
+     * @return 偏移序列
      */
     public static BarSeries offsetSeries(String name, BarSeries source, int beginIndex, int endIndex) {
         return new BaseBarSeries(name, List.copyOf(source.getBarData()), beginIndex, endIndex, 0, false,
@@ -146,12 +138,11 @@ public final class ConstrainedSeriesSupport {
     }
 
     /**
-     * Copies retained bars into an unbounded series without changing their absolute
-     * indexes or restoring removed history.
+     * 将保留的 K 线复制到一个无边界的序列中，而不改变它们的绝对索引或恢复已移除的历史数据。
      *
-     * @param name   the reference series name
-     * @param source the pruned series
-     * @return the independent retained-history series
+     * @param name   参考系列名称
+     * @param source 已筛选的序列
+     * @return 独立的保留历史序列
      */
     public static BarSeries retainedCopy(String name, BarSeries source) {
         return new BaseBarSeries(name, new ArrayList<>(source.getBarData()), source.getBeginIndex(),
@@ -160,14 +151,13 @@ public final class ConstrainedSeriesSupport {
     }
 
     /**
-     * Builds a constrained one-bar series whose single bar sits at
-     * {@link Integer#MAX_VALUE}, exposing the terminal index to analyses that must
-     * survive loop arithmetic on the last representable index.
+     * 构建一个受限制的单根 K 线序列，该序列中的唯一 K 线位于 {@link Integer#MAX_VALUE}
+     * 位置，使终端指数能够承受在最后一个可表示指数上的循环运算分析。
      *
-     * @param name       the series name
-     * @param numFactory the number factory
-     * @param close      the raw close price of the terminal bar
-     * @return the constrained terminal series
+     * @param name       系列名称
+     * @param numFactory 数值工厂
+     * @param close      最后一根 K 线的原始收盘价
+     * @return 受限终端序列
      */
     public static BarSeries terminalOneBarSeries(String name, NumFactory numFactory, double close) {
         BarSeries source = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(close).build();
@@ -176,9 +166,7 @@ public final class ConstrainedSeriesSupport {
     }
 
     /**
-     * Builds a rolling window containing all but the last close. When armed, the
-     * next read lease appends the last bar immediately before acquiring the lock,
-     * reproducing retention advancement at the materialization boundary.
+     * 构建一个滚动窗口，包含除最后一个收盘价之外的所有价格数据。当启用此功能时，下一次读取操作会立即获取最后一根 K 线，并在获取锁定时同步保留数据的推进。
      */
     public static ConcurrentBarSeries rollingSeriesWithAppendBeforeReadLock(NumFactory numFactory,
             AtomicBoolean appendBeforeLock, double... closes) {
@@ -210,9 +198,7 @@ public final class ConstrainedSeriesSupport {
     }
 
     /**
-     * Appends the last close immediately after the next outermost read lease,
-     * reproducing retention advancement between materialization and consumption
-     * when a caller fails to hold one coherent lease.
+     * 在下一个最外层的读取租约之后立即添加最后收盘价，当调用者未能持有一个连续的租约时，在呈现和消耗之间复制保留的推进。
      */
     public static ConcurrentBarSeries rollingSeriesWithAppendAfterReadLock(NumFactory numFactory,
             AtomicBoolean appendAfterLock, double... closes) {
@@ -254,9 +240,9 @@ public final class ConstrainedSeriesSupport {
     }
 
     /**
-     * Waits up to five seconds for a latch, failing the test if it is not released.
+     * 等待五秒钟以验证锁闩，如果锁闩未被释放则测试失败。
      *
-     * @param latch the latch to await
+     * @param latch 等待的锁扣
      */
     public static void awaitLatch(CountDownLatch latch) {
         try {
@@ -270,8 +256,7 @@ public final class ConstrainedSeriesSupport {
     }
 
     /**
-     * Close-price indicator whose first cache miss pauses while holding its cache
-     * lock, so lock-order tests can hold that lock deterministically.
+     * 关闭价格指标，其第一次缓存缺失时暂停，同时仍保持缓存锁的锁定状态，因此锁定顺序测试可以确定性地保持该锁定状态。
      */
     public static final class PausingCloseIndicator extends CachedIndicator<Num> {
 
@@ -279,9 +264,9 @@ public final class ConstrainedSeriesSupport {
         private final CountDownLatch release;
 
         /**
-         * @param series       the series
-         * @param holdingCache counted down once the first miss holds the cache lock
-         * @param release      awaited before that miss reads its bar
+         * @param series       序列
+         * @param holdingCache 在第一次失败后，会释放缓存锁
+         * @param release      在错过之前等待，然后读取其 K 线。
          */
         public PausingCloseIndicator(BarSeries series, CountDownLatch holdingCache, CountDownLatch release) {
             super(series);
@@ -304,7 +289,7 @@ public final class ConstrainedSeriesSupport {
         }
     }
 
-    /** Returns paired criterion inputs for each window shape and edge position. */
+    /** 为每种窗口形状和边缘位置返回配对的标准输入。 */
     public static List<CriterionWindowFixture> criterionWindowFixtures(NumFactory numFactory) {
         double[] closes = { 100d, 80d, 120d, 90d, 110d, 55d };
         BarSeries fullSource = yearlySeries(numFactory, closes);

@@ -21,10 +21,8 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Verifies the recent-volatility widening decorator: calm windows are left
- * untouched, wilder windows are widened around the drift path with the ratio
- * capped at the configured bound, and the seam null/wrong-count contract is
- * honored.
+ * 验证最近波动率扩大的装饰器：平静的窗口保持不变，而狂野的窗口则会在漂移路径周围扩大，其比例限制在配置的限制内，并且会遵守“seam
+ * null/wrong-count”合约。
  */
 public class RecentVolatilityWideningMonteCarloMethodTest {
 
@@ -32,7 +30,7 @@ public class RecentVolatilityWideningMonteCarloMethodTest {
 
     @Test
     public void calmWindowIsNotWidened() {
-        // Recent RMS 0.2 vs state volatility 1.0 -> factor max(1, 0.2) = 1.
+        // 最近的 RMS 为 0.2，而状态波动率为 1.0 -> 因子最大值(1, 0.2) = 1.
         MonteCarloMethod inner = fixedSamples(0.5d, 1.5d);
         MonteCarloMethod method = new RecentVolatilityWideningMonteCarloMethod(inner, 2, 4d);
 
@@ -45,9 +43,9 @@ public class RecentVolatilityWideningMonteCarloMethodTest {
 
     @Test
     public void wilderRecentWindowWidensAroundSampleMean() {
-        // Recent RMS 0.2 over 2 bars vs state volatility 0.05 -> ratio 4, capped at 4.
-        // Inner samples [0, 1] have center 0.5: 0.5 + 4 * (0 - 0.5) = -1.5,
-        // 0.5 + 4 * (1 - 0.5) = 2.5. Widening must not shift the center.
+        // 最近 2 个K 线中的 RMS 波动值超过 0.2，而状态波动性为 0.05，因此比例为 4，上限为 4。
+        // 内部样本[0, 1]的中心为 0.5：0.5 + 4 * (0 - 0.5) = -1.5，
+        // 0.5 + 4 * (1 - 0.5) = 2.5。扩展操作不得改变中心位置。
         MonteCarloMethod inner = fixedSamples(0.0d, 1.0d);
         MonteCarloMethod method = new RecentVolatilityWideningMonteCarloMethod(inner, 2, 4d);
 
@@ -60,8 +58,8 @@ public class RecentVolatilityWideningMonteCarloMethodTest {
 
     @Test
     public void capIsAppliedWhenRatioExceedsMaxWiden() {
-        // Recent RMS 0.4 vs state volatility 0.01 -> ratio 40, capped at 3.
-        // Inner samples [0, 1] have center 0.5: 0.5 + 3 * (0 - 0.5) = -1.0,
+        // 最近的 RMS 为 0.4，而状态波动率为 0.01 -> 比例为 40，上限为 3。
+        // 内部样本[0, 1]的中心为 0.5：0.5 + 3 * (0 - 0.5) = -1.0，
         // 0.5 + 3 * (1 - 0.5) = 2.0.
         MonteCarloMethod inner = fixedSamples(0.0d, 1.0d);
         MonteCarloMethod method = new RecentVolatilityWideningMonteCarloMethod(inner, 2, 3d);
@@ -75,8 +73,7 @@ public class RecentVolatilityWideningMonteCarloMethodTest {
 
     @Test
     public void largeDoubleWindowRmsScalesBeforeSquaring() {
-        // A direct square of 1e200 overflows DoubleNum, although the RMS is
-        // finite and its ratio to state volatility is capped at four.
+        // 1e200 的平方会溢出 DoubleNum，尽管均方根值是有限的，但其与状态波动率的比率上限为四。
         MonteCarloMethod method = new RecentVolatilityWideningMonteCarloMethod(fixedSamples(0d, 1d), 2, 4d);
 
         List<Num> samples = method.terminalReturns(context(2, 2, window(1e200, -1e200), moments(1e-4), 1L));
@@ -178,9 +175,8 @@ public class RecentVolatilityWideningMonteCarloMethodTest {
 
     @Test
     public void hugeDecimalWindowWidensInsteadOfOverflowing() {
-        // Returns ~1e160 in a BigDecimal context: primitive-domain squaring would
-        // overflow to infinity and the decorator would return null, but the
-        // Num-domain RMS stays finite, so the factor (capped at 4) widens instead.
+        // 在 BigDecimal 上下文中返回~1e160：原始域的平方运算会导致溢出，结果为无穷大，而装饰器会返回 null。但是 Num 域的 RMS
+        // 值保持有限，因此因子（上限为 4）会扩大。
         MonteCarloMethod inner = fixedSamples(0.0d, 1.0d);
         MonteCarloMethod method = new RecentVolatilityWideningMonteCarloMethod(inner, 2, 4d);
 
@@ -195,10 +191,8 @@ public class RecentVolatilityWideningMonteCarloMethodTest {
 
     @Test
     public void tinyDecimalWindowDoesNotUnderflow() {
-        // Returns ~1e-200 against a state volatility ~1e-210: in double, squaring
-        // the window returns underflows to zero and the ratio collapses to 1 (no
-        // widening); in BigDecimal the squares stay representable so the ratio
-        // exceeds the cap and the samples are widened around their mean.
+        // 在状态波动率为~1e-210 的情况下，返回~1e-200。在双精度类型中，对窗口内的返回值进行平方后，下溢结果会变为零，而比值则缩至 1（无）
+        // 在 BigDecimal 中，正方形仍然可以表示，因此比例超过了上限，样本围绕其平均值有所扩大。
         ReturnMoments tinyVol = ReturnMoments.stable(100, 2, ReturnRepresentation.LOG, DECIMAL.zero(),
                 DECIMAL.numOf(0d), DECIMAL.numOf(new java.math.BigDecimal("1E-420")));
         MonteCarloMethod inner = fixedSamples(0.0d, 1.0d);
@@ -213,9 +207,8 @@ public class RecentVolatilityWideningMonteCarloMethodTest {
 
     @Test
     public void extremeDecimalRatioUsesCapWithoutPrimitiveUnderflow() {
-        // Recent RMS 1E-400 versus state volatility 1E-410 has a ratio of 1E10.
-        // Both values underflow to zero in double arithmetic, but the DecimalNum
-        // ratio remains finite and must be capped at four.
+        // 最近的 RMS 值 1E-400 与状态波动率 1E-410 的比值为 1E10。
+        // 在双精度算术中，这两个值都趋于零，但 DecimalNum 的比例仍然是有限的，并且必须限制在四以内。
         ReturnMoments tinyVol = ReturnMoments.stable(100, 2, ReturnRepresentation.LOG, DECIMAL.zero(), DECIMAL.zero(),
                 DECIMAL.numOf(new java.math.BigDecimal("1E-820")));
         MonteCarloMethod method = new RecentVolatilityWideningMonteCarloMethod(fixedSamples(0.0d, 1.0d), 2, 4d);

@@ -12,23 +12,14 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Analysis criterion that totals execution fees across a trading record.
- *
+ * 汇总交易记录中的成交手续费。
  * <p>
- * This criterion is intentionally distinct from {@link CommissionsCriterion}.
- * The commissions criterion models costs using the configured transaction cost
- * model, while this criterion returns actual, recorded execution fees when a
- * {@link TradingRecord} exposes them. This keeps modeled cost analytics stable
- * while enabling fee-aware live tracking (partial fills, maker/taker mixes, and
- * exchange fee changes).
+ * {@link CommissionsCriterion} 使用配置的交易成本模型估算费用。若 {@link TradingRecord}
+ * 提供实际成交手续费，本指标直接汇总记录值。 这样既能保持模型成本分析的一致性，也能在实盘中反映部分成交、挂单与吃单的组合以及交易所费率变化。
  * </p>
- *
  * <p>
- * When a trading record does not expose execution fees, or declares an explicit
- * start or end index, this criterion falls back to the transaction cost model
- * (matching {@link CommissionsCriterion} semantics) over the positions in the
- * record's logical range, because recorded totals are not attributable to a
- * sub-range.
+ * 若交易记录未提供成交手续费，或显式指定了起始或结束索引，则无法将手续费总额准确分摊到子区间。 此时按交易记录逻辑范围内的持仓和交易成本模型计算，语义与
+ * {@link CommissionsCriterion} 一致。
  * </p>
  *
  * @since 0.22.2

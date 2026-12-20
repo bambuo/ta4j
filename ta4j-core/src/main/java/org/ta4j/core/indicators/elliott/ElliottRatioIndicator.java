@@ -14,25 +14,18 @@ import org.ta4j.core.indicators.elliott.ElliottRatio.RatioType;
 import org.ta4j.core.num.Num;
 
 /**
- * Calculates Fibonacci-style ratios between consecutive Elliott swings.
+ * 计算连续艾略特波浪之间的斐波那契式比率。
  *
  * <p>
- * The indicator classifies the latest swing as either a retracement or an
- * extension:
+ * 该指标将最新的波动分类为回调或延伸：
  * <ul>
- * <li><b>Retracement</b>: amplitude of the latest swing divided by the
- * amplitude of the most recent prior swing with the opposite direction.</li>
- * <li><b>Extension</b>: amplitude of the latest swing divided by the amplitude
- * of the most recent prior swing with the same direction, but only when the
- * latest swing makes a new extreme in that direction (higher high / lower
- * low).</li>
+ * <li><b>回抽比例</b>：最新波动的幅度除以最近一次反向波动的幅度。</li>
+ * <li><b>扩展值</b>：最新波动的振幅除以最近一次相同方向的前一波波动的振幅，但仅当最新波动在该方向上创下新的极端值时（即更高的高点/更低的最低点）进行计算。</li>
  * </ul>
  *
  * <p>
- * Use this indicator when you need a lightweight, per-bar Fibonacci ratio
- * signal for validation, confluence checks, or chart annotation. For
- * multi-scenario ratio scoring, use {@link ElliottScenarioGenerator} or
- * {@link ElliottFibonacciValidator}.
+ * 在需要轻量级、每根 K 线对应的斐波那契比率信号以用于验证、一致性检查或图表注释时，可以使用此指标。对于多场景的比率评分，请使用
+ * {@link ElliottScenarioGenerator} 或 {@link ElliottFibonacciValidator}。
  *
  * @since 0.22.0
  */
@@ -41,9 +34,9 @@ public class ElliottRatioIndicator extends CachedIndicator<ElliottRatio> {
     private final ElliottSwingIndicator swingIndicator;
 
     /**
-     * Creates a ratio indicator backed by the provided swing detector.
+     * 基于提供的波动检测器，创建一个比率指标。
      *
-     * @param swingIndicator source of alternating swings
+     * @param swingIndicator 交替波动的来源
      * @since 0.22.0
      */
     public ElliottRatioIndicator(final ElliottSwingIndicator swingIndicator) {
@@ -149,7 +142,7 @@ public class ElliottRatioIndicator extends CachedIndicator<ElliottRatio> {
     }
 
     /**
-     * @return underlying swing indicator used for ratio calculation
+     * @return 用于比率计算的底层波段指标
      * @since 0.22.0
      */
     public ElliottSwingIndicator getSwingIndicator() {
@@ -161,14 +154,12 @@ public class ElliottRatioIndicator extends CachedIndicator<ElliottRatio> {
     }
 
     /**
-     * Convenience helper to check whether the latest ratio sits within the provided
-     * tolerance of a target level.
+     * 一个便捷的工具，用于检查最新的比率是否处于目标水平所设定的容忍区间之内。
      *
-     * @param index     current bar index
-     * @param target    target Fibonacci level
-     * @param tolerance symmetric absolute tolerance around the level
-     * @return {@code true} when the absolute ratio difference is smaller than or
-     *         equal to {@code tolerance}
+     * @param index     当前 K 线索引
+     * @param target    目标斐波那契水平
+     * @param tolerance 该水平线周围的对称绝对容忍度
+     * @return 当绝对比率差异小于或等于 {@code tolerance} 时，使用 {@code true}。
      * @since 0.22.0
      */
     public boolean isNearLevel(final int index, final Num target, final Num tolerance) {

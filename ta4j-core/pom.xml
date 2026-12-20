@@ -12,13 +12,13 @@
     <description>ta4j is a Java library providing a simple API for technical analysis.</description>
 
     <properties>
-        <!-- Coverage ratchet: current floor; raise as coverage improves, never lower. -->
+        <!-- 覆盖率调整：当前最低限度；随着覆盖率的提高而提高，永远不会降低。 -->
         <ta4j.jacoco.branch.minimum>0.75</ta4j.jacoco.branch.minimum>
     </properties>
 
     <dependencies>
 
-        <!-- Logging facade -->
+        <!-- 日志记录接口 -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
@@ -35,7 +35,7 @@
             <version>${gson.version}</version>
         </dependency>
 
-        <!-- Test dependencies -->
+        <!-- 测试依赖关系 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -72,7 +72,7 @@
     </dependencies>
     <build>
         <plugins>
-            <!-- Override parent: header lives in parent dir (avoids CWD dependency when building from workspace root) -->
+            <!-- 覆盖父级：标题位于父目录中（在从工作区根目录构建时避免CWD依赖） -->
             <plugin>
                 <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>
@@ -134,7 +134,7 @@
                 </configuration>
             </plugin>
             <plugin>
-                <!-- Test-plane Elliott research launcher; see README "Run Elliott research recipes". -->
+                <!-- 测试平面艾略特研究启动器；请参阅README中的“运行艾略特研究脚本”。 -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <configuration>

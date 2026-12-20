@@ -99,7 +99,7 @@ public class StochasticRSIIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void testStochasticRSIWithClearMinMax() {
-        // Test data: RSI values will be [100, 0, 100, 0] over 3-period
+        // 测试数据：3 个周期内的 RSI 值将呈现[100, 0, 100, 0]
         data = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10, 15, 10, 15, 10, 15, 10).build();
         var subject = new StochasticRSIIndicator(data, 3);
 
@@ -112,8 +112,7 @@ public class StochasticRSIIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void testStochasticRSIWithEqualMinMax() {
-        // Test data: RSI values become [100, 100, 100] over 3 periods. The
-        // stable flat range is neutral, while its warm-up values remain NaN.
+        // 测试数据：RSI 值在 3 个周期内均保持在[100, 100, 100]。稳定的平稳区间属于中性区间，而其上升过程中的数值则保持在 NaN。
         data = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10, 20, 20, 20, 20, 20).build();
         var subject = new StochasticRSIIndicator(data, 3);
 
@@ -148,13 +147,10 @@ public class StochasticRSIIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void recomputesAfterSeriesHeadAdvances() {
-        // Alternating closes put the RSI into a short exact-equality run once
-        // the flat stretch begins: the zero-range carry chain seeds the band
-        // with a value computed before the advance. After the head advance,
-        // the substituted below-begin RSI reads make the rebaseline window
-        // exactly flat, so the base case returns zero and the whole carry
-        // chain must be rebuilt. A surviving band would keep returning the
-        // pre-advance carried value.
+        // 当价格走势开始呈现平坦状态时，交替形态会使 RSI
+        // 进入短期精确相等区间。零区间的延续过程会在价格上升之前就为该区间设定一个数值。在价格上升之后，低于起始点的 RSI
+        // 值会使反弹区间完全平坦，因此基本情况会回到零，整个延续过程也会如此。
+        // 链条必须重新构建。存活下来的部分会持续返还预先垫付的价值。
         final var closes = new double[30];
         for (int i = 0; i < 8; i++) {
             closes[i] = 10 + (i % 2);

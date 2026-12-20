@@ -15,19 +15,16 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Volatility of volatility: the population standard deviation of short-window
- * realized volatility over a longer trailing window.
+ * 波动率的波动率：短期窗口下实现的波动率在更长的后延窗口中的总体标准差。
  *
  * <pre>
  * value[i] = stdev(RV_volatility[i - barCount + 1 .. i])
  * </pre>
  *
  * <p>
- * It rises when volatility itself becomes unstable, a companion to
- * {@link VolatilityExpansionIndicator}. The defaults are a 10-bar realized
- * volatility and a 60-bar standard deviation. Values are {@code NaN} during
- * warm-up ({@code volatilityBarCount + barCount - 1} bars) and when the window
- * holds an undefined volatility. Each bar costs O(1) for sequential reads.
+ * 当波动率本身变得不稳定时，该指标会上升，这是 {@link VolatilityExpansionIndicator} 的伴随指标。默认情况下，使用 10
+ * 根 K 线表示实现的波动率和 60 根 K 线表示标准差。在升温阶段（{@code volatilityBarCount + barCount - 1}
+ * 根 K 线），以及窗口内波动率未定义时，这些数值为 {@code NaN}。每根 K 线在连续读取时成本为O(1)。
  *
  * @since 0.30.2
  */
@@ -41,10 +38,9 @@ public class VolatilityOfVolatilityIndicator extends CachedIndicator<Num> {
     private final transient StandardDeviationIndicator volatilityDeviation;
 
     /**
-     * Creates volatility of 10-bar realized volatility over 60 bars of close
-     * prices.
+     * 在 60 个收盘价中，产生 10 根 K 线实现波动率的数据。
      *
-     * @param series bar series
+     * @param series K 线序列
      * @since 0.30.2
      */
     public VolatilityOfVolatilityIndicator(BarSeries series) {
@@ -53,11 +49,11 @@ public class VolatilityOfVolatilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates volatility of volatility of a price indicator.
+     * 产生价格指标的波动率。
      *
-     * @param priceIndicator     positive price source
-     * @param volatilityBarCount realized-volatility window (at least 1)
-     * @param barCount           standard-deviation window (at least 2)
+     * @param priceIndicator     正向价格来源
+     * @param volatilityBarCount 实现波动窗口（至少 1）
+     * @param barCount           标准偏差窗口（至少 2）
      * @since 0.30.2
      */
     public VolatilityOfVolatilityIndicator(Indicator<Num> priceIndicator, int volatilityBarCount, int barCount) {
@@ -95,7 +91,7 @@ public class VolatilityOfVolatilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the price source
+     * @return 价格来源
      * @since 0.30.2
      */
     public Indicator<Num> getPriceIndicator() {
@@ -103,7 +99,7 @@ public class VolatilityOfVolatilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the realized-volatility window
+     * @return 实际波动率窗口
      * @since 0.30.2
      */
     public int getVolatilityBarCount() {
@@ -111,7 +107,7 @@ public class VolatilityOfVolatilityIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the standard-deviation window
+     * @return 标准差窗口
      * @since 0.30.2
      */
     public int getBarCount() {

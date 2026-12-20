@@ -38,42 +38,31 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Runs Elliott Wave one-shot analysis, optionally validating scenarios across
- * neighboring degrees.
+ * 执行艾略特波浪的一次性分析，可选择在相邻级别之间验证不同情景。
  *
  * <p>
- * This is the analysis entry point for workflows where you want a complete,
- * end-to-end snapshot (swings, channel, scenarios, confidence breakdowns, trend
- * bias) rather than per-bar indicator outputs.
+ * 这是用于工作流的分析入口点，在这里您希望获得一个完整的端到端快照（包括波动、通道、情景分析、置信度分解以及趋势偏好），而不是每根 K 线指标输出。
  *
  * <p>
- * For minute and other low-duration live series, apply
- * {@link ElliottLogicProfile#INTRADAY_LIVE}. That profile uses causal
- * ATR-scaled swing detection and exposes the optional forming terminal wave
- * separately via {@link ElliottAnalysisResult#waveCount()}. The forming swing
- * is included by default for compatibility and live charting; trading rules can
- * select confirmed pivots only with
- * {@link Builder#includeProvisionalTerminalSwing(boolean)}.
+ * 对于分钟级及其他低持续时间的实时数据，应用 {@link ElliottLogicProfile#INTRADAY_LIVE}。 该图表使用了因果性
+ * ATR 缩放的波段检测，并通过 {@link ElliottAnalysisResult#waveCount()} 单独显示可选的形成终端波。
+ * 为了兼容性和实时图表显示，默认包含了形成波段线；交易规则仅能选择已确认的枢轴点，需使用
+ * {@link Builder#includeProvisionalTerminalSwing(boolean)} 标识。
  *
  * <p>
- * If configured with supporting degrees ({@link Builder#higherDegrees(int)} and
- * {@link Builder#lowerDegrees(int)}), the analysis re-ranks the base-degree
- * {@link ElliottScenarioSet} by blending base confidence, structural breadth,
- * and compatibility against the best matching scenarios in the supporting
- * degrees.
+ * 如果配置了支持度（{@link Builder#higherDegrees(int)} 和
+ * {@link Builder#lowerDegrees(int)}），该分析会通过结合基础置信度、结构宽度以及与支持度中最佳匹配场景的兼容性，对基础度
+ * {@link ElliottScenarioSet} 进行重新排序。
  *
  * <p>
- * For indicator-style access (rules/strategies and chart overlays), use
- * {@link ElliottWaveFacade}.
+ * 如需以指标形式查看（规则/策略和图表叠加），请使用 {@link ElliottWaveFacade}。
  *
  * <p>
- * "Multi-timeframe" behavior is achieved by:
+ * “多时间周期”行为通过以下方式实现：
  * <ul>
- * <li>Running each degree on a potentially different series slice (lookback
- * window) via {@link SeriesSelector}.</li>
- * <li>Optionally providing a custom {@link AnalysisRunner} that works on
- * resampled/aggregated series (for example using
- * {@code BarSeriesUtils.aggregateBars(...)}) before analysis.</li>
+ * <li>通过 {@link SeriesSelector} 在每个可能不同的序列切片（回溯窗口）上运行每个度数。</li>
+ * <li>在分析之前，可选提供一个适用于重新采样/聚合序列的自定义 {@link AnalysisRunner}（例如使用
+ * {@code BarSeriesUtils.aggregateBars(...)}）。</li>
  * </ul>
  *
  * @since 0.22.4
@@ -85,12 +74,10 @@ public final class ElliottWaveAnalysisRunner {
     private static final int DEFAULT_SLOW_FRACTAL_WINDOW = 8;
 
     /**
-     * Default scenario window.
+     * 默认场景窗口。
      *
      * <p>
-     * {@code 0} means the runner forwards the full processed swing history into
-     * scenario generation so decomposition search can operate on broader structures
-     * by default.
+     * {@code 0} 表示运行器将完整的处理过的交易历史记录转发到场景生成模块，从而让分解搜索能够在更广泛的结构上进行操作。
      */
     private static final int DEFAULT_SCENARIO_SWING_WINDOW = 0;
     private static final int BROAD_HISTORY_FILTER_BAR_THRESHOLD = 250;
@@ -143,8 +130,7 @@ public final class ElliottWaveAnalysisRunner {
     private final boolean usesDefaultSwingDetector;
     private final ElliottLogicProfile logicProfile;
 
-    // Built-in single-degree analysis pipeline configuration (used by default
-    // runner only).
+    // 内置单度分析流程配置（仅由默认运行器使用）。
     private final SwingDetector swingDetector;
     private final SwingFilter swingFilter;
     private final Function<NumFactory, ConfidenceModel> confidenceModelFactory;
@@ -197,9 +183,9 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Creates a new builder.
+     * 创建一个新的构建器
      *
-     * @return builder
+     * @return 构建器
      * @since 0.22.4
      */
     public static Builder builder() {
@@ -207,9 +193,9 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Creates a new analysis runner with the same effective configuration.
+     * 使用相同的有效配置创建一个新的分析运行程序。
      *
-     * @return independent runner copy
+     * @return 独立的运行副本
      * @since 0.22.9
      */
     public ElliottWaveAnalysisRunner copy() {
@@ -238,16 +224,14 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Runs analysis on the supplied series.
+     * 对提供的序列进行运行分析。
      *
      * <p>
-     * The result always contains the base-degree analysis and scenario ranking. If
-     * {@link Builder#higherDegrees(int)} or {@link Builder#lowerDegrees(int)} are
-     * configured to positive values, supporting degree analyses are included and
-     * used to re-rank base-degree scenarios.
+     * 结果中始终包含基础度分析和情景排名。如果 {@link Builder#higherDegrees(int)} 或
+     * {@link Builder#lowerDegrees(int)} 被配置为正值，则会包含支持度分析，并用于重新对基础度情景进行排名。
      *
-     * @param series root series
-     * @return analysis result
+     * @param series 根序列
+     * @return 分析结果
      * @since 0.22.4
      */
     public ElliottWaveAnalysisResult analyze(final BarSeries series) {
@@ -311,26 +295,19 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Runs analysis on an anchor-bounded window and rebases the result back to the
-     * original series indices.
+     * 在限价窗口上进行分析，并将结果重新定位到原始序列索引。
      *
      * <p>
-     * This is useful for truth-set validation and segment-level studies where the
-     * caller knows the intended start/end anchors and wants the core runner to work
-     * on that bounded history directly rather than on a longer prefix.
+     * 这对于真理集验证和片段级研究非常有用，在这些研究中，调用者知道预期的开始/结束时间点，并希望核心运行器直接在该有限的历史数据上工作，而不是在更长的前缀上工作。
      *
      * <p>
-     * When the built-in default runner finds a plausible scenario that starts or
-     * ends just inside the requested span, the returned base-degree scenarios are
-     * snapped to the requested window boundaries. This reduces left-edge and
-     * right-edge instability in anchored research workflows without affecting the
-     * full-series {@link #analyze(BarSeries)} path.
+     * 当内置的默认执行器发现一个合理的场景，该场景的开始或结束时间正好在请求的跨度范围内时，返回的基础度场景会被调整到请求的窗口边界。这减少了锚定研究工作流中的左边缘和右边缘的不稳定性，而不会影响完整的
+     * {@link #analyze(BarSeries)} 路径。
      *
-     * @param series     root series
-     * @param startIndex inclusive window start index in the root series
-     * @param endIndex   inclusive window end index in the root series
-     * @return analysis result with all swings and scenarios rebased to the original
-     *         series indices
+     * @param series     根序列
+     * @param startIndex 根序列中的包含性窗口起始索引
+     * @param endIndex   根序列中的包含性窗口结束索引
+     * @return 将所有波动和情景分析结果重新基于原始系列指数进行呈现。
      * @since 0.22.4
      */
     public ElliottWaveAnalysisResult analyzeWindow(final BarSeries series, final int startIndex, final int endIndex) {
@@ -357,30 +334,25 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Selects the preferred anchored-window scenario for a target template and also
-     * reports whether that selection satisfied the configured acceptance gate.
+     * 选择目标模板中首选的锚定窗口场景，并报告该选择是否满足已配置的接受条件。
      *
      * <p>
-     * This keeps anchored-window acceptance and fallback selection inside the core
-     * runner so callers do not need to reimplement window ranking or acceptance
-     * threshold logic on top of {@link ElliottWaveAnalysisResult}.
+     * 这将窗口接受和回退选择的功能固定在核心运行器中，因此调用者无需在 {@link ElliottWaveAnalysisResult}
+     * 的基础上重新实现窗口排序或接受阈值逻辑。
      *
-     * @param series                root series
-     * @param startIndex            inclusive window start index in the root series
-     * @param endIndex              inclusive window end index in the root series
-     * @param scenarioType          required scenario family
-     * @param terminalPhase         required terminal phase
-     * @param waveCount             required wave count
-     * @param bullishDirection      required direction; {@code null} skips direction
-     *                              filtering
-     * @param maxAnchorDriftBars    soft anchor tolerance used during ranking and
-     *                              acceptance
-     * @param minimumFitScore       minimum blended fit score
-     * @param minimumRuleScore      minimum rule-quality score
-     * @param minimumStartAlignment minimum allowed start alignment
-     * @param minimumEndAlignment   minimum allowed end alignment
-     * @return selected anchored-window scenario plus its accepted/fallback status,
-     *         if any scenario matched
+     * @param series                根序列
+     * @param startIndex            根序列中的包含性窗口起始索引
+     * @param endIndex              根序列中的包含性窗口结束索引
+     * @param scenarioType          所需的场景族
+     * @param terminalPhase         所需的终端阶段
+     * @param waveCount             所需的波形数量
+     * @param bullishDirection      所需的方向；{@code null} 跳过方向过滤
+     * @param maxAnchorDriftBars    在排名和接受过程中使用的软锚点容忍度
+     * @param minimumFitScore       最小混合拟合得分
+     * @param minimumRuleScore      最低规则质量得分
+     * @param minimumStartAlignment 允许的最小起始对齐方式
+     * @param minimumEndAlignment   允许的最小结束对齐方式
+     * @return 如果某个场景与所选的锚定窗口场景匹配，则显示该场景及其已接受的/回退状态。
      * @since 0.22.4
      */
     public Optional<AnchoredWindowSelection> selectAcceptedOrFallbackBaseScenarioForWindow(final BarSeries series,
@@ -399,28 +371,23 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Selects the best accepted terminal leg for an anchored window, falling back
-     * to the strongest matching scenario when the acceptance gate is missed.
+     * 选择最佳可接受的终端阶段，适用于锚定窗口的情况，当接受门槛被错过时，会回落到最匹配的强场景。
      *
      * <p>
-     * This is the semantic convenience entry point for completed macro-leg fitting.
-     * Bullish windows map to a five-wave impulse ending in
-     * {@link ElliottPhase#WAVE5}. Bearish windows map to a three-wave corrective
-     * path ending in {@link ElliottPhase#CORRECTIVE_C}.
+     * 这是已完成宏观拟合的语义便捷性入口点。 看涨窗口对应于以 {@link ElliottPhase#WAVE5} 结束的五波上涨行情。看跌窗口对应于以
+     * {@link ElliottPhase#CORRECTIVE_C} 结束的三波下跌行情。
      *
-     * @param series                root series
-     * @param startIndex            inclusive window start index in the root series
-     * @param endIndex              inclusive window end index in the root series
-     * @param bullish               {@code true} for bullish impulse legs,
-     *                              {@code false} for bearish corrective legs
-     * @param maxAnchorDriftBars    soft anchor tolerance used during ranking and
-     *                              acceptance
-     * @param minimumFitScore       minimum blended fit score
-     * @param minimumRuleScore      minimum rule-quality score
-     * @param minimumStartAlignment minimum allowed start alignment
-     * @param minimumEndAlignment   minimum allowed end alignment
-     * @return selected anchored terminal-leg scenario plus its accepted/fallback
-     *         status, if any scenario matched
+     * @param series                根序列
+     * @param startIndex            根序列中的包含性窗口起始索引
+     * @param endIndex              根序列中的包含性窗口结束索引
+     * @param bullish               对于看涨的上涨趋势，{@code true}
+     *                              代表上涨趋势的起始阶段；对于看跌的回调阶段，{@code false} 代表回调阶段的起始点。
+     * @param maxAnchorDriftBars    在排名和接受过程中使用的软锚点容忍度
+     * @param minimumFitScore       最小混合拟合得分
+     * @param minimumRuleScore      最低规则质量得分
+     * @param minimumStartAlignment 允许的最小起始对齐方式
+     * @param minimumEndAlignment   允许的最小结束对齐方式
+     * @return 如果任何情景与所选的锚定终端腿情景匹配，则显示该情景及其已接受的/回退状态。
      * @since 0.22.4
      */
     public Optional<AnchoredWindowSelection> selectAcceptedOrFallbackTerminalLegForWindow(final BarSeries series,
@@ -437,18 +404,14 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Discovers and ranks the current bullish cycle directly from the supplied
-     * series.
+     * 直接从提供的序列中识别并排序当前的牛市周期。
      *
      * <p>
-     * The runner uses its processed swing map to seed plausible cycle lows, then
-     * analyzes anchored windows ending at the live right edge to rank bullish
-     * {@code 1-5} progressions. This keeps live current-cycle fitting on the same
-     * core path as anchored historical window fitting instead of leaving that logic
-     * in example-layer code.
+     * 该算法使用其处理过的波段图来预测可能的周期低点，然后分析以实时右边缘为终点的锚定窗口，以判断看涨的 {@code 1-5}
+     * 走势。这样，实时当前周期与锚定历史窗口的拟合就能保持在同一核心路径上，而不是将这种逻辑放在示例层代码中。
      *
-     * @param series series to analyze
-     * @return ranked current-cycle assessment
+     * @param series 需要分析的系列
+     * @return 当前周期的排名评估
      * @since 0.22.4
      */
     public ElliottWaveAnalysisResult.CurrentCycleAssessment analyzeCurrentCycle(final BarSeries series) {
@@ -544,17 +507,14 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Discovers the strongest completed historical macro structure directly from
-     * the supplied series.
+     * 从提供的序列中直接发现最强大的已完成的历史宏观结构。
      *
      * <p>
-     * This is the historical counterpart to
-     * {@link #analyzeCurrentCycle(BarSeries)}. It reuses the runner's macro pivot
-     * graph, completed-leg fitting, and bounded canonical search to emit ordered
-     * completed bullish and bearish macro legs plus paired completed cycles.
+     * 这是 {@link #analyzeCurrentCycle(BarSeries)}
+     * 的历史对应版本。它重用了跑腿者的宏枢轴图、已完成线段拟合以及有界规范搜索功能，从而能够发出有序的看涨和看跌宏线段，以及成对的已完成周期。
      *
-     * @param series series to analyze
-     * @return completed historical structure selected by the canonical search
+     * @param series 需要分析的系列
+     * @return 通过规范搜索选定的已完成的历史结构。
      * @since 0.22.4
      */
     public ElliottWaveAnalysisResult.HistoricalStructureAssessment analyzeHistoricalStructure(final BarSeries series) {
@@ -584,18 +544,15 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Promotes the processed swing sequence for one analysis snapshot into a
-     * reusable pivot graph.
+     * 将处理过的波段序列从一个分析快照提升为可复用的枢轴图。
      *
      * <p>
-     * The graph keeps pivot direction, bar index, timestamp, price, degree
-     * provenance, and the runner's configured fractal confirmation span so later
-     * macro-structure search can consume pivot-level data without reconstructing it
-     * ad hoc from swings.
+     * 该图表保留了转折点方向、K
+     * 线索引、时间戳、价格、来源程度以及指标配置的递归确认范围，这样在后续的宏观结构搜索中就可以使用转折点级别的数据，而无需从波动中重新构建数据。
      *
-     * @param series   root series that supplied the timestamps
-     * @param analysis analysis snapshot whose processed swings seed the graph
-     * @return reusable macro pivot graph for the processed swing path
+     * @param series   提供时间戳的基准序列。
+     * @param analysis 分析快照，其处理后的波动为图表提供基础
+     * @return 可重复使用的宏观转折点图表，用于描述处理后的波动路径
      * @since 0.22.4
      */
     MacroPivotGraph buildMacroPivotGraph(final BarSeries series, final ElliottAnalysisResult analysis) {
@@ -655,17 +612,13 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Searches for the strongest alternating macro path through a bounded
-     * candidate-leg set.
+     * 寻找通过有界候选子序列集合的最强交替宏观路径。
      *
      * <p>
-     * This is the first global search primitive for the canonical single-engine
-     * effort. It uses beam search over alternating bullish and bearish legs,
-     * combines local fit with continuity/coherence bonuses, and keeps only a small
-     * bounded frontier at each expansion step.
+     * 这是针对标准单引擎算法的首个全球搜索原语。它采用束搜索技术，在交替的上涨和下跌阶段进行搜索，结合局部拟合与连续性/一致性奖励机制，并在每次扩展步骤中仅保留一个有限的小边界区域。
      *
-     * @param candidates candidate legs sorted or unsorted
-     * @return best alternating canonical path, if any candidate survives
+     * @param candidates 候选股排序或无序排列
+     * @return 如果存在最佳交替规范路径，则保留该路径
      * @since 0.22.4
      */
     Optional<CanonicalStructurePath> searchCanonicalStructure(final List<CanonicalLegCandidate> candidates) {
@@ -1397,12 +1350,11 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Runs the built-in single-degree pipeline with default noise filtering and
-     * swing compression parameters scaled to the requested degree.
+     * 运行内置的单度管道，使用默认的噪声过滤和波段压缩参数，这些参数已根据要求的度进行了缩放。
      *
-     * @param series series to analyze
-     * @param degree degree to analyze
-     * @return one-degree Elliott analysis snapshot
+     * @param series 需要分析的系列
+     * @param degree 需要分析的等级
+     * @return 一阶艾略特分析快照
      */
     private ElliottAnalysisResult runDefaultAnalysis(final BarSeries series, final ElliottDegree degree) {
         return runDefaultAnalysis(series, degree, internalScenarioBudget(series));
@@ -1449,16 +1401,13 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Builds the default hierarchical swing detector used by the runner when no
-     * custom detector is supplied.
+     * 当没有提供自定义检测器时，此检测器用于构建默认的层次化波段检测器。
      *
      * <p>
-     * The detector blends volatility-sensitive ZigZag pivots with fast and slow
-     * fractal confirmations so macro structures are less likely to disappear into
-     * short-term noise.
+     * 该检测器将波动率敏感的 ZigZag 枢轴点与快速和慢速的分形确认相结合，因此宏观结构不太可能因短期波动而消失。
      *
-     * @param baseDegree configured runner base degree
-     * @return hierarchical detector composed from existing detector primitives
+     * @param baseDegree 配置的运行基础等级
+     * @return 由现有检测器原语组成的分层检测器
      */
     static SwingDetector defaultHierarchicalSwingDetector(final ElliottDegree baseDegree) {
         return defaultHierarchicalSwingDetector(baseDegree, DEFAULT_FAST_FRACTAL_WINDOW);
@@ -1489,15 +1438,14 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Executes the core one-degree flow: detect swings, apply optional filtering
-     * and compression, build scenarios, and compute confidence breakdowns.
+     * 执行核心的一度流程：检测波动，应用可选的过滤和压缩操作，构建场景，并计算置信度分解。
      *
-     * @param series     input series
-     * @param degree     analysis degree
-     * @param detector   swing detector
-     * @param filter     optional swing filter
-     * @param compressor optional swing compressor
-     * @return one-degree Elliott analysis snapshot
+     * @param series     输入序列
+     * @param degree     分析程度
+     * @param detector   波段检测器
+     * @param filter     可选波动过滤器
+     * @param compressor 可选的波段压缩器
+     * @return 一阶艾略特分析快照
      */
     private ElliottAnalysisResult runSingleDegreePipeline(final BarSeries series, final ElliottDegree degree,
             final SwingDetector detector, final SwingFilter filter, final ElliottSwingCompressor compressor,
@@ -1674,23 +1622,19 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Fits a partial local leg inside an anchored window.
+     * 将部分局部阶段纳入锚定窗口中。
      *
      * <p>
-     * Bullish phases map to impulse progressions {@code 1..5}. Bearish phases map
-     * to corrective progressions {@code A..C}. This keeps partial-window scoring on
-     * the same core fitter path used by live current-cycle inference.
+     * 看涨阶段对应于冲动型走势，用 {@code 1..5} 表示；看跌阶段对应于修正型走势，用 {@code A..C}
+     * 表示。这种处理方式使得部分窗口的评分能够保持与实时周期推理所使用的基本模型路径一致。
      *
-     * @param series     root series
-     * @param analysis   precomputed anchored-window analysis
-     * @param startIndex inclusive window start index in the root series
-     * @param endIndex   inclusive window end index in the root series
-     * @param bullish    {@code true} for bullish impulse progressions,
-     *                   {@code false} for bearish corrective progressions
-     * @param phase      bullish phase {@code 1..5} or bearish corrective phase
-     *                   {@code 1..3}
-     * @return normalized partial-leg assessment, if the requested family fits the
-     *         window
+     * @param series     根序列
+     * @param analysis   预计算的锚定窗口分析
+     * @param startIndex 根序列中的包含性窗口起始索引
+     * @param endIndex   根序列中的包含性窗口结束索引
+     * @param bullish    {@code true} 表示看涨的上升通道，{@code false} 表示看跌的下降通道
+     * @param phase      看涨阶段 {@code 1..5} 或看跌修正阶段 {@code 1..3}
+     * @return 标准化的部分交易评估，如果要求的家庭符合该窗口条件
      */
     Optional<ElliottWaveAnalysisResult.CurrentPhaseAssessment> fitPartialLegForWindow(final BarSeries series,
             final ElliottWaveAnalysisResult analysis, final int startIndex, final int endIndex, final boolean bullish,
@@ -2353,12 +2297,11 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Produces ranked base-degree scenario assessments by blending base confidence
-     * with cross-degree compatibility.
+     * 通过结合基础置信度与跨度兼容性，生成排名后的基础度场景评估。
      *
-     * @param baseResult base-degree result
-     * @param analyses   all degree snapshots, including supporting degrees
-     * @return ranked scenario assessments (highest composite score first)
+     * @param baseResult 基础度结果
+     * @param analyses   包括支持度在内的所有度快照
+     * @return 按综合得分排序的情景评估（从高到低排列）
      */
     private List<ElliottWaveAnalysisResult.BaseScenarioAssessment> scoreBaseScenarios(
             final ElliottAnalysisResult baseResult, final List<ElliottWaveAnalysisResult.DegreeAnalysis> analyses) {
@@ -2522,13 +2465,12 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Aggregates compatibility against supporting-degree best matches. Each
-     * supporting degree contributes proportionally to its history fit score.
+     * 汇总与支持度最佳匹配项的兼容性。每个支持度根据其历史拟合得分的比例进行贡献。
      *
-     * @param baseScenario base-degree scenario to score
-     * @param analyses     per-degree analyses
-     * @param matchesOut   collector for best supporting matches
-     * @return normalized cross-degree score in {@code [0.0, 1.0]}
+     * @param baseScenario 评分的基础等级场景
+     * @param analyses     每度分析
+     * @param matchesOut   最佳支持性匹配者
+     * @return 以 {@code [0.0, 1.0]} 为单位的归一化交叉度评分
      */
     private double crossDegreeScore(final ElliottScenario baseScenario,
             final List<ElliottWaveAnalysisResult.DegreeAnalysis> analyses,
@@ -2571,14 +2513,13 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Finds the most compatible supporting scenario for the provided base scenario.
-     * The selection criterion is weighted compatibility
-     * ({@code compatibility * supportingConfidence}).
+     * 找出与给定基础情景最匹配的支撑情景。
+     * 选择分析指标是加权兼容性（{@code compatibility * supportingConfidence}）。
      *
-     * @param baseScenario     base-degree scenario
-     * @param candidates       candidate supporting scenarios
-     * @param supportingDegree degree of the supporting scenarios
-     * @return best match, or {@code null} when no valid candidate exists
+     * @param baseScenario     基础度情景
+     * @param candidates       支持的候选情景
+     * @param supportingDegree 支持场景的等级
+     * @return 最佳匹配，或者当没有有效的候选者时显示为 {@code null}
      */
     private Match bestMatch(final ElliottScenario baseScenario, final List<ElliottScenario> candidates,
             final ElliottDegree supportingDegree) {
@@ -2598,14 +2539,13 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Computes scenario compatibility for a base/supporting pair by blending
-     * directional, structural, and invalidation consistency.
+     * 通过结合方向性、结构性和无效性的一致性，计算基础/支撑对的情景兼容性。
      *
-     * @param baseScenario       base-degree scenario
-     * @param supportingScenario supporting-degree scenario
-     * @param base               base degree
-     * @param supporting         supporting degree
-     * @return compatibility score in {@code [0.0, 1.0]}
+     * @param baseScenario       基础度情景
+     * @param supportingScenario 支持度场景
+     * @param base               基础度
+     * @param supporting         支持程度
+     * @return {@code [0.0, 1.0]} 中的兼容性得分
      */
     private double compatibilityScore(final ElliottScenario baseScenario, final ElliottScenario supportingScenario,
             final ElliottDegree base, final ElliottDegree supporting) {
@@ -2629,11 +2569,11 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Scores directional agreement between base and supporting scenarios.
+     * 基础场景与支持场景之间的方向一致性得分。
      *
-     * @param baseScenario       base scenario
-     * @param supportingScenario supporting scenario
-     * @return directional compatibility score in {@code [0.0, 1.0]}
+     * @param baseScenario       基础情景
+     * @param supportingScenario 支持性场景
+     * @return {@code [0.0, 1.0]} 中的方向兼容性得分
      */
     private double directionCompatibility(final ElliottScenario baseScenario,
             final ElliottScenario supportingScenario) {
@@ -2654,11 +2594,11 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Scores structural agreement (impulse/corrective family) between scenarios.
+     * 在不同情景之间寻找结构上的一致性（冲动/纠正性关系）。
      *
-     * @param baseScenario       base scenario
-     * @param supportingScenario supporting scenario
-     * @return structure compatibility score in {@code [0.0, 1.0]}
+     * @param baseScenario       基础情景
+     * @param supportingScenario 支持性场景
+     * @return 结构兼容性评分在 {@code [0.0, 1.0]} 中
      */
     private double structureCompatibility(final ElliottScenario baseScenario,
             final ElliottScenario supportingScenario) {
@@ -2684,14 +2624,12 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Scores invalidation-level compatibility using degree relation semantics:
-     * higher degrees should generally be looser; lower degrees should generally be
-     * tighter.
+     * 使用度关系语义判断无效级别的兼容性： 较高级别的仓位通常应该较为宽松；较低级别的仓位通常应该较为严格。
      *
-     * @param baseScenario       base scenario
-     * @param supportingScenario supporting scenario
-     * @param relation           relationship of supporting degree to base degree
-     * @return invalidation compatibility score in {@code [0.0, 1.0]}
+     * @param baseScenario       基础情景
+     * @param supportingScenario 支持性场景
+     * @param relation           支持度与基础度之间的关系
+     * @return {@code [0.0, 1.0]} 中的无效性兼容性得分
      */
     private double invalidationCompatibility(final ElliottScenario baseScenario,
             final ElliottScenario supportingScenario, final DegreeRelation relation) {
@@ -2728,14 +2666,14 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Safely computes {@link ElliottDegree#historyFitScore(Duration, int)} while
-     * collecting diagnostics in {@code notes}.
+     * 在 {@code notes} 阶段安全计算
+     * {@link ElliottDegree#historyFitScore(Duration, int)}，同时收集诊断信息。
      *
-     * @param degree      degree to evaluate
-     * @param barDuration duration per bar
-     * @param barCount    number of bars
-     * @param notes       collector for human-readable diagnostics
-     * @return history-fit score in {@code [0.0, 1.0]}
+     * @param degree      待评估的度
+     * @param barDuration 每根 K 线所持续的时间
+     * @param barCount    K 线数量。
+     * @param notes       用于人类可读诊断的收集器。
+     * @return 历史拟合得分在 {@code [0.0, 1.0]} 中
      */
     private double safeHistoryFitScore(final ElliottDegree degree, final Duration barDuration, final int barCount,
             final List<String> notes) {
@@ -2758,10 +2696,10 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Converts a {@link Num} score to a finite unit-interval double.
+     * 将 {@link Num} 分数转换为有限单位间隔的浮点数。
      *
-     * @param score numeric score
-     * @return clamped score in {@code [0.0, 1.0]}; invalid values return {@code 0}
+     * @param score 数字评分
+     * @return 在 {@code [0.0, 1.0]} 中的固定得分；无效值则返回 {@code 0}
      */
     private double safeScore(final Num score) {
         if (!Num.isValid(score)) {
@@ -2775,10 +2713,10 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Clamps a score to the unit interval and guards against NaN.
+     * 将得分限制在单位区间内，并防范 NaN。
      *
-     * @param value value to clamp
-     * @return clamped value in {@code [0.0, 1.0]}
+     * @param value 需要限制的数值。
+     * @return {@code [0.0, 1.0]} 中的锁定值
      */
     private static double clamp01(final double value) {
         if (Double.isNaN(value)) {
@@ -2973,12 +2911,10 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Core-selected anchored-window scenario plus whether it satisfied the
-     * configured acceptance gate.
+     * 选择核心锚定窗口场景，并判断其是否满足配置的接受门限。
      *
-     * @param assessment selected anchored-window assessment
-     * @param accepted   {@code true} when the selection passed the acceptance gate;
-     *                   {@code false} when it is the strongest fallback
+     * @param assessment 选定的锚定窗口评估
+     * @param accepted   当选择通过验收门限时，{@code true}； {@code false} 当它是最强的回落时
      * @since 0.22.4
      */
     public record AnchoredWindowSelection(ElliottWaveAnalysisResult.WindowScenarioAssessment assessment,
@@ -2990,11 +2926,11 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Reusable pivot graph derived from one processed swing path.
+     * 可重复使用的枢轴图，源自一个已处理的市场走势。
      *
-     * @param pivots        ordered pivot sequence
-     * @param higherDegrees configured fractal confirmation degrees above the base
-     * @param lowerDegrees  configured fractal confirmation degrees below the base
+     * @param pivots        有序的枢轴序列
+     * @param higherDegrees 配置的分形确认度高于基准值
+     * @param lowerDegrees  配置的分形确认度低于基准值
      * @since 0.22.4
      */
     record MacroPivotGraph(List<MacroPivot> pivots, int higherDegrees, int lowerDegrees) {
@@ -3009,14 +2945,13 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * One pivot in the reusable macro graph.
+     * 可重复使用的宏观图表中的一个枢轴点。
      *
-     * @param highPivot {@code true} when the pivot is a high, {@code false} when it
-     *                  is a low
-     * @param barIndex  bar index of the pivot in the root series
-     * @param time      bar timestamp in UTC
-     * @param price     pivot price
-     * @param degree    swing-degree provenance associated with this pivot
+     * @param highPivot {@code true} 当轴心处于高位时；{@code false} 当轴心处于低位时
+     * @param barIndex  根序列中折点的 K 线指标索引
+     * @param time      UTC 时间戳的 K 线
+     * @param price     支撑价
+     * @param degree    与此次轴心相关的波段度来源
      * @since 0.22.4
      */
     record MacroPivot(boolean highPivot, int barIndex, Instant time, Num price, ElliottDegree degree) {
@@ -3032,13 +2967,13 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * One candidate macro leg for bounded global search.
+     * 一个适用于有限全球搜索的候选宏观阶段
      *
-     * @param id              stable candidate id for diagnostics/tests
-     * @param startPivotIndex inclusive pivot index where the leg begins
-     * @param endPivotIndex   inclusive pivot index where the leg ends
-     * @param bullish         leg direction
-     * @param fitScore        local leg fit score in {@code [0,1]}
+     * @param id              用于诊断/测试的稳定候选者 ID
+     * @param startPivotIndex 包含性枢轴索引，其中分支开始于此
+     * @param endPivotIndex   包含性枢轴指数，其中分支的终点
+     * @param bullish         腿的方向
+     * @param fitScore        {@code [0,1]} 中的局部拟合得分
      * @since 0.22.4
      */
     record CanonicalLegCandidate(String id, int startPivotIndex, int endPivotIndex, boolean bullish, double fitScore,
@@ -3058,12 +2993,11 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Candidate completed macro cycle assembled from one bullish and one bearish
-     * canonical leg.
+     * 候选者完成的宏观周期由一条看涨交易段和一条看跌交易段组成。
      *
-     * @param bullishLeg promoted bullish leg candidate
-     * @param bearishLeg promoted bearish leg candidate
-     * @param score      aggregate macro-cycle promotion score
+     * @param bullishLeg 推动的看涨交易候选情景
+     * @param bearishLeg 推动的看跌交易候选情景
+     * @param score      聚合宏观周期促进得分
      * @since 0.22.4
      */
     record HistoricalCycleCandidate(CanonicalLegCandidate bullishLeg, CanonicalLegCandidate bearishLeg, double score) {
@@ -3196,10 +3130,10 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * One bounded global-search path through alternating candidate legs.
+     * 一条具有边界的全局搜索路径，通过交替的候选路径进行延伸。
      *
-     * @param legs  ordered alternating legs
-     * @param score aggregate coherence score
+     * @param legs  有序交替的环节
+     * @param score 聚合一致性得分
      * @since 0.22.4
      */
     record CanonicalStructurePath(List<CanonicalLegCandidate> legs, double score) {
@@ -3279,11 +3213,11 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Returns the most recent swings bounded by the configured scenario window.
+     * 返回由配置好的情景窗口限定的最近几次波动。
      *
-     * @param swings swing sequence
-     * @param window requested maximum window size
-     * @return bounded immutable swing list
+     * @param swings 波段序列
+     * @param window 请求的最大窗口大小
+     * @return 有限制的不可更改的波段列表
      */
     private static List<ElliottSwing> recentSwings(final List<ElliottSwing> swings, final int window) {
         if (swings == null || swings.isEmpty()) {
@@ -3296,13 +3230,12 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Builds a simple projected price channel from the most recent two rising and
-     * two falling swings.
+     * 从最近两次上涨和两次下跌的波动中，构建一个简单的预测价格通道。
      *
-     * @param numFactory numeric factory for arithmetic
-     * @param swings     candidate swings
-     * @param index      projection target index
-     * @return projected channel, or a NaN channel when projection is not possible
+     * @param numFactory 算术的数值工厂
+     * @param swings     候选波动
+     * @param index      投影目标索引
+     * @return 预测通道，或当无法预测时采用 NaN 通道。
      */
     private static ElliottChannel computeChannel(final NumFactory numFactory, final List<ElliottSwing> swings,
             final int index) {
@@ -3328,11 +3261,11 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Selects the latest two swings matching the requested direction.
+     * 选择与所需方向相匹配的最新两个波动。
      *
-     * @param swings swing sequence
-     * @param rising {@code true} for rising swings; {@code false} for falling
-     * @return up to two swings in chronological order
+     * @param swings 波段序列
+     * @param rising {@code true} 表示上涨趋势；{@code false} 表示下跌趋势
+     * @return 按时间顺序最多可调整两次
      */
     private static List<ElliottSwing> latestSwingsByDirection(final List<ElliottSwing> swings, final boolean rising) {
         List<ElliottSwing> filtered = new ArrayList<>(2);
@@ -3347,14 +3280,13 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Projects a pivot line at {@code index} using two swing endpoints.
+     * 使用两个波动终点在 {@code index} 处绘制转折点线
      *
-     * @param numFactory numeric factory for arithmetic
-     * @param older      older swing
-     * @param newer      newer swing
-     * @param index      target index for projection
-     * @return projected pivot line, or invalid when projection inputs are
-     *         insufficient
+     * @param numFactory 算术的数值工厂
+     * @param older      较旧的波动
+     * @param newer      较新的波动
+     * @param index      目标索引用于预测
+     * @return 投影枢轴线，或者当投影输入不足时无效
      */
     private static PivotLine projectLine(final NumFactory numFactory, final ElliottSwing older,
             final ElliottSwing newer, final int index) {
@@ -3379,21 +3311,21 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Lightweight projected line wrapper used for channel boundary calculations.
+     * 用于计算通道边界的轻量级投影线封装器。
      *
-     * @param value projected price value
+     * @param value 预测价格值
      */
     private record PivotLine(Num value) {
 
         /**
-         * @return invalid pivot line marker
+         * @return 无效的转折点标记
          */
         private static PivotLine invalid() {
             return new PivotLine(NaN);
         }
 
         /**
-         * @return {@code true} when the projected value is finite
+         * @return {@code true} 当预测值有限时
          */
         private boolean isValid() {
             return Num.isValid(value);
@@ -3401,13 +3333,12 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Builds the ordered degree list to analyze: higher degrees (outer to inner),
-     * base degree, then lower degrees (inner to outer).
+     * 构建有序度数列表以进行分析：从外到内的较高度数，基础度数，再到从内到外的较低度数。
      *
-     * @param base   base degree
-     * @param higher number of higher degrees to include
-     * @param lower  number of lower degrees to include
-     * @return ordered immutable degree list
+     * @param base   基础度
+     * @param higher 需要包含的更高阶度数
+     * @param lower  需要包含的低等级数量
+     * @return 排序的不变等级列表
      */
     private static List<ElliottDegree> degreesToAnalyze(final ElliottDegree base, final int higher, final int lower) {
         Objects.requireNonNull(base, "base");
@@ -3442,10 +3373,9 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Creates the default selector that trims each degree to its recommended
-     * maximum history window while preserving the latest bars.
+     * 创建默认选择器，该选择器将每个度数的历史窗口长度修剪到推荐的最大值，同时保留最新的 K 线数据。
      *
-     * @return default series selector
+     * @return 默认系列选择器
      */
     private static SeriesSelector<ElliottDegree> defaultSeriesSelector() {
         return (series, degree) -> {
@@ -3483,15 +3413,15 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Scales a base value by degree distance and clamps it to configured bounds.
+     * 通过度数距离对基础值进行缩放，并限制其在配置的边界内。
      *
-     * @param base            base degree
-     * @param target          target degree
-     * @param baseValue       value at the base degree
-     * @param factorPerDegree multiplicative factor per degree step
-     * @param minValue        lower clamp bound
-     * @param maxValue        upper clamp bound
-     * @return scaled and clamped value
+     * @param base            基础度
+     * @param target          目标程度
+     * @param baseValue       基础度的值
+     * @param factorPerDegree 每度步长的乘法因子
+     * @param minValue        较低的限制界限
+     * @param maxValue        较高的限制界限
+     * @return 缩放并限制后的值
      */
     private static double scale(final ElliottDegree base, final ElliottDegree target, final double baseValue,
             final double factorPerDegree, final double minValue, final double maxValue) {
@@ -3521,7 +3451,7 @@ public final class ElliottWaveAnalysisRunner {
     }
 
     /**
-     * Builder for {@link ElliottWaveAnalysisRunner}.
+     * {@link ElliottWaveAnalysisRunner} 的构建器
      *
      * @since 0.22.4
      */
@@ -3553,8 +3483,8 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * @param degree base degree that drives scenario ranking
-         * @return builder
+         * @param degree 驱动场景排名的基础程度
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder degree(final ElliottDegree degree) {
@@ -3563,8 +3493,8 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * @param higherDegrees number of higher degrees to include (0 for none)
-         * @return builder
+         * @param higherDegrees 要包含的更高阶模式的数量（0 表示无）
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder higherDegrees(final int higherDegrees) {
@@ -3577,8 +3507,8 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * @param lowerDegrees number of lower degrees to include (0 for none)
-         * @return builder
+         * @param lowerDegrees 要包含的较低度情景数量（0 表示无）
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder lowerDegrees(final int lowerDegrees) {
@@ -3591,8 +3521,8 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * @param seriesSelector series selector used per degree
-         * @return builder
+         * @param seriesSelector 每度使用的序列选择器
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder seriesSelector(final SeriesSelector<ElliottDegree> seriesSelector) {
@@ -3601,15 +3531,13 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * Overrides the built-in analysis pipeline for each degree.
+         * 覆盖每个度数的内置分析流程。
          *
          * <p>
-         * Use this when you want to run analysis on resampled series, reuse
-         * indicator-style analysis ({@link ElliottWaveFacade}), or apply custom
-         * filtering/compression beyond the defaults.
+         * 在需要对重采样序列进行分析、重用类似指标的分析方法（{@link ElliottWaveFacade}），或应用超出默认设置的自定义过滤/压缩功能时，可以使用此工具。
          *
-         * @param analysisRunner analysis runner implementation
-         * @return builder
+         * @param analysisRunner 分析执行流程
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder analysisRunner(final AnalysisRunner<ElliottDegree, ElliottAnalysisResult> analysisRunner) {
@@ -3618,15 +3546,13 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * Controls the blend between base scenario confidence and cross-degree
-         * compatibility.
+         * 控制基础情景信心与交叉程度兼容性的混合程度。
          *
          * <p>
-         * When no supporting degrees are configured, the analysis automatically uses
-         * weight=1.0 to preserve single-degree confidence ordering.
+         * 当没有配置支持度时，分析会自动使用权重=1.0 来保持单度置信度的排序。
          *
-         * @param weight weight in range [0.0, 1.0] applied to the base confidence
-         * @return builder
+         * @param weight 将基础置信度的权重范围[0.0, 1.0]应用于该值。
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder baseConfidenceWeight(final double weight) {
@@ -3639,16 +3565,13 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * Applies a reusable Elliott logic profile to the built-in runner pipeline.
+         * 将可重用的艾略特逻辑配置文件应用于内置的 Runner 管道。
          *
          * <p>
-         * Profiles tune the default swing-detector sensitivity, supporting-degree
-         * confirmation depth, enabled pattern families, confidence-model style, and
-         * cross-degree confidence weight. Any explicit builder calls made afterwards
-         * still take precedence.
+         * 这些配置文件可以调整默认的波段检测器灵敏度、支持度的确认深度、启用的模式族、置信度模型的风格，以及交叉度置信度权重。之后进行的任何明确的构建调用仍然具有优先权。
          *
-         * @param logicProfile logic profile to apply
-         * @return builder
+         * @param logicProfile 要应用的逻辑描述
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder logicProfile(final ElliottLogicProfile logicProfile) {
@@ -3657,10 +3580,10 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * Configures the swing detector used by the built-in analysis pipeline.
+         * 配置内置分析流程中使用的波段检测器。
          *
-         * @param swingDetector swing detector implementation
-         * @return builder
+         * @param swingDetector 波段检测器实现
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder swingDetector(final SwingDetector swingDetector) {
@@ -3669,10 +3592,10 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * Configures the swing filter used by the built-in analysis pipeline.
+         * 配置内置分析流程中使用的波段过滤器。
          *
-         * @param swingFilter swing filter to apply after detection
-         * @return builder
+         * @param swingFilter 检测后应用的波段滤波器
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder swingFilter(final SwingFilter swingFilter) {
@@ -3681,19 +3604,15 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * Controls whether the built-in analysis pipeline appends the current forming
-         * terminal swing before channel, confidence, and scenario generation.
+         * 控制内置分析流程是否在通道、置信度和情景生成之前添加当前形成的终端波动。
          *
          * <p>
-         * The default is {@code true} for compatibility and for live charting. Trading
-         * rules that must use confirmed detector pivots only can disable the
-         * projection. This setting does not affect a custom
-         * {@link #analysisRunner(AnalysisRunner)}, which owns its complete result
-         * semantics.
+         * 默认情况下，为了兼容性和实时图表显示，该选项被设置为
+         * {@code true}。仅需要使用已确认的检测器枢轴进行交易的交易规则可以禁用此功能。此设置不会影响具有完整结果语义的自定义选项
+         * {@link #analysisRunner(AnalysisRunner)}。
          *
-         * @param include {@code true} to include the forming terminal swing;
-         *                {@code false} to analyze confirmed swings only
-         * @return builder
+         * @param include {@code true} 包括形成的终端波动； {@code false} 仅分析已确认的波动
+         * @return 构建器
          * @since 0.23.1
          */
         public Builder includeProvisionalTerminalSwing(final boolean include) {
@@ -3702,8 +3621,8 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * @param confidenceModel confidence model to use
-         * @return builder
+         * @param confidenceModel 要使用的置信度模型
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder confidenceModel(final ConfidenceModel confidenceModel) {
@@ -3713,8 +3632,8 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * @param confidenceModelFactory factory for confidence models
-         * @return builder
+         * @param confidenceModelFactory 置信度模型的工厂
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder confidenceModelFactory(final Function<NumFactory, ConfidenceModel> confidenceModelFactory) {
@@ -3723,8 +3642,8 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * @param patternSet enabled pattern set
-         * @return builder
+         * @param patternSet 启用的模式设置
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder patternSet(final PatternSet patternSet) {
@@ -3733,8 +3652,8 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * @param minConfidence minimum confidence threshold
-         * @return builder
+         * @param minConfidence 最小置信度阈值
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder minConfidence(final double minConfidence) {
@@ -3746,8 +3665,8 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * @param maxScenarios maximum scenarios to retain
-         * @return builder
+         * @param maxScenarios 需保留的最大情景
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder maxScenarios(final int maxScenarios) {
@@ -3760,10 +3679,8 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * @param scenarioSwingWindow number of swings passed to scenario generation
-         *                            ({@code 0} disables windowing and uses all
-         *                            available swings)
-         * @return builder
+         * @param scenarioSwingWindow 传递给情景生成的波动次数（{@code 0} 禁用窗口处理并使用所有可用的波动）
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder scenarioSwingWindow(final int scenarioSwingWindow) {
@@ -3776,9 +3693,9 @@ public final class ElliottWaveAnalysisRunner {
         }
 
         /**
-         * Builds the analysis entry point.
+         * 构建分析入口点。
          *
-         * @return analysis instance
+         * @return 分析实例
          * @since 0.22.4
          */
         public ElliottWaveAnalysisRunner build() {

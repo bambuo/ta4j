@@ -7,7 +7,7 @@ import org.ta4j.core.Indicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Ulcer index indicator.
+ * 溃疡指数指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:ulcer_index">
@@ -21,10 +21,10 @@ public class UlcerIndexIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
+     * @param indicator 指标
+     * @param barCount  计算周期
      */
     public UlcerIndexIndicator(Indicator<Num> indicator, int barCount) {
         super(indicator);

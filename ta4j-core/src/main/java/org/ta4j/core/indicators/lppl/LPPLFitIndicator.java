@@ -12,11 +12,11 @@ import org.ta4j.core.indicators.helpers.ClosePriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Calibrates LPPL on a trailing window ending at {@code index - 1} and returns
- * rich diagnostics for the one-step evaluation at {@code index}.
+ * 在以 {@code index - 1} 为结束的 trailing window 上校准 LPPL，并在 {@code index}
+ * 处为一次性评估提供丰富的诊断信息。
  *
  * <p>
- * Use {@link LPPLResidualIndicator} for the ordinary numeric indicator path.
+ * 使用 {@link LPPLResidualIndicator} 作为普通数值指标的路径。
  *
  * @since 0.23.1
  */
@@ -39,9 +39,9 @@ public final class LPPLFitIndicator extends CachedIndicator<LPPLFit> {
     private final transient LPPLFitCalibrator calibrator;
 
     /**
-     * Creates a causal LPPL fit indicator over close prices using default settings.
+     * 使用默认设置，在收盘价上创建因果性 LPPL 拟合指标。
      *
-     * @param series underlying bar series
+     * @param series 基础 K 线序列
      * @since 0.23.1
      */
     public LPPLFitIndicator(BarSeries series) {
@@ -49,10 +49,10 @@ public final class LPPLFitIndicator extends CachedIndicator<LPPLFit> {
     }
 
     /**
-     * Creates a causal LPPL fit indicator over close prices.
+     * 基于收盘价创建因果 LPPL 拟合指标。
      *
-     * @param series  underlying bar series
-     * @param profile calibration profile
+     * @param series  基础 K 线序列
+     * @param profile 校准曲线
      * @since 0.23.1
      */
     public LPPLFitIndicator(BarSeries series, LPPLCalibrationProfile profile) {
@@ -60,10 +60,9 @@ public final class LPPLFitIndicator extends CachedIndicator<LPPLFit> {
     }
 
     /**
-     * Creates a causal LPPL fit indicator over a custom price source using default
-     * settings.
+     * 使用默认设置，在自定义价格源上创建一个因果 LPPL 拟合指标。
      *
-     * @param priceIndicator positive price source
+     * @param priceIndicator 正向价格来源
      * @since 0.23.1
      */
     public LPPLFitIndicator(Indicator<Num> priceIndicator) {
@@ -71,10 +70,10 @@ public final class LPPLFitIndicator extends CachedIndicator<LPPLFit> {
     }
 
     /**
-     * Creates a causal LPPL fit indicator over a custom price source.
+     * 在自定义价格源上创建一个因果性 LPPL 拟合指标。
      *
-     * @param priceIndicator positive price source
-     * @param profile        calibration profile
+     * @param priceIndicator 正向价格来源
+     * @param profile        校准曲线
      * @since 0.23.1
      */
     public LPPLFitIndicator(Indicator<Num> priceIndicator, LPPLCalibrationProfile profile) {
@@ -164,9 +163,8 @@ public final class LPPLFitIndicator extends CachedIndicator<LPPLFit> {
         if (!Num.isFinite(centeredLogValue)) {
             return Double.NaN;
         }
-        // Commons Math calibrates primitive arrays; convert only after logarithmic
-        // compression and level centering so finite DecimalNum prices retain their
-        // relative path even when their raw primitive values overflow.
+        // Commons Math 会校准原始数组；只有在对数压缩和水平居中之后才会进行转换，因此即使原始值溢出，有限的 DecimalNum
+        // 价格也能保留其相对路径。
         double primitiveLogValue = centeredLogValue.doubleValue();
         return Double.isFinite(primitiveLogValue) ? primitiveLogValue : Double.NaN;
     }
@@ -182,7 +180,7 @@ public final class LPPLFitIndicator extends CachedIndicator<LPPLFit> {
     }
 
     /**
-     * @return source unstable bars plus the trailing calibration window
+     * @return 来源：不稳定 K 线加上后验校准窗口
      * @since 0.23.1
      */
     @Override
@@ -191,7 +189,7 @@ public final class LPPLFitIndicator extends CachedIndicator<LPPLFit> {
     }
 
     /**
-     * @return source price indicator
+     * @return 源价格指标
      * @since 0.23.1
      */
     public Indicator<Num> getPriceIndicator() {
@@ -199,7 +197,7 @@ public final class LPPLFitIndicator extends CachedIndicator<LPPLFit> {
     }
 
     /**
-     * @return immutable calibration profile
+     * @return 不可更改的校准曲线
      * @since 0.23.1
      */
     public LPPLCalibrationProfile getProfile() {

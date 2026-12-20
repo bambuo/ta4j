@@ -40,46 +40,37 @@ import org.ta4j.core.analysis.elliott.ElliottResearchOutcomes.Evaluated;
 import org.ta4j.core.analysis.elliott.ElliottResearchOutcomes.Label;
 
 /**
- * Explicit outcome calibration of enrolled Elliott motive alternatives.
+ * 对已注册的艾略特推动浪替代方案进行明确的结果校准。
  *
  * <p>
- * The first target is the {@link ElliottResearchOutcomes} structural label
- * {@code correction-completed}: the enrolled motive's declared correction
- * completes before invalidation or withdrawal and within {@code h} bars. The
- * only feature is the heuristic evidence score {@code PASS / (PASS + FAIL)}
- * across the declared rules evaluated on the candidate's frozen enrollment
- * pivots; {@code PENDING}, {@code UNAVAILABLE}, and {@code NOT_APPLICABLE}
- * rules are coverage states, not failures, and a candidate with no evaluable
- * rule has no feature and no probability. The estimator is a five-bin, smoothed
- * weighted frequency {@code p = (S + 1) / (W + 2)} fitted per available-rule
- * mask, where each eligible alternative of one dataset, partition, and decision
- * index weighs {@code 1 / m}. A bin abstains, with the exact reason and its raw
- * support, unless it holds enough distinct decision groups and at least one
- * success and one failure.
+ * 第一个目标是 {@link ElliottResearchOutcomes} 结构标签
+ * {@code correction-completed}：已注册的推动浪的声明性修正在无效或撤回之前，并且在 {@code h} 根 K 线周期内完成。
+ * 唯一的特征是启发式证据得分 {@code PASS / (PASS + FAIL)}，该得分基于在候选项的冻结注册枢轴点上评估的声明规则；
+ * {@code PENDING}、{@code UNAVAILABLE} 和 {@code NOT_APPLICABLE}
+ * 规则是覆盖状态，而非失败状态。如果一个候选者没有可评估的规则，那么它就没有特征，也没有概率。 该估计器是一个五分箱、平滑加权频率
+ * {@code p = (S + 1) / (W + 2)}，根据可用的规则掩模进行拟合，其中每个数据集、分区和决策索引的合格选项都赋予
+ * {@code 1 / m} 的权重。 如果 bin
+ * 弃权，需要明确其具体原因及其原始支持依据，除非它拥有足够多的不同决策组，并且至少有一个成功案例和一个失败案例。
  * </p>
  *
  * <p>
- * Fitting is chronological: a fit row is eligible only when its whole label
- * window ended by the fit cutoff, even if an absorbing result came earlier, so
- * an estimate only ever uses a table that existed at its decision time. The
- * heuristic score is never relabelled as a probability: both stay separate
- * fields everywhere. Estimates are marginal per alternative and are never
- * normalised across simultaneous alternatives. Nothing here claims predictive
- * efficacy; poor calibration and worse-than-baseline loss are reported results.
+ * 拟合是按时间顺序进行的：只有当整个标签窗口的结束时间符合拟合截止时间时，才符合拟合条件的行才具有资格，即使某个吸收结果在更早的时候就已经出现，因此估计结果只会使用在决策时已经存在的表格。
+ * 启发式评分永远不会被重新标记为概率：两者始终作为独立的领域存在。
+ * 估计值对于每种替代方案来说都处于边缘状态，并且不会在同时存在的替代方案之间进行标准化处理。 此处没有声明预测性效果；报告的结果显示校准不佳且损失高于基线。
  * </p>
  *
  * @since 0.26.1
  */
 final class ElliottResearchCalibration {
 
-    /** Schema of one serialized calibration table. */
+    /** 序列化校准表的架构。 */
     static final String SCHEMA = "ta4j-elliott-calibration-table/1";
     static final String TABLES_FILE = "calibration-tables.json";
     static final String PREDICTIONS_FILE = "calibration-predictions.csv";
     static final String SUMMARY_FILE = "calibration-summary.csv";
     static final String RELIABILITY_FILE = "calibration-reliability.csv";
     /**
-     * Declared event: correction completes before invalidation, within the horizon.
+     * 声明事件：修正在无效化之前完成，且发生在时间范围内。
      */
     static final String TARGET = "correction-completes-before-invalidation-within-horizon";
     static final String FEATURE = "pass/(pass+fail)";
@@ -128,15 +119,13 @@ final class ElliottResearchCalibration {
     // ------------------------------------------------------------- settings
 
     /**
-     * Declared calibration recipe.
+     * 声明的校准方案。
      *
-     * @param horizon    the one outcome horizon in bars the target is declared at
-     * @param fit        chronologically first partition, the base fit window
-     * @param validation partition whose predictions use a table fitted on
-     *                   {@code fit} only
-     * @param evaluation partition whose predictions use a table fitted on
-     *                   {@code fit} and {@code validation}
-     * @param minGroups  minimum distinct decision groups a bin needs
+     * @param horizon    在 K 线中，标出了目标的最终结果。
+     * @param fit        按时间顺序排列的第一个分区，基础拟合窗口。
+     * @param validation 那些预测使用仅适用于 {@code fit} 的表格的划分
+     * @param evaluation 在 {@code fit} 和 {@code validation} 上显示的预测结果使用表格进行划分的板块
+     * @param minGroups  一个 bin 所需的最小不同决策组
      * @since 0.26.1
      */
     record Settings(int horizon, String fit, String validation, String evaluation, int minGroups) {
@@ -160,13 +149,12 @@ final class ElliottResearchCalibration {
         }
 
         /**
-         * Parses the optional recipe object. The horizon is required because the target
-         * is only defined at one declared horizon; there is no default pooling.
+         * 解析可选的配方对象。由于目标仅在指定的时间范围内定义，因此需要指定时间范围；没有默认的汇总方式。
          *
-         * @param json       the {@code calibration} object
-         * @param outcomes   the recipe's outcome settings the horizon must belong to
-         * @param partitions the recipe's partitions
-         * @return validated settings
+         * @param json       {@code calibration} 对象
+         * @param outcomes   该配方的结果设置必须属于“地平线”类别。
+         * @param partitions 配方的分割
+         * @return 已验证的设置
          * @since 0.26.1
          */
         static Settings parse(final JsonObject json, final ElliottResearchOutcomes.Settings outcomes,
@@ -210,7 +198,7 @@ final class ElliottResearchCalibration {
             return settings;
         }
 
-        /** @return the recipe object as recorded in {@code run.json} */
+        /** @return 在 {@code run.json} 中记录的配方对象 */
         JsonObject toJson() {
             final JsonObject json = new JsonObject();
             json.addProperty("target", TARGET);
@@ -254,31 +242,25 @@ final class ElliottResearchCalibration {
     // ------------------------------------------------------------- identity
 
     /**
-     * Everything a table is only valid for: dataset scope, grammar, the detector
-     * and its configuration, rule set and momentum lookback behind the feature,
-     * structural policy, target, feature, and horizon. A detector is identified by
-     * its factory and parameters as well as its display name, so two recipes that
-     * share a name but detect swings at different scales never share a table.
+     * 表格的有效性仅适用于以下参数：数据集范围、语法、检测器及其配置、规则集以及特征背后的动量回推时间、结构策略、目标、特征和期限。检测器通过其工厂、参数以及显示名称来标识，因此两个虽然名称相同但检测不同规模波动的检测器永远不会共享同一个表格。
      *
-     * @param dataset        dataset id
-     * @param detector       primary detector display name
-     * @param detectorConfig primary detector factory and parameters, e.g.
-     *                       {@code fractal(3)}
-     * @param grammar        enrolled grammar
-     * @param structuralMode structural mode that defines completion
-     * @param invalidation   invalidation policy id
-     * @param rules          active rule ids
-     * @param momentum       momentum indicator behind the rule evidence, e.g.
-     *                       {@code RSI(14)}
-     * @param target         declared event id
-     * @param feature        declared feature id
-     * @param horizon        horizon in bars
+     * @param dataset        数据集 ID
+     * @param detector       主要检测器的显示名称
+     * @param detectorConfig 主要检测器工厂及其参数，例如。 {@code fractal(3)}
+     * @param grammar        注册的语法规则
+     * @param structuralMode 定义完成的结构模式
+     * @param invalidation   无效化政策 ID
+     * @param rules          活跃的规则 ID
+     * @param momentum       在规则背后的动量指标证据，例如 {@code RSI(14)}
+     * @param target         声明事件 ID
+     * @param feature        声明特征 ID
+     * @param horizon        以 K 线数量表示的预测期
      * @since 0.26.1
      */
     record Identity(String dataset, String detector, String detectorConfig, String grammar, String structuralMode,
             String invalidation, List<String> rules, String momentum, String target, String feature, int horizon) {
 
-        /** Comparison section whose real stream the calibration events come from. */
+        /** 其中校准事件的实际流来源。 */
         static final String ENROLLMENT_SECTION = "h1";
 
         Identity {
@@ -286,14 +268,14 @@ final class ElliottResearchCalibration {
         }
 
         /**
-         * @param dataset        dataset id
-         * @param detector       primary detector display name
-         * @param detectorConfig primary detector factory and parameters
-         * @param rules          active rule ids
-         * @param momentum       momentum indicator behind the rule evidence
-         * @param outcomes       recipe outcome settings
-         * @param settings       calibration settings
-         * @return the declared identity
+         * @param dataset        数据集 ID
+         * @param detector       主要检测器的显示名称
+         * @param detectorConfig 主要检测器工厂及参数
+         * @param rules          活跃的规则 ID
+         * @param momentum       规则证据背后的动量指标。
+         * @param outcomes       配方结果设置
+         * @param settings       校准设置
+         * @return 声明中的身份
          */
         static Identity of(final String dataset, final String detector, final String detectorConfig,
                 final List<String> rules, final String momentum, final ElliottResearchOutcomes.Settings outcomes,
@@ -337,7 +319,7 @@ final class ElliottResearchCalibration {
                     requiredInteger(json, "horizon", "identity."));
         }
 
-        /** @return the names of the fields that differ from {@code other} */
+        /** @return 与 {@code other} 不同的字段名称 */
         List<String> differences(final Identity other) {
             final List<String> fields = new ArrayList<>();
             check(fields, "dataset", dataset, other.dataset);
@@ -355,15 +337,13 @@ final class ElliottResearchCalibration {
         }
 
         /**
-         * Checks whether this table's estimates describe an inspected comparison scope.
-         * Calibration events are the primary detector's real {@code h1} stream of the
-         * declared grammar, so a robustness detector, a competing grammar, or the
-         * {@code h2} hypothesis is another scope this table does not cover.
+         * 检查此表格的估计值是否描述了已检查的比较范围。 校准事件是指主检测器所检测的声明语法中的真实 {@code h1} 流，因此，鲁棒性检测器、竞争语法或
+         * {@code h2} 假设也是该表未涵盖的范围。
          *
-         * @param section  comparison section of the inspected row
-         * @param grammar  grammar of the inspected row
-         * @param detector detector of the inspected row
-         * @return the reason the table does not apply, or {@code null} when it does
+         * @param section  被检查行中的比较部分
+         * @param grammar  被检查行的语法
+         * @param detector 被检查行的检测器
+         * @return 表格不适用的情况，或者当表格适用时 {@code null} 的情况。
          */
         String scopeMismatch(final String section, final String grammar, final String detector) {
             final List<String> fields = new ArrayList<>();
@@ -381,10 +361,10 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Executed recipe and code identity of one fitted table.
+     * 一个已拟合表的执行过程和代码标识
      *
-     * @param fingerprint recipe fingerprint
-     * @param revision    code revision the run executed
+     * @param fingerprint 配方指纹
+     * @param revision    代码修订，运行已执行
      * @since 0.26.1
      */
     record Provenance(String fingerprint, String revision) {
@@ -392,7 +372,7 @@ final class ElliottResearchCalibration {
 
     // ----------------------------------------------------------------- rows
 
-    /** Outcome class of one enrolled alternative at the declared horizon. */
+    /** 在声明的时间范围内，一个已注册的选项的结果类别。 */
     enum Outcome {
         SUCCESS("success"), FAILURE("failure"), CENSORED("censored"), ALREADY_RESOLVED("already-resolved"),
         INCOMPLETE_WINDOW("incomplete-window");
@@ -418,35 +398,33 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * One enrolled alternative: the feature frozen at the decision and the outcome
-     * record it later received.
+     * 一种备选方案：该特征在决策时冻结，结果会在之后记录。
      *
-     * @param dataset         dataset id
-     * @param partition       real partition the alternative enrolled in
-     * @param candidateKey    canonical candidate key
-     * @param version         candidate version at enrollment
-     * @param direction       motive direction
-     * @param enrollIndex     decision index in source coordinates
-     * @param enrollTime      decision time
-     * @param pass            rules passing at enrollment
-     * @param fail            rules failing at enrollment
-     * @param pending         rules pending at enrollment
-     * @param unavailable     rules unavailable at enrollment
-     * @param notApplicable   rules not applicable at enrollment
-     * @param mask            evaluable (pass or fail) rule ids joined by {@code +}
-     * @param outcome         outcome class
-     * @param availableIndex  first index the structural label is known
-     * @param windowEnd       last index of the label window, decision plus horizon
-     * @param resolutionIndex index of the absorbing result, or {@code -1}
-     * @param cohort          whether the row is in the non-overlapping sensitivity
-     *                        cohort
+     * @param dataset         数据集 ID
+     * @param partition       实际分割替代方案已注册
+     * @param candidateKey    规范候选键
+     * @param version         注册时的候选版本
+     * @param direction       推动浪方向
+     * @param enrollIndex     决策索引以源坐标表示
+     * @param enrollTime      决策时间
+     * @param pass            通过注册的规则
+     * @param fail            规则在注册时失败
+     * @param pending         规则待在注册阶段
+     * @param unavailable     注册时无法使用的规则
+     * @param notApplicable   规则在注册时不适用。
+     * @param mask            可评估的（通过或失败）规则 ID，由 {@code +} 连接
+     * @param outcome         结果类别
+     * @param availableIndex  结构标签的索引是已知的。
+     * @param windowEnd       标签窗口的最后一个索引，决策加视野。
+     * @param resolutionIndex 吸收结果的索引，即 {@code -1}
+     * @param cohort          该行是否属于非重叠的敏感性队列
      * @since 0.26.1
      */
     record Row(String dataset, String partition, String candidateKey, String version, String direction, int enrollIndex,
             Instant enrollTime, int pass, int fail, int pending, int unavailable, int notApplicable, String mask,
             Outcome outcome, int availableIndex, int windowEnd, int resolutionIndex, boolean cohort) {
 
-        /** @return whether the row has a fully observed success or failure label */
+        /** @return 该行是否有一个完全观察到的成功或失败标签 */
         boolean eligible() {
             return outcome == Outcome.SUCCESS || outcome == Outcome.FAILURE;
         }
@@ -456,13 +434,13 @@ final class ElliottResearchCalibration {
         }
 
         /**
-         * @return {@code PASS / (PASS + FAIL)}, or {@code NaN} without evaluable rule
+         * @return {@code PASS / (PASS + FAIL)}，或没有可评估规则的 {@code NaN}
          */
         double feature() {
             return hasFeature() ? (double) pass / (pass + fail) : Double.NaN;
         }
 
-        /** @return the score bin, or {@code -1} without a feature */
+        /** @return 评分区间，或没有特征的 {@code -1} */
         int bin() {
             return hasFeature() ? Math.min(BINS - 1, BINS * pass / (pass + fail)) : -1;
         }
@@ -476,20 +454,18 @@ final class ElliottResearchCalibration {
         }
     }
 
-    /** A row with its decision-group weight. */
+    /** 带有决策组权重的行。 */
     record Weighted(Row row, double weight) {
     }
 
     /**
-     * Evaluates the declared relationship rules on an enrolled motive exactly as
-     * its enrollment observation could: the frozen placement's pivots, read through
-     * the real series. Every rule reads only bars up to its pivots, never the label
-     * window, so the evidence is causal at the decision index.
+     * 评估所声明的关系规则在注册推动浪上的应用情况，就像其注册观察结果所展示的那样：冻结位置的转折点，通过真实序列进行读取。每条规则仅读取与其转折点相一致的 K
+     * 线，从不读取标签窗口中的内容，因此证据在决策索引处具有因果关系。
      *
-     * @param event  enrolled real-stream event
-     * @param rules  declared relationship rules
-     * @param series real source series
-     * @return one evidence entry per rule, in rule order
+     * @param event  已注册的真实流事件
+     * @param rules  声明性关系规则
+     * @param series 真实源系列
+     * @return 每条规则有一个证据条目，按规则顺序排列
      * @since 0.26.1
      */
     static List<RuleEvidence> enrollmentEvidence(final Event event, final List<RelationshipRule> rules,
@@ -504,15 +480,13 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Builds the rows of one dataset's real streams from its outcome labels. The
-     * non-overlapping cohort comes from the same {@link ElliottResearchOutcomes}
-     * policy that reports it.
+     * 构建来自同一 {@link ElliottResearchOutcomes} 政策报告的数据集的真实数据流中的行。这些不重叠的数据集来自同一个政策。
      *
-     * @param result       outcome labels
-     * @param lastObserved last observed source index per real partition
-     * @param horizon      declared horizon
-     * @param evidence     rule evidence of an event, evaluated at its enrollment
-     * @return one row per real enrolled alternative, in label order
+     * @param result       结果标签
+     * @param lastObserved 每个真实分区对应的最后一个观测源索引
+     * @param horizon      声明的时间范围
+     * @param evidence     评估某一事件的证据，在登记时进行评估
+     * @return 每个真实注册的选项对应一行，按标签顺序排列。
      * @since 0.26.1
      */
     static List<Row> rows(final ElliottResearchOutcomes.Result result, final Map<String, Integer> lastObserved,
@@ -578,14 +552,12 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Deduplicates by the canonical enrollment and candidate-version key, then
-     * gives every eligible alternative of one dataset, partition, and decision
-     * index the weight {@code 1 / m}, {@code m} counting all eligible alternatives
-     * of the group. Rows without a success or failure label weigh zero.
+     * 通过规范注册和候选版本键进行去重处理，然后为每个符合条件的替代数据集、分区和决策索引赋予权重
+     * {@code 1 / m}、{@code m}，统计该组所有符合条件的替代选项。没有成功或失败的标签的行权重为零。
      *
-     * @param rows candidate rows
-     * @return unique rows with weights, in first-seen order
-     * @throws IllegalStateException when one key carries conflicting rows
+     * @param rows 候选行
+     * @return 具有权重的唯一行，按首次出现的顺序排序。
+     * @throws IllegalStateException 当某个键包含冲突的行时
      * @since 0.26.1
      */
     static List<Weighted> weigh(final Collection<Row> rows) {
@@ -612,25 +584,25 @@ final class ElliottResearchCalibration {
     // ----------------------------------------------------------- calibrator
 
     /**
-     * Weighted support of one bin.
+     * 一个区间的加权支持。
      *
-     * @param weight        {@code W}, the weight sum
-     * @param successWeight {@code S}, the success weight sum
-     * @param groups        distinct decision groups
-     * @param successes     distinct successful rows
-     * @param failures      distinct failed rows
+     * @param weight        {@code W}，权重总和
+     * @param successWeight {@code S}，成功权重之和
+     * @param groups        不同的决策组
+     * @param successes     不同的成功行
+     * @param failures      不同的失败行
      * @since 0.26.1
      */
     record BinFit(double weight, double successWeight, int groups, int successes, int failures) {
 
         static final BinFit EMPTY = new BinFit(0.0d, 0.0d, 0, 0, 0);
 
-        /** @return the smoothed estimate {@code (S + 1) / (W + 2)} */
+        /** @return 平滑估计值 {@code (S + 1) / (W + 2)} */
         double probability() {
             return (successWeight + 1.0d) / (weight + 2.0d);
         }
 
-        /** @return the abstention reason, or {@code null} when the bin is supported */
+        /** @return 弃权理由，或在支持该 bin 时出现的 {@code null} */
         String reason(final int minGroups) {
             if (groups < minGroups) {
                 return "insufficient decision groups: " + groups + " < " + minGroups;
@@ -646,14 +618,14 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * One declared estimate.
+     * 一个已声明的估计值
      *
-     * @param status          predicted, no-feature, or unsupported
-     * @param probability     estimate, {@code NaN} unless predicted
-     * @param baseProbability same-fit base rate, {@code NaN} unless predicted
-     * @param bin             score bin, or {@code -1} without a feature
-     * @param support         bin support with its raw counts
-     * @param reason          abstention reason, or an empty string
+     * @param status          预测、无特征或不受支持的
+     * @param probability     估计值，{@code NaN}，除非预测
+     * @param baseProbability 除非预测到，否则基础利率为 {@code NaN}。
+     * @param bin             评分等级，或没有特征的 {@code -1}。
+     * @param support         带有原始计数的 bin 支持
+     * @param reason          弃权原因，或为空字符串
      * @since 0.26.1
      */
     record Estimate(String status, double probability, double baseProbability, int bin, BinFit support, String reason) {
@@ -664,18 +636,17 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * A fitted calibration table: the identity it is valid for, the fit interval,
-     * and weighted counts per available-rule mask and score bin.
+     * 一个拟合的校准表：其适用的身份、拟合区间，以及每个可用规则掩码和得分区间的加权计数。
      *
-     * @param stage         stage the table serves
-     * @param identity      scope the table is valid for
-     * @param provenance    recipe and code identity
-     * @param minGroups     support floor per bin
-     * @param fitPartitions partitions the fit read
-     * @param firstIndex    first fitted decision index, or {@code -1}
-     * @param cutoffIndex   fit cutoff: every fitted label window ended by it
-     * @param base          training base rate over all fitted rows
-     * @param masks         bins per available-rule mask
+     * @param stage         阶段表格的作用
+     * @param identity      该表格适用于
+     * @param provenance    配方与代码标识
+     * @param minGroups     每个交易单元的支持位
+     * @param fitPartitions 分割拟合读数
+     * @param firstIndex    第一个拟合的决策指标，或 {@code -1}
+     * @param cutoffIndex   拟合截止点：每个拟合标签窗口以“it”结尾结束。
+     * @param base          所有拟合行中的训练基础率
+     * @param masks         根据可用规则掩码划分的区间。
      * @since 0.26.1
      */
     record Calibrator(String stage, Identity identity, Provenance provenance, int minGroups, List<String> fitPartitions,
@@ -712,18 +683,16 @@ final class ElliottResearchCalibration {
         }
 
         /**
-         * Fits one table. A row enters the fit only when it is eligible, in a fit
-         * partition, its label is known by the cutoff, and its whole label window ended
-         * by the cutoff, so no later outcome can shape the table.
+         * 只适用于一个表格。只有当一个行符合资格、位于适合的位置、其标签在截止日期之前被识别，并且其整个标签窗口在截止日期之后结束时，该行才会进入适合的状态。因此，不会有后续的结果来影响表格的形态。
          *
-         * @param stage         stage the table serves
-         * @param identity      declared scope
-         * @param provenance    recipe and code identity
-         * @param minGroups     support floor per bin
-         * @param rows          all candidate rows of the dataset
-         * @param fitPartitions partitions to fit on
-         * @param cutoff        last index the fit may have observed
-         * @return the fitted table
+         * @param stage         阶段表格的作用
+         * @param identity      声明范围
+         * @param provenance    配方与代码标识
+         * @param minGroups     每个交易单元的支持位
+         * @param rows          数据集中的所有候选行
+         * @param fitPartitions 可适配的分割
+         * @param cutoff        最后索引：拟合可能已观察到
+         * @return 拟合表格
          * @since 0.26.1
          */
         static Calibrator fit(final String stage, final Identity identity, final Provenance provenance,
@@ -756,15 +725,14 @@ final class ElliottResearchCalibration {
         }
 
         /**
-         * @return the training base rate, or {@code NaN} when the base is unsupported
+         * @return 训练基础率，或 {@code NaN}，在基础不支持的情况下。
          */
         double baseProbability() {
             return base.reason(minGroups) == null ? base.probability() : Double.NaN;
         }
 
         /**
-         * @return {@code fitted} when at least one bin is supported, otherwise
-         *         {@code unavailable}
+         * @return {@code fitted}：当至少有一个箱子被支持时，否则为 {@code unavailable}
          */
         String estimatorStatus() {
             for (final List<BinFit> bins : masks.values()) {
@@ -778,15 +746,13 @@ final class ElliottResearchCalibration {
         }
 
         /**
-         * Estimates one alternative.
+         * 估计一种替代方案。
          *
-         * @param requested identity the caller applies the table to
-         * @param row       alternative enrolled after the fit cutoff
-         * @return the estimate, or an abstention with its reason and raw support
-         * @throws IllegalArgumentException when the identity differs from the table's
-         * @throws IllegalStateException    when the row was enrolled at or before the
-         *                                  fit cutoff, so the table did not exist at
-         *                                  its decision time
+         * @param requested 调用者将表格应用于相同拟合率。
+         * @param row       在筛选截止时间后注册的替代方案。
+         * @return 估计结果，或基于其理由和原始支持的弃权
+         * @throws IllegalArgumentException 当身份与表格中的内容不一致时
+         * @throws IllegalStateException    当该行在拟合截止时间或之前被记录时，因此表格在决策时并不存在。
          * @since 0.26.1
          */
         Estimate estimate(final Identity requested, final Row row) {
@@ -812,7 +778,7 @@ final class ElliottResearchCalibration {
             return new Estimate(STATUS_PREDICTED, support.probability(), baseProbability(), row.bin(), support, "");
         }
 
-        /** @return the serialized table */
+        /** @return 序列化后的表 */
         JsonObject toJson() {
             final JsonObject json = new JsonObject();
             json.addProperty("schema", SCHEMA);
@@ -880,12 +846,11 @@ final class ElliottResearchCalibration {
         }
 
         /**
-         * Reloads a serialized table; estimates are recomputed from the stored counts.
+         * 重新加载序列化表格；估计值根据存储的计数重新计算。
          *
-         * @param json serialized table
-         * @return the table
-         * @throws IllegalArgumentException when the schema, bin policy or a required
-         *                                  field is invalid
+         * @param json 序列化表
+         * @return 表格
+         * @throws IllegalArgumentException 当模式、分箱策略或所需字段无效时
          * @since 0.26.1
          */
         static Calibrator fromJson(final JsonObject json) {
@@ -939,19 +904,19 @@ final class ElliottResearchCalibration {
     // ------------------------------------------------------- computation
 
     /**
-     * One estimate with its row, weight, and the table that produced it.
+     * 一个估计值，包括其行、权重以及生成该估计值的表格。
      *
-     * @param stage      stage name
-     * @param row        alternative
-     * @param estimate   estimate
-     * @param weight     group weight, zero for an ineligible row
-     * @param calibrator table used
+     * @param stage      阶段名称
+     * @param row        替代方案
+     * @param estimate   估计值
+     * @param weight     分组权重，对于不符合条件的行为零。
+     * @param calibrator 使用的表格
      * @since 0.26.1
      */
     record Prediction(String stage, Row row, Estimate estimate, double weight, Calibrator calibrator) {
     }
 
-    /** One summary line: coverage, support, and loss of one stage and view. */
+    /** 一条总结行：覆盖、支持以及某一阶段和视图的丧失。 */
     record Metrics(String dataset, String stage, String partition, String view, Settings settings,
             Calibrator calibrator, String validationStatus, int candidates, int purged, int alreadyResolved,
             int censored, int incompleteWindow, int eligible, int groups, double weight, int success, int failure,
@@ -959,8 +924,7 @@ final class ElliottResearchCalibration {
             double modelLogLoss, double baseLogLoss) {
 
         /**
-         * @return {@code better}, {@code worse}, {@code equal}, or empty without a
-         *         value
+         * @return {@code better}、{@code worse}、{@code equal}，或为空且无数值
          */
         static String versus(final double model, final double base) {
             if (!Double.isFinite(model) || !Double.isFinite(base)) {
@@ -985,7 +949,7 @@ final class ElliottResearchCalibration {
         }
     }
 
-    /** One forecast bin of held-out reliability. */
+    /** 一个预测仓位的持有可靠性。 */
     record Reliability(String dataset, String stage, String view, int bin, int rows, int groups, double weight,
             int successes, int failures, double meanForecast, double observedRate, double meanBase) {
 
@@ -999,14 +963,14 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * All calibration output of one dataset.
+     * 一个数据集的所有校准输出。
      *
-     * @param dataset     dataset id
-     * @param settings    declared recipe
-     * @param tables      fitted tables, validation then evaluation
-     * @param predictions every estimate of the validation and evaluation partitions
-     * @param metrics     summary lines per stage and view
-     * @param reliability held-out reliability per stage, view, and forecast bin
+     * @param dataset     数据集 ID
+     * @param settings    声明配方
+     * @param tables      拟合表格，验证然后评估
+     * @param predictions 验证和评估中每个估计的划分
+     * @param metrics     每个阶段的总结行和视图
+     * @param reliability 每个阶段、视图和预测分区的保持可靠性
      * @since 0.26.1
      */
     record Computation(String dataset, Settings settings, List<Calibrator> tables, List<Prediction> predictions,
@@ -1021,18 +985,15 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Fits the chronological tables and evaluates their estimates. The validation
-     * stage applies a table fitted on the fit partition only; the evaluation stage
-     * applies one fitted on the fit and validation partitions. Nothing is tuned or
-     * selected: the bins, support floor, and partitions are the declared recipe.
+     * 调整并评估这些时间顺序表。验证阶段仅使用适用于拟合分区的表格；评估阶段则使用适用于拟合和验证分区的表格。没有进行任何调整或选择：区间、支持层度和分区都是既定规则。
      *
-     * @param result       outcome labels of the dataset
-     * @param lastObserved last observed source index per real partition
-     * @param settings     declared calibration recipe
-     * @param identity     declared table identity
-     * @param provenance   recipe and code identity
-     * @param evidence     rule evidence of an event, evaluated at its enrollment
-     * @return tables, predictions, and diagnostics
+     * @param result       数据集的结果标签，
+     * @param lastObserved 每个真实分区对应的最后一个观测源索引
+     * @param settings     声明性校准配方
+     * @param identity     声明表标识
+     * @param provenance   配方与代码标识
+     * @param evidence     评估某一事件的证据，在登记时进行评估
+     * @return 表格、预测和诊断
      * @since 0.26.1
      */
     static Computation compute(final ElliottResearchOutcomes.Result result, final Map<String, Integer> lastObserved,
@@ -1075,11 +1036,10 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Rows of a scored partition that survive the lineage purge, and the rows
-     * purged.
+     * 在 lineage 清除过程中仍然保留下来的得分分区的行，以及被清除的行。
      *
-     * @param heldOut rows whose candidate lineage never appears in a fit partition
-     * @param purged  rows whose lineage appears in a fit partition
+     * @param heldOut 候选谱系在相应板块中从未出现的行
+     * @param purged  其来源出现在适合的分区中的行。
      * @since 0.26.1
      */
     record LineageSplit(List<Row> heldOut, List<Row> purged) {
@@ -1091,18 +1051,14 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Splits the rows of {@code partition} by candidate lineage. CF-587 enrolls
-     * each partition as its own stream, so one candidate (the same grammar,
-     * direction, and placement, whatever its version) visible across a partition
-     * boundary can contribute a fit-window outcome to the fitted table and a later
-     * outcome to the scored stage. A lineage present in any fit partition is
-     * therefore purged from the scored partition rather than scored against a table
-     * it helped fit.
+     * 将 {@code partition} 行按候选谱系分开。 CF-587
+     * 将每个分区视为独立的流，因此，一个候选者（无论其语法、方向或位置如何）在分区边界上可见时，可以为一个拟合表提供合适的结果，并为后续评分阶段提供另一个结果。
+     * 因此，任何适合的分区中的谱系都不会被从得分分区中清除，而是不会针对帮助该分区成功的表格进行评分。
      *
-     * @param rows      all candidate rows of the dataset
-     * @param fit       partitions the table is fitted on
-     * @param partition partition the table is scored on
-     * @return the surviving and the purged rows of {@code partition}
+     * @param rows      数据集中的所有候选行
+     * @param fit       表格的分割部分已安装完毕
+     * @param partition 表格的划分基于
+     * @return 剩余的以及被清除的 {@code partition} 行
      * @since 0.26.1
      */
     static LineageSplit splitLineages(final List<Row> rows, final List<String> fit, final String partition) {
@@ -1232,7 +1188,7 @@ final class ElliottResearchCalibration {
         return bins;
     }
 
-    /** @return the forecast bin of a probability, the last bin including 1 */
+    /** @return 概率的预测区间，最后一个区间包含 1 */
     static int forecastBin(final double probability) {
         for (int bin = BINS - 1; bin > 0; bin--) {
             if (probability >= EDGES[bin]) {
@@ -1245,12 +1201,11 @@ final class ElliottResearchCalibration {
     // --------------------------------------------------------------- files
 
     /**
-     * Writes {@code calibration-tables.json}: every fitted table with its identity,
-     * policy, fit interval, provenance, and weighted counts.
+     * 写入 {@code calibration-tables.json}：每个拟合表都应包含其标识、策略、拟合区间、来源以及加权计数。
      *
-     * @param path         target file
-     * @param computations per-dataset output
-     * @throws IOException when the file cannot be written
+     * @param path         目标文件
+     * @param computations 每个数据集的输出
+     * @throws IOException 当文件无法写入时
      * @since 0.26.1
      */
     static void writeTables(final Path path, final List<Computation> computations) throws IOException {
@@ -1263,11 +1218,11 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Reloads the tables of a written {@code calibration-tables.json}.
+     * 重新加载已编写的 {@code calibration-tables.json} 表格。
      *
-     * @param path file to read
-     * @return the tables in file order
-     * @throws IOException when the file cannot be read
+     * @param path 要读取的文件
+     * @return 文件中的表格顺序
+     * @throws IOException 当文件无法读取时：
      * @since 0.26.1
      */
     static List<Calibrator> readTables(final Path path) throws IOException {
@@ -1286,17 +1241,15 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Checks an inspected comparison scope against the identity of the dataset's
-     * calibration tables.
+     * 检查被检查的比较范围与数据集的校准表的身份是否一致。
      *
      * @param tables   {@code calibration-tables.json}
-     * @param dataset  dataset id of the inspected row
-     * @param section  comparison section of the inspected row
-     * @param grammar  grammar of the inspected row
-     * @param detector detector of the inspected row
-     * @return the reason the calibration does not describe that scope, or
-     *         {@code null} when it does
-     * @throws IOException when the tables cannot be read
+     * @param dataset  被检查行的数据集 ID
+     * @param section  被检查行中的比较部分
+     * @param grammar  被检查行的语法
+     * @param detector 被检查行的检测器
+     * @return 由于校准无法描述该范围，或者当 {@code null} 时无法描述
+     * @throws IOException 当表格无法读取时
      * @since 0.26.1
      */
     static String scopeMismatch(final Path tables, final String dataset, final String section, final String grammar,
@@ -1310,8 +1263,7 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Writes {@code calibration-predictions.csv}: one line per estimate with its
-     * trace links.
+     * 写入 {@code calibration-predictions.csv}：每行估计值对应一条记录，并附有相关链接。
      */
     static void writePredictions(final Path path, final List<Computation> computations) {
         final List<List<String>> table = new ArrayList<>();
@@ -1341,8 +1293,7 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Writes {@code calibration-summary.csv}: coverage, support, and loss per stage
-     * and view.
+     * 写入 {@code calibration-summary.csv}：每个阶段的覆盖情况、支持度以及损失情况，并提供了查看功能。
      */
     static void writeSummary(final Path path, final List<Computation> computations) {
         final List<List<String>> table = new ArrayList<>();
@@ -1351,8 +1302,7 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Writes {@code calibration-reliability.csv}: held-out reliability per forecast
-     * bin.
+     * 写入 {@code calibration-reliability.csv}：根据预测，持有的可靠性。
      */
     static void writeReliability(final Path path, final List<Computation> computations) {
         final List<List<String>> table = new ArrayList<>();
@@ -1361,12 +1311,11 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * The record counts a run declares for its calibration artifacts: the tables,
-     * prediction rows, summary rows, and reliability rows it wrote.
+     * 该记录统计了其校准过程中产生的各种数据：表格、预测行、摘要行以及它所编写的可靠性数据。
      *
-     * @param computations per-dataset output the artifacts were written from
-     * @return {@code tables}, {@code predictions}, {@code summary}, and
-     *         {@code reliability} record counts
+     * @param computations 每个数据集的输出结果都是根据数据生成的
+     * @return {@code tables}、{@code predictions}、{@code summary} 和
+     *         {@code reliability} 记录数量
      * @since 0.26.1
      */
     static JsonObject recordCounts(final List<Computation> computations) {
@@ -1389,18 +1338,14 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Checks the published calibration artifacts against the counts the run
-     * declared for them. A header-only file, a prefix of whole rows, a cut through
-     * the last row, or a tables file that lost a table no longer matches, so a
-     * reader never reports partial evidence as a dataset without calibration
-     * evidence.
+     * 检查已发布的校准结果与为这些结果所声明的计数是否一致。一个仅包含标题的文件、整行的前缀、跳过最后一行，或者一个丢失了表格的表格文件，都不会与校准结果匹配，因此读者永远不会将部分证据作为没有校准证据的数据集来报告。
      *
      * @param tables      {@code calibration-tables.json}
      * @param predictions {@code calibration-predictions.csv}
      * @param summary     {@code calibration-summary.csv}
      * @param reliability {@code calibration-reliability.csv}
-     * @param declared    counts from {@link #recordCounts}
-     * @throws IllegalArgumentException naming the first artifact that disagrees
+     * @param declared    来自 {@link #recordCounts} 的计数
+     * @throws IllegalArgumentException 命名第一个与当前观点不同的成果
      * @since 0.26.1
      */
     static void verifyArtifacts(final Path tables, final Path predictions, final Path summary, final Path reliability,
@@ -1416,7 +1361,7 @@ final class ElliottResearchCalibration {
     }
 
     /**
-     * Rejects a prediction row whose probability is not a finite value in [0, 1].
+     * 拒绝那些概率不在[0, 1]区间内的预测行。
      */
     private static void verifyProbabilities(final Path predictions) {
         final List<List<String>> table = ElliottResearchReport.parseCsv(predictions);
@@ -1449,13 +1394,12 @@ final class ElliottResearchCalibration {
     // ------------------------------------------------------------- summary
 
     /**
-     * Compact Markdown section over written {@code calibration-summary.csv} and
-     * {@code calibration-reliability.csv}, so {@code summarize} regenerates it from
-     * the recorded artifacts.
+     * 压缩 Markdown 部分在 {@code calibration-summary.csv} 和
+     * {@code calibration-reliability.csv} 之后，因此 {@code summarize} 会从记录的数据中重新生成它。
      *
      * @param summaryCsv     {@code calibration-summary.csv}
      * @param reliabilityCsv {@code calibration-reliability.csv}
-     * @return the Markdown section
+     * @return Markdown 部分
      * @since 0.26.1
      */
     static String summaryMarkdown(final Path summaryCsv, final Path reliabilityCsv) {
@@ -1552,25 +1496,20 @@ final class ElliottResearchCalibration {
     // ------------------------------------------------------------- inspect
 
     /**
-     * Prints the calibration view of one dataset and partition: per alternative the
-     * heuristic evidence score, the estimated event probability, target and
-     * horizon, fit support, and availability, each linked to its calibration table,
-     * feature record, and event. The default view is decision-time only and lists
-     * alternatives in enrollment order, the same order the topology and legacy
-     * ranking use. Probability ranking is opt-in and names its basis; the eventual
-     * outcome and evaluation support are retrospective and appear only on request.
+     * 显示一个数据集的校准视图，并对其进行分区：根据不同的替代方案，展示启发式证据得分、估计的事件概率、目标和时间范围、拟合支持度以及可用性等信息，这些信息都与相应的校准表、特征记录和事件相关联。
+     * 默认视图仅适用于决策时间，并以注册顺序列出备选方案，这与拓扑结构和传统排名所使用的顺序相同。
+     * 概率排名是自愿参与的，并明确其依据；最终结果和评估支持则是回顾性的，仅应要求才会提供。
      *
-     * @param out            output
+     * @param out            输出
      * @param predictionsCsv {@code calibration-predictions.csv}
      * @param reliabilityCsv {@code calibration-reliability.csv}
-     * @param dataset        dataset id
-     * @param partition      partition of the inspected comparison row
-     * @param candidate      candidate key prefix or exact version to focus on, or
-     *                       {@code null}
-     * @param asOf           last decision index to show, or {@code null}
-     * @param limit          maximum alternatives shown
-     * @param rank           {@code enrollment} or {@code probability}
-     * @param retrospective  whether to reveal outcomes and evaluation support
+     * @param dataset        数据集 ID
+     * @param partition      被检查的比较行的划分
+     * @param candidate      要关注的候选键前缀或精确版本，或者 {@code null}
+     * @param asOf           最后决定索引用于显示，或 {@code null}
+     * @param limit          显示最大数量的替代方案
+     * @param rank           {@code enrollment} 或 {@code probability}
+     * @param retrospective  是否显示结果和评估支持信息。
      * @since 0.26.1
      */
     static void inspect(final PrintStream out, final Path predictionsCsv, final Path reliabilityCsv,

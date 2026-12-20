@@ -11,10 +11,9 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Returns the (n-th) previous value of an indicator.
+ * 返回某个指标的（n-1）次前的值。
  *
- * If the (n-th) previous index is below the first index from the bar series,
- * then {@link NaN#NaN} is returned.
+ * 如果前(n-1)个索引中的第一个索引低于 K 线序列中的第一个索引，则返回 {@link NaN#NaN}。
  */
 public class PreviousValueIndicator extends CachedIndicator<Num> {
 
@@ -22,19 +21,19 @@ public class PreviousValueIndicator extends CachedIndicator<Num> {
     private final Indicator<Num> indicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator from which to calculate the previous value
+     * @param indicator 用于计算前一值的指标
      */
     public PreviousValueIndicator(Indicator<Num> indicator) {
         this(validatedConfig(indicator, 1));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator from which to calculate the previous value
-     * @param n         parameter defines the previous n-th value
+     * @param indicator 用于计算前一值的指标
+     * @param n         参数定义了前n 个值
      */
     public PreviousValueIndicator(Indicator<Num> indicator, int n) {
         this(validatedConfig(indicator, n));

@@ -32,8 +32,7 @@ public class AroonOscillatorIndicatorTest {
 
     @BeforeEach
     public void init() {
-        // fb_daily, 2017/01/03 - 2017/08/18
-        // date, close, volume, open, high, low
+        // fb_daily，2017/01/03 - 2017/08/18 日期，关闭，成交量，开盘价，最高价，最低价
         String rawData = """
                  2017/08/18,167.4100,15065590.0000,166.8400,168.6700,166.2100
                  2017/08/17,166.9100,17009420.0000,169.3400,169.8600,166.8500

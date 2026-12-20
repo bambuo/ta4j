@@ -13,28 +13,26 @@ import org.ta4j.core.BarSeries;
 import ta4jexamples.datasources.JsonFileBarSeriesDataSource;
 
 /**
- * Utility for loading ossified Elliott Wave demo series from classpath JSON
- * resources.
+ * 用于从类路径 JSON 资源中加载骨化的艾略特波浪态演示系列的工具。
  *
  * @since 0.22.4
  */
 public final class OssifiedElliottWaveSeriesLoader {
 
     /**
-     * Utility class.
+     * 实用类。
      */
     private OssifiedElliottWaveSeriesLoader() {
     }
 
     /**
-     * Loads an ossified classpath dataset into a detached {@link BarSeries} with a
-     * caller-provided display name.
+     * 将一个固定的类路径数据集加载到具有调用方提供的显示名称的分离 {@link BarSeries} 中。
      *
-     * @param resourceOwner class used to resolve classpath resources
-     * @param resource      classpath resource path
-     * @param seriesName    name assigned to the returned series
-     * @param logger        logger used for diagnostics
-     * @return loaded series, or {@code null} when loading fails
+     * @param resourceOwner 用于解析类路径资源的类
+     * @param resource      classpath 资源路径
+     * @param seriesName    分配给返回系列的名称
+     * @param logger        用于诊断的日志器
+     * @return 加载失败时，或称为 {@code null} 系列
      */
     public static BarSeries loadSeries(final Class<?> resourceOwner, final String resource, final String seriesName,
             final Logger logger) {

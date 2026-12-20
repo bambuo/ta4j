@@ -261,17 +261,13 @@ public class KeltnerChannelMiddleIndicatorTest extends AbstractIndicatorTest<Ind
     public void keltnerChannelMiddleIndicatorTest() {
         KeltnerChannelMiddleIndicator km = new KeltnerChannelMiddleIndicator(new ClosePriceIndicator(data), 14);
 
-        // KeltnerChannelMiddleIndicator uses EMAIndicator with barCount=14, so unstable
-        // period is 14
-        // Indices 0-13 return NaN
+        // KeltnerChannelMiddleIndicator 使用 EMAIndicator，参数为 barCount=14，因此不稳定期为 14
+        // 个指数，0-13 指数返回 NaN
         for (int i = 0; i < 14; i++) {
             assertThat(Double.isNaN(km.getValue(i).doubleValue())).isTrue();
         }
 
-        // Values after unstable period should be valid (not NaN)
-        // Note: Values will differ from expected because first EMA value after unstable
-        // period
-        // is now initialized to current value, not calculated from previous values
+        // 不稳定期后的数值应仍然有效（不得为 NaN）。注意：数值会与预期不同，因为不稳定期后的第一个移动平均线现在是从当前值初始化，而不是从前的值计算而来。
         assertThat(Double.isNaN(km.getValue(14).doubleValue())).isFalse();
         assertThat(Double.isNaN(km.getValue(15).doubleValue())).isFalse();
         assertThat(Double.isNaN(km.getValue(16).doubleValue())).isFalse();

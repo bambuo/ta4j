@@ -2,11 +2,10 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Trend-phase and trend-bias indicators.
+ * 趋势阶段和趋势偏差指标。
  *
  * <p>
- * Use this package for directional regime detection and trend-strength-aware
- * gating before entry/exit rules are applied.
+ * 使用此工具包在应用进入/平仓规则之前，进行方向性机制检测以及考虑趋势强度和相关性的筛选。
  * </p>
  */
 package org.ta4j.core.indicators.trend;

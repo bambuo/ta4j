@@ -22,14 +22,14 @@ public class WyckoffEventDetectorTest extends AbstractIndicatorTest<BarSeries, N
     private BarSeries series;
 
     /**
-     * Creates a new WyckoffEventDetectorTest instance.
+     * 创建一个新的 WyckoffEventDetectorTest 实例。
      */
     public WyckoffEventDetectorTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -44,7 +44,7 @@ public class WyckoffEventDetectorTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that detect climax extremes before range forms.
+     * 验证在范围形成之前检测到极端高点。
      */
     @Test
     public void shouldDetectClimaxExtremesBeforeRangeForms() {
@@ -58,7 +58,7 @@ public class WyckoffEventDetectorTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that detect range breakout and sign of strength.
+     * 验证是否能够检测区间突破以及强势信号的迹象。
      */
     @Test
     public void shouldDetectRangeBreakoutAndSignOfStrength() {
@@ -74,7 +74,7 @@ public class WyckoffEventDetectorTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that detect dry up support and secondary test.
+     * 验证是否检测到干涸支撑和二次测试。
      */
     @Test
     public void shouldDetectDryUpSupportAndSecondaryTest() {
@@ -95,7 +95,7 @@ public class WyckoffEventDetectorTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that detect upthrust after distribution.
+     * 验证在分配后检测到上涨趋势。
      */
     @Test
     public void shouldDetectUpthrustAfterDistribution() {
@@ -113,7 +113,7 @@ public class WyckoffEventDetectorTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that only flag climaxes when compatible with prior cycle.
+     * 验证仅在与前一周期一致时才会出现峰值
      */
     @Test
     public void shouldOnlyFlagClimaxesWhenCompatibleWithPriorCycle() {
@@ -132,7 +132,7 @@ public class WyckoffEventDetectorTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that detect only new extremes before range forms.
+     * 验证在范围形成之前仅检测新的极端值。
      */
     @Test
     public void shouldDetectOnlyNewExtremesBeforeRangeForms() {
@@ -149,7 +149,7 @@ public class WyckoffEventDetectorTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that detect extremes on long series without recursive overflow.
+     * 验证在长序列中检测极端值时不会出现递归溢出。
      */
     @Test
     public void shouldDetectExtremesOnLongSeriesWithoutRecursiveOverflow() {
@@ -169,8 +169,7 @@ public class WyckoffEventDetectorTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that cached extreme scans refresh after a mid-series bar is
-     * replaced.
+     * 验证在替换中间序列 K 线后，缓存的极端扫描是否会刷新。
      */
     @Test
     public void shouldMatchFreshDetectorAfterBarReplacement() {
@@ -178,7 +177,7 @@ public class WyckoffEventDetectorTest extends AbstractIndicatorTest<BarSeries, N
         var structure = new WyckoffStructureTracker.StructureSnapshot(NaN, NaN, -1, -1, NaN, false, false, false);
         var volume = new WyckoffVolumeProfile.VolumeSnapshot(numOf(9000), numOf(2.0), true, false);
 
-        // Prime the extreme caches with the original bars.
+        // 用原始 K 线填充极端缓存。
         detector.detect(3, structure, volume, WyckoffPhase.UNKNOWN);
 
         ((BaseBarSeries) series).replaceBar(2,
@@ -190,10 +189,9 @@ public class WyckoffEventDetectorTest extends AbstractIndicatorTest<BarSeries, N
                         .volume(1000)
                         .build());
 
-        // The replacement bar keeps a valid OHLC shape (low 10.1 <= open/close) while
-        // its low stays above the cached extreme low of 9.0, so only the revision
-        // reconciliation can refresh the cache; a cached detector and a fresh detector
-        // must then agree.
+        // 替换 K 线在保持有效的 OHLC 形态的同时，其开盘价与收盘价之间的差距仍然为 10.1。
+        // 其低点仍然高于缓存中的最低点 9.0，因此只有修正值
+        // 协调可以刷新缓存；一个已缓存的探测器和一个新的探测器必须一致。
         var fresh = new WyckoffEventDetector(series, numOf(0.05));
         EnumSet<WyckoffEvent> cached = detector.detect(3, structure, volume, WyckoffPhase.UNKNOWN);
         EnumSet<WyckoffEvent> expected = fresh.detect(3, structure, volume, WyckoffPhase.UNKNOWN);
@@ -203,7 +201,7 @@ public class WyckoffEventDetectorTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Adds bar.
+     * 添加 K 线。
      */
     private void addBar(BarSeries target, double open, double high, double low, double close) {
         target.barBuilder().openPrice(open).highPrice(high).lowPrice(low).closePrice(close).volume(1000).add();

@@ -18,11 +18,9 @@ import org.ta4j.core.serialization.ComponentDescriptor;
 import org.ta4j.core.serialization.ComponentSerialization;
 
 /**
- * Anchored volume-weighted average price (AVWAP) indicator.
+ * 基于成交量加权平均价（AVWAP）的指标。
  * <p>
- * The indicator resets its VWAP window whenever an anchor condition evaluates
- * to {@code true}. Anchors typically correspond to notable events such as
- * earnings reports, major swing highs/lows or policy announcements.
+ * 当锚定条件评估为 {@code true} 时，该指标会重置其 VWAP 窗口。锚点通常对应于诸如收益报告、重大波段高点/低点或政策公告等重要事件。
  *
  * @since 0.19
  */
@@ -35,11 +33,10 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
     private final transient List<Integer> anchorIndexCache = new ArrayList<>();
 
     /**
-     * Creates an anchored VWAP using typical price and volume from the provided
-     * series and a fixed anchor index.
+     * 使用提供的序列中的典型价格和成交量以及一个固定的锚定指数，创建一个锚定式 VWAP。
      *
-     * @param series      the bar series
-     * @param anchorIndex the inclusive index to start accumulation from
+     * @param series      K 线序列
+     * @param anchorIndex 开始累积的包含索引
      *
      * @since 0.19
      */
@@ -48,12 +45,11 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Creates an anchored VWAP using custom price and volume indicators and a fixed
-     * anchor index.
+     * 使用自定义的价格和成交量指标以及一个固定的锚定指数，来创建一个锚定式 VWAP。
      *
-     * @param priceIndicator  the price indicator
-     * @param volumeIndicator the volume indicator
-     * @param anchorIndex     the inclusive index to start accumulation from
+     * @param priceIndicator  价格指标
+     * @param volumeIndicator 成交量指标
+     * @param anchorIndex     开始累积的包含索引
      *
      * @since 0.19
      */
@@ -62,11 +58,10 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Creates an anchored VWAP whose anchor resets whenever the
-     * {@code anchorSignal} is {@code true}.
+     * 创建一个锚定 VWAP，其锚点会在 {@code anchorSignal} 变为 {@code true} 时重置。
      *
-     * @param series       the bar series
-     * @param anchorSignal indicator returning {@code true} on anchor bars
+     * @param series       K 线序列
+     * @param anchorSignal 在锚定 K 线上返回 {@code true} 的指标
      *
      * @since 0.19
      */
@@ -75,15 +70,13 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Creates an anchored VWAP whose anchor resets whenever the
-     * {@code anchorSignal} evaluates to {@code true}. Anchoring begins at
-     * {@code defaultAnchorIndex} if no anchor has fired yet.
+     * 创建一个锚定 VWAP，其锚点会在 {@code anchorSignal} 评估为 {@code true} 时重置。如果尚未触发锚点，则锚定从
+     * {@code defaultAnchorIndex} 开始。
      *
-     * @param priceIndicator     the price indicator
-     * @param volumeIndicator    the volume indicator
-     * @param anchorSignal       indicator returning {@code true} on anchor bars
-     * @param defaultAnchorIndex the default anchor index if the signal has not
-     *                           fired yet
+     * @param priceIndicator     价格指标
+     * @param volumeIndicator    成交量指标
+     * @param anchorSignal       在锚定 K 线上返回 {@code true} 的指标
+     * @param defaultAnchorIndex 如果信号尚未触发，则使用默认锚点索引
      *
      * @since 0.19
      */
@@ -101,7 +94,7 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Resolves window start index.
+     * 解决窗口开始索引。
      */
     @Override
     protected int resolveWindowStartIndex(int index) {
@@ -109,10 +102,10 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Returns the currently active anchor index for the provided bar.
+     * 返回所提供 K 线对应的当前活跃锚点索引。
      *
-     * @param index the bar index
-     * @return anchor index for the bar
+     * @param index K 线索引
+     * @return 该 K 线的锚定索引
      *
      * @since 0.19
      */
@@ -126,7 +119,7 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Resolves anchor index.
+     * 解析锚点索引
      */
     private int resolveAnchorIndex(int index) {
         synchronized (anchorIndexCache) {
@@ -137,7 +130,7 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
             if (ensureAnchorCacheLocked(index)) {
                 return anchorIndexCache.get(offset);
             }
-            // A transient signal stopped the scan; finish it without caching.
+            // A transient 信号阻止了扫描的继续；无需缓存即可完成操作。
             markResultTransient();
             int size = anchorIndexCache.size();
             int anchor = size == 0 ? baseAnchorIndex : anchorIndexCache.get(size - 1);
@@ -149,9 +142,9 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Extends the anchor cache through {@code index}.
+     * 通过 {@code index} 扩展锚点缓存
      *
-     * @return {@code false} when a transient signal stopped the scan early
+     * @return {@code false} 当临时信号提前终止扫描时
      */
     private boolean ensureAnchorCacheLocked(int index) {
         int offset = index - baseIndex;
@@ -184,7 +177,7 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Returns the number of unstable bars required before values become reliable.
+     * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -196,7 +189,7 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Implements to descriptor.
+     * 实现到描述符。
      */
     @Override
     public ComponentDescriptor toDescriptor() {
@@ -214,7 +207,7 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Returns the JSON representation of this component.
+     * 返回此组件的 JSON 表示形式。
      */
     @Override
     public String toJson() {
@@ -222,7 +215,7 @@ public class AnchoredVWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Returns a string representation of this component.
+     * 返回此组件的字符串表示形式。
      */
     @Override
     public String toString() {

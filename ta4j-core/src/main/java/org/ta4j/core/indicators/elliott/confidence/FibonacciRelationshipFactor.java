@@ -12,12 +12,10 @@ import org.ta4j.core.indicators.elliott.ElliottSwing;
 import org.ta4j.core.num.Num;
 
 /**
- * Scores Fibonacci proximity relationships for impulse/corrective waves.
+ * 计算脉冲/修正波的斐波那契邻近关系。
  *
  * <p>
- * Use this factor to emphasize classic Fibonacci ratios when building custom
- * confidence profiles. It inspects swing amplitudes and phase context to score
- * retracement and extension conformity.
+ * 在构建自定义信心图表时，使用这一因素来强调经典的斐波那契比率。它通过检查波段幅度及相位背景，来评估回抽和延伸现象的一致性。
  *
  * @since 0.22.2
  */

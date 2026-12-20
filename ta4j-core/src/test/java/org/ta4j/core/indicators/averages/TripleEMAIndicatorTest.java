@@ -62,7 +62,7 @@ public class TripleEMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>
                 if (index < 9) {
                     assertThat(actual.isNaN()).isTrue();
                 } else {
-                    // Exact stages: 1153/64, 1093/64 and 4153/256; TEMA = 4873/256.
+                    // 精确阶段：1153/64、1093/64 和 4153/256；TEMA = 4873/256。
                     TestUtils.assertNumEquals(19.03515625, actual);
                 }
             }

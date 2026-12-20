@@ -53,8 +53,8 @@ public class VIDYAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void scalesCmoByVidyaPeriodSmoothingFactor() {
-        // A rising series keeps |CMO| at 100, so VIDYA reduces to an EMA with
-        // alpha = 2 / (vidyaPeriod + 1) = 0.5, seeded at the first close
+        // 一个上升序列将|CMO|保持在 100，因此 VIDYA 简化为一个 EMA
+        // alpha = 2 / (vidyaPeriod + 1) = 0.5，在第一个收盘时设定为种子值
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10, 11, 12, 13, 14, 15, 16, 17)
                 .build();
@@ -83,9 +83,9 @@ public class VIDYAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
                 .build();
         ClosePriceIndicator close = new ClosePriceIndicator(strict);
 
-        // 2 / (2 + 1) cannot be represented without rounding
+        // 2/(2+1)在四舍五入后无法表示
         assertSame(NaN.NaN, new VIDYAIndicator(close, 3, 2).getValue(1));
-        // 2 / (3 + 1) = 0.5 can: 10 + 0.5 * (11 - 10)
+        // 2 / (3 + 1) = 0.5，可以：10 + 0.5 * (11 - 10)
         assertNumEquals(10.5, new VIDYAIndicator(close, 3, 3).getValue(1));
     }
 
@@ -97,8 +97,7 @@ public class VIDYAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
                 .build();
         VIDYAIndicator vidya = new VIDYAIndicator(new ClosePriceIndicator(doubles), 1, 1000);
 
-        // Each one-bar change fits in a double, so the CMO is 100, but the slow
-        // average is still near -big and big minus it overflows to infinity
+        // 每一次的波动都适合用双倍的指标来表示，因此 CMO 为 100，但缓慢的平均水平仍然接近-大和-大，并且会无限延伸。
         assertSame(NaN.NaN, vidya.getValue(2));
     }
 
@@ -110,7 +109,7 @@ public class VIDYAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
                 .build();
         VIDYAIndicator vidya = new VIDYAIndicator(new ClosePriceIndicator(unlimited), 2, 3);
 
-        // The CMO at bar 2 is 100 * (2 - 1) / (2 + 1), which has no exact decimal value
+        // 第 2 根 K 线的 CMO 为 100 * (2 - 1) / (2 + 1)，没有确切的小数值。
         assertSame(NaN.NaN, vidya.getValue(2));
     }
 
@@ -122,9 +121,9 @@ public class VIDYAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
                 .build();
         VIDYAIndicator vidya = new VIDYAIndicator(new ClosePriceIndicator(strict), 1, 3);
 
-        // 10 + 0.5 * (11 - 10) = 10.5 needs three digits
+        // 10 + 0.5 * (11 - 10) = 10.5，需要三个数字来表示
         assertSame(NaN.NaN, vidya.getValue(1));
-        // The next bar restarts from its price, as EMA does
+        // 下一根 K 线从它的价格开始重新计算，就像 EMA 一样
         assertNumEquals(9.5, vidya.getValue(2));
     }
 

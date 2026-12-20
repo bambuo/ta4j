@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Frozen release evidence, strict Codex policy, and optional Decisions evaluation.
+"""冻结发布证据，严格执行 Codex 策略，并可选用 Decisions 评估。
 
-Only a validated Codex decision can authorize a handoff. This module never mutates
-releases. Logs contain status fields; bounded provider prose stays in artifacts.
+只有通过验证的 Codex 决策才能授权交接。本模块不会修改发布版本。
+日志记录状态字段，服务提供方返回的限长文本仅保存在产物中。
 """
 import argparse
 import hashlib
@@ -135,8 +135,7 @@ def prepare(directory, source_sha):
     else:
         prompt += "No previous-release baseline was supplied. If comparison is material, identify it as missing evidence.\n"
     (root / "codex-prompt.md").write_text(prompt + json.dumps(context, ensure_ascii=False) + "\n", encoding="utf-8")
-    # Result placeholders survive provider setup failures and make missing data
-    # explicit when the policy job downloads whichever artifacts are available.
+    # 结果占位符能够在提供程序设置失败的情况下继续存在，并在策略作业下载到可用的工件时，明确显示缺失的数据。
     write(root / "codex-decision.json", {"status": "unavailable"})
     write(root / "luna-result.json", {"schemaVersion": 2, "provider": "luna_decisions",
                                      "sourceSha": source_sha, "model": "gpt-6-luna", "status": "unavailable"})
@@ -172,7 +171,7 @@ def validate_decision(value, source_sha):
 
 
 def typed_input(context, dossier):
-    """Enforce the documented Decisions input_json bounds before sending evidence."""
+    """发送证据前，按文档检查 Decisions 的 input_json 是否超出限制。"""
     data = {"context": context, "releaseDossier": dossier}
     encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
     if len(encoded) > MAX_TYPED_BYTES:
@@ -234,7 +233,7 @@ def parse_luna(body):
 
 
 def decisions(directory, source_sha):
-    """Optional, non-authoritative shadow call through the official Python SDK."""
+    """通过官方 Python SDK 发起可选的影子调用，结果不参与最终决策。"""
     root = Path(directory)
     result = {"schemaVersion": 2, "provider": "luna_decisions", "sourceSha": source_sha,
               "model": "gpt-6-luna", "status": "unavailable"}
@@ -288,7 +287,7 @@ def decisions(directory, source_sha):
 
 
 def report(directory, source_sha, codex_status="success", evaluate_luna=False, luna_status="skipped"):
-    """Always produce fail-closed outputs, including when a provider never started."""
+    """失败时始终输出拒绝放行的结果，即便服务提供方未启动。"""
     root = Path(directory)
     valid_sha(source_sha)
     root.mkdir(parents=True, exist_ok=True)
@@ -332,8 +331,7 @@ def report(directory, source_sha, codex_status="success", evaluate_luna=False, l
             except (OSError, ValueError, TypeError, AttributeError):
                 result["luna"] = {"status": "unavailable"}
     write(root / "assessment-result.json", result)
-    # Status enums alone enter GITHUB_OUTPUT/logs. Bounded model prose is escaped
-    # inside literal pre blocks in the summary file, never printed to stdout.
+    # 仅状态枚举值会进入GITHUB_OUTPUT/日志。受限模型文本会在摘要文件中的字面预块内被转义，不会打印到标准输出中。
     lines = ["## Release assessment", "", f"Candidate: `{source_sha}`", "",
              "| Stage | Status | Recommendation |", "|---|---|---|",
              f"| Codex authority | {result['status']} | {result['recommendation']} |",
@@ -370,7 +368,7 @@ def report(directory, source_sha, codex_status="success", evaluate_luna=False, l
 
 
 def runner_setup(directory, candidate, source_sha, codex_user=""):
-    """Prepare a fresh POSIX runtime without mutating persistent runner privileges."""
+    """在不改变持久化运行器权限的情况下，准备一个全新的POSIX运行环境。"""
     import pwd
     root = Path(directory)
     verify(root, source_sha)
@@ -412,7 +410,7 @@ def runner_setup(directory, candidate, source_sha, codex_user=""):
             subprocess.run(["git", "-C", str(candidate), "archive", "--format=tar", "--output", str(archive_path), revision],
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             with tarfile.open(archive_path, "r:") as archive:
-                # Reject traversal, external symlinks, devices and unsafe ownership.
+                # 拒绝遍历、外部符号链接、设备以及不安全的所有权。
                 archive.extractall(session / name, filter="data")
             archive_path.unlink()
         (session / "evidence").mkdir(mode=0o755)
@@ -434,9 +432,9 @@ def runner_setup(directory, candidate, source_sha, codex_user=""):
             account = pwd.getpwnam(codex_user)
             if account.pw_uid in (0, os.getuid()) or not Path(account.pw_dir).is_absolute() or account.pw_dir == "/":
                 raise ValueError("codex_user_must_be_separate_unprivileged_account")
-            # The action starts its proxy as the runner, not the service user.
-            # A readable .codex directory cannot compensate for an inaccessible
-            # parent home; require existing traversal access without changing it.
+            # 该操作以“runner”而非“服务用户”的身份启动其代理。
+            # 可阅读的.codex目录无法弥补无法访问的问题
+            # 父级主页；无需更改现有遍历访问权限。
             if not os.access(account.pw_dir, os.X_OK):
                 raise ValueError("codex_user_home_not_traversable_by_runner")
             import grp
@@ -447,8 +445,7 @@ def runner_setup(directory, candidate, source_sha, codex_user=""):
                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             if probe.returncode == 0:
                 raise ValueError("codex_user_must_not_have_sudo")
-            # sudo resets PATH: the npm CLI launcher needs Node on the service
-            # account's own path, independent of setup-node's runner PATH.
+            # 使用sudo重置PATH：npm CLI启动器需要在服务账户自己的路径中安装Node，这与setup-node的runner PATH是分开的。
             subprocess.run(["sudo", "-n", "-u", codex_user, "--", "node", "--version"],
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             codex_home = Path(account.pw_dir) / ".codex"
@@ -461,8 +458,7 @@ def runner_setup(directory, candidate, source_sha, codex_user=""):
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             state["ownCodexHome"] = True
             write(state_path, state)
-            # The proxy runs as the runner; Codex runs as the service user. The
-            # official action locks this one server-info file to root/read-only.
+            # 代理以运行程序的方式运行；Codex则以服务用户的身份运行。官方操作将这一服务器信息文件锁定为只读/根目录类型。
             proxy_info = codex_home / (state["runId"] + ".json")
             subprocess.run(["sudo", "-n", "install", "-m", "600", "-o", str(os.getuid()), "-g", str(os.getgid()),
                             "/dev/null", str(proxy_info)], check=True)

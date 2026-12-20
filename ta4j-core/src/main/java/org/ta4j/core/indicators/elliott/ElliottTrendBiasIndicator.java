@@ -9,12 +9,10 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.indicators.CachedIndicator;
 
 /**
- * Computes the aggregate directional bias across Elliott wave scenarios.
+ * 计算艾略特波浪情景中的整体趋势偏好。
  *
  * <p>
- * Use this indicator to derive a single bullish/bearish/neutral signal from a
- * scenario set. It is useful for strategy filters or dashboards that do not
- * need the full scenario list.
+ * 使用该指标可以从给定的场景中得出单一的看涨/看跌/中性信号。它适用于不需要完整场景列表的策略过滤器或仪表板。
  *
  * @since 0.22.2
  */
@@ -24,9 +22,9 @@ public class ElliottTrendBiasIndicator extends CachedIndicator<ElliottTrendBias>
     private final double neutralThreshold;
 
     /**
-     * Creates a trend bias indicator using the default neutral threshold.
+     * 使用默认的中性阈值创建趋势偏好指标。
      *
-     * @param scenarioIndicator source of scenario data
+     * @param scenarioIndicator 场景数据来源
      * @since 0.22.2
      */
     public ElliottTrendBiasIndicator(final ElliottScenarioIndicator scenarioIndicator) {
@@ -34,10 +32,10 @@ public class ElliottTrendBiasIndicator extends CachedIndicator<ElliottTrendBias>
     }
 
     /**
-     * Creates a trend bias indicator with a custom neutral threshold.
+     * 创建一个具有自定义中性阈值的趋势偏好指标。
      *
-     * @param scenarioIndicator source of scenario data
-     * @param neutralThreshold  absolute score below which bias is neutral
+     * @param scenarioIndicator 场景数据来源
+     * @param neutralThreshold  绝对得分低于此值时，偏差为中性
      * @since 0.22.2
      */
     public ElliottTrendBiasIndicator(final ElliottScenarioIndicator scenarioIndicator, final double neutralThreshold) {
@@ -79,7 +77,7 @@ public class ElliottTrendBiasIndicator extends CachedIndicator<ElliottTrendBias>
     }
 
     /**
-     * @return the underlying scenario indicator
+     * @return 潜在情景指标
      * @since 0.22.2
      */
     public ElliottScenarioIndicator getScenarioIndicator() {
@@ -87,7 +85,7 @@ public class ElliottTrendBiasIndicator extends CachedIndicator<ElliottTrendBias>
     }
 
     /**
-     * @return neutral threshold used to classify bias
+     * @return 中性阈值用于分类偏差
      * @since 0.22.2
      */
     public double getNeutralThreshold() {

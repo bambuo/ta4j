@@ -11,16 +11,13 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Rolling Pearson correlation over samples selected by a Boolean regime.
+ * 根据布尔条件筛选的样本，计算滚动皮尔森相关系数。
  *
  * <p>
- * Only bars where the supplied regime indicator returns {@code true} contribute
- * samples to the correlation. Active bars with non-finite numeric values are
- * ignored; the indicator returns {@code NaN} when fewer than two finite active
- * samples remain or when Pearson correlation is otherwise undefined. This is
- * useful when the same signal pair should be evaluated separately in trend,
- * range, volatility, or any caller-defined state. Numeric regimes can be
- * converted to Boolean regimes with {@link BooleanTransformIndicator}.
+ * 只有那些在指定的指标状态下返回 {@code true} 的 K 线，才会对相关性贡献样本。 所有非有限数值的活动 K
+ * 线将被忽略；当剩余的活动样本少于两个，或者皮尔逊相关性无法定义时，指标将返回 {@code NaN}。
+ * 当需要分别评估同一信号对在趋势、区间、波动率或任何自定义状态中的表现时，这一点非常有用。
+ * 数值制度可以转换为布尔制度，{@link BooleanTransformIndicator} 为转换条件。
  * </p>
  *
  * @since 0.22.7
@@ -33,15 +30,14 @@ public class RegimeSegmentedCorrelationIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param first    first numeric indicator
-     * @param second   second numeric indicator
-     * @param regime   Boolean regime selector; only {@code true} bars are used
-     * @param barCount rolling window length, must be at least 2
-     * @throws IllegalArgumentException if {@code barCount < 2} or indicators use
-     *                                  different series
-     * @throws NullPointerException     if an indicator is null
+     * @param first    第一个数字指标
+     * @param second   第二个数字指标
+     * @param regime   布尔模式选择器；仅使用 {@code true} 根 K 线
+     * @param barCount 滚动窗口长度必须至少为 2
+     * @throws IllegalArgumentException 如果 {@code barCount < 2} 或指标使用不同的序列
+     * @throws NullPointerException     如果指标为 null
      * @since 0.22.7
      */
     public RegimeSegmentedCorrelationIndicator(Indicator<Num> first, Indicator<Num> second, Indicator<Boolean> regime,

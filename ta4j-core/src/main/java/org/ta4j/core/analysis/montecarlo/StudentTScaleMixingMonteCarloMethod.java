@@ -14,26 +14,23 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Student-t scale mixing behind
- * {@link MonteCarloMethod#withStudentTScaleMixing}.
+ * {@link MonteCarloMethod#withStudentTScaleMixing} 之后的 Student-t 比例混合
  *
  * <p>
- * Each inner sample is rescaled around the drift path by an independent
- * mean-one factor {@code f = sqrt(df / chiSq(df)) / E[sqrt(df / chiSq(df))]}:
+ * 每个内部样本都通过一个独立的均值因子
+ * {@code f = sqrt(df / chiSq(df)) / E[sqrt(df / chiSq(df))]}，围绕漂移路径进行重新缩放：
  *
  * <pre>
  * path = h * drift + f * (sample - h * drift)
  * </pre>
  *
- * The chi-square denominator comes from
- * {@link RandomSamplers#nextChiSquared(RandomGenerator, int)}, whose expected
- * cost stays bounded for every {@code degreesOfFreedom}. The forecast is
- * unstable when the inner technique breaks the seam contract or the moments are
- * unstable or carry a drift the context factory cannot represent.
+ * 卡方分母来自 {@link RandomSamplers#nextChiSquared(RandomGenerator, int)}，其预期成本在每个
+ * {@code degreesOfFreedom}
+ * 时都保持有限。当内部技术破坏接缝合同，或者矩不稳定或带有漂移时，预测结果就不稳定，而上下文工厂无法表示这种情况。
  */
 final class StudentTScaleMixingMonteCarloMethod implements MonteCarloMethod {
 
-    /** Default degrees of freedom of the mixing scale. */
+    /** 混合刻度的默认自由度。 */
     static final int DEFAULT_DEGREES_OF_FREEDOM = 5;
 
     private final MonteCarloMethod inner;
@@ -69,8 +66,8 @@ final class StudentTScaleMixingMonteCarloMethod implements MonteCarloMethod {
             return null;
         }
         Num driftPath = drift.multipliedBy(numFactory.numOf(context.horizon()));
-        // The drift path itself need not fit when its affine contribution does.
-        // Keep that center wide until after weighting and addition.
+        // 当其仿射贡献能够匹配时，漂移路径本身并不需要匹配。
+        // 保持该中心宽度，直到进行加权和之后。
         BigDecimal extendedDriftPath = Num.isFinite(driftPath) ? null
                 : drift.bigDecimalValue().multiply(BigDecimal.valueOf(context.horizon()));
         RandomGenerator random = context.random();
@@ -96,20 +93,19 @@ final class StudentTScaleMixingMonteCarloMethod implements MonteCarloMethod {
         return mixed;
     }
 
-    /** {@code sqrt(df / chiSq(df))} draw from the Student-t scale distribution. */
+    /** {@code sqrt(df / chiSq(df))} 从学生t 分布中抽取数据。 */
     private double tScaleDraw(RandomGenerator random) {
         return Math.sqrt(degreesOfFreedom / RandomSamplers.nextChiSquared(random, degreesOfFreedom));
     }
 
     /**
-     * Closed-form expectation of {@code sqrt(df / chiSq(df))},
-     * {@code sqrt(df/2) * Gamma((df-1)/2) / Gamma(df/2)}, needed so the mixing
-     * factor has mean 1. Computed in log space so large degrees of freedom (where
-     * the individual Gamma terms overflow) still yield a finite ratio that
-     * approaches 1 as df grows.
+     * 需要封闭形式的
+     * {@code sqrt(df / chiSq(df))}、{@code sqrt(df/2) * Gamma((df-1)/2) / Gamma(df/2)}
+     * 期望，以便混合因子的均值为 1。在对数空间中进行计算，因此即使自由度很大（其中各个 Gamma 项会溢出），当 df 增加时，仍能得到一个接近 1
+     * 的有限比值。
      *
-     * @param degreesOfFreedom the mixing degrees of freedom, &gt;= 2
-     * @return the finite scale expectation
+     * @param degreesOfFreedom 混合自由度，&gt;=2
+     * @return 有限尺度期望
      */
     private static double tScaleMean(int degreesOfFreedom) {
         return Math.sqrt(degreesOfFreedom / 2d)
@@ -117,10 +113,9 @@ final class StudentTScaleMixingMonteCarloMethod implements MonteCarloMethod {
     }
 
     /**
-     * Natural logarithm of the gamma function via the Lanczos approximation,
-     * computed in log space so large arguments never overflow intermediate terms.
+     * 通过 Lanczos 近似法计算伽马函数的自然对数，在对数空间中进行计算，这样即使参数非常大，也不会导致中间结果溢出。
      *
-     * @param x a positive argument
+     * @param x 一个正参数
      * @return {@code ln Gamma(x)}
      */
     private static double logGamma(double x) {

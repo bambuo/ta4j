@@ -9,7 +9,7 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * Number of break even position criterion.
+ * 盈亏平衡持仓的分析指标。
  */
 public class NumberOfBreakEvenPositionsCriterion extends AbstractAnalysisCriterion {
 
@@ -32,7 +32,7 @@ public class NumberOfBreakEvenPositionsCriterion extends AbstractAnalysisCriteri
         return position.isClosed() && position.getProfit().isZero();
     }
 
-    /** The lower the criterion value, the better. */
+    /** 分析指标值越低越好。 */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {
         return criterionValue1.isLessThan(criterionValue2);

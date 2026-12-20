@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Standalone actionlint and isolated script fixtures. Never invokes real Maven.
+# 独立的actionlint和隔离的脚本固定装置。切勿调用真正的Maven。
 set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_ROOT"

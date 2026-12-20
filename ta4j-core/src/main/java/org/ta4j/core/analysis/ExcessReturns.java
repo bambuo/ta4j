@@ -14,38 +14,32 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Computes compounded excess returns between sampled index pairs.
+ * 计算样本指数对之间的复合超额收益率。
  *
  * <p>
- * For each sampled pair, the excess return is formed by compounding the per-bar
- * excess growth factors between the indices. This ensures mixed
- * in/out-of-market segments within the sampling window contribute
- * proportionally.
+ * 对于每一对采样数据，超额收益率是通过将各指数之间的每根 K
+ * 线上的超额增长因子进行复利计算而得到的。这确保了在采样窗口内，市场内外的不同市场板块能够按比例地得到贡献。
  *
  * <p>
- * The {@link CashReturnPolicy} defines how flat equity intervals are treated
- * relative to the risk-free benchmark, allowing flat segments to be neutral or
- * to incur underperformance against cash.
+ * {@link CashReturnPolicy}
+ * 定义了与无风险基准相比，权益不变的区间的处理方式，使得平坦区间可以保持中立，或者导致相对于现金的业绩表现不佳。
  *
  * @since 0.22.2
  */
 public final class ExcessReturns {
 
     /**
-     * Describes how flat equity intervals are treated when computing excess
-     * returns.
+     * 描述了在计算超额收益率时，如何对待平值股票区间。
      *
      * @since 0.22.2
      */
     public enum CashReturnPolicy {
         /**
-         * Treats flat equity while out of the market as earning the risk-free rate, so
-         * those intervals do not contribute to excess return underperformance.
+         * 在市场之外，通过处理权益不变的情形来规避风险，因此这些时段不会带来超额收益率或表现不佳的情况。
          */
         CASH_EARNS_RISK_FREE,
         /**
-         * Treats flat equity while out of the market as earning zero return, so those
-         * intervals underperform the risk-free benchmark.
+         * 在市场之外，这种策略对平坦性价股的处理方式为零收益，因此在这些时期，其表现会低于无风险基准。
          */
         CASH_EARNS_ZERO
     }
@@ -58,21 +52,17 @@ public final class ExcessReturns {
     private final BarWindowSnapshot bars;
 
     /**
-     * Captures attempted before giving up on a series that keeps evicting the
-     * analysed window.
+     * 在放弃一个不断驱逐被分析窗口的系列之前，先尝试捕获。
      */
     private static final int MAX_CAPTURE_ATTEMPTS = 8;
 
     /**
-     * Creates an excess return calculator with invested interval detection from a
-     * trading record.
+     * 根据交易记录检测投资区间，创建一个具有超额收益率计算功能的工具。
      *
-     * @param series             the bar series providing time deltas and num
-     *                           factory
-     * @param annualRiskFreeRate the annual risk-free rate (e.g. 0.05 for 5%)
-     * @param cashReturnPolicy   the policy for flat equity intervals
-     * @param tradingRecord      the trading record used to detect invested
-     *                           intervals
+     * @param series             提供时间差和数值工厂的 K 线序列
+     * @param annualRiskFreeRate 年度无风险利率（例如，5%对应的无风险利率为 0.05%）
+     * @param cashReturnPolicy   关于平股间隔的政策
+     * @param tradingRecord      用于检测投资时段的交易记录
      * @since 0.22.2
      */
     public ExcessReturns(BarSeries series, Num annualRiskFreeRate, CashReturnPolicy cashReturnPolicy,
@@ -81,16 +71,13 @@ public final class ExcessReturns {
     }
 
     /**
-     * Creates an excess return calculator with invested interval detection from a
-     * trading record.
+     * 根据交易记录检测投资区间，创建一个具有超额收益率计算功能的工具。
      *
-     * @param series               the bar series providing time deltas and num
-     *                             factory
-     * @param annualRiskFreeRate   the annual risk-free rate (e.g. 0.05 for 5%)
-     * @param cashReturnPolicy     the policy for flat equity intervals
-     * @param tradingRecord        the trading record used to detect invested
-     *                             intervals
-     * @param openPositionHandling how open positions should be handled
+     * @param series               提供时间差和数值工厂的 K 线序列
+     * @param annualRiskFreeRate   年度无风险利率（例如，5%对应的无风险利率为 0.05%）
+     * @param cashReturnPolicy     关于平股间隔的政策
+     * @param tradingRecord        用于检测投资时段的交易记录
+     * @param openPositionHandling 如何处理未平仓头寸
      * @since 0.22.2
      */
     public ExcessReturns(BarSeries series, Num annualRiskFreeRate, CashReturnPolicy cashReturnPolicy,
@@ -100,17 +87,14 @@ public final class ExcessReturns {
     }
 
     /**
-     * Creates an excess return calculator with invested interval detection from a
-     * trading record.
+     * 根据交易记录检测投资区间，创建一个具有超额收益率计算功能的工具。
      *
-     * @param series               the bar series providing time deltas and num
-     *                             factory
-     * @param annualRiskFreeRate   the annual risk-free rate (e.g. 0.05 for 5%)
-     * @param cashReturnPolicy     the policy for flat equity intervals
-     * @param tradingRecord        the trading record used to detect invested
-     *                             intervals
-     * @param equityCurveMode      the cash flow calculation mode
-     * @param openPositionHandling how open positions should be handled
+     * @param series               提供时间差和数值工厂的 K 线序列
+     * @param annualRiskFreeRate   年度无风险利率（例如，5%对应的无风险利率为 0.05%）
+     * @param cashReturnPolicy     关于平股间隔的政策
+     * @param tradingRecord        用于检测投资时段的交易记录
+     * @param equityCurveMode      现金流计算模式
+     * @param openPositionHandling 如何处理未平仓头寸
      * @since 0.22.2
      */
     public ExcessReturns(BarSeries series, Num annualRiskFreeRate, CashReturnPolicy cashReturnPolicy,
@@ -126,9 +110,7 @@ public final class ExcessReturns {
         OpenPositionHandling effectiveOpenPositionHandling = equityCurveMode == EquityCurveMode.REALIZED
                 ? OpenPositionHandling.IGNORE
                 : openPositionHandling;
-        // Bar times are captured once, before the curves, and the retained
-        // bars are verified unchanged after them, so equity and risk-free growth
-        // always describe the same bar history even on a live series.
+        // K 线的时间间隔在曲线绘制之前就已经记录一次，之后保留的 K 线保持不变。因此，即使在实际数据系列中，账户权益和无风险增长也始终呈现相同的 K 线历史。
         for (int attempt = 0; attempt < MAX_CAPTURE_ATTEMPTS; attempt++) {
             BarWindowSnapshot snapshot = series
                     .withReadLock(() -> series.isEmpty() ? BarWindowSnapshot.capture(series, 0, -1)
@@ -149,10 +131,9 @@ public final class ExcessReturns {
     }
 
     /**
-     * Returns the first index included in this calculator's captured cash-flow
-     * window.
+     * 返回此计算器捕获的现金流窗口中包括的第一个索引。
      *
-     * @return the captured begin index
+     * @return 捕获的开始索引
      * @since 0.25.1
      */
     public int getBeginIndex() {
@@ -160,10 +141,9 @@ public final class ExcessReturns {
     }
 
     /**
-     * Returns the last index included in this calculator's captured cash-flow
-     * window.
+     * 返回此计算器捕获的现金流窗口中包含的最后一个索引。
      *
-     * @return the captured end index
+     * @return 捕获的结束索引
      * @since 0.25.1
      */
     public int getEndIndex() {
@@ -171,12 +151,10 @@ public final class ExcessReturns {
     }
 
     /**
-     * Returns the end time captured for a bar index, or {@code null} outside
-     * captured history.
+     * 返回与 K 线索引相对应的结束时间，或者返回未被记录的历史数据中的 {@code null}。
      *
-     * @param index the absolute bar index
-     * @return the captured end time, or {@code null} when the index was not
-     *         captured
+     * @param index 绝对 K 线索引
+     * @return 所捕获的结束时间，或者当索引未被捕获时的 {@code null}
      * @since 0.25.1
      */
     public Instant getCapturedEndTime(int index) {
@@ -184,11 +162,11 @@ public final class ExcessReturns {
     }
 
     /**
-     * Computes the compounded excess return using the configured cash flow.
+     * 使用配置的现金流计算复合超额收益率。
      *
-     * @param previousIndex the start index
-     * @param currentIndex  the end index
-     * @return the compounded excess return
+     * @param previousIndex 起始索引
+     * @param currentIndex  结束索引
+     * @return 复合超额收益率
      * @since 0.22.2
      */
     public Num excessReturn(int previousIndex, int currentIndex) {
@@ -231,7 +209,7 @@ public final class ExcessReturns {
 
     private Num riskFreeGrowth(int previousIndex, int currentIndex, Num one) {
         if (annualRiskFreeRate.isZero()) {
-            // (1 + 0)^y == 1 for every y: skip the year-fraction and power math.
+            // (1 + 0)^y = 1，对于每个y 值：跳过年份部分和幂运算。
             return one;
         }
         NumFactory numFactory = series.numFactory();
@@ -248,8 +226,7 @@ public final class ExcessReturns {
     }
 
     /**
-     * @return the years between two captured bar end times, or zero when either bar
-     *         was not captured or time does not advance
+     * @return 两根已捕获 K 线的结束时间相差的年数。若任一 K 线未被捕获或时间未向前推进，则返回零
      */
     private Num deltaYears(int previousIndex, int currentIndex, NumFactory numFactory) {
         Instant previousEnd = bars.endTime(previousIndex);

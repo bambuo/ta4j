@@ -14,18 +14,14 @@ import java.util.ConcurrentModificationException;
 import java.util.List;
 
 /**
- * Analysis criterion that returns the cost basis of the open position.
+ * 返回开仓成本基础的分析指标。
  *
  * <p>
- * This returns the current open position's entry value plus entry transaction
- * cost. Returns zero when no open position exists.
+ * 该函数返回当前持仓的开仓价格加上开仓交易成本。当没有持仓时，返回零。
  * </p>
  *
  * <p>
- * For aggregate entries composed of multiple fills, only fills at or before the
- * evaluated index contribute to the cost basis. When all fills are visible, the
- * configured transaction-cost model's total is used; for a partial window, the
- * recorded fees of the visible fills are summed.
+ * 对于由多个成交单组成的汇总记录，只有发生在或早于评估指数的成交单才计入成本基础。当所有成交单都可见时，将使用配置的交易成本模型的总额；对于部分窗口，则对可见成交单的记录费用进行汇总。
  * </p>
  *
  * @since 0.22.2

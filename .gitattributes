@@ -4,7 +4,7 @@ ta4j-examples/src/main/resources/Coinbase-ETH-USD-PT1D-20160517_20251028.json -t
 ta4j-core/src/test/resources/TradingView-INDEX_BTCUSD-PT1D-20091005_20260306.json -text
 ta4j-core/src/test/resources/Coinbase-ETH-USD-PT1D-20160517_20251028.json -text
 ta4j-core/src/test/resources/org/ta4j/core/analysis/elliott/cf525-study-protocol-v1.json -text
-# Shell scripts must keep LF endings on every platform: CRLF breaks
-# bash (`set -o pipefail\r` -> invalid option) under Git Bash/MSYS on Windows.
+# 所有平台上的 Shell 脚本都须使用 LF 换行。Windows 的 Git Bash/MSYS
+# 会把 CRLF 中的回车当成选项的一部分，使 `set -o pipefail\r` 报错。
 *.sh text eol=lf
 mvnw text eol=lf

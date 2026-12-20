@@ -12,14 +12,13 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Aggregates source bars into range bars.
+ * 将原始 K 线汇总为区间 K 线。
  *
  * <p>
- * A range bar is closed once the aggregated high-low range reaches the
- * configured range size. Source bars must be contiguous and evenly spaced.
+ * 当聚合的高点-低点的区间达到配置的大小时，区间 K 线就会关闭。源 K 线必须连续且间隔均匀。
  *
  * <p>
- * Usage:
+ * 使用：
  *
  * <pre>{@code
  * BarAggregator rangeAggregator = new RangeBarAggregator(2.5);
@@ -27,8 +26,7 @@ import org.ta4j.core.num.NumFactory;
  * }</pre>
  *
  * <p>
- * Source bars that do not complete the configured range are emitted only when
- * {@code onlyFinalBars} is {@code false}.
+ * 只有当 {@code onlyFinalBars} 为 {@code false} 时，未能完成配置的范围的源数据才会被输出，并表现为 K 线。
  *
  * @since 0.22.4
  */
@@ -38,12 +36,11 @@ public class RangeBarAggregator implements BarAggregator {
     private final boolean onlyFinalBars;
 
     /**
-     * Creates a range-bar aggregator that emits only completed range bars.
+     * 创建一个范围 K 线聚合器，该聚合器仅显示已完成的范围 K 线。
      *
-     * @param rangeSize the minimum high-low range required to close a bar
-     * @throws NullPointerException     if {@code rangeSize} is {@code null}
-     * @throws IllegalArgumentException if {@code rangeSize} is not a finite,
-     *                                  positive value
+     * @param rangeSize 关闭一根 K 线所需的最小高低范围
+     * @throws NullPointerException     如果 {@code rangeSize} 等于 {@code null}
+     * @throws IllegalArgumentException 如果 {@code rangeSize} 不是有限的正数
      *
      * @since 0.22.4
      */
@@ -52,13 +49,12 @@ public class RangeBarAggregator implements BarAggregator {
     }
 
     /**
-     * Creates a range-bar aggregator.
+     * 创建一个范围 K 线聚合器。
      *
-     * @param rangeSize     the minimum high-low range required to close a bar
-     * @param onlyFinalBars if {@code true}, incomplete trailing bars are omitted
-     * @throws NullPointerException     if {@code rangeSize} is {@code null}
-     * @throws IllegalArgumentException if {@code rangeSize} is not a finite,
-     *                                  positive value
+     * @param rangeSize     关闭一根 K 线所需的最小高低范围
+     * @param onlyFinalBars 如果 {@code true}，则省略未完成的后续 K 线
+     * @throws NullPointerException     如果 {@code rangeSize} 等于 {@code null}
+     * @throws IllegalArgumentException 如果 {@code rangeSize} 不是有限的正数
      *
      * @since 0.22.4
      */
@@ -68,13 +64,12 @@ public class RangeBarAggregator implements BarAggregator {
     }
 
     /**
-     * Aggregates bars into range bars.
+     * 将 K 线汇总为区间 K 线。
      *
-     * @param bars source bars in chronological order
-     * @return range bars
-     * @throws NullPointerException     if {@code bars} is {@code null}
-     * @throws IllegalArgumentException if source intervals are uneven or
-     *                                  non-contiguous
+     * @param bars 按时间顺序排列的源 K 线
+     * @return 范围 K 线
+     * @throws NullPointerException     如果 {@code bars} 等于 {@code null}
+     * @throws IllegalArgumentException 如果源间隔不均匀或非连续
      */
     @Override
     public List<Bar> aggregate(List<Bar> bars) {

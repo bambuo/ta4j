@@ -28,20 +28,14 @@ import org.ta4j.core.num.Num;
 import ta4jexamples.datasources.JsonFileBarSeriesDataSource;
 
 /**
- * Demonstrates regime-aware kinematic Kalman price forecasts over an ossified
- * S&amp;P 500 weekly series.
+ * 在固定的S&amp;P 500 周系列数据中，展示了具有政权意识的动态卡尔曼价格预测方法。
  *
  * <p>
- * The example keeps the noise inputs in squared-price units. ATR supplies the
- * local price scale for both variances, while inverted CHOP changes how much
- * the filter trusts its constant-velocity path. In directional regimes, larger
- * measurement noise favors continuation; in choppy regimes, smaller measurement
- * noise lets new observations extinguish stale velocity.
+ * 该示例将噪声输入以平方价格单位来表示。ATR 为两种方差提供了本地价格刻度，而反转的 CHOP
+ * 则改变了过滤器对其恒定速度路径的信任程度。在趋势性市场中，较大的测量噪声有利于持续趋势；在波动较大的市场中，较小的测量噪声则允许新的观察结果消除过时的速度。
  *
  * <p>
- * These scales are illustrative rather than calibrated trading parameters.
- * Useful experiments include replacing inverted CHOP with direct CHOP, a
- * liquidity or volume transformation, or a separately calibrated noise model.
+ * 这些比例仅用于说明，而非校准后的交易参数。 有用的实验包括用直接的 CHOP 替换倒转的 CHOP、进行流动性或成交量转换，或者采用单独校准的噪声模型。
  *
  * @since 0.23.1
  */
@@ -63,9 +57,9 @@ public final class KinematicKalmanForecastExample {
     }
 
     /**
-     * Runs the offline S&amp;P 500 forecast walkthrough.
+     * 运行离线S&amp;P 500 预测演练。
      *
-     * @param args ignored
+     * @param args 忽略
      */
     public static void main(String[] args) {
         BarSeries series = loadSeries();

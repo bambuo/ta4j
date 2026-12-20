@@ -13,34 +13,25 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Two-row dynamic-programming core of
- * {@link DynamicTimeWarpingDistanceIndicator}.
+ * {@link DynamicTimeWarpingDistanceIndicator} 的二维动态规划核心。
  *
  * <p>
- * Computes the minimum-cost monotonic alignment between two finite sequences of
- * equal length. The recurrence is
- * {@code D(i,j) = localCost(i,j) + min(D(i-1,j), D(i,j-1), D(i-1,j-1))} inside
- * the configured alignment band. Only the previous row of costs and path
- * lengths is retained, so memory stays {@code O(W)} for window size {@code W}.
+ * 计算两个等长有限序列之间的最小成本单调对齐问题。递归条件为
+ * {@code D(i,j) = localCost(i,j) + min(D(i-1,j), D(i,j-1), D(i-1,j-1))}
+ * 在配置的对齐区间内。仅保留成本与路径长度的前一行数据，因此内存占用为 {@code O(W)}，窗口大小为 {@code W}。
  * </p>
  *
  * <p>
- * Among equal-cost predecessors the shorter path length wins first, so the
- * path-length-normalized distance does not depend on the scan direction; paths
- * that tie on both cost and length are resolved deterministically in the order
- * diagonal, vertical, horizontal. The path length is tracked alongside the cost
- * so path-length normalization is exact. Under path-length normalization the
- * best-path total is carried in a scaled form ({@code value * 2^scale}) so
- * totals that overflow the representable range (for example a single absolute
- * difference of {@code 2e308}, or two squared costs of {@code 1e308}) still
- * yield their exact mean, while predecessor selection ranks the same running
- * means as a direct accumulation ({@code m + (c - m) / (l + 1)}) so the chosen
- * paths never diverge from the reference form.
+ * 在成本相同的先决条件下，路径长度较短的路线会优先选择，因此路径长度归一化的距离并不依赖于扫描方向；在成本和长度都相同的路径中，会按照对角线、垂直、水平顺序进行确定性排序。
+ * 路径长度与成本一起被追踪，因此路径长度的归一化是精确的。
+ * 在路径长度归一化下，最佳路径的总量以缩放形式表示（{@code value * 2^scale}），因此超出可表示范围的总量（例如单个绝对差异为
+ * {@code 2e308}，或两个平方成本为 {@code 1e308}
+ * 的情况）仍然能够得出其精确平均值。而前序选择则将相同的运行平均值视为直接累积（{@code m + (c - m) / (l + 1)}），因此所选路径永远不会偏离参考形式。
  * </p>
  *
  * <p>
- * Complexity is {@code O(W * min(W, 2r + 1))} for a Sakoe–Chiba radius
- * {@code r} and {@code O(W^2)} for unconstrained warping.
+ * 复杂性与 Sakoe–Chiba 半径 {@code O(W * min(W, 2r + 1))} 相关，对于无约束的变形，{@code r} 和
+ * {@code O(W^2)} 的复杂性也有所体现。
  * </p>
  */
 final class DynamicTimeWarpingSupport {
@@ -49,17 +40,14 @@ final class DynamicTimeWarpingSupport {
     }
 
     /**
-     * Computes the warped distance between two finite, equally long sequences.
+     * 计算两个有限且长度相同的序列之间的扭曲距离。
      *
-     * @param numFactory factory producing the result
-     * @param first      first sequence
-     * @param second     second sequence
-     * @param config     normalization, local distance, band, and cost normalization
-     * @return the warped distance, or {@code NaN} when the sequences contain
-     *         non-finite values, z-score normalization is numerically undefined
-     *         (mean or variance overflow), no anchored alignment exists inside the
-     *         band (for example a squared local cost underflows to zero in
-     *         primitive arithmetic), or the result is not finite
+     * @param numFactory 产生该结果的工厂
+     * @param first      第一个序列。
+     * @param second     第二序列
+     * @param config     进行了归一化、局部距离、区间和成本归一化
+     * @return 当序列包含非有限值时，变形距离或 {@code NaN}
+     *         的数值定义不明确（均值或方差溢出），带状区域内部不存在固定的对齐方式（例如，在原始算术中，平方局部成本会归零），或者结果不是有限的。
      */
     static Num distance(NumFactory numFactory, Num[] first, Num[] second, Config config) {
         int sampleCount = first.length;
@@ -73,46 +61,35 @@ final class DynamicTimeWarpingSupport {
         int[] previousLength = new int[sampleCount];
         Num[] currentCost = new Num[sampleCount];
         int[] currentLength = new int[sampleCount];
-        // Path-length-normalized distances carry each cell's best path as a
-        // scaled total (value * 2^scale): a local cost or sum can exceed the
-        // representable range of the backing primitive (for example
-        // |1e308 - (-1e308)|, or two squared costs of 1e308) while the path's
-        // mean stays finite, and scaling by powers of two is exact, so the
-        // derived mean differs from a direct accumulation only by final
-        // rounding. The same scaled total also
-        // drives predecessor selection: comparing totals directly (instead of
-        // rounded running means) honors the documented tie-break exactly and
-        // never lets subnormal rounding reorder equal totals.
+        // 路径长度归一化距离将每个单元格的最佳路径作为一个缩放后的总数（数值 * 2^缩放比例）：局部成本或总和可能超出基础原语的表示范围（例如
+        // |1e308 - (-1e308)|，或者 1e308 的平方，而路径的均值保持有限，并且按 2
+        // 的幂次进行缩放是精确的，因此派生的均值与直接累积的结果仅在最终舍入上有所不同。同样的比例总数值还用于驱动前驱选择：直接比较总数值（而不是四舍五入的连续均值）能够完全遵循规定的平局处理规则。
+        // 从不允许低于正常值的舍入排序导致总和为零的情况。
         boolean byPathLength = config.pathCostNormalization() == PathCostNormalization.BY_PATH_LENGTH;
         Num[] previousMeanValue = byPathLength ? new Num[sampleCount] : null;
         int[] previousMeanScale = byPathLength ? new int[sampleCount] : null;
         Num[] currentMeanValue = byPathLength ? new Num[sampleCount] : null;
         int[] currentMeanScale = byPathLength ? new int[sampleCount] : null;
-        // The overflow ceiling only constrains primitive-backed accumulators:
-        // Double and Float totals live in a fixed binary range, while
-        // DecimalNum (and other exact Num implementations) can represent
-        // arbitrarily large totals natively, so halving there would only add
-        // avoidable rounding to every path cell. The ceiling matches the
-        // delegate domain: converting Double.MAX_VALUE to a Float-backed
-        // number would yield infinity and silently disable the guard.
+        // 溢出上限仅限制基于原语的累加器：
+        // 双精度数和浮点数的取值范围是固定的二进制范围，而 DecimalNum（以及其他精确的 Num
+        // 实现）可以原生表示任意大的数值。因此，将其减半只会给每个路径单元格带来可避免的舍入误差。上限与委托域相匹配：将 Double.MAX_VALUE
+        // 转换为以浮点数表示的数值。
+        // 数字会导致无限大，并默默地禁用该保护功能。
         Number delegate = numFactory.one().getDelegate();
         boolean overflowCapable = byPathLength && (delegate instanceof Double || delegate instanceof Float);
         Num maxValue = overflowCapable
                 ? numFactory.numOf(delegate instanceof Float ? Float.MAX_VALUE : Double.MAX_VALUE)
                 : null;
-        // The largest exponent whose power of two is representable in the
-        // delegate domain: 2^127 for Float, 2^1023 for Double. Power-of-two
-        // scaling is chunked at this bound so a Float-backed accumulation
-        // never materializes 2^1023 (infinity in Float) or 2^128.
+        // 在委托域中可表示的两次幂的最大值：对于 Float 类型为 2^127，对于 Double 类型为
+        // 2^1023。在这两个界限上，两次幂的缩放是分块的，因此以 Float 为基础的累积永远不会达到 2^1023（Float 中的无穷大）或 2^128。
         int exponentLimit = delegate instanceof Float ? 127 : 1023;
 
         for (int i = 0; i < sampleCount; i++) {
             int columnMin = columnMin(i, config.warpingWindow(), sampleCount);
             int columnMax = columnMax(i, config.warpingWindow(), sampleCount);
-            // Clear the range this row can read (horizontal predecessor at
-            // columnMin - 1) or write, so stale cells from two rows back can
-            // never be misread as reachable predecessors. Each row clears a
-            // slice of its own band, keeping total clearing work O(W * band).
+            // 清除这一行可以读取（水平前驱在
+            // columnMin-1）或写入的范围，因此后两行中的旧单元格永远不能被误认为是可达的前驱。每一行会清除其自身的一个区域，总的清除工作量为O(W *
+            // 带宽)。
             for (int k = Math.max(0, columnMin - 1); k <= columnMax; k++) {
                 currentCost[k] = null;
                 currentLength[k] = 0;
@@ -125,11 +102,8 @@ final class DynamicTimeWarpingSupport {
                 Num localCost;
                 ScaledCost pathCost;
                 if (byPathLength) {
-                    // The scaled cost is the single source of truth for
-                    // selection and result; the raw view saturates at
-                    // infinity (overflowing absolute difference or squared
-                    // cost) and only mirrors the scaled total so the
-                    // non-normalized accumulator stays coherent.
+                    // 按比例计算的成本是唯一的参考依据。
+                    // 选择与结果；原始视图在无穷远处饱和（超出绝对差异或平方成本），仅反映缩放后的总数，因此未归一化的累加器保持一致性。
                     pathCost = scaledLocalCost(firstSequence[i], secondSequence[j], config.localDistance(), numFactory);
                     localCost = pathCost.scale() == 0 ? pathCost.value()
                             : pathCost.value().multipliedBy(pow2(pathCost.scale(), numFactory));
@@ -138,17 +112,14 @@ final class DynamicTimeWarpingSupport {
                     pathCost = null;
                 }
 
-                // Predecessor tie-break order: shorter path length first, then
-                // diagonal, vertical, horizontal.
+                // 胜负关系判罚顺序：先选择路径最短的方式，然后是对角线、垂直、水平方向。
                 Num bestCost = null;
                 Num bestMeanValue = null;
                 int bestMeanScale = 0;
                 int bestLength = 0;
                 if (i > 0 && j > 0) {
-                    // An undefined diagonal marks an unreachable cell (out of
-                    // band or NaN): leaving bestCost null keeps the anchoring
-                    // branch below in charge, so a path can never restart at
-                    // an interior cell.
+                    // 未定义的对角线表示无法到达的单元格（超出范围或 NaN）：将 bestCost
+                    // 留空可以保持下方的锚定分支处于控制状态，因此路径永远无法在内部单元格重新开始。
                     Num diagonalValue = byPathLength ? previousMeanValue[j - 1] : previousCost[j - 1];
                     if (diagonalValue != null && !diagonalValue.isNaN()) {
                         bestCost = previousCost[j - 1];
@@ -158,14 +129,9 @@ final class DynamicTimeWarpingSupport {
                     }
                 }
                 if (byPathLength) {
-                    // Order predecessors by their exact scaled totals
-                    // value * 2^scale: comparing the totals directly honors
-                    // the documented tie-break (equal total cost with a
-                    // strictly shorter path) instead of letting running-mean
-                    // rounding reorder equal totals, which subnormal path
-                    // costs in particular turn into a wrong selection. The
-                    // totals are carried in scaled form, so the comparison
-                    // never materializes an overflowing product.
+                    // 按照精确缩放后的总价值 *
+                    // 2^缩放比例对订单进行排序：直接比较总价值，这样可以遵循规定的平局处理规则（即总成本相同但路径更短的情况），而不是让运行平均值四舍五入的方式来决定总价值。尤其是对于路径成本较低的情况，这种处理方式会导致错误的选择。
+                    // 总计以比例形式呈现，因此比较结果永远不会出现溢出情况。
                     Num vertical = previousMeanValue[j];
                     if (vertical != null && betterNormalized(vertical, previousMeanScale[j], previousLength[j],
                             bestMeanValue, bestMeanScale, bestLength, numFactory, exponentLimit)) {
@@ -201,15 +167,12 @@ final class DynamicTimeWarpingSupport {
                 }
                 if (bestCost == null) {
                     if (i == 0 && j == 0) {
-                        // DTW paths are anchored: only the origin may start a
-                        // path, because an alignment must cover both sequences
-                        // from their first element.
+                        // DTW 路径需要以某个起点开始：因为比对必须覆盖从第一个元素开始的两条序列，所以起点只能是起始位置。
                         bestCost = numFactory.zero();
                         bestLength = 0;
                     } else {
-                        // Every predecessor is out of band or undefined.
-                        // Restarting here would invent a path that skips the
-                        // sequence starts, so the cell stays undefined.
+                        // 每个前置条件都超出了带宽范围或未定义。
+                        // 在这里重新开始会创建一个跳过起始序列的路径，因此单元格将保持未定义状态。
                         currentCost[j] = NaN.NaN;
                         currentLength[j] = 0;
                         if (byPathLength) {
@@ -223,44 +186,30 @@ final class DynamicTimeWarpingSupport {
                 currentLength[j] = bestLength + 1;
                 if (byPathLength) {
                     if (bestLength == 0) {
-                        // Start cell: the path total is the local cost itself.
+                        // 起始单元格：路径总额即为本地成本本身。
                         currentMeanValue[j] = pathCost.value();
                         currentMeanScale[j] = pathCost.scale();
                     } else if (bestMeanValue == null) {
-                        // Every adopted predecessor carries a total: a null
-                        // mean can only mean a broken invariant, and
-                        // dereferencing it would NPE. Keep the cell undefined
-                        // instead of fabricating a path.
+                        // 每个被采用的 predecessor 都带有一个 total 字段：一个空值只能表示一个损坏的不变式，对其进行解引用会导致 NPE
+                        // 错误。不如让单元格保持未定义状态，而不是尝试创建一条路径。
                         currentCost[j] = NaN.NaN;
                         currentLength[j] = 0;
                         currentMeanValue[j] = NaN.NaN;
                         currentMeanScale[j] = 0;
                     } else {
-                        // total = bestTotal + cost, carried as value * 2^scale
-                        // without materializing an overflowing sum: align both
-                        // operands to the larger scale, and halve both with a
-                        // compensating exponent whenever a primitive-backed sum
-                        // would exceed the representable range.
+                        // total = bestTotal + cost，表示为数值 * 2^scale
+                        // 不导致溢出：将两个操作数对齐到更大的规模，并在原始类型支持的加法结果超出可表示范围时，使用相应的指数将两者都减半。
                         int scale = Math.max(bestMeanScale, pathCost.scale());
-                        // 2^diff overflows for diff >= 1024 even though the
-                        // true quotient stays representable (for example a
-                        // squared cost at scale 1024 next to a plain 1e308
-                        // cost): dividing by the full power would discard the
-                        // smaller operand. Bound the power in chunks instead.
+                        // 当差异大于等于 1024 时，2 的X 次幂的溢出，即使如此
+                        // 真正的商仍然可以表示（例如，在 1024 的规模下，一个平方的成本与一个简单的 1e308
+                        // 的成本相邻）：通过除以全幂可以消除较小的操作数。相反，应该将幂分成几块进行限制。
                         Num bestTotal = bestMeanScale == scale ? bestMeanValue
                                 : scaledDivide(bestMeanValue, scale - bestMeanScale, numFactory, exponentLimit);
                         Num costTotal = pathCost.scale() == scale ? pathCost.value()
                                 : scaledDivide(pathCost.value(), scale - pathCost.scale(), numFactory, exponentLimit);
-                        // The plus below must stay finite in the delegate
-                        // domain: it overflows when the scaled-domain sum
-                        // exceeds the delegate's own capacity, so compare
-                        // against maxValue. A comparison against the capacity
-                        // divided by the carried exponent would keep
-                        // re-triggering on zero-cost additions (halving both
-                        // operands preserves a total that already exceeds
-                        // that divided ceiling, so the scale grows once per
-                        // subsequent cell until the final reconstruction
-                        // materializes an overflowing residual power).
+                        // 下方的加号必须在委托域中保持有限：当缩放域的和超过委托本身的容量时，就会发生溢出，因此需与 maxValue
+                        // 进行比较。如果比较结果除以携带的指数，则会在零开销的加法操作中不断重新触发（将两个操作数都减半后，结果仍然会超过原来的数值）
+                        // 那个分隔的天花板，因此，规模会在每个后续单元格中增长一次，直到最终的重建过程中出现溢出的剩余能量。
                         if (overflowCapable && bestTotal.isGreaterThan(maxValue.minus(costTotal))) {
                             bestTotal = bestTotal.dividedBy(numFactory.two());
                             costTotal = costTotal.dividedBy(numFactory.two());
@@ -289,9 +238,8 @@ final class DynamicTimeWarpingSupport {
         }
 
         if (byPathLength) {
-            // Derive the mean from the scaled total: value * 2^scale / length.
-            // A positive total whose mean underflows to zero would violate the
-            // zero-means-identical contract, so it is undefined.
+            // 从缩放的总额中计算平均值：数值 * 2^缩放值 / 长度。
+            // 一个正值的总和为零，其均值低于零，这将违反“零均值相同”的约定，因此该总和是未定义的。
             Num totalValue = previousMeanValue[sampleCount - 1];
             if (totalValue == null) {
                 return NaN.NaN;
@@ -299,14 +247,10 @@ final class DynamicTimeWarpingSupport {
             Num mean = totalValue.dividedBy(numFactory.numOf(previousLength[sampleCount - 1]));
             int meanScale = previousMeanScale[sampleCount - 1];
             if (meanScale > 0) {
-                // 2^scale overflows past the delegate's own exponent bound
-                // (2^1023 for Double, 2^127 for Float) even when the scaled
-                // total's true value stays representable (for example a
-                // squared cost carried as m^2 * 2^1024 with a two-cell mean
-                // of 9.8e307, or m^2 * 2^128 in Float), so never materialize
-                // the full power: value * 2^limit is finite whenever
-                // value * 2^scale is, and the remaining 2^(scale - limit)
-                // restores the true value.
+                // 2 的 scale 值超过了委托对象自身的指数上限（对于 Double 类型为 2^1023，对于 Float 类型为
+                // 2^127），即使缩放后的总数的实际值仍然可以表示（例如，平方后的成本可以表示为m^2 * 2^1024，其中平均值为 9.8e307，或者在 Float
+                // 类型中为m^2 * 2^128），因此永远不会完全体现全部力量：当值乘以 2 的 limit 时，结果总是有限的。
+                // 数值乘以 2 的刻度值，剩下的 2^(刻度-限制)则还原为真实值。
                 mean = mean.multipliedBy(pow2(Math.min(meanScale, exponentLimit), numFactory));
                 if (meanScale > exponentLimit) {
                     mean = mean.multipliedBy(pow2(meanScale - exponentLimit, numFactory));
@@ -322,14 +266,11 @@ final class DynamicTimeWarpingSupport {
     }
 
     /**
-     * @return {@code true} when the candidate predecessor strictly improves the
-     *         selection: strictly lower cost, or equal cost with a strictly shorter
-     *         path
+     * @return {@code true} 当候选前代在以下方面有显著提升时：成本显著降低，或者成本相同但路径明显更短
      */
     private static boolean better(Num candidateCost, int candidateLength, Num bestCost, int bestLength) {
-        // An undefined cost marks an unreachable cell: NaN candidates never
-        // win, and NaN never blocks a finite best so far (compareTo ties on
-        // NaN in primitive-backed Num implementations).
+        // 未定义的成本表示无法到达的单元格：NaN 候选者永远无法获胜，而 NaN 则永远不会阻塞有限的最佳结果（在原始支持的 Num 实现中，compareTo
+        // 与 NaN 处于并列状态）。
         if (candidateCost == null || candidateCost.isNaN()) {
             return false;
         }
@@ -341,46 +282,36 @@ final class DynamicTimeWarpingSupport {
     }
 
     /**
-     * @return {@code true} when the candidate predecessor strictly improves the
-     *         selection under path-length normalization: strictly lower total cost
-     *         {@code value * 2^scale}, or equal total cost with a strictly shorter
-     *         path
+     * @return {@code true} 当候选前代在路径长度归一化下严格改进了选择结果时：总成本严格低于
+     *         {@code value * 2^scale}，或者总成本与路径长度严格较短的情况下总成本相等
      */
     private static boolean betterNormalized(Num candidateValue, int candidateScale, int candidateLength, Num bestValue,
             int bestScale, int bestLength, NumFactory numFactory, int exponentLimit) {
-        // An undefined value marks an unreachable cell: NaN candidates never
-        // win, and NaN never blocks a finite best so far (compareTo ties on
-        // NaN in primitive-backed Num implementations).
+        // 未定义的值表示无法访问的单元格：NaN 候选者永远无法获胜，而 NaN 则永远不会阻塞有限的最佳结果（在基于原生的 Num 实现中，compareTo 与
+        // NaN 并列）。
         if (candidateValue == null || candidateValue.isNaN()) {
             return false;
         }
         if (bestValue == null || bestValue.isNaN()) {
             return true;
         }
-        // Compare the exact scaled totals instead of dividing rounded running
-        // means: a rounded mean can reorder equal totals (subnormal path
-        // costs in particular round their intermediate means so aggressively
-        // that the longer path can look cheaper), while the scaled totals
-        // carry every accumulated cost exactly and reach the documented
-        // shorter-path tie-break whenever the totals really match.
+        // 比较精确缩放后的总数，而不是通过四舍五入的累计平均值来进行比较：四舍五入后的平均值可能会重新排序相同的总额（尤其是中等路径成本，其中间平均值会被大幅调整，导致较长的路径看起来成本更低），而缩放后的总数则能够准确反映每一阶段的累计成本，并达到规定的要求。
+        // 当总得分完全相同时，采用较短路径的加赛来决出胜负。
         int comparison = compareScaledTotals(candidateValue, candidateScale, bestValue, bestScale, numFactory,
                 exponentLimit);
         return comparison < 0 || (comparison == 0 && candidateLength < bestLength);
     }
 
     /**
-     * Compares two scaled totals {@code value * 2^scale} without materializing the
-     * product. Equal scales compare the values directly; otherwise the
-     * smaller-scale side is divided by the power of two, which keeps the alignment
-     * factor finite (the multiplication direction can overflow) and preserves the
-     * ordering even when the division underflows to zero.
+     * 比较两个缩放后的总数 {@code value * 2^scale}，无需计算乘积。如果比例相同，则直接比较数值；否则，较小比例的部分会除以 2
+     * 的幂，这样可以保持对齐因子的有限性（乘法方向可以溢出），并且即使在除法结果下溢至 0 时，也能保持排序的连续性。
      */
     private static int compareScaledTotals(Num valueA, int scaleA, Num valueB, int scaleB, NumFactory numFactory,
             int exponentLimit) {
         boolean zeroA = valueA.isZero();
         boolean zeroB = valueB.isZero();
         if (zeroA || zeroB) {
-            // A zero total is strictly smaller than any positive total.
+            // 零总数严格小于任何正数总数。
             return zeroA && zeroB ? 0 : zeroA ? -1 : 1;
         }
         if (scaleA == scaleB) {
@@ -414,11 +345,8 @@ final class DynamicTimeWarpingSupport {
             return delta.abs();
         }
         Num squared = delta.multipliedBy(delta);
-        // A nonzero delta whose square underflows to zero (raw subnormal
-        // deltas under NONE normalization) would otherwise be scored as
-        // identical, breaking the zero-means-identical contract. Such a cost
-        // is unrepresentable in the requested precision: report it as NaN so
-        // the distance stays undefined.
+        // 一个非零的 delta，其平方小于零（在 NONE 归一化下为原始次正规
+        // delta），在这种情况下会被视为相同，从而打破“零均值相同”的约定。这样的成本无法以要求的精度表示：将其报告为 NaN，这样距离就保持未定义状态。
         if (squared.isZero() && (delta.isPositive() || delta.isNegative())) {
             return NaN.NaN;
         }
@@ -426,9 +354,7 @@ final class DynamicTimeWarpingSupport {
     }
 
     /**
-     * A non-negative cost carried as {@code value * 2^scale} without materializing
-     * an overflowing product; a NaN value marks an undefined cost, and a scale of
-     * zero is the plain value.
+     * 一个非负成本以 {@code value * 2^scale} 形式呈现，但没有产生溢出的结果；NaN 值表示未定义的成本，而零刻度则是原始数值。
      */
     private record ScaledCost(Num value, int scale) {
         static ScaledCost undefined() {
@@ -437,16 +363,12 @@ final class DynamicTimeWarpingSupport {
     }
 
     /**
-     * Computes the local cost in scaled form, safe against overflow of the raw
-     * difference (for example {@code |-1e308 - 1e308|}) or of its square.
+     * 以缩放形式计算本地成本，避免原始差值（例如 {@code |-1e308 - 1e308|}）或其平方的溢出问题。
      *
      * <p>
-     * An absolute difference that overflows is carried exactly as
-     * {@code (|first| / 2 + |second| / 2) * 2} because both halves fit the
-     * representable range. A squared difference is carried as
-     * {@code (m * 2^e)^2 = m^2 * 2^(2e)} from the double decomposition of the
-     * magnitude. A non-finite operand, an overflowing raw delta, or a nonzero delta
-     * whose square underflows to zero stays undefined.
+     * 一个绝对差异的溢出情况，其处理方式与 {@code (|first| / 2 + |second| / 2) * 2}
+     * 相同，因为两半部分都符合可表示的范围。平方后的差异则以 {@code (m * 2^e)^2 = m^2 * 2^(2e)}
+     * 的形式从幅度的双重分解中传递出来。非有限的操作数、溢出的原始差异，或者一个非零差异，其平方下溢至零时，该差异仍保持未定义状态。
      * </p>
      */
     private static ScaledCost scaledLocalCost(Num firstValue, Num secondValue, LocalDistance localDistance,
@@ -460,8 +382,8 @@ final class DynamicTimeWarpingSupport {
             if (Num.isFinite(magnitude)) {
                 return new ScaledCost(magnitude, 0);
             }
-            // |first - second| = |first| + |second| overflows, but the halved
-            // sum is exact and preserves the true value in scaled form.
+            // |first - second| = |first| + |second| 会溢出，但是可以减半
+            // 求和结果精确，并且以缩放形式保留了真实值。
             return new ScaledCost(
                     firstValue.abs().dividedBy(numFactory.two()).plus(secondValue.abs().dividedBy(numFactory.two())),
                     1);
@@ -470,25 +392,20 @@ final class DynamicTimeWarpingSupport {
             return new ScaledCost(numFactory.zero(), 0);
         }
         if (!Num.isFinite(delta)) {
-            // An overflowing raw delta squares beyond any realizable path
-            // mean: the cost is unrepresentable.
+            // 一个溢出的原始 Delta 平方超出了任何可实现的路径平均值：其成本无法用常规方法表示。
             return ScaledCost.undefined();
         }
         Num squared = delta.multipliedBy(delta);
         if (Num.isFinite(squared)) {
-            // A nonzero delta whose square underflows to zero (raw subnormal
-            // deltas under NONE normalization) would otherwise be scored as
-            // identical, breaking the zero-means-identical contract. Such a
-            // cost is unrepresentable in the requested precision: keep it
-            // undefined so the distance stays undefined.
+            // 一个非零的 delta，其平方小于零（在 NONE 归一化下为原始次正规
+            // delta），在这种情况下会被视为相同，从而打破“零均值相同”的约定。这样的成本无法以要求的精度表示：将其保持为未定义状态，这样距离也就保持为未定义。
             if (squared.isZero()) {
                 return ScaledCost.undefined();
             }
             return new ScaledCost(squared, 0);
         }
-        // delta^2 overflows: carry m^2 * 2^(2e) where delta = m * 2^e with
-        // m in [1, 2). The decomposition is exact, so the scaled value
-        // reproduces the double rounding of delta^2.
+        // delta^2 的溢出：carry m^2 * 2^(2e)，其中 delta = m * 2^e
+        // m 在[1, 2)范围内。这种分解是精确的，因此缩放后的数值能够再现 delta^2 的双重四舍五入效果。
         double magnitude = delta.abs().doubleValue();
         int exponent = Math.getExponent(magnitude);
         double mantissa = Math.scalb(magnitude, -exponent);
@@ -500,10 +417,9 @@ final class DynamicTimeWarpingSupport {
     }
 
     /**
-     * @return {@code value / 2^exponent} without materializing the full power:
-     *         {@code 2^exponent} overflows past the delegate's exponent bound
-     *         ({@code exponentLimit}, 1023 for Double and 127 for Float) even
-     *         though the quotient stays representable.
+     * @return {@code value / 2^exponent} 未完全发挥全部潜力： {@code 2^exponent}
+     *         导致代理的指数超出限制（对于 Double 类型为 {@code exponentLimit}，即 1023，对于 Float 类型为
+     *         127），尽管商仍然可以表示。
      */
     private static Num scaledDivide(Num value, int exponent, NumFactory numFactory, int exponentLimit) {
         return value.dividedBy(pow2(Math.min(exponent, exponentLimit), numFactory))
@@ -511,24 +427,20 @@ final class DynamicTimeWarpingSupport {
     }
 
     /**
-     * @return the normalized sequence, the input itself for {@code NONE}, or
-     *         {@code null} when z-score normalization is numerically undefined
-     *         (non-finite input, mean, or variance)
+     * @return 归一化序列，即 {@code NONE} 的输入，或者当z 分数归一化在数值上无法定义时（即输入、均值或方差不有限），则为
+     *         {@code null} 的输入
      */
     private static Num[] normalize(NumFactory numFactory, Num[] values, SequenceNormalization normalization) {
         if (normalization == SequenceNormalization.NONE) {
             return values;
         }
-        // Rescale by the largest absolute value before computing the moments:
-        // raw squared deviations of a tiny-magnitude varying window (for
-        // example around 1e-200) underflow to zero in double precision, which
-        // would misclassify it as a constant sequence. Z-scores are scale
-        // invariant, so normalizing the rescaled sequence yields the same
-        // result while keeping every intermediate in [-1, 1].
+        // 在计算矩之前，先按最大绝对值对数据进行重新排序：
+        // 在双精度计算中，一个极小量变化的窗口的原始平方偏差在接近 1e-200 时趋于零，这会导致将其误分类为常数序列。Z
+        // 分数具有尺度不变性，因此对重新缩放后的序列进行归一化处理，仍然可以得到相同的结果，同时所有中间值都保持在[-1, 1]的范围内。
         Num scale = numFactory.zero();
         for (Num value : values) {
             if (!Num.isFinite(value)) {
-                // Non-finite input makes the mean and variance undefined.
+                // 非有限长度的输入会导致均值和方差无法定义。
                 return null;
             }
             Num magnitude = value.abs();
@@ -537,7 +449,7 @@ final class DynamicTimeWarpingSupport {
             }
         }
         if (scale.isZero()) {
-            // All-zero sequence: constant, so shape distance ignores level.
+            // 全零序列：恒定，因此形状距离忽略水平。
             Num[] zeros = new Num[values.length];
             java.util.Arrays.fill(zeros, numFactory.zero());
             return zeros;
@@ -546,15 +458,11 @@ final class DynamicTimeWarpingSupport {
         for (int i = 0; i < values.length; i++) {
             rescaled[i] = values[i].dividedBy(scale);
         }
-        // Anchor-shifted moments: values are centered relative to the first
-        // rescaled value instead of the mean. The mean of near-endpoint values
-        // (for example 1 and Math.nextDown(1)) is not exactly representable,
-        // and rounding it to an endpoint would distort the shape: z-scoring
-        // [Double.MAX_VALUE, Math.nextDown(Double.MAX_VALUE)] would yield
-        // [0, -sqrt(2)] instead of [1, -1], breaking scale/level invariance.
-        // The deltas relative to the anchor are exact, and subtracting their
-        // exact mean delta recovers the centered values without materializing
-        // the mean.
+        // 锚点偏移矩：数值相对于首次重新缩放后的数值来居中，而不是基于均值。接近端点的数值的均值（例如 1 和
+        // Math.nextDown(1)）无法精确表示，将其四舍五入为某个端点会扭曲数据的形态：z 评分
+        // [Double.MAX_VALUE, Math.nextDown(Double.MAX_VALUE)] 将产生
+        // [0, -sqrt(2)] 而不是 [1, -1]，这打破了比例/水平不变性。
+        // 相对于 anchor 点的 delta 值非常精确，通过减去其精确的平均 delta 值，可以得到以中心值为基准的值，而无需进行平均值的计算。
         Num anchor = rescaled[0];
         Num deltaSum = numFactory.zero();
         for (Num value : rescaled) {
@@ -568,15 +476,14 @@ final class DynamicTimeWarpingSupport {
         }
         Num standardDeviation = sumOfSquares.dividedBy(numFactory.numOf(values.length)).sqrt();
         if (standardDeviation.isZero()) {
-            // Constant sequence: map to zeros so shape distance ignores level.
+            // 恒定序列：映射到零，因此形状距离可以忽略级别
             Num[] zeros = new Num[values.length];
             java.util.Arrays.fill(zeros, numFactory.zero());
             return zeros;
         }
         if (!Num.isFinite(standardDeviation)) {
-            // Mean or variance overflow: z-scoring is numerically undefined.
-            // Report the distance as NaN instead of silently measuring the raw
-            // values, which would misrepresent the requested normalization.
+            // 均值或方差溢出：z 评分在数值上无法定义。
+            // 将距离报告为 NaN，而不是默默地测量原始数值，这样才不会误导所要求的归一化处理结果。
             return null;
         }
         Num[] normalized = new Num[values.length];

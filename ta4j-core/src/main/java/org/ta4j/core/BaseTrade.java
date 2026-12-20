@@ -19,22 +19,19 @@ import org.ta4j.core.analysis.cost.ZeroCostModel;
 import org.ta4j.core.num.Num;
 
 /**
- * Unified {@link Trade} implementation for backtest and live flows.
+ * 用于回测和实时操作的统一 {@link Trade} 实现。
  *
  * <ul>
- * <li>the index (in the {@link BarSeries bar series}) on which the trade is
- * executed
- * <li>a {@link Trade.TradeType type} (BUY or SELL)
- * <li>a pricePerAsset (optional)
- * <li>a trade amount (optional)
+ * <li>执行交易的索引（在 {@link BarSeries bar series} 中）
+ * <li>a {@link Trade.TradeType type}（买入或卖出）
+ * <li>a pricePerAsset（可选）
+ * <li>交易数量（可选）
  * </ul>
  *
- * A {@link Position position} is a pair of complementary trades.
+ * A {@link Position position} 是一对互补的交易。
  *
  * <p>
- * Trades are backed by one or more {@link TradeFill} entries. Scalar
- * constructors create a single fill; aggregated constructors preserve full fill
- * progression.
+ * 这些交易由一个或多个 {@link TradeFill} 条目支持。标量构造方法会创建单个成交；聚合构造方法则保留完整的成交过程。
  * </p>
  *
  * @since 0.22.4
@@ -47,115 +44,113 @@ public class BaseTrade implements Trade {
     private static final Gson GSON = new Gson();
     private static final CostModel DEFAULT_COST_MODEL = new ZeroCostModel();
 
-    /** The type of the trade. */
+    /** 交易的类型。 */
     private final Trade.TradeType type;
 
-    /** The index the trade was executed. */
+    /** 执行交易的索引 */
     private final int index;
 
-    /** The trade price per asset. */
+    /** 每资产交易价格。 */
     private Num pricePerAsset;
 
     /**
-     * The net price per asset for the trade (i.e. {@link #pricePerAsset} with
-     * {@link #cost}).
+     * 该交易每资产的总价格（即 {@link #pricePerAsset} 与 {@link #cost} 的乘积）。
      */
     private Num netPrice;
 
-    /** The trade amount. */
+    /** 交易数量。 */
     private final Num amount;
 
-    /** Execution fills for this trade (single fill for scalar trades). */
+    /** 该交易的实际成交（标量交易为单一成交）。 */
     private final List<TradeFill> fills;
 
-    /** Execution timestamp. */
+    /** 执行时间戳 */
     private final Instant time;
 
-    /** Execution side. */
+    /** 执行方。 */
     private final ExecutionSide side;
 
-    /** Optional order id. */
+    /** 可选订单编号 */
     private final String orderId;
 
-    /** Optional correlation id. */
+    /** 可选的关联 ID。 */
     private final String correlationId;
 
     /**
-     * The simulated execution cost for this trade, derived from the configured
-     * {@link CostModel}.
+     * 此交易的模拟执行成本，源自配置的 {@link CostModel}。
      */
     private Num cost;
 
-    /** The cost model for trade execution. */
+    /** 交易执行的成本模型。 */
     private transient CostModel costModel;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param index  the index the trade is executed
-     * @param series the bar series
-     * @param type   the trade type
+     * @param index  执行交易时的 K 线索引
+     * @param series K 线序列
+     * @param type   交易类型
      */
     protected BaseTrade(int index, BarSeries series, Trade.TradeType type) {
         this(seriesConfig(index, series, type));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param index  the index the trade is executed
-     * @param series the bar series
-     * @param type   the trade type
-     * @param amount the trade amount
+     * @param index  执行交易时的 K 线索引
+     * @param series K 线序列
+     * @param type   交易类型
+     * @param amount 交易数量
      */
     protected BaseTrade(int index, BarSeries series, Trade.TradeType type, Num amount) {
         this(seriesConfig(index, series, type, amount));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param index                the index the trade is executed
-     * @param series               the bar series
-     * @param type                 the trade type
-     * @param amount               the trade amount
-     * @param transactionCostModel the cost model for trade execution cost
+     * @param index                执行交易时的 K 线索引
+     * @param series               K 线序列
+     * @param type                 交易类型
+     * @param amount               交易数量
+     * @param transactionCostModel 交易执行的成本模型
      */
     protected BaseTrade(int index, BarSeries series, Trade.TradeType type, Num amount, CostModel transactionCostModel) {
         this(seriesConfig(index, series, type, amount, transactionCostModel));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param index         the index the trade is executed
-     * @param type          the trade type
-     * @param pricePerAsset the trade price per asset
+     * @param index         执行交易时的 K 线索引
+     * @param type          交易类型
+     * @param pricePerAsset 每单位资产的成交价
      */
     protected BaseTrade(int index, Trade.TradeType type, Num pricePerAsset) {
         this(priceConfig(index, type, pricePerAsset));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param index         the index the trade is executed
-     * @param type          the trade type
-     * @param pricePerAsset the trade price per asset
-     * @param amount        the trade amount
+     * @param index         执行交易时的 K 线索引
+     * @param type          交易类型
+     * @param pricePerAsset 每单位资产的成交价
+     * @param amount        交易数量
      */
     protected BaseTrade(int index, Trade.TradeType type, Num pricePerAsset, Num amount) {
         this(priceConfig(index, type, pricePerAsset, amount));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param index                the index the trade is executed
-     * @param type                 the trade type
-     * @param pricePerAsset        the trade price per asset
-     * @param amount               the trade amount
-     * @param transactionCostModel the cost model for trade execution
+     * @param index                执行交易时的 K 线索引
+     * @param type                 交易类型
+     * @param pricePerAsset        每单位资产的成交价
+     * @param amount               交易数量
+     * @param transactionCostModel 交易执行的成本模型
      */
     protected BaseTrade(int index, Trade.TradeType type, Num pricePerAsset, Num amount,
             CostModel transactionCostModel) {
@@ -163,11 +158,11 @@ public class BaseTrade implements Trade {
     }
 
     /**
-     * Constructor for multi-fill trades.
+     * 多成交交易的构造方法
      *
-     * @param type                 trade type
-     * @param fills                execution fills (must not be empty)
-     * @param transactionCostModel the cost model for trade execution
+     * @param type                 交易类型
+     * @param fills                实际成交（不能为空）
+     * @param transactionCostModel 交易执行的成本模型
      * @since 0.22.4
      */
     protected BaseTrade(Trade.TradeType type, List<TradeFill> fills, CostModel transactionCostModel) {
@@ -233,16 +228,16 @@ public class BaseTrade implements Trade {
     }
 
     /**
-     * Constructor for live execution trades.
+     * 用于实时执行交易的构造方法。
      *
-     * @param index         trade index
-     * @param time          execution timestamp
-     * @param pricePerAsset execution price per asset
-     * @param amount        execution amount
-     * @param fee           recorded execution fee (nullable, defaults to zero)
-     * @param side          execution side
-     * @param orderId       optional order id
-     * @param correlationId optional correlation id
+     * @param index         交易索引
+     * @param time          执行时间戳
+     * @param pricePerAsset 每资产执行价格
+     * @param amount        执行金额
+     * @param fee           记录的执行费用（可选，默认为零）
+     * @param side          执行方
+     * @param orderId       可选的订单编号
+     * @param correlationId 可选相关性编号
      * @since 0.22.4
      */
     public BaseTrade(int index, Instant time, Num pricePerAsset, Num amount, Num fee, ExecutionSide side,
@@ -330,7 +325,7 @@ public class BaseTrade implements Trade {
     }
 
     /**
-     * @return execution timestamp
+     * @return 执行时间戳
      * @since 0.22.4
      */
     public Instant time() {
@@ -338,7 +333,7 @@ public class BaseTrade implements Trade {
     }
 
     /**
-     * @return execution price per asset
+     * @return 每资产执行价格
      * @since 0.22.4
      */
     public Num price() {
@@ -346,7 +341,7 @@ public class BaseTrade implements Trade {
     }
 
     /**
-     * @return execution amount
+     * @return 执行金额
      * @since 0.22.4
      */
     public Num amount() {
@@ -354,7 +349,7 @@ public class BaseTrade implements Trade {
     }
 
     /**
-     * @return recorded fee/cost
+     * @return 记录费用/成本
      * @since 0.22.4
      */
     public Num fee() {
@@ -362,7 +357,7 @@ public class BaseTrade implements Trade {
     }
 
     /**
-     * @return execution side
+     * @return 执行方
      * @since 0.22.4
      */
     public ExecutionSide side() {
@@ -370,7 +365,7 @@ public class BaseTrade implements Trade {
     }
 
     /**
-     * @return optional order id
+     * @return 可选的订单编号
      * @since 0.22.4
      */
     public String orderId() {
@@ -378,7 +373,7 @@ public class BaseTrade implements Trade {
     }
 
     /**
-     * @return optional correlation id
+     * @return 可选相关性编号
      * @since 0.22.4
      */
     public String correlationId() {
@@ -386,8 +381,7 @@ public class BaseTrade implements Trade {
     }
 
     /**
-     * @return the configured cost model, or a zero-cost model after deserialization
-     *         when the transient model is unset
+     * @return 配置的成本模型，或者在未设置瞬态模型时，反序列化后的零成本模型。
      *
      * @since 0.22.4
      */
@@ -414,7 +408,7 @@ public class BaseTrade implements Trade {
             netPrice = pricePerAsset;
         } else {
             Num costPerAsset = cost.dividedBy(amount);
-            // add transaction costs to the pricePerAsset at the trade
+            // 在交易中将交易成本计入 pricePerAsset
             if (type.equals(Trade.TradeType.BUY)) {
                 netPrice = pricePerAsset.plus(costPerAsset);
             } else {
@@ -477,8 +471,7 @@ public class BaseTrade implements Trade {
     }
 
     /**
-     * Exports fills with trade-level modeled costs apportioned back onto the fills
-     * when no explicit per-fill fees were recorded.
+     * 将成交操作按照建模后的交易级别成本重新分配，当未记录具体的每笔成交费用时，即采用此方式处理成交操作。
      */
     private List<TradeFill> exportedFills() {
         if (fills.isEmpty() || cost == null || cost.isNaN()) {
@@ -585,10 +578,10 @@ public class BaseTrade implements Trade {
     }
 
     /**
-     * Returns a copy of this trade with a new index.
+     * 返回此交易的副本，并赋予新的索引
      *
-     * @param index trade index
-     * @return trade with the provided index
+     * @param index 交易索引
+     * @return 使用提供的索引进行交易
      * @since 0.22.4
      */
     public BaseTrade withIndex(int index) {

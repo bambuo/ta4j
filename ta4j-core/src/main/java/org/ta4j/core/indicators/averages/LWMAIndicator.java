@@ -10,11 +10,10 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Linearly Weighted Moving Average (LWMA) indicator.
+ * 线性加权移动平均（LWMA）指标
  *
  * <p>
- * Sequential requests reuse weighted sums when retained history and numeric
- * precision permit; otherwise the window is recalculated.
+ * 当保留的历史数据和数字精度允许时，序列请求会重用加权总和；否则，窗口将重新计算。
  * </p>
  *
  * @see <a href=
@@ -28,10 +27,10 @@ public class LWMAIndicator extends CachedIndicator<Num> {
     private final transient RollingWeighted rolling = new RollingWeighted();
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the {@link Indicator}
-     * @param barCount  the time frame
+     * @param indicator 输入指标 {@link Indicator}
+     * @param barCount  计算周期
      */
     public LWMAIndicator(Indicator<Num> indicator, int barCount) {
         super(indicator);

@@ -148,7 +148,7 @@ public class PeriodicalGrowthRateIndicatorTest extends AbstractIndicatorTest<Ind
         var growth = new PeriodicalGrowthRateIndicator(new ClosePriceIndicator(series), 5);
 
         assertNumEquals(numOf(Math.pow(2, 5.0 / 3) - 1), growth.getValue(8), 1e-12);
-        // Three complete timeframes require a non-terminating 1/3 exponent.
+        // 三个完整的时间周期需要一个非终止的 1/3 指数
         assertNumEquals(1, growth.getTotalReturn());
     }
 
@@ -211,13 +211,13 @@ public class PeriodicalGrowthRateIndicatorTest extends AbstractIndicatorTest<Ind
 
         var gri = new PeriodicalGrowthRateIndicator(this.closePrice, 5);
 
-        // Rules
+        // 规则
         Rule buyingRule = new CrossedUpIndicatorRule(gri, 0);
         Rule sellingRule = new CrossedDownIndicatorRule(gri, 0);
 
         Strategy strategy = new BaseStrategy(buyingRule, sellingRule);
 
-        // Check positions
+        // 检查持仓
         int result = seriesManager.run(strategy).getPositionCount();
         int expResult = 3;
 

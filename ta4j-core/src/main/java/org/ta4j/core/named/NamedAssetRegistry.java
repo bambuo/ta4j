@@ -21,15 +21,12 @@ import org.ta4j.core.serialization.ComponentDescriptor;
 import org.ta4j.core.strategy.named.NamedStrategy;
 
 /**
- * Immutable registry for compact, named ta4j component shorthand.
+ * 不可变注册表，用于紧凑型、命名的 Ta4j 组件简写形式。
  * <p>
- * The registry expands expressions such as {@code SMA(7)} or
- * {@code CrossedUp(SMA(7),SMA(21))} into canonical {@link ComponentDescriptor}
- * trees. Serialization and reconstruction still use the existing descriptor
- * model; shorthand is an authoring and compact-export layer only.
+ * 该注册表将诸如 {@code SMA(7)} 或 {@code CrossedUp(SMA(7),SMA(21))} 这样的表达式扩展为规范的
+ * {@link ComponentDescriptor} 树结构。序列化与重建仍然使用现有的描述符模型；简写形式仅用于编写和压缩导出。
  * <p>
- * Aliases are scoped by {@link NamedAssetKind}, so the same alias may be reused
- * for different component families when the meaning is clear from context.
+ * 别名是通过 {@link NamedAssetKind} 来划分范围的，因此当上下文能够明确表达含义时，相同的别名可以重复用于不同的组件族。
  *
  * @since 0.23.1
  */
@@ -56,11 +53,10 @@ public final class NamedAssetRegistry {
     }
 
     /**
-     * Returns the default registry containing ta4j's built-in shorthand bindings
-     * plus any {@link NamedAssetProvider} bindings available through
-     * {@link ServiceLoader}.
+     * 返回包含 ta4j 内置简写绑定以及通过 {@link ServiceLoader} 可获得的任何 {@link NamedAssetProvider}
+     * 绑定的默认注册表。
      *
-     * @return immutable default registry
+     * @return 不可变默认注册表
      * @since 0.23.1
      */
     public static NamedAssetRegistry defaultRegistry() {
@@ -80,9 +76,9 @@ public final class NamedAssetRegistry {
     }
 
     /**
-     * Creates a new mutable builder. The built registry is immutable.
+     * 创建一个新的可修改的构建器。构建的注册表是不可修改的。
      *
-     * @return builder
+     * @return 构建器
      * @since 0.23.1
      */
     public static Builder builder() {
@@ -90,11 +86,11 @@ public final class NamedAssetRegistry {
     }
 
     /**
-     * Expands a shorthand expression into a descriptor.
+     * 将简略表达扩展为描述性文本。
      *
-     * @param kind       owning asset family
-     * @param expression shorthand expression
-     * @return canonical descriptor
+     * @param kind       自有资产家族
+     * @param expression 简写表达式
+     * @return 规范描述符
      * @since 0.23.1
      */
     public ComponentDescriptor toDescriptor(NamedAssetKind kind, String expression) {
@@ -102,12 +98,12 @@ public final class NamedAssetRegistry {
     }
 
     /**
-     * Expands a shorthand expression into a descriptor.
+     * 将简略表达扩展为描述性文本。
      *
-     * @param kind       owning asset family
-     * @param expression shorthand expression
-     * @param location   location used in validation errors
-     * @return canonical descriptor
+     * @param kind       自有资产家族
+     * @param expression 简写表达式
+     * @param location   在验证错误中使用的位置
+     * @return 规范描述符
      * @since 0.23.1
      */
     public ComponentDescriptor toDescriptor(NamedAssetKind kind, String expression, String location) {
@@ -117,11 +113,11 @@ public final class NamedAssetRegistry {
     }
 
     /**
-     * Returns whether an alias is registered for an asset family.
+     * 返回该资产家族是否注册了别名。
      *
-     * @param kind  owning asset family
-     * @param alias shorthand alias, without arguments
-     * @return {@code true} when a binding exists for the alias
+     * @param kind  自有资产家族
+     * @param alias 简写别名，无参数
+     * @return {@code true} 当别名存在绑定时
      * @since 0.30.2
      */
     public boolean isRegistered(NamedAssetKind kind, String alias) {
@@ -130,12 +126,11 @@ public final class NamedAssetRegistry {
     }
 
     /**
-     * Attempts to render a descriptor back to a compact expression.
+     * 尝试将描述符转换为简洁的表达形式。
      *
-     * @param kind       owning asset family
-     * @param descriptor descriptor to render
-     * @return shorthand expression when a registered formatter recognizes the
-     *         descriptor
+     * @param kind       自有资产家族
+     * @param descriptor 要渲染的描述符。
+     * @return 当注册的格式器识别到该描述符时的简写表达式
      * @since 0.23.1
      */
     public Optional<String> toExpression(NamedAssetKind kind, ComponentDescriptor descriptor) {
@@ -152,11 +147,10 @@ public final class NamedAssetRegistry {
     }
 
     /**
-     * Splits comma-separated shorthand lists without splitting commas nested inside
-     * function calls or string literals.
+     * 在逗号分隔的简写列表中，不要将逗号分割到函数调用或字符串字面量中的嵌套部分。
      *
-     * @param text list text
-     * @return immutable list of top-level entries
+     * @param text 列表文本
+     * @return 不可更改的顶级条目列表。
      * @since 0.23.1
      */
     public List<String> splitTopLevel(String text) {
@@ -167,15 +161,13 @@ public final class NamedAssetRegistry {
     }
 
     /**
-     * Returns the registered aliases for an asset family in deterministic
-     * registration order.
+     * 以确定的注册顺序，返回某一资产家族的注册别名。
      *
      * <p>
-     * This read-only view supports discovery surfaces such as command-line catalogs
-     * without exposing registry bindings or reconstruction internals.
+     * 此只读视图支持诸如命令行目录之类的发现界面，而不会暴露注册表绑定或重建的内部机制。
      *
-     * @param kind asset family
-     * @return immutable registered alias list
+     * @param kind 资产家族
+     * @return 不可修改的注册别名列表
      * @since 0.29.1
      */
     public List<String> aliases(NamedAssetKind kind) {
@@ -451,7 +443,7 @@ public final class NamedAssetRegistry {
     }
 
     /**
-     * Builder for immutable named asset registries.
+     * 为不可变命名资产注册表提供构建工具。
      *
      * @since 0.23.1
      */
@@ -467,9 +459,9 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Adds ta4j's built-in shorthand bindings.
+         * 添加了 ta4j 的内置简写绑定。
          *
-         * @return this builder
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder withDefaults() {
@@ -572,12 +564,12 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Registers an indicator shorthand binding.
+         * 注册一个指标简写绑定。
          *
-         * @param alias          shorthand alias
-         * @param parameterNames documented parameter names
-         * @param factory        descriptor factory
-         * @return this builder
+         * @param alias          简写别名
+         * @param parameterNames 已记录的参数名称
+         * @param factory        描述符工厂
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder registerIndicator(String alias, List<String> parameterNames, DescriptorFactory factory) {
@@ -585,13 +577,13 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Registers an indicator shorthand binding.
+         * 注册一个指标简写绑定。
          *
-         * @param alias          shorthand alias
-         * @param parameterNames documented parameter names
-         * @param factory        descriptor factory
-         * @param formatter      optional compact formatter
-         * @return this builder
+         * @param alias          简写别名
+         * @param parameterNames 已记录的参数名称
+         * @param factory        描述符工厂
+         * @param formatter      可选的紧凑格式器
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder registerIndicator(String alias, List<String> parameterNames, DescriptorFactory factory,
@@ -600,12 +592,12 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Registers a rule shorthand binding.
+         * 注册了一个规则简写绑定。
          *
-         * @param alias          shorthand alias
-         * @param parameterNames documented parameter names
-         * @param factory        descriptor factory
-         * @return this builder
+         * @param alias          简写别名
+         * @param parameterNames 已记录的参数名称
+         * @param factory        描述符工厂
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder registerRule(String alias, List<String> parameterNames, DescriptorFactory factory) {
@@ -613,13 +605,13 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Registers a rule shorthand binding.
+         * 注册了一个规则简写绑定。
          *
-         * @param alias          shorthand alias
-         * @param parameterNames documented parameter names
-         * @param factory        descriptor factory
-         * @param formatter      optional compact formatter
-         * @return this builder
+         * @param alias          简写别名
+         * @param parameterNames 已记录的参数名称
+         * @param factory        描述符工厂
+         * @param formatter      可选的紧凑格式器
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder registerRule(String alias, List<String> parameterNames, DescriptorFactory factory,
@@ -628,12 +620,12 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Registers a strategy shorthand binding.
+         * 注册策略简写绑定。
          *
-         * @param alias          shorthand alias
-         * @param parameterNames documented parameter names
-         * @param factory        descriptor factory
-         * @return this builder
+         * @param alias          简写别名
+         * @param parameterNames 已记录的参数名称
+         * @param factory        描述符工厂
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder registerStrategy(String alias, List<String> parameterNames, DescriptorFactory factory) {
@@ -641,13 +633,13 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Registers a strategy shorthand binding.
+         * 注册策略简写绑定。
          *
-         * @param alias          shorthand alias
-         * @param parameterNames documented parameter names
-         * @param factory        descriptor factory
-         * @param formatter      optional compact formatter
-         * @return this builder
+         * @param alias          简写别名
+         * @param parameterNames 已记录的参数名称
+         * @param factory        描述符工厂
+         * @param formatter      可选的紧凑格式器
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder registerStrategy(String alias, List<String> parameterNames, DescriptorFactory factory,
@@ -656,12 +648,12 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Registers an analysis criterion shorthand binding.
+         * 注册了一个分析指标的简写绑定。
          *
-         * @param alias          shorthand alias
-         * @param parameterNames documented parameter names
-         * @param factory        descriptor factory
-         * @return this builder
+         * @param alias          简写别名
+         * @param parameterNames 已记录的参数名称
+         * @param factory        描述符工厂
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder registerAnalysisCriterion(String alias, List<String> parameterNames, DescriptorFactory factory) {
@@ -669,13 +661,13 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Registers an analysis criterion shorthand binding.
+         * 注册了一个分析指标的简写绑定。
          *
-         * @param alias          shorthand alias
-         * @param parameterNames documented parameter names
-         * @param factory        descriptor factory
-         * @param formatter      optional compact formatter
-         * @return this builder
+         * @param alias          简写别名
+         * @param parameterNames 已记录的参数名称
+         * @param factory        描述符工厂
+         * @param formatter      可选的紧凑格式器
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder registerAnalysisCriterion(String alias, List<String> parameterNames, DescriptorFactory factory,
@@ -684,13 +676,13 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Registers a shorthand binding.
+         * 记录了简写绑定信息。
          *
-         * @param kind           owning asset kind
-         * @param alias          shorthand alias
-         * @param parameterNames documented parameter names
-         * @param factory        descriptor factory
-         * @return this builder
+         * @param kind           资产类型
+         * @param alias          简写别名
+         * @param parameterNames 已记录的参数名称
+         * @param factory        描述符工厂
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder register(NamedAssetKind kind, String alias, List<String> parameterNames,
@@ -699,14 +691,14 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Registers a shorthand binding.
+         * 记录了简写绑定信息。
          *
-         * @param kind           owning asset kind
-         * @param alias          shorthand alias
-         * @param parameterNames documented parameter names
-         * @param factory        descriptor factory
-         * @param formatter      optional compact formatter
-         * @return this builder
+         * @param kind           资产类型
+         * @param alias          简写别名
+         * @param parameterNames 已记录的参数名称
+         * @param factory        描述符工厂
+         * @param formatter      可选的紧凑格式器
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder register(NamedAssetKind kind, String alias, List<String> parameterNames,
@@ -726,9 +718,9 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Builds an immutable registry.
+         * 构建不可更改的注册表。
          *
-         * @return registry
+         * @return 注册
          * @since 0.23.1
          */
         public NamedAssetRegistry build() {
@@ -753,7 +745,7 @@ public final class NamedAssetRegistry {
     }
 
     /**
-     * Factory that expands parsed expression arguments into a descriptor.
+     * 将解析表达式参数转换为描述符的函数。
      *
      * @since 0.23.1
      */
@@ -761,17 +753,17 @@ public final class NamedAssetRegistry {
     public interface DescriptorFactory {
 
         /**
-         * Builds a descriptor from parsed expression arguments.
+         * 从解析的表达式参数构建描述符。
          *
-         * @param arguments parsed arguments
-         * @return descriptor
+         * @param arguments 解析参数
+         * @return 描述符
          * @since 0.23.1
          */
         ComponentDescriptor create(Arguments arguments);
     }
 
     /**
-     * Formatter that renders descriptors back to compact expressions when possible.
+     * 在可能的情况下，将描述符渲染为简洁的表达式的格式化器。
      *
      * @since 0.23.1
      */
@@ -779,9 +771,9 @@ public final class NamedAssetRegistry {
     public interface DescriptorFormatter {
 
         /**
-         * Formatter that never matches.
+         * 永不匹配的格式化器。
          *
-         * @return no-op formatter
+         * @return 无操作格式化器
          * @since 0.23.1
          */
         static DescriptorFormatter none() {
@@ -789,18 +781,18 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Attempts to render a descriptor.
+         * 尝试渲染描述符。
          *
-         * @param descriptor descriptor
-         * @param registry   registry for nested descriptor formatting
-         * @return expression when matched
+         * @param descriptor 描述符
+         * @param registry   注册嵌套描述符格式
+         * @return 匹配表达式
          * @since 0.23.1
          */
         Optional<String> format(ComponentDescriptor descriptor, NamedAssetRegistry registry);
     }
 
     /**
-     * Typed view over parsed shorthand arguments.
+     * 对解析后的简式参数进行类型化视图处理。
      *
      * @since 0.23.1
      */
@@ -820,7 +812,7 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * @return number of parsed arguments
+         * @return 解析参数的数量
          * @since 0.23.1
          */
         public int size() {
@@ -828,7 +820,7 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * @return alias currently being expanded
+         * @return 别名正在扩展中
          * @since 0.23.1
          */
         public String alias() {
@@ -836,9 +828,9 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Requires an exact argument count.
+         * 需要精确的参数数量。
          *
-         * @param expected expected count
+         * @param expected 预期计数
          * @since 0.23.1
          */
         public void requireCount(int expected) {
@@ -849,10 +841,10 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Reads a positive integer argument.
+         * 读取一个正整数参数。
          *
-         * @param index argument index
-         * @return positive integer
+         * @param index 参数索引
+         * @return 正整数
          * @since 0.23.1
          */
         public int positiveInt(int index) {
@@ -865,10 +857,10 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Reads an integer argument.
+         * 读取一个整数参数。
          *
-         * @param index argument index
-         * @return integer
+         * @param index 参数索引
+         * @return 整数
          * @since 0.23.1
          */
         public int intValue(int index) {
@@ -884,14 +876,12 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Reads a literal string argument.
+         * 读取一个字面字符串参数。
          * <p>
-         * Quoted values are returned unescaped. Bare tokens are returned exactly as
-         * parsed, so custom bindings can use enum-like values such as {@code LONG}
-         * without requiring quotes.
+         * 引用的值在返回时不会进行转义处理。原始值会原封不动地返回，因此自定义绑定可以使用类似枚举的变量，如 {@code LONG}，而无需使用引号。
          *
-         * @param index argument index
-         * @return string argument
+         * @param index 参数索引
+         * @return 字符串参数
          * @since 0.23.1
          */
         public String stringValue(int index) {
@@ -899,11 +889,10 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Reads a finite JSON-style number as text.
+         * 将有限制的 JSON 格式数字作为文本读取。
          *
-         * @param index argument index
-         * @return normalized number text, in scientific notation when needed to avoid
-         *         expanding a large exponent
+         * @param index 参数索引
+         * @return 标准化数字文本，在需要时使用科学计数法，以避免展开较大的指数
          * @since 0.23.1
          */
         public String finiteNumberText(int index) {
@@ -915,10 +904,10 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Resolves an indicator argument.
+         * 解决一个指标参数问题。
          *
-         * @param index argument index
-         * @return indicator descriptor
+         * @param index 参数索引
+         * @return 指标描述符。
          * @since 0.23.1
          */
         public ComponentDescriptor indicatorDescriptor(int index) {
@@ -926,10 +915,10 @@ public final class NamedAssetRegistry {
         }
 
         /**
-         * Resolves a rule argument.
+         * 解决了一个规则问题。
          *
-         * @param index argument index
-         * @return rule descriptor
+         * @param index 参数索引
+         * @return 规则描述符
          * @since 0.23.1
          */
         public ComponentDescriptor ruleDescriptor(int index) {

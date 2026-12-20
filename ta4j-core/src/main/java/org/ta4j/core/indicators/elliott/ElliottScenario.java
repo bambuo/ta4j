@@ -9,37 +9,33 @@ import java.util.Objects;
 import org.ta4j.core.num.Num;
 
 /**
- * Represents a single Elliott wave interpretation with associated confidence
- * metrics and projections.
+ * 表示单个艾略特波的解析结果，以及相关的置信度指标和预测。
  *
  * <p>
- * A scenario captures one possible wave count for the current price action,
- * including:
+ * 该情景描述了当前价格走势可能的波数分布，包括：
  * <ul>
- * <li>The current phase (which wave we believe we're in)</li>
- * <li>Confidence scoring for this interpretation</li>
- * <li>Invalidation level (price that would disprove this count)</li>
- * <li>Fibonacci-based price targets</li>
+ * <li>当前阶段（我们认为我们处于哪个波段）</li>
+ * <li>这种解释的信心评分</li>
+ * <li>无效水平（能够推翻此计数的价格）</li>
+ * <li>基于斐波那契的时间点</li>
  * </ul>
  *
  * <p>
- * Use this record when you need to reason about or compare individual scenario
- * interpretations. Scenarios are produced by {@link ElliottScenarioGenerator}
- * and grouped inside {@link ElliottScenarioSet}.
+ * 在您需要推理或比较各个情景解释时，可以使用此记录。这些情景由 {@link ElliottScenarioGenerator} 生成，并归类于
+ * {@link ElliottScenarioSet} 中。
  *
- * @param id                unique scenario identifier
- * @param currentPhase      the phase this scenario assigns to current price
- *                          action
- * @param swings            swing sequence backing this interpretation
- * @param confidence        confidence metrics for this scenario
- * @param degree            timeframe degree of this wave structure
- * @param invalidationPrice price level that would invalidate this count
- * @param primaryTarget     primary Fibonacci projection target
- * @param fibonacciTargets  list of all Fibonacci-based price targets
- * @param type              pattern type classification
- * @param startIndex        bar index where this wave structure begins
- * @param bullishDirection  explicit direction flag: {@code true} for bullish,
- *                          {@code false} for bearish, {@code null} if unknown
+ * @param id                独特情景标识符
+ * @param currentPhase      该情景为当前价格走势分配的阶段
+ * @param swings            支持这种解释的交易序列
+ * @param confidence        该情景的置信度指标
+ * @param degree            此波動結構的時間框架程度
+ * @param invalidationPrice 会使此计数无效的价格水平
+ * @param primaryTarget     主要的斐波那契投影目标
+ * @param fibonacciTargets  所有基于斐波那契的价格目标列表
+ * @param type              模式类型分类
+ * @param startIndex        这一波结构开始的 K 线索引
+ * @param bullishDirection  明确的方向标志：{@code true} 表示看涨，{@code false}
+ *                          表示看跌，如果方向未知则使用 {@code null}。
  * @since 0.22.0
  */
 public record ElliottScenario(String id, ElliottPhase currentPhase, List<ElliottSwing> swings,
@@ -54,8 +50,8 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
         Objects.requireNonNull(type, "type");
         swings = swings == null ? List.of() : List.copyOf(swings);
         fibonacciTargets = fibonacciTargets == null ? List.of() : List.copyOf(fibonacciTargets);
-        // Derive bullishDirection from swings when present (swings are the source of
-        // truth); only use the explicit direction when swings are empty
+        // 当存在波动时，从波动中提取 bullishDirection（波动是数据的来源）
+        // 仅在使用明确的方向时，在空仓期间才使用该方向
         if (!swings.isEmpty()) {
             bullishDirection = swings.get(0).isRising();
         }
@@ -70,7 +66,7 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
     }
 
     /**
-     * @return {@code true} if this scenario has high confidence
+     * @return {@code true} 如果此场景具有高置信度
      * @since 0.22.0
      */
     public boolean isHighConfidence() {
@@ -78,7 +74,7 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
     }
 
     /**
-     * @return {@code true} if this scenario has low confidence
+     * @return {@code true} 如果此场景的置信度较低
      * @since 0.22.0
      */
     public boolean isLowConfidence() {
@@ -86,7 +82,7 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
     }
 
     /**
-     * @return the overall confidence score (0.0 - 1.0)
+     * @return 整体置信度得分（0.0 - 1.0）
      * @since 0.22.0
      */
     public Num confidenceScore() {
@@ -94,12 +90,10 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
     }
 
     /**
-     * Checks if this scenario represents a bullish structure (rising impulse or
-     * corrective move in a bull market).
+     * 检查此情景是否代表看涨结构（牛市中的上升突破或修正走势）。
      *
-     * @return {@code true} if this scenario is bullish
-     * @throws IllegalStateException if direction cannot be determined (no swings
-     *                               and no explicit direction set)
+     * @return 如果这种情况是看涨的，则使用 {@code true}
+     * @throws IllegalStateException 如果无法确定方向（没有波动，也没有明确的方向设定）
      * @since 0.22.0
      */
     public boolean isBullish() {
@@ -111,11 +105,10 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
     }
 
     /**
-     * Checks if this scenario represents a bearish structure.
+     * 检查此情景是否代表熊市结构。
      *
-     * @return {@code true} if this scenario is bearish
-     * @throws IllegalStateException if direction cannot be determined (no swings
-     *                               and no explicit direction set)
+     * @return {@code true} 表示此情景看跌
+     * @throws IllegalStateException 如果无法确定方向（没有波动，也没有明确的方向设定）
      * @since 0.22.0
      */
     public boolean isBearish() {
@@ -127,10 +120,9 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
     }
 
     /**
-     * Checks if this scenario has a known direction (bullish or bearish).
+     * 检查该情景是否有已知的方向（看涨或看跌）。
      *
-     * @return {@code true} if direction is known (either from swings or explicitly
-     *         set)
+     * @return 如果已知方向（无论是从波动中得知还是明确设定），则输出 {@code true}。
      * @since 0.22.0
      */
     public boolean hasKnownDirection() {
@@ -138,7 +130,7 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
     }
 
     /**
-     * @return number of waves completed in this scenario
+     * @return 在此情景中完成的波数
      * @since 0.22.0
      */
     public int waveCount() {
@@ -146,12 +138,11 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
     }
 
     /**
-     * Checks whether the given price would invalidate this scenario.
+     * 检查给定价格是否会使该情景无效。
      *
-     * @param price current price to test
-     * @return {@code true} if the price breaches the invalidation level
-     * @throws IllegalStateException if direction cannot be determined (no swings
-     *                               and no explicit direction set)
+     * @param price 当前价格需要测试的点位
+     * @return 如果价格突破无效区间，则触发 {@code true}
+     * @throws IllegalStateException 如果无法确定方向（没有波动，也没有明确的方向设定）
      * @since 0.22.0
      */
     public boolean isInvalidatedBy(final Num price) {
@@ -163,8 +154,7 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
                     "Cannot evaluate invalidation: scenario '" + id + "' has no swings and no explicit direction set. "
                             + "Set bullishDirection explicitly or provide swings to determine direction.");
         }
-        // For bullish scenarios, invalidation is below the level
-        // For bearish scenarios, invalidation is above the level
+        // 对于看涨的情景，无效化水平低于该水平；对于看跌的情景，无效化水平高于该水平。
         if (bullishDirection) {
             return price.isLessThan(invalidationPrice);
         } else {
@@ -173,8 +163,7 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
     }
 
     /**
-     * @return {@code true} if this scenario expects the structure to complete (wave
-     *         5 or wave C)
+     * @return {@code true} 如果此场景预期该结构完成（第 5 阶段或C 阶段）
      * @since 0.22.0
      */
     public boolean expectsCompletion() {
@@ -182,9 +171,9 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
     }
 
     /**
-     * Creates a builder for constructing scenarios.
+     * 创建用于构建情景的构建器
      *
-     * @return new scenario builder
+     * @return 新情景构建器
      * @since 0.22.0
      */
     public static Builder builder() {
@@ -192,7 +181,7 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
     }
 
     /**
-     * Builder for creating {@link ElliottScenario} instances.
+     * 用于创建 {@link ElliottScenario} 实例的构建器。
      *
      * @since 0.22.0
      */
@@ -264,18 +253,14 @@ public record ElliottScenario(String id, ElliottPhase currentPhase, List<Elliott
         }
 
         /**
-         * Sets the explicit direction for this scenario.
+         * 为这一情景设定明确的方向。
          *
          * <p>
-         * Use this when the direction is known but swings have not yet been
-         * established. <strong>Important:</strong> If swings are provided, the
-         * direction will always be derived from them (first swing determines direction)
-         * and this explicit setting will be ignored. This explicit setting is only used
-         * when the swings list is empty.
+         * 当方向已知但波动尚未形成时，请使用此选项。<strong>重要提示：</strong>
+         * 如果存在波动，则方向将始终由这些波动决定（第一个波动决定方向），此明确设置将被忽略。此明确设置仅在波段列表为空时使用。
          *
-         * @param bullish {@code true} for bullish, {@code false} for bearish,
-         *                {@code null} if direction is unknown
-         * @return this builder
+         * @param bullish {@code true} 表示看涨，{@code false} 表示看跌，{@code null} 表示方向未知。
+         * @return 当前构建器
          * @since 0.22.0
          */
         public Builder bullishDirection(final Boolean bullish) {

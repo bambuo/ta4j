@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import ta4jexamples.charting.ChartingTestFixtures;
 
 /**
- * Unit tests for {@link ChartDataExtractor}.
+ * {@link ChartDataExtractor} 的单元测试
  */
 class ChartDataExtractorTest {
 
@@ -26,7 +26,7 @@ class ChartDataExtractorTest {
 
     @Test
     void testExtractDataTextFromTimeSeriesCollection() {
-        // Create a TimeSeriesCollection with test data
+        // 创建一个 TimeSeriesCollection，包含测试数据
         TimeSeries timeSeries = new TimeSeries("Test Indicator");
         Date baseDate = new Date();
         timeSeries.add(new Minute(baseDate), 100.0);
@@ -36,7 +36,7 @@ class ChartDataExtractorTest {
         TimeSeriesCollection dataset = new TimeSeriesCollection();
         dataset.addSeries(timeSeries);
 
-        // Test extraction from TimeSeriesCollection
+        // 从 TimeSeriesCollection 中提取测试数据
         String result = extractor.extractDataText(dataset, 0, 0);
 
         assertNotNull(result, "Extracted text should not be null");
@@ -47,7 +47,7 @@ class ChartDataExtractorTest {
 
     @Test
     void testExtractDataTextFromTimeSeriesCollectionWithMultipleSeries() {
-        // Create a TimeSeriesCollection with multiple series
+        // 创建一个 TimeSeriesCollection，其中包含多个序列
         TimeSeries series1 = new TimeSeries("Series 1");
         TimeSeries series2 = new TimeSeries("Series 2");
         Date baseDate = new Date();
@@ -58,13 +58,13 @@ class ChartDataExtractorTest {
         dataset.addSeries(series1);
         dataset.addSeries(series2);
 
-        // Test extraction from first series
+        // 从第一个系列中提取数据
         String result1 = extractor.extractDataText(dataset, 0, 0);
         assertNotNull(result1, "Extracted text from first series should not be null");
         assertTrue(result1.contains("Series 1"), "Extracted text should contain first series name");
         assertTrue(result1.contains("100"), "Extracted text should contain first series value");
 
-        // Test extraction from second series
+        // 从第二系列中提取数据
         String result2 = extractor.extractDataText(dataset, 1, 0);
         assertNotNull(result2, "Extracted text from second series should not be null");
         assertTrue(result2.contains("Series 2"), "Extracted text should contain second series name");
@@ -80,18 +80,18 @@ class ChartDataExtractorTest {
         TimeSeriesCollection dataset = new TimeSeriesCollection();
         dataset.addSeries(timeSeries);
 
-        // Test with invalid item index (should handle gracefully)
+        // 测试时项目索引无效（应能够优雅地处理这种情况）
         String result = extractor.extractDataText(dataset, 0, 999);
-        // Should return null for invalid index
+        // 对于无效的索引应返回 null
         assertNull(result, "Should return null for invalid index");
     }
 
     @Test
     void testExtractDataTextFromDefaultOHLCDataset() {
-        // Create a DefaultOHLCDataset
+        // 创建 DefaultOHLCDataset
         DefaultOHLCDataset dataset = ChartingTestFixtures.singleCandleDataset(true);
 
-        // Test extraction from DefaultOHLCDataset
+        // 从 DefaultOHLCDataset 中提取测试数据
         String result = extractor.extractDataText(dataset, 0, 0);
 
         assertNotNull(result, "Extracted text should not be null");
@@ -105,7 +105,7 @@ class ChartDataExtractorTest {
 
     @Test
     void testExtractDataTextFromXYSeriesCollection() {
-        // Create an XYSeriesCollection
+        // 创建一个 XYSeriesCollection
         XYSeries series = new XYSeries("Test Series");
         long baseTime = System.currentTimeMillis();
         series.add(baseTime, 100.0);
@@ -114,7 +114,7 @@ class ChartDataExtractorTest {
         XYSeriesCollection dataset = new XYSeriesCollection();
         dataset.addSeries(series);
 
-        // Test extraction from XYSeriesCollection
+        // 从 XYSeriesCollection 中提取测试数据
         String result = extractor.extractDataText(dataset, 0, 0);
 
         assertNotNull(result, "Extracted text should not be null");
@@ -126,10 +126,10 @@ class ChartDataExtractorTest {
 
     @Test
     void testExtractDataTextReturnsNullForEmptyDataset() {
-        // Create an empty XYSeriesCollection
+        // 创建一个空的 XYSeriesCollection
         XYSeriesCollection emptyDataset = new XYSeriesCollection();
 
-        // Test with empty dataset (no series)
+        // 使用空数据集进行测试（无系列数据）
         String result = extractor.extractDataText(emptyDataset, 0, 0);
         assertNull(result, "Should return null for empty dataset");
     }
@@ -143,7 +143,7 @@ class ChartDataExtractorTest {
         TimeSeriesCollection dataset = new TimeSeriesCollection();
         dataset.addSeries(timeSeries);
 
-        // Test with invalid series index
+        // 使用无效的序列索引进行测试
         String result = extractor.extractDataText(dataset, 999, 0);
         assertNull(result, "Should return null for invalid series index");
     }

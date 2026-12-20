@@ -2,25 +2,18 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Hidden forecast state contracts and data records.
+ * 隐藏的预测状态合同和数据记录。
  * <p>
- * State indicators estimate latent inputs, such as rolling return mean and
- * volatility, that projection indicators can consume without coupling to a
- * specific estimator implementation. {@link ForecastState} provides only index
- * and stability lifecycle; {@link ReturnMomentState} composes validated,
- * representation-aware {@link ReturnMoments} for return models. Return-derived
- * estimators implement {@link ReturnForecastStateIndicator}. Feature extractors
- * publish a {@link ForecastFeatureSchema} before crossing the primitive
- * boundary used by distance and regression models.
- * {@link RoughVolatilityForecastState} demonstrates the rich-state composition
- * pattern: common moments remain reusable while model-specific roughness,
- * vol-of-vol, and horizon variance fields stay typed and defensively immutable.
- * {@link OnlineChangePointForecastState} applies the same composition pattern
- * to window-qualified recent-change probability and immutable, typed
- * {@link RunLengthPosterior} summaries without exposing the filter's internal
- * arrays. {@link KinematicKalmanForecastState} publishes a compact symmetric
- * position/velocity covariance plus decision-index noise for causal price-level
- * projections without adopting the return-specific state contract.
+ * 状态指标可以估计潜在的输入，例如滚动收益率均值和波动率，这些指标可以通过不依赖于特定估计器实现的方式被预测。 {@link ForecastState}
+ * 仅提供索引和稳定性生命周期； {@link ReturnMomentState} 构成了经过验证的、具有表示意识的
+ * {@link ReturnMoments}，用于收益率模型。 基于收益率的估计器实现了
+ * {@link ReturnForecastStateIndicator} 功能。 特征提取器在距离和回归模型使用的原始边界之前发布
+ * {@link ForecastFeatureSchema}。 {@link RoughVolatilityForecastState}
+ * 展示了丰富状态的结构模式：共性元素可以重复使用，而模型特定的粗糙度、成交量以及时间范围变化字段则保持类型化且不可更改。
+ * {@link OnlineChangePointForecastState} 将相同的组合模式应用于窗口限定的最近变更概率和不可变的、类型化的
+ * {@link RunLengthPosterior} 摘要，而不会暴露过滤器的内部数组。
+ * {@link KinematicKalmanForecastState}
+ * 发布了一个简洁的对称位置/速度协方差加决策指数噪声，用于因果价格水平预测，而不采用特定于收益率的状态契约。
  *
  * @since 0.22.9
  */

@@ -83,19 +83,19 @@ public class MaxConsecutiveLossCriterionTest extends AbstractCriterionTest {
         record.exit(1, numFactory.numOf(9), amount); // -1
 
         record.enter(2, numFactory.numOf(11), amount);
-        record.exit(3, numFactory.numOf(9), amount); // -2 (streak total -3)
+        record.exit(3, numFactory.numOf(9), amount); // -2（连续下跌的总幅度 -3）
 
         record.enter(4, numFactory.numOf(8), amount);
-        record.exit(5, numFactory.numOf(11), amount); // +3 resets streak
+        record.exit(5, numFactory.numOf(11), amount); // +3 重置 streak
 
         record.enter(6, numFactory.numOf(7), amount);
         record.exit(7, numFactory.numOf(3), amount); // -4
 
         record.enter(8, numFactory.numOf(6), amount);
-        record.exit(9, numFactory.numOf(5), amount); // -1 -> cumulative -5
+        record.exit(9, numFactory.numOf(5), amount); // -1 -> 累积 -5
 
         record.enter(10, numFactory.numOf(5), amount);
-        record.exit(11, numFactory.numOf(3), amount); // -2 -> cumulative -7
+        record.exit(11, numFactory.numOf(3), amount); // -2 -> 累积 -7
 
         var criterion = getCriterion();
         assertNumEquals(numFactory.numOf(-7), criterion.calculate(series, record));

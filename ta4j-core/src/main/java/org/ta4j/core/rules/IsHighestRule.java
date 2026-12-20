@@ -9,26 +9,25 @@ import org.ta4j.core.indicators.helpers.HighestValueIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Satisfied when the value of the {@link Indicator indicator} is the highest
- * within the {@code barCount}.
+ * 当 {@link Indicator indicator} 的值在 {@code barCount} 期间达到最高时感到满意。
  *
  * <p>
- * This rule does not use the {@code tradingRecord}.
+ * 此规则未使用 {@code tradingRecord}。
  */
 public class IsHighestRule extends AbstractRule {
 
-    /** The actual indicator. */
+    /** 实际指标 */
     private final Indicator<Num> ref;
 
-    /** The barCount. */
+    /** 回溯的 K 线数量。 */
     private final int barCount;
     private final transient HighestValueIndicator highest;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param ref      the indicator
-     * @param barCount the time frame
+     * @param ref      指标
+     * @param barCount 计算周期
      */
     public IsHighestRule(Indicator<Num> ref, int barCount) {
         this.ref = ref;
@@ -36,7 +35,7 @@ public class IsHighestRule extends AbstractRule {
         this.highest = new HighestValueIndicator(ref, barCount);
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         Num highestVal = highest.getValue(index);

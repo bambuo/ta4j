@@ -32,15 +32,11 @@ import org.ta4j.core.num.DecimalNum;
 import org.ta4j.core.num.Num;
 
 /**
- * Finds which indicators on one bar series carry the same information, and a
- * small set of parameter values that stand in for a parameter sweep.
+ * 找出一根 K 线序列中哪些指标携带了相同的信息，并且有一组参数值可以代表参数扫描。
  *
  * <p>
- * Indicators are compared on a {@link View} of their values, by default
- * bar-to-bar changes: price-following indicators trend with price, so their
- * levels correlate near 1 whatever they measure. Shared variance is the squared
- * Pearson correlation (R²) of two views; joint shared variance is the R² of a
- * least-squares fit of one view on several others.
+ * 指标之间的比较基于它们的值的 {@link View}，默认情况下，通过比较 K 线之间的变化：跟随价格的指标与价格趋势一致，因此它们的水平在 1
+ * 附近，无论它们测量的是什么。共享方差是两个视图的皮尔逊相关系数平方（R²）；联合共享方差是一个视图在多个视图上进行的最小二乘拟合的R²。
  *
  * <pre>{@code
  * IndicatorRedundancy.Report report = IndicatorRedundancy.of(series)
@@ -57,51 +53,43 @@ import org.ta4j.core.num.Num;
  * }</pre>
  *
  * <p>
- * Each run reads every indicator once over one retained range of the series,
- * from the first bar at which all of them are stable, and drops bars where any
- * view is undefined. Values are converted to {@code double} once: the results
- * are statistical estimates, and the fits run on primitive arrays. If the
- * history of the series, or of another series an indicator depends on, changes
- * while values are read, the run retries {@value #MAX_READ_ATTEMPTS} times,
- * then throws {@link ConcurrentModificationException}. A series that does not
- * track history revisions ({@link BarSeries#getBarHistoryRevision()} returns
- * {@code -1}) can only be checked for appends and evictions, so it must not
- * replace bars while a run reads it. Editing a bar in place (for example
- * {@code Bar#addPrice}) is not seen until the series publishes a new revision,
- * so such edits during a run are outside this guarantee.
+ * 每次运行都会对系列中一个保留范围内所有的指标进行一次读取，从第一根 K 线开始，直到所有指标都稳定的时候停止，而在任何视图都不明确的 K 线处则停止读取。
+ * 数值在 {@code double} 中进行了转换：结果是统计估计值，而拟合运算是在原始数组上进行的。
+ * 如果系列的历史记录，或者指标所依赖的另一个系列的历史记录，在读取数值时发生变化，则运行将重试 {@value #MAX_READ_ATTEMPTS}
+ * 次，之后会抛出 {@link ConcurrentModificationException} 错误。
+ * 一个不跟踪历史修订值（{@link BarSeries#getBarHistoryRevision()} 返回
+ * {@code -1}）的序列只能检查其追加和移除操作，因此在不进行运行读取时，它不得替换 K 线、指标、索引和持仓。 在运行期间对 K 线进行编辑（例如
+ * {@code Bar#addPrice}）在系列发布新版本之前不会显示，因此这种编辑行为属于超出此保证范围的情况。
  *
  * <p>
- * Instances are single-use builders and are not thread-safe; reports are
- * immutable.
+ * 实例是一次性使用的构建器，不具备线程安全性；报告是不可更改的。
  *
  * @since 0.30.2
  */
 public final class IndicatorRedundancy {
 
-    /** Largest number of indicators one {@link #analyze()} accepts. */
+    /** {@link #analyze()} 可以接受的指标数量上限。 */
     public static final int MAX_INDICATORS = 128;
 
-    /** Largest number of parameter values one sweep accepts. */
+    /** 一次扫描可以接受的最大参数值数量。 */
     public static final int MAX_SWEEP_VALUES = 512;
 
-    /** Default shared-variance threshold above which an indicator is redundant. */
+    /** 默认共享方差阈值，超过此阈值后，指标将变得多余。 */
     public static final double DEFAULT_THRESHOLD = 0.90;
 
-    /** Default number of contiguous periods every verdict must hold in. */
+    /** 每个判断结果必须持续相同的默认周期长度。 */
     public static final int DEFAULT_BLOCKS = 4;
 
     /**
-     * Largest number of periods; each keeps a correlation matrix of every pair of
-     * indicators.
+     * 最大数量的周期；每个周期都保存了每对指标之间的相关矩阵。
      */
     public static final int MAX_BLOCKS = 64;
 
-    /** Default share of a sweep's information its representatives must cover. */
+    /** 默认情况下，一个 sweep 的信息必须由其代表者覆盖。 */
     public static final double DEFAULT_COVERAGE = 0.90;
 
     /**
-     * Fewest samples a period needs before a verdict is drawn from it; shorter
-     * periods leave every statistic undefined and nothing is dropped.
+     * 在得出判决结果之前，一个周期需要保留的最少样本数；较短的周期会导致所有统计数据无法定义，且不会遗漏任何数据。
      */
     public static final int MIN_SAMPLES_PER_BLOCK = 30;
 
@@ -120,11 +108,11 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * Starts an analysis of indicators built on {@code series}.
+     * 开始对基于 {@code series} 构建的指标进行分析。
      *
-     * @param series the bar series every indicator reads
-     * @return a new builder
-     * @throws NullPointerException if {@code series} is null
+     * @param series 每个指标所读取的 K 线序列
+     * @return 新构建器
+     * @throws NullPointerException 如果 {@code series} 为空
      * @since 0.30.2
      */
     public static IndicatorRedundancy of(BarSeries series) {
@@ -132,17 +120,14 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * Adds an indicator compared on its bar-to-bar changes. Indicators added
-     * earlier are preferred: of two redundant indicators, the earlier one is kept.
+     * 在 K 线之间的变化上添加指标。优先保留早期添加的指标：如果两个冗余指标，则保留较早的那个。
      *
-     * @param name      unique, non-blank name used in the report
-     * @param indicator indicator built on this analysis' series
-     * @return this builder
-     * @throws NullPointerException     if an argument is null
-     * @throws IllegalArgumentException if the name is blank or already used, the
-     *                                  indicator reads another series, or more than
-     *                                  {@value #MAX_INDICATORS} indicators are
-     *                                  added
+     * @param name      在报告中使用的唯一、非空白名称
+     * @param indicator 基于此分析系列构建的指标。
+     * @return 当前构建器
+     * @throws NullPointerException     如果参数为空
+     * @throws IllegalArgumentException 如果名称为空或已被使用，则指标会读取另一系列数据，或者会添加超过
+     *                                  {@value #MAX_INDICATORS} 个指标
      * @since 0.30.2
      */
     public IndicatorRedundancy add(String name, Indicator<Num> indicator) {
@@ -150,17 +135,15 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * Adds an indicator compared on the given view.
+     * 在给定视图中添加一个指标。
      *
-     * @param name      unique, non-blank name used in the report
-     * @param indicator indicator built on this analysis' series
-     * @param view      how the indicator's values are compared
-     * @return this builder
-     * @throws NullPointerException     if an argument is null
-     * @throws IllegalArgumentException if the name is blank or already used, the
-     *                                  indicator reads another series, or more than
-     *                                  {@value #MAX_INDICATORS} indicators are
-     *                                  added
+     * @param name      在报告中使用的唯一、非空白名称
+     * @param indicator 基于此分析系列构建的指标。
+     * @param view      如何比较指标的值
+     * @return 当前构建器
+     * @throws NullPointerException     如果参数为空
+     * @throws IllegalArgumentException 如果名称为空或已被使用，则指标会读取另一系列数据，或者会添加超过
+     *                                  {@value #MAX_INDICATORS} 个指标
      * @since 0.30.2
      */
     public IndicatorRedundancy add(String name, Indicator<Num> indicator, View view) {
@@ -182,13 +165,11 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * Sets the shared variance (R²) at or above which an indicator counts as
-     * redundant. Defaults to {@value #DEFAULT_THRESHOLD}.
+     * 设置共享方差（R²）的阈值，当该阈值或高于此值时，指标被视为冗余。默认值为 {@value #DEFAULT_THRESHOLD}。
      *
-     * @param threshold value in {@code (0, 1]}
-     * @return this builder
-     * @throws IllegalArgumentException if {@code threshold} is outside
-     *                                  {@code (0, 1]}
+     * @param threshold {@code (0, 1]} 中的值
+     * @return 当前构建器
+     * @throws IllegalArgumentException 如果 {@code threshold} 不在 {@code (0, 1]} 之外
      * @since 0.30.2
      */
     public IndicatorRedundancy threshold(double threshold) {
@@ -197,13 +178,11 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * Sets how many contiguous periods the samples are split into; an indicator is
-     * redundant only if the threshold holds in every one. Defaults to
-     * {@value #DEFAULT_BLOCKS}.
+     * 设置样本被划分为多少个连续的周期；只有当阈值在每个周期中都保持不变时，指标才具有冗余性。默认值为 {@value #DEFAULT_BLOCKS}。
      *
-     * @param blocks number of periods, from 1 to {@value #MAX_BLOCKS}
-     * @return this builder
-     * @throws IllegalArgumentException if {@code blocks} is outside that range
+     * @param blocks 周期数量，从 1 到 {@value #MAX_BLOCKS}
+     * @return 当前构建器
+     * @throws IllegalArgumentException 如果 {@code blocks} 超出了该范围
      * @since 0.30.2
      */
     public IndicatorRedundancy blocks(int blocks) {
@@ -215,14 +194,11 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * Decides, in the order the indicators were added, which ones to keep: an
-     * indicator is dropped when the indicators kept before it explain at least the
-     * threshold of its variance in every period.
+     * 决定按照指标添加的顺序，哪些指标需要保留：当之前保留的指标在每期至少能解释其方差的阈值时，该指标将被保留。
      *
-     * @return the immutable report
-     * @throws IllegalStateException           if no indicator was added
-     * @throws ConcurrentModificationException if the series history changed during
-     *                                         every read attempt
+     * @return 不可更改的报告
+     * @throws IllegalStateException           如果没有添加指标
+     * @throws ConcurrentModificationException 如果在每次读取过程中系列历史发生变化
      * @since 0.30.2
      */
     public Report analyze() {
@@ -247,8 +223,7 @@ public final class IndicatorRedundancy {
                     chosen);
             List<Integer> pair = List.of();
             if (Double.isNaN(worst) && periods != null) {
-                // The kept set saturates a period; only single predictors are retried, since a
-                // subset search would overfit it.
+                // 保留的集会饱和一个周期；由于子集搜索会导致过拟合，因此只重新尝试单个预测因子。
                 for (int option : kept) {
                     double pairShare = periodShare.applyAsDouble(List.of(option));
                     if (pairShare >= threshold && !(pairShare <= worst)) {
@@ -296,21 +271,16 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * Starts a parameter sweep: one indicator per value, built now by
-     * {@code factory}, reduced to a few values that represent the rest. The
-     * indicators added with {@link #add} are not part of the sweep.
+     * 开始参数扫描：每个值对应一个指标，由 {@code factory} 构建，简化为几个代表其余值的指标。由 {@link #add}
+     * 添加的指标不属于参数扫描的一部分。
      *
-     * @param factory builds the indicator for one parameter value on this series
-     * @param values  distinct parameter values, in the order bands are formed
-     * @param <T>     parameter type, for example {@code Integer} or a record of
-     *                several parameters
-     * @return the sweep builder
-     * @throws NullPointerException     if an argument, a value or a built indicator
-     *                                  is null
-     * @throws IllegalArgumentException if {@code values} is empty, has duplicates
-     *                                  or more than {@value #MAX_SWEEP_VALUES}
-     *                                  entries, or an indicator reads another
-     *                                  series
+     * @param factory 为这个系列构建一个参数值的指标。
+     * @param values  形成不同的参数值，按顺序排列
+     * @param <T>     参数类型，例如 {@code Integer} 或多个参数的记录。
+     * @return 扫描构建器
+     * @throws NullPointerException     如果参数、值或内置指标为 null
+     * @throws IllegalArgumentException 如果 {@code values} 为空、存在重复项或条目数量超过
+     *                                  {@value #MAX_SWEEP_VALUES}，或者指标显示的是其他系列，则执行此操作。
      * @since 0.30.2
      */
     public <T> Sweep<T> sweep(Function<? super T, ? extends Indicator<Num>> factory, List<T> values) {
@@ -370,7 +340,7 @@ public final class IndicatorRedundancy {
         }
         double relative;
         if (current instanceof DecimalNum || previous instanceof DecimalNum) {
-            // The series context may round too coarsely to tell large moves apart.
+            // 由于系列上下文的处理方式可能过于粗糙，因此难以区分较大的波动。
             BigDecimal base = previous.bigDecimalValue();
             try {
                 relative = current.bigDecimalValue()
@@ -414,7 +384,7 @@ public final class IndicatorRedundancy {
         return value * value;
     }
 
-    // Adjusted R²: a short period fitted on many predictors explains noise too.
+    // 调整后的R²值：在许多预测因子上拟合的短期数据能够解释噪声。
     private static double worstJointShare(double[][][] periods, int[] periodSizes, int target,
             List<Integer> predictors) {
         if (periods == null) {
@@ -495,7 +465,7 @@ public final class IndicatorRedundancy {
     private record Solution(double[] coefficients, int rank) {
     }
 
-    // Collinear predictors get a zero coefficient: the others already span them.
+    // 共线的预测因子会得到一个零系数：其他因素已经涵盖了它们。
     private static Solution solve(double[][] system) {
         int size = system.length;
         int[] pivotColumnOfRow = new int[size];
@@ -534,50 +504,39 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * How an indicator's values are compared.
+     * 如何对比指标的值。
      *
      * @since 0.30.2
      */
     public enum View {
-        /** Bar-to-bar difference; the default, suited to any indicator. */
+        /** 相邻两根 K 线上的指标值之差。这是默认方式，适用于任意指标。 */
         CHANGE,
         /**
-         * Natural log of the bar-to-bar ratio, including finite positive decimal values
-         * outside the {@code double} range. Undefined for non-positive values.
+         * K 线之间的自然对数比率，包括 {@code double} 范围之外的有限正小数值。对于非正值，该指标未定义。
          */
         LOG_CHANGE,
-        /** The values themselves; only meaningful for indicators without a trend. */
+        /** 这些值本身；仅对没有趋势的指标有意义。 */
         LEVEL
     }
 
     /**
-     * The verdict on one indicator.
+     * 某个指标的评估结果
      *
-     * @param name                      the indicator's name
-     * @param redundant                 whether the indicators kept before it
-     *                                  explain at least the threshold in every
-     *                                  period
-     * @param sharedVariance            whole-sample R² explained by the indicators
-     *                                  kept before it; {@code NaN} when undefined
-     * @param worstPeriodSharedVariance lowest per-period R² explained by them,
-     *                                  adjusted for the number of kept indicators;
-     *                                  {@code NaN} when undefined or when a period
-     *                                  has too few samples for that many indicators
-     * @param explainedBy               earlier kept indicators, most explanatory
-     *                                  first, added greedily: for a redundant
-     *                                  indicator until they clear the threshold in
-     *                                  every period, otherwise until they give
-     *                                  nearly all of {@code sharedVariance}
-     * @param uniqueShare               share of its variance no other analyzed
-     *                                  indicator explains; {@code NaN} when
-     *                                  undefined
+     * @param name                      指标名称
+     * @param redundant                 这些指标在每一个时期是否至少能够解释出该阈值
+     * @param sharedVariance            整个样本中的R²值，由之前保留的指标所解释；当未定义时，取值为 {@code NaN}
+     * @param worstPeriodSharedVariance 它们每周期最低的解释比率，根据保留的指标数量进行调整； {@code NaN}
+     *                                  当未定义或某个时期样本数量不足以满足多个指标的需求时
+     * @param explainedBy               之前保留了指标，首先进行大量解释，并热情地补充：对于那些在每个周期都未能达到阈值的冗余指标，则继续保留它们，否则则将其几乎全部替换为
+     *                                  {@code sharedVariance}
+     * @param uniqueShare               其波动率的占比是其他分析指标无法解释的；{@code NaN} 在未定义时
      * @since 0.30.2
      */
     public record Verdict(String name, boolean redundant, double sharedVariance, double worstPeriodSharedVariance,
             List<String> explainedBy, double uniqueShare) {
 
         /**
-         * Canonical constructor.
+         * 规范构造方法
          */
         public Verdict {
             Objects.requireNonNull(name, "name must not be null");
@@ -586,14 +545,13 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * How much two indicators share.
+     * 两个指标之间的共享比例是多少。
      *
-     * @param first                     first indicator's name
-     * @param second                    second indicator's name
-     * @param correlation               whole-sample Pearson correlation of their
-     *                                  views
-     * @param sharedVariance            {@code correlation} squared
-     * @param worstPeriodSharedVariance lowest per-period shared variance
+     * @param first                     第一个指标的名称
+     * @param second                    第二个指标的名称
+     * @param correlation               他们观点的整体样本皮尔森相关系数
+     * @param sharedVariance            {@code correlation} 的平方
+     * @param worstPeriodSharedVariance 每周期最低的共享方差
      * @since 0.30.2
      */
     public record Pair(String first, String second, double correlation, double sharedVariance,
@@ -601,7 +559,7 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * Result of {@link IndicatorRedundancy#analyze()}.
+     * {@link IndicatorRedundancy#analyze()} 的结果
      *
      * @since 0.30.2
      */
@@ -632,7 +590,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return names of the indicators to keep, in the order they were added
+         * @return 需要保留的指标名称，按照添加的顺序排列
          * @since 0.30.2
          */
         public List<String> kept() {
@@ -640,7 +598,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return names of the redundant indicators, in the order they were added
+         * @return 多余指标的名称，按照添加的顺序排列
          * @since 0.30.2
          */
         public List<String> dropped() {
@@ -648,7 +606,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return every verdict, in the order the indicators were added
+         * @return 按照指标添加的顺序，对每一个判断结果进行处理。
          * @since 0.30.2
          */
         public List<Verdict> verdicts() {
@@ -656,9 +614,9 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @param name an analyzed indicator's name
-         * @return the verdict on that indicator
-         * @throws IllegalArgumentException if no indicator has that name
+         * @param name 已分析的指标名称
+         * @return 该指标的具体评估结果
+         * @throws IllegalArgumentException 如果没有名为该指标的指标
          * @since 0.30.2
          */
         public Verdict explain(String name) {
@@ -670,9 +628,9 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @param name an analyzed indicator's name
-         * @return share of its variance that no other analyzed indicator explains
-         * @throws IllegalArgumentException if no indicator has that name
+         * @param name 已分析的指标名称
+         * @return 其方差中其他分析指标无法解释的部分
+         * @throws IllegalArgumentException 如果没有名为该指标的指标
          * @since 0.30.2
          */
         public double uniqueShare(String name) {
@@ -680,10 +638,10 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @param first  an analyzed indicator's name
-         * @param second another analyzed indicator's name
-         * @return their shared variance, with {@code first} reported first
-         * @throws IllegalArgumentException if a name is unknown or both are equal
+         * @param first  已分析的指标名称
+         * @param second 另一个被分析的指标名称
+         * @return 他们共同的波动幅度，以 {@code first} 为第一个数值记录
+         * @throws IllegalArgumentException 如果名称未知或两者相等
          * @since 0.30.2
          */
         public Pair pair(String first, String second) {
@@ -705,7 +663,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return every pair, highest shared variance first
+         * @return 每对数据，按最高共享方差排序
          * @since 0.30.2
          */
         public List<Pair> pairs() {
@@ -713,8 +671,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return first bar index whose values were compared, or {@code -1} when there
-         *         were no samples
+         * @return 第一个被比较的值所在的 K 线，如果没有样本的话，就是 {@code -1}
          * @since 0.30.2
          */
         public int startIndex() {
@@ -722,7 +679,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return last bar index read, or {@code -1} when there were no samples
+         * @return 最后读取的 K 线索引，无样本时为 {@code -1}
          * @since 0.30.2
          */
         public int endIndex() {
@@ -730,7 +687,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return number of bars where every view was defined
+         * @return 每个视图被定义的 K 线数量。
          * @since 0.30.2
          */
         public int sampleCount() {
@@ -738,7 +695,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return the shared-variance threshold used
+         * @return 使用的共享方差阈值。
          * @since 0.30.2
          */
         public double threshold() {
@@ -746,7 +703,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return the number of periods every verdict had to hold in
+         * @return 每个判断必须持续的周期数
          * @since 0.30.2
          */
         public int blocks() {
@@ -773,10 +730,9 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * Builder for a parameter sweep reduction; see
-     * {@link IndicatorRedundancy#sweep(Function, List)}.
+     * 参数扫描的构建工具；参见 {@link IndicatorRedundancy#sweep(Function, List)}。
      *
-     * @param <T> parameter type
+     * @param <T> 参数类型
      * @since 0.30.2
      */
     public static final class Sweep<T> {
@@ -796,10 +752,10 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * Sets how the swept indicators are compared. Defaults to {@link View#CHANGE}.
+         * 设置如何比较被扫描的指标。默认值为 {@link View#CHANGE}。
          *
-         * @param view the view
-         * @return this builder
+         * @param view 视图
+         * @return 当前构建器
          * @since 0.30.2
          */
         public Sweep<T> view(View view) {
@@ -808,16 +764,13 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * Ranks values greedily, each pick adding the most average best shared
-         * variance, and keeps the shortest prefix of that ranking that reaches
-         * {@code coverage}. The ranking is not guaranteed to be the smallest set that
-         * reaches it. Defaults to {@value IndicatorRedundancy#DEFAULT_COVERAGE}.
+         * 根据值进行排名，每次选择都会增加平均最佳共享方差，并保留达到 {@code coverage} 的最短前缀。排名并不保证是达到该值的最小集合。默认为
+         * {@value IndicatorRedundancy#DEFAULT_COVERAGE}。
          *
-         * @param coverage target in {@code (0, 1]}
-         * @return this builder
-         * @throws IllegalArgumentException if {@code coverage} is outside
-         *                                  {@code (0, 1]}
-         * @throws IllegalStateException    if {@link #minimumShare(double)} was set
+         * @param coverage {@code (0, 1]} 中的目标
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果 {@code coverage} 不在 {@code (0, 1]} 之外
+         * @throws IllegalStateException    如果设置了 {@link #minimumShare(double)}
          * @since 0.30.2
          */
         public Sweep<T> coverage(double coverage) {
@@ -830,15 +783,13 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * Splits the values, in the order given, into contiguous bands in which every
-         * value shares at least {@code minimumShare} with every other, and represents
-         * each band by its most central value.
+         * 将给定顺序中的数值分割成连续的区间，每个区间内的每个数值至少与相邻的其他数值相差
+         * {@code minimumShare}，并用其最中心的值来表示每个区间。
          *
-         * @param minimumShare shared variance in {@code (0, 1]}
-         * @return this builder
-         * @throws IllegalArgumentException if {@code minimumShare} is outside
-         *                                  {@code (0, 1]}
-         * @throws IllegalStateException    if {@link #coverage(double)} was set
+         * @param minimumShare {@code (0, 1]} 中的共享方差
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果 {@code minimumShare} 不在 {@code (0, 1]} 之外
+         * @throws IllegalStateException    如果设置了 {@link #coverage(double)}
          * @since 0.30.2
          */
         public Sweep<T> minimumShare(double minimumShare) {
@@ -850,11 +801,10 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * Runs the reduction.
+         * 执行减少操作。
          *
-         * @return the immutable report
-         * @throws ConcurrentModificationException if the series history changed during
-         *                                         every read attempt
+         * @return 不可更改的报告
+         * @throws ConcurrentModificationException 如果在每次读取过程中系列历史发生变化
          * @since 0.30.2
          */
         public SweepReport<T> analyze() {
@@ -1007,20 +957,18 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * A representative parameter value and the values it stands in for.
+     * 代表性的参数值及其在其中的含义。
      *
-     * @param representative the value to backtest
-     * @param members        the values it represents, itself included, in sweep
-     *                       order
-     * @param minimumShare   lowest shared variance between the representative and a
-     *                       member; {@code NaN} when undefined
-     * @param <T>            parameter type
+     * @param representative 需要回测的值。
+     * @param members        其代表的值，包括该值本身，按扫描顺序排列。
+     * @param minimumShare   代表者与成员之间的最低共享方差；当未定义时，{@code NaN}
+     * @param <T>            参数类型
      * @since 0.30.2
      */
     public record Group<T>(T representative, List<T> members, double minimumShare) {
 
         /**
-         * Canonical constructor.
+         * 规范构造方法
          */
         public Group {
             Objects.requireNonNull(representative, "representative must not be null");
@@ -1029,9 +977,9 @@ public final class IndicatorRedundancy {
     }
 
     /**
-     * Result of {@link Sweep#analyze()}.
+     * {@link Sweep#analyze()} 的结果
      *
-     * @param <T> parameter type
+     * @param <T> 参数类型
      * @since 0.30.2
      */
     public static final class SweepReport<T> {
@@ -1063,7 +1011,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return the values to backtest, in sweep order
+         * @return 用于回测的值，按扫描顺序
          * @since 0.30.2
          */
         public List<T> representatives() {
@@ -1071,9 +1019,9 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @param value a swept value
-         * @return the representative that stands in for it
-         * @throws IllegalArgumentException if {@code value} was not swept
+         * @param value 扫描值
+         * @return 代表该指标的角色。
+         * @throws IllegalArgumentException 如果 {@code value} 未被清除
          * @since 0.30.2
          */
         public T representativeOf(T value) {
@@ -1087,7 +1035,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return each representative with the values it stands in for, in sweep order
+         * @return 每位代表者都代表着其所代表的数值，按扫描顺序排列。
          * @since 0.30.2
          */
         public List<Group<T>> groups() {
@@ -1095,10 +1043,10 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @param first  a swept value
-         * @param second another swept value
-         * @return their shared variance; {@code NaN} when undefined
-         * @throws IllegalArgumentException if a value was not swept
+         * @param first  扫描值
+         * @param second 另一个已扫描的值
+         * @return 它们的共享方差；{@code NaN} 表示未定义的情况
+         * @throws IllegalArgumentException 如果某个值未被清除
          * @since 0.30.2
          */
         public double sharedVariance(T first, T second) {
@@ -1106,8 +1054,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return average, over every swept value, of its shared variance with its
-         *         representative; {@code NaN} when there were too few samples
+         * @return 与其代表值相比，每個扫描值的平均共享方差；当样本数量太少时，结果为 {@code NaN}
          * @since 0.30.2
          */
         public double coverage() {
@@ -1115,11 +1062,9 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * Coverage reached by the best 1, 2, 3, ... representatives chosen greedily, up
-         * to full coverage. Use it to see where adding backtests stops paying.
+         * 通过精心挑选的最佳 1、2、3……等代表来覆盖所有领域，直至实现全面覆盖。利用这一方法，可以了解在何处停止添加回测部分。
          *
-         * @return coverage by number of representatives, first entry for one
-         *         representative; empty when there were too few samples
+         * @return 代表人数与覆盖范围的对应关系，第一个代表条目；当样本数量不足时，该字段为空。
          * @since 0.30.2
          */
         public List<Double> coverageCurve() {
@@ -1127,7 +1072,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return every swept value, in sweep order
+         * @return 按扫描顺序的每个扫描值
          * @since 0.30.2
          */
         public List<T> values() {
@@ -1135,8 +1080,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return first bar index whose values were compared, or {@code -1} when there
-         *         were no samples
+         * @return 第一个被比较的值所在的 K 线，如果没有样本的话，就是 {@code -1}
          * @since 0.30.2
          */
         public int startIndex() {
@@ -1144,7 +1088,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return last bar index read, or {@code -1} when there were no samples
+         * @return 最后读取的 K 线索引，无样本时为 {@code -1}
          * @since 0.30.2
          */
         public int endIndex() {
@@ -1152,7 +1096,7 @@ public final class IndicatorRedundancy {
         }
 
         /**
-         * @return number of bars where every swept view was defined
+         * @return 每个扫描视图被定义的 K 线数量
          * @since 0.30.2
          */
         public int sampleCount() {
@@ -1188,8 +1132,8 @@ public final class IndicatorRedundancy {
             return bounds;
         }
 
-        // An eviction re-anchors windowed sources at the new head, so it can cause a
-        // read failure; a plain append cannot.
+        // 一次迁移将窗口化的源重新锚定在新的头部，因此可能会导致
+        // 读取失败；无法简单追加。
         static boolean extended(List<Bounds> before, List<Bounds> after) {
             for (int i = 0; i < before.size(); i++) {
                 Bounds was = before.get(i);
@@ -1227,7 +1171,7 @@ public final class IndicatorRedundancy {
                     }
                     continue;
                 }
-                // Even a plain append moves end-anchored windows, such as trend lines.
+                // 即使是简单的追加操作，也能移动末端锚定的窗口，比如趋势线。
                 if (before.equals(Bounds.capture(observed))) {
                     return samples;
                 }
@@ -1236,8 +1180,7 @@ public final class IndicatorRedundancy {
                     + MAX_READ_ATTEMPTS + " attempts to read a consistent history");
         }
 
-        // Adds the series in the indicator's graph to observed and returns their
-        // positions there.
+        // 在指标的图表中添加该系列数据，并将它们返回到相应的位置。
         private static int[] observeSeries(Indicator<Num> root, List<BarSeries> observed) {
             Set<Integer> positions = new TreeSet<>();
             Set<Indicator<?>> visited = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -1272,7 +1215,7 @@ public final class IndicatorRedundancy {
                 end = Math.min(end, each.end());
                 first = Math.max(first, each.begin());
             }
-            // Each source warms up from the latest head in its own graph.
+            // 每个数据源从其自身的图表中开始升温。
             for (int column = 0; column < count; column++) {
                 Source source = sources.get(column);
                 long begin = 0L;
@@ -1367,9 +1310,8 @@ public final class IndicatorRedundancy {
             double[][] centered = new double[count][to - from];
             double[] spread = new double[count];
             for (int column = 0; column < count; column++) {
-                // Offsets from the first value keep small moves around a large level exact
-                // and a constant column flat; scaling keeps their squares finite. Offsets
-                // between opposite extremes overflow, so those columns scale first.
+                // 与第一个值相比，小幅波动围绕一个较大的水平保持稳定。
+                // 并且一列是固定的；缩放时其平方值保持有限。在相反的两极之间的偏移量会溢出，因此这些列会先进行缩放。
                 double[] values = columns[column];
                 double anchor = values[from];
                 double scale = 0d;
@@ -1383,7 +1325,7 @@ public final class IndicatorRedundancy {
                         scale = Math.max(scale, Math.abs(values[row]));
                     }
                 }
-                // A power of two divides exactly, keeping nearby samples distinct.
+                // 一个 2 的幂次能够恰好整除数据，同时使相邻样本保持不同。
                 scale = scale == 0d ? 1d : Math.scalb(1d, Math.getExponent(scale));
                 double[] offsets = centered[column];
                 double sum = 0d;

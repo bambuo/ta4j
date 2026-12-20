@@ -10,7 +10,7 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.indicators.macd.MACDVMomentumState;
 
 /**
- * Satisfied when a momentum-state indicator matches the expected state.
+ * 当动量状态指标与预期状态匹配时视为满足。
  *
  * @since 0.22.3
  */
@@ -20,10 +20,10 @@ public class MomentumStateRule extends AbstractRule {
     private final MACDVMomentumState expectedState;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param momentumStateIndicator momentum-state indicator
-     * @param expectedState          expected momentum state
+     * @param momentumStateIndicator 动量状态指标
+     * @param expectedState          预期的动量状态
      * @since 0.22.3
      */
     public MomentumStateRule(Indicator<MACDVMomentumState> momentumStateIndicator, MACDVMomentumState expectedState) {
@@ -39,7 +39,7 @@ public class MomentumStateRule extends AbstractRule {
     }
 
     /**
-     * @return momentum-state indicator
+     * @return 动量状态指标
      * @since 0.22.3
      */
     public Indicator<MACDVMomentumState> getMomentumStateIndicator() {
@@ -47,7 +47,7 @@ public class MomentumStateRule extends AbstractRule {
     }
 
     /**
-     * @return expected momentum state
+     * @return 预期的动量状态
      * @since 0.22.3
      */
     public MACDVMomentumState getExpectedState() {

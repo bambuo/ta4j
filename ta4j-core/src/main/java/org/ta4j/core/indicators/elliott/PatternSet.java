@@ -8,12 +8,11 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Configures which Elliott scenario patterns are enabled.
+ * 配置启用的艾略特波浪模式。
  *
  * <p>
- * Use this helper to constrain {@link ElliottScenarioGenerator} or
- * {@link ElliottWaveAnalysisRunner} to a subset of pattern types (for example,
- * impulse-only analysis).
+ * 使用此工具可以将 {@link ElliottScenarioGenerator} 或 {@link ElliottWaveAnalysisRunner}
+ * 限制在某些特定类型的模式中（例如，仅限脉冲式分析）。
  *
  * @since 0.22.2
  */
@@ -26,9 +25,9 @@ public final class PatternSet {
     }
 
     /**
-     * Enables all scenario types.
+     * 启用所有情景类型
      *
-     * @return pattern set with all patterns enabled
+     * @return 启用所有模式后设置的模式
      * @since 0.22.2
      */
     public static PatternSet all() {
@@ -36,10 +35,10 @@ public final class PatternSet {
     }
 
     /**
-     * Enables only the specified scenario types.
+     * 仅启用指定的场景类型。
      *
-     * @param types scenario types to enable
-     * @return pattern set
+     * @param types 启用的场景类型
+     * @return 模式设置
      * @since 0.22.2
      */
     public static PatternSet of(final ScenarioType... types) {
@@ -54,10 +53,10 @@ public final class PatternSet {
     }
 
     /**
-     * Enables all patterns except the specified types.
+     * 启用除指定类型之外的所有模式。
      *
-     * @param types scenario types to disable
-     * @return pattern set
+     * @param types 要禁用的情景类型
+     * @return 模式设置
      * @since 0.22.2
      */
     public static PatternSet without(final ScenarioType... types) {
@@ -73,8 +72,8 @@ public final class PatternSet {
     }
 
     /**
-     * @param type scenario type
-     * @return {@code true} if this pattern type is enabled
+     * @param type 情景类型
+     * @return 如果启用此模式类型，则标记为 {@code true}
      * @since 0.22.2
      */
     public boolean allows(final ScenarioType type) {
@@ -85,7 +84,7 @@ public final class PatternSet {
     }
 
     /**
-     * @return immutable view of enabled types
+     * @return 启用的类型的不可变视图
      * @since 0.22.2
      */
     public Set<ScenarioType> enabledTypes() {

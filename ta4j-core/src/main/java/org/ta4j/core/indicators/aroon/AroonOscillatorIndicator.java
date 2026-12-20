@@ -8,7 +8,7 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Aroon Oscillator.
+ * Aroon 振荡器
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:aroon_oscillator">
@@ -21,10 +21,10 @@ public class AroonOscillatorIndicator extends CachedIndicator<Num> {
     private final transient AroonDownIndicator aroonDownIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the number of periods used for the indicators
+     * @param series   K 线序列
+     * @param barCount 用于这些指标的周期数量
      */
     public AroonOscillatorIndicator(BarSeries series, int barCount) {
         super(series);
@@ -48,12 +48,12 @@ public class AroonOscillatorIndicator extends CachedIndicator<Num> {
         return getClass().getSimpleName() + " barCount: " + barCount;
     }
 
-    /** @return an Aroon Up indicator for this oscillator's configuration */
+    /** @return 该振荡器配置中 Aroon Up 指标的数值 */
     public AroonUpIndicator getAroonUpIndicator() {
         return new AroonUpIndicator(getBarSeries(), barCount);
     }
 
-    /** @return an Aroon Down indicator for this oscillator's configuration */
+    /** @return 此振荡器配置下的 Aroon 下降指标 */
     public AroonDownIndicator getAroonDownIndicator() {
         return new AroonDownIndicator(getBarSeries(), barCount);
     }

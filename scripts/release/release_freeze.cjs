@@ -1,16 +1,16 @@
-// Trusted default-branch controller. Never loads PR code or artifacts.
+// 可信的默认分支控制器。从不加载 PR 代码或相关文件。
 const STATUS = 'Build and Verify';
 const PREFIX = 'Release freeze:';
 const REF_PREFIX = 'refs/heads/release-freeze/';
 const NOTICE = '<!-- ta4j:release-freeze-notice -->';
 
-/** Retain the manual PR exemption only for configured authors, labels and release branches. */
+/** 仅对配置好的作者、标签和发布分支保留手动的 PR 豁免。 */
 function trustedRelease(pr, authors) {
   return pr.head?.ref?.startsWith('release/') && authors.has(pr.user?.login?.toLowerCase()) &&
     pr.labels?.some(label => label.name === 'release');
 }
 
-/** Discover all freezes and refresh every open PR head and test-merge SHA. */
+/** 发现所有冻结状态，并刷新每个开放的 PR 头，以及测试合并的 SHA。 */
 async function snapshot(github, context) {
   const { owner, repo } = context.repo;
   const base = context.payload.repository.default_branch;
@@ -18,7 +18,7 @@ async function snapshot(github, context) {
   const refs = await github.paginate(github.rest.git.listMatchingRefs, { owner, repo, ref: 'heads/release-freeze/' });
   const locks = refs.filter(ref => ref.ref.startsWith(REF_PREFIX)).map(ref => ref.ref).sort();
   const listed = await github.paginate(github.rest.pulls.list, { owner, repo, state: 'open', base, per_page: 100 });
-  // Refresh every head and test-merge SHA; list responses can be stale.
+  // 每头部刷新并测试合并 SHA；列表响应可能会过时。
   const prs = [];
   for (const candidate of listed) {
     const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: candidate.number });
@@ -28,22 +28,22 @@ async function snapshot(github, context) {
   return { base, locks, prs, releases, authors };
 }
 
-/** Automatic freezes block every PR; a manual release PR retains its existing exemption. */
+/** 自动冻结会阻止每一个 PR；手动发布的 PR 则保留其原有的豁免权。 */
 function blocked(state, pr) {
   return state.locks.length > 0 || (state.releases.length > 0 && !trustedRelease(pr, state.authors));
 }
 
-/** Both SHA planes can be authoritative for GitHub required checks. */
+/** GitHub 必需检查可能以分支头或测试合并提交的 SHA 为准。 */
 function shas(pr) {
   return [...new Set([pr.head.sha, pr.merge_commit_sha].filter(Boolean))];
 }
 
-/** Compare discovery snapshots independently of API ordering. */
+/** 比较发现快照时，不依赖于 API 的排序。 */
 function key(state) {
   return JSON.stringify([state.locks, state.prs.map(pr => [pr.number, pr.head.sha, pr.merge_commit_sha, blocked(state, pr)]).sort()]);
 }
 
-/** Read the latest controller-owned overlay without interpreting unrelated CI statuses. */
+/** 阅读最新的由控制器管理的叠加层，但不要解读不相关的 CI 状态。 */
 async function previousStatus(github, context, sha) {
   const statuses = await github.paginate(github.rest.repos.listCommitStatusesForRef,
     { ...context.repo, ref: sha, per_page: 100 });
@@ -51,7 +51,7 @@ async function previousStatus(github, context, sha) {
     status.creator?.login === 'github-actions[bot]');
 }
 
-/** Update only the freeze commit-status plane; never replace the actual CI CheckRun. */
+/** 仅更新冻结提交状态平面；切勿替换实际的 CI CheckRun。 */
 async function setStatus(github, context, sha, frozen) {
   const previous = await previousStatus(github, context, sha);
   const desired = frozen ? 'failure' : 'success';
@@ -62,7 +62,7 @@ async function setStatus(github, context, sha, frozen) {
   return { state: desired };
 }
 
-/** Keep existing freeze notices useful; notice failures never weaken status enforcement. */
+/** 保留现有的冻结通知；通知失败绝不会削弱状态执行的力度。 */
 async function notices(github, context, state, core) {
   for (const pr of state.prs) {
     try {
@@ -81,9 +81,9 @@ async function notices(github, context, state, core) {
   }
 }
 
-/** Recover a freeze-failed final gate once while preserving successful test lanes. */
+/** 在保留成功测试通道的同时，恢复冻结失败的最终通道。 */
 async function retryAggregate(github, context, state, core, overlays) {
-  // At most one aggregate-only retry per exact run. Never rerun Maven/script jobs.
+  // 每个精确运行最多只能进行一次仅聚合的尝试。切勿重新运行 Maven 脚本作业。
   for (const pr of state.prs) {
     if (blocked(state, pr)) continue;
     const previous = overlays.get(pr.head.sha);
@@ -99,7 +99,7 @@ async function retryAggregate(github, context, state, core, overlays) {
     if (!aggregate || aggregate.conclusion !== 'failure' || !jobs.every(job => job.name === STATUS ||
         ['success', 'skipped', 'neutral'].includes(job.conclusion))) continue;
     try {
-      // The rerun aggregate also compares original scope outputs with live head/base/merge.
+      // 重新运行的汇总还比较了原始范围输出与实时头部/底部/合并情况。
       await github.rest.actions.reRunJobForWorkflowRun({ ...context.repo, job_id: aggregate.id });
       core.info(`Requested one aggregate-only retry for #${pr.number}; successful test jobs are retained.`);
     } catch (error) {
@@ -108,14 +108,14 @@ async function retryAggregate(github, context, state, core, overlays) {
   }
 }
 
-/** Reconcile stable targets under the callers shared short concurrency group. */
+/** 在调用方共用的短时并发组内核对并同步稳定的目标。 */
 async function synchronize({ github, context, core, withNotices = false }) {
-  // All callers use the same short concurrency group, including acquire/release jobs.
+  // 所有调用者使用相同的短期并发组，包括获取/释放任务。
   for (let attempt = 0; attempt < 3; attempt++) {
     const before = await snapshot(github, context);
     const targets = new Map();
     for (const pr of before.prs) {
-      // Multiple PRs can share a SHA. Any blocked PR must win over an exemption.
+      // 多个公共许可证可以共享一个 SHA 值。任何被阻止的公共许可证必须获得豁免。
       for (const sha of shas(pr)) targets.set(sha, targets.get(sha) || blocked(before, pr));
     }
     const overlays = new Map();
@@ -130,7 +130,7 @@ async function synchronize({ github, context, core, withNotices = false }) {
   throw new Error('Release freeze targets kept changing; refusing an incomplete merge barrier');
 }
 
-/** Reject a frozen or changed PR before its required aggregate can pass. */
+/** 在所需的聚合数据通过之前，拒绝接受已冻结或已更改的 PR。 */
 async function assertMergeAllowed({ github, context }) {
   if (context.eventName !== 'pull_request') return;
   const state = await snapshot(github, context);

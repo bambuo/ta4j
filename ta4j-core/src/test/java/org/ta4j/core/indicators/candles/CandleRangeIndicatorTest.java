@@ -102,10 +102,8 @@ public class CandleRangeIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
     @Test
     public void preservesOverflowedRangeAsInfiniteMagnitude() {
-        // |Double.MAX_VALUE - (-Double.MAX_VALUE)| overflows while both
-        // operands are finite; the range stays an infinite magnitude so that
-        // strict comparisons against thresholds derived from it remain
-        // decidable instead of collapsing to unavailable data.
+        // |Double.MAX_VALUE - (-Double.MAX_VALUE)| 两者同时溢出时
+        // 操作数是有限的；而范围则保持无限的大小，因此与从中得出的阈值进行严格比较时，仍然可以判定结果，而不会因数据不可用而崩溃。
         DoubleNumFactory doubleFactory = DoubleNumFactory.getInstance();
         BarSeries overflow = new MockBarSeriesBuilder().withNumFactory(doubleFactory).build();
         overflow.barBuilder()

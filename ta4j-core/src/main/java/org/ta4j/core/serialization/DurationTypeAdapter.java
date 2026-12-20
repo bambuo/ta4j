@@ -11,9 +11,8 @@ import java.io.IOException;
 import java.time.Duration;
 
 /**
- * Custom Gson TypeAdapter for serializing and deserializing {@link Duration}
- * objects. Serializes Duration to its ISO-8601 string representation (e.g.,
- * "PT1H30M") and deserializes it back.
+ * Custom Gson TypeAdapter，用于序列化和反序列化 {@link Duration} 对象。它将 Duration 格式转换为
+ * ISO-8601 字符串表示（例如，“PT1H30M”），并能够反序列化回原始格式。
  *
  * @since 0.19
  */

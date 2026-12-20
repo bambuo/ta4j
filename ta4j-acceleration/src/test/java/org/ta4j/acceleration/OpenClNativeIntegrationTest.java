@@ -9,16 +9,12 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
- * Exercises OpenCL device qualification and real provider sample dispatch
- * through the operation-level ABI. The result must contain terminal samples,
- * not reduced forecast rows.
+ * 通过操作级 ABI，对 OpenCL 设备进行资格认证，并派遣真实供应商样本。结果必须包含终端样本，而不是缩减后的预测行。
  *
  * <p>
- * The native library cannot be built on macOS, so this test is excluded from
- * the canonical gate by {@code @Tag("integration")} +
- * {@code @Tag("requires-opencl")} and is driven by
- * {@code scripts/acceleration/validate-opencl-linux.sh} inside a PoCL
- * container.
+ * 原生库无法在 macOS 上构建，因此该测试被 {@code @Tag("integration")} +
+ * {@code @Tag("requires-opencl")} 排除在规范门控之外，并由
+ * {@code scripts/acceleration/validate-opencl-linux.sh} 在 PoCL 容器中驱动。
  */
 @Tag("integration")
 @Tag("requires-opencl")
@@ -31,8 +27,7 @@ class OpenClNativeIntegrationTest {
         OpenClProbeResult probe = new JniOpenClNativeBridge().probe();
         assertThat(probe.available()).as(probe.detail()).isTrue();
         assertThat(probe.deviceName()).isNotBlank();
-        // Cumulative log-returns must match the double-precision contract to
-        // within the lane's non-strict transcendental rounding.
+        // 累计对数收益率必须与双精度合同的数值在允许的非严格 transcendental 舍入范围内一致。
         ShockPathReference.assertFp64LaneMatchesReference(new OpenClAccelerationProvider(), 1e-12d);
     }
 }

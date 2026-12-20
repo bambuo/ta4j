@@ -38,7 +38,7 @@ public class SuperSmootherIndicatorTest extends AbstractIndicatorTest<Indicator<
     }
 
     /**
-     * A trend plus a 20-bar and a 7-bar cycle:
+     * 趋势加上一个 20 分钟 K 线和 7 分钟 K 线周期：
      * {@code 100 + 0.5*i + 5*sin(2*pi*i/20) + 2*sin(2*pi*i/7)}.
      */
     static double cyclePrice(int i) {
@@ -58,8 +58,7 @@ public class SuperSmootherIndicatorTest extends AbstractIndicatorTest<Indicator<
     }
 
     /**
-     * A source on its own {@code factory} series, independent of the test's
-     * parameter.
+     * 一个独立的 {@code factory} 系列来源，与测试的参数无关。
      */
     static Indicator<Num> sourceOf(NumFactory factory, int barCount, IntToDoubleFunction value) {
         BarSeries sourceSeries = new MockBarSeriesBuilder().withNumFactory(factory).build();
@@ -88,8 +87,7 @@ public class SuperSmootherIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void matchesIndependentReferenceImplementation() {
-        // Expected values come from a separate Python translation of Ehlers'
-        // published EasyLanguage code (Code Listing 1), using exact sqrt(2) and pi.
+        // 预期值来源于 Ehlers 发布的 EasyLanguage 代码的单独 Python 翻译（代码列表 1），其中使用了精确的 sqrt(2) 和 pi。
         SuperSmootherIndicator smoother = new SuperSmootherIndicator(series, 10);
 
         assertNumEquals(107.474007, smoother.getValue(10));
@@ -133,7 +131,7 @@ public class SuperSmootherIndicatorTest extends AbstractIndicatorTest<Indicator<
     public void smoothsAwayShortCyclesButKeepsTheTrend() {
         BarSeries shortCycles = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 120; i++) {
-            // A 4-bar zigzag around a rising line.
+            // 在上升趋势线上形成 4 根 K 线的之字形走势。
             addBar(shortCycles, 100 + 0.2 * i + (i % 2 == 0 ? 3 : -3));
         }
         SuperSmootherIndicator smoother = new SuperSmootherIndicator(shortCycles, 10);
@@ -160,7 +158,7 @@ public class SuperSmootherIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void arithmeticFailureYieldsNaNAndRecovers() {
-        // The impulse needs rounding that RoundingMode.UNNECESSARY refuses.
+        // 这种趋势需要被强化，RoundingMode.UNNECESSARY 拒绝这样做。
         NumFactory strict = strictDecimalFactory();
         SuperSmootherIndicator impulse = new SuperSmootherIndicator(sourceOf(strict, 30, i -> i == 10 ? 99 : 0), 10);
         SuperSmootherIndicator control = new SuperSmootherIndicator(sourceOf(strict, 30, i -> 0), 10);
@@ -185,8 +183,7 @@ public class SuperSmootherIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void warmUpBoundaryDoesNotWrapForExtremePeriods() {
-        // One source unstable bar plus Integer.MAX_VALUE would wrap to
-        // Integer.MIN_VALUE in int arithmetic and publish warm-up values.
+        // 一个不稳定 K 线加上一个整数 MAX_VALUE，在整数运算中会四舍五入到整数 MIN_VALUE，并显示出预热值。
         SuperSmootherIndicator smoother = new SuperSmootherIndicator(new MockIndicator(series, 1, closes(series)),
                 Integer.MAX_VALUE);
 
@@ -206,7 +203,7 @@ public class SuperSmootherIndicatorTest extends AbstractIndicatorTest<Indicator<
         for (int i = 0; i < 120; i++) {
             addBar(bounded, cyclePrice(i));
             int end = bounded.getEndIndex();
-            // Read every bar, as a live strategy does.
+            // 像执行实时策略一样，仔细阅读每一根 K 线。
             Num value = moving.getValue(end);
             if (end >= full.getCountOfUnstableBars()) {
                 assertNumEquals(full.getValue(end), value);

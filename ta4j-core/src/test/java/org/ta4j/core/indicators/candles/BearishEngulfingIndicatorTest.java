@@ -33,7 +33,7 @@ public class BearishEngulfingIndicatorTest extends AbstractIndicatorTest<Indicat
                 .add();
     }
 
-    // previous bullish body (20, 30), current bearish body (35, 15) engulfing it
+    // 之前的是看涨形态（20, 30），当前的是看跌形态（35, 15）正在吞噬它
     private BarSeries engulfingSeries(double prevOpen, double prevClose, double currOpen, double currClose) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBar(series, prevOpen, prevClose);
@@ -49,25 +49,22 @@ public class BearishEngulfingIndicatorTest extends AbstractIndicatorTest<Indicat
 
     @Test
     public void shouldNotDetectPatternWhenZeroEndpointsDifferOnlyInSign() {
-        // DoubleNum orders -0.0 below +0.0; numerically identical bodies whose
-        // zero endpoints differ only in sign must not register as engulfing.
+        // DoubleNum 订单 -0.0 以下 +0.0；数值上相同的实体，其零端点仅在符号上不同，不得被记录为包含关系。
         BearishEngulfingIndicator indicator = new BearishEngulfingIndicator(engulfingSeries(-10, -0.0, 0.0, -10));
         assertThat(indicator.getValue(1)).isFalse();
     }
 
     @Test
     public void shouldDetectPatternWhenOnlyOneEndpointIsZero() {
-        // The zero guard must not reject genuine engulfing where the previous
-        // body has a numerically zero endpoint.
+        // 零保护不得拒绝真正的包容情况，即前一个体具有数值为零的终点。
         BearishEngulfingIndicator indicator = new BearishEngulfingIndicator(engulfingSeries(-10, -0.0, 2, -12));
         assertThat(indicator.getValue(1)).isTrue();
     }
 
     @Test
     public void shouldDetectPatternWhenZeroBottomEndpointsDifferOnlyInSign() {
-        // Previous bullish body [−0.0, 10] and current bearish body [+0.0, 11]:
-        // the bottoms are numerically equal, so the sign bit must not break the
-        // inclusive containment regardless of num factory.
+        // 先前的看涨实体[−0.0, 10]与当前的看跌实体[+0.0, 11]：
+        // 底部的数值是相等的，因此符号位不得破坏包含关系，无论 num 工厂如何。
         BearishEngulfingIndicator indicator = new BearishEngulfingIndicator(engulfingSeries(-0.0, 10, 11, 0.0));
         assertThat(indicator.getValue(1)).isTrue();
     }
@@ -111,14 +108,14 @@ public class BearishEngulfingIndicatorTest extends AbstractIndicatorTest<Indicat
 
     @Test
     public void shouldNotDetectPatternWhenBodiesAreIdentical() {
-        // containment holds but no endpoint is strictly exceeded
+        // 控制效果良好，但没有一个终点被严格超过
         BearishEngulfingIndicator indicator = new BearishEngulfingIndicator(engulfingSeries(20, 30, 20, 30));
         assertThat(indicator.getValue(1)).isFalse();
     }
 
     @Test
     public void shouldDetectPatternWhenEndpointIsShared() {
-        // containment is inclusive: the current bodyBottom equals the previous one
+        // 包含的外容器：当前 bodyBottom 等于上一个
         BearishEngulfingIndicator indicator = new BearishEngulfingIndicator(engulfingSeries(20, 30, 35, 20));
         assertThat(indicator.getValue(1)).isTrue();
     }
@@ -155,7 +152,7 @@ public class BearishEngulfingIndicatorTest extends AbstractIndicatorTest<Indicat
         addBar(uptrend, 35, 15);
         addBar(downtrend, 20, 30);
         addBar(downtrend, 35, 15);
-        // bars 0..10 lie outside the pattern window (11, 12)
+        // 0 到 10 的 K 线位于模式窗口之外（11、12 位置）
         assertThat(new BearishEngulfingIndicator(uptrend).getValue(12)).isTrue();
         assertThat(new BearishEngulfingIndicator(downtrend).getValue(12)).isTrue();
     }
@@ -166,12 +163,12 @@ public class BearishEngulfingIndicatorTest extends AbstractIndicatorTest<Indicat
         for (int i = 0; i < 10; i++) {
             addBar(series, 0, 10);
         }
-        addBar(series, 20, 30); // previous at index 10
-        addBar(series, 35, 15); // current at index 11
+        addBar(series, 20, 30); // 上一个索引为 10
+        addBar(series, 35, 15); // 当前索引 11
         for (int i = 0; i < 12; i++) {
             addBar(series, 0, 10);
         }
-        series.setMaximumBarCount(14); // beginIndex advances to 10
+        series.setMaximumBarCount(14); // beginIndex 上升至 10
         BearishEngulfingIndicator indicator = new BearishEngulfingIndicator(series);
         assertThat(indicator.getValue(10)).isFalse();
         assertThat(indicator.getValue(11)).isTrue();

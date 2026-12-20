@@ -1325,16 +1325,15 @@ public class PivotPointIndicatorTest {
         var r3 = new StandardReversalIndicator(pp, RESISTANCE_3);
 
         // pp
-        assertEquals(NaN, pp.getValue(0));// first bar no data for calculation
-        // result of calculation for 7-27 bar is not adequate because the previous day
-        // is incomplete.
+        assertEquals(NaN, pp.getValue(0));// 第一根 K 线无数据可供计算
+        // 由于前一天的数据不完整，7-27 期间的计算结果并不准确。
         assertNumEquals(Double.parseDouble("170.91666666666666"), pp.getValue(170));
 
-        // prev last bar
+        // 前最后一根 K 线
         assertNumEquals(Double.parseDouble("169.20666666666666666666666666667"),
                 pp.getValue(series5Minutes.getEndIndex() - 80));
 
-        // last bar
+        // 最后一根 K 线
         assertNumEquals(Double.parseDouble("170.07666666666666666666666666667"),
                 pp.getValue(series5Minutes.getEndIndex()));
 
@@ -1398,14 +1397,13 @@ public class PivotPointIndicatorTest {
     public void PivotPointTestWeeklyBarCount() {
         var pp = new PivotPointIndicator(series1Hours, TimeLevel.WEEK);
 
-        assertEquals(NaN, pp.getValue(0));// first bar no data for
-        assertEquals(NaN, pp.getValue(1));// first bar no data for calculation
-        assertEquals(NaN, pp.getValue(6));// first bar no data for calculation
-        // result of calculation for second bar is not adequate because the previous day
-        // is incomplete
+        assertEquals(NaN, pp.getValue(0));// 第一根 K 线无数据
+        assertEquals(NaN, pp.getValue(1));// 第一根 K 线无数据可供计算
+        assertEquals(NaN, pp.getValue(6));// 第一根 K 线无数据可供计算
+        // 第二根柱体的计算结果不够准确，因为前一天的数据尚未完成处理。
         assertNumEquals(Double.parseDouble("172.08166"), pp.getValue(28));
-        assertNumEquals(Double.parseDouble("170.93666"), pp.getValue(series1Hours.getEndIndex() - 36)); // prev last bar
-        assertNumEquals(Double.parseDouble("168.0100"), pp.getValue(series1Hours.getEndIndex())); // last bar
+        assertNumEquals(Double.parseDouble("170.93666"), pp.getValue(series1Hours.getEndIndex() - 36)); // 前最后一根 K 线
+        assertNumEquals(Double.parseDouble("168.0100"), pp.getValue(series1Hours.getEndIndex())); // 最后一根 K 线
 
         var fibR3 = new FibonacciReversalIndicator(pp, 1, FibonacciReversalIndicator.FibReversalTyp.RESISTANCE);
         var fibR2 = new FibonacciReversalIndicator(pp, 0.618, FibonacciReversalIndicator.FibReversalTyp.RESISTANCE);
@@ -1454,7 +1452,7 @@ public class PivotPointIndicatorTest {
 
         // pp
         assertEquals(NaN, pp.getValue(0));
-        assertEquals(NaN, pp.getValue(19)); // no previous month for calculation
+        assertEquals(NaN, pp.getValue(19)); // 没有上个月的数据用于计算
         assertNumEquals(Double.parseDouble("126.32333"), pp.getValue(20));
         assertNumEquals(Double.parseDouble("134.3415333"), pp.getValue(39));
         assertNumEquals(Double.parseDouble("150.67999"), pp.getValue(series1Days.getEndIndex() - 19));
@@ -1462,37 +1460,37 @@ public class PivotPointIndicatorTest {
 
         // s1
         assertEquals(NaN, s1.getValue(0));
-        assertEquals(NaN, s1.getValue(19)); // no previous month
+        assertEquals(NaN, s1.getValue(19)); // 没有之前的数据
         assertNumEquals(Double.parseDouble("144.8599999"), s1.getValue(series1Days.getEndIndex() - 19));
         assertNumEquals(Double.parseDouble("152.87"), s1.getValue(series1Days.getEndIndex()));
 
         // s2
         assertEquals(NaN, s2.getValue(0));
-        assertEquals(NaN, s2.getValue(19)); // no previous month
+        assertEquals(NaN, s2.getValue(19)); // 没有之前的数据
         assertNumEquals(Double.parseDouble("138.73999999"), s2.getValue(series1Days.getEndIndex() - 19));
         assertNumEquals(Double.parseDouble("136.49000"), s2.getValue(series1Days.getEndIndex()));
 
         // s3
         assertEquals(NaN, s3.getValue(0));
-        assertEquals(NaN, s3.getValue(19)); // no previous month
+        assertEquals(NaN, s3.getValue(19)); // 没有之前的数据
         assertNumEquals(Double.parseDouble("132.92"), s3.getValue(series1Days.getEndIndex() - 19));
         assertNumEquals(Double.parseDouble("125.18"), s3.getValue(series1Days.getEndIndex()));
 
         // r1
         assertEquals(NaN, r1.getValue(0));
-        assertEquals(NaN, r1.getValue(19)); // no previous month
+        assertEquals(NaN, r1.getValue(19)); // 没有之前的数据
         assertNumEquals(Double.parseDouble("156.79999"), r1.getValue(series1Days.getEndIndex() - 19));
         assertNumEquals(Double.parseDouble("180.56000"), r1.getValue(series1Days.getEndIndex()));
 
         // r2
         assertEquals(NaN, r2.getValue(0));
-        assertEquals(NaN, r2.getValue(19)); // no previous month
+        assertEquals(NaN, r2.getValue(19)); // 没有之前的数据
         assertNumEquals(Double.parseDouble("162.61999"), r2.getValue(series1Days.getEndIndex() - 19));
         assertNumEquals(Double.parseDouble("191.87000"), r2.getValue(series1Days.getEndIndex()));
 
         // r3
         assertEquals(NaN, r3.getValue(0));
-        assertEquals(NaN, r3.getValue(19)); // no previous month
+        assertEquals(NaN, r3.getValue(19)); // 没有之前的数据
         assertNumEquals(Double.parseDouble("168.74"), r3.getValue(series1Days.getEndIndex() - 19));
         assertNumEquals(Double.parseDouble("208.25000"), r3.getValue(series1Days.getEndIndex()));
     }
@@ -1509,49 +1507,49 @@ public class PivotPointIndicatorTest {
 
         // pp
         assertEquals(NaN, pp.getValue(0));
-        assertEquals(NaN, pp.getValue(33)); // no previous year
+        assertEquals(NaN, pp.getValue(33)); // 无往年数据
         assertNumEquals(Double.parseDouble("70.823331"), pp.getValue(series1Weeks.getEndIndex() - 100));
         assertNumEquals(Double.parseDouble("95.77000"), pp.getValue(series1Weeks.getEndIndex() - 40));
         assertNumEquals(Double.parseDouble("112.6400"), pp.getValue(series1Weeks.getEndIndex()));
 
         // s1
         assertEquals(NaN, s1.getValue(0));
-        assertEquals(NaN, s1.getValue(33)); // no previous year
+        assertEquals(NaN, s1.getValue(33)); // 无往年数据
         assertNumEquals(Double.parseDouble("59.4766"), s1.getValue(series1Weeks.getEndIndex() - 100));
         assertNumEquals(Double.parseDouble("80.89000"), s1.getValue(series1Weeks.getEndIndex() - 40));
         assertNumEquals(Double.parseDouble("91.7800"), s1.getValue(series1Weeks.getEndIndex()));
 
         // s2
         assertEquals(NaN, s2.getValue(0));
-        assertEquals(NaN, s2.getValue(33)); // no previous year
+        assertEquals(NaN, s2.getValue(33)); // 无往年数据
         assertNumEquals(Double.parseDouble("40.5033309"), s2.getValue(series1Weeks.getEndIndex() - 100));
         assertNumEquals(Double.parseDouble("57.11999999"), s2.getValue(series1Weeks.getEndIndex() - 40));
         assertNumEquals(Double.parseDouble("68.510004"), s2.getValue(series1Weeks.getEndIndex()));
 
         // s3
         assertEquals(NaN, s3.getValue(0));
-        assertEquals(NaN, s3.getValue(33)); // no previous year
+        assertEquals(NaN, s3.getValue(33)); // 无往年数据
         assertNumEquals(Double.parseDouble("29.1566639"), s3.getValue(series1Weeks.getEndIndex() - 100));
         assertNumEquals(Double.parseDouble("42.239999"), s3.getValue(series1Weeks.getEndIndex() - 40));
         assertNumEquals(Double.parseDouble("47.65000"), s3.getValue(series1Weeks.getEndIndex()));
 
         // r1
         assertEquals(NaN, r1.getValue(0));
-        assertEquals(NaN, r1.getValue(33)); // no previous year
+        assertEquals(NaN, r1.getValue(33)); // 无往年数据
         assertNumEquals(Double.parseDouble("89.7966640"), r1.getValue(series1Weeks.getEndIndex() - 100));
         assertNumEquals(Double.parseDouble("119.5400"), r1.getValue(series1Weeks.getEndIndex() - 40));
         assertNumEquals(Double.parseDouble("135.91000"), r1.getValue(series1Weeks.getEndIndex()));
 
         // r2
         assertEquals(NaN, r2.getValue(0));
-        assertEquals(NaN, r2.getValue(33)); // no previous year
+        assertEquals(NaN, r2.getValue(33)); // 无往年数据
         assertNumEquals(Double.parseDouble("101.1433310"), r2.getValue(series1Weeks.getEndIndex() - 100));
         assertNumEquals(Double.parseDouble("134.42000"), r2.getValue(series1Weeks.getEndIndex() - 40));
         assertNumEquals(Double.parseDouble("156.76999"), r2.getValue(series1Weeks.getEndIndex()));
 
         // r3
         assertEquals(NaN, r3.getValue(0));
-        assertEquals(NaN, r3.getValue(33)); // no previous year
+        assertEquals(NaN, r3.getValue(33)); // 无往年数据
         assertNumEquals(Double.parseDouble("120.116664"), r3.getValue(series1Weeks.getEndIndex() - 100));
         assertNumEquals(Double.parseDouble("158.19000"), r3.getValue(series1Weeks.getEndIndex() - 40));
         assertNumEquals(Double.parseDouble("180.03999"), r3.getValue(series1Weeks.getEndIndex()));
@@ -1559,12 +1557,11 @@ public class PivotPointIndicatorTest {
 
     @Test
     public void shouldIncludeBarAtBeginIndexInPreviousPeriod() {
-        // Create a series where the bar at beginIndex (index 0) is in the previous
-        // period
-        // This tests the boundary condition fix where >= is used instead of >
+        // 创建一个序列，其中位于 beginIndex（索引 0）的 K 线属于前一时期
+        // 这个测试是边界条件修复的环节，其中使用了 >= 而不是 >。
         var series = new MockBarSeriesBuilder().withName("BoundaryTest").build();
 
-        // Day 1 (previous period) - this bar is at beginIndex
+        // 第 1 天（前一时期）——此 K 线位于 beginIndex 位置。
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-01").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(100.0)
@@ -1574,7 +1571,7 @@ public class PivotPointIndicatorTest {
                 .volume(1000)
                 .add();
 
-        // Day 2 (current period) - pivot point calculation should include Day 1 bar
+        // 第 2 天（当前时期）- 转折点计算应包含第 1 天的 K 线数据
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-02").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(102.0)
@@ -1584,7 +1581,7 @@ public class PivotPointIndicatorTest {
                 .volume(1200)
                 .add();
 
-        // Day 2 continuation (same period)
+        // 第 2 天的延续（同一时期）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-02").atTime(12, 0).atZone(ZoneOffset.UTC).toInstant())
                 .openPrice(106.0)
@@ -1597,33 +1594,31 @@ public class PivotPointIndicatorTest {
         var pp = new PivotPointIndicator(series, DAY);
         var deMarkpp = new DeMarkPivotPointIndicator(series, DAY);
 
-        // At index 0 (Day 1), no previous period exists
+        // 在索引 0（第 1 天），没有之前的记录
         assertEquals(NaN, pp.getValue(0));
         assertEquals(NaN, deMarkpp.getValue(0));
 
-        // At index 1 (first bar of Day 2), should include Day 1 bar in previous period
-        // PivotPoint: (high + low + close) / 3 = (105 + 95 + 102) / 3 = 302 / 3 =
+        // 在索引 1（第 2 天的第一根 K 线）中，应包含前一时期的第 1 天 K 线
+        // PivotPoint: (最高价 + 最低价 + 收盘价) / 3 = (105 + 95 + 102) / 3 = 302 / 3 =
         // 100.666...
         assertNumEquals(100.66666666666667, pp.getValue(1));
 
-        // DeMarkPivotPoint: Uses open from first bar of previous period (100.0)
-        // close (102) < open (100) is false, close (102) > open (100) is true
-        // Formula: (2 * high + low + close) / 4 = (2 * 105 + 95 + 102) / 4 = 407 / 4 =
+        // DeMarkPivotPoint: 使用前一时期的第一个柱体的开盘价（100.0）
+        // close(102) < open(100) 是假的，close(102) > open(100) 是真的
+        // 公式： (2 * 最高价 + 最低价 + 收盘价) / 4 = (2 * 105 + 95 + 102) / 4 = 407 / 4 =
         // 101.75
         assertNumEquals(101.75, deMarkpp.getValue(1));
 
-        // Verify that the bar at beginIndex (index 0) is included in the previous
-        // period
+        // 验证位于 beginIndex（索引 0）的 K 线是否属于前一时期。
         var barsOfPreviousPeriod = pp.getBarsOfPreviousPeriod(1);
         assertEquals(1, barsOfPreviousPeriod.size());
-        assertEquals(0, barsOfPreviousPeriod.get(0).intValue()); // Should include index 0
+        assertEquals(0, barsOfPreviousPeriod.get(0).intValue()); // 应包含索引 0
 
         var deMarkBarsOfPreviousPeriod = deMarkpp.getBarsOfPreviousPeriod(1);
         assertEquals(1, deMarkBarsOfPreviousPeriod.size());
-        assertEquals(0, deMarkBarsOfPreviousPeriod.get(0).intValue()); // Should include index 0
+        assertEquals(0, deMarkBarsOfPreviousPeriod.get(0).intValue()); // 应包含索引 0
 
-        // At index 2 (second bar of Day 2), should still include Day 1 bar in previous
-        // period
+        // 在索引 2（第 2 天的第二根 K 线）中，仍应包含前一时期的第 1 天的 K 线。
         assertNumEquals(100.66666666666667, pp.getValue(2));
         assertNumEquals(101.75, deMarkpp.getValue(2));
     }
@@ -1632,8 +1627,7 @@ public class PivotPointIndicatorTest {
     public void shouldTreatBeginIndexBarAsCurrentPeriodBoundary() {
         var series = new MockBarSeriesBuilder().withName("BeginBoundaryGuard").build();
 
-        // Both bars are in the same day; beginIndex bar must be considered when
-        // stepping back through the current period
+        // 两根 K 线发生在同一天；在回顾当前时期时，必须考虑 beginIndexK 线。
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-02-01").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(100.0)
@@ -1658,10 +1652,10 @@ public class PivotPointIndicatorTest {
 
     @Test
     public void shouldHandleBeginIndexGreaterThanZero() {
-        // Create a series with multiple days
+        // 创建包含多个日期的序列
         var series = new MockBarSeriesBuilder().withName("BeginIndexTest").build();
 
-        // Day 1
+        // 第 1 天
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-01").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(100.0)
@@ -1671,7 +1665,7 @@ public class PivotPointIndicatorTest {
                 .volume(1000)
                 .add();
 
-        // Day 2
+        // 第 2 天
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-02").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(102.0)
@@ -1681,7 +1675,7 @@ public class PivotPointIndicatorTest {
                 .volume(1200)
                 .add();
 
-        // Day 3
+        // 第 3 天
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-03").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(106.0)
@@ -1691,7 +1685,7 @@ public class PivotPointIndicatorTest {
                 .volume(800)
                 .add();
 
-        // Day 4
+        // 第 4 天
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-04").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(108.0)
@@ -1701,43 +1695,39 @@ public class PivotPointIndicatorTest {
                 .volume(900)
                 .add();
 
-        // Set maximum bar count to 2, which will set beginIndex to 2
-        // This means the series will only contain bars at indices 2 and 3
+        // 将最大 K 线数设置为 2，这样 beginIndex 就会变为 2。这意味着该序列将只包含索引为 2 和 3 的数据点。
         series.setMaximumBarCount(2);
 
-        // Verify beginIndex is now 2
+        // 验证 beginIndex 现在为 2
         assertEquals(2, series.getBeginIndex());
         assertEquals(3, series.getEndIndex());
 
         var pp = new PivotPointIndicator(series, DAY);
         var deMarkpp = new DeMarkPivotPointIndicator(series, DAY);
 
-        // At beginIndex (index 2), there's no previous period, so should return NaN
-        // This tests the fix: when index == beginIndex > 0, it should return early
-        // without trying to access index - 1
+        // 在 beginIndex（索引 2）处，没有之前的记录，因此应该返回 NaN。
+        // 这个测试修复点：当 index == beginIndex > 0 时，应该提前返回。
+        // 无需尝试访问索引-1
         assertEquals(NaN, pp.getValue(series.getBeginIndex()));
         assertEquals(NaN, deMarkpp.getValue(series.getBeginIndex()));
 
-        // Verify getBarsOfPreviousPeriod returns empty list at beginIndex
+        // 验证 getBarsOfPreviousPeriod 在 beginIndex 时返回空列表
         var barsOfPreviousPeriod = pp.getBarsOfPreviousPeriod(series.getBeginIndex());
         assertEquals(0, barsOfPreviousPeriod.size());
 
-        // At index 3 (first bar after beginIndex), should include Day 3 bar in previous
-        // period
-        // Day 3: (110 + 104 + 108) / 3 = 322 / 3 = 107.333...
+        // 在索引 3 处（即 beginIndex 之后的第一根 K 线），应包含上一时期的第 3 天 K 线。
+        // 第 3 天：(110 + 104 + 108) / 3 = 322 / 3 = 107.333...
         assertNumEquals(107.33333333333333, pp.getValue(3));
     }
 
     /**
-     * Regression: a head advance that evicts source bars invalidates the whole
-     * calendar look-back cache. Values computed before the advance must not survive
-     * as stale entries at or after the new beginIndex.
+     * 回归：如果窗口起点前移导致原有 K 线失效，则整个日历回溯缓存将失效。在上涨之前计算的值在新 beginIndex 之后不得作为陈旧条目存在。
      */
     @Test
     public void shouldRecomputePivotValuesAfterHeadAdvanceEvictsSourceBars() {
         var series = new MockBarSeriesBuilder().withName("HeadAdvanceTest").build();
 
-        // Day 1
+        // 第 1 天
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-01").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(100.0)
@@ -1747,7 +1737,7 @@ public class PivotPointIndicatorTest {
                 .volume(1000)
                 .add();
 
-        // Day 2
+        // 第 2 天
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-02").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(102.0)
@@ -1757,7 +1747,7 @@ public class PivotPointIndicatorTest {
                 .volume(1200)
                 .add();
 
-        // Day 3
+        // 第 3 天
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-03").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(106.0)
@@ -1767,7 +1757,7 @@ public class PivotPointIndicatorTest {
                 .volume(800)
                 .add();
 
-        // Day 4
+        // 第 4 天
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-04").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(108.0)
@@ -1783,14 +1773,13 @@ public class PivotPointIndicatorTest {
                 DeMarkReversalIndicator.DeMarkPivotLevel.RESISTANCE);
         var resistance1 = new StandardReversalIndicator(pp, RESISTANCE_1);
 
-        // Cache non-NaN values at the day-3 bar while the series is unbounded.
+        // 在序列无界的情况下，将非 NaN 的值缓存到第 3 天的 K 线中。
         assertNumEquals(104.66666666666667, pp.getValue(2));
         assertNumEquals(105.5, deMarkpp.getValue(2));
         assertNumEquals(111.0, deMarkResistance.getValue(2));
         assertNumEquals(109.33333333333333, resistance1.getValue(2));
 
-        // Bounding removes the only previous day: index 2 becomes the new
-        // beginIndex and the look-back has no previous period anymore.
+        // 边界处理去除了之前的一天：索引 2 成为新的 beginIndex，而回溯区间则不再包含任何之前的数据。
         series.setMaximumBarCount(2);
         assertEquals(2, series.getBeginIndex());
 
@@ -1940,8 +1929,7 @@ public class PivotPointIndicatorTest {
     }
 
     /**
-     * Testable subclass that exposes the protected getPreviousPeriod method for
-     * testing.
+     * 可测试的子类，用于测试受保护的 getPreviousPeriod 方法。
      */
     private static class TestablePivotPointIndicator extends AbstractPivotPointIndicator {
         public TestablePivotPointIndicator(BarSeries series, TimeLevel timeLevel) {
@@ -1950,7 +1938,7 @@ public class PivotPointIndicatorTest {
 
         @Override
         protected Num calcPivotPoint(List<Integer> barsOfPreviousPeriod) {
-            // Not used in these tests
+            // 在这些测试中未使用
             return null;
         }
 
@@ -1977,11 +1965,11 @@ public class PivotPointIndicatorTest {
 
     @Test
     public void shouldSkipWeekendWhenFindingPreviousDay() {
-        // Create a series: Friday (2024-01-05), then Monday (2024-01-08)
-        // Day of year: Friday = 5, Saturday = 6, Sunday = 7, Monday = 8
+        // 创建一系列日期：星期五（2024-01-05），然后星期一（2024-01-08）
+        // 年份中的天数：星期五 = 5，星期六 = 6，星期日 = 7，星期一 = 8
         var series = new MockBarSeriesBuilder().withName("WeekendTest").build();
 
-        // Friday, January 5, 2024 (day of year: 5)
+        // 2024 年 1 月 5 日，星期五（年份中的日期：5）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-05").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(100.0)
@@ -1991,7 +1979,7 @@ public class PivotPointIndicatorTest {
                 .volume(1000)
                 .add();
 
-        // Monday, January 8, 2024 (day of year: 8)
+        // 2024 年 1 月 8 日，星期一（年份中的日期：8）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-08").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(102.0)
@@ -2005,20 +1993,18 @@ public class PivotPointIndicatorTest {
         var mondayBar = series.getBar(1);
         var fridayIndex = 0;
 
-        // When asking for previous period of Monday (day 8), should return Friday (day
-        // 5)
-        // The loop should skip Saturday (6) and Sunday (7) and find Friday (5)
+        // 在询问上一个周一（第 8 天）时，应返回周五（第 5 天）。循环应该跳过周六（第 6 天）和周日（第 7 天），然后找到周五（第 5 天）。
         long previousPeriod = indicator.getPreviousPeriodForTesting(mondayBar, fridayIndex);
         assertEquals(5L, previousPeriod);
     }
 
     @Test
     public void shouldSkipHolidayWhenFindingPreviousDay() {
-        // Create a series: Monday (2024-01-01), then Wednesday (2024-01-03)
-        // Day of year: Monday = 1, Tuesday = 2 (holiday), Wednesday = 3
+        // 创建一系列日期：星期一（2024-01-01），然后是星期三（2024-01-03）
+        // 年份中的天数：星期一 = 1，星期二（节假日）= 2，星期三 = 3
         var series = new MockBarSeriesBuilder().withName("HolidayTest").build();
 
-        // Monday, January 1, 2024 (day of year: 1)
+        // 2024 年 1 月 1 日，星期一（年份中的日期：1）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-01").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(100.0)
@@ -2028,7 +2014,7 @@ public class PivotPointIndicatorTest {
                 .volume(1000)
                 .add();
 
-        // Wednesday, January 3, 2024 (day of year: 3)
+        // 2024 年 1 月 3 日，星期三（年份中的日期：3）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-03").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(102.0)
@@ -2042,20 +2028,18 @@ public class PivotPointIndicatorTest {
         var wednesdayBar = series.getBar(1);
         var mondayIndex = 0;
 
-        // When asking for previous period of Wednesday (day 3), should return Monday
-        // (day 1)
-        // The loop should skip Tuesday (2) and find Monday (1)
+        // 在请求上一周的星期三（第 3 天）时，应返回星期一（第 1 天）。循环应该跳过星期二（第 2 天），并找到星期一（第 1 天）。
         long previousPeriod = indicator.getPreviousPeriodForTesting(wednesdayBar, mondayIndex);
         assertEquals(1L, previousPeriod);
     }
 
     @Test
     public void shouldSkipMultipleGapsWhenFindingPreviousDay() {
-        // Create a series: Wednesday (2024-01-03), then Monday (2024-01-08)
-        // Day of year: Wed = 3, Thu = 4, Fri = 5, Sat = 6, Sun = 7, Mon = 8
+        // 创建另一系列日期：星期三（2024-01-03），然后是星期一（2024-01-08）
+        // 年份中的天数：星期三 = 3，星期四 = 4，星期五 = 5，星期六 = 6，星期日 = 7，星期一 = 8
         var series = new MockBarSeriesBuilder().withName("MultipleGapsTest").build();
 
-        // Wednesday, January 3, 2024 (day of year: 3)
+        // 2024 年 1 月 3 日，星期三（年份中的日期：3）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-03").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(100.0)
@@ -2065,7 +2049,7 @@ public class PivotPointIndicatorTest {
                 .volume(1000)
                 .add();
 
-        // Monday, January 8, 2024 (day of year: 8)
+        // 2024 年 1 月 8 日，星期一（年份中的日期：8）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-08").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(102.0)
@@ -2079,19 +2063,18 @@ public class PivotPointIndicatorTest {
         var mondayBar = series.getBar(1);
         var wednesdayIndex = 0;
 
-        // When asking for previous period of Monday (day 8), should return Wednesday
-        // (day 3)
-        // The loop should skip Thu (4), Fri (5), Sat (6), Sun (7) and find Wed (3)
+        // 在请求上一个周一的日期时（即第 8 天），应返回周三（即第 3 天）。循环应该跳过周四（4）、周五（5）、周六（6）和周日（7），然后找到周三（即第 3
+        // 天）。
         long previousPeriod = indicator.getPreviousPeriodForTesting(mondayBar, wednesdayIndex);
         assertEquals(3L, previousPeriod);
     }
 
     @Test
     public void shouldHandleConsecutiveDaysCorrectly() {
-        // Create a series with consecutive trading days: Mon, Tue, Wed
+        // 创建一个包含连续多个交易日的序列：周一、周二、周三
         var series = new MockBarSeriesBuilder().withName("ConsecutiveDaysTest").build();
 
-        // Monday, January 1, 2024 (day of year: 1)
+        // 2024 年 1 月 1 日，星期一（年份中的日期：1）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-01").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(100.0)
@@ -2101,7 +2084,7 @@ public class PivotPointIndicatorTest {
                 .volume(1000)
                 .add();
 
-        // Tuesday, January 2, 2024 (day of year: 2)
+        // 2024 年 1 月 2 日，星期二（年份中的天数：2）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-02").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(102.0)
@@ -2111,7 +2094,7 @@ public class PivotPointIndicatorTest {
                 .volume(1200)
                 .add();
 
-        // Wednesday, January 3, 2024 (day of year: 3)
+        // 2024 年 1 月 3 日，星期三（年份中的日期：3）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-03").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(106.0)
@@ -2125,21 +2108,18 @@ public class PivotPointIndicatorTest {
         var wednesdayBar = series.getBar(2);
         var tuesdayIndex = 1;
 
-        // When asking for previous period of Wednesday (day 3), should return Tuesday
-        // (day 2)
-        // No gaps, so should match immediately
+        // 在询问之前的周三（第 3 天）时，应返回周二（第 2 天）。不允许有间隔，因此应直接匹配。
         long previousPeriod = indicator.getPreviousPeriodForTesting(wednesdayBar, tuesdayIndex);
         assertEquals(2L, previousPeriod);
     }
 
     @Test
     public void shouldUpdatePreviousZonedEndTimeOnEachIteration() {
-        // This test specifically verifies the bug fix: previousZonedEndTime must be
-        // updated on each loop iteration, not just once before the loop.
-        // Create a series: Friday, then Monday (weekend gap)
+        // 此测试专门用于验证以下错误修复：在每次循环迭代时，必须更新 previousZonedEndTime，而不仅仅是在循环开始前一次更新。
+        // 创建一系列时间点：周五，然后周一（周末间隔）
         var series = new MockBarSeriesBuilder().withName("StaleVariableFixTest").build();
 
-        // Friday, January 5, 2024 (day of year: 5)
+        // 2024 年 1 月 5 日，星期五（年份中的日期：5）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-05").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(100.0)
@@ -2149,7 +2129,7 @@ public class PivotPointIndicatorTest {
                 .volume(1000)
                 .add();
 
-        // Monday, January 8, 2024 (day of year: 8)
+        // 2024 年 1 月 8 日，星期一（年份中的日期：8）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-08").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(102.0)
@@ -2163,23 +2143,20 @@ public class PivotPointIndicatorTest {
         var mondayBar = series.getBar(1);
         var fridayIndex = 0;
 
-        // The bug was that previousZonedEndTime was fetched once before the loop
-        // and never updated. With the fix, it should be fetched on each iteration.
-        // When prevCalendarDay starts at 7 (Sunday), it should check the bar at
-        // fridayIndex (which is day 5), see it doesn't match, decrement to 6,
-        // check again (still doesn't match), decrement to 5, and then match.
-        // This verifies that previousZonedEndTime is being re-fetched correctly.
+        // 问题是在循环之前已经获取了 previousZonedEndTime，但之后没有更新。经过修复后，每次迭代都应该重新获取它。
+        // 当 prevCalendarDay 在 7 点（星期日）开始时，应检查 fridayIndex 处的 K 线（即第 5 天），如果结果不匹配，则减少为
+        // 6，再次检查（仍然不匹配），则进一步减少为 5，然后才视为匹配。
+        // 这验证了 previousZonedEndTime 的重新获取是正确的。
         long previousPeriod = indicator.getPreviousPeriodForTesting(mondayBar, fridayIndex);
         assertEquals(5L, previousPeriod);
     }
 
     @Test
     public void shouldHandleYearBoundaryCorrectly() {
-        // Test edge case: previous day crosses year boundary
-        // December 31, 2023 -> January 1, 2024
+        // 测试跨年取前一天的边界情况，2023 年 12 月 31 日 -> 2024 年 1 月 1 日
         var series = new MockBarSeriesBuilder().withName("YearBoundaryTest").build();
 
-        // December 31, 2023 (day of year: 365)
+        // 2023 年 12 月 31 日（当年第 365 天）
         series.barBuilder()
                 .endTime(LocalDate.parse("2023-12-31").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(100.0)
@@ -2189,7 +2166,7 @@ public class PivotPointIndicatorTest {
                 .volume(1000)
                 .add();
 
-        // January 1, 2024 (day of year: 1)
+        // 2024 年 1 月 1 日（年份中的第 1 天）
         series.barBuilder()
                 .endTime(LocalDate.parse("2024-01-01").atStartOfDay(ZoneOffset.UTC).toInstant())
                 .openPrice(102.0)
@@ -2203,21 +2180,18 @@ public class PivotPointIndicatorTest {
         var januaryBar = series.getBar(1);
         var decemberIndex = 0;
 
-        // When asking for previous period of January 1 (day 1), should return December
-        // 31 (day 365)
-        // Note: The method uses day of year, so it should correctly handle the year
-        // boundary
+        // 查询 1 月 1 日（第 1 天）的上一周期应返回 12 月 31 日（第 365 天）。该方法使用年内日序号，应正确处理跨年边界。
         long previousPeriod = indicator.getPreviousPeriodForTesting(januaryBar, decemberIndex);
         assertEquals(365L, previousPeriod);
     }
 
     @Test
     public void shouldSkipHolidaysAndWeekendsAcrossYearBoundary() {
-        // Friday 2021-12-31 -> Monday 2022-01-03 (day of year 365 -> 3)
+        // 星期五 2021-12-31 -> 星期一 2022-01-03（年份天数 365 -> 3）
         assertFirstSessionUsesPreviousSession("2021-12-31", "2022-01-03");
-        // Friday 2024-12-27 (leap year) -> Thursday 2025-01-02
+        // 星期五 2024-12-27（闰年） -> 星期四 2025-01-02
         assertFirstSessionUsesPreviousSession("2024-12-27", "2025-01-02");
-        // within one year: Friday -> Monday
+        // 一年内：星期五 -> 星期一
         assertFirstSessionUsesPreviousSession("2024-06-07", "2024-06-10");
     }
 
@@ -2231,7 +2205,7 @@ public class PivotPointIndicatorTest {
 
         PivotPointIndicator pivotPoint = new PivotPointIndicator(series, DAY);
         StandardReversalIndicator resistance1 = new StandardReversalIndicator(pivotPoint, RESISTANCE_1);
-        // previous session only: high 120, low 95, close 101
+        // 仅限上一期数据：最高价 120，最低价 95，收盘价 101
         Num expectedPivot = series.numFactory().numOf(120 + 95 + 101).dividedBy(series.numFactory().numOf(3));
         Num expectedResistance1 = expectedPivot.multipliedBy(series.numFactory().two())
                 .minus(series.numFactory().numOf(95));

@@ -17,17 +17,14 @@ import java.util.function.Supplier;
 import org.ta4j.core.acceleration.AccelerationRuntime.Backend;
 
 /**
- * Apple Metal sample-output provider for {@code MONTE_CARLO_SHOCK_PATHS_V1}.
+ * Apple Metal 样本输出提供者，用于 {@code MONTE_CARLO_SHOCK_PATHS_V1}。
  *
  * <p>
- * The FP32 Metal kernel cannot reproduce float64 scalar results bit for bit, so
- * exact requests stay scalar with a diagnostic that says so. Approximate
- * requests, which {@code AccelerationRuntime} emits only when
- * {@code -Dta4j.acceleration.approximateTolerance=<value>} is set, engage only
- * when {@link ShockPathErrorBound} certifies the tolerance for single precision
- * and the device family has a qualified crossover row. The public constructor
- * exists solely for {@link java.util.ServiceLoader} and performs no probe or
- * native loading.
+ * FP32 Metal 内核无法逐位再现 float64 标量结果，因此对于精确要求的请求，系统会将其标记为标量，并给出相应的诊断信息。 近似请求仅在
+ * {@code -Dta4j.acceleration.approximateTolerance=<value>} 被设置时由
+ * {@code AccelerationRuntime} 发出，并且仅在 {@link ShockPathErrorBound}
+ * 证明了对单精度的容忍度以及设备系列具有合格的交叉行时才生效。 公共构造方法仅用于
+ * {@link java.util.ServiceLoader}，并不执行任何探测或原生加载操作。
  *
  * @since 0.29.1
  */
@@ -40,7 +37,7 @@ public final class MetalAccelerationProvider extends ShockPathKernelProvider {
     private volatile SampleKernel kernel;
 
     /**
-     * Creates a lazy Metal provider.
+     * 创建了一个懒惰的 Metal 提供程序。
      *
      * @since 0.29.1
      */
@@ -91,11 +88,8 @@ public final class MetalAccelerationProvider extends ShockPathKernelProvider {
         if (probed != null) {
             return normalizeFamily(probed);
         }
-        // Cold-start fix: resolve the family from the OS before the kernel is
-        // ever loaded, otherwise the first assessment sees "generic", the
-        // generic qualification row predicts Long.MAX_VALUE, the CPU lane wins,
-        // and ensureKernel() never runs the probe that would discover the real
-        // family. sysctl is device identification, not native loading.
+        // 冷启动修复：在内核加载之前先确定设备族，否则第一次评估会显示“通用”，通用资格行会预测为 LongMAX_VALUE，CPU 通道会获胜，而
+        // ensureKernel()永远不会运行能够发现真实设备的探针。sysctl 是设备识别，而非原生加载。
         if (!sysctlAttempted) {
             String detected = cpuFamilyDetector.get();
             sysctlFamily = detected == null ? "" : detected;
@@ -134,8 +128,7 @@ public final class MetalAccelerationProvider extends ShockPathKernelProvider {
             recordProbe(probe.deviceName(), Math.max(1L, probe.recommendedMaxWorkingSetBytes() / 2L));
             installed = request -> {
                 MetalEvaluationResult result = nativeBridge.evaluate(request);
-                // The FP32 lane widens at its own boundary; admission already
-                // certified the tolerance for single precision.
+                // FP32 通道在其自身边界处扩展；准入已确认了对单精度浮点数的容差。
                 float[] samples = result.logReturns();
                 double[] logReturns = new double[samples.length];
                 for (int index = 0; index < samples.length; index++) {
@@ -173,9 +166,7 @@ public final class MetalAccelerationProvider extends ShockPathKernelProvider {
             return null;
         }
         try {
-            // The brand string is far smaller than the pipe buffer, so waiting before
-            // reading cannot stall the process, and it keeps the 2-second bound that a
-            // blocking read would lose if sysctl hangs.
+            // 品牌字符串远小于管道缓冲区，因此在读取之前进行等待不会使进程停滞，并且它保持了 2 秒的缓冲时间，这是如果 sysctl 挂起会导致阻塞读取而丢失的时间。
             if (!process.waitFor(2, TimeUnit.SECONDS)) {
                 process.destroyForcibly();
                 return null;
@@ -199,7 +190,7 @@ public final class MetalAccelerationProvider extends ShockPathKernelProvider {
         try {
             stream.close();
         } catch (IOException exception) {
-            // The probe already has its answer; a failed close leaves nothing to recover.
+            // 该探针已有答案；失败的关闭操作不会留下任何可挽回的损失。
         }
     }
 }

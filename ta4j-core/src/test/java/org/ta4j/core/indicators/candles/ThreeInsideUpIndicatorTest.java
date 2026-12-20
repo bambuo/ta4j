@@ -26,7 +26,7 @@ import org.ta4j.core.num.NumFactory;
 public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>, Num> {
 
     /**
-     * Pattern index: bars 0-9 adaptive baseline, 10-12 pattern.
+     * K 线形态的索引分布：第 0 至 9 根用于自适应基准，第 10 至 12 根构成形态。
      */
     private static final int PATTERN_INDEX = 12;
 
@@ -38,9 +38,9 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
     public void matchesValidThreeInsideUp() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 30, 20, 31, 19); // first: bearish long body
-        addBar(series, 22, 22.5, 23, 21.5); // second: short body inside the first body
-        addBar(series, 29, 33, 34, 28); // third: bullish close beyond the first open (30)
+        addBar(series, 30, 20, 31, 19); // 第一根 K 线：看跌长阳线
+        addBar(series, 22, 22.5, 23, 21.5); // 第二：第一个主体内的短周期
+        addBar(series, 29, 33, 34, 28); // 第三点：上涨收盘时，距离开盘价的距离应超过 30%
 
         assertTrue(new ThreeInsideUpIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -55,8 +55,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
 
         assertTrue(new ThreeInsideUpIndicator(series, CandleThresholdSupport.DEFAULT_AVERAGE_PERIOD)
                 .getValue(PATTERN_INDEX));
-        // A 20-candle baseline cannot complete behind the harami at index 11,
-        // so the forwarded period suppresses the otherwise-matching pattern.
+        // 在索引为 11 时，一个包含 20 根 K 线的基线无法在“哈里姆”形态之后完成，因此，延长的周期会抑制原本应该出现的匹配模式。
         assertFalse(new ThreeInsideUpIndicator(series, 20).getValue(PATTERN_INDEX));
     }
 
@@ -64,7 +63,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
     public void firstBarMustBeBearish() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 20, 30, 31, 19); // first: bullish
+        addBar(series, 20, 30, 31, 19); // 第一根为阳线
         addBar(series, 22, 22.5, 23, 21.5);
         addBar(series, 29, 33, 34, 28);
 
@@ -75,7 +74,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
     public void firstBarMustHaveLongBody() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
-        addBar(series, 21, 20, 22, 19); // first: body 1, not above the average body of 2
+        addBar(series, 21, 20, 22, 19); // 第一：主体部分 1，不高于主体部分 2 的平均水平
         addBar(series, 22, 22.5, 23, 21.5);
         addBar(series, 29, 33, 34, 28);
 
@@ -87,7 +86,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
         addBar(series, 30, 20, 31, 19);
-        addBar(series, 22, 25, 25.5, 21.5); // second: body 3, short-body threshold is 1.8
+        addBar(series, 22, 25, 25.5, 21.5); // 第二行：实体长度 3，短实体阈值 1.8
         addBar(series, 29, 33, 34, 28);
 
         assertFalse(new ThreeInsideUpIndicator(series).getValue(PATTERN_INDEX));
@@ -98,7 +97,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 10);
         addBar(series, 30, 20, 31, 19);
-        addBar(series, 31, 31.5, 32, 30.5); // second: short body outside the first body [20, 30]
+        addBar(series, 31, 31.5, 32, 30.5); // 秒：第一根阳线之外的阴线部分 [20, 30]
         addBar(series, 29, 33, 34, 28);
 
         assertFalse(new ThreeInsideUpIndicator(series).getValue(PATTERN_INDEX));
@@ -110,7 +109,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
         addBaselineBars(series, 10);
         addBar(series, 30, 20, 31, 19);
         addBar(series, 22, 22.5, 23, 21.5);
-        addBar(series, 29, 30, 30.5, 28.5); // third: close exactly at the first open 30
+        addBar(series, 29, 30, 30.5, 28.5); // 第三：收盘价正好等于第一天的开盘价 30
 
         assertFalse(new ThreeInsideUpIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -121,7 +120,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
         addBaselineBars(series, 10);
         addBar(series, 30, 20, 31, 19);
         addBar(series, 22, 22.5, 23, 21.5);
-        addBar(series, 29, 30.01, 31, 28.5); // third: close just beyond the first open 30
+        addBar(series, 29, 30.01, 31, 28.5); // 第三：收盘价略高于第一天的开盘价 30
 
         assertTrue(new ThreeInsideUpIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -132,7 +131,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
         addBaselineBars(series, 10);
         addBar(series, 30, 20, 31, 19);
         addBar(series, 22, 22.5, 23, 21.5);
-        addBar(series, 34, 31, 35, 30); // third: bearish, close still beyond the first open 30
+        addBar(series, 34, 31, 35, 30); // 第三：以第一开盘价 30%的位垒为低点收盘，但收盘仍高于该位垒
 
         assertFalse(new ThreeInsideUpIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -143,7 +142,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
         addBaselineBars(series, 10);
         addBar(series, 30, 20, 31, 19);
         addBar(series, 22, 22.5, 23, 21.5);
-        addBar(series, 28.5, 29.5, 30, 28); // third: close below the first open 30
+        addBar(series, 28.5, 29.5, 30, 28); // 第三：收盘价低于首次开盘价 30 个单位
 
         assertFalse(new ThreeInsideUpIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -157,7 +156,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
         addBar(series, 22, 22.5, 23, 21.5);
         series.addBar(
                 new NonFiniteBar(series.getBar(series.getEndIndex()).getEndTime(), doubleFactory.numOf(Double.NaN),
-                        doubleFactory.numOf(34), doubleFactory.numOf(28), doubleFactory.numOf(33))); // third: NaN open
+                        doubleFactory.numOf(34), doubleFactory.numOf(28), doubleFactory.numOf(33))); // 第三：NaN 开盘价
 
         assertFalse(new ThreeInsideUpIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -170,7 +169,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
         addBar(series, 30, 20, 31, 19);
         addBar(series, 22, 22.5, 23, 21.5);
         series.addBar(new NonFiniteBar(series.getBar(series.getEndIndex()).getEndTime(), doubleFactory.numOf(29),
-                doubleFactory.numOf(34), doubleFactory.numOf(28), doubleFactory.numOf(Double.NaN))); // third: NaN close
+                doubleFactory.numOf(34), doubleFactory.numOf(28), doubleFactory.numOf(Double.NaN))); // 第三：NaN 收盘
 
         assertFalse(new ThreeInsideUpIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -179,7 +178,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
     public void contextBeforeBaselineDoesNotChangeResult() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
-            addBar(series, 50, 100, 120, 40); // free context: outside pattern and baseline windows
+            addBar(series, 50, 100, 120, 40); // 自由上下文：外部模式与基线窗口
         }
         addBaselineBars(series, 5);
         addBar(series, 30, 20, 31, 19);
@@ -196,7 +195,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
         addBar(series, 30, 20, 31, 19);
         addBar(series, 22, 22.5, 23, 21.5);
         addBar(series, 29, 33, 34, 28);
-        addBar(series, 50, 100, 120, 40); // outside the pattern window
+        addBar(series, 50, 100, 120, 40); // 超出模式窗口
 
         assertTrue(new ThreeInsideUpIndicator(series).getValue(PATTERN_INDEX));
     }
@@ -205,9 +204,9 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
     public void falseBeforeWarmUpBoundaryAndTrueAtBoundary() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBaselineBars(series, 5);
-        addBar(series, 30, 20, 31, 19); // index 5: first
-        addBar(series, 22, 22.5, 23, 21.5); // index 6: second
-        addBar(series, 29, 33, 34, 28); // index 7: third
+        addBar(series, 30, 20, 31, 19); // 索引 5：第一个
+        addBar(series, 22, 22.5, 23, 21.5); // 索引 6：第二低点
+        addBar(series, 29, 33, 34, 28); // 索引 7：第三个
 
         ThreeInsideUpIndicator indicator = new ThreeInsideUpIndicator(series);
         assertEquals(7, indicator.getCountOfUnstableBars());
@@ -220,11 +219,11 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
     @Test
     public void matchesWithNonZeroBeginIndexAtWarmUpBoundary() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
-        addBaselineBars(series, 10); // indexes 0-9, evicted
-        addBaselineBars(series, 5); // indexes 10-14: baseline of the retained series
-        addBar(series, 30, 20, 31, 19); // index 15: first
-        addBar(series, 22, 22.5, 23, 21.5); // index 16: second
-        addBar(series, 29, 33, 34, 28); // index 17: third
+        addBaselineBars(series, 10); // 指数范围 0-9，被驱逐
+        addBaselineBars(series, 5); // 索引 10-14：保留序列的基线
+        addBar(series, 30, 20, 31, 19); // 索引 15：第一个
+        addBar(series, 22, 22.5, 23, 21.5); // 索引 16：第二
+        addBar(series, 29, 33, 34, 28); // 索引 17：第三个
         addBaselineBars(series, 2);
         series.setMaximumBarCount(10);
 
@@ -237,17 +236,17 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
     public void cachedMatchIsInvalidatedWhenBaselineWindowRollsPast() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 15; i++) {
-            addBar(series, 0, 10, 10, 0); // baseline bodies at 10..14
+            addBar(series, 0, 10, 10, 0); // 基线数据在 10..14 之间
         }
-        addBar(series, 25, 5, 25, 5); // first at index 15
-        addBar(series, 20, 22, 22, 20); // second at index 16
-        addBar(series, 23, 26, 26, 23); // third at index 17
+        addBar(series, 25, 5, 25, 5); // 第一个出现在索引 15 处
+        addBar(series, 20, 22, 22, 20); // 索引 16 处的秒数
+        addBar(series, 23, 26, 26, 23); // 第三个出现在索引 17 处
         for (int i = 0; i < 5; i++) {
             addBar(series, 0, 10, 10, 0);
         }
         ThreeInsideUpIndicator indicator = new ThreeInsideUpIndicator(series);
         assertTrue(indicator.getValue(17));
-        series.setMaximumBarCount(9); // beginIndex advances past the baseline window
+        series.setMaximumBarCount(9); // beginIndex 突破基线窗口
         assertFalse(indicator.getValue(17));
     }
 
@@ -275,7 +274,7 @@ public class ThreeInsideUpIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     private void addBaselineBars(BarSeries series, int count) {
         for (int i = 0; i < count; i++) {
-            addBar(series, 10, 12, 13, 9); // bullish, body 2, range 4
+            addBar(series, 10, 12, 13, 9); // 看涨，阳线 2，区间 4
         }
     }
 

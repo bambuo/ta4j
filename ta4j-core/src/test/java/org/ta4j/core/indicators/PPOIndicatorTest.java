@@ -54,16 +54,12 @@ public class PPOIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
     public void getValueWithEma10AndEma20() {
         var ppo = new PPOIndicator(closePriceIndicator, 10, 20);
 
-        // PPO unstable period is longPeriod (20), so indices 0-19 return NaN
-        // because long EMA returns NaN during its unstable period
+        // PPO 的不稳定期为 longPeriod（20），因此索引 0-19 的返回值应为 NaN，因为在不稳定期间，长 EMA 的返回值应为 NaN
         for (int i = 0; i < 20; i++) {
             assertThat(Double.isNaN(ppo.getValue(i).doubleValue())).isTrue();
         }
 
-        // Values after unstable period should be valid (not NaN)
-        // Note: Values will differ from expected because first EMA value after unstable
-        // period
-        // is now initialized to current value, not calculated from previous values
+        // 不稳定期后的数值应仍然有效（不得为 NaN）。注意：数值会与预期不同，因为不稳定期后的第一个移动平均线现在是从当前值初始化，而不是从前的值计算而来。
         assertThat(Double.isNaN(ppo.getValue(21).doubleValue())).isFalse();
         assertThat(Double.isNaN(ppo.getValue(22).doubleValue())).isFalse();
         assertThat(Double.isNaN(ppo.getValue(23).doubleValue())).isFalse();

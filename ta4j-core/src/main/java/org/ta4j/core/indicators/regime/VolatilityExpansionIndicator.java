@@ -14,20 +14,16 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Volatility expansion: the log ratio of short-window to long-window realized
- * volatility.
+ * 波动率扩展：短期窗口与长期窗口中实现的波动率的对数比率。
  *
  * <pre>
  * value[i] = ln(RV_short[i] / RV_long[i])
  * </pre>
  *
  * <p>
- * Zero means the recent bars are as volatile as the longer baseline; positive
- * values mean volatility is expanding, which often accompanies the end of an
- * orderly trend. The defaults are 10 and 60 bars. Both windows end at the
- * evaluated bar, so the value is causal. Values are {@code NaN} during warm-up
- * ({@code longBarCount} bars) and when either volatility is zero or undefined.
- * Each bar costs O(1) for sequential reads.
+ * 零表示最近的 K 线与较长的基线一样具有波动率；正值表示波动率正在扩大，这通常标志着有序趋势的结束。默认设置为 10 条和 60 根 K
+ * 线。两个窗口都在评估的 K 线上结束，因此该值具有因果关系。在升温期间（{@code longBarCount} 根 K
+ * 线），以及当任一波动率为零或未定义时，该值为 {@code NaN}。 每根 K 线在连续读取时成本为O(1)。
  *
  * @see RealizedVolatilityIndicator
  * @see VolatilityOfVolatilityIndicator
@@ -36,10 +32,10 @@ import org.ta4j.core.num.Num;
 @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Fail-fast parameter validation is a documented constructor contract; subclassing remains supported.")
 public class VolatilityExpansionIndicator extends CachedIndicator<Num> {
 
-    /** Default short realized-volatility window. */
+    /** 默认短单实现波动率窗口。 */
     public static final int DEFAULT_SHORT_BAR_COUNT = 10;
 
-    /** Default long realized-volatility window. */
+    /** 默认长期持仓，基于波动率窗口。 */
     public static final int DEFAULT_LONG_BAR_COUNT = 60;
 
     private final Indicator<Num> priceIndicator;
@@ -49,9 +45,9 @@ public class VolatilityExpansionIndicator extends CachedIndicator<Num> {
     private final transient RealizedVolatilityIndicator longVolatility;
 
     /**
-     * Creates volatility expansion of close prices with 10- and 60-bar windows.
+     * 使用 10 根和 60 根 K 线的窗口计算收盘价的波动率扩张。
      *
-     * @param series bar series
+     * @param series K 线序列
      * @since 0.30.2
      */
     public VolatilityExpansionIndicator(BarSeries series) {
@@ -59,12 +55,11 @@ public class VolatilityExpansionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates volatility expansion of a price indicator.
+     * 创建价格指标的波动率扩展。
      *
-     * @param priceIndicator positive price source
-     * @param shortBarCount  short realized-volatility window (at least 1)
-     * @param longBarCount   long realized-volatility window (greater than
-     *                       {@code shortBarCount})
+     * @param priceIndicator 正向价格来源
+     * @param shortBarCount  短期已实现波动率窗口（至少 1）
+     * @param longBarCount   长期已实现波动率窗口（大于 {@code shortBarCount}）
      * @since 0.30.2
      */
     public VolatilityExpansionIndicator(Indicator<Num> priceIndicator, int shortBarCount, int longBarCount) {
@@ -108,7 +103,7 @@ public class VolatilityExpansionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the price source
+     * @return 价格来源
      * @since 0.30.2
      */
     public Indicator<Num> getPriceIndicator() {
@@ -116,7 +111,7 @@ public class VolatilityExpansionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the short realized-volatility window
+     * @return 短期实现波动窗口。
      * @since 0.30.2
      */
     public int getShortBarCount() {
@@ -124,7 +119,7 @@ public class VolatilityExpansionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the long realized-volatility window
+     * @return 长期实现的波动率窗口。
      * @since 0.30.2
      */
     public int getLongBarCount() {

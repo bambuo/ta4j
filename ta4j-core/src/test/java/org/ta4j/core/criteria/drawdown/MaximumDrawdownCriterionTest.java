@@ -143,8 +143,7 @@ public class MaximumDrawdownCriterionTest extends AbstractCriterionTest {
         record.enter(0, numFactory.hundred(), numFactory.one());
         record.exit(1, numFactory.numOf(95), numFactory.one());
 
-        // The first slot already holds the 0.95 realized at the window start; the
-        // equity fell from the neutral 1 that entered the window.
+        // 第一个时段已经包含了窗口开始时的 0.95 收益；资产净值从进入窗口时的中性水平 1 下降到了更低的位置。
         assertNumEquals(0.05, getCriterion().calculate(series, record));
     }
 

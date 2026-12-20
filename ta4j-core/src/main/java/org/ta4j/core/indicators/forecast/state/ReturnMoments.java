@@ -10,27 +10,26 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Validated common moments shared by return-state estimators.
+ * 验证了与收益率状态估计器共享的常用矩。
  *
  * <p>
- * Variance is the canonical dispersion value; {@link #volatility()} is always
- * derived from it. An unstable state may retain a positive observation count,
- * but its moment values use {@link NaN#NaN}.
+ * 方差是标准的离散度值；{@link #volatility()} 总是从中衍生出来的。一个不稳定的状态可能会保持一个正的观测计数，但其矩值会使用
+ * {@link NaN#NaN}。
  *
- * @param index            source index
- * @param observationCount observations incorporated by the estimator
- * @param isStable         whether the moments are usable
- * @param representation   return representation
- * @param mean             mean return
- * @param drift            forward drift assumption
- * @param variance         return variance
+ * @param index            来源索引
+ * @param observationCount 被估计器纳入的观测值。
+ * @param isStable         这些时刻是否可用
+ * @param representation   收益率表示方式
+ * @param mean             平均收益率
+ * @param drift            前向漂移假设
+ * @param variance         返回方差
  * @since 0.23.1
  */
 public record ReturnMoments(int index, int observationCount, boolean isStable, ReturnRepresentation representation,
         Num mean, Num drift, Num variance) {
 
     /**
-     * Creates validated return moments.
+     * 创建经过验证的收益率统计矩。
      *
      * @since 0.23.1
      */
@@ -61,15 +60,15 @@ public record ReturnMoments(int index, int observationCount, boolean isStable, R
     }
 
     /**
-     * Creates stable moments.
+     * 创建稳定时刻
      *
-     * @param index            source index
-     * @param observationCount observations incorporated by the estimator
-     * @param representation   return representation
-     * @param mean             finite mean return
-     * @param drift            finite forward drift assumption
-     * @param variance         finite, non-negative return variance
-     * @return stable return moments
+     * @param index            来源索引
+     * @param observationCount 被估计器纳入的观测值。
+     * @param representation   收益率表示方式
+     * @param mean             有限的平均收益率
+     * @param drift            有限的前向漂移假设
+     * @param variance         有限的、非负的收益率方差
+     * @return 稳定的收益率统计矩
      * @since 0.23.1
      */
     public static ReturnMoments stable(int index, int observationCount, ReturnRepresentation representation, Num mean,
@@ -78,12 +77,12 @@ public record ReturnMoments(int index, int observationCount, boolean isStable, R
     }
 
     /**
-     * Creates unavailable moments while retaining known observation provenance.
+     * 在保留已知观测来源的同时，创建不可用的时刻。
      *
-     * @param index            source index
-     * @param observationCount observations incorporated by the estimator
-     * @param representation   return representation
-     * @return unstable return moments
+     * @param index            来源索引
+     * @param observationCount 被估计器纳入的观测值。
+     * @param representation   收益率表示方式
+     * @return 不稳定收益率统计矩
      * @since 0.23.1
      */
     public static ReturnMoments unstable(int index, int observationCount, ReturnRepresentation representation) {
@@ -91,9 +90,9 @@ public record ReturnMoments(int index, int observationCount, boolean isStable, R
     }
 
     /**
-     * Returns volatility derived from canonical variance.
+     * 返回由规范方差推导出的波动率。
      *
-     * @return volatility, or {@code NaN.NaN} when unstable
+     * @return 波动率，或不稳定时的 {@code NaN.NaN}
      * @since 0.23.1
      */
     public Num volatility() {

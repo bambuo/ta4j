@@ -10,7 +10,7 @@ public class WalkForwardTest {
 
     @Test
     public void test() {
-        // Disable chart display during tests to prevent windows from popping up
+        // 在测试期间禁用图表显示，以防止窗口弹出。
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         try {
             WalkForward.main(null);

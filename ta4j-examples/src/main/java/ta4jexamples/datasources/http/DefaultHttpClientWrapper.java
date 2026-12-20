@@ -10,24 +10,23 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 
 /**
- * Default implementation of {@link HttpClientWrapper} that delegates to a
- * {@link HttpClient}.
+ * 将 {@link HttpClientWrapper} 的默认实现委托给 {@link HttpClient}。
  */
 public class DefaultHttpClientWrapper implements HttpClientWrapper {
 
     private final HttpClient httpClient;
 
     /**
-     * Creates a new wrapper around the specified HttpClient.
+     * 为指定的 HttpClient 创建一个新的包装层。
      *
-     * @param httpClient the HttpClient to wrap
+     * @param httpClient HttpClient 到结束
      */
     public DefaultHttpClientWrapper(HttpClient httpClient) {
         this(new ClientConfig(validatedHttpClient(httpClient)));
     }
 
     /**
-     * Creates a new wrapper with a default HttpClient.
+     * 使用默认的 HttpClient 创建新的封装层
      */
     public DefaultHttpClientWrapper() {
         this(new ClientConfig(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()));

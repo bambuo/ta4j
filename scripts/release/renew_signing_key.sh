@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Run only with explicit maintainer approval; never as part of publication.
+# 仅在获得明确维护者批准的情况下运行；绝不能作为发布的一部分。
 : "${SIGNING_FINGERPRINT:?Expected primary signing fingerprint is required}"
 : "${GPG_PRIVATE_KEY:?GPG_PRIVATE_KEY is required}"
 : "${GPG_PASSPHRASE:?GPG_PASSPHRASE is required}"
@@ -13,8 +13,7 @@ set -euo pipefail
 }
 
 
-# Fail before changing/publicizing the key if the maintenance token cannot
-# access the repository's secret-management API.
+# 如果维护令牌无法访问仓库的密钥管理API，则应在更改/公开密钥之前失败。
 gh api "repos/$GITHUB_REPOSITORY/actions/secrets/public-key" --silent
 umask 077
 work="$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/renew-signing-key.XXXXXX")"
@@ -37,7 +36,7 @@ fingerprints="$(gpg --batch --with-colons --list-secret-keys | awk -F: '
   exit 1
 }
 
-# GnuPG's "*" skips already-expired subkeys, so name each non-revoked subkey.
+# GnuPG的“*”符号会跳过已过期的子键，因此需要对每个未被撤销的子键进行命名。
 subkeys="$(gpg --batch --with-colons --list-secret-keys | awk -F: '
   $1 == "ssb" { include = ($2 != "r"); next }
   $1 == "fpr" && include { print $10; include = 0 }
@@ -50,7 +49,7 @@ while IFS= read -r subkey; do
     --passphrase-fd 0 --quick-set-expire "$SIGNING_FINGERPRINT" 2y "$subkey"
 done <<< "$subkeys"
 
-# Verify the exported secret, not merely the in-memory key modified above.
+# 验证导出的密钥，而不仅仅是上面修改的内存中的密钥。
 mkdir "$work/verified-keyring"
 printf '%s\n' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
   --passphrase-fd 0 --armor --export-secret-keys "$SIGNING_FINGERPRINT" \
@@ -72,8 +71,7 @@ jq -n --rawfile keytext "$work/public-key.asc" '{keytext: $keytext}' \
     https://keys.openpgp.org/vks/v1/upload > "$work/upload.json"
 jq -e --arg expected "$SIGNING_FINGERPRINT" '.key_fpr == $expected' "$work/upload.json" >/dev/null
 
-# Only public material crosses the keyserver boundary; private export goes straight
-# to GitHub's encrypted secret API and is never an artifact or log entry.
+# 只有公共材料会跨越密钥服务器的边界；私有导出则直接进入GitHub的加密秘密API，绝不会成为任何文件或日志记录。
 printf '%s\n' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback \
   --passphrase-fd 0 --armor --export-secret-keys "$SIGNING_FINGERPRINT" \
   | gh secret set GPG_PRIVATE_KEY --repo "$GITHUB_REPOSITORY"

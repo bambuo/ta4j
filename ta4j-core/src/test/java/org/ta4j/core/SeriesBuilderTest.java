@@ -23,10 +23,10 @@ public class SeriesBuilderTest {
     @Test
     public void testBuilder() {
 
-        // build a new empty unnamed bar series
+        // 创建一个新的空白的、未命名的 K 线序列
         BarSeries defaultSeries = seriesBuilder.build();
 
-        // build a new empty bar series using BigDecimal as delegate
+        // 使用 BigDecimal 作为代理来构建一个新的空 K 线序列
         BarSeries defaultSeriesName = seriesBuilder.withName("default").build();
 
         BarSeries doubleSeries = seriesBuilder.withMaxBarCount(100)

@@ -51,7 +51,7 @@ public class ReturnRepresentationPolicyTest {
 
     @Test
     public void parseHandlesExactEnumNames() {
-        // Fast path: exact matches
+        // 快速路径：精确匹配
         assertEquals(ReturnRepresentation.MULTIPLICATIVE, ReturnRepresentation.parse("MULTIPLICATIVE"));
         assertEquals(ReturnRepresentation.DECIMAL, ReturnRepresentation.parse("DECIMAL"));
         assertEquals(ReturnRepresentation.PERCENTAGE, ReturnRepresentation.parse("PERCENTAGE"));
@@ -60,7 +60,7 @@ public class ReturnRepresentationPolicyTest {
 
     @Test
     public void parseHandlesVariousFormats() {
-        // Mixed separators and case
+        // 混合分隔符和大小写
         assertEquals(ReturnRepresentation.MULTIPLICATIVE, ReturnRepresentation.parse("Multiplicative"));
         assertEquals(ReturnRepresentation.DECIMAL, ReturnRepresentation.parse("Decimal"));
         assertEquals(ReturnRepresentation.PERCENTAGE, ReturnRepresentation.parse("Percentage"));
@@ -69,10 +69,10 @@ public class ReturnRepresentationPolicyTest {
         assertEquals(ReturnRepresentation.DECIMAL, ReturnRepresentation.parse("DECIMAL"));
         assertEquals(ReturnRepresentation.PERCENTAGE, ReturnRepresentation.parse("PERCENTAGE"));
         assertEquals(ReturnRepresentation.LOG, ReturnRepresentation.parse("LOG"));
-        assertEquals(ReturnRepresentation.MULTIPLICATIVE, ReturnRepresentation.parse("multiplicative")); // multiple
-        // underscores
-        assertEquals(ReturnRepresentation.DECIMAL, ReturnRepresentation.parse("decimal")); // multiple
-        // spaces
+        assertEquals(ReturnRepresentation.MULTIPLICATIVE, ReturnRepresentation.parse("multiplicative")); // 倍数
+        // 下划线
+        assertEquals(ReturnRepresentation.DECIMAL, ReturnRepresentation.parse("decimal")); // 倍数
+        // 空格
         assertEquals(ReturnRepresentation.LOG, ReturnRepresentation.parse("log"));
     }
 

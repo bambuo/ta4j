@@ -11,12 +11,10 @@ import org.ta4j.core.indicators.elliott.ElliottConfidenceScorer;
 import org.ta4j.core.num.Num;
 
 /**
- * Scores channel adherence.
+ * 得分通道依从性。
  *
  * <p>
- * This factor evaluates how well swing pivots stay within the projected Elliott
- * channel. Use it when constructing custom confidence profiles or when you want
- * to emphasize channel-respecting structures.
+ * 该因素用于评估波段 pivots 在预测的艾略特通道内的稳定性。在构建自定义置信度配置文件或需要强调遵循通道结构的时，可以使用该因素。
  *
  * @since 0.22.2
  */
@@ -25,7 +23,7 @@ public final class ChannelAdherenceFactor implements ConfidenceFactor {
     private final ElliottConfidenceScorer scorer;
 
     /**
-     * @param scorer confidence scorer
+     * @param scorer 置信度评分器
      * @since 0.22.2
      */
     public ChannelAdherenceFactor(final ElliottConfidenceScorer scorer) {

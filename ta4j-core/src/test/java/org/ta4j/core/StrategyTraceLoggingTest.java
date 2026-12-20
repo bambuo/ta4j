@@ -14,8 +14,7 @@ import org.ta4j.core.rules.AndRule;
 import org.ta4j.core.rules.FixedRule;
 
 /**
- * Tests for trace logging in strategies, verifying that custom names are used
- * in trace logs when set, and class names are used as fallback.
+ * 在策略中测试跟踪日志记录功能，确保当启用时会在跟踪日志中使用自定义名称，并且使用类名作为备用名称。
  */
 public class StrategyTraceLoggingTest {
 

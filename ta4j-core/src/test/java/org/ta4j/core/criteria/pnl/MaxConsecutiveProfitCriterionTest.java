@@ -81,16 +81,16 @@ public class MaxConsecutiveProfitCriterionTest extends AbstractCriterionTest {
         record.exit(1, numFactory.numOf(12), amount); // +2
 
         record.enter(2, numFactory.numOf(8), amount);
-        record.exit(3, numFactory.numOf(10), amount); // +2 -> streak 4
+        record.exit(3, numFactory.numOf(10), amount); // +2 -> 连胜 4 场
 
         record.enter(4, numFactory.numOf(9), amount);
-        record.exit(5, numFactory.numOf(7), amount); // -2 resets
+        record.exit(5, numFactory.numOf(7), amount); // -2 重设。
 
         record.enter(6, numFactory.numOf(6), amount);
         record.exit(7, numFactory.numOf(9), amount); // +3
 
         record.enter(8, numFactory.numOf(5), amount);
-        record.exit(9, numFactory.numOf(8), amount); // +3 -> streak 6
+        record.exit(9, numFactory.numOf(8), amount); // +3 -> 连胜 6 场
 
         var criterion = getCriterion();
         assertNumEquals(numFactory.numOf(6), criterion.calculate(series, record));
@@ -118,7 +118,7 @@ public class MaxConsecutiveProfitCriterionTest extends AbstractCriterionTest {
         record.operate(Trade.sellAt(6, series, numFactory.one()));
         record.operate(Trade.buyAt(7, series, numFactory.one()));
         record.operate(Trade.sellAt(9, series, numFactory.one()));
-        // The selected streak is +20 followed by +5.
+        // 所选的周期为+20，随后为+5。
         assertNumEquals(25, getCriterion().calculate(series, record));
     }
 

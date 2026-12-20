@@ -1,246 +1,246 @@
-# Ta4j Release Process
+# Ta4j 发布流程
 
-This document is the operator guide for shipping ta4j releases safely and repeatedly.
+本文件是操作指南，用于安全且重复地运输 ta4j 版本。
 
-Default branch: `master`
+默认分支：`master`
 
-Core release invariant:
-- the release tag must point to the intended release commit
-- that release commit must be reachable from `master`
-
----
-
-## 1. At a Glance
-
-Preferred path (PR mode):
-1. Scheduler (`release-scheduler.yml`) checks release eligibility, freezes evidence for one exact commit, assesses it with the official Codex action, validates the recommendation and version, then dispatches preparation with that same source SHA. These are separate named jobs in the Actions graph. Optional Luna 6 Decisions evaluation uses the official OpenAI SDK and records a comparison; it cannot authorize a release. See [Release assessment](docs/release/reusable-assessment.md) for the stage graph, decision contract, runner configuration and output policy.
-2. Prepare release (`prepare-release.yml`) creates release + next-snapshot commits on `release/<version>`.
-3. Maintainer reviews and merges release PR into `master` using a **merge commit**.
-4. The merge's `master` push immediately starts `snapshot.yml`; in parallel, `publish-release.yml` validates metadata/ancestry, runs the release-candidate gate, validates the artifact manifest, tags, deploys to Maven Central, and pushes the tag without dispatching a duplicate snapshot run.
-5. GitHub release (`github-release.yml`) runs on tag push.
-6. Release health (`release-health.yml`) audits drift, retrieves the current snapshot's exact timestamped POM/JAR once publication is authoritative, and posts summary.
-
-Opt-in automatic path (`RELEASE_DIRECT_PUSH=true`, `1`, or `yes`, case-insensitive):
-1. Capture immutable starting master **B**; prepare release **R** and next snapshot **S** on `release/<version>` without changing master.
-2. Separate read-only jobs run the canonical non-mutating full gate at exact R and S. At R, also enforce release-ready deprecations, production artifact inventory/Maven metadata and hashes, and the Javadoc warning baseline. Both check tracked-tree/index cleanliness.
-3. Consume receipts bound to B/R/S, versions, repository, workflow SHA/ref and run/attempt. Recheck the candidate still equals S and master still equals B. An atomic push fast-forwards master to S and deletes the consumed candidate branch, with explicit expected-S and expected-B leases. No history is replaced.
-4. Call the existing publisher at R while retaining the lifecycle lock through publication. The publisher requires R on master, revalidates, deploys, and tags **R**, never S. `recoveryMode` does not authorize an automatic candidate.
-
-The switch remains **off by default**; merging this implementation does not enable it. Activating it requires a separate maintainer decision. The existing Monday 09:00 UTC wake-up and fortnightly guard anchored June 29, 2026 are unchanged. Existing branch protection, merge approvals, bypass membership and auto-merge settings are unchanged. If the existing actor cannot promote, the workflow fails closed.
-
-Validation path (dry run):
-1. Manually run any mutating release workflow and keep its default `dryRun=true`.
-2. The scheduler's manual `aiMode` default is `full`, which performs a billed assessment after eligibility passes. Choose `aiMode=skip` for deterministic checks without a model call. `evaluateLuna=true` adds a separate billed comparison; it is off by default.
-3. Inspect the computed release/tag/snapshot values, workflow summary, and audit artifacts.
-4. Rerun manually with `dryRun=false` only when intentionally mutating, or let the scheduled/push/merge release path run with its explicit `dryRun=false`.
-5. Prepare dry-runs still run the read-only release-ready and next-cycle deprecation scans and upload their reports.
-6. No release commits, managed cleanup issue mutations, branch/tag push, Maven Central deploy, GitHub Release creation, snapshot deploy, or discussion/comment mutation occur.
+核心版本不变：
+- 发布标签必须指向预期的发布提交
+- 那个发布提交必须从 `master`可达
 
 ---
 
-## Release freeze and concurrency
+## 1. 一瞥
 
-Automatic preparation acquires `release-freeze/prepare-<run-id>` at B and synchronously blocks every currently open PR's head and test-merge SHA before preparing any candidate. Staging atomically replaces that marker with `release-freeze/<version>` at S. This automatic freeze blocks **all** PRs, including trusted release PRs, throughout exact-R/S validation, promotion and publication. A competing open trusted release PR stops automatic preparation. Manual publication also acquires a durable marker bound to R and the frozen master SHA; resuming that same R adopts its existing marker.
+首选路径（PR 模式）：
+1. 调度器（`release-scheduler.yml`）检查发布资格，冻结一个特定提交的证据，根据官方代码手册的评估标准进行评判，验证推荐和版本信息，然后以相同的源 SHA 代码发送准备任务。 这些是在“操作”图表中分别命名的任务。 可选的 Luna 6 决策评估使用官方 OpenAI SDK 并记录比较结果；它无法授权发布。 请参阅[Release assessment](docs/release/reusable-assessment.md)中的阶段图、决策合同、运行器配置和输出策略。
+2. 准备发布（`prepare-release.yml`）在 `release/<version>`时创建发布，并提交下一个快照。
+3. 维护者审核并将发布补丁合并到 `master`中，使用**合并提交**操作。
+4. 合并的 `master`推送立即开始 `snapshot.yml`；同时，`publish-release.yml`会验证元数据/祖先信息，运行发布候选版本，验证产物清单，添加标签，部署到 Maven 中央仓库，并推送标签，而无需重复执行快照生成操作。
+5. GitHub 版本（`github-release.yml`）基于标签推送运行。
+6. 发布状态检查（`release-health.yml`）会审核差异，在发布内容具有权威性后，会获取当前快照的精确时间戳标记过的 POM/JAR 文件，并发布摘要。
 
-The existing Release Merge Freeze workflow is now a trusted, metadata-only `pull_request_target`/`workflow_run` controller. It checks out default-branch code only. It refreshes PR metadata, paginates discovery, and sets a **commit status** named `Build and Verify` on both head and test-merge SHAs. This status is distinct from the actual CI **CheckRun** with the same required name: GitHub requires both to pass. Clearing a freeze cannot turn a failed Maven/script check into success. No branch-protection/ruleset change is required. All acquire/reconcile/release jobs share a short concurrency group; long validation retains the separate lifecycle lock.
+自动同意路径（`RELEASE_DIRECT_PUSH=true`、`1`或 `yes`，不区分大小写）：
+1. 捕获不可更改的起始主程序 **B**；准备在 `release/<version>`上发布 **R** 和下一个快照 **S**，而不更改主程序。
+2. 分别运行只读作业，在R 和S 的确切位置执行标准的非变异全门操作。在R 点，还需执行已准备发布的废弃功能、生产产物清单/Maven 元数据及哈希值，以及 Javadoc 警告基线。这两项操作都涉及跟踪树/索引的整洁性检查。
+3. 消耗与B/R/S、版本、仓库、工作流 SHA/参考以及运行/尝试相关的收据。再次检查候选值是否仍等于S，且主值是否仍等于B。执行原子推送操作，将主值向前推进到S，并删除已消耗的候选分支，同时明确指定预期的S 值和B 值。历史记录不会被替换。
+4. 在通过发布方式保留生命周期锁的情况下，调用现有的R 出版商。该出版商需要在主节点上运行R，需要重新验证、部署并标记**R**，但不允许使用S。`recoveryMode`不授权自动候选选项。
 
-The required CI aggregate also checks the live freeze and its original tested head/base/merge. This catches new or reopened PRs and heads that change during verification. After unfreezing, the controller may retry **only the failed aggregate job**, at most once per exact workflow run, when all its selected test lanes already succeeded. It does not rerun successful Maven or script jobs or reuse old test evidence as proof for a changed base. A later base change needs fresh CI.
+该开关默认处于**关闭状态**；合并此实现并不会启用它。 激活它需要单独的管理者决策。 现有的周一 09:00 UTC 唤醒时间以及 2026 年 6 月 29 日结束的每两周一次的保护机制保持不变。 现有的分支保护、合并批准、绕过会员资格和自动合并设置均保持不变。 如果现有的执行者无法推进，则工作流将失败。
 
-The short freeze concurrency group uses GitHub's `queue: max` so new reconciliation runs do not replace pending acquisition or cleanup jobs. GitHub still rejects arrivals beyond 100 pending jobs/runs; a cancelled or failed critical job leaves its durable freeze for manual reconciliation. The pinned actionlint predates this queue key, so only that unsupported-key diagnostic is ignored and an isolated fixture checks all five queue declarations, values and cancellation policy.
+验证流程（模拟运行）：
+1. 手动运行任何可变异的发布工作流，并保留其默认的 `dryRun=true`。
+2. 调度器的手动配置 `aiMode`默认值为 `full`，在资格通过后会进行计费评估。如果需要进行无需模型调用的确定性检查，请选择 `aiMode=skip`。`evaluateLuna=true`则会进行单独的计费比较；默认情况下该功能是关闭的。
+3. 检查计算出的发布/标签/快照值、工作流摘要以及审计产物。
+4. 仅在有意突变时手动重新运行，使用 `dryRun=false`；或者让计划/推送/合并发布路径在具有明确 `dryRun=false`的情况下运行。
+5. 准备干运行，仍然进行只读版本发布前的扫描，以及下一轮淘汰期的扫描，并上传相关报告。
+6. 没有发布提交，仅进行了管理性清理问题修改，分支/标签推送，Maven Central 部署，GitHub 版本创建，快照部署，或者讨论/评论修改。
 
-| Edge case | Guard and recovery |
+---
+
+## 发布冻结与并发
+
+自动准备在B 点获得 `release-freeze/prepare-<run-id>`，并在准备任何候选内容之前，同步阻塞所有当前开放的 PR 的头部和测试合并的 SHA。 阶段化操作会将该标记替换为S 中的 `release-freeze/<version>`。 这种自动冻结功能会**完全**阻止所有 PR 的提交，包括受信任的发布 PR，在精确的风险等级评估、推广和发布过程中也不例外。 一个竞争性的开放信任版本补丁会阻止自动准备过程。 手动发布也会获得一个与R 和冻结的 master SHA 相关的持久标记；重新使用相同的R 会采用其现有的标记。
+
+现有的发布合并冻结工作流现在是一个可信的、仅包含元数据的 `pull_request_target`/`workflow_run`控制器。 它仅检查默认分支代码。 它刷新了 PR 元数据，对发现过程进行了分页处理，并在头节点和测试合并的 SHAs 上设置了名为 `Build and Verify`的**提交状态**。 此状态与实际的 CI **CheckRun**不同，两者具有相同的所需名称：GitHub 需要同时满足两个条件才能通过。 解除冻结操作无法将失败的 Maven 脚本检查转化为成功。 不需要更改分支保护或规则集。 所有获取/协调/释放任务都共享一个短暂的并发组；而长期验证则保持独立的生命周期锁定。
+
+所需的 CI 汇总还检查了实时冻结情况以及其原始测试的头/基础/合并部分。 这会捕获在审核过程中发生的新补丁或重新打开的补丁。 解冻后，控制器可以**仅重试失败的聚合任务**，每个精确工作流运行期间最多重试一次，前提是其选定的所有测试通道均已成功。 它不会重新运行已成功的 Maven 作业或脚本作业，也不会重新使用旧的测试证据作为基础内容的证明。 后续的基础变更需要新的 CI。
+
+短暂停顿并发组使用 GitHub 的 `queue: max`，因此新的协调运行不会替换待处理的收购或清理作业。 GitHub 仍然拒绝超过 100 个待处理的工作/运行；被取消或失败的关键任务会导致其持久性冻结，以便进行手动核对。 被固定的 actionlint 早于这个队列键，因此只有那个不受支持的-key 诊断被忽略，并且会单独检查所有五个队列声明、值和取消策略。
+
+| 边缘情况。 | 警戒与恢复 |
 |---|---|
-| Already-green PRs when release starts | Block current head **and test-merge** statuses, rediscover targets, then confirm B and the owned freeze before preparation. |
-| New, reopened, fork or changed PR during release | Trusted metadata reconciliation plus a live guard in the required aggregate. Fork code/artifacts never run with status-write credentials. |
-| Master or candidate moves, or freeze marker mutates | Exact refs/receipts and promotion CAS fail closed; frozen master is checked again before upload and tag publication. |
-| Verification fails and promotion is skipped | Delete only the owned freeze with an exact lease, only while master still equals B and no publication was attempted. Failed/cancelled promotion always retains the freeze, even if a read still sees B. Candidate/pending evidence remains for diagnosis. |
-| Cancellation or uncertain promotion result | Retain the durable freeze. It never expires automatically; inspect master and publication journals before recovery. |
-| Promotion succeeds but publication fails or upload is ambiguous | Keep the freeze and resume the same R; no second version bump, blind Maven redeploy or rollback. |
-| Maven succeeds, but tag push fails | Completion checkpoint allows the same R to skip Maven and finish the tag. Release the freeze only after the checkpoint and exact R tag are verified. |
-| One of several freezes is removed | Reconcile the remaining freezes before allowing merges; consuming one marker cannot clear another. |
-| API failure, changing discovery or rate limit | Stop acquisition/validation, retain uncertain state and reconcile; notices alone are best-effort. |
-| Notification/snapshot handoff fails after verified Maven/tag completion | Actual release completion can release the freeze; post-release reporting can be retried separately. |
+| 在发布开始时，PR 为已绿色状态 | 当前区块的**测试合并**状态，重新发现目标，然后在准备之前确认B 以及已拥有的冻结。 |
+| 新的、重新开放的、分叉的或在发布期间发生变化的公共仓库 | 可信元数据协调，以及所需的聚合中的实时保护。分支代码/产物从未以状态写入凭证运行。 |
+| 主操或候选操动，或冻结标记发生变异 | 精确的引用和促销 CAS 已关闭；在上传和标签发布之前，会再次检查冻结的主文档。 |
+| 验证失败，促销活动被跳过 | 仅删除已拥有的冻结资产，且必须采用精确的租赁方式，同时要求主账户余额始终等于B，并且没有尝试进行任何发布操作。如果促销活动失败或取消，冻结资产仍会被保留，即使账户余额仍为B。待处理的证据仍可用于进一步分析。 |
+| 取消或不确定的促销结果 | 保持持久的冻结状态。它不会自动到期；在恢复之前，需检查主文件和出版日志。 |
+| 推广成功但发布失败，或者上传结果不明确 | 保持冻结状态，并恢复相同的R；没有第二个版本的提升、盲目的 Maven 重新部署或回滚。 |
+| Maven 成功，但标签推送失败。 | 完成检查点允许相同的R 参数跳过 Maven 并完成标签的构建。只有在检查点和确切的R 标签被验证之后，才释放冻结状态。 |
+| 多个冻结现象之一已被消除 | 在允许合并之前，先协调剩余的冻结状态；一个标记的消耗不能清除另一个标记。 |
+| API 故障，正在更改发现机制或速率限制 | 停止收购/验证，保留不确定状态并进行协调；仅通知是不够的，这是最佳做法。 |
+| 在验证 Maven/标签完成后，通知/快照交接失败 | 实际发布完成可以解除冻结状态；发布后的报告可以单独重试。 |
 
-This is a merge barrier, not a distributed transaction over GitHub and Maven. Asynchronous reconciliation has a narrow in-flight/reopen window, and the existing owner bypass can deliberately override checks. Those permissions are unchanged. The synchronous barrier, exact-SHA guards and CAS protect the release against ordinary races; an unexpected master change stops publication for reconciliation. Only changing repository rules/bypass could provide a stronger administrative lock, which this implementation does not do.
+这是一个合并障碍，而不是在 GitHub 和 Maven 上的分布式交易。 异步对账的飞行中/重新打开窗口很窄，而现有的所有者绕过机制可以故意覆盖检查。 这些权限保持不变。 同步屏障、精确 SHA 保护以及 CAS 措施能够防止普通错误对发布的影响；意外的主程序变更则会停止发布以进行协调。 仅更改仓库规则/绕过机制才能提供更强的管理锁定功能，而此实现并未做到这一点。
 
 ---
 
-## 2. Release Modes
+## 2. 发布模式
 
-| Mode | How it starts | Git changes | Tag/deploy | Typical use |
+| 模式 | 如何启动 | Git 更改 | 标签/部署 | 典型用法 |
 |---|---|---|---|---|
-| PR mode (default) | scheduler or manual prepare | release branch + merged PR | yes | normal production releases |
-| Automatic branch-first | scheduler/manual prepare + opt-in `RELEASE_DIRECT_PUSH` | validate R/S on branch, then atomic fast-forward to S | after promotion, at R | unattended releases after separate activation |
-| Dry run | manual mutating release workflow, default `dryRun=true` | none | no | inspection-first preflight validation |
+| PR 模式（默认） | 调度器或手动准备 | 发布分支 + 合并的 PR | 是 | 正常生产发布 |
+| 自动分支优先 | 调度器/手动准备 + 选择式 `RELEASE_DIRECT_PUSH` | 在分支上验证R/S，然后原子级快速推进到S。 | 推广后，在R 处 | 在单独激活后无监控的发布 |
+| 模拟运行 | 手动转换发布流程，默认 `dryRun=true` | 无 | 否 | 先检查再预检验证 |
 
 ---
 
-## 3. Preconditions (Do This Before Releasing)
+## 3. 前置条件（发布前必须执行的操作）
 
-Code and docs:
-1. Update `CHANGELOG.md` under `Unreleased`.
-2. Keep README version references current.
-3. Run `scripts/docs-integrity-check.sh` and resolve failures before preparing a release.
-   - This gate verifies canonical docs presence, link validity, command references, and TODO-free user-facing entry docs.
-4. Ensure release notes can be generated cleanly (`release/<version>.md`). `CHANGELOG.md` contains only the pending Unreleased section. Preparation moves it into the versioned file, resets Unreleased, and updates README dependency versions. The README badge follows the latest published GitHub release and preparation leaves it unchanged, even when a candidate fails publication. Existing versioned notes must never be overwritten by preparation. GitHub Release reads the versioned file from the release tag, not from the evolving default branch.
-5. Confirm release PRs are visible to release owner:
-   - release PR must be labeled `release`.
-   - release PR is auto-assigned to `RELEASE_OWNER` (default: `TheCookieLab`).
-   - a non-author user reviewer or team is requested when configured through `RELEASE_REVIEWERS` or `RELEASE_REVIEW_TEAMS`.
-   - if the release owner authored the PR and no fallback reviewer/team is configured, prepare-release emits a warning and the PR may require the documented admin or bypass merge path.
-6. While any labeled release PR is open, only that release PR can be merged.
-7. Open PRs will receive an automatic release-freeze notice comment while the freeze is active. The workflow removes that notice once no release PR remains open.
+代码和文档：
+1. 在 `CHANGELOG.md`下更新 `Unreleased`。
+2. 保持 README 版本引用的最新状态。
+3. 运行 `scripts/docs-integrity-check.sh`并在准备发布前解决故障。
+   - 此功能可验证权威文档的存在、链接的有效性、命令引用以及无需处理的用户可见条目文档。
+4. 确保可以生成清晰的发布说明（`release/<version>.md`）。 `CHANGELOG.md` 仅包含待发布的“未发布”部分。 将文件移动到版本化文件夹中，重置“未发布”字段，并更新 README 依赖项的版本。 README 徽章遵循最新发布的 GitHub 版本，并且准备工作不会对其造成任何影响，即使某个候选版本未能成功发布也是如此。 已版本化的注释不得被“准备”操作覆盖。 GitHub 发布版本从发布标签中读取文件版本，而不是从不断发展的默认分支中读取。
+5. 确认发布的待批准请求对发布所有者是可见的：
+   - 发布的 PR 必须标记为 `release`。
+   - 发布请求会被自动分配给 `RELEASE_OWNER`（默认：`TheCookieLab`）。
+   - 当通过 `RELEASE_REVIEWERS`或 `RELEASE_REVIEW_TEAMS`配置时，需要有一个非作者用户评审员或团队。
+   - 如果发布负责人是原始提交者，并且没有配置备用审核员/团队，则准备发布的流程会发出警告，该原始提交可能需要经过文档化的管理员审批或绕过合并流程。
+6. 任何已标记的发布补丁都处于开放状态，但只能合并该发布补丁。
+7. 在冻结期间，开放的公共修复请求将收到自动的冻结通知评论。一旦没有开放的公共修复请求，该工作流将移除该通知。
 
-Repository settings:
-1. Actions workflow permissions must allow write operations (dispatch, PR updates, tag push).
-2. Use merge-commit discipline for release PRs (no squash/rebase for those PRs).
-3. Add `Release Merge Freeze` as a required status check on `master` in branch protection.
+仓库设置：
+1. 操作工作流权限必须允许写入操作（派发、PR 更新、标签推送）。
+2. 在发布版本补丁时，应使用合并提交纪律（即不对这些版本补丁进行合并或重新基于版本操作）。
+3. 在分支保护中，将 `Release Merge Freeze`作为 `master`的必检状态。
 
-Secrets and variables:
-1. Required secrets for publish/snapshot must be configured.
-2. Scheduler-related variables must be set intentionally (especially `RELEASE_SCHEDULER_ENABLED`).
+秘钥和变量：
+1. 需要配置的用于发布/快照的所需密钥必须正确设置。
+2. 必须故意设置与调度器相关的变量（尤其是 `RELEASE_SCHEDULER_ENABLED`）。
 
 ---
 
-## 4. Production Runbook (PR Mode)
+## 4. 生产运行手册（PR 模式）
 
-1. Trigger **Prepare Release**
-- Via scheduler or manual `workflow_dispatch`.
-- Inputs: `releaseVersion` (optional if auto-detected), `nextVersion` (optional), `dryRun`, and `sourceSha` (optional for manual preparation; supplied by the scheduler).
-- Manual runs default `dryRun=true`. Set `dryRun=false` only for an intentional mutating run after reviewing a dry-run. Scheduled release automation dispatches prepare with explicit `dryRun=false`.
-- For scheduled production runs, inspect the scheduler's **Decision path and outcome** summary and the **Release handoff** audit line for the source SHA, version and `dry_run=false`. Preparation checks the assessed SHA against its checkout and current default branch before taking a release freeze. A stale candidate requires a fresh scheduler run.
-- If `nextVersion` is omitted and `releaseVersion` is a plain `X.Y.Z`, it is auto-generated as `<major>.<minor>.<patch+1>-SNAPSHOT` (for example `0.22.2` -> `0.22.3-SNAPSHOT`).
-- For RC/non-plain release versions, provide `nextVersion` explicitly.
-- Before the workflow commits the next snapshot version, it runs the Java-based `ta4jexamples.doc.RemovalReadyDeprecationScanner` against the release version and fails if any `@Deprecated(forRemoval = true)` symbols are due or overdue for removal. This read-only scan also runs in dry-run mode.
-- After the next snapshot version is known, it scans sources scheduled for that planned snapshot or any earlier removal version because ta4j versions may jump across major, minor, or patch positions. Non-dry-run runs then sync deduplicated GitHub cleanup issues, including reopening still-valid managed issues and closing stale managed issues for the same removal version; dry-runs only upload the scan report.
-- The workflow uploads release-gate and next-snapshot removal-ready deprecation report artifacts with grouped findings, symbols, lifecycle status, replacement hints when available, and synced issue links when issue sync runs.
-- The scanner JSON is the stable handoff contract for future automation: it includes `schemaVersion`, `automationNamespace`, grouped issue `planKind`, and per-symbol `trackingKey` fields so a later AI-driven planner can split work into one issue per deprecated item while remaining restart-safe by searching managed markers before mutation.
-- The workflow auto-labels the PR with `release`, assigns it to `RELEASE_OWNER` (default: `TheCookieLab`), and requests review from eligible `RELEASE_REVIEWERS` / `RELEASE_REVIEW_TEAMS` targets. If no reviewer list is configured, `RELEASE_OWNER` remains the default reviewer candidate only when that user did not author the PR. The PR author is always filtered from user reviewer requests because GitHub rejects self-review requests.
-- A self-authored release PR with no eligible fallback reviewer/team leaves a warning in the logs, summary, and audit artifact instead of failing the review request. Normal branch protection still requires one approving review, so configure a non-author reviewer/team to merge without an admin or bypass path.
-- In PR mode, the handoff is the release branch push plus release PR creation. Automatic mode keeps preparation, verification, promotion and the reusable publisher in one lifecycle concurrency group; standalone publishing uses the same group. A durable pending candidate prevents a new version bump while an earlier automatic release is unfinished.
-- Opening a release PR automatically triggers freeze notices on other open PRs.
+1. 触发 **准备发布**
+- 通过调度器或手动操作 `workflow_dispatch`。
+- 输入：`releaseVersion`（如果自动检测则可选）、`nextVersion`（可选）、`dryRun`，以及 `sourceSha`（手动准备时可选；由调度器提供）。
+- 手动运行默认设置为 `dryRun=true`。仅在审查了一次模拟运行后，才在需要故意进行变异运行的情况下设置 `dryRun=false`。计划发布的自动化任务需要明确指定 `dryRun=false`来进行准备。
+- 对于预定的生产运行，请检查调度器的**决策路径和结果**摘要以及**发布交接**审计行中的源 SHA、版本和 `dry_run=false`。准备工作包括将评估的 SHA 与其检查点以及当前默认分支进行比对，然后再进行发布冻结。如果候选方案已过期，则需要重新运行调度器。
+- 如果省略了 `nextVersion`，而 `releaseVersion`是一个普通的 `X.Y.Z`，那么它会自动生成为 `<major>.<minor>.<patch+1>-SNAPSHOT`（例如 `0.22.2` -> `0.22.3-SNAPSHOT`）。
+- 对于 RC/非普通发布版本，请明确提供 `nextVersion`。
+- 在工作流提交下一个快照版本之前，它会针对发布版本运行基于 Java 的 `ta4jexamples.doc.RemovalReadyDeprecationScanner`，如果任何 `@Deprecated(forRemoval = true)`符号需要删除或已逾期，则会导致失败。这种只读扫描也以干运行模式进行。
+- 在下一个快照版本已知之后，它会扫描计划在该快照或任何更早的移除版本中预定的源，因为 ta4j 版本可能会跨越主要、次要或补丁位置。 非 dry-run 运行则同步处理去重后的 GitHub 清理问题，包括重新打开仍然有效的管理问题，以及关闭与同一删除版本相关的过时管理问题；dry-run 仅上传扫描报告。
+- 该工作流会上传准备删除的发布门控和下一个快照移除报告文件，其中包含分组发现、符号、生命周期状态、可用时的替换提示，以及问题同步运行时同步的问题链接。
+- 扫描器 JSON 是未来自动化的稳定传输合约：它包括 `schemaVersion`、`automationNamespace`、分组问题 `planKind`以及每个符号的 `trackingKey`字段，这样后续的 AI 驱动规划器可以将工作分解为每个废弃项目一个问题，同时通过搜索管理的标记来避免突变时的重启问题。
+- 该工作流会自动为 PR 标注 `release`标签，将其分配给 `RELEASE_OWNER`（默认：`TheCookieLab`），并请求来自符合条件的 `RELEASE_REVIEWERS`/`RELEASE_REVIEW_TEAMS`目标的审核。 如果未配置评审者列表，那么 `RELEASE_OWNER`将仅作为默认评审者候选项，仅在该用户未提交 PR 时才会如此。 由于 GitHub 会拒绝自我审查请求，因此 PR 作者总是会从用户审查请求中筛选出来。
+- 如果自编发布的 PR 没有符合条件的审核人员或团队，系统会在日志、摘要和审计文档中留下警告，而不是拒绝审核请求。常规分支保护仍然需要一名批准审核人员，因此需要配置一个非自编审核人员/团队来执行合并操作，而无需通过管理员或绕过路径。
+- 在 PR 模式下，切换操作包括发布分支推送和创建发布请求。自动模式将准备、验证、推广和可重复使用的发布者整合在一个生命周期并发组中；独立发布也使用相同的组。一个持久的待定候选对象可以防止新版本的发布，同时允许在自动发布未完成时继续处理。
+- 打开一个版本补丁会自动触发其他未关闭的版本补丁的冻结通知。
 
-2. Review generated release PR
-- Confirm release commit + next snapshot commit are present.
-- Confirm release notes file exists (`release/<version>.md`).
-- Confirm docs delta is complete for changed APIs/examples (README/wiki/examples index/changelog consistency).
-- Confirm canonical documentation artifacts are present and linked (`Home`, `Getting-started`, journey/runbook/checklist/troubleshooting, decision matrix, migration map, expected outputs, performance characterization).
-- If a release PR is open, wait for it to merge before merging any non-release PRs to `master`.
+2. 审核生成的发布请求
+- 已确认发布提交以及下一个快照提交的存在。
+- 确认发布说明文件存在 (`release/<version>.md`)。
+- 确认文档的 delta 已为更改的 API/示例完成，以确保 README/wiki/示例索引/变更日志的一致性。
+- 确认存在规范文档产物，并且已进行关联（`Home`、`Getting-started`、旅程/运行手册/检查清单/故障排除、决策矩阵、迁移地图、预期输出、性能特征）。
+- 如果一个发布版本的补档（PR）处于开放状态，请等待其合并完成后，再合并其他非发布版本的补档到 `master`中。
 
-3. Merge release PR to `master`
-- Use a **merge commit**.
-- Do not squash/rebase release PRs.
-- This merge is allowed because the `Release Merge Freeze` check allows only release PRs to merge during freeze.
-- The same human merge pushes the next `-SNAPSHOT` commit to `master`, immediately starting `snapshot.yml`. Snapshot concurrency queues later master pushes instead of cancelling an active multi-module deployment.
+3. 将发布合并请求合并到 `master`中。
+- 使用**合并提交**。
+- 不要压缩/重新基元化发布的补丁。
+- 此合并是允许的，因为 `Release Merge Freeze`检查仅允许在冻结期间发布合并请求。
+- 相同的人类合并操作将下一个 `-SNAPSHOT`提交推送到 `master`，并立即开始 `snapshot.yml`。快照并发队列稍后由主节点推送，而不是取消正在进行的多模块部署。
 
-4. Observe **Publish Release**
-- Workflow validates release metadata and ancestry.
-- Creates annotated tag.
-- Deploys to Maven Central.
-- Pushes tag only after successful deploy.
-- Verifies pushed tag points to expected release commit and is reachable from default branch.
+4. 观察 **发布发布**
+- 工作流会验证发布的元数据及其父级结构。
+- 创建带注释的标签。
+- 部署至 Maven 中央仓库。
+- 仅在部署成功后才推送标签。
+- 验证将标签推送到预期的发布提交上，并且可以从默认分支访问。
 
-5. Observe post-publish workflows
-- The `snapshot.yml` run started by the release PR merge should deploy the next snapshot, then retry an isolated Maven Dependency Plugin `3.11.0` consumer every 15 seconds for at most five minutes. Each attempt fetches cache-busted artifact metadata directly from the snapshot repository, resolves the resulting immutable parent/core/examples timestamped coordinates, and compares the core/examples JAR checksums with the publisher workspace. This avoids stale CDN `-SNAPSHOT` metadata causing a false verification failure.
-- `github-release.yml` should run from tag push.
-- `release-health.yml` may first report snapshot publication as pending during the async handoff, then should report `OK` after it retrieves the exact timestamped core POM/JAR. Top-level `<latest>` is informational only.
+5. 观察发布后的工作流
+- 由发布补丁合并启动的 `snapshot.yml`任务应部署下一个快照，然后每 15 秒重试一个独立的 Maven 依赖插件 `3.11.0`消费者，持续时间最长为五分钟。 每次尝试都会直接从快照仓库中获取绕过缓存的构建产物元数据，解析由此产生的不可更改的父级/示例时间戳坐标，并将核心/示例的 JAR 校验和与发布者工作区进行比较。 这避免了因旧的 CDN `-SNAPSHOT`元数据导致的错误验证失败。
+- `github-release.yml` 应从标签推送中运行。
+- `release-health.yml`可能会在异步切换期间先报告快照的发布情况，然后在其获取精确的标记时间戳的核心 POM/JAR 后报告 `OK`。顶级 `<latest>`仅用于提供信息。
 
-### 4.1 Optional native provider publication scope
+### 4.1 可选的原生提供程序发布范围
 
-`ta4j-acceleration` is an optional dependency for applications, not a separate release or deployment owner. It is versioned with core and participates in the existing reactor:
+`ta4j-acceleration`是应用程序中的一个可选依赖项，并非独立的发布或部署主体。它与核心版本一起进行版本控制，并参与现有的反应器系统。
 
-- `publish-release.yml` uses `-Pproduction-release` to publish the provider's ordinary main, sources, and Javadoc artifacts alongside the other modules. The strict release manifest requires these three provider JARs whenever the selected checkout declares the module in its root reactor: 10 JARs total, including the core tests JAR.
-- `github-release.yml` consumes the same exact manifest. Its workflow-support helper reads the selected release checkout's root POM, so a historical tag without the provider module still expects the original 7 JARs; stray provider outputs do not opt a module into publication.
-- New standard `ta4j-*` reactor modules automatically require their main, sources, and Javadoc JARs. Nonstandard packaging and extra classifiers require an explicit release contract. The independently versioned [ta4j-cli](https://github.com/ta4j/ta4j-cli) is not a reactor module and maintains its own releases.
-- `snapshot.yml` uses `-Psign-snapshots` to publish the provider's ordinary main and sources artifacts through the same deployment. Javadoc attachment is part of `production-release`, not the existing snapshot profile.
-- The exact external snapshot-consumption gate remains parent, core, and examples. Its `mavenConsumable=true` result is not proof that an optional provider or a native classifier was externally resolved, executed, or qualified.
+- `publish-release.yml`使用 `-Pproduction-release`来发布提供程序的普通主文件、源文件和 Javadoc 文档，以及与其他模块一起发布的文件。严格的发布清单要求，每当选定的检查点在其根反应器声明该模块时，必须提供这三个提供程序的 JAR 文件：总共 10 个 JAR 文件，包括核心测试 JAR 文件。
+- `github-release.yml` 消耗完全相同的清单。其支持工作流辅助工具会读取选定的发布检查中的根 POM 文件，因此，即使没有提供程序模块的历史标签，仍然期望保留原始的 7 个 JAR 文件；不提供程序的输出不会将模块标记为可发布。
+- 新的标准 `ta4j-*`Maven 反应器模块自动要求包含其主要文件、源文件以及 Javadoc JAR 文件。非标准包装和额外的分类器需要明确的发布合同。独立版本化的[ta4j-cli](https://github.com/ta4j/ta4j-cli)不是反应堆模块，它有自己的发布流程。
+- `snapshot.yml`使用 `-Psign-snapshots`通过相同的部署来发布提供者的普通主文件和源文件。Javadoc 附件是 `production-release`的一部分，而不是现有的快照配置文件。
+- 确切的外部快照消费门仍然保持原样，包括父级、核心部分以及示例。其 `mavenConsumable=true`结果并不能证明可选的提供者或原生分类器在外部得到了解析、执行或验证。
 
-The five native classifiers are **source-built/local-install artifacts**, not currently published release or snapshot coordinates:
+五个原生分类器是**源构建/本地安装的产物**，目前尚未发布发布版本或快照坐标：
 
-| Classifier / Maven profile | Source-build prerequisites beyond the repository's JDK |
+| 分类器 / Maven 配置文件 | 除了仓库的 JDK 之外，还有源构建的先决条件。 |
 | --- | --- |
-| `metal-macos-aarch64` | Apple-silicon macOS and Xcode Command Line Tools (`xcrun clang`, Foundation, Metal) |
-| `cuda-linux-x86_64` | Linux x86-64, CMake 3.28+, CUDA Toolkit 13.3+, compatible C++20/CUDA toolchain |
-| `cuda-windows-x86_64` | Windows x86-64, CMake 3.28+, CUDA Toolkit 13.3+, compatible C++20/CUDA toolchain |
-| `opencl-linux-x86_64` | Linux x86-64, CMake 3.28+, C11 compiler, OpenCL headers and loader |
-| `opencl-linux-aarch64` | Linux aarch64, CMake 3.28+, C11 compiler, OpenCL headers and loader |
+| `metal-macos-aarch64` | Apple-Silicon macOS 和 Xcode 命令行工具（`xcrun clang`、Foundation、Metal） |
+| `cuda-linux-x86_64` | Linux x86-64，CMake 3.28+，CUDA Toolkit 13.3+，兼容C++20/CUDA 工具链 |
+| `cuda-windows-x86_64` | Windows x86-64 系统，使用 CMake 3.28+版本，CUDA Toolkit 13.3+版本，兼容C++20/CUDA 工具链。 |
+| `opencl-linux-x86_64` | Linux x86-64，CMake 3.28+，C11 编译器，OpenCL 头文件及加载器 |
+| `opencl-linux-aarch64` | Linux aarch64 系统，使用 CMake 3.28+和C11 编译器，OpenCL 头文件和加载器。 |
 
-From a checkout matching the application's ta4j version, build and install only the profile for that host. For Apple silicon:
+从与应用程序的 ta4j 版本匹配的结账选项中，仅为该主机构建并安装相应的配置文件。适用于 Apple 硅器件：
 
 ```bash
 ./mvnw -pl ta4j-acceleration -am install -Pmetal-macos-aarch64
 ```
 
-Then add the [matching classifier dependency](README.md#optional-native-acceleration) at that same version. Substitute one of the other profiles on its matching platform. `package` alone creates the classifier under `target`; it does not make that dependency resolvable from another application's local Maven repository. The thin classifier contains provider classes and its matching native resource, never core or third-party dependencies. The unclassified provider JAR contains no bundled native library.
+然后在同一个版本中添加[matching classifier dependency](README.md#optional-native-acceleration)。 在相应的平台上替换其他配置文件。 `package`单独创建了 `target`下的分类器；它无法将这种依赖关系从另一个应用程序的本地 Maven 仓库中分离出来。 该细分类器包含提供程序类及其对应的原生资源，不包括核心或第三方依赖项。 未分类的提供商 JAR 文件不包含捆绑的本地库。
 
-No release/snapshot job activates these native profiles or collects SDK-built binaries. Strict release manifests reject unexpected direct target JARs, including local classifier builds; use a clean publication checkout rather than treating those files as release assets. A successful source build is not CUDA/OpenCL/Metal hardware or performance qualification: runtime drivers, devices, workload eligibility, and the provider's conservative checks remain separate requirements.
+没有发布/快照作业激活这些原生配置或收集由 SDK 构建的二进制文件。 严格的发布清单拒绝了意外的直接目标 JAR 文件，包括本地分类器构建文件；采用干净的发布检查流程，而不是将这些文件视为发布资产。 成功的源代码构建并非 CUDA/OpenCL/Metal 硬件或性能验证：运行时驱动程序、设备、工作负载适用性以及提供商的严格检查仍然是独立的要求。
 
-The shipped workload qualification table is intentionally empty. Applications using `-Dta4j.acceleration.enabled=auto` therefore remain scalar even when a native classifier is installed and approximate execution is allowed. Before shipping a qualified row, record its source revision, workload shapes, and cold/warm total native-versus-scalar timings on the same host. Direct provider-SPI execution is kernel qualification evidence only: it bypasses automatic selection/fallback and does not establish automatic forecast acceleration or qualification of other platforms.
+附带的工作负载资格表是故意留空的。 因此，使用 `-Dta4j.acceleration.enabled=auto`的应用程序即使在安装了原生分类器并且允许近似执行的情况下，仍然保持标量状态。 在交付合格的行之前，记录其源修订版本、工作负载形态，以及同一主机上冷/暖的合计时间，包括与标量相比的对比时间。 直接提供商-SPI 执行仅提供核心资格证明：它绕过了自动选择/回退机制，并且不建立自动预测加速或其他平台的资格认证。
 
-
----
-
-## 5. Dry-Run Runbook
-
-Manual release workflows are inspection-first. `release-scheduler.yml`, `prepare-release.yml`, `publish-release.yml`, `github-release.yml`, `snapshot.yml`, and `release-health.yml` all default manual `workflow_dispatch` runs to `dryRun=true`.
-
-Operator flow:
-1. Run the workflow manually and leave `dryRun=true`.
-2. Inspect the computed values in the workflow summary and audit artifacts: release version, next snapshot, tag, publish target, snapshot version, and planned mutation steps.
-3. If the computed values are correct and mutation is intended, rerun the same workflow with `dryRun=false`.
-4. If no manual mutation is needed, let the official scheduled, push, merge, tag-push, or workflow-run trigger continue; those paths normalize to `dryRun=false`.
-
-Prepare dry-runs may leave `releaseVersion` and `nextVersion` blank where auto-detection is supported. Publish dry-runs require `releaseVersion`; `releaseCommit` remains optional and can be auto-detected.
-
-Expected behavior:
-- dry-run can warn about missing deploy secrets/resources.
-- no managed cleanup issue sync, release PR creation, branch push, tag push, Maven Central deployment, GitHub Release creation, snapshot deployment, or discussion/comment mutation.
-- prepare dry-runs still run push capability probes with `git push --dry-run`.
-- prepare dry-runs run deprecation scans and upload report artifacts, but skip managed GitHub cleanup issue sync. If the release-ready gate finds due or overdue removals, the dry-run fails after the reports are available.
-- publish dry-runs run the same metadata, ancestry, release-candidate, and artifact manifest checks without deploying. If the release tag already exists, the dry-run records a warning and continues so historical release validation remains possible.
-- GitHub Release dry-runs build and validate the exact release artifact manifest from the selected tag while using workflow support files from the workflow commit.
-- Release-candidate checks use the canonical `--validate-only` gate and its non-demo test-tag policy, including integration and slow tests. Formatter/license repairs are rejected, not applied.
-- workflows upload audit artifacts such as release dossiers, decisions, manifests, logs, and tag-resolution files so failures can be diagnosed from the exact phase that produced them.
-- `release-scheduler.yml` records deterministic eligibility reasons, evidence coverage, the validated assessment, the version plan and the final stage outcomes as separate artifacts. Production changes receive priority in bounded diff excerpts; API and Javadoc signals are extracted before diff sampling. Codex can inspect the exact candidate checkout when the excerpts are incomplete.
-- The scheduler keeps its weekly Monday cron and 14-day cadence guard anchored at `2026-06-29`. Scheduled runs outside that window skip assessment, handoff and discussion updates. Due runs also require successful CI for the exact candidate, a usable release baseline, a snapshot POM, binary changes and no conflicting release lifecycle state.
-- A missing, failed, malformed or unsupported assessment cannot dispatch preparation. A release recommendation must identify the assessed commit, provide evidence and have no unresolved blockers or missing evidence. A justified deferral and insufficient evidence remain distinct outcomes. Review the named failing stage before starting another billed run; the workflow does not substitute a fallback release decision.
 
 ---
 
-## 6. Workflow Map (Trigger + Responsibility)
+## 5. Dry-Run 运行手册
 
-| Workflow | Trigger(s) | Primary responsibility | Critical guardrails |
+手动发布流程以检查为先。`release-scheduler.yml`、`prepare-release.yml`、`publish-release.yml`、`github-release.yml`、`snapshot.yml`和 `release-health.yml`都默认为手动 `workflow_dispatch`运行至 `dryRun=true`。
+
+操作流程：
+1. 手动运行工作流，并保留 `dryRun=true`。
+2. 在工作流摘要和审计产物中检查计算出的数值：发布版本、下一个快照点、标签、发布目标、快照版本以及计划中的变更步骤。
+3. 如果计算出的数值是正确的，并且确实打算进行突变操作，请使用 `dryRun=false`重新执行相同的工作流。
+4. 如果不需要手动修改，就让官方的计划任务、推送、合并、标签推送或工作流运行触发器继续运行；这些路径将正常化为 `dryRun=false`。
+
+准备干运行可能使 `releaseVersion`和 `nextVersion`为空，在支持自动检测的情况下。发布干运行需要 `releaseVersion`；`releaseCommit`仍然是可选的，并且可以通过自动检测来设置。
+
+预期行为：
+- 干运行可以提示缺少的部署密钥或资源。
+- 没有管理的清理问题同步，发布补丁创建，分支推送，标签推送，Maven 中央部署，GitHub 发布创建，快照部署，或者讨论/评论的修改。
+- 准备用于干运行的数据，同时运行具有 `git push --dry-run`功能的探测功能。
+- 准备干运行、运行淘汰扫描并上传报告文件，但跳过管理的 GitHub 清理问题同步。如果发布准备阶段发现需要删除的过时或逾期内容，则在报告可用后干运行将失败。
+- 发布测试版时，会执行相同的元数据、 ancestry、 发布候选版本以及产物清单检查，但不进行实际部署。如果发布标签已存在，测试版记录一条警告，并继续后续的历史发布验证工作。
+- GitHub 发布失败：构建并验证所选标签的确切发布产物清单，同时使用来自工作流提交的工作流支持文件。
+- 发布候选者检查使用规范的 `--validate-only`门控及其非演示测试标签策略，包括集成和慢速测试。格式器/许可证修复被拒绝，未应用。
+- 工作流上传审计文件，如发布目录、决策、清单、日志和标签解析文件，以便从产生这些文件的确切阶段诊断故障。
+- `release-scheduler.yml`记录了确定性资格原因、证据覆盖范围、已验证的评估、版本计划以及最终阶段的结果，这些作为独立的文件。生产变更在有限差异摘录中享有优先权；在差异采样之前，会提取 API 和 Javadoc 的标识。当摘录不完整时，Codex 可以检查确切的候选检查点。
+- 调度器将其每周一日的定时任务和 14 天的任务周期固定在 `2026-06-29`上。在该时间窗口之外的计划运行将被忽略，不进行评估、交接或讨论更新。此外，有效的运行还需要对确切的候选对象、可用的发布基线、快照 POM、二进制变更以及无冲突的发布生命周期状态进行确认。
+- 缺失、失败、格式不正确或不受支持的评估无法执行准备操作。 发布建议必须明确所评估的提交内容，提供证据，并且没有未解决的阻塞点或缺失的证据。 合理的延迟和不足的证据仍然是不同的结果。 在开始下一个计费运行之前，请先审查已命名的失败阶段；工作流不会替代备用发布决策。
+
+---
+
+## 6. 工作流图（触发机制 + 责任分配）
+
+| 工作流 | 触发器 | 主要责任 | 关键警戒线 |
 |---|---|---|---|
-| `release-scheduler.yml` | schedule, manual | decide whether/how to release through named eligibility, context, assessment, policy, handoff and outcome jobs | manual runs default dry-run; biweekly cadence; exact-commit CI and lifecycle checks; strict assessment policy, monotonic version and tag checks; source SHA rechecked at handoff |
-| `reusable-release-assessment.yml` | reusable call from scheduler | assess frozen evidence with Codex and optionally compare Luna 6 Decisions | official action and SDK; read-only assessment; schema and source validation; optional comparison has no release authority |
-| `prepare-release.yml` | manual (or scheduler dispatch) | prepare PR or verify/promote/publish an automatic branch candidate | manual runs default dry-run; scheduler passes `dryRun` and `sourceSha`; stale assessment rejected before freeze; docs-integrity checks, version validation, metadata validation, dry-run push capability probes |
-| `publish-release.yml` | merged release PR close, manual, reusable call after promotion | release-candidate verification + tag + Maven Central deploy + release summary; manual recovery also dispatches snapshot | manual runs default dry-run; merged release PRs normalize to production and rely on the existing master-push snapshot run; merge discipline + ancestry checks, artifact manifest checks, post-push tag integrity/reachability checks |
-| `release-health.yml` | push to `master`, publish workflow completion, snapshot workflow completion, schedule, manual | detect drift in release state | manual runs default dry-run; non-manual triggers normalize to production; fails on tag reachability drift, snapshot version drift, missing exact snapshot POM/JAR once publication is authoritative, missing notes, stale release PRs |
-| `github-release.yml` | semver-like tag push, manual | GitHub release publication | manual runs default dry-run; tag pushes normalize to production; semver tag validation, exact artifact manifest using current workflow support files |
-| `snapshot.yml` | push to `master`, manual/recovery dispatch | publish and externally consume snapshots | manual runs default dry-run; master pushes normalize to production; publications queue rather than cancel; a non-dry-run succeeds only after exact isolated Maven resolution and checksum verification |
+| `release-scheduler.yml` | 日程安排，手动操作 | 通过命名的资格、上下文、评估、政策、交接和结果任务来决定如何发布。 | 手动运行默认处于干运行状态；每两周进行一次检查；进行精确的提交检查以及生命周期检查；严格的评估政策，单调版本和标签检查；在交接时重新检查源代码的 SHA 值。 |
+| `reusable-release-assessment.yml` | 调度器中的可重用调用 | 使用 Codex 评估冻结证据，并可选地进行 Luna 6 决策的对比。 | 官方行动和软件开发工具包；只读评估；模式与源代码的验证；可选的比较没有发布权限 |
+| `prepare-release.yml` | 手动（或调度器派发） | 需要准备 PR 或验证/推广/发布一个自动分支候选。 | 手动运行默认处于干运行状态；调度器传递 `dryRun`和 `sourceSha`；在冻结前拒绝过期的评估；文档完整性检查、版本验证、元数据验证、干运行推送功能测试 |
+| `publish-release.yml` | 在推广后，关闭手动调用，可重用。 | 发布候选验证 + 标签标记 + Maven 中央部署 + 发布总结；手动恢复也会生成快照 | 手动运行默认采用干运行模式；合并的版本提交已规范为生产环境，并依赖于现有的主推送快照运行方式；合并了纪律要求、祖先检查、产物清单检查以及推送后标签的完整性/可达性检查。 |
+| `release-health.yml` | 推送到 `master`，发布工作流完成，快照工作流完成，安排，手动 | 检测发布状态的漂移。 | 手动运行默认处于干运行状态；非手动触发事件将正常转换为生产环境；在标签可达性漂移、快照版本漂移、发布后未能获得精确的快照 POM/JAR、缺少注释、过期的版本提交等问题上会出现故障。 |
+| `github-release.yml` | 类似 semver 的标签推送，手动操作 | GitHub 发布说明 | 手动运行默认处于干运行状态；标签推送已正常化为生产环境；版本标签验证，使用当前工作流支持的文件进行确切的产物清单生成。 |
+| `snapshot.yml` | 推至 `master`，手动/恢复派送 | 发布并对外提供快照 | 手动运行默认处于干运行状态；主程序将正常化操作推送到生产环境；发布任务被排入队列而非取消；非干运行状态下的操作只有在经过精确的 Maven 解析和校验和验证后才会成功 |
 
-Tag metrics used by release automation:
-- `latest tag`: newest release tag by tag creation date, preferring bare numeric tags before `v`-prefixed tags.
-- `last reachable tag`: newest release tag merged into `master`; `release-scheduler.yml` uses this as its diff and version baseline.
-- `last first-parent tag`: nearest release tag visible on `master`'s first-parent chain; informational only for diagnosing merge topology.
-- `latest tag reachable`: whether the newest release tag is an ancestor of `master`.
+用于版本自动化的标签指标：
+- `latest tag`：按照标签创建日期排序的最新版本标签，优先使用无前缀的数字标签，而非以 `v`开头的标签。
+- `last reachable tag`：最新发布标签已合并到 `master`中；`release-scheduler.yml`将其作为差异和版本基线。
+- `last first-parent tag`：在 `master`的父链上可见的最近版本标签；仅用于诊断合并拓扑结构，属于信息性内容。
+- `latest tag reachable`：最新发布标签是否是 `master`的祖先。
 
 ---
 
-## 7. Verification Checklist (Post-Release)
+## 7. 验证检查表（发布后）
 
-1. `prepare-release.yml` and `publish-release.yml` succeeded.
-2. Tag exists for released version.
-3. Tag reachability from `master` is true.
-4. Maven Central release artifacts are retrievable.
-5. GitHub release exists with expected notes/artifacts.
-6. Release-ready deprecation gate report exists for the released version and did not find due or overdue removals.
-7. Removal-ready deprecation report artifact exists for the new snapshot version, due or overdue removal versions were included, and any matching cleanup issues were created, refreshed, reopened, or closed as stale successfully.
-8. The `snapshot.yml` run started by the human release-PR merge succeeded for the next `-SNAPSHOT` version, with `snapshot-consumption.json` showing `mavenConsumable=true` and matching publisher/resolved checksums.
-9. `master` is on next `-SNAPSHOT` version.
-10. `release-health.yml` reports no drift and the same resolved timestamped snapshot coordinate after `snapshot.yml` completes.
+1. `prepare-release.yml`和 `publish-release.yml`成功了。
+2. 标签存在于已发布的版本中。
+3. `master`的标签可达性为 true。
+4. Maven Central 发布的产物是可以检索到的。
+5. GitHub 版本已发布，附带预期的注释/痕迹。
+6. 已发布的版本存在弃用门报告，但由于未发现或逾期未删除的相关内容，因此未生成报告。
+7. 针对新快照版本，存在已准备移除的弃用报告产物。已过时或 overdue 的版本已被包含，并且任何相关的清理问题都已被成功创建、刷新、重新打开或关闭为陈旧问题。
+8. `snapshot.yml`版本的启动是由人类发布-PR 合并实现的，这一成果在下一个 `-SNAPSHOT`版本中得到了延续，而 `snapshot-consumption.json`版本则展示了 `mavenConsumable=true`，并且 publisher/resolved 校验和也保持一致。
+9. `master`在下一个 `-SNAPSHOT`版本中可用。
+10. `release-health.yml`报告没有漂移，并且在 `snapshot.yml`完成之后，解析的时间标记快照坐标保持不变。
 
-Quick checks:
+快速检查：
 ```bash
 git fetch origin --tags
 VERSION=0.22.3
@@ -251,219 +251,219 @@ git merge-base --is-ancestor "${VERSION}" origin/master && echo "reachable"
 
 ---
 
-## 8. Troubleshooting
+## 8. 故障排除
 
-### 8.1 Publish succeeded, Health failed
+### 8.1 发布成功，健康方面失败
 
-Is this possible?
-- Yes. `publish-release.yml` and `release-health.yml` are separate workflows.
+这可能吗？
+- 是的。`publish-release.yml`和 `release-health.yml`是独立的工作流。
 
-What should fail earlier now?
-- If the just-pushed tag is wrong/unreachable, publish should fail first due to post-push tag checks.
+现在哪些内容应该更早失败？
+- 如果刚刚推送的标签有误或无法访问，由于推送后标签检查的存在，发布应该首先失败。
 
-Why health can still fail afterward:
-- `pom.xml` snapshot not ahead of latest tag.
-- current snapshot version is missing from the Maven snapshot repository after snapshot publication becomes authoritative.
-- missing `release/<version>.md` for latest tag.
-- stale release PRs.
-- existing repository drift not introduced by this publish run.
+为什么健康状况在之后仍可能出现问题：
+- `pom.xml`快照未超过最新标签。
+- 在 Maven 快照仓库中缺少当前快照版本，因为快照发布后成为权威版本。
+- 缺少最新的标签中的 `release/<version>.md`。
+- 未处理的发布请求。
+- 本次发布过程中未引入现有仓库的偏移。
 
-Why a large `last first-parent tag` gap can still be healthy:
-- release PRs merge back to `master` with merge commits, so the tagged release commit often lives on the merge's second parent rather than the first-parent spine.
-- `release-health.yml` only fails when the newest release tag is not reachable from `master`; a lagging first-parent tag is diagnostic context, not drift by itself.
+为什么较大的 `last first-parent tag`缺口仍然可能是健康的：
+- 发布版本合并回 `master`时，合并提交会保留在合并的第二个父级上，而不是第一个父级上。因此，带有标签的发布提交通常位于合并的第二个父级上。
+- `release-health.yml`仅在从 `master`无法访问到最新的发布标签时才会出现错误；滞后的一级父标签是诊断上下文，而不是单纯的漂移。
 
-Remediation playbook:
-1. Open the failed `release-health.yml` run and read `Drift reasons`.
-2. Apply targeted fix:
-   - `latest tag not reachable from <branch>`: make tagged commit reachable from `master` (typically a reachability merge commit; avoid retagging published releases).
-   - `pom.xml snapshot version not ahead of latest tag`: bump `master` to next `-SNAPSHOT`.
-   - `current snapshot version POM/JAR not consumable from Maven snapshot repository`: inspect `snapshot-consumption.json` and `snapshot-consumption.log`, fix deployment or propagation failures, and rerun health after an isolated Maven consumer resolves the exact artifacts.
-   - `missing release notes for latest tag`: add `release/<version>.md`.
-   - `stale release PRs detected`: merge or close stale release PRs.
-3. Re-run health via `workflow_dispatch`.
-4. If Maven deploy already succeeded, treat this as repo-state remediation, not republish.
+修复方案：
+1. 打开失败的 `release-health.yml`运行，并阅读 `Drift reasons`。
+2. 应用针对性修复：
+   - `latest tag not reachable from <branch>`: 使标记过的提交能够从 `master`中访问（通常是一个可访问性合并提交；避免对已发布的版本进行重新标记）。
+   - `pom.xml snapshot version not ahead of latest tag`: 将 `master`推进到下一个 `-SNAPSHOT`。
+   - `current snapshot version POM/JAR not consumable from Maven snapshot repository`：检查 `snapshot-consumption.json`和 `snapshot-consumption.log`，修复部署或传播失败的问题，并在一个独立的 Maven 消费者解决了确切的产物后，重新运行健康检查。
+   - `missing release notes for latest tag`: 添加 `release/<version>.md`。
+   - `stale release PRs detected`: 合并或关闭过期的版本提交。
+3. 通过 `workflow_dispatch`重新运行健康检查。
+4. 如果 Maven 部署已经成功，请将此视为仓库状态修复，无需重新发布。
 
-### 8.2 Release PR waiting for merge
+### 8.2 等待合并的发布请求
 
-- Ensure required checks pass.
-- Ensure required maintainer approval exists.
-- Merge with merge commit.
-- If the release owner authored the PR, confirm `RELEASE_REVIEWERS` or `RELEASE_REVIEW_TEAMS` names a non-author reviewer/team. Without one, branch protection can still require an admin or bypass merge even though `prepare-release.yml` no longer fails while requesting review.
+- 确保必要的检查通过。
+- 确保存在所需的维护者批准。
+- 与合并提交合并。
+- 如果发布者撰写了该补丁，请确认 `RELEASE_REVIEWERS`或 `RELEASE_REVIEW_TEAMS`名称中未包含评审员/团队的名称。如果没有，分支保护仍可能需要管理员或绕过合并，尽管 `prepare-release.yml`在请求评审时不再出现错误。
 
-### 8.3 Tag exists error
+### 8.3 标签存在错误
 
-- Version already tagged.
-- Use a new version unless you have an explicit rollback/recovery plan.
+- 版本已标记。
+- 除非有明确的回滚/恢复计划，否则应使用新版本。
 
-### 8.4 Release notes missing
+### 8.4 版本说明缺失
 
-- Ensure `release/<version>.md` exists in the release commit.
+- 确保 `release/<version>.md`存在于发布提交中。
 
-### 8.5 Automatic candidate failure or branch drift
+### 8.5 自动候选失败或分支偏移
 
-- A verification failure leaves master, tags and Maven release publication untouched. The candidate and `release-pending/<version>` remain for diagnosis. Receipt digests are exported by successful jobs; immutable Actions artifacts retain the logs, manifests and receipts for 30 days.
-- If B or the candidate changes, receipts are invalid. Promotion fails closed; there is no automatic history replacement or rollback. The durable automatic freeze blocks ordinary merges. If an already in-flight merge or the existing bypass advances master, retain the freeze until the outcome is reconciled, then prepare and fully validate a fresh candidate.
-- Before promotion, do not rerun prepare over an existing candidate: the durable pending guard intentionally blocks another version preparation, and a new run/attempt invalidates old receipts. Inspect master, candidate, validation reports and publication journals and prove that neither promotion nor publication occurred. To abandon that candidate, a maintainer removes only its exact candidate and pending refs using explicit expected-S leases. If a freeze remains, also consume only this run's preparation marker at expected B or its version marker at expected S with an exact lease; never remove another release's marker. Run the Release Merge Freeze reconciliation workflow to clear only obsolete status overlays, then fix any source failure through the ordinary PR process and start fresh B/R/S with complete validation. Do not delete publication journal refs as part of candidate cleanup. If the outcome is uncertain, keep the freeze and investigate instead.
-- After promotion, resume the failed publication of the **same R** (rerun the failed publication job or manually dispatch `publish-release.yml` with that version/R). Do not rerun prepare to manufacture a second version bump. Never roll master back.
+- 验证失败导致主文件、标签和 Maven 发布未受影响。候选文件和 `release-pending/<version>`仍用于诊断。成功完成的作业会导出收据摘要；不可更改的 Action 产物会保留日志、清单和收据长达 30 天。
+- 如果B 或候选者发生变化，则收据无效。促销活动将终止；不会自动进行历史记录替换或回退。持久的自动冻结功能可以阻止普通的合并。如果正在进行中的合并或现有的旁路推进主节点，请保留冻结功能，直到结果得到协调，然后准备并完全验证新的候选者。
+- 在晋升之前，不要重新对现有候选人进行准备：持久的待处理保护机制故意阻止了另一个版本的准备工作，而新的尝试会使旧的记录失效。 检查主报告、候选报告、验证报告以及发表期刊，证明既没有发生晋升行为，也没有发生发表行为。 要放弃那个候选人，维护者只会移除其确切的候选人和待处理的引用，同时使用明确的预期-S 租约。 如果冻结状态仍然存在，也只应消耗本次准备的标记物，位于预期的B 点或其版本标记物位于预期的S 点，并且具有精确的租赁期限；切勿移除其他版本的标记物。 运行发布合并冻结协调工作流，以清除仅过时的状态覆盖层，然后通过常规的 PR 流程解决任何源故障，并重新开始B/R/S 流程，同时进行完整的验证。 不要删除作为候选清理的一部分的出版日志引用。 如果结果不确定，请保持冻结状态，并进行调查。
+- 在推广之后，重新执行失败的**相同R**发布操作（即重新运行失败的发布任务或手动派遣 `publish-release.yml`使用那个版本/R）。不要重新运行，因为会生成第二个版本。切勿将主程序回滚。
 
-### 8.6 Publication checkpoints and partial success
+### 8.6 发布检查点及部分成功
 
-Before the first Maven upload, the publisher creates `release-publishing/<version>` pointing at R. Only a successful Maven `deploy` (configured to wait until published) creates `release-published/<version>`, also at R, before the tag is pushed.
+在第一次使用 Maven 上传之前，发布者会创建一个指向R 的 `release-publishing/<version>`。只有当 Maven 的 `deploy`（配置为在发布前等待）成功完成后，才会创建指向R 的 `release-published/<version>`，并且在标签推送之前完成这一过程。
 
-- No checkpoint: publication may start after all validation gates pass.
-- Both checkpoints at R: skip Maven deploy and finish/verify the tag and downstream handoff. This covers a successful deploy followed by a tag-push failure. An existing matching tag is accepted only with this completed checkpoint; a mismatched tag fails.
-- Start checkpoint without completion: deployment may be partial or complete. Stop for operator reconciliation; never blindly redeploy. Inspect the Central deployment and published coordinates, including the run's manifest and deploy log. After confirming full publication, a maintainer can record the completion ref at the same R and resume. If Central definitively accepted no upload, a maintainer can remove the start ref with an explicit expected-R lease and retry the same R. Do not remove it based only on a missing/eventually-consistent Central search result.
-- Conflicting checkpoint SHAs: fail closed and investigate.
+- 没有检查点：在所有验证关口通过之后，发布工作可以开始。
+- 在R 点有两个检查点：跳过 Maven 部署，并完成/验证标签和下游的移交。这涵盖了成功的部署之后出现标签推送失败的情况。只有当这个检查点完成之后，才会接受现有的匹配标签；如果标签不匹配，则失败。
+- 未完成的开始检查点：部署可能是部分或完整的。 在操作员对账时停止操作；切勿盲目重新部署。 检查中央部署和已发布的坐标，包括运行的清单和部署日志。 在确认全文发布后，维护者可以在相同的R 值下记录完成参考，并继续工作。 如果中央明确拒绝接受上传，维护者可以使用明确的预期R 租约来移除起始引用，并重新尝试相同的R。 不要仅基于缺失/最终一致的中央搜索结果就将其移除。
+- 冲突的检查点 SHAs：已关闭并正在调查。
 
-The checkpoint refs are an operational journal, not evidence that deployed bytes equal candidate bytes. The publisher rebuilds from exact R; it repeats the canonical build, release-ready deprecation gate, tracked-tree cleanliness, strict production artifact/Maven metadata inventory and Javadoc baseline before credentials are installed. The deployment then rebuilds again. Hash manifests provide audit evidence, **not byte-for-byte promotion of the preverified JARs**. Signing and external Maven publishing are not atomic with Git refs; a failure between upload and recording completion remains deliberately ambiguous.
+检查点引用是一个操作日志，并非表明已部署的字节等于候选字节的证据。 发布者从精确的R 版本开始重建；它重复了规范的构建过程，包括可发布的弃用门控、被跟踪的树结构清理、严格的生产产物/Maven 元数据清单以及 Javadoc 基线，在凭据安装之前完成这些步骤。 然后重新进行部署。 哈希清单提供审计证据，**而不是对预验证的 JAR 文件进行逐字节的推广**。 在 Git 版本控制中，签署和外部 Maven 发布并不是原子操作；从上传到录制完成之间的任何失败都保持为有意模糊的状态。
 
-The durable `release-pending/<version>` at S blocks later automatic preparations until a completed publication checkpoint and tag identify R. Keep these journal refs until the release has been reconciled. Do not infer release success from master containing S alone.
+在S 块中，耐用的 `release-pending/<version>`将在稍后的自动准备阶段进行，直到完成发布检查点，并标记识别R。请保留这些日志引用，直到发布过程得到协调。不要仅从包含S 的 master 文件中推断发布成功。
 
-### Expired or unusable OpenPGP signing key
+### 已过期或无法使用的 OpenPGP 签名密钥
 
-Non-dry-run release and snapshot jobs sign and verify a temporary payload before publication (and before the snapshot build). A failure means the imported key or passphrase needs attention; dry-runs do not exercise signing. Maven Central requires OpenPGP signatures; SSH keys used for Git signing are not a substitute.
+非 Dry-run 发布和快照作业在发布前（以及快照构建之前）会签署并验证临时负载。如果出现失败，意味着导入的密钥或密码短语需要处理；Dry-run 过程不会进行签署操作。Maven Central 要求 OpenPGP 签名；用于 Git 签名的 SSH 密钥不能替代。
 
-1. Inspect the failing run and the imported key's public fingerprint, signing capability and expiration. For the current publishing key, the expected fingerprint is `43C18A2E124CF2177A50A71A0C40BB6B2A100CD4`. If expired, an authorized maintainer must run `bash scripts/release/renew_signing_key.sh` from a reviewed, trusted checkout outside Actions, with GnuPG, GitHub CLI, jq and curl installed. Supply `SIGNING_FINGERPRINT`, `GPG_PRIVATE_KEY`, `GPG_PASSPHRASE`, `GITHUB_REPOSITORY` and a `GH_TOKEN` with repository Secrets write permission through a secure local environment. The helper renews the same primary key and subkeys for two years, proves the exported secret can sign and verify, uploads the renewed public key to `keys.openpgp.org`, and updates `GPG_PRIVATE_KEY`. No dispatchable administrative renewal workflow is retained: branch-controlled renewal code must not receive signing secrets or a secrets-administration token. Update `GPG_PASSPHRASE` if needed. Do not silently replace the publishing identity or print private key material or the passphrase in logs.
-2. Keep the release freeze and publication journal refs. Check the failed run and Central's deployment state: a preflight failure before `publication-start` creates no new start checkpoint or upload, but an existing start checkpoint still requires the reconciliation in section 8.6. Remove a start ref only after definitively proving Central accepted no upload, with an expected-R lease.
-3. After reconciliation, resume publication of the original version and exact R; do not prepare a new version or blindly redeploy. If the completed checkpoint already exists, follow section 8.6 to finish the tag. Run the snapshot publisher separately as needed.
+1. 检查失败的运行以及导入的密钥的公共指纹、签名能力和有效期。 对于当前的发布密钥，预期的指纹为 `43C18A2E124CF2177A50A71A0C40BB6B2A100CD4`。 如果已过期，授权维护者必须从“Actions”之外的经过审核且可信的仓库中运行 `bash scripts/release/renew_signing_key.sh`，并且需要安装 GnuPG、GitHub CLI、jq 和 curl。 通过安全的本地环境，为 Supply `SIGNING_FINGERPRINT`、`GPG_PRIVATE_KEY`、`GPG_PASSPHRASE`、`GITHUB_REPOSITORY`以及a `GH_TOKEN`提供存储权限，并允许通过 Secrets 进行写入操作。 该辅助工具为相同的主键和子键更新了两年，证明导出的密钥能够签名和验证，并将更新的公共密钥上传到 `keys.openpgp.org`，同时更新了 `GPG_PRIVATE_KEY`。 没有可分配的行政续约工作流被保留：分支控制的续约代码不得接收签名密钥或密钥管理令牌。 更新 `GPG_PASSPHRASE`（如需要）。 请勿在日志中默默地替换发布标识，或打印私人密钥材料或密码短语。
+2. 保持发布冻结和出版日志的引用。检查失败的运行和中央的部署状态：在 `publication-start`创建新的启动检查点或上传之前，预检失败不会产生影响，但现有的启动检查点仍需要按照 8.6 节进行协调。只有在明确证明中央没有接受任何上传，并且有预期的R 租赁协议后，才能删除启动引用。
+3. 在核对无误后，恢复原版和精确的R 版本；不要准备新的版本，也不要盲目重新部署。如果已完成的检查点已经存在，请按照 8.6 节的要求完成标签操作。如有需要，请单独运行快照发布工具。
 
-### 8.7 Dry-run warnings
+### 8.7 模拟运行警告
 
-- Missing deploy secrets in dry-run are expected warnings.
-- Fix before production run.
+- 干运行中发现缺少部署密钥的情况属于预期中的警告。
+- 在生产运行前进行修复。
 
-### 8.8 Finding the failure point
+### 8.8 寻找失败点。
 
-Start with the scheduler's Actions graph and **Decision path and outcome** summary to distinguish completed, failed and skipped stages. Assessment jobs retain explicitly selected evidence and results; preparation and publishing retain their phase-specific audit artifacts.
+从调度器的“操作图”和“决策路径与结果”摘要开始，以区分已完成的、失败的以及被跳过的阶段。评估作业会保留明确选定的证据和结果；准备和发布环节则会保留其特定阶段的审计文件。
 
-Look for these files first:
-- `scheduler-outcome.json` / `scheduler-outcome.md`: the decision path, eligibility blockers, source SHA, version and handoff outcome.
-- `context.json`: the release policy, cadence, exact-commit CI evidence and deterministic eligibility decision; the frozen assessment copy also includes diff coverage.
-- `release-dossier.md` and `release-assessment-manifest.json`: selected change evidence, explicit omissions and hashes binding the evidence to its source commit.
-- `assessment-result.json` / `assessment-summary.md`: the validated Codex outcome, bounded supporting evidence and optional Luna comparison. `codex-decision.json` retains the typed provider result; `luna-result.json` records the optional evaluation's result or availability status.
-- `release-plan.json`: the validated recommendation, planned version, source SHA and dry-run flag passed toward handoff.
-- `release-audit.json`: workflow-local release metadata.
-- `tag-resolution.txt`: resolved latest/reachable/first-parent tag state.
-- `artifact-manifest.txt`: exact JARs expected for publish/GitHub Release from the selected reactor, including ordinary provider artifacts when declared, never an implied native-classifier publication manifest.
-- `javadoc-warnings.txt`: Javadoc warning baseline comparison from release artifact/deploy logs; new warnings beyond the tracked `scripts/release/javadoc-warning-baseline.txt` debt fail publish.
-- `.agents/logs/full-build-*.log`: release-candidate full build log.
-- `snapshot-consumption.json`: exact timestamped parent/core/examples coordinates obtained from cache-busted metadata, publisher and resolved JAR checksums, `metadataError` for a failed fresh metadata fetch, attempts, elapsed time, and `mavenConsumable` result.
-- `snapshot-consumption.log`: bounded, redacted Maven consumer attempts used by the post-deploy gate.
+请先查找以下文件：
+- `scheduler-outcome.json` / `scheduler-outcome.md`：决策路径、资格障碍、源 SHA、版本以及交接结果。
+- `context.json`：发布政策、节奏、精确提交、代码集成证据以及确定性的资格决策；冻结的评估副本还包括差异覆盖。
+- `release-dossier.md`和 `release-assessment-manifest.json`：选定的变更证据、明确的遗漏信息以及将证据与其源提交文件绑定的哈希值。
+- `assessment-result.json` / `assessment-summary.md`：经过验证的 Codex 结果，有约束性的支持性证据以及可选的 Luna 比较。`codex-decision.json`保留了已输入的提供者结果；`luna-result.json`记录了可选的评估结果或可用性状态。
+- `release-plan.json`：已验证的推荐方案、计划版本、源 SHA 码以及测试运行标志已通过，准备移交。
+- `release-audit.json`: 工作流本地发布元数据。
+- `tag-resolution.txt`: 解决最新的/可达的/第一个父标签状态。
+- `artifact-manifest.txt`：在所选反应器中的发布/GitHub 版本中，预期会包含精确的 JAR 文件，包括声明中的普通提供程序文件，但绝不包含隐含的本地类识别发布清单。
+- `javadoc-warnings.txt`: Javadoc 警告，从发布产物/部署日志中进行基线比较；超出已跟踪的 `scripts/release/javadoc-warning-baseline.txt`债务的新的警告会导致发布失败。
+- `.agents/logs/full-build-*.log`: 发布候选完整构建日志。
+- `snapshot-consumption.json`：从缓存破坏的元数据、发布者和解析的 JAR 校验和中获取的精确时间戳化父级/核心/示例坐标；`metadataError`用于失败的新的元数据获取、尝试次数和经过的时间；`mavenConsumable`为结果。
+- `snapshot-consumption.log`：受限制的、已编辑的 Maven 消费者尝试，由部署后门使用。
 
-If a grouped section fails, inspect the matching artifact before rerunning. Avoid rerunning publish until tag state, artifact state, and Central deployment state are understood.
+如果某个分组部分出现故障，请在重新运行之前检查相应的产物。在了解标签状态、产物状态以及中央部署状态之前，应避免重新运行发布操作。
 
-Snapshot consumers must configure `https://central.sonatype.com/repository/maven-snapshots/` with snapshots enabled. Normal release search and Portal snapshot browsing are not consumability checks; browsing can be unavailable while Maven publishing and resolution continue to work. A manually started `snapshot.yml` run defaults to `dryRun=true` and intentionally skips both deployment and external consumption verification unless `dryRun=false` is selected.
+快照消费者必须配置启用快照功能的 `https://central.sonatype.com/repository/maven-snapshots/`。 正常发布搜索和 Portal 快照浏览不是可消费性检查；在 Maven 发布和解析过程中，浏览功能可能不可用，但相关功能仍将继续运行。 手动启动的 `snapshot.yml`运行默认会进入 `dryRun=true`状态，并且会故意跳过部署和外部验证步骤，除非选择了 `dryRun=false`。
 
-### 8.9 Scheduler assessment or handoff failure
+### 8.9 调度器评估或交接失败
 
-Inspect the first failed or blocked named stage and its structured result before rerunning:
+在重新运行之前，先检查第一个失败的或受阻的命名阶段及其结构化的结果：
 
-- **Release eligibility:** resolve the fixed blocker codes in `context.json`, such as candidate CI still running, a release freeze or an unfinished prior publication. `aiMode=skip` exercises these checks without model charges.
-- **Context preparation:** investigate missing or inconsistent evidence and its source identity. Do not repair a manifest by changing hashes manually; regenerate the evidence from the intended commit.
-- **Release assessment:** inspect the official action's failure and the validated assessment result. Confirm the API key, configured model and runner requirements. A refusal, invalid response or unavailable result leaves handoff disabled. Luna comparison failures do not replace or authorize a Codex decision.
-- **Release policy and version:** inspect the assessment recommendation, deterministic preconditions and tag collision. Insufficient evidence requires investigation; it is not equivalent to a decision that the changes lack release value.
-- **Release handoff:** if the default branch moved after assessment, start a new scheduler run for the new commit. If preparation started and failed, inspect its freeze and publication state before retrying that lifecycle.
+- **发布资格：** 解决 `context.json`中固定的阻塞代码问题，例如仍然在运行的候选 CI、发布冻结或未完成的先前发布。`aiMode=skip`在不收取模型费用的情况下执行这些检查。
+- **上下文准备：** 调查缺失或不一致的证据及其来源。不要通过手动更改哈希值来修复清单，应从预期的提交中重新生成证据。
+- **发布评估：** 检查官方行动的失败情况以及已验证的评估结果。确认 API 密钥、配置好的模型以及运行要求。如果拒绝、响应无效或结果不可用，则无法继续处理。Luna 比较失败的结果不能替代或授权 Codex 的决策。
+- **发布政策和版本：** 检查评估建议、确定性的前提条件以及标签冲突。证据不足需要调查；这并不等同于认为这些变更缺乏发布价值。
+- **发布交接：** 如果默认分支在评估后移动，请为新的提交启动一个新的调度器运行。如果准备过程开始但失败，请在重试该生命周期之前检查其冻结和发布状态。
 
-The [Release assessment reference](docs/release/reusable-assessment.md) describes runner setup, pinned dependencies, evidence limits and why each retained output exists. The workflow does not retain custom HTTP request/response dumps, headers or provider reasoning transcripts as diagnostic artifacts.
+[Release assessment reference](docs/release/reusable-assessment.md)描述了运行设置、固定的依赖项、证据限制以及为什么每个保留的输出都是存在的。该工作流不保留自定义 HTTP 请求/响应记录、头部信息或提供者推理记录作为诊断文件。
 
 ---
 
-## 9. Discussion Posts (Markers and Cleanup)
+## 9. 讨论帖子（标记和清理）
 
-Non-dry-run release-related workflows post to GitHub Discussions with machine-readable markers:
+与机器可读取标记相关的非测试版发布工作流，发布在 GitHub 讨论区：
 
 ```html
 <!-- ta4j:post-type=<type>;run=<real|dry-run> -->
 ```
 
-Post types:
+帖子类型：
 - `release-scheduler`
 - `publish-release`
 - `release-health`
 
-Cleanup rules:
-- manual dry-runs do not create, update, or delete discussion comments; their dry-run details remain in workflow summaries and audit artifacts.
-- `release-health`: removes prior real health posts before posting the latest real summary.
-- `release-scheduler`: posts real scheduler summaries only.
-- `publish-release`: posts real publish summaries and keeps historical posts as an audit trail.
+清理规则：
+- 手动测试运行不会创建、更新或删除讨论评论；它们的测试运行详细信息会保留在工作流摘要和审计记录中。
+- `release-health`: 在发布最新总结之前，先移除之前的所有真实健康记录。
+- `release-scheduler`: 仅显示真实调度器的摘要。
+- `publish-release`：发布真实的发布摘要，并将历史帖子作为审计跟踪。
 
-Do not key automation off author/body heuristics; key off marker metadata.
+不要基于作者/主体的启发式规则进行自动化操作；应基于标记元数据来进行自动化决策。
 
 ---
 
-## 10. Required Resources
+## 10. 所需资源
 
-### 10.1 Required secrets
+### 10.1 必需的秘密信息
 
-| Secret | Used by | Purpose |
+| 秘密 | 使用于 | 目的 |
 |---|---|---|
-| `MAVEN_CENTRAL_TOKEN_USER` | publish, snapshot | Maven Central auth user/token |
-| `MAVEN_CENTRAL_TOKEN_PASS` | publish, snapshot | Maven Central auth password/token |
-| `GPG_PRIVATE_KEY` | publish, snapshot | artifact signing key |
-| `GPG_PASSPHRASE` | publish, snapshot | signing key passphrase |
-| `OPENAI_API_KEY` | reusable release assessment | official Codex action authentication and optional Luna Decisions SDK evaluation |
-| `GH_TA4J_REPO_TOKEN` | prepare, publish, github-release | PAT for release pushes/release creation |
+| `MAVEN_CENTRAL_TOKEN_USER` | 发布，快照 | Maven Central 认证用户/令牌。 |
+| `MAVEN_CENTRAL_TOKEN_PASS` | 发布，快照 | Maven Central 认证密码/令牌 |
+| `GPG_PRIVATE_KEY` | 发布，快照 | 工具签名键 |
+| `GPG_PASSPHRASE` | 发布，快照 | 签名密钥密码 |
+| `OPENAI_API_KEY` | 可重复使用的发布评估 | 官方代码验证与可选的 Luna 决策 SDK 评估 |
+| `GH_TA4J_REPO_TOKEN` | 准备、发布、github-release | PAT 用于版本推送/版本创建 |
 
-### 10.2 Optional secrets
+### 10.2 可选的秘密信息
 
-| Secret | Used by | Purpose |
+| 秘密 | 使用于 | 目的 |
 |---|---|---|
-| `MAVEN_MASTER_PASSPHRASE` | publish, snapshot | optional Maven settings-security |
+| `MAVEN_MASTER_PASSPHRASE` | 发布，快照 | 可选的 Maven 设置——security |
 
-### 10.3 Variables
+### 10.3 变量
 
-| Variable | Used by | Purpose |
+| 变量 | 使用于 | 目的 |
 |---|---|---|
-| `RELEASE_DIRECT_PUSH` | prepare | direct-push mode switch |
-| `RELEASE_OWNER` | prepare | release PR assignee and default reviewer candidate |
-| `RELEASE_REVIEWERS` | prepare | optional comma/whitespace/newline-separated fallback reviewer users; the PR author is filtered out |
-| `RELEASE_REVIEW_TEAMS` | prepare | optional comma/whitespace/newline-separated fallback team slugs for release PR review requests |
-| `RELEASE_NOTIFY_USER` | publish, health | discussion mention target |
-| `RELEASE_DISCUSSION_NUMBER` | publish | publish summary discussion |
-| `RELEASE_SCHEDULER_DISCUSSION_NUMBER` | scheduler, health | scheduler/health discussion |
-| `RELEASE_SCHEDULER_ENABLED` | scheduler | enable scheduled release decisions |
-| `RELEASE_SCHEDULER_RUNNER` | scheduler | JSON runner label string or array; defaults to `["ubuntu-latest"]` |
-| `RELEASE_ASSESSMENT_RUNNER` | reusable release assessment | optional assessment runner override; otherwise use the scheduler runner |
-| `RELEASE_ASSESSMENT_MODEL` | reusable release assessment | Codex model override; defaults to `gpt-6.1-sol` |
-| `RELEASE_ASSESSMENT_USER` | reusable release assessment | dedicated preprovisioned unprivileged account required for self-hosted Codex assessment; see the assessment reference |
-| `RELEASE_LUNA_EVALUATION_ENABLED` | reusable release assessment | set to `true` to enable the additional Luna 6 Decisions comparison; comparison does not authorize releases |
-| `RELEASE_PR_STALE_DAYS` | health | stale release PR threshold |
+| `RELEASE_DIRECT_PUSH` | 准备 | 直接推送模式切换 |
+| `RELEASE_OWNER` | 准备 | 发布请求的责任人和默认审核人候选人 |
+| `RELEASE_REVIEWERS` | 准备 | 可选的逗号/空白字符/换行符分隔的备用信息：审核员用户；PR 作者被过滤掉 |
+| `RELEASE_REVIEW_TEAMS` | 准备 | 在发布版管理审查请求中，可选用逗号、空白或换行符分隔的备用团队名称。 |
+| `RELEASE_NOTIFY_USER` | 发布，健康 | 讨论提及目标 |
+| `RELEASE_DISCUSSION_NUMBER` | 发布 | 发布摘要和讨论。 |
+| `RELEASE_SCHEDULER_DISCUSSION_NUMBER` | 调度器，健康状况 | 调度器/健康讨论 |
+| `RELEASE_SCHEDULER_ENABLED` | 调度器 | 启用计划发布决策。 |
+| `RELEASE_SCHEDULER_RUNNER` | 调度器 | JSON 运行器标签字符串或数组；默认为 `["ubuntu-latest"]` |
+| `RELEASE_ASSESSMENT_RUNNER` | 可重复使用的发布评估 | 可选的评估运行程序覆盖；否则使用调度器运行程序 |
+| `RELEASE_ASSESSMENT_MODEL` | 可重复使用的发布评估 | 代码模型覆盖；默认值为 `gpt-6.1-sol` |
+| `RELEASE_ASSESSMENT_USER` | 可重复使用的发布评估 | 需要为自托管 Codex 评估创建一个专用的、未授予权限的账户；请参阅评估参考文档。 |
+| `RELEASE_LUNA_EVALUATION_ENABLED` | 可重复使用的发布评估 | 设置为 `true`以启用额外的 Luna 6 决策比较；该比较并不授权发布。 |
+| `RELEASE_PR_STALE_DAYS` | 健康 | 过期的发布需要提交 PR。 |
 
-### 10.4 Environment
+### 10.4 环境
 
-| Environment | Purpose |
+| 环境 | 目的 |
 |---|---|
-| `major-release` | manual approval gate for major bumps |
-| `release-recovery` | manual approval gate for `publish-release.yml` recovery mode when an explicit release commit is not reachable from `master` |
+| `major-release` | 重大问题的手动审批关口 |
+| `release-recovery` | 在无法从 `master`获取明确发布提交时，`publish-release.yml`恢复模式的手动批准机制。 |
 
 ---
 
-## 11. Repository Policy Notes
+## 11. 仓库政策说明
 
-1. Keep release tags reachable from `master`.
-2. Use merge commits for release PRs.
-3. Avoid force-retagging already-published versions.
-4. Prefer PR mode; use direct push only when justified.
-5. Keep `RELEASE_DIRECT_PUSH=false` for normal releases.
-6. Use `recoveryMode=true` only for manual publish recovery when the release commit is intentionally not reachable from `master`; this path is protected by the `release-recovery` environment.
+1. 将发布标签从 `master`处可访问。
+2. 使用合并提交进行发布请求。
+3. 避免对已发布的版本进行强制重标签操作。
+4. 优先选择 PR 模式；只有在必要时才使用直接推送。
+5. 保留 `RELEASE_DIRECT_PUSH=false`用于常规发布。
+6. 仅在发布提交无法从 `master`访问时，才使用 `recoveryMode=true`进行手动发布恢复操作；此路径由 `release-recovery`环境保护。
 
 ---
 
-## 12. Responsibilities Summary
+## 12. 职责概述
 
-| Task | Maintainer/manual | GitHub Actions |
+| 任务 | 维护者/人工操作 | GitHub 操作 |
 |---|---|---|
-| maintain changelog/readme release readiness | yes | no |
-| generate release notes | yes (via prepare script/workflow) | yes |
-| set release version + next snapshot | no | yes |
-| create/push release tag | no | yes (non-dry-run) |
-| deploy to Maven Central | no | yes (non-dry-run) |
-| publish GitHub release | no | yes (non-dry-run) |
-| release drift auditing | no | yes |
+| 保持变更日志/说明文档的发布准备状态 | 是 | 否 |
+| 生成发布说明 | 是（通过准备脚本/工作流实现） | 是 |
+| 设置发布版本 + 下一个快照 | 否 | 是 |
+| 创建/推送发布标签 | 否 | 是（非试运行） |
+| 部署至 Maven Central | 否 | 是（非试运行） |
+| 发布 GitHub 版本 | 否 | 是（非试运行） |
+| 发布漂移审计 | 否 | 是 |
 
 ---
 
-## 13. RC Builds
+## 13. RC 构建。
 
-RC versions are supported if they are Maven-valid (for example `0.22.2-rc1`).
-Use the same workflows and verification checklist.
+如果 RC 版本通过 Maven 验证（例如 `0.22.2-rc1`），则支持这些版本。
+使用相同的工作流和验证检查清单。

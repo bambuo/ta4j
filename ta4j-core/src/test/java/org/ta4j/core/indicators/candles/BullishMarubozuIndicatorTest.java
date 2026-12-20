@@ -28,8 +28,7 @@ public class BullishMarubozuIndicatorTest extends AbstractIndicatorTest<Indicato
 
     @Test
     public void detectsBullishMarubozuWithDefaults() {
-        // Baseline of five body-10 candles yields a prior average body of 10, so a
-        // body strictly above 10 with no shadows satisfies the pattern.
+        // 五个实体中有 10 根 K 线的基线，其之前的平均实体为 10，因此，一个严格高于 10 且没有影线的实体符合该模式。
         BarSeries series = marubozuSeries(5, 10.1, 0, 0, true);
         BullishMarubozuIndicator indicator = new BullishMarubozuIndicator(series);
 
@@ -46,10 +45,8 @@ public class BullishMarubozuIndicatorTest extends AbstractIndicatorTest<Indicato
 
     @Test
     public void overflowingBaselineAveragesStillQualify() {
-        // Two baseline candles with body 0.75 * Double.MAX_VALUE overflow the
-        // DoubleNum SMA accumulator when summed directly; the divide-first
-        // baseline keeps the average finite, so the MAX_VALUE body still
-        // qualifies as a long body with short shadows.
+        // 两根基线 K 线，其实体为 0.75 * Double.MAX_VALUE，超出
+        // DoubleNum 直接求和的 SMA 累积值；采用先除后加的方法可以保持平均值的稳定性，因此 MAX_VALUE 形态仍然符合长阳短阴的特征。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         final double baselineBody = 0.75 * Double.MAX_VALUE;
         addBar(series, baselineBody, 0, 0);
@@ -114,8 +111,7 @@ public class BullishMarubozuIndicatorTest extends AbstractIndicatorTest<Indicato
 
     @Test
     public void contextBeforeBaselineWindowDoesNotChangeResult() {
-        // Pattern candle at index 6 with period 3: the baseline window is [3, 5],
-        // so bars before index 3 must not influence the result.
+        // 在索引 6 出现的 3 周期 K 线形态中，基期窗口为[3, 5]，因此索引 3 之前的 K 线不应影响结果。
         BarSeries control = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 3; i++) {
             addBar(control, 10, 0, 0);
@@ -173,9 +169,8 @@ public class BullishMarubozuIndicatorTest extends AbstractIndicatorTest<Indicato
     }
 
     /**
-     * Builds {@code period} body-10 baseline candles followed by one pattern candle
-     * with the given body, shadows, and direction (open 0/close body for bullish,
-     * open body/close 0 for bearish).
+     * 构建 {@code period} 个主体为 10 的 K 线，随后是一个具有给定主体、影线和方向的模式 K
+     * 线（对于看涨行情，为开盘价/收盘价的比值；对于看跌行情，为开盘价/收盘价的比值）。
      */
     private BarSeries marubozuSeries(int period, double body, double upperShadow, double lowerShadow, boolean bullish) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();

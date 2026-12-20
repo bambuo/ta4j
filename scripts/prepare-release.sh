@@ -4,22 +4,22 @@ set -euo pipefail
 # =============================================================================
 # prepare-release.sh
 #
-# Responsibilities:
-#   - Validate tools
-#   - Move Unreleased into the canonical per-release changelog
-#   - Update README.md version references
-#   - Generate standalone release notes file
+# 责任：
+#   - 验证工具
+#   - 将“Unreleased”移动到标准的每个发布版本变更日志中。
+#   - 更新README.md中的版本引用
+#   - 生成独立的发布说明文件
 #
-# What it does NOT do:
-#   - No Maven calls
-#   - No version bumping
-#   - No tagging
-#   - No Git commits
+# 它不提供以下功能：
+#   - 没有Maven调用
+#   - 不进行版本升级
+#   - 无需标记
+#   - 没有Git提交
 #
-# Usage:
+# 使用：
 #   scripts/prepare-release.sh <release-version>
 #
-# Output:
+# 输出：
 #   release_version=<version>
 #   release_notes_file=<file>
 #
@@ -34,7 +34,7 @@ RELEASE_VERSION="$1"
 RELEASE_NOTES_FILE="release/${RELEASE_VERSION}.md"
 
 # -----------------------------------------------------------------------------
-# Tools check
+# 工具检查
 # -----------------------------------------------------------------------------
 for tool in git perl python3; do
   command -v "$tool" >/dev/null 2>&1 || {
@@ -44,7 +44,7 @@ for tool in git perl python3; do
 done
 
 # -----------------------------------------------------------------------------
-# Update CHANGELOG.md
+# 更新 CHANGELOG.md 文件
 # -----------------------------------------------------------------------------
 update_changelog() {
   local version="$1"
@@ -63,7 +63,7 @@ text = changelog.read_text()
 today = datetime.date.today().strftime("%Y-%m-%d")
 release_header = f"## {version} ({today})"
 
-# Fail closed instead of dropping historical notes or overwriting an archive.
+# 失败时采用关闭操作，而不是删除历史记录或覆盖存档。
 if outfile.exists():
     sys.exit(f"Error: release notes already exist: {outfile}")
 match = re.match(r"^##[ \t]+\[?Unreleased\]?[ \t]*\n", text)
@@ -82,7 +82,7 @@ PY
 }
 
 # -----------------------------------------------------------------------------
-# README Sentinel Validation
+# README哨兵验证
 # -----------------------------------------------------------------------------
 require_readme_sentinels() {
   if [[ ! -f README.md ]]; then
@@ -119,7 +119,7 @@ require_readme_sentinels() {
 }
 
 # -----------------------------------------------------------------------------
-# Snapshot Version Calculator
+# 快照版本计算器
 # -----------------------------------------------------------------------------
 compute_snapshot_version() {
   local version="$1"
@@ -139,7 +139,7 @@ PY
 }
 
 # -----------------------------------------------------------------------------
-# README / Version Reference Updater
+# 说明/版本参考更新器
 # -----------------------------------------------------------------------------
 update_readme() {
   local version="$1"
@@ -155,28 +155,28 @@ update_readme() {
       return $block;
     }
 
-    # core stable
+    # 核心稳定
     s{
       (<!--\s*TA4J_VERSION_BLOCK:core:stable:begin\s*-->)
       (.*?)
       (<!--\s*TA4J_VERSION_BLOCK:core:stable:end\s*-->)
     }{$1 . bump_version_tags($2, $ENV{VERSION}) . $3}gsex;
 
-    # core snapshot
+    # 核心快照
     s{
       (<!--\s*TA4J_VERSION_BLOCK:core:snapshot:begin\s*-->)
       (.*?)
       (<!--\s*TA4J_VERSION_BLOCK:core:snapshot:end\s*-->)
     }{$1 . bump_version_tags($2, $ENV{SNAPSHOT_VERSION}) . $3}gsex;
 
-    # examples stable
+    # 示例 稳定
     s{
       (<!--\s*TA4J_VERSION_BLOCK:examples:stable:begin\s*-->)
       (.*?)
       (<!--\s*TA4J_VERSION_BLOCK:examples:stable:end\s*-->)
     }{$1 . bump_version_tags($2, $ENV{VERSION}) . $3}gsex;
 
-    # examples snapshot
+    # 示例快照
     s{
       (<!--\s*TA4J_VERSION_BLOCK:examples:snapshot:begin\s*-->)
       (.*?)

@@ -11,19 +11,14 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Rolling distance correlation indicator.
+ * 滚动距离相关性指标。
  *
  * <p>
- * Distance correlation measures linear and non-linear dependence by comparing
- * centered pairwise distance matrices for the two rolling windows. Unlike
- * Pearson correlation, it can detect relationships where association is not
- * well represented by a straight line.
+ * 距离相关性通过比较两个滚动窗口的居中配对距离矩阵，来衡量线性和非线性依赖性。与皮尔逊相关性不同，它可以检测到那些通过直线无法很好表示的关系。
  * </p>
  *
  * <p>
- * This implementation is {@code O(barCount^2)} for each calculated index
- * because it builds the pairwise distance matrices inside the rolling window.
- * Prefer modest windows for large backtests.
+ * 此实现针对每个计算出的索引都是 {@code O(barCount^2)}，因为它在滚动窗口内构建成对距离矩阵。 对于大型回测，更倾向于使用较小的窗口。
  * </p>
  *
  * @since 0.22.7
@@ -35,14 +30,13 @@ public class DistanceCorrelationIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param first    first numeric indicator
-     * @param second   second numeric indicator
-     * @param barCount rolling window length, must be at least 2
-     * @throws IllegalArgumentException if {@code barCount < 2} or indicators use
-     *                                  different series
-     * @throws NullPointerException     if an indicator is null
+     * @param first    第一个数字指标
+     * @param second   第二个数字指标
+     * @param barCount 滚动窗口长度必须至少为 2
+     * @throws IllegalArgumentException 如果 {@code barCount < 2} 或指标使用不同的序列
+     * @throws NullPointerException     如果指标为 null
      * @since 0.22.7
      */
     public DistanceCorrelationIndicator(Indicator<Num> first, Indicator<Num> second, int barCount) {

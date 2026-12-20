@@ -18,10 +18,8 @@ import org.ta4j.core.num.Num;
 public class RenkoCounterTest {
 
     /**
-     * After eviction the counter must rebuild from the retained begin index instead
-     * of scanning the evicted region back to index 0. Reads of evicted bars observe
-     * clamped first-bar prices and turn every append on a full bounded series into
-     * a rebuild over the whole stream history.
+     * 在驱逐之后，计数器必须从保留的起始索引开始重新构建数据，而不是从被驱逐的区域回溯到索引 0。对被驱逐的 K
+     * 线数据的读取会观察到被固定的初始价格，并将每个有界序列的追加操作转换为对整个数据流历史记录的重新构建。
      */
     @Test
     public void rebuildAfterEvictionStaysWithinRetainedWindow() {

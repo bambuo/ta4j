@@ -16,16 +16,13 @@ import org.ta4j.core.indicators.forecast.state.ReturnMomentState;
 import org.ta4j.core.num.Num;
 
 /**
- * Monte Carlo terminal-price forecast driven by a custom
- * {@link MonteCarloMethod}.
+ * 由自定义 {@link MonteCarloMethod} 驱动的蒙特卡洛终端价格预测。
  *
  * <p>
- * The method generates cumulative log-returns in the series' {@code Num} type;
- * each is mapped to its terminal price with the same exponential and guards as
- * {@link MonteCarloPriceForecastIndicator} before the distribution is
- * summarized. Built through
- * {@link MonteCarloPriceForecastIndicator.Builder#monteCarloMethod(MonteCarloMethod)}.
- * A custom method always runs on the CPU.
+ * 该方法生成了序列中 {@code Num} 类型的累积对数收益率； 每个数值都对应其最终价格，指数与
+ * {@link MonteCarloPriceForecastIndicator} 相同，并且在分布总结之前保持不变。通过
+ * {@link MonteCarloPriceForecastIndicator.Builder#monteCarloMethod(MonteCarloMethod)}
+ * 构建。 自定义方法始终在 CPU 上运行。
  *
  * @since 0.27.1
  */
@@ -87,9 +84,7 @@ public final class CustomMonteCarloPriceForecastIndicator extends CachedIndicato
      * {@inheritDoc}
      *
      * <p>
-     * Online change-point states restart their estimation after a head advance, so
-     * every cached forecast must be discarded and recomputed from the restarted
-     * posterior.
+     * 在线变点状态在窗口起点前移后重新开始他们的估计，因此所有缓存的预测都必须被丢弃，并从重新启动的后验中重新计算。
      *
      * @since 0.27.1
      */
@@ -109,8 +104,9 @@ public final class CustomMonteCarloPriceForecastIndicator extends CachedIndicato
     }
 
     /**
-     * Builder of a custom-method price forecast, obtained from
-     * {@link MonteCarloPriceForecastIndicator.Builder#monteCarloMethod(MonteCarloMethod)}.
+     * 从
+     * {@link MonteCarloPriceForecastIndicator.Builder#monteCarloMethod(MonteCarloMethod)}
+     * 中获取的自定义方法价格预测的构建者。
      *
      * @since 0.27.1
      */
@@ -133,10 +129,10 @@ public final class CustomMonteCarloPriceForecastIndicator extends CachedIndicato
         }
 
         /**
-         * Sets the positive forecast horizon in bars.
+         * 在 K 线中设置正向预测范围。
          *
-         * @param value horizon in bars, at most 10,000
-         * @return this builder
+         * @param value K 线中的范围，最多为 10,000
+         * @return 当前构建器
          * @since 0.27.1
          */
         public Builder horizon(int value) {
@@ -145,11 +141,10 @@ public final class CustomMonteCarloPriceForecastIndicator extends CachedIndicato
         }
 
         /**
-         * Sets the positive number of simulated terminal prices.
+         * 设置模拟终端价格的正整数值。
          *
-         * @param value number of paths, at most 1,000,000 and at most 1,000,000,000
-         *              path steps (horizon times paths)
-         * @return this builder
+         * @param value 路径数量，最多为 1,000,000，且路径步骤数（时间跨度乘以路径数）最多为 1,000,000,000
+         * @return 当前构建器
          * @since 0.27.1
          */
         public Builder iterationCount(int value) {
@@ -158,10 +153,10 @@ public final class CustomMonteCarloPriceForecastIndicator extends CachedIndicato
         }
 
         /**
-         * Sets the positive historical-return lookback.
+         * 设置历史收益率的回溯期，必须为正数。
          *
-         * @param value lookback in bars
-         * @return this builder
+         * @param value K 线中的回溯时间
+         * @return 当前构建器
          * @since 0.27.1
          */
         public Builder lookbackBarCount(int value) {
@@ -170,10 +165,10 @@ public final class CustomMonteCarloPriceForecastIndicator extends CachedIndicato
         }
 
         /**
-         * Sets the deterministic base seed.
+         * 设置确定性的基础种子。
          *
-         * @param value base seed
-         * @return this builder
+         * @param value 基础随机种子
+         * @return 当前构建器
          * @since 0.27.1
          */
         public Builder seed(long value) {
@@ -182,10 +177,10 @@ public final class CustomMonteCarloPriceForecastIndicator extends CachedIndicato
         }
 
         /**
-         * Sets the quantile probabilities summarized from terminal prices.
+         * 设置从终端价格中总结出的分位数概率。
          *
-         * @param probabilities probabilities in {@code [0, 1]}
-         * @return this builder
+         * @param probabilities {@code [0, 1]} 中的概率
+         * @return 当前构建器
          * @since 0.27.1
          */
         public Builder quantiles(double... probabilities) {
@@ -203,9 +198,9 @@ public final class CustomMonteCarloPriceForecastIndicator extends CachedIndicato
         }
 
         /**
-         * Builds the validated custom-method price projection.
+         * 构建经过验证的自定义方法价格预测。
          *
-         * @return configured price projection
+         * @return 配置的价格预测
          * @since 0.27.1
          */
         public CustomMonteCarloPriceForecastIndicator build() {

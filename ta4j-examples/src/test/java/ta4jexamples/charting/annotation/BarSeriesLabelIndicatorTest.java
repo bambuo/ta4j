@@ -28,7 +28,7 @@ import ta4jexamples.charting.annotation.BarSeriesLabelIndicator.BarLabel;
 import ta4jexamples.charting.annotation.BarSeriesLabelIndicator.LabelPlacement;
 
 /**
- * Comprehensive unit tests for {@link BarSeriesLabelIndicator}.
+ * {@link BarSeriesLabelIndicator} 的全面单元测试。
  */
 class BarSeriesLabelIndicatorTest {
 
@@ -43,7 +43,7 @@ class BarSeriesLabelIndicatorTest {
                 .build();
     }
 
-    // ========== Constructor Tests ==========
+    // ========== 构造方法测试 ==========
 
     @Test
     void testConstructorWithValidInputs() {
@@ -121,22 +121,22 @@ class BarSeriesLabelIndicatorTest {
         List<BarLabel> labels = new ArrayList<>();
         labels.add(new BarLabel(3, numFactory.numOf(103.0), "First", LabelPlacement.CENTER));
         labels.add(new BarLabel(5, numFactory.numOf(105.0), "Middle", LabelPlacement.ABOVE));
-        labels.add(new BarLabel(3, numFactory.numOf(303.0), "Second", LabelPlacement.BELOW)); // Duplicate index
+        labels.add(new BarLabel(3, numFactory.numOf(303.0), "Second", LabelPlacement.BELOW)); // 重复索引
 
         BarSeriesLabelIndicator indicator = new BarSeriesLabelIndicator(series, labels);
 
         List<BarLabel> resultLabels = indicator.labels();
-        // The labels list keeps all labels (including duplicates), but sorted
+        // 标签列表包含所有标签（包括重复标签），但已排序。
         assertEquals(3, resultLabels.size());
         assertEquals(3, resultLabels.get(0).barIndex());
         assertEquals(3, resultLabels.get(1).barIndex());
         assertEquals(5, resultLabels.get(2).barIndex());
 
-        // getValue() returns the last value for duplicate indices
+        // getValue() 返回重复索引的最后一个值
         assertEquals(303.0, indicator.getValue(3).doubleValue(), 0.001);
     }
 
-    // ========== BarLabel Record Tests ==========
+    // ========== BarLabel 记录测试 ==========
 
     @Test
     void testBarLabelCreationWithValidInputs() {
@@ -228,7 +228,7 @@ class BarSeriesLabelIndicatorTest {
         assertEquals(LabelPlacement.CENTER, center.placement());
     }
 
-    // ========== getValue() Tests ==========
+    // ========== getValue() 测试 ==========
 
     @Test
     void testGetValueReturnsYValueForLabeledIndex() {
@@ -266,8 +266,7 @@ class BarSeriesLabelIndicatorTest {
 
         BarSeriesLabelIndicator indicator = new BarSeriesLabelIndicator(series, labels);
 
-        // Even if we query an index that doesn't exist in the series,
-        // we should get NaN if it's not labeled
+        // 即使我们查询一个在系列中不存在的索引，如果它没有标记，我们应该得到 NaN。
         Num value = indicator.getValue(-1);
         assertTrue(value.isNaN());
     }
@@ -336,15 +335,15 @@ class BarSeriesLabelIndicatorTest {
         Num value2 = indicator.getValue(3);
         Num value3 = indicator.getValue(3);
 
-        // Values should be equal (cached)
+        // 数值应相等（缓存后的结果）
         assertEquals(value1, value2);
         assertEquals(value2, value3);
-        // Since it's a CachedIndicator, same instance should be returned
+        // 由于这是一个 CachedIndicator，应该返回相同的实例。
         assertSame(value1, value2);
         assertSame(value2, value3);
     }
 
-    // ========== labels() Tests ==========
+    // ========== labels() 测试 ==========
 
     @Test
     void testLabelsReturnsOrderedList() {
@@ -385,7 +384,7 @@ class BarSeriesLabelIndicatorTest {
 
     @Test
     void testLabelsProtectsInternalRepresentation() {
-        // Create indicator with multiple labels
+        // 创建具有多个标签的指标
         List<BarLabel> originalLabels = new ArrayList<>();
         originalLabels.add(new BarLabel(2, numFactory.numOf(102.0), "Label 2", LabelPlacement.CENTER));
         originalLabels.add(new BarLabel(5, numFactory.numOf(105.0), "Label 5", LabelPlacement.ABOVE));
@@ -393,19 +392,19 @@ class BarSeriesLabelIndicatorTest {
 
         BarSeriesLabelIndicator indicator = new BarSeriesLabelIndicator(series, originalLabels);
 
-        // Get the list and verify initial state
+        // 获取列表并验证初始状态
         List<BarLabel> returnedList1 = indicator.labels();
         assertEquals(3, returnedList1.size());
         assertEquals(2, returnedList1.get(0).barIndex());
         assertEquals(5, returnedList1.get(1).barIndex());
         assertEquals(8, returnedList1.get(2).barIndex());
 
-        // Verify getValue() works correctly
+        // 验证 getValue()功能是否正常
         assertEquals(102.0, indicator.getValue(2).doubleValue(), 0.001);
         assertEquals(105.0, indicator.getValue(5).doubleValue(), 0.001);
         assertEquals(108.0, indicator.getValue(8).doubleValue(), 0.001);
 
-        // Attempt to modify the returned list - all should fail
+        // 尝试修改返回的列表——所有项目都应失败
         assertThrows(UnsupportedOperationException.class, () -> {
             returnedList1.add(new BarLabel(10, numFactory.numOf(110.0), "New Label", LabelPlacement.CENTER));
         });
@@ -442,19 +441,19 @@ class BarSeriesLabelIndicatorTest {
             returnedList1.retainAll(Collections.emptyList());
         });
 
-        // Verify internal state is unchanged - get the list again
+        // 验证内部状态未发生变化——再次获取列表。
         List<BarLabel> returnedList2 = indicator.labels();
         assertEquals(3, returnedList2.size(), "Internal list size should remain unchanged");
         assertEquals(2, returnedList2.get(0).barIndex(), "First label should be unchanged");
         assertEquals(5, returnedList2.get(1).barIndex(), "Second label should be unchanged");
         assertEquals(8, returnedList2.get(2).barIndex(), "Third label should be unchanged");
 
-        // Verify getValue() still works correctly - internal state is protected
+        // 验证 getValue()仍然正常工作 - 内部状态得到保护
         assertEquals(102.0, indicator.getValue(2).doubleValue(), 0.001, "getValue(2) should still work");
         assertEquals(105.0, indicator.getValue(5).doubleValue(), 0.001, "getValue(5) should still work");
         assertEquals(108.0, indicator.getValue(8).doubleValue(), 0.001, "getValue(8) should still work");
 
-        // Verify unlabeled indices still return NaN
+        // 验证未标记的索引仍然返回 NaN
         assertTrue(indicator.getValue(0).isNaN(), "Unlabeled index should return NaN");
         assertTrue(indicator.getValue(9).isNaN(), "Unlabeled index should return NaN");
     }
@@ -468,7 +467,7 @@ class BarSeriesLabelIndicatorTest {
         List<BarLabel> result1 = indicator.labels();
         List<BarLabel> result2 = indicator.labels();
 
-        // Should return the same list instance (cached unmodifiable list)
+        // 应返回相同的列表实例（缓存的、不可修改的列表）
         assertSame(result1, result2, "Each call should return the same cached instance");
         assertEquals(result1, result2, "Both should contain the same content");
         assertEquals(result1.size(), result2.size(), "Both should have the same size");
@@ -506,7 +505,7 @@ class BarSeriesLabelIndicatorTest {
         assertEquals(LabelPlacement.BELOW, label1.placement());
     }
 
-    // ========== getCountOfUnstableBars() Tests ==========
+    // ========== getCountOfUnstableBars() 测试 ==========
 
     @Test
     void testGetCountOfUnstableBarsReturnsZero() {
@@ -517,7 +516,7 @@ class BarSeriesLabelIndicatorTest {
         assertEquals(0, indicator.getCountOfUnstableBars());
     }
 
-    // ========== Integration Tests ==========
+    // ========== 集成测试 ==========
 
     @Test
     void testIndicatorWithManyLabels() {
@@ -544,12 +543,12 @@ class BarSeriesLabelIndicatorTest {
 
         BarSeriesLabelIndicator indicator = new BarSeriesLabelIndicator(series, labels);
 
-        // Check labeled indices
+        // 检查标签已附的索引
         assertEquals(100.0, indicator.getValue(0).doubleValue(), 0.001);
         assertEquals(105.0, indicator.getValue(5).doubleValue(), 0.001);
         assertEquals(109.0, indicator.getValue(9).doubleValue(), 0.001);
 
-        // Check unlabeled indices
+        // 检查未标注的指数
         assertTrue(indicator.getValue(1).isNaN());
         assertTrue(indicator.getValue(2).isNaN());
         assertTrue(indicator.getValue(3).isNaN());
@@ -579,24 +578,23 @@ class BarSeriesLabelIndicatorTest {
         List<BarLabel> labels = new ArrayList<>();
         labels.add(new BarLabel(5, numFactory.numOf(105.0), "First", LabelPlacement.ABOVE));
         labels.add(new BarLabel(3, numFactory.numOf(103.0), "Second", LabelPlacement.BELOW));
-        labels.add(new BarLabel(5, numFactory.numOf(205.0), "Third", LabelPlacement.CENTER)); // Duplicate
+        labels.add(new BarLabel(5, numFactory.numOf(205.0), "Third", LabelPlacement.CENTER)); // 重复
         labels.add(new BarLabel(7, numFactory.numOf(107.0), "Fourth", LabelPlacement.ABOVE));
 
         BarSeriesLabelIndicator indicator = new BarSeriesLabelIndicator(series, labels);
 
         List<BarLabel> result = indicator.labels();
-        // The labels list keeps all labels (including duplicates), but sorted
+        // 标签列表包含所有标签（包括重复标签），但已排序。
         assertEquals(4, result.size());
         assertEquals(3, result.get(0).barIndex());
         assertEquals(5, result.get(1).barIndex());
         assertEquals(5, result.get(2).barIndex());
         assertEquals(7, result.get(3).barIndex());
 
-        // Check that getValue returns the last value for duplicate indices
+        // 请确保 getValue 返回重复索引的最后一个值
         assertEquals(205.0, indicator.getValue(5).doubleValue(), 0.001);
 
-        // The labels list contains both labels for index 5, but getValue uses the map
-        // which keeps the last
+        // 标签列表中包含了索引 5 的标签，但 getValue 使用的是会保留最后一个的映射方式。
         List<BarLabel> labelsAt5 = result.stream().filter(l -> l.barIndex() == 5).toList();
         assertEquals(2, labelsAt5.size());
         assertEquals("First", labelsAt5.get(0).text());
@@ -624,7 +622,7 @@ class BarSeriesLabelIndicatorTest {
 
     @Test
     void testIndicatorWithUnsortedLabels() {
-        // Create labels in reverse order
+        // 按相反顺序创建标签
         List<BarLabel> labels = new ArrayList<>();
         for (int i = series.getEndIndex(); i >= 0; i--) {
             labels.add(new BarLabel(i, numFactory.numOf(100.0 + i), "Label " + i, LabelPlacement.CENTER));
@@ -635,7 +633,7 @@ class BarSeriesLabelIndicatorTest {
         List<BarLabel> result = indicator.labels();
         assertEquals(series.getBarCount(), result.size());
 
-        // Verify they are sorted
+        // 验证它们已排序
         for (int i = 0; i < result.size(); i++) {
             assertEquals(i, result.get(i).barIndex());
         }
@@ -643,13 +641,13 @@ class BarSeriesLabelIndicatorTest {
 
     @Test
     void testIndicatorWithLargeBarIndex() {
-        // Test with a bar index that's larger than the series size
+        // 使用大于序列长度的 K 线索引进行测试
         List<BarLabel> labels = List
                 .of(new BarLabel(100, numFactory.numOf(1000.0), "Large Index", LabelPlacement.CENTER));
 
         BarSeriesLabelIndicator indicator = new BarSeriesLabelIndicator(series, labels);
 
-        // Should still work - the indicator doesn't validate bar index bounds
+        // 仍然可以正常使用——该指标不会验证 K 线指标的边界
         assertEquals(1, indicator.labels().size());
         assertEquals(1000.0, indicator.getValue(100).doubleValue(), 0.001);
         assertTrue(indicator.getValue(0).isNaN());

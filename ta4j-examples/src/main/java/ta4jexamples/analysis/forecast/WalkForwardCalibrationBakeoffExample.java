@@ -32,55 +32,41 @@ import com.google.gson.GsonBuilder;
 import ta4jexamples.datasources.JsonFileBarSeriesDataSource;
 
 /**
- * Walk-forward calibration bake-off of swappable Monte Carlo techniques and
- * their fluent compositions.
+ * 可替换的蒙特卡洛技术及其流畅组合的动态前推校准测试。
  *
  * <p>
- * Each arm is one {@link MonteCarloMethod} plugged into
- * {@link MonteCarloReturnProjectionIndicator.Builder#monteCarloMethod(MonteCarloMethod)}:
- * the four {@link ShockPathMonteCarloMethod} shock/volatility combinations, the
- * Normal-Inverse-Gamma posterior-predictive method, that posterior over
- * smoothed residuals
- * ({@link NormalInverseGammaForecastMethod#overSmoothedResiduals()}), and
- * compositions built with
- * {@link MonteCarloMethod#pooledWith(MonteCarloMethod)},
- * {@link MonteCarloMethod#widenedByRecentVolatility()}, and
- * {@link MonteCarloMethod#withStudentTScaleMixing()}. Every arm shares the same
- * EWMA state, lookback window, horizon, iteration count, and seed, so the
- * comparison is paired. Each arm is wrapped in a capturing method so the raw
- * terminal cumulative log-return samples remain available for a genuine
- * sample-based CRPS.
+ * 每条臂都连接着一个 {@link MonteCarloMethod} 到
+ * {@link MonteCarloReturnProjectionIndicator.Builder#monteCarloMethod(MonteCarloMethod)}：
+ * 四种 {@link ShockPathMonteCarloMethod} 冲击/波动率组合、Normal-Inverse-Gamma
+ * 后验预测方法、后验与平滑残差相结合的方法（{@link NormalInverseGammaForecastMethod#overSmoothedResiduals()}），以及由
+ * {@link MonteCarloMethod#pooledWith(MonteCarloMethod)}、{@link MonteCarloMethod#widenedByRecentVolatility()}
+ * 和 {@link MonteCarloMethod#withStudentTScaleMixing()} 构建的组合。 每个分支都共享相同的 EWMA
+ * 状态、回溯窗口、期限、迭代次数和种子值，因此可以进行比较。 每个臂部都采用了一种捕获方法，因此原始终端累积对数收益率样本仍然可用于基于真实样本的
+ * CRPS。
  *
  * <p>
- * Metrics at each origin {@code i} are scored against the realized
- * {@code h}-bar log return:
+ * 每个起点 {@code i} 的指标根据实现的 {@code h}-K 线对数收益率进行评分：
  * <ul>
- * <li>central-interval coverage: fraction of realized returns inside
- * {@code [q05, q95]} versus the 90% nominal;</li>
- * <li>pinball loss at the {@code q05}, {@code q50}, and {@code q95}
- * quantiles;</li>
- * <li>sample-based CRPS of the terminal cumulative-return distribution;</li>
- * <li>per-arm unstable rate (technique returned no stable result).</li>
+ * <li>中心间隔覆盖：在 {@code [q05, q95]} 范围内实现的收益率比例，与 90%名义范围相比；</li>
+ * <li>在 {@code q05}、{@code q50} 和 {@code q95} 的分位数处出现下跌；</li>
+ * <li>基于样本的周期相关回归散度（CRPS）的终端累计收益率分布；</li>
+ * <li>每个策略的不稳定率（该技术未返回稳定结果）。</li>
  * </ul>
  *
  * <p>
- * Origins are additionally sliced by forward realized-volatility terciles (RMS
- * of the single-bar log returns over the forecast window), the regime where the
- * Normal-Inverse-Gamma iid-Normal likelihood is expected to miss volatility
- * clustering.
+ * 起源还被前向实现的波动率三分位数（即预测窗口内单柱状收益率的 RMS）所分割，在这种情况之下，正态-逆伽马 iid 正态似然预计会错过波动率聚集现象。
  *
  * <p>
- * The experiment is deterministic: results are written incrementally as JSON
- * under {@code temp/walk-forward-calibration/}.
+ * 该实验是确定性的：结果以 JSON 格式增量式呈现，位于 {@code temp/walk-forward-calibration/} 下。
  *
  * @since 0.26.1
  */
 public final class WalkForwardCalibrationBakeoffExample {
 
-    /** S&amp;P 500 weekly history, ~4k decisions at h=4. */
+    /** S&amp;P 500 周历史数据，约 4 千条决策在h=4 时。 */
     static final String SP500_RESOURCE = "YahooFinance-SP500-PT7D-19500103_20260730.json";
 
-    /** Coinbase ETH-USD daily history, ~9.5y. */
+    /** Coinbase ETH-USD 日历史数据，约 9.5 年。 */
     static final String ETH_RESOURCE = "Coinbase-ETH-USD-PT1D-20160517_20251028.json";
 
     static final int HORIZON = 4;
@@ -100,10 +86,9 @@ public final class WalkForwardCalibrationBakeoffExample {
     }
 
     /**
-     * Runs the calibration bake-off over the committed ossified datasets.
+     * 在已提交的固化数据集中进行校准测试。
      *
-     * @param args optional first argument is a positive whole-run decision cap to
-     *             bound the walk forward (default: all usable origins)
+     * @param args 第一个可选参数是一个正整数，用于限制向前推进的时间段（默认：所有可用的时间段）
      */
     public static void main(String[] args) {
         int decisionCap = decisionCapFromArgs(args);
@@ -218,8 +203,7 @@ public final class WalkForwardCalibrationBakeoffExample {
     }
 
     /**
-     * Evaluates one arm over the usable origins, persisting a per-origin dirty
-     * write so progress survives interruption.
+     * 在可用的原始数据上评估一个臂，并持续进行每个原始数据的脏写操作，以确保进程在中断后仍能继续运行。
      */
     private static Accumulator evaluateArm(ArmSpec arm, LogReturnIndicator returns,
             EwmaReturnForecastStateIndicator state, List<Integer> usableOrigins, double[] tercileBounds,
@@ -268,9 +252,7 @@ public final class WalkForwardCalibrationBakeoffExample {
             if (++logged % CHECKPOINT_EVERY == 0) {
                 LOG.info("  {}: {} origins evaluated, {} unstable", arm.name(), acc.sampleCount + acc.unstableCount,
                         acc.unstableCount);
-                // Persist progress (rows and the running unstable count) so a long run,
-                // including one with a fully unstable stretch, survives interruption
-                // with progressively richer evidence (AGENTS.md analysis rule).
+                // 在长时间的运行过程中持续进行进度测试（包括行数和不稳定的运行次数），并在中断后保留逐渐丰富的证据（根据 AGENTS.md 分析规则）。
                 writeJson(checkpoint, new ArmCheckpoint(arm.name(), acc.unstableCount, List.copyOf(rows)));
             }
         }
@@ -312,8 +294,7 @@ public final class WalkForwardCalibrationBakeoffExample {
     }
 
     /**
-     * Forward realized-volatility proxy: RMS of the single-bar log returns over the
-     * forecast window {@code (index, index+horizon]}.
+     * 未来已实现波动率的代理值，取预测窗口 {@code (index, index+horizon]} 内各根 K 线对数收益率的均方根。
      */
     private static Double forwardVolatilityRMS(LogReturnIndicator returns, int index, int horizon) {
         double sumSquares = 0d;
@@ -357,8 +338,7 @@ public final class WalkForwardCalibrationBakeoffExample {
     }
 
     /**
-     * Sample-based CRPS of the empirical cumulative-return distribution against the
-     * realized return, computed in linear time from the sorted samples.
+     * 基于样本的 CRPS，用于描述从排序后的样本出发，以线性时间计算出的实际收益率与累计收益率之间的关系。
      */
     static double crps(double[] sorted, double realized) {
         int n = sorted.length;
@@ -403,9 +383,8 @@ public final class WalkForwardCalibrationBakeoffExample {
     }
 
     private static void writeJson(Path path, Object value) {
-        // Write to a sibling temp file and atomically replace the target so an
-        // interruption mid-write never truncates a previously durable checkpoint
-        // into partial, invalid JSON (AGENTS.md incremental-evidence rule).
+        // 将内容写入一个临时文件，并原子性地替换目标文件，以防止在写入过程中中断时导致之前保存的持久化检查点变成不完整、无效的 JSON 格式（AGENTS.md
+        // 增量证据规则）。
         Path tmp = path.resolveSibling(path.getFileName() + ".tmp" + System.nanoTime());
         try {
             Files.writeString(tmp, GSON.toJson(value));
@@ -438,9 +417,7 @@ public final class WalkForwardCalibrationBakeoffExample {
     }
 
     /**
-     * Records the samples of the most recent call so the engine's seeding and
-     * window assembly stay authoritative while the raw distribution remains
-     * available for CRPS.
+     * 记录最近一次调用的样本，以便引擎的播种和窗口组装保持准确性，同时原始数据仍可用于 CRPS。
      */
     private static final class SampleCapture implements MonteCarloMethod {
 
@@ -457,7 +434,7 @@ public final class WalkForwardCalibrationBakeoffExample {
             return samples;
         }
 
-        /** Returns and clears the samples recorded since the previous call. */
+        /** 返回并清除自上次调用以来记录的样本数据。 */
         private List<Num> take() {
             List<Num> taken = samples;
             samples = null;
@@ -465,7 +442,7 @@ public final class WalkForwardCalibrationBakeoffExample {
         }
     }
 
-    /** Incremental per-arm evidence, written to the arm checkpoint file. */
+    /** 增量每支股票的证据，写入到支股票检查点文件中。 */
     private record ArmCheckpoint(String arm, int unstableCount, List<OriginRow> rows) {
     }
 
@@ -547,25 +524,24 @@ public final class WalkForwardCalibrationBakeoffExample {
     }
 
     /**
-     * A regime's metrics are {@code null} when the regime held no stable origins
-     * (for example under a small decision cap), so the JSON stays well-formed
-     * rather than emitting non-finite numbers.
+     * 当某个政权没有稳定的起源时（例如，在较小的决策上限下），该政团的指标为 {@code null}，因此 JSON 格式保持良好，不会输出非有限数字。
      *
-     * @param regime    low | mid | high
-     * @param count     stable origins in the regime
-     * @param coverage  coverage rate over the regime, or null when empty
-     * @param pinball05 mean pinball at q05, or null when empty
-     * @param pinball50 mean pinball at q50, or null when empty
-     * @param pinball95 mean pinball at q95, or null when empty
-     * @param crps      mean CRPS, or null when empty
+     * @param regime    低 | 中 | 高
+     * @param count     制度中的稳定起源
+     * @param coverage  制度下的覆盖率，或为空时为零
+     * @param pinball05 在q05 级别的平均球戏，或者为空时为零
+     * @param pinball50 在Q50 处进行的平均弹球游戏，或者为空时为零
+     * @param pinball95 在q95 处进行平均弹球游戏，或者为空时为零
+     * @param crps      当为空时，平均 CRPS 为 null
      */
     record RegimeResult(String regime, int count, Double coverage, Double pinball05, Double pinball50, Double pinball95,
             Double crps) {
     }
 
     /**
-     * {@code metrics} is {@code [coverage, pinball05, pinball50, pinball95, crps]}
-     * over all stable origins; entries are {@code null} when there are none.
+     * {@code metrics} 在所有稳定来源上等于
+     * {@code [coverage, pinball05, pinball50, pinball95, crps]}；当没有稳定来源时，进入点为
+     * {@code null}。
      */
     record ArmResult(String name, int stableCount, int unstableCount, Double[] metrics, RegimeResult[] regimes) {
     }

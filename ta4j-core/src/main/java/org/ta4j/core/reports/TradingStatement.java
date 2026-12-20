@@ -13,56 +13,50 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Represents a trading statement that provides access to position statistics,
- * performance metrics, trading records, and the strategy used during trading.
- * This interface defines methods to retrieve key components of a trading
- * statement for analysis and reporting purposes.
+ * 表示一种交易报告，该声明提供了对持仓统计、性能指标、交易记录以及交易过程中使用的策略的访问权限。
+ * 此接口定义了用于检索交易报告的关键组成部分的方法，以便于分析和报告。
  *
  * @since 0.19
  */
 public interface TradingStatement {
 
     /**
-     * Returns the position statistics report.
+     * 返回持仓统计报告。
      *
-     * @return the position statistics report
+     * @return 持仓统计报告
      */
     public PositionStatsReport getPositionStatsReport();
 
     /**
-     * Returns the performance report.
+     * 返回性能报告。
      *
-     * @return the performance report
+     * @return 业绩报告
      */
     public BasePerformanceReport getPerformanceReport();
 
     /**
-     * Returns the trading record.
+     * 返回交易记录。
      *
-     * @return the trading record, or null if not provided
+     * @return 交易记录，或未提供则填为空
      */
     public TradingRecord getTradingRecord();
 
     /**
-     * Returns the trading strategy.
+     * 返回交易策略。
      *
-     * @return the strategy used to generate this statement
+     * @return 用于生成此语句的策略
      */
     public Strategy getStrategy();
 
     /**
-     * Returns the criterion score for the specified analysis criterion, if
-     * available.
+     * 如果可用，返回指定分析指标的分析指标得分。
      * <p>
-     * Criterion scores are typically populated when using
-     * {@link org.ta4j.core.backtest.BacktestExecutionResult#getTopStrategies(int, AnalysisCriterion...)},
-     * {@link org.ta4j.core.backtest.BacktestExecutionResult#getTopStrategiesWeighted(int, org.ta4j.core.backtest.TradingStatementExecutionResult.WeightedCriterion...)},
-     * or similar methods that calculate and store criterion values for ranking
-     * purposes.
+     * 当使用
+     * {@link org.ta4j.core.backtest.BacktestExecutionResult#getTopStrategies(int, AnalysisCriterion...)}、{@link org.ta4j.core.backtest.BacktestExecutionResult#getTopStrategiesWeighted(int, org.ta4j.core.backtest.TradingStatementExecutionResult.WeightedCriterion...)}
+     * 或类似的方法来计算并存储指标值以用于排名时，通常会填充分析指标分数。
      *
-     * @param criterion the analysis criterion to get the score for
-     * @return an Optional containing the criterion score if available, empty
-     *         otherwise
+     * @param criterion 获取得分的分析指标
+     * @return 如果可用，请包含“criterion score”，否则为空。
      * @since 0.19
      */
     default Optional<Num> getCriterionScore(AnalysisCriterion criterion) {
@@ -71,16 +65,13 @@ public interface TradingStatement {
     }
 
     /**
-     * Returns an unmodifiable map of all stored criterion scores.
+     * 返回所有存储的分析指标评分的不可修改映射。
      * <p>
-     * Criterion scores are typically populated when using
-     * {@link org.ta4j.core.backtest.BacktestExecutionResult#getTopStrategies(int, AnalysisCriterion...)},
-     * {@link org.ta4j.core.backtest.BacktestExecutionResult#getTopStrategiesWeighted(int, org.ta4j.core.backtest.TradingStatementExecutionResult.WeightedCriterion...)},
-     * or similar methods that calculate and store criterion values for ranking
-     * purposes.
+     * 当使用
+     * {@link org.ta4j.core.backtest.BacktestExecutionResult#getTopStrategies(int, AnalysisCriterion...)}、{@link org.ta4j.core.backtest.BacktestExecutionResult#getTopStrategiesWeighted(int, org.ta4j.core.backtest.TradingStatementExecutionResult.WeightedCriterion...)}
+     * 或类似的方法来计算并存储指标值以用于排名时，通常会填充分析指标分数。
      *
-     * @return an unmodifiable map of criterion to score mappings, empty if no
-     *         scores are stored
+     * @return 一个不可修改的映射表，用于存储评分分析指标，如果未存储任何评分，则表为空。
      * @since 0.19
      */
     default Map<AnalysisCriterion, Num> getCriterionScores() {

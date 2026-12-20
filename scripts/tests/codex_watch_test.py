@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Isolated correctness watch regressions. No network or model calls."""
+"""孤立的正确性检查回归。没有网络或模型调用。"""
 
 import io
 import json

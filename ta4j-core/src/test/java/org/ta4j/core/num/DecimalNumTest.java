@@ -38,7 +38,7 @@ public class DecimalNumTest {
 
     private static final int NUMBARS = 10000;
 
-    // 120 digit precision
+    // 120 位精度
     private static final String SUPER_PRECISION_STRING = "1.234567890" + // 10
             "1234567890" + // 20
             "1234567890" + // 30
@@ -51,7 +51,7 @@ public class DecimalNumTest {
             "1234567890" + // 100
             "1234567890" + // 110
             "1234567890"; // 120
-    // 120 digit precision
+    // 120 位精度
     private static final String SUPER_PRECISION_LARGE_STRING = "1234567890" + // 10
             "1234567890" + // 20
             "1234567890" + // 30
@@ -66,10 +66,9 @@ public class DecimalNumTest {
             "1234567890"; // 120
     private static final Num FIRST_SUPER_PRECISION_NUM = DecimalNum.valueOf(SUPER_PRECISION_STRING);
 
-    // override the auto-precision based on length of SUPER_PRECISION_STRING by
-    // passing a precision to valueOf()
+    // 通过将精度传递给 valueOf()，以超过基于 SUPER_PRECISION_STRING 长度的自动精度。
     private final NumFactory superPrecisionFunc = DecimalNumFactory.getInstance(256);
-    // auto-set precision based on length of SUPER_PRECISION_STRING (120)
+    // 基于 SUPER_PRECISION_STRING 的长度自动设置精度（120）
     private final NumFactory precisionFunc = DecimalNumFactory.getInstance(120);
     private final NumFactory precision32Func = DecimalNumFactory.getInstance(32);
     private final NumFactory doubleFunc = DoubleNumFactory.getInstance();
@@ -145,7 +144,7 @@ public class DecimalNumTest {
 
         assertEquals(0, new BigDecimal("0.5").compareTo(new BigDecimal(two.pow(minusOne).toString())));
         assertEquals(0, new BigDecimal("0.25").compareTo(new BigDecimal(two.pow(minusTwo).toString())));
-        // 1/3 does not terminate; the reciprocal is rounded instead of throwing
+        // 1/3 不会终止；取倒数时会进行四舍五入处理，而不是直接舍入。
         final Num three = DecimalNum.valueOf(BigDecimal.valueOf(3), MathContext.UNLIMITED);
         assertTrue(!three.pow(minusOne).isNaN());
     }
@@ -186,13 +185,12 @@ public class DecimalNumTest {
     @Test
     @Timeout(value = 2000, unit = TimeUnit.MILLISECONDS)
     public void testPowLargeFractionalExponentStaysWithinPrecision() {
-        // Annualizing a short span raises a return to about 1/years; the whole part of
-        // that exponent must be computed at the working precision, not exactly.
+        // 将短周期延长至一年，使得收益率约为 1/年；该指数的整个部分必须以工作精度进行计算，而不是精确计算。
         final Num x = precision32Func.numOf("1.01");
         final Num result = x.pow(precision32Func.numOf("262800.5"));
         final BigDecimal power = (BigDecimal) result.getDelegate();
         assertEquals(32, power.precision());
-        // log10(1.01^262800.5) = 1135.6..., so the leading digit sits at 10^1135.
+        // log10(1.01^262800.5) = 1135.6…，因此首位数字为 10^1135。
         assertEquals(1135, power.precision() - power.scale() - 1);
     }
 
@@ -300,9 +298,9 @@ public class DecimalNumTest {
 
     public void test() {
         final Num num = this.superPrecisionFunc.numOf(new BigDecimal(SUPER_PRECISION_STRING));
-        // get the max precision from the MathContext
+        // 获取 MathContext 中的最大精度
         assertEquals(256, ((DecimalNum) num).getMathContext().getPrecision());
-        // get the auto precision from the delegate
+        // 从委托中获取自动精度。
         assertEquals(120, ((BigDecimal) num.getDelegate()).precision());
 
         assertEquals(120, ((BigDecimal) FIRST_SUPER_PRECISION_NUM.getDelegate()).precision());
@@ -342,7 +340,7 @@ public class DecimalNumTest {
         calculateDouble();
         calculateLowPrecision();
 
-        // accuracies relative to SuperPrecision
+        // 与 SuperPrecision 相关的准确性
         assertIndicatorEqualsAfterUnstablePeriod(this.superPrecisionIndicator, this.precisionIndicator,
                 DecimalNum.valueOf(
                         "0.00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001"));
@@ -359,7 +357,7 @@ public class DecimalNumTest {
         assertIndicatorEqualsAfterUnstablePeriod(this.superPrecisionIndicator, this.lowPrecisionIndicator,
                 DecimalNum.valueOf("4"));
         assertIndicatorNotEquals(this.superPrecisionIndicator, this.lowPrecisionIndicator, DecimalNum.valueOf("3.6"));
-        // accuracies relative to Precision
+        // 与精度相关的准确性
         assertIndicatorEqualsAfterUnstablePeriod(this.precisionIndicator, this.precision32Indicator,
                 DecimalNum.valueOf("0.0000000000000000000000000001"));
         assertIndicatorNotEquals(this.precisionIndicator, this.precision32Indicator,
@@ -370,7 +368,7 @@ public class DecimalNumTest {
         assertIndicatorEqualsAfterUnstablePeriod(this.precisionIndicator, this.lowPrecisionIndicator,
                 DecimalNum.valueOf("4"));
         assertIndicatorNotEquals(this.precisionIndicator, this.lowPrecisionIndicator, DecimalNum.valueOf("3.6"));
-        // accuracies relative to Precision32
+        // 与 Precision32 相关的准确性
         assertIndicatorEqualsAfterUnstablePeriod(this.precision32Indicator, this.doubleIndicator,
                 DecimalNum.valueOf("0.000000000001"));
         assertIndicatorNotEquals(this.precision32Indicator, this.doubleIndicator,
@@ -378,16 +376,16 @@ public class DecimalNumTest {
         assertIndicatorEqualsAfterUnstablePeriod(this.precision32Indicator, this.lowPrecisionIndicator,
                 DecimalNum.valueOf("4"));
         assertIndicatorNotEquals(this.precision32Indicator, this.lowPrecisionIndicator, DecimalNum.valueOf("3.6"));
-        // accuracies relative to Double
+        // 准确性相对于双精度数值而言较低。
         assertIndicatorEqualsAfterUnstablePeriod(this.doubleIndicator, this.lowPrecisionIndicator,
                 DecimalNum.valueOf("4"));
         assertIndicatorNotEquals(this.doubleIndicator, this.lowPrecisionIndicator, DecimalNum.valueOf("3.6"));
 
-        // This helps for doing a memory snapshot
+        // 这有助于进行内存快照操作
         // Thread.sleep(1000000);
     }
 
-    // use separate methods for each of these for memory/CPU profiling
+    // 为内存/CPU 分析，分别使用不同的方法
 
     private void calculateSuperPrecision() {
         final Indicator<Num> indicator = this.superPrecisionIndicator;
@@ -510,7 +508,7 @@ public class DecimalNumTest {
     public void testExpOne() {
         final Num one = DecimalNum.valueOf(1);
         final Num result = one.exp();
-        // e ≈ 2.718281828459046 (with default precision rounding)
+        // e ≈ 2.718281828459046（默认精度为四舍五入）
         assertNumEquals("2.718281828459046", result);
     }
 
@@ -518,7 +516,7 @@ public class DecimalNumTest {
     public void testExpNegativeOne() {
         final Num negOne = DecimalNum.valueOf(-1);
         final Num result = negOne.exp();
-        // e^-1 ≈ 0.3678794411714424 (with default precision rounding)
+        // e^-1 ≈ 0.3678794411714424（采用默认精度进行四舍五入）
         assertNumEquals("0.3678794411714424", result);
     }
 
@@ -526,7 +524,7 @@ public class DecimalNumTest {
     public void testExpTwo() {
         final Num two = DecimalNum.valueOf(2);
         final Num result = two.exp();
-        // e^2 ≈ 7.389056098930649 (with default precision rounding)
+        // e^2 ≈ 7.389056098930649（采用默认精度进行四舍五入）
         assertNumEquals("7.389056098930649", result);
     }
 
@@ -535,7 +533,7 @@ public class DecimalNumTest {
         final NumFactory highPrecisionFactory = DecimalNumFactory.getInstance(40);
         final Num one = highPrecisionFactory.one();
         final Num result = one.exp();
-        // e with 40 digits precision
+        // 以 40 位小数的精度表示
         assertNumEquals("2.718281828459045235360287471352662497761", result);
     }
 
@@ -549,21 +547,20 @@ public class DecimalNumTest {
 
     @Test
     public void testSqrtSubnormalAndExactContexts() {
-        // Subnormal number 4E-324 with RoundingMode.UNNECESSARY
+        // 低于正常数的 4E-324，RoundingMode.UNNECESSARY
         MathContext mcUnnecessary = new MathContext(16, java.math.RoundingMode.UNNECESSARY);
         Num subnormalNum = DecimalNum.valueOf("4E-324", mcUnnecessary);
         assertNumEquals(DecimalNum.valueOf("2E-162", mcUnnecessary), subnormalNum.sqrt());
 
-        // Subnormal number 4E-324 with MathContext.UNLIMITED
+        // 低于正常数的 4E-324，对应 MathContext.UNLIMITED
         Num subnormalUnlimited = DecimalNum.valueOf("4E-324", MathContext.UNLIMITED);
         assertNumEquals(DecimalNum.valueOf("2E-162", MathContext.UNLIMITED), subnormalUnlimited.sqrt());
 
-        // Non-exact square root with MathContext.UNLIMITED falls back to default
-        // precision
+        // 使用 MathContext 进行非精确平方根计算时，将采用默认精度
         Num twoUnlimited = DecimalNum.valueOf("2", MathContext.UNLIMITED);
         assertNumEquals(DecimalNum.valueOf("1.414213562373095"), twoUnlimited.sqrt());
 
-        // Exact square root with MathContext.UNLIMITED
+        // 精确的平方根，MathContext.UNLIMITED
         Num fourUnlimited = DecimalNum.valueOf("4", MathContext.UNLIMITED);
         assertNumEquals(DecimalNum.valueOf("2", MathContext.UNLIMITED), fourUnlimited.sqrt());
     }
@@ -572,7 +569,7 @@ public class DecimalNumTest {
     public void testExpLargeValue() {
         final Num large = DecimalNum.valueOf(10);
         final Num result = large.exp();
-        // e^10 ≈ 22026.46579480673 (with default precision rounding)
+        // e^10 ≈ 22026.46579480673（采用默认精度四舍五入）
         assertNumEquals("22026.46579480673", result);
     }
 

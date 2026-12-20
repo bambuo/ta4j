@@ -66,9 +66,8 @@ public class RelationshipObjectiveSearchExampleTest {
 
     @Test
     public void eventIndicatorsHonorNonZeroSeriesBegin() {
-        // Training windows inherit the source series' begin index; the fixed
-        // event indicators used to read their arrays at absolute indices, so
-        // every shifted window failed with IndexOutOfBoundsException.
+        // 训练窗口继承了源序列的起始索引；用于读取其数组的固定事件指标以绝对索引为基准，因此每个偏移的窗口都失败了，具体为
+        // IndexOutOfBoundsException。
         BarSeries full = buildMomentumSeries(200);
         BarSeries shifted = full.getSubSeries(40, full.getEndIndex());
 
@@ -84,8 +83,8 @@ public class RelationshipObjectiveSearchExampleTest {
 
     @Test
     public void eventLoopsTerminateAtTerminalSeriesIndex() {
-        // A series ending at Integer.MAX_VALUE must not wrap the loop index
-        // negative; both helpers iterate by a bounded local offset.
+        // 以整数 MAX_VALUE 结束的序列不得超出循环索引范围。
+        // 结果为负数；两个辅助工具以有限的局部偏移量进行迭代
         BarSeries series = new BaseBarSeriesBuilder()
                 .withBars(List.of(terminalBar("2024-01-01T00:00:00Z"), terminalBar("2024-01-02T00:00:00Z"),
                         terminalBar("2024-01-03T00:00:00Z")))
@@ -147,9 +146,8 @@ public class RelationshipObjectiveSearchExampleTest {
         int windowEnd = windowSeries.getEndIndex();
         Indicator<Boolean> reference = RelationshipObjectiveSearchExample.rallyAheadEvents(windowSeries);
 
-        // One rally inside the synchronization window bounds both evaluation
-        // variants; the contaminated stream additionally predicts the terminal
-        // bars, which cannot be labeled.
+        // 在同步窗口范围内进行的单次上涨，均需要进行评估
+        // 变体；受污染的流还预测了无法标记的终端条。
         int rallyIndex = -1;
         int searchFloor = Math.max(windowBegin, windowEnd - RelationshipObjectiveSearchExample.SYNC_WINDOW_BARS + 1);
         for (int i = windowEnd - RelationshipObjectiveSearchExample.FORECAST_BARS; i >= searchFloor; i--) {
@@ -192,8 +190,8 @@ public class RelationshipObjectiveSearchExampleTest {
         int windowEnd = windowSeries.getEndIndex();
         Indicator<Boolean> reference = RelationshipObjectiveSearchExample.rallyAheadEvents(windowSeries);
 
-        // At least one labeled rally exists, so a silent predicted stream
-        // scores F1 = 0 with precision undefined (0/0) and recall 0.
+        // 至少存在一个有标记的上涨行情，因此有一个被预测的无声行情。
+        // 得分F1 = 0，精度未定义（0/0），召回率为 0。
         int rallyIndex = -1;
         for (int i = windowBegin; i <= windowEnd - RelationshipObjectiveSearchExample.FORECAST_BARS; i++) {
             if (reference.getValue(i)) {
@@ -214,8 +212,7 @@ public class RelationshipObjectiveSearchExampleTest {
         for (Num metric : evaluation.metrics().values()) {
             assertTrue(Num.isFinite(metric));
         }
-        // Precision is undefined and must not be published; recall is 0 and
-        // finite, so the candidate stays rankable without NaN diagnostics.
+        // 精确度未定义，不得公开；召回率为 0 且有限，因此候选项无需 NaN 诊断即可排名。
         assertFalse(evaluation.metrics().containsKey("Precision"));
         assertTrue(evaluation.metrics().containsKey("Recall"));
     }

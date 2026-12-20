@@ -16,73 +16,65 @@ import org.ta4j.core.analysis.cost.CostModel;
 import org.ta4j.core.num.Num;
 
 /**
- * A {@code TradingRecord} holds the full history/record of a trading session
- * when running a {@link Strategy strategy}. It can be used to:
+ * {@code TradingRecord} 保存运行 {@link Strategy 策略} 期间的完整交易历史，可用于：
  *
  * <ul>
- * <li>analyze the performance of a {@link Strategy strategy}
- * <li>check whether some {@link Rule rules} are satisfied (while running a
- * strategy)
+ * <li>分析 {@link Strategy 策略} 的表现
+ * <li>检查某些 {@link Rule rules} 条件是否得到满足（在策略运行时）
  * </ul>
  *
  * <p>
- * {@link Trade} is the public trade contract. Concrete trade implementations
- * are internal details and should not be required by strategy or backtest code.
+ * {@link Trade} 是公开交易合同。具体的交易实现细节属于内部信息，不应被策略或回测代码所要求。
  * </p>
  *
  * <p>
- * Execution metadata on trades/fills ({@code time}, {@code side},
- * {@code orderId}, {@code correlationId}) may be missing in simulated
- * environments. Implementations should preserve this metadata when provided and
- * apply deterministic fallbacks when it is absent.
+ * 在模拟环境中，关于交易/平仓的执行元数据（{@code time}、{@code side}、{@code orderId}、{@code correlationId}）可能缺失。实现应保留这些元数据，并在其缺失时应用确定的回退机制。
  * </p>
  */
 public interface TradingRecord extends Serializable {
 
     /**
-     * @return the entry type (BUY or SELL) of the first trade in the trading
-     *         session
+     * @return 交易时段中第一笔交易的买入或卖出类型
      */
     TradeType getStartingType();
 
     /**
-     * @return the name of the TradingRecord
+     * @return TradingRecord 的名称
      */
     String getName();
 
     /**
-     * Places a trade in the trading record.
+     * 在交易记录中下达交易指令。
      *
-     * @param index the index to place the trade
+     * @param index 放置交易的指数
      */
     default void operate(int index) {
         operate(index, NaN, NaN);
     }
 
     /**
-     * Places a trade in the trading record.
+     * 在交易记录中下达交易指令。
      *
-     * @param index  the index to place the trade
-     * @param price  the trade price per asset
-     * @param amount the trade amount
+     * @param index  放置交易的指数
+     * @param price  每单位资产的成交价
+     * @param amount 交易数量
      */
     void operate(int index, Num price, Num amount);
 
     /**
-     * Places one execution fill in the trading record.
+     * 在交易记录中记录一个实际成交。
      *
      * <p>
-     * This is a convenience overload for streaming partial fills directly into a
-     * fill-aware record. It is equivalent to {@code operate(Trade.fromFill(fill))}.
+     * 这是一种将流式部分成交直接导入到具有成交意识的记录中的便捷方式。这与 {@code operate(Trade.fromFill(fill))}
+     * 是等效的。
      * </p>
      *
      * <p>
-     * The fill must expose {@link TradeFill#side()} so the trade direction is
-     * explicit at ingestion time.
+     * 成交必须显示 {@link TradeFill#side()}，以便在接收时明确交易方向。
      * </p>
      *
-     * @param fill the execution fill to place
-     * @throws IllegalArgumentException when {@code fill.side()} is missing
+     * @param fill 需要执行的成交订单
+     * @throws IllegalArgumentException 当 {@code fill.side()} 缺失时
      * @since 0.22.4
      */
     default void operate(TradeFill fill) {
@@ -90,23 +82,18 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * Places a pre-built trade in the trading record.
+     * 将预构建的交易记录放入交易记录中。
      *
      * <p>
-     * This is useful for execution models that aggregate partial fills into a
-     * single entry or exit trade.
+     * 这对于那些将部分成交合并为单一交易进行执行的模型来说非常有用。
      * </p>
      *
      * <p>
-     * The default implementation delegates to {@link #operate(int, Num, Num)} and
-     * therefore supports only index/price/amount semantics. Implementations that
-     * store additional execution metadata should override this method.
+     * 默认实现委托给 {@link #operate(int, Num, Num)}，因此仅支持索引/价格/数量语义。需要存储额外执行元数据的实现应覆盖此方法。
      * </p>
      *
-     * @param trade the trade to place
-     * @throws UnsupportedOperationException if {@code trade} contains multiple
-     *                                       fills and this implementation has not
-     *                                       overridden this method
+     * @param trade 要进行的交易
+     * @throws UnsupportedOperationException 如果 {@code trade} 包含多个成交，并且此实现没有覆盖此方法。
      * @since 0.22.4
      */
     default void operate(Trade trade) {
@@ -121,32 +108,31 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * Places an entry trade in the trading record.
+     * 在交易记录中下达开仓订单。
      *
-     * @param index the index to place the entry
-     * @return true if the entry has been placed, false otherwise
+     * @param index 放置开仓点的指数
+     * @return 若已执行开仓交易，则返回 true，否则返回 false
      */
     default boolean enter(int index) {
         return enter(index, NaN, NaN);
     }
 
     /**
-     * Places an entry trade in the trading record.
+     * 在交易记录中下达开仓订单。
      *
-     * @param index  the index to place the entry
-     * @param price  the trade price per asset
-     * @param amount the trade amount
-     * @return true if the entry has been placed, false otherwise
+     * @param index  放置开仓点的指数
+     * @param price  每单位资产的成交价
+     * @param amount 交易数量
+     * @return 若已执行开仓交易，则返回 true，否则返回 false
      */
     boolean enter(int index, Num price, Num amount);
 
     /**
-     * Places an entry trade in the trading record.
+     * 在交易记录中下达开仓订单。
      *
-     * @param trade the entry trade to place
-     * @return true if the entry has been placed, false otherwise
-     * @throws IllegalArgumentException when trade type is not the configured entry
-     *                                  type
+     * @param trade 要执行的交易记录
+     * @return 若已执行开仓交易，则返回 true，否则返回 false
+     * @throws IllegalArgumentException 当交易类型与配置的开仓交易类型不一致时抛出
      * @since 0.22.4
      */
     default boolean enter(Trade trade) {
@@ -163,32 +149,31 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * Places an exit trade in the trading record.
+     * 在交易记录中安排一个平仓交易。
      *
-     * @param index the index to place the exit
-     * @return true if the exit has been placed, false otherwise
+     * @param index 放置出局的索引
+     * @return 如果已执行平仓操作，则返回 true；否则返回 false。
      */
     default boolean exit(int index) {
         return exit(index, NaN, NaN);
     }
 
     /**
-     * Places an exit trade in the trading record.
+     * 在交易记录中安排一个平仓交易。
      *
-     * @param index  the index to place the exit
-     * @param price  the trade price per asset
-     * @param amount the trade amount
-     * @return true if the exit has been placed, false otherwise
+     * @param index  放置出局的索引
+     * @param price  每单位资产的成交价
+     * @param amount 交易数量
+     * @return 如果已执行平仓操作，则返回 true；否则返回 false。
      */
     boolean exit(int index, Num price, Num amount);
 
     /**
-     * Places an exit trade in the trading record.
+     * 在交易记录中安排一个平仓交易。
      *
-     * @param trade the exit trade to place
-     * @return true if the exit has been placed, false otherwise
-     * @throws IllegalArgumentException when trade type is not the configured exit
-     *                                  type
+     * @param trade 要执行的平仓交易
+     * @return 如果已执行平仓操作，则返回 true；否则返回 false。
+     * @throws IllegalArgumentException 当交易类型不是配置的平仓类型时
      * @since 0.22.4
      */
     default boolean exit(Trade trade) {
@@ -205,36 +190,33 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * @return true if no position is open, false otherwise
+     * @return 如果没有持仓，则返回 true，否则返回 false
      */
     default boolean isClosed() {
         return !getCurrentPosition().isOpened();
     }
 
     /**
-     * @return the transaction cost model
+     * @return 交易成本模型
      */
     CostModel getTransactionCostModel();
 
     /**
-     * @return holding cost model
+     * @return 持仓成本模型
      */
     CostModel getHoldingCostModel();
 
     /**
-     * Records a paid (positive) or received (negative) holding cost, split by
-     * amount across the open lots. It adds to {@link #getHoldingCostModel()}, so do
-     * not model the same settlements twice.
+     * 记录已支付的（正数）或已收到的（负数）持仓成本，按持仓数量进行分配。该数值会加到 {@link #getHoldingCostModel()}
+     * 中，因此请勿重复建模相同的结算过程。
      *
-     * @param index the settlement's series index
-     * @param cost  the signed cost in the position's profit currency
-     * @throws NullPointerException          if {@code cost} is null
-     * @throws IllegalArgumentException      if {@code cost} is not finite or
-     *                                       incompatible, or {@code index} precedes
-     *                                       an open lot's entry
-     * @throws IllegalStateException         if no lot is open
-     * @throws UnsupportedOperationException if this implementation does not support
-     *                                       recorded holding costs
+     * @param index 结算的系列索引
+     * @param cost  持仓利润货币中的已签署成本
+     * @throws NullPointerException          如果 {@code cost} 为空
+     * @throws IllegalArgumentException      如果 {@code cost} 不是有限的或不兼容，或者
+     *                                       {@code index} 在开仓之前出现
+     * @throws IllegalStateException         如果没有未平仓合约
+     * @throws UnsupportedOperationException 如果这种实施方式不支持已记录的持仓成本
      * @since 0.30.2
      */
     default void recordHoldingCost(int index, Num cost) {
@@ -242,32 +224,29 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * @return the recorded closed positions
+     * @return 已记录的已平仓头寸
      */
     List<Position> getPositions();
 
     /**
-     * @return the number of recorded closed positions
+     * @return 已记录的已平仓头寸数量
      */
     default int getPositionCount() {
         return getPositions().size();
     }
 
     /**
-     * Returns the closed positions contained in this record's logical range:
-     * entered at or after {@link #getStartIndex(BarSeries)} and exited at or before
-     * {@link #getEndIndex(BarSeries)}.
+     * 返回此记录逻辑范围内包含的已平仓头寸： 在 {@link #getStartIndex(BarSeries)} 时进入，在
+     * {@link #getEndIndex(BarSeries)} 时或之后平仓。
      *
      * <p>
-     * A position entered before the logical start is outside the analyzed range. A
-     * position exiting after the logical end was still open at that end and is not
-     * returned. Records without an explicit start or end index return
-     * {@link #getPositions()} unchanged. The returned list is the
-     * {@link #getPositions()} list itself when every position is contained.
+     * 在逻辑起点之前进入的仓位位于分析范围内之外。在逻辑终点之后平仓的仓位在终点处仍然保持开放状态，因此不会被退回。没有明确起点或终点索引的记录将以
+     * {@link #getPositions()} 的形式保持不变。当所有仓位都被包含在内时，返回的列表即为 {@link #getPositions()}
+     * 列表本身。
      * </p>
      *
-     * @param series the bar series used to resolve the logical range, not null
-     * @return the contained closed positions, in recording order
+     * @param series 用于确定逻辑范围的 K 线序列，而非空值
+     * @return 按记录顺序列出已平仓的持仓
      * @since 0.26.1
      */
     default List<Position> getContainedPositions(BarSeries series) {
@@ -295,28 +274,25 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * Returns the canonical current-position view for this record.
+     * 返回该记录的规范当前位置视图。
      *
      * <p>
-     * When the record has open exposure, this is the aggregated net-open
-     * {@link Position}. When the record is flat, this returns a new/empty
-     * {@link Position} snapshot instead of {@code null}.
+     * 当记录存在未平仓头寸时，这就是累计的净未平仓 {@link Position}。当记录处于平稳状态时，会返回一个新的/空的
+     * {@link Position} 快照，而不是 {@code null}。
      * </p>
      *
-     * @return the canonical current-position view
+     * @return 当前持仓的标准视图
      */
     Position getCurrentPosition();
 
     /**
-     * Returns recorded execution fees when the implementation maintains a fee
-     * ledger separate from modeled transaction costs.
+     * 当实现维护一个与建模的交易成本不同的费用账本时，会返回记录的执行费用。
      *
      * <p>
-     * Legacy trading-record implementations can rely on this default and return
-     * {@code null} when they only support model-derived transaction costs.
+     * 传统的交易记录实现可以依赖这一默认值，并且在仅支持模型衍生交易成本时返回 {@code null}。
      * </p>
      *
-     * @return recorded execution fees, or {@code null} when unavailable
+     * @return 已记录的执行费用，或当无法获取时显示为 {@code null}
      * @since 0.22.4
      */
     default Num getRecordedTotalFees() {
@@ -324,16 +300,14 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * Returns open positions when supported by the implementation.
+     * 在实现支持的情况下，返回未平仓头寸信息。
      *
      * <p>
-     * Lot-aware implementations should return one open {@link Position} snapshot
-     * per remaining open lot. Legacy trading-record implementations that only model
-     * a single synthetic current position can rely on this default and return an
-     * empty list.
+     * 具有批量处理功能的实现应该为每个剩余的未平仓订单返回一个开放的 {@link Position}
+     * 快照。而仅对单个合成当前持仓进行建模的旧式交易记录实现可以依赖此默认设置，并返回一个空列表。
      * </p>
      *
-     * @return open per-lot position snapshots
+     * @return 每手敞口持仓快照
      * @since 0.22.4
      */
     default List<Position> getOpenPositions() {
@@ -341,18 +315,15 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * Returns the aggregated net open position when supported by the
-     * implementation.
+     * 返回在实施支持的情况下，累计的净持仓。
      *
      * <p>
-     * New code should prefer {@link #getCurrentPosition()}. This method remains as
-     * a compatibility alias for callers that previously requested a dedicated open
-     * position view. Legacy implementations that do not expose a distinct net-open
-     * snapshot can rely on the default and return {@code null}.
+     * 新代码应优先选择
+     * {@link #getCurrentPosition()}。此方法仍作为对之前请求专用开仓视图的调用者的兼容性别名。那些不提供独立净开仓快照的旧实现可以依赖默认设置，并返回
+     * {@code null}。
      * </p>
      *
-     * @return aggregated net open position, or {@code null} when no position is
-     *         open
+     * @return 汇总未平仓头寸，或称为 {@code null}，表示没有持仓
      * @since 0.22.4
      */
     @Deprecated(since = "0.22.4")
@@ -361,7 +332,7 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * @return the last closed position recorded
+     * @return 最近记录的已平仓头寸
      */
     default Position getLastPosition() {
         List<Position> positions = getPositions();
@@ -372,12 +343,12 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * @return the trades recorded
+     * @return 记录的交易
      */
     List<Trade> getTrades();
 
     /**
-     * @return the last trade recorded
+     * @return 最后记录的交易
      */
     default Trade getLastTrade() {
         List<Trade> trades = getTrades();
@@ -388,8 +359,8 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * @param tradeType the type of the trade to get the last of
-     * @return the last trade (of the provided type) recorded
+     * @param tradeType 要进行的交易类型
+     * @return 最后一笔交易（所提供类型的交易）已记录
      */
     default Trade getLastTrade(TradeType tradeType) {
         List<Trade> trades = getTrades();
@@ -403,33 +374,33 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * @return the last entry trade recorded
+     * @return 最后记录的交易记录
      */
     default Trade getLastEntry() {
         return getLastTrade(getStartingType());
     }
 
     /**
-     * @return the last exit trade recorded
+     * @return 最后记录的平仓交易
      */
     default Trade getLastExit() {
         return getLastTrade(getStartingType().complementType());
     }
 
     /**
-     * @return the start of the recording (included)
+     * @return 记录的开始时间（包括在内）
      */
     Integer getStartIndex();
 
     /**
-     * @return the end of the recording (included)
+     * @return 记录结束时间（包含）
      */
     Integer getEndIndex();
 
     /**
-     * @param series the bar series, not null
-     * @return the {@link #getStartIndex()} if not null and greater than
-     *         {@link BarSeries#getBeginIndex()}, otherwise
+     * @param series K 线序列，不为空
+     * @return 若 {@link #getStartIndex()} 非空且大于
+     *         {@link BarSeries#getBeginIndex()}，则返回该值，否则返回
      *         {@link BarSeries#getBeginIndex()}
      */
     default int getStartIndex(BarSeries series) {
@@ -437,11 +408,9 @@ public interface TradingRecord extends Serializable {
     }
 
     /**
-     * @param series the bar series, not null
-     * @return the {@link #getEndIndex()} if not null and less than
-     *         {@link BarSeries#getEndIndex()}, otherwise
-     *         {@link BarSeries#getEndIndex()}. This is a logical execution bound;
-     *         retained raw bars beyond it do not extend the benchmark window.
+     * @param series K 线序列，不为空
+     * @return 如果 {@link #getEndIndex()} 不为空且小于 {@link BarSeries#getEndIndex()}，则为
+     *         {@link BarSeries#getEndIndex()}。这是一个逻辑执行限制； 保留的原始 K 线数据并未超出基准窗口的范围。
      */
     default int getEndIndex(BarSeries series) {
         Integer endIndex = getEndIndex();

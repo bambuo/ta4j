@@ -48,7 +48,7 @@ public class IsRisingRuleTest {
         assertFalse(rule.isSatisfied(0));
         assertFalse(rule.isSatisfied(1));
         assertFalse(rule.isSatisfied(2));
-        // First time to have at least 3 rising values.
+        // 首次出现至少 3 个上升值的情况。
         assertTrue(rule.isSatisfied(3));
         assertTrue(rule.isSatisfied(4));
         assertTrue(rule.isSatisfied(5));

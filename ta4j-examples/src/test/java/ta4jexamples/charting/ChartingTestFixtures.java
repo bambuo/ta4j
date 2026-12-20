@@ -20,8 +20,7 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.mocks.MockBarSeriesBuilder;
 
 /**
- * Shared fixtures for charting tests. Relies on the {@code Mock*} utilities
- * from {@code ta4j-core} to guarantee deterministic datasets.
+ * 用于绘制测试共享的测试夹具。依赖于从 {@code ta4j-core} 中获得的 {@code Mock*} 工具，以确保数据集的确定性。
  */
 public final class ChartingTestFixtures {
 

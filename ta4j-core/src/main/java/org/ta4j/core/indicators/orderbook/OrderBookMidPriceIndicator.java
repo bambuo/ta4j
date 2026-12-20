@@ -14,10 +14,8 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Quote midpoint, not a predicted execution price. Reads one source observation
- * per call; unavailable measurements return NaN. Custom sources must enforce
- * causal availability, freshness and immutable historical-index meaning. Null
- * source results are programming errors.
+ * 引用中间价，而非预测的执行价格。每次调用时读取一个来源观测值；无法获取的测量数据则返回
+ * NaN。自定义来源必须确保数据的因果相关性、新鲜度以及历史索引的不可变性。来源结果为空则属于编程错误。
  *
  * @since 0.28.1
  */
@@ -25,7 +23,7 @@ public final class OrderBookMidPriceIndicator extends AbstractIndicator<Num> {
     private final Indicator<Optional<OrderBook>> source;
 
     /**
-     * @param source availability/freshness-filtered observations
+     * @param source 可用性/新鲜度过滤后的观测数据
      * @since 0.28.1
      */
     public OrderBookMidPriceIndicator(Indicator<Optional<OrderBook>> source) {

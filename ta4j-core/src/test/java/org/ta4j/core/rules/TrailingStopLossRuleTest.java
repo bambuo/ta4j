@@ -2,26 +2,15 @@
  * SPDX-License-Identifier: MIT
  */
 /*
-  The MIT License (MIT)
+  MIT 许可证
 
   Copyright (c) 2014-2017 Marc de Verdelhan & respective authors (see AUTHORS)
 
-  Permission is hereby granted, free of charge, to any person obtaining a copy of
-  this software and associated documentation files (the "Software"), to deal in
-  the Software without restriction, including without limitation the rights to
-  use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-  the Software, and to permit persons to whom the Software is furnished to do so,
-  subject to the following conditions:
+  特此免费授予任何获得本软件及其相关文档文件（以下简称“软件”）副本的人，无限制地使用该软件，包括但不限于使用、复制、修改、合并、发布、分发、分许可和/或出售软件副本的权利，并允许向软件使用者提供该软件，但须遵守以下条件：
 
-  The above copyright notice and this permission notice shall be included in all
-  copies or substantial portions of the Software.
+  上述版权声明和此权限声明应被包含在所有软件的副本或主要部分中。
 
-  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
-  FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-  COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-  IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-  CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 package org.ta4j.core.rules;
 
@@ -80,21 +69,21 @@ public class TrailingStopLossRuleTest extends AbstractIndicatorTest<Object, Obje
                 .withData(100, 110, 120, 130, 117.00, 130, 116.99)
                 .build());
 
-        // 10% trailing-stop-loss
+        // 10%的止损点
         TrailingStopLossRule rule = new TrailingStopLossRule(closePrice, numOf(10));
         assertFalse(rule.isSatisfied(0, null));
         assertFalse(rule.isSatisfied(1, tradingRecord));
 
-        // Enter at 114
+        // 在 114 位置输入
         tradingRecord.enter(2, numOf(114), numOf(1));
         assertFalse(rule.isSatisfied(2, tradingRecord));
         assertFalse(rule.isSatisfied(3, tradingRecord));
         assertTrue(rule.isSatisfied(4, tradingRecord));
 
-        // Exit
+        // 平仓
         tradingRecord.exit(5);
 
-        // Enter at 128
+        // 在 128 位置输入
         tradingRecord.enter(5, numOf(128), numOf(1));
         assertFalse(rule.isSatisfied(5, tradingRecord));
         assertTrue(rule.isSatisfied(6, tradingRecord));
@@ -190,23 +179,23 @@ public class TrailingStopLossRuleTest extends AbstractIndicatorTest<Object, Obje
                 .withData(100, 110, 120, 130, 120, 117.00, 117.00, 130, 116.99)
                 .build());
 
-        // 10% trailing-stop-loss
+        // 10%的止损点
         TrailingStopLossRule rule = new TrailingStopLossRule(closePrice, numOf(10), 3);
 
         assertFalse(rule.isSatisfied(0, null));
         assertFalse(rule.isSatisfied(1, tradingRecord));
 
-        // Enter at 114
+        // 在 114 位置输入
         tradingRecord.enter(2, numOf(114), numOf(1));
         assertFalse(rule.isSatisfied(2, tradingRecord));
         assertFalse(rule.isSatisfied(3, tradingRecord));
         assertFalse(rule.isSatisfied(4, tradingRecord));
         assertTrue(rule.isSatisfied(5, tradingRecord));
         assertFalse(rule.isSatisfied(6, tradingRecord));
-        // Exit
+        // 平仓
         tradingRecord.exit(7);
 
-        // Enter at 128
+        // 在 128 位置输入
         tradingRecord.enter(7, numOf(128), numOf(1));
         assertFalse(rule.isSatisfied(7, tradingRecord));
         assertTrue(rule.isSatisfied(8, tradingRecord));
@@ -246,22 +235,22 @@ public class TrailingStopLossRuleTest extends AbstractIndicatorTest<Object, Obje
                 .withData(100, 90, 80, 70, 77.00, 120, 132.01)
                 .build());
 
-        // 10% trailing-stop-loss
+        // 10%的止损点
         TrailingStopLossRule rule = new TrailingStopLossRule(closePrice, numOf(10));
         assertFalse(rule.isSatisfied(0, null));
         assertFalse(rule.isSatisfied(1, tradingRecord));
 
-        // Enter at 84
+        // 在 84 处进入
         tradingRecord.enter(2, numOf(84), numOf(1));
 
         assertFalse(rule.isSatisfied(2, tradingRecord));
         assertFalse(rule.isSatisfied(3, tradingRecord));
         assertTrue(rule.isSatisfied(4, tradingRecord));
 
-        // Exit
+        // 平仓
         tradingRecord.exit(5);
 
-        // Enter at 128
+        // 在 128 位置输入
         tradingRecord.enter(5, numOf(128), numOf(1));
         assertFalse(rule.isSatisfied(5, tradingRecord));
         assertTrue(rule.isSatisfied(6, tradingRecord));
@@ -274,23 +263,23 @@ public class TrailingStopLossRuleTest extends AbstractIndicatorTest<Object, Obje
                 .withData(100, 90, 80, 70, 70, 73, 77.00, 90, 120, 132.01)
                 .build());
 
-        // 10% trailing-stop-loss and 2 bars back
+        // 采用 10%的移动止损策略，并保留 2 根 K 线作为后盾
         TrailingStopLossRule rule = new TrailingStopLossRule(closePrice, numOf(10), 3);
 
         assertFalse(rule.isSatisfied(0, null));
         assertFalse(rule.isSatisfied(1, tradingRecord));
 
-        // Enter at 84
+        // 在 84 处进入
         tradingRecord.enter(2, numOf(84), numOf(1));
         assertFalse(rule.isSatisfied(2, tradingRecord));
         assertFalse(rule.isSatisfied(3, tradingRecord));
         assertFalse(rule.isSatisfied(4, tradingRecord));
         assertFalse(rule.isSatisfied(5, tradingRecord));
         assertTrue(rule.isSatisfied(6, tradingRecord));
-        // Exit
+        // 平仓
         tradingRecord.exit(7);
 
-        // Enter at 128
+        // 在 128 位置输入
         tradingRecord.enter(7, numOf(91), numOf(1));
         assertFalse(rule.isSatisfied(7, tradingRecord));
         assertTrue(rule.isSatisfied(8, tradingRecord));

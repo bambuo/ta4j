@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline release lifecycle tests. All remotes and publish destinations are fixtures."""
+"""离线发布生命周期测试。所有远程连接和发布目标都是固定装置。"""
 import hashlib
 import json
 import os
@@ -176,7 +176,7 @@ class ReleaseLifecycleTest(unittest.TestCase):
         self.helper('promote')
         self.assertIn('skip_deploy=false', self.helper('publication-status').stdout)
         self.helper('publication-start')
-        # Mock the Maven destination: only this local file is written.
+        # 模拟 Maven 目标：仅写入此本地文件。
         destination = Path(self.temp.name) / 'mock-central-upload'
         destination.write_text(self.release)
         self.helper('publication-complete')
@@ -210,7 +210,7 @@ class ReleaseLifecycleTest(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('not newly created', result.stderr)
         self.assertEqual(self.ref('refs/heads/release-publishing/1.2.3'), self.release)
-        # Same-shape audit: an existing candidate at S must not count as our creation.
+        # 相同形状的审计：S中的现有候选者不得被视为我们的创造。
         env.update(RACE_REF='refs/heads/release/1.2.3', RACE_SHA=self.snapshot)
         result = self.helper('stage', env=env, ok=False)
         self.assertNotEqual(result.returncode, 0)
@@ -285,7 +285,7 @@ class ReleaseLifecycleTest(unittest.TestCase):
                   '${{ steps.versions.outputs.release }}': '1.2.3',
                   '${{ steps.versions.outputs.next }}': '1.2.4-SNAPSHOT',
                   'release/${{ steps.versions.outputs.release }}': 'release/1.2.3'}
-        # GitHub supplies GITHUB_* globally; release identity/default branch are step-scoped.
+        # GitHub 提供全局的GITHUB_*标识；版本标识/默认分支具有步骤级限制。
         names = ('DEFAULT_BRANCH', 'BASE_SHA', 'RELEASE_SHA', 'SNAPSHOT_SHA', 'RELEASE_VERSION', 'NEXT_VERSION', 'CANDIDATE_BRANCH')
         env = {key: value for key, value in self.env.items() if key not in names}
         env.update({name: values[value] for name, value in declared.items()})
@@ -297,7 +297,7 @@ class ReleaseLifecycleTest(unittest.TestCase):
         prepare = (ROOT / '.github/workflows/prepare-release.yml').read_text()
         publish = (ROOT / '.github/workflows/publish-release.yml').read_text()
         for kind in ('release', 'snapshot'):
-            # Extract until the next job, preserving indented step declarations.
+            # 提取到下一个任务之前，保留缩进的步骤声明。
             import re
             job = re.split(r'\n  [a-z_]+:\n', prepare.split(f'  verify_{kind}:\n', 1)[1])[0]
             self.assertIn('contents: read', job)
@@ -395,7 +395,7 @@ class ReleaseLifecycleTest(unittest.TestCase):
         self.assertNotEqual(self.helper('promote', env=env, ok=False).returncode, 0)
         self.assertEqual(self.ref('refs/heads/master'), self.base)
         self.assertNotEqual(self.helper('freeze-abort', env=dict(self.env, PROMOTION_RESULT='failure'), ok=False).returncode, 0)
-        # Model a server finishing the original authorized atomic push after the runner failed.
+        # 在运行程序失败时，模拟服务器完成原始的授权原子推送操作。
         self.run_command(real_git, *json.loads(deferred.read_text()))
         self.assertEqual(self.ref('refs/heads/master'), self.snapshot)
         self.assertEqual(self.ref('refs/heads/release-freeze/1.2.3'), self.snapshot)

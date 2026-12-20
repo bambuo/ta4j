@@ -11,33 +11,26 @@ import java.util.Objects;
 import org.ta4j.core.num.Num;
 
 /**
- * Immutable execution fill used to represent partial trade executions.
+ * 不可变执行成交，用于表示部分交易执行。
  *
  * <p>
- * This is the preferred fill primitive for new integrations that need
- * broker-confirmed execution recording through
- * {@link TradingRecord#operate(TradeFill)}.
+ * 这是新整合中首选的成交原语，需要通过 {@link TradingRecord#operate(TradeFill)} 实现经经纪商确认的执行记录。
  * </p>
  *
  * <p>
- * Metadata fields ({@code time}, {@code side}, IDs) are optional and may be
- * {@code null}. {@code fee} defaults to zero when omitted. If {@code price} is
- * {@code NaN}, the default uses {@code amount}'s number factory, so the fee is
- * a real zero only when that factory can produce one. An explicitly supplied
- * {@code NaN} fee is preserved.
+ * 元数据字段（{@code time}、{@code side}、IDs）是可选的，也可以设置为 {@code null}。当省略 {@code fee}
+ * 时，其值为零。如果 {@code price} 等于 {@code NaN}，则默认使用 {@code amount}
+ * 的编号机制，因此费用只有在该机制能够生成数字时才为实际零。如果明确提供了 {@code NaN} 的费用，则保留该费用。
  * </p>
  *
- * @param index         bar index where the fill happened; {@code -1} is
- *                      reserved for fills awaiting recorder-assigned indices
- * @param time          optional execution timestamp (UTC)
- * @param price         execution price per asset
- * @param amount        executed amount
- * @param fee           optional execution fee (defaults to zero when null; uses
- *                      the amount's number factory when the price is
- *                      {@code NaN})
- * @param side          optional execution side
- * @param orderId       optional order id
- * @param correlationId optional correlation id
+ * @param index         发生平仓的 K 线；{@code -1} 用于等待记录器的分配索引的平仓记录
+ * @param time          可选的执行时间戳（UTC）
+ * @param price         每资产执行价格
+ * @param amount        执行金额
+ * @param fee           可选执行费用（当参数为空时默认为零；当价格为 {@code NaN} 时，使用该金额的数值工厂函数）
+ * @param side          可选执行方
+ * @param orderId       可选的订单编号
+ * @param correlationId 可选相关性编号
  *
  * @since 0.22.4
  */
@@ -48,11 +41,11 @@ public record TradeFill(int index, Instant time, Num price, Num amount, Num fee,
     private static final long serialVersionUID = -258216480640174496L;
 
     /**
-     * Creates a trade fill with scalar fields only.
+     * 仅使用标量字段创建交易填充
      *
-     * @param index  bar index where the fill happened
-     * @param price  execution price per asset
-     * @param amount executed amount
+     * @param index  成交发生的 K 线索引
+     * @param price  每资产执行价格
+     * @param amount 执行金额
      * @since 0.22.4
      */
     public TradeFill(int index, Num price, Num amount) {
@@ -60,13 +53,13 @@ public record TradeFill(int index, Instant time, Num price, Num amount, Num fee,
     }
 
     /**
-     * Creates a trade fill with execution side/time metadata.
+     * 创建具有执行侧/时间元数据的交易记录
      *
-     * @param index  bar index where the fill happened
-     * @param time   execution timestamp (UTC), nullable
-     * @param price  execution price per asset
-     * @param amount executed amount
-     * @param side   execution side, nullable
+     * @param index  成交发生的 K 线索引
+     * @param time   执行时间戳（UTC），可为空
+     * @param price  每资产执行价格
+     * @param amount 执行金额
+     * @param side   执行侧，可为空
      * @since 0.22.4
      */
     public TradeFill(int index, Instant time, Num price, Num amount, ExecutionSide side) {
@@ -74,9 +67,9 @@ public record TradeFill(int index, Instant time, Num price, Num amount, Num fee,
     }
 
     /**
-     * Creates a trade fill.
+     * 创建一笔交易记录。
      *
-     * @throws NullPointerException if price or amount is null
+     * @throws NullPointerException 如果价格或数量为空
      * @since 0.22.4
      */
     public TradeFill {

@@ -23,8 +23,8 @@ public class EfficiencyDecayIndicatorTest extends AbstractIndicatorTest<Efficien
     }
 
     /**
-     * Clean +1 uptrend (bars 1..20), +1/-0.5 chop (21..30), then a clean -1
-     * downtrend (31..45).
+     * 上升趋势中，K 线为+1（1 到 20 号位置），然后出现+1/-0.5 的波动（21 到 30 号位置），之后是明显的下降趋势，K 线为-1（31 到
+     * 45 号位置）。
      */
     private static double[] trendChopReversal() {
         double[] prices = new double[46];
@@ -45,11 +45,11 @@ public class EfficiencyDecayIndicatorTest extends AbstractIndicatorTest<Efficien
         assertThat(decay.getValue(4).isNaN()).isTrue();
         assertClose(0, decay.getValue(5), 1e-12);
         assertClose(0, decay.getValue(20), 1e-12);
-        // Bar 25 window moves: +1 -0.5 +1 -0.5 +1 -> ER = 2 / 4.
+        // K 线 25 个窗口的变动：+1 -0.5 +1 -0.5 +1 -> 异常值 = 2 / 4。
         assertClose(0.5, decay.efficiencyRatio(25), 1e-12);
         assertClose(1, decay.peakEfficiencyRatio(25), 1e-12);
         assertClose(0.5, decay.getValue(25), 1e-12);
-        // Bar 26 window moves: -0.5 +1 -0.5 +1 -0.5 -> ER = 0.5 / 3.5.
+        // K 线 26 条数据的变化： -0.5 +1 -0.5 +1 -0.5 -> 极差 = 0.5 / 3.5。
         assertClose(1 - 1.0 / 7, decay.getValue(26), 1e-12);
     }
 
@@ -58,10 +58,9 @@ public class EfficiencyDecayIndicatorTest extends AbstractIndicatorTest<Efficien
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(trendChopReversal()).build();
         EfficiencyDecayIndicator decay = new EfficiencyDecayIndicator(new ClosePriceIndicator(series), 5);
 
-        // Bar 31 closes where bar 26 did: no direction, so the value is undefined.
+        // 第 31 根 K 线在类似于第 26 根 K 线的位置收盘：没有方向，因此数值无法确定。
         assertThat(decay.getValue(31).isNaN()).isTrue();
-        // From bar 32 the 5-bar change is negative: a new trend whose peak starts
-        // there.
+        // 从第 32 根 K 线开始，5 根 K 线的变化是向下的：一个新的趋势的峰值就始于此处。
         assertClose(0, decay.getValue(32), 1e-12);
         assertClose(0, decay.getValue(40), 1e-12);
         assertClose(1, decay.peakEfficiencyRatio(40), 1e-12);
@@ -69,7 +68,7 @@ public class EfficiencyDecayIndicatorTest extends AbstractIndicatorTest<Efficien
 
     @Test
     public void undefinedPriceIsNaNWhileInTheWindowAndThePeakRestartsAfterIt() {
-        // Clean +1 uptrend to bar 19, an undefined bar 20, then +1/-0.5 chop.
+        // 清洁趋势为+1，持续到第 19 条线，第 20 条线是一个未定义的线，然后是+1/-0.5 的波动。
         double[] closes = new double[36];
         closes[0] = 100;
         for (int i = 1; i < 20; i++) {
@@ -87,11 +86,11 @@ public class EfficiencyDecayIndicatorTest extends AbstractIndicatorTest<Efficien
         for (int i = 20; i <= 25; i++) {
             assertThat(decay.getValue(i).isNaN()).as("NaN at %s", i).isTrue();
         }
-        // Bar 26 window moves: +1 -0.5 +1 -0.5 +1 -> ER = 0.5. The pre-gap peak of 1
-        // is forgotten, so the new run starts at its own peak.
+        // K 线第 26 条窗口的移动：+1 -0.5 +1 -0.5 +1 -> 异常值=0.5。1 的缺口前峰值
+        // 被忽略了，因此新的周期从自身的峰值开始。
         assertClose(0.5, decay.peakEfficiencyRatio(26), 1e-12);
         assertClose(0, decay.getValue(26), 1e-12);
-        // Bar 27 window moves: -0.5 +1 -0.5 +1 -0.5 -> ER = 1/7 against a 0.5 peak.
+        // K 线 27 的窗口移动： -0.5 +1 -0.5 +1 -0.5 -> 收益率为 1/7，对比 0.5 的峰值。
         assertClose(1 - 2.0 / 7, decay.getValue(27), 1e-12);
     }
 

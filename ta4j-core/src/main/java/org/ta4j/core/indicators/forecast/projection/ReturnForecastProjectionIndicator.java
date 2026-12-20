@@ -6,16 +6,16 @@ package org.ta4j.core.indicators.forecast.projection;
 import org.ta4j.core.criteria.ReturnRepresentation;
 
 /**
- * Projects a return-state indicator into a forward return forecast.
+ * 将收益率状态指标投影到前向收益率预测中。
  *
  * @since 0.22.9
  */
 public interface ReturnForecastProjectionIndicator extends ForecastProjectionIndicator {
 
     /**
-     * Returns the representation used by the projected cumulative returns.
+     * 返回由预测累积收益率所使用的表示形式。
      *
-     * @return return representation
+     * @return 收益率表示方式
      * @since 0.22.9
      */
     ReturnRepresentation getReturnRepresentation();

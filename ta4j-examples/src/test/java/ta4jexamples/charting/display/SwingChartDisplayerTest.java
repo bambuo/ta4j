@@ -62,7 +62,7 @@ import javax.swing.JFrame;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for {@link SwingChartDisplayer}.
+ * {@link SwingChartDisplayer} 的单元测试
  */
 class SwingChartDisplayerTest {
 
@@ -71,23 +71,22 @@ class SwingChartDisplayerTest {
     @BeforeEach
     void setUp() {
         displayer = new SwingChartDisplayer();
-        // Clear any existing properties
+        // 清除所有现有属性
         System.clearProperty(SwingChartDisplayer.DISPLAY_SCALE_PROPERTY);
         System.clearProperty(SwingChartDisplayer.HOVER_DELAY_PROPERTY);
-        // Always disable display in tests to prevent actual windows from being created
-        // which would call System.exit(0) when closed
+        // 在测试过程中始终禁用显示功能，以防止实际窗口的创建。如果创建窗口，在关闭时将会调用 System.exit(0)。
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
     }
 
     @AfterEach
     void tearDown() {
-        // Keep display disabled while frames are torn down.
+        // 在框架被关闭时，保持显示功能禁用
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         Frame[] frames = Frame.getFrames();
         for (Frame frame : frames) {
             frame.dispose();
         }
-        // Clean up properties
+        // 清理属性
         System.clearProperty(SwingChartDisplayer.DISPLAY_SCALE_PROPERTY);
         System.clearProperty(SwingChartDisplayer.HOVER_DELAY_PROPERTY);
         System.clearProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY);
@@ -217,8 +216,7 @@ class SwingChartDisplayerTest {
                 }
             }
 
-            // Charts keep the labels they were built with when the caller later trims the
-            // series they were created from.
+            // 图表保留了它们创建时使用的标签，这些标签会在调用者后来对创建该图表的系列进行裁剪时保持不变。
             series.setMaximumBarCount(3);
             for (int i = 0; i < charts.size(); i++) {
                 assertEquals(labels.get(i), renderedLabels(charts.get(i)),
@@ -342,7 +340,7 @@ class SwingChartDisplayerTest {
     }
 
     /**
-     * Ten daily bars trimmed to the latest six, so the series starts at index 4.
+     * 取最近六天的十根 K 线，因此系列数据从索引 4 开始。
      */
     private static BaseBarSeries windowedBaseSeries() {
         return new BaseBarSeriesBuilder().withName("Windowed").withBars(windowedBars()).withMaxBarCount(6).build();
@@ -365,8 +363,7 @@ class SwingChartDisplayerTest {
     }
 
     /**
-     * Public {@link BaseBarSeries} subclass that the display allowlist does not
-     * know.
+     * 公共 {@link BaseBarSeries} 子类，该显示允许列表并不知晓。
      */
     private static final class CustomBaseBarSeries extends BaseBarSeries {
 
@@ -378,8 +375,7 @@ class SwingChartDisplayerTest {
     }
 
     /**
-     * Minimal third-party style {@link BarSeries} that only implements the abstract
-     * API.
+     * 采用最小的第三方风格 {@link BarSeries}，仅实现抽象 API。
      */
     private static final class DelegatingBarSeries implements BarSeries {
 
@@ -468,8 +464,7 @@ class SwingChartDisplayerTest {
     }
 
     /**
-     * Serializable generator outside the display allowlist; deep copies must reject
-     * it.
+     * 在显示允许列表之外的地方使用可序列化生成器；深度复制必须拒绝它。
      */
     private static final class UntrustedToolTipGenerator implements XYToolTipGenerator, Serializable {
 
@@ -586,52 +581,50 @@ class SwingChartDisplayerTest {
         assertNotNull(frame, "Expected frame created by public display API");
         assertFalse(frame.getFocusableWindowState(), "Displayed chart frame should not be focusable");
 
-        // Keep cleanup deterministic in tests and avoid exit-on-close behavior.
+        // 在测试中保持清理的确定性，避免关闭窗口时出现平仓行为
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         frame.dispose();
     }
 
     /**
-     * Tests that display gracefully handles headless environments.
+     * 测试该工具是否能优雅地处理无头环境。
      * <p>
-     * <b>Note:</b> This test is tagged {@code requires-headless} because it
-     * specifically tests behavior in no-display environments where GUI operations
-     * should fail gracefully.
+     * <b>注意：</b> 这个测试被标记为
+     * {@code requires-headless}，因为它专门测试在无显示环境下的行为，在这种环境下，图形用户界面操作应该能够正常执行。
      * <p>
-     * Select the tag explicitly when validating headless environment handling.
+     * 在验证无头环境处理时，需明确选择标签。
      */
     @Test
     @Tag("requires-headless")
     void testDisplayHandlesHeadlessEnvironment() {
-        // This test only runs in headless environments
+        // 此测试仅在无头环境中进行。
         Assumptions.assumeTrue(GraphicsEnvironment.isHeadless(), "Test requires headless environment");
 
-        // Clear the disable display property so we can test actual headless behavior
+        // 清除“禁用显示”属性，以便测试真正的无头行为
         System.clearProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY);
         try {
-            // In headless environment, display should fail gracefully
+            // 在无头环境中，显示应能够正常进行
             JFreeChart chart = ChartFactory.createLineChart("Test", "X", "Y", null);
 
-            // This will throw HeadlessException in headless environment
-            // but we should handle it gracefully
+            // 这会在无头环境中抛出 HeadlessException，但我们应该妥善处理这个问题。
             assertThrows(Exception.class, () -> displayer.display(chart));
         } finally {
-            // Restore the property for cleanup
+            // 恢复属性以进行清理
             System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         }
     }
 
     @Test
     void testDisplayRespectsDisableDisplayProperty() {
-        // Set property to disable display
+        // 将属性设置为禁用显示
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         try {
             JFreeChart chart = ChartFactory.createLineChart("Test", "X", "Y", null);
 
-            // Display should return immediately without showing a window
+            // 显示功能应立即返回，无需显示窗口
             displayer.display(chart);
 
-            // If we get here without exception, the property worked
+            // 如果我们能够毫无例外地做到这一点，那么这项特性就会发挥作用。
             assertTrue(true, "Display should be disabled when property is set");
         } finally {
             System.clearProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY);
@@ -643,12 +636,12 @@ class SwingChartDisplayerTest {
         System.setProperty(SwingChartDisplayer.DISPLAY_SCALE_PROPERTY, "0.8");
         Dimension size = displayer.determineDisplaySize();
         assertNotNull(size);
-        // Should use custom scale or fall back to defaults
+        // 应使用自定义比例，或回退到默认设置
     }
 
     @Test
     void testDetermineDisplaySizeBoundsHandling() {
-        // Test with various property values to ensure bounds are respected
+        // 使用不同的属性值进行测试，以确保边界得到遵守
         System.setProperty(SwingChartDisplayer.DISPLAY_SCALE_PROPERTY, "0.5");
         Dimension size = displayer.determineDisplaySize();
         assertTrue(size.width >= 800 && size.height >= 600, "Dimensions should respect minimum bounds");
@@ -670,7 +663,7 @@ class SwingChartDisplayerTest {
         assertThrows(IllegalArgumentException.class, () -> displayer.resolveDisplaySize(new Dimension(1440, -1)));
     }
 
-    // ========== Mouseover functionality tests ==========
+    // ========== 鼠标悬停功能测试 ==========
 
     @Test
     void testDefaultHoverDelay() {
@@ -737,7 +730,7 @@ class SwingChartDisplayerTest {
     void testChartMouseoverListenerCreationWithDifferentDelays() {
         javax.swing.JLabel infoLabel = new javax.swing.JLabel(" ");
 
-        // Test with different delay values
+        // 使用不同的延迟值进行测试
         SwingChartDisplayer.ChartMouseoverListener listener1 = new SwingChartDisplayer.ChartMouseoverListener(infoLabel,
                 0);
         assertNotNull(listener1, "Listener should be created with zero delay");
@@ -753,27 +746,24 @@ class SwingChartDisplayerTest {
         SwingChartDisplayer.ChartMouseoverListener listener = new SwingChartDisplayer.ChartMouseoverListener(infoLabel,
                 1000);
 
-        // Verify listener was created
+        // 验证监听器已创建
         assertNotNull(listener, "Listener should be created successfully");
-        // The click handler should not throw - this tests the method signature
-        // Note: We can't easily test with actual ChartMouseEvent without complex
-        // mocking,
-        // but the method exists and is part of the ChartMouseListener interface
+        // 点击处理程序不应抛出异常——这用于测试方法签名。注意：如果没有复杂的模拟，我们无法简单地使用实际的 ChartMouseEvent
+        // 进行测试，但该方法确实存在，并且是 ChartMouseListener 接口的一部分。
     }
 
-    // ========== Window cascading functionality tests ==========
+    // ========== 窗口级级联功能测试 ==========
 
     @Test
     void testMultipleDisplaysHandleCascadingGracefully() {
-        // Set property to disable display to avoid actually showing windows
+        // 将属性设置为禁用显示，以避免实际显示窗口
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         try {
             JFreeChart chart1 = ChartFactory.createLineChart("Test 1", "X", "Y", null);
             JFreeChart chart2 = ChartFactory.createLineChart("Test 2", "X", "Y", null);
             JFreeChart chart3 = ChartFactory.createLineChart("Test 3", "X", "Y", null);
 
-            // Multiple displays should not throw exceptions
-            // The cascading logic should handle positioning gracefully
+            // 多个显示界面不应抛出异常。级联逻辑应能够优雅地处理定位问题。
             assertDoesNotThrow(() -> {
                 displayer.display(chart1, "Window 1");
                 displayer.display(chart2, "Window 2");
@@ -786,12 +776,12 @@ class SwingChartDisplayerTest {
 
     @Test
     void testDisplayWithWindowTitleHandlesCascading() {
-        // Set property to disable display
+        // 将属性设置为禁用显示
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         try {
             JFreeChart chart = ChartFactory.createLineChart("Test", "X", "Y", null);
 
-            // Display with custom window title should work
+            // 使用自定义窗口标题显示应能够正常工作
             assertDoesNotThrow(() -> displayer.display(chart, "Custom Window Title"),
                     "Display with window title should handle cascading gracefully");
         } finally {
@@ -802,32 +792,31 @@ class SwingChartDisplayerTest {
     @Test
     @Tag("requires-headless")
     void testDisplayHandlesCascadingInHeadlessEnvironment() {
-        // This test only runs in headless environments
+        // 此测试仅在无头环境中进行。
         Assumptions.assumeTrue(GraphicsEnvironment.isHeadless(), "Test requires headless environment");
 
-        // Clear the disable display property so we can test actual headless behavior
+        // 清除“禁用显示”属性，以便测试真正的无头行为
         System.clearProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY);
         try {
             JFreeChart chart = ChartFactory.createLineChart("Test", "X", "Y", null);
 
-            // In headless environment, cascading logic should fail gracefully
-            // The exception handling in the cascading code should catch any errors
+            // 在无头环境中，级联逻辑应能够优雅地失败。级联代码中的异常处理机制应能够捕获任何错误。
             assertThrows(Exception.class, () -> displayer.display(chart, "Test Window"),
                     "Display should throw exception in headless environment, but cascading logic should be attempted");
         } finally {
-            // Restore the property for cleanup
+            // 恢复属性以进行清理
             System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         }
     }
 
     @Test
     void testMultipleDisplaysWithDifferentTitles() {
-        // Set property to disable display
+        // 将属性设置为禁用显示
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         try {
             JFreeChart chart = ChartFactory.createLineChart("Test", "X", "Y", null);
 
-            // Multiple displays with different titles should all work
+            // 具有不同标题的多个显示器都应能够正常工作
             assertDoesNotThrow(() -> {
                 for (int i = 0; i < 5; i++) {
                     displayer.display(chart, "Window " + i);
@@ -838,17 +827,16 @@ class SwingChartDisplayerTest {
         }
     }
 
-    // ========== Window tracking tests ==========
+    // ========== 窗口跟踪测试 ==========
 
     @Test
     void testWindowTrackingWhenDisplayed() {
-        // Set property to disable actual display (works in both headless and
-        // non-headless)
+        // 将属性设置为禁用实际显示（在无头状态和非无头状态下均生效）
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         try {
             JFreeChart chart = ChartFactory.createLineChart("Test", "X", "Y", null);
 
-            // Display should not throw
+            // 显示不应抛出异常
             assertDoesNotThrow(() -> displayer.display(chart, "Test Window"),
                     "Display should track window without throwing");
         } finally {
@@ -858,13 +846,12 @@ class SwingChartDisplayerTest {
 
     @Test
     void testMultipleWindowsTrackedIndependently() {
-        // Set property to disable actual display (works in both headless and
-        // non-headless)
+        // 将属性设置为禁用实际显示（在无头状态和非无头状态下均生效）
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         try {
             JFreeChart chart = ChartFactory.createLineChart("Test", "X", "Y", null);
 
-            // Display multiple windows
+            // 显示多个窗口
             assertDoesNotThrow(() -> {
                 displayer.display(chart, "Window 1");
                 displayer.display(chart, "Window 2");
@@ -877,19 +864,18 @@ class SwingChartDisplayerTest {
 
     @Test
     void testWindowTrackingWithDisabledDisplay() {
-        // Set property to disable display
+        // 将属性设置为禁用显示
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         try {
             JFreeChart chart = ChartFactory.createLineChart("Test", "X", "Y", null);
 
-            // When display is disabled, no windows should be created or tracked
+            // 当显示被禁用时，不应创建或跟踪任何窗口
             assertDoesNotThrow(() -> {
                 displayer.display(chart, "Test Window");
                 displayer.display(chart, "Test Window 2");
             }, "Display with disabled property should not throw");
 
-            // Since display is disabled, no windows are created, so no exit behavior
-            // This test just verifies the code path doesn't crash
+            // 由于显示功能被禁用，因此不会创建任何窗口，也就没有平仓行为。这个测试只是为了确保代码路径不会导致系统崩溃。
         } finally {
             System.clearProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY);
         }

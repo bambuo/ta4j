@@ -9,13 +9,11 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Lower shadow height indicator.
+ * 下影线高度指标。
  *
  * <p>
- * Provides the (absolute) difference between the lowest price of the candle
- * body and the low price of the candle. I.e.: min(open price, close price) -
- * low price. The value is the length of the lower wick and is always
- * non-negative for well-formed OHLC bars.
+ * 提供 K 线体最低价与 K 线低价格之间的（绝对）差值。即：最低价（开盘价）- 低价格。该值为 K 线的较低部分的长度，对于结构良好的 OHLCK
+ * 线图来说，该值始终为非负。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:chart_analysis:introduction_to_candlesticks#formation">
@@ -24,9 +22,9 @@ import org.ta4j.core.num.Num;
 public class LowerShadowIndicator extends CachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public LowerShadowIndicator(BarSeries series) {
         super(series);
@@ -38,10 +36,10 @@ public class LowerShadowIndicator extends CachedIndicator<Num> {
         final Num openPrice = t.getOpenPrice();
         final Num closePrice = t.getClosePrice();
         if (closePrice.isGreaterThan(openPrice)) {
-            // Bullish
+            // 看涨
             return openPrice.minus(t.getLowPrice());
         } else {
-            // Bearish
+            // 看跌
             return closePrice.minus(t.getLowPrice());
         }
     }

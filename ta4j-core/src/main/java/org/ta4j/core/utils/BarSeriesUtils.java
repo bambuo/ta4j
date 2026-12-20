@@ -21,13 +21,12 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.Bar;
 
 /**
- * Common utilities and helper methods for {@link BarSeries}.
+ * {@link BarSeries} 的常用实用工具和辅助方法。
  */
 public final class BarSeriesUtils {
 
     /**
-     * Sorts the Bars by {@link Bar#getEndTime()} in ascending sequence (lower
-     * values before higher values).
+     * 按 {@link Bar#getEndTime()} 的值从低到高对 K 线进行排序。
      */
     public static final Comparator<Bar> sortBarsByTime = (b1, b2) -> b1.getEndTime().compareTo(b2.getEndTime());
 
@@ -35,14 +34,12 @@ public final class BarSeriesUtils {
     }
 
     /**
-     * Aggregates a list of bars by {@code timePeriod}. The new {@code timePeriod}
-     * must be a multiplication of the actual time period.
+     * 按 {@code timePeriod} 对列表中的 K 线进行聚合。新的 {@code timePeriod} 必须是实际时间段的乘积。
      *
-     * @param barSeries            the barSeries
-     * @param timePeriod           the target time period that aggregated bars
-     *                             should have
-     * @param aggregatedSeriesName the name of the aggregated barSeries
-     * @return the aggregated barSeries
+     * @param barSeries            barSeries
+     * @param timePeriod           汇总 K 线数据的目标时间区间
+     * @param aggregatedSeriesName 聚合的 barSeries 名称
+     * @return 聚合的 barSeries
      */
     public static BarSeries aggregateBars(BarSeries barSeries, Duration timePeriod, String aggregatedSeriesName) {
         final BarAggregator durationAggregator = new DurationBarAggregator(timePeriod, true);
@@ -51,21 +48,14 @@ public final class BarSeriesUtils {
     }
 
     /**
-     * We can assume that finalized bar data will be never changed afterwards by the
-     * marketdata provider. It is rare, but depending on the exchange, they reserve
-     * the right to make updates to finalized bars. This method finds and replaces
-     * potential bar data that was changed afterwards by the marketdata provider. It
-     * can also be uses to check bar data equality over different marketdata
-     * providers. This method does <b>not</b> add missing bars but replaces an
-     * existing bar with its new bar.
+     * 我们可以假设，由市场数据提供方所提供的最终化的 K 线数据之后将不会发生变化。 这种情况比较罕见，但根据交易所的不同，他们保留对已确定的 K
+     * 线进行更新的权利。 该方法会找到并替换那些后来被市场数据提供者更改的潜在 K 线数据。 它还可以用于检查不同市场数据提供商的 K 线数据是否一致。
+     * 此方法仅替换已有 K 线，<b>不会</b>补齐缺失的 K 线。
      *
-     * @param barSeries the barSeries
-     * @param newBar    the bar which has precedence over the same existing bar
-     * @return the previous bar replaced by newBar, or null if there was no
-     *         replacement.
-     * @throws UnsupportedOperationException if a matching bar needs replacement but
-     *                                       the series implementation does not
-     *                                       expose a supported replacement path
+     * @param barSeries barSeries
+     * @param newBar    比同一现有 K 线具有优先权的 K 线
+     * @return 之前的那根 K 线被 newBar 替代，如果没有替代的话，则表示为 null。
+     * @throws UnsupportedOperationException 如果某个匹配的 K 线需要替换，但系列实现并未提供支持的替换路径。
      */
     public static Bar replaceBarIfChanged(BarSeries barSeries, Bar newBar) {
         List<Bar> bars = barSeries.getBarData();
@@ -89,17 +79,14 @@ public final class BarSeriesUtils {
     }
 
     /**
-     * Finds possibly missing bars. The returned list contains the {@code endTime}
-     * of each missing bar. A bar is possibly missing if: (1) the subsequent bar
-     * starts not with the end time of the previous bar or (2) if any open, high,
-     * low price is missing.
+     * 查找可能缺失的 K 线。返回列表中包含每个缺失 K 线的 {@code endTime} 值。一根 K 线可能缺失的情况有：(1) 下一根 K
+     * 线开始的时间不是前一根 K 线结束时间，或者(2) 任何开盘价、最高价、最低价信息缺失。
      *
-     * <b>Note:</b> Market closing times (e.g., weekends, holidays) will lead to
-     * wrongly detected missing bars and should be ignored by the client.
+     * <b>注意：</b> 市场关闭时间（例如，周末、节假日）会导致误检测到的缺失 K 线，客户应忽略这些时间。
      *
-     * @param barSeries       the barSeries
-     * @param findOnlyNaNBars find only bars with undefined prices
-     * @return the list of possibly missing bars
+     * @param barSeries       barSeries
+     * @param findOnlyNaNBars 仅查找具有未定义价格的 K 线
+     * @return 可能缺失的 K 线列表
      */
     public static List<Instant> findMissingBars(BarSeries barSeries, boolean findOnlyNaNBars) {
         List<Bar> bars = barSeries.getBarData();
@@ -113,7 +100,7 @@ public final class BarSeriesUtils {
                 Bar nextBar = i + 1 < bars.size() ? bars.get(i + 1) : null;
                 Duration incDuration = Duration.ZERO;
                 if (nextBar != null) {
-                    // market closing times are also treated as missing bars
+                    // 市场关闭时间也被视为缺失的 K 线
                     while (nextBar.getBeginTime().minus(incDuration).isAfter(bar.getEndTime())) {
                         missingBars.add(bar.getEndTime().plus(incDuration).plus(duration));
                         incDuration = incDuration.plus(duration);
@@ -129,15 +116,14 @@ public final class BarSeriesUtils {
     }
 
     /**
-     * Gets a new BarSeries cloned from the provided barSeries with bars converted
-     * by conversionFunction. The returned barSeries inherits {@code beginIndex},
-     * {@code endIndex} and {@code maximumBarCount} from the provided barSeries.
+     * 获取一个新的 BarSeries，该新对象是从提供的 barSeries 中克隆而来的，其中的 K 线数据由 conversionFunction
+     * 进行转换。返回的 barSeries 继承了来自提供的 barSeries 的 {@code beginIndex}、{@code endIndex} 和
+     * {@code maximumBarCount}。
      *
-     * @param barSeries  the BarSeries
-     * @param numFactory produces numbers used in converted barsŚeries; with this,
-     *                   we can convert a {@link Number} to a {@link Num Num
-     *                   implementation}
-     * @return new cloned BarSeries with bars converted by the Num function of num
+     * @param barSeries  BarSeries
+     * @param numFactory 生成用于转换后的 K 线图的数字；通过这种方式，我们可以将 {@link Number} 转换为 {@link Num
+     *                   Num implementation}
+     * @return 新的克隆 BarSeries，通过 num 函数的转换实现了 K 线的显示
      */
     public static BarSeries convertBarSeries(BarSeries barSeries, NumFactory numFactory) {
         List<Bar> bars = barSeries.getBarData();
@@ -169,10 +155,10 @@ public final class BarSeriesUtils {
     }
 
     /**
-     * Finds overlapping bars within barSeries.
+     * 在 barSeries 中找到重叠的 K 线。
      *
-     * @param barSeries the bar series with bar data
-     * @return overlapping bars
+     * @param barSeries 带有 K 线数据的 K 线序列
+     * @return 重叠的 K 线。
      */
     public static List<Bar> findOverlappingBars(BarSeries barSeries) {
         List<Bar> bars = barSeries.getBarData();
@@ -194,10 +180,10 @@ public final class BarSeriesUtils {
     }
 
     /**
-     * Adds {@code newBars} to {@code barSeries}.
+     * 将 {@code newBars} 增加到 {@code barSeries}。
      *
-     * @param barSeries the BarSeries
-     * @param newBars   the new bars to be added
+     * @param barSeries BarSeries
+     * @param newBars   将添加的新 K 线
      */
     public static void addBars(BarSeries barSeries, List<Bar> newBars) {
         if (newBars != null && !newBars.isEmpty()) {
@@ -211,11 +197,10 @@ public final class BarSeriesUtils {
     }
 
     /**
-     * Sorts the Bars by {@link Bar#getEndTime()} in ascending sequence (lower times
-     * before higher times).
+     * 按 {@link Bar#getEndTime()} 将 K 线按升序顺序排列（时间越早的 K 线在前面）。
      *
-     * @param bars the bars
-     * @return the sorted bars
+     * @param bars K 线
+     * @return 排序后的 K 线
      */
     public static List<Bar> sortBars(List<Bar> bars) {
         if (!bars.isEmpty()) {
@@ -225,12 +210,12 @@ public final class BarSeriesUtils {
     }
 
     /**
-     * Computes the elapsed time between bar end times in years.
+     * 计算 K 线结束时间之间的经过时间，以年为单位。
      *
-     * @param series        the bar series
-     * @param previousIndex the previous index
-     * @param currentIndex  the current index
-     * @return the elapsed time in years, clamped to zero for non-positive deltas
+     * @param series        K 线序列
+     * @param previousIndex 之前的索引
+     * @param currentIndex  当前索引
+     * @return 以零为限，对于非正的差值，经过年数的时间会被限制。
      * @since 0.22.2
      */
     public static Num deltaYears(BarSeries series, int previousIndex, int currentIndex) {
@@ -239,13 +224,12 @@ public final class BarSeriesUtils {
     }
 
     /**
-     * Computes the elapsed time between two bar end times in years, for callers
-     * that captured the times instead of reading them from a live series.
+     * 计算两根 K 线结束时间之间的经过时间，以年为单位，适用于那些捕获了这些时间而不是从实时序列中读取时间的用户。
      *
-     * @param previousEndTime the earlier bar end time
-     * @param currentEndTime  the later bar end time
-     * @param numFactory      the factory for the result
-     * @return the elapsed time in years, clamped to zero for non-positive deltas
+     * @param previousEndTime 之前的 K 线结束时间
+     * @param currentEndTime  后期 K 线结束时间
+     * @param numFactory      结果的生成工厂
+     * @return 以零为限，对于非正的差值，经过年数的时间会被限制。
      * @since 0.25.1
      */
     public static Num deltaYears(Instant previousEndTime, Instant currentEndTime, NumFactory numFactory) {

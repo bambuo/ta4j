@@ -14,23 +14,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A trading strategy that enters and exits positions based on specific minutes
- * of the hour.
+ * 一种交易策略，根据特定时间点的分钟数来进出仓位。
  *
  * <p>
- * This strategy uses {@link MinuteOfHourRule} to determine entry and exit
- * signals based on the minute of the hour (0-59) of each bar in the series. The
- * strategy will enter a position when the bar's minute of the hour matches the
- * specified entry minute, and exit when it matches the specified exit minute.
+ * 该策略使用 {@link MinuteOfHourRule} 来根据序列中每根 K 线的小时分钟数（0-59）来确定进入和平仓信号。当 K
+ * 线的小时分钟数与指定的进入分钟数匹配时，策略将进入头寸；当小时分钟数与指定的平仓分钟数匹配时，策略将平仓头寸。
  *
  * <p>
- * The strategy name is automatically generated as
- * {@code "MinuteOfHourStrategy_<entryMinute>_<exitMinute>"} (e.g.,
- * "MinuteOfHourStrategy_15_45").
+ * 该策略名称会自动生成为
+ * {@code "MinuteOfHourStrategy_<entryMinute>_<exitMinute>"}（例如：“MinuteOfHourStrategy_15_45”）。
  *
  * <p>
- * This strategy is useful for testing intraday trading patterns at a finer
- * granularity, such as specific minute-based entry/exit points within an hour.
+ * 该策略适用于以更精细的粒度测试日内交易模式，例如在一小时内特定分钟级别的进平仓点。
  *
  * @since 0.19
  */
@@ -41,15 +36,13 @@ public final class MinuteOfHourStrategy extends NamedStrategy {
     }
 
     /**
-     * Constructs a new MinuteOfHourStrategy with the specified entry and exit
-     * minutes.
+     * 构建一个新的 MinuteOfHourStrategy，使用指定的开仓和平仓时间。
      *
-     * @param series      the bar series to analyze
-     * @param entryMinute the minute of the hour (0-59) to enter positions
-     * @param exitMinute  the minute of the hour (0-59) to exit positions
-     * @throws IllegalArgumentException if series is null, if entryMinute or
-     *                                  exitMinute is not in range 0-59, or if
-     *                                  entryMinute equals exitMinute
+     * @param series      要分析的 K 线序列
+     * @param entryMinute 进入持仓的分钟数（0-59）
+     * @param exitMinute  平仓的分钟数（0-59）
+     * @throws IllegalArgumentException 如果系列值为空，如果 entryMinute 或 exitMinute 不在 0-59
+     *                                  的范围内，或者如果 entryMinute 等于 exitMinute
      */
     public MinuteOfHourStrategy(BarSeries series, int entryMinute, int exitMinute) {
         super(NamedStrategy.buildLabel(MinuteOfHourStrategy.class, String.valueOf(entryMinute),
@@ -62,34 +55,29 @@ public final class MinuteOfHourStrategy extends NamedStrategy {
     }
 
     /**
-     * Constructs a new MinuteOfHourStrategy from string parameters.
+     * 根据字符串参数构建一个新的 MinuteOfHourStrategy。
      *
      * <p>
-     * The parameters should be two strings representing the entry and exit minutes
-     * of the hour. Valid values are integers in the range 0-59 (inclusive).
+     * 两个字符串参数分别指定一小时内开仓和平仓的分钟数，取值为 0 至 59 的整数（含两端）。
      *
-     * @param series the bar series to analyze
-     * @param params array containing [entryMinute, exitMinute] as strings
-     * @throws IllegalArgumentException if params is null, has fewer than 2
-     *                                  elements, contains invalid minute values, or
-     *                                  if entryMinute equals exitMinute
+     * @param series 要分析的 K 线序列
+     * @param params 数组包含[entryMinute, exitMinute]作为字符串
+     * @throws IllegalArgumentException 如果 params 为 null，或者元素数量少于 2 个，或者包含无效的分钟值，或者
+     *                                  entryMinute 等于 exitMinute，则执行此操作。
      */
     public MinuteOfHourStrategy(BarSeries series, String... params) {
         this(series, parseEntryMinute(params), parseExitMinute(params));
     }
 
     /**
-     * Builds all possible strategy permutations for all combinations of entry and
-     * exit minutes.
+     * 构建所有可能的策略组合，涵盖所有进平仓的分钟时间组合。
      *
      * <p>
-     * This method generates strategies for all pairs of different minutes of the
-     * hour (60 * 59 = 3540 total strategies). Strategies where the entry minute
-     * equals the exit minute are excluded. If any strategy construction fails, a
-     * warning is logged and that strategy is skipped.
+     * 该方法为所有不同分钟的时间段（共 60×59=3540
+     * 种）生成策略。其中，排除了那些进入和平仓时间相同的策略。如果任何策略的构建失败，系统会记录警告，并跳过该策略。
      *
-     * @param series the bar series to analyze
-     * @return a list of all valid MinuteOfHourStrategy permutations
+     * @param series 要分析的 K 线序列
+     * @return 所有有效 MinuteOfHourStrategy 排列的列表
      */
     public static List<Strategy> buildAllStrategyPermutations(BarSeries series) {
         List<String[]> permutations = new ArrayList<>();

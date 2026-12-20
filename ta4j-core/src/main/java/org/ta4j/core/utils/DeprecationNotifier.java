@@ -11,10 +11,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Emits runtime deprecation notices for compatibility shims.
+ * 为兼容性垫片发出运行时弃用通知。
  *
  * <p>
- * Each deprecated type is logged only once per classloader to avoid log spam.
+ * 每个被弃用的类型仅会在每个类加载器中被记录一次，以避免日志信息过多。
  *
  * @since 0.22.3
  */
@@ -27,15 +27,14 @@ public final class DeprecationNotifier {
     }
 
     /**
-     * Emits a one-time warning for a deprecated compatibility type.
+     * 为已废弃的兼容类型发出一次性警告
      *
      * <p>
-     * If {@code removalVersion} is null or blank, the warning highlights that
-     * removal is still planned but not scheduled for a specific release yet.
+     * 如果 {@code removalVersion} 为空或无法填充，则警告提示表示删除计划已制定，但尚未确定具体在哪个版本中进行。
      *
-     * @param deprecatedType  deprecated type that is being instantiated
-     * @param replacementType fully qualified replacement type name
-     * @param removalVersion  target removal version, or null/blank when unscheduled
+     * @param deprecatedType  正在实例化的过时类型
+     * @param replacementType 则进行完全匹配替换类型名称
+     * @param removalVersion  目标移除版本，或者在未计划的情况下为 null/空白
      * @since 0.22.3
      */
     public static void warnOnce(Class<?> deprecatedType, String replacementType, String removalVersion) {
@@ -65,11 +64,10 @@ public final class DeprecationNotifier {
     }
 
     /**
-     * Emits a one-time warning for a deprecated type without a scheduled removal
-     * version.
+     * 发出一次性的警告，提示某个已弃用类型的版本没有预定的移除计划。
      *
-     * @param deprecatedType  deprecated type that is being instantiated
-     * @param replacementType fully qualified replacement type name
+     * @param deprecatedType  正在实例化的过时类型
+     * @param replacementType 则进行完全匹配替换类型名称
      * @since 0.22.3
      */
     public static void warnOnce(Class<?> deprecatedType, String replacementType) {
@@ -77,11 +75,10 @@ public final class DeprecationNotifier {
     }
 
     /**
-     * Clears the once-per-type emission cache.
+     * 清除一次性类型发射缓存
      *
      * <p>
-     * Intended for test isolation when multiple test classes validate
-     * deprecation-warning output in the same JVM.
+     * 在相同的 JVM 中，当多个测试类验证弃用警告输出时，用于测试隔离。
      *
      * @since 0.22.3
      */

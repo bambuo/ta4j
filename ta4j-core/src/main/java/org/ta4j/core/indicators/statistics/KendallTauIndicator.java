@@ -11,13 +11,10 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Rolling Kendall tau-b correlation indicator.
+ * 滚动 Kendall tau-b 相关性指标。
  *
  * <p>
- * Kendall tau-b evaluates ordinal association by comparing every pair of
- * observations in the rolling window. Concordant pairs increase the score,
- * discordant pairs decrease it, and ties on one side are included in the
- * denominator correction. Ties on both sides do not add association evidence.
+ * 肯德尔τα-β通过比较滚动窗口中的每对观测值来评估顺序关联度。一致的观测值会增加得分，不一致的观测值会减少得分，而两边均为一致的观测值则包含在分母修正中。两边均为一致的观测值不会增加关联度。
  * </p>
  *
  * @since 0.22.7
@@ -29,14 +26,13 @@ public class KendallTauIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param first    first numeric indicator
-     * @param second   second numeric indicator
-     * @param barCount rolling window length, must be at least 2
-     * @throws IllegalArgumentException if {@code barCount < 2} or indicators use
-     *                                  different series
-     * @throws NullPointerException     if an indicator is null
+     * @param first    第一个数字指标
+     * @param second   第二个数字指标
+     * @param barCount 滚动窗口长度必须至少为 2
+     * @throws IllegalArgumentException 如果 {@code barCount < 2} 或指标使用不同的序列
+     * @throws NullPointerException     如果指标为 null
      * @since 0.22.7
      */
     public KendallTauIndicator(Indicator<Num> first, Indicator<Num> second, int barCount) {

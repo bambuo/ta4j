@@ -15,7 +15,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Computes candidate objective score from global and fold metric maps.
+ * 根据全局和各折的指标映射计算候选方案的目标得分。
  *
  * @since 0.22.4
  */
@@ -23,24 +23,23 @@ import org.ta4j.core.num.NumFactory;
 public interface WalkForwardObjective {
 
     /**
-     * Scores one candidate.
+     * 候选者的评分
      *
-     * @param globalMetrics global metric values for primary horizon
-     * @param foldMetrics   fold metric values for primary horizon
-     * @return objective score
+     * @param globalMetrics 主要时间范围内的全局指标值
+     * @param foldMetrics   主要预测期内各折的指标值
+     * @return 目标得分
      * @since 0.22.4
      */
     Score evaluate(Map<String, Num> globalMetrics, Map<String, Map<String, Num>> foldMetrics);
 
     /**
-     * Creates a weighted multi-metric objective with guardrails and fold-variance
-     * penalty.
+     * 创建一个带有保护机制和折中-方差惩罚的加权多指标目标。
      *
-     * @param metricWeights       metric weights used for objective aggregation
-     * @param minimumMetricValues minimum guardrails (metric {@code >= min})
-     * @param maximumMetricValues maximum guardrails (metric {@code <= max})
-     * @param foldVariancePenalty fold objective variance penalty multiplier
-     * @return weighted objective
+     * @param metricWeights       用于目标聚合的指标权重
+     * @param minimumMetricValues 最低警戒线（公制 {@code >= min}）
+     * @param maximumMetricValues 最大警戒线（度量单位 {@code <= max}）
+     * @param foldVariancePenalty 各折目标值方差的惩罚系数
+     * @return 加权目标
      * @since 0.22.4
      */
     static WalkForwardObjective weighted(Map<String, Num> metricWeights, Map<String, Num> minimumMetricValues,
@@ -99,14 +98,14 @@ public interface WalkForwardObjective {
     }
 
     /**
-     * Objective evaluation result for one candidate.
+     * 为某一候选者提供客观评估结果。
      *
-     * @param totalScore      final objective score after penalties
-     * @param weightedScore   weighted metric sum before penalties
-     * @param foldVariance    fold-level objective variance
-     * @param guardrailPassed whether all guardrails passed
-     * @param violations      guardrail violations
-     * @param metricValues    metric values used to score
+     * @param totalScore      扣除惩罚后的最终目标得分
+     * @param weightedScore   在施加惩罚前对指标求和
+     * @param foldVariance    分层目标方差。
+     * @param guardrailPassed 是否所有安全限制都得到满足
+     * @param violations      护栏违规
+     * @param metricValues    用于评分的度量值
      * @since 0.22.4
      */
     record Score(Num totalScore, Num weightedScore, Num foldVariance, boolean guardrailPassed, List<String> violations,

@@ -9,15 +9,11 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Validates Elliott swing amplitudes against common Fibonacci retracement and
- * extension ranges.
+ * 验证艾略特波浪幅度与常见的斐波那契回调和延伸范围之间的相关性。
  *
  * <p>
- * Use this validator when you need to score how closely swing relationships
- * align with canonical Elliott ratios. It is used internally by
- * {@link ElliottPhaseIndicator} and {@link ElliottScenarioGenerator}, and can
- * be customized with a tighter or looser tolerance depending on your market and
- * timeframe.
+ * 在需要评估波段关系与标准艾略特比率的吻合程度时，可以使用此验证器。该验证器由 {@link ElliottPhaseIndicator} 和
+ * {@link ElliottScenarioGenerator} 内部使用，可以根据市场和时间周期的要求，调整容忍度，使结果更紧密或更宽松。
  *
  * @since 0.22.0
  */
@@ -40,9 +36,9 @@ public class ElliottFibonacciValidator {
     private final Num waveCMaxExtension;
 
     /**
-     * Builds a validator with the default {@code 0.05} tolerance.
+     * 构建一个具有默认 {@code 0.05} 容忍度的验证器。
      *
-     * @param numFactory series factory used for all ratio math
+     * @param numFactory 用于所有比率计算的系列工厂
      * @since 0.22.0
      */
     public ElliottFibonacciValidator(final NumFactory numFactory) {
@@ -50,10 +46,10 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * Builds a validator with a caller supplied tolerance.
+     * 构建一个具有调用者提供的容差值的验证器。
      *
-     * @param numFactory series factory used for all ratio math
-     * @param tolerance  symmetric tolerance applied to each Fibonacci band
+     * @param numFactory 用于所有比率计算的系列工厂
+     * @param tolerance  对每个斐波那契波段应用对称容忍度
      * @since 0.22.0
      */
     public ElliottFibonacciValidator(final NumFactory numFactory, final Num tolerance) {
@@ -75,7 +71,7 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * @return the symmetric tolerance applied to each Fibonacci band
+     * @return 应用于每个斐波那契通道的对称公差
      * @since 0.22.7
      */
     public Num getTolerance() {
@@ -83,10 +79,9 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * @param wave1 first impulse swing
-     * @param wave2 second impulse swing retracement
-     * @return {@code true} when wave two retraces the first swing within the
-     *         canonical Fibonacci band
+     * @param wave1 第一脉冲波段
+     * @param wave2 第二次脉冲回弹
+     * @return 当第二波行情在规范的斐波那契区间内回抽时，使用 {@code true}。
      * @since 0.22.0
      */
     public boolean isWaveTwoRetracementValid(final ElliottSwing wave1, final ElliottSwing wave2) {
@@ -94,10 +89,9 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * @param wave1 first impulse swing
-     * @param wave3 third impulse swing
-     * @return {@code true} when wave three extends the first swing by at least one
-     *         full unit and stays below common blow-off extremes
+     * @param wave1 第一脉冲波段
+     * @param wave3 第三脉冲波段
+     * @return {@code true} 当第三波浪将第一波浪的延伸幅度至少增加一个完整单位，并且保持在常见的突破极端值以下时
      * @since 0.22.0
      */
     public boolean isWaveThreeExtensionValid(final ElliottSwing wave1, final ElliottSwing wave3) {
@@ -105,9 +99,9 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * @param wave3 third impulse swing
-     * @param wave4 fourth impulse swing
-     * @return {@code true} when wave four retraces the third swing within tolerance
+     * @param wave3 第三脉冲波段
+     * @param wave4 第四次脉冲波动
+     * @return {@code true} 当第四波在允许范围内回抽第三浪时
      * @since 0.22.0
      */
     public boolean isWaveFourRetracementValid(final ElliottSwing wave3, final ElliottSwing wave4) {
@@ -115,10 +109,9 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * @param wave1 first impulse swing
-     * @param wave5 final impulse swing
-     * @return {@code true} when wave five projects a typical Fibonacci expansion of
-     *         wave one
+     * @param wave1 第一脉冲波段
+     * @param wave5 最终上升通道
+     * @return {@code true} 时，第五波呈现与第一个波的典型的斐波那契扩张形态
      * @since 0.22.0
      */
     public boolean isWaveFiveProjectionValid(final ElliottSwing wave1, final ElliottSwing wave5) {
@@ -126,9 +119,9 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * @param waveA first corrective swing
-     * @param waveB second corrective swing
-     * @return {@code true} when wave B retraces wave A within the common range
+     * @param waveA 第一次修正波动
+     * @param waveB 第二次修正波动
+     * @return {@code true} 当B 浪在A 浪的常用范围内回弹时
      * @since 0.22.0
      */
     public boolean isWaveBRetracementValid(final ElliottSwing waveA, final ElliottSwing waveB) {
@@ -136,16 +129,14 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * Validates wave B retracement for flat corrective patterns.
+     * 验证B 浪的回调对于平坦的修正模式的有效性。
      *
      * <p>
-     * Flat patterns require wave B to retrace at least 78.6% of wave A, which is
-     * stricter than the general wave B retracement requirement.
+     * 平态形态要求B 浪至少回弹至A 浪的 78.6%，这一要求比一般的B 浪回弹要求更为严格。
      *
-     * @param waveA first corrective swing
-     * @param waveB second corrective swing
-     * @return {@code true} when wave B retraces at least 78.6% of wave A and stays
-     *         within the maximum retracement bound
+     * @param waveA 第一次修正波动
+     * @param waveB 第二次修正波动
+     * @return {@code true} 当B 浪至少回弹了A 浪的 78.6%，并且保持在最大回弹限制范围内时
      * @since 0.22.0
      */
     public boolean isWaveBFlatRetracementValid(final ElliottSwing waveA, final ElliottSwing waveB) {
@@ -153,10 +144,9 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * @param waveA first corrective swing
-     * @param waveC third corrective swing
-     * @return {@code true} when wave C extends beyond wave A by a common Fibonacci
-     *         factor
+     * @param waveA 第一次修正波动
+     * @param waveC 第三次修正波动
+     * @return {@code true} 当C 浪超出A 浪一个常见的斐波那契倍数时
      * @since 0.22.0
      */
     public boolean isWaveCExtensionValid(final ElliottSwing waveA, final ElliottSwing waveC) {
@@ -164,15 +154,14 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * Calculates a continuous proximity score for wave two retracement (0.0 - 1.0).
+     * 计算第二浪的回弹部分的连续接近分数（0.0 - 1.0）。
      *
      * <p>
-     * Returns 1.0 when the ratio is exactly at the ideal level (0.618), with scores
-     * decreasing as the ratio moves away from the ideal within the valid range.
+     * 当比率恰好达到理想水平（0.618）时，返回值为 1.0；当比率偏离理想水平且仍在有效范围内时，分数会随之降低。
      *
-     * @param wave1 first impulse swing
-     * @param wave2 second impulse swing retracement
-     * @return proximity score (0.0 - 1.0), or 0.0 if outside valid range
+     * @param wave1 第一脉冲波段
+     * @param wave2 第二次脉冲回弹
+     * @return 接近度评分（0.0 - 1.0），如果超出有效范围则评分为 0.0
      * @since 0.22.0
      */
     public Num waveTwoProximityScore(final ElliottSwing wave1, final ElliottSwing wave2) {
@@ -181,11 +170,11 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * Calculates a continuous proximity score for wave three extension (0.0 - 1.0).
+     * 计算第三浪的延伸部分的连续接近分数（0.0 - 1.0）。
      *
-     * @param wave1 first impulse swing
-     * @param wave3 third impulse swing
-     * @return proximity score (0.0 - 1.0), or 0.0 if outside valid range
+     * @param wave1 第一脉冲波段
+     * @param wave3 第三脉冲波段
+     * @return 接近度评分（0.0 - 1.0），如果超出有效范围则评分为 0.0
      * @since 0.22.0
      */
     public Num waveThreeProximityScore(final ElliottSwing wave1, final ElliottSwing wave3) {
@@ -194,12 +183,11 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * Calculates a continuous proximity score for wave four retracement (0.0 -
-     * 1.0).
+     * 计算第四浪回调的连续接近度评分（0.0 - 1.0）。
      *
-     * @param wave3 third impulse swing
-     * @param wave4 fourth impulse swing
-     * @return proximity score (0.0 - 1.0), or 0.0 if outside valid range
+     * @param wave3 第三脉冲波段
+     * @param wave4 第四次脉冲波动
+     * @return 接近度评分（0.0 - 1.0），如果超出有效范围则评分为 0.0
      * @since 0.22.0
      */
     public Num waveFourProximityScore(final ElliottSwing wave3, final ElliottSwing wave4) {
@@ -208,11 +196,11 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * Calculates a continuous proximity score for wave five projection (0.0 - 1.0).
+     * 计算第五浪的预测部分的连续接近分数（0.0 - 1.0）。
      *
-     * @param wave1 first impulse swing
-     * @param wave5 final impulse swing
-     * @return proximity score (0.0 - 1.0), or 0.0 if outside valid range
+     * @param wave1 第一脉冲波段
+     * @param wave5 最终上升通道
+     * @return 接近度评分（0.0 - 1.0），如果超出有效范围则评分为 0.0
      * @since 0.22.0
      */
     public Num waveFiveProximityScore(final ElliottSwing wave1, final ElliottSwing wave5) {
@@ -221,11 +209,11 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * Calculates a continuous proximity score for wave B retracement (0.0 - 1.0).
+     * 计算波浪B 的回弹的连续接近度评分（0.0 - 1.0）。
      *
-     * @param waveA first corrective swing
-     * @param waveB second corrective swing
-     * @return proximity score (0.0 - 1.0), or 0.0 if outside valid range
+     * @param waveA 第一次修正波动
+     * @param waveB 第二次修正波动
+     * @return 接近度评分（0.0 - 1.0），如果超出有效范围则评分为 0.0
      * @since 0.22.0
      */
     public Num waveBProximityScore(final ElliottSwing waveA, final ElliottSwing waveB) {
@@ -234,11 +222,11 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * Calculates a continuous proximity score for wave C extension (0.0 - 1.0).
+     * 为C 波延伸计算连续的接近度评分（0.0 - 1.0）。
      *
-     * @param waveA first corrective swing
-     * @param waveC third corrective swing
-     * @return proximity score (0.0 - 1.0), or 0.0 if outside valid range
+     * @param waveA 第一次修正波动
+     * @param waveC 第三次修正波动
+     * @return 接近度评分（0.0 - 1.0），如果超出有效范围则评分为 0.0
      * @since 0.22.0
      */
     public Num waveCProximityScore(final ElliottSwing waveA, final ElliottSwing waveC) {
@@ -247,18 +235,17 @@ public class ElliottFibonacciValidator {
     }
 
     /**
-     * Calculates a generic proximity score for any swing ratio (0.0 - 1.0).
+     * 计算任意波段比率的通用接近度（0.0 - 1.0）
      *
      * <p>
-     * The score is 1.0 when the ratio equals the ideal value, decreasing linearly
-     * toward the bounds. Ratios outside the extended tolerance range receive 0.0.
+     * 当比率等于理想值时，得分为 1.0，比率向边界线性递减。超出扩展容忍范围的比率得分为 0.0。
      *
-     * @param numerator   numerator swing amplitude
-     * @param denominator denominator swing amplitude
-     * @param lower       lower bound of valid range
-     * @param upper       upper bound of valid range
-     * @param ideal       ideal ratio value (for maximum score)
-     * @return proximity score (0.0 - 1.0)
+     * @param numerator   分子波段幅度
+     * @param denominator 分母波段幅度
+     * @param lower       有效范围的下限
+     * @param upper       有效范围的上限
+     * @param ideal       理想的比例值（以获得最高得分）
+     * @return 接近度评分（0.0 - 1.0）
      * @since 0.22.0
      */
     public Num ratioProximityScore(final Num numerator, final Num denominator, final Num lower, final Num upper,
@@ -276,12 +263,12 @@ public class ElliottFibonacciValidator {
         final Num lowerBound = lower.minus(tolerance);
         final Num upperBound = upper.plus(tolerance);
 
-        // Outside extended range = 0.0
+        // 超出扩展范围 = 0.0
         if (ratio.isLessThan(lowerBound) || ratio.isGreaterThan(upperBound)) {
             return factory.zero();
         }
 
-        // Within range: score based on distance from ideal
+        // 在范围内：基于与理想状态的差距来评分
         final Num distanceFromIdeal = ratio.minus(ideal).abs();
         final Num rangeHalf = upper.minus(lower).dividedBy(factory.numOf(2));
 
@@ -289,10 +276,10 @@ public class ElliottFibonacciValidator {
             return factory.one();
         }
 
-        // Score = 1.0 - (distance from ideal / range half) * 0.5, clamped to [0.0, 1.0]
+        // 得分 = 1.0 - (与理想值的差距 / 范围的一半) * 0.5，取值范围在[0.0, 1.0]之间
         final Num normalizedDistance = distanceFromIdeal.dividedBy(rangeHalf);
         final Num baseScore = factory.one().minus(normalizedDistance.multipliedBy(factory.numOf(0.5)));
-        // Clamp to [0.0, 1.0]
+        // 限制在[0.0, 1.0]范围内
         if (baseScore.isLessThan(factory.zero())) {
             return factory.zero();
         }

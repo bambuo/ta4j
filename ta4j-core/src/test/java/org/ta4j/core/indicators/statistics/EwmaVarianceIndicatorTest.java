@@ -202,20 +202,20 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
     public void seedsWithRollingPopulationVarianceAfterWarmUp() {
         assertTrue(ewmaVariance.getValue(0).isNaN());
         assertTrue(ewmaVariance.getValue(1).isNaN());
-        // Population variance of [1, 2, 3] = 2/3.
+        // [1, 2, 3] 的群体方差 = 2/3
         assertNumEquals(2.0 / 3.0, ewmaVariance.getValue(2));
     }
 
     @Test
     public void appliesDecayAfterSeed() {
-        // sigma^2_3 = 0.5 * (2/3) + 0.5 * (4 - 2)^2 = 7/3.
+        // sigma^2_3 = 0.5 * (2/3) + 0.5 * (4 - 2)^2 = 7/3。
         assertNumEquals(7.0 / 3.0, ewmaVariance.getValue(3));
     }
 
     @Test
     public void rejectsBarCountThatOverflowsUnstableCount() {
-        // getCountOfUnstableBars() adds barCount - 1 to the source's unstable-bar
-        // count in int arithmetic; reject combinations that would overflow it.
+        // getCountOfUnstableBars() 添加 barCount - 1 到源文件的不稳定栏中
+        // 以整数算术进行计数；拒绝那些会导致溢出的组合。
         Indicator<Num> unstable = new MockIndicator(data, 2, numOf(1), numOf(2), numOf(3));
 
         assertThrows(IllegalArgumentException.class,
@@ -240,7 +240,7 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
         assertTrue(gapped.getValue(3).isNaN());
         assertTrue(gapped.getValue(4).isNaN());
-        // The gap has left the seed window: population variance of [4, 5, 6] = 2/3.
+        // 差距已经离开种子窗口：[4, 5, 6]的群体方差为 2/3。
         assertNumEquals(2.0 / 3.0, gapped.getValue(6));
     }
 
@@ -273,9 +273,8 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void extremeRegimeChangeYieldsNaNInsteadOfInfinity() {
-        // The jump to 2e154 squares a deviation of ~2e154: DoubleNum overflows
-        // the squared deviation to infinity and must yield NaN (reseeding on
-        // the next finite bar); DecimalNum carries the value exactly.
+        // 跳跃到 2e154 个方格会导致约 2e154 的偏差：DoubleNum 的溢出使得平方偏差无限增大，因此必须得到 NaN（重新播种）
+        // 下一个有限的 K 线); DecimalNum 的值完全准确。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(-100, -100, -100, 2e154)
                 .build();
@@ -293,8 +292,8 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void nonFiniteFirstBarDoesNotSeedZeroVariance() {
-        // With barCount = 1 the seed window is the first bar alone: a
-        // non-finite anchor must not publish a stable zero variance.
+        // 当 barCount = 1 时，种子窗口仅包含第一根 K 线：a
+        // 非有限锚点不得发布稳定的零方差。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1).build();
         EwmaVarianceIndicator singleBar = new EwmaVarianceIndicator(new MockIndicator(series, 0, NaN.NaN), 1, 0.5);
 
@@ -303,28 +302,22 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void seedsVarianceConsistentlyWithRoundedWeights() {
-        // The complement is derived as the exact BigDecimal difference
-        // 1 - decay and the decay is derived from it, mirroring
-        // CusumIndicator's scale-decay conversion: at DecimalNum precision 1
-        // both 0.9999 and its complement round to 1 and 0.0001 respectively,
-        // and deriving the complement as one().minus(decay) collapses it to
-        // zero.
+        // 补码是通过精确的 BigDecimal 与 1 的差值来推导的，而衰减则源自此，这与 CusumIndicator 的尺度衰减转换方式一致：在
+        // DecimalNum 的精度下，0.9999 及其补码分别四舍五入到 1 和 0.0001，通过将补码表示为 1()-衰减，就可以将其简化为
+        // 零。
         NumFactory rounded = DecimalNumFactory.getInstance(1);
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(rounded).withData(1, 2).build();
         EwmaVarianceIndicator roundedWeights = new EwmaVarianceIndicator(
                 new MockIndicator(series, 0, rounded.numOf(1), rounded.numOf(2)), 1, 0.9999);
 
-        // sigma^2_1 = 0.9999 * 0 + 0.0001 * (2 - 1)^2 = 0.0001.
+        // sigma^2_1 = 0.9999 * 0 + 0.0001 * (2 - 1)^2 = 0.0001。
         assertNumEquals(rounded.numOf(0.0001), roundedWeights.getValue(1));
     }
 
     @Test
     public void reseedsOnlyFromFiniteSeedVariance() {
-        // A non-finite bar collapses both legs of the recursion: the EWMA
-        // mean goes NaN and so does the variance. The indicator then falls
-        // back to the rolling window variance seed, and a non-finite seed
-        // (the window still spans the NaN bar) must publish NaN instead of
-        // leaking a non-finite or stale value.
+        // 一个非有限 K 线使递归的两条分支都崩溃：EWMA 均值变为 NaN，方差也是如此。指标随后回落到滚动窗口方差的起始值，而一个非有限起始值（窗口仍然包含
+        // NaN 根 K 线）必须显示 NaN，而不是泄露一个非有限或过时的数值。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 1, 1, 1, 1).build();
         EwmaVarianceIndicator collapsed = new EwmaVarianceIndicator(
                 new MockIndicator(series, 0, numOf(1), numOf(1), NaN.NaN, numOf(1), numOf(1)), 3, 0.5);
@@ -335,11 +328,9 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void seedsInitialWindowWithoutSquaringOverflow() {
-        // The seed window [0, 2e154, 0] has population variance 8e308/9,
-        // which is representable, but the naive sum-of-squares seeding first
-        // squares 2e154 to 4e308 and overflows DoubleNum to a non-finite
-        // seed. The compensated window mean with per-term scaled squared
-        // deviations must publish the finite population variance instead.
+        // 种子窗口[0, 2e154, 0]的群体方差为 8e308/9，这是可以表示的。但是，简单的平方和运算会将 2e154 到 4e308
+        // 之间的数值平方后相加，导致 DoubleNum
+        // 位置出现溢出，使得该位置的值不再是有限值。使用经过缩放的平方偏差进行补偿后，得到的平均值应该能够表示出有限的群体方差。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(0, 2e154, 0).build();
         EwmaVarianceIndicator variance = new EwmaVarianceIndicator(
                 new MockIndicator(series, 0, numOf(0), numOf(2e154), numOf(0)), 3, 0.5);
@@ -353,27 +344,23 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void meanAndVarianceShareTheExactDecimalComplement() {
-        // EWMAIndicator derives its complement in primitive double, so at a
-        // decay of Math.nextDown(1d) its mean weight (~1.110223e-16) differs
-        // from the exact decimal complement 1e-16 the variance leg applies;
-        // the shared mean recursion must apply the identical weight so both
-        // legs of the estimator stay consistent under a near-one decay.
+        // EWMA 指标在原始双精度类型中计算其补数，因此当衰减率为 Math.nextDown(1d)时，其平均权重（约 1.110223e-16）会有所不同
+        // 从精确的十进制补数 1e-16 开始，适用方差规则；
+        // 共享的均值递归必须应用相同的权重，以确保估计器的两条路径在接近 1 的衰减下保持一致。
         NumFactory decimal = DecimalNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(decimal).withData(1, 2).build();
         EwmaVarianceIndicator shared = new EwmaVarianceIndicator(
                 new MockIndicator(series, 0, decimal.numOf(1), decimal.numOf(2)), 1, Math.nextDown(1d));
 
-        // mean_1 = 1 + 1e-16 * (2 - 1); sigma^2_1 = 1e-16 * (2 - 1)^2.
+        // mean_1 = 1 + 1e-16 * (2 - 1); sigma^2_1 = 1e-16 * (2 - 1)^2。
         assertNumEquals("1.0000000000000001", shared.getMeanIndicator().getValue(1));
         assertNumEquals("1E-16", shared.getValue(1));
     }
 
     @Test
     public void minimumPositiveDecayRetainsPreviousSharedMeanWeight() {
-        // For Double.MIN_VALUE, 1 - decay rounds to exactly one. Deriving the
-        // first weight from that rounded complement would erase the positive
-        // decay and update this mean to zero instead of the representable
-        // residual near 4.94e-16.
+        // 对于 Double.MIN_VALUE，1 - decay 舍入后精确等于 1。从这种四舍五入的补码中得出第一个权重会消除正的衰减，并将这个平均值更新为
+        // 0，而不是接近 4.94e-16 的可表示残差。
         NumFactory doubleFactory = DoubleNumFactory.getInstance();
         Num maximum = doubleFactory.numOf(1e308);
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(doubleFactory).withData(1e308, 0).build();
@@ -390,15 +377,10 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void seedWindowOfMaximumBarsPublishesFiniteZeroVariance() {
-        // Three Double.MAX_VALUE bars: each scaled quotient is finite, but
-        // the naive window sum rounds the mean off MAX and the resulting
-        // deviations square to a non-finite seed even though the true
-        // population variance is zero. The compensated mean with its exact
-        // overflow recovery reproduces the seed mean, so the seed publishes the
-        // finite zero variance and the shared mean reproduces
-        // the bar value exactly (asserted as Num equality, since the
-        // DecimalNum representation of Double.MAX_VALUE exceeds the double
-        // range and its doubleValue() would overflow).
+        // 三个双倍 MAX_VALUE 条：每个缩放后的商都是有限的，但简单的窗口求和会将均值舍入到 MAX
+        // 之外，而由此产生的偏差的平方则是一个非有限的值，尽管真实的总体方差为零。经过补偿后的均值及其精确的溢出恢复能够再现原始均值，因此原始均值能够反映真实值。
+        // 有限零方差和共享均值能够精确再现 K 线值（以 Num 等式形式声明，因为 Double.MAX_VALUE 的 DecimalNum
+        // 表示超出了双精度数的范围，而其 doubleValue()函数会导致溢出）。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE)
                 .build();
@@ -415,10 +397,8 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void seedMeanPreservesSmallResidualAfterOppositeSignOverflow() {
-        // The compensated DoubleNum sum overflows before the four extreme values
-        // cancel. Scaling every term by MAX_VALUE avoids that overflow but rounds
-        // the 1e-100 residual to zero. Exact fallback summation must instead narrow
-        // the complete seed mean once, so the shared EWMA state starts at 2e-101.
+        // 经过补偿的 DoubleNum 和溢出在四个极端值相互抵消之前发生。将每一项乘以 MAX_VALUE 可以避免这种溢出，但会将剩余的 1e-100
+        // 舍入为零。精确的回退求和必须至少一次缩小整个种子均值，因此共享的 EWMA 状态从 2e-101 开始。
         NumFactory doubleFactory = DoubleNumFactory.getInstance();
         Num maximum = doubleFactory.numOf(Double.MAX_VALUE);
         Num residual = doubleFactory.numOf(1e-100);
@@ -435,11 +415,8 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void seedWindowOfSubnormalBarsPublishesPopulationVarianceInsteadOfZero() {
-        // The seed window [0, 2^-536] has population variance 2^-1074
-        // (Double.MIN_VALUE), but per-term division halves each deviation to
-        // 2^-538 and the product rounds to zero, collapsing the seed. The
-        // shared-scale accumulation keeps every contribution representable and
-        // publishes the subnormal population variance instead.
+        // 种子窗口[0, 2^-536]的总体方差为 2^-1074（Double.MIN_VALUE），但每次对偏差进行除以 2 的操作后，偏差变为
+        // 2^-538，乘积四舍五入后为零，从而消除了种子窗口的影响。共享比例的积累方式使得每个贡献值都能得到表示，并且总体方差被降低到亚正常水平。
         double subnormalBar = Math.scalb(1.0, -536);
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(0, subnormalBar).build();
         EwmaVarianceIndicator variance = new EwmaVarianceIndicator(
@@ -454,12 +431,10 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void seedWindowOfLargeCenteredBarsPublishesFiniteVarianceInsteadOfOverflowing() {
-        // The seed window [0, 2.8e154, 0] has population variance 2d^2/3 with
-        // d = 2.8e154/3 (about 1.74e308), but squaring the largest centered
-        // deviation (2d/3, about 1.87e154) overflows DoubleNum before the
-        // window average can shrink it back. Multiplying the normalized sum
-        // between the two scale factors keeps every intermediate finite and
-        // publishes the representable variance.
+        // 种子窗口[0, 2.8e154, 0]的总体方差为 2d^2/3
+        // d = 2.8e154/3（约 1.74e308），但将最大的数值取平方后居中处理
+        // 偏差（2d/3，约 1.87e154）在窗口平均值能够将其缩小之前就超过了
+        // DoubleNum。将两个比例因子之间的归一化求和，可以使每个中间值都保持有限，并显示出可表示的方差。
         double largeBar = 2.8e154;
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(0, largeBar, 0).build();
         EwmaVarianceIndicator variance = new EwmaVarianceIndicator(
@@ -475,11 +450,11 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void oppositeSignExtremesKeepPublishedMeanFinite() {
-        // Consecutive finite bars of opposite extreme signs overflow their
-        // raw difference under DoubleNum (1e308 - (-1e308) = infinity), but
-        // the EWMA update is a convex combination of the two finite values:
-        // weighting each operand before combining keeps the second mean at
-        // 0.9 * (-1e308) + 0.1 * 1e308 = -8e307 instead of infinity.
+        // 连续有限的 K 线，具有相反的极端符号，在合并之前会溢出
+        // 在 DoubleNum 下的原始差异（1e308 - (-1e308）= 无穷大），但是
+        // EWMA 更新是两个有限值的凸组合：
+        // 每个操作数的权重在合并之前保持，从而保留第二个平均值
+        // 0.9 * (-1e308) + 0.1 * 1e308 = -8e307，而不是无穷大。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(-1e308, 1e308).build();
         EwmaVarianceIndicator variance = new EwmaVarianceIndicator(
                 new MockIndicator(series, 0, numOf(-1e308), numOf(1e308)), 1, 0.9);
@@ -492,10 +467,9 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void sharedMeanKeepsConstantSubnormalSource() {
-        // A constant Double.MIN_VALUE source must keep the shared mean at
-        // MIN_VALUE: at decay 0.5 both convex operands (previousMean * decay
-        // and current * (1 - decay)) round to zero although their exact sum is
-        // the representable MIN_VALUE.
+        // 一个常量 Double。MIN_VALUE 的源代码中必须保持共享的平均值在 MIN_VALUE 处：在衰减率为 0.5
+        // 时，两个凸运算结果（previousMean * 衰减率和当前值 * (1 - 衰减率)）都接近于零，尽管它们的总和可以表示为可表示的
+        // MIN_VALUE。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(Double.MIN_VALUE, Double.MIN_VALUE, Double.MIN_VALUE)
                 .build();
@@ -508,12 +482,11 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void subnormalVarianceSumCombinesBeforeRounding() {
-        // barCount 1, decay 0.5, source [0, a, a / 2 + b] with
-        // a = sqrt(2 * MIN_VALUE) and b = sqrt(MIN_VALUE): index 1 publishes
-        // variance MIN_VALUE and index 2 deviates by essentially b, so the
-        // exact update 0.5 * MIN_VALUE + 0.5 * b^2 is MIN_VALUE while each
-        // product (previousVariance * 0.5 and b * (b * 0.5)) rounds to zero
-        // in double. The exact binary combination must round once.
+        // barCount 1，衰减 0.5，来源为[0, a, a/2 + b]，带有
+        // a = 根号 2 * MIN_VALUE，b = 根号 MIN_VALUE：索引 1 发布
+        // 方差 MIN_VALUE 和索引 2 的偏差基本为b，因此精确的更新值为 0.5 * MIN_VALUE + 0.5 * b^2，即
+        // MIN_VALUE；而每个乘积（previousVariance * 0.5 和b * (b *
+        // 0.5)）在双精度计算中四舍五入后为零。精确的二进制组合必须进行一次四舍五入。
         double a = Math.sqrt(2 * Double.MIN_VALUE);
         double b = Math.sqrt(Double.MIN_VALUE);
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(0, a, a / 2 + b).build();
@@ -525,9 +498,8 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
         if (numFactory instanceof DoubleNumFactory) {
             assertNumEquals(numOf(Double.MIN_VALUE), value);
         } else {
-            // DecimalNum keeps both contributions at full precision and never
-            // collapses; only positivity and the magnitude bound are
-            // meaningful.
+            // DecimalNum 能够保持两种贡献的完全精确性，并且从不出现错误。
+            // 崩溃；只有积极性和幅度限制才有意义。
             assertTrue(Num.isFinite(value));
             assertTrue(value.isPositive());
             assertTrue(value.isLessThanOrEqual(numOf(2 * Double.MIN_VALUE)));
@@ -536,12 +508,10 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void increasingSubnormalSourceKeepsMeanGrowing() {
-        // previousMean MIN_VALUE with current 2 * MIN_VALUE at decay 0.5 has
-        // exact mean 1.5 * MIN_VALUE, which rounds to 2 * MIN_VALUE: the
-        // difference form stalls at MIN_VALUE (the weighted half-min delta
-        // underflows) and a double convex fallback returns MIN_VALUE (both
-        // products round down), so the published mean never grows. The exact
-        // binary combination must round once to 2 * MIN_VALUE.
+        // previousMean MIN_VALUE 结合当前值 2 * MIN_VALUE，在衰减率为 0.5 的情况下，平均值精确为 1.5 *
+        // MIN_VALUE，四舍五入后为 2 * MIN_VALUE。差异形式在 MIN_VALUE 处停滞（加权半最小量下溢），而双重凸回归则返回
+        // MIN_VALUE（两个乘积都向下取整），因此公布的平均值永远不会增长。确切的……
+        // 二进制组合必须四舍五入到 2 * MIN_VALUE。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(Double.MIN_VALUE, 2 * Double.MIN_VALUE)
                 .build();
@@ -553,8 +523,8 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
         if (numFactory instanceof DoubleNumFactory) {
             assertNumEquals(numOf(2 * Double.MIN_VALUE), mean);
         } else {
-            // DecimalNum keeps the exact convex mean 1.5 * MIN_VALUE without
-            // ever stalling; only growth and positivity are meaningful.
+            // DecimalNum 保持精确的凸均值 1.5 * MIN_VALUE 不变
+            // 从未停滞；只有增长和积极态度才具有意义。
             assertTrue(Num.isFinite(mean));
             assertTrue(mean.isPositive());
             assertTrue(mean.isGreaterThan(numOf(Double.MIN_VALUE)));
@@ -575,8 +545,7 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void minimumNormalBoundaryRoundsOnceOnTheFloatGrid() {
-        // The fast variance recursion rounds to Float.MIN_NORMAL, but the exact
-        // weighted sum rounds once to the largest subnormal float.
+        // 快速方差递归运算结果会舍入到浮点数 MIN_NORMAL，但精确加权求和运算则会舍入到最大的次正规浮点数。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         float first = Float.intBitsToFloat(541355142);
         float second = Float.intBitsToFloat(542526778);
@@ -595,9 +564,8 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void oneUlpAboveMinimumNormalRecombinesFloatMean() {
-        // The difference form rounds 0.5 * 0x1ff to 0x100 and publishes
-        // 0x00800001. The exact convex mean is 0x00800000.5, which rounds
-        // ties-to-even to Float.MIN_NORMAL on the float grid.
+        // 差值经过四舍五入后，0.5 * 0x1ff 变为 0x100，并输出 0x00800001。精确凸值等于
+        // 0x00800000.5，该值将相等数值四舍五入到偶数，并输出到 float 网格中的 MIN_NORMAL 位置。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         Num previousMean = floatFactory.numOf(Float.intBitsToFloat(0x007fff01));
         Num current = floatFactory.numOf(Float.intBitsToFloat(0x00800100));
@@ -613,9 +581,8 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void subnormalFloatDeltaRecombinesNormalMean() {
-        // The updated mean is normal, but the source delta is subnormal. The
-        // float difference form publishes 0x00800d0d; a single exact rounding
-        // must publish 0x00800d0e instead.
+        // 更新后的平均值是正常的，但原始的差值低于正常水平。
+        // float 差异形式为 0x00800d0d；单次精确四舍五入后应显示为 0x00800d0e。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         Num previousMean = floatFactory.numOf(Float.intBitsToFloat(0x00801037));
         Num current = floatFactory.numOf(Float.intBitsToFloat(0x008009e4));
@@ -628,10 +595,9 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void weightedSubnormalDeltaRecombinesNormalMean() {
-        // decay 0.99999 makes oneMinusDecay ~1e-5: the raw delta is normal on
-        // the float grid while delta * oneMinusDecay is subnormal. Recovery
-        // must key off the weighted delta; the difference form publishes
-        // 0x01dce616, and a single exact rounding must publish 0x01dce617.
+        // 衰减 0.99999，导致 oneMinusDecay 到 1e-5 的区间：浮点数的原始差值在正常范围内，而差值乘以 oneMinusDecay
+        // 则低于正常水平。恢复情况
+        // 必须减去加权后的差值；差值形式为 0x01dce616，而单次精确四舍五入后的结果应为 0x01dce617。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         Num previousMean = floatFactory.numOf(Float.intBitsToFloat(0x01dc5cfa));
         Num current = floatFactory.numOf(Float.intBitsToFloat(0x05d213a5));
@@ -644,10 +610,8 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void recoveryDerivesDecayFromAppliedComplement() {
-        // A precision-1 factory stores 0.94 as 0.9 but preserves the applied
-        // complement 0.06. Exact recovery must derive the first weight as
-        // 1 - 0.06; multiplying stored 0.9 and 0.06 separately yields -8E-400
-        // instead of the correctly rounded -9E-400.
+        // 一个精度为 1 的工厂将 0.94 存储为 0.9，但保留了应用的补数 0.06。精确恢复必须首先计算出第一个权重。
+        // 1 - 0.06；分别将 0.9 和 0.06 相乘后得到的数值应为-8E-400，而不是正确四舍五入后的-9E-400。
         NumFactory precisionOne = DecimalNumFactory.getInstance(1);
         Num previousMean = precisionOne.numOf(new BigDecimal("-9E-400"));
         Num current = precisionOne.numOf(new BigDecimal("-6E-400"));
@@ -660,12 +624,10 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void normalVarianceUpdateDerivesDecayFromAppliedComplement() {
-        // A precision-1 factory stores decay 0.94 as 0.9 but preserves the
-        // applied complement 0.06. The normal update 0.9 * 6 = 5.4 would round
-        // to 5; the complement-implied 0.94 * 6 = 5.64 must recombine exactly
-        // to 6. The zero weighted squared deviation (once the mean lands on the
-        // current value) keys recovery, which derives the first weight from the
-        // applied complement rather than the stored, independently rounded one.
+        // 一家精度为 1 的工厂将衰减值 0.94 存储为 0.9，但保留了……
+        // 应用补丁为 0.06。常规更新为 0.9 * 6 = 5.4，结果会四舍五入。
+        // 至 5；补码表示的 0.94 * 6 = 5.64 必须重新组合，结果必须精确
+        // 到 6. 零加权平方偏差（当均值落在当前值时）的键恢复，该权重是从应用补数而非存储的、经过独立四舍五入的权重中得出的。
         NumFactory precisionOne = DecimalNumFactory.getInstance(1);
         Num zero = precisionOne.numOf(0);
         Num ten = precisionOne.numOf(10);
@@ -679,12 +641,11 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void nonStallingSubnormalMeanRoundsOnce() {
-        // With previous mean MIN_VALUE and current 4 * MIN_VALUE at decay 0.5,
-        // the difference form adds fl(1.5 * MIN_VALUE) = 2 * MIN_VALUE to the
-        // previous mean and publishes 3 * MIN_VALUE. The exact convex mean is
-        // 2.5 * MIN_VALUE, which rounds once to 2 * MIN_VALUE for DoubleNum.
-        // Use the exact binary expansion as DecimalNum's source so both
-        // factory-specific expected values retain the same mathematical inputs.
+        // 之前的平均值为 MIN_VALUE，当前的 4 * MIN_VALUE 在衰减率为 0.5 的情况下，
+        // 差异形式为加上 fl(1.5 * MIN_VALUE) = 2 * MIN_VALUE
+        // 前验均值和发布量为 3 * MIN_VALUE。精确凸均值则为 2.5 * MIN_VALUE，对于 DoubleNum，该值四舍五入后为 2 *
+        // MIN_VALUE。
+        // 使用与 DecimalNum 相关的精确二进制展开形式，以确保特定于工厂的预期值具有相同的数学输入。
         Num minimum = numOf(new BigDecimal(Double.MIN_VALUE));
         Num fourMinimum = minimum.multipliedBy(numOf(4));
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(0, 0).build();
@@ -698,12 +659,11 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void subnormalVarianceRoundsOnceWithNonzeroTerms() {
-        // With barCount 1 and decay 0.5, source [-s / 2, s / 2, s] for
-        // s = sqrt(2 * MIN_VALUE) has variance MIN_VALUE at index 1 and
-        // deviation s at index 2. The exact index-2 update is
-        // 0.5 * MIN_VALUE + 0.5 * s^2 = 1.5 * MIN_VALUE, which rounds once
-        // to 2 * MIN_VALUE. Separately rounded double products publish
-        // MIN_VALUE instead.
+        // 在 barCount 1 且衰减率为 0.5 的情况下，源数据范围[-s/2, s/2, s]
+        // s = sqrt(2 * MIN_VALUE) 的方差在索引 1 处为 MIN_VALUE，并且
+        // 指数 2 的偏差值。指数 2 的准确更新是
+        // 0.5 * MIN_VALUE + 0.5 * s^2 = 1.5 * MIN_VALUE，结果四舍五入后为 1
+        // 2 * MIN_VALUE。单独四舍五入后的双精度结果将显示为 MIN_VALUE。
         double scale = Math.sqrt(2 * Double.MIN_VALUE);
         Num exactScale = numOf(new BigDecimal(scale));
         Num halfScale = exactScale.multipliedBy(numOf(0.5));
@@ -719,10 +679,9 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
         if (numFactory instanceof DoubleNumFactory) {
             assertNumEquals(numOf(2 * Double.MIN_VALUE), value);
         } else {
-            // DecimalNum preserves a factory-specific 16-digit sequence.
-            // Compute it directly from the exact delegates: index 1 narrows
-            // 0.5 * (s / 2 - (-s / 2))^2 once, then index 2 narrows the
-            // exact weighted sum of that stored state and s^2 once.
+            // DecimalNum 保留了一个与工厂特定的 16 位序列。
+            // 直接从精确的代表值进行计算：索引 1 会缩小 0.5 * (s/2 - (-s/2))^2 一次，然后索引 2 会缩小该存储的状态和s^2
+            // 的精确加权和一次。
             BigDecimal half = new BigDecimal(0.5);
             Num firstDeviation = halfScale.minus(negativeHalfScale);
             Num firstVariance = numFactory.numOf(firstDeviation.bigDecimalValue().pow(2).multiply(half));
@@ -736,14 +695,10 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void weightedSubnormalSquaredDeviationRecombinesNormalVariance() {
-        // barCount 2 with decay 0.5 and float-backed source [-a, a, d] seeds
-        // variance a^2 (subnormal) at index 1 and observes deviation d
-        // (normal) at index 2. The weighted squared deviation d^2 * 0.5 is
-        // subnormal while the updated variance a^2 * 0.5 + d^2 * 0.5 is
-        // normal, so a unary result-based recovery guard misses the single
-        // rounding in the subnormal term: separately rounded float products
-        // publish 0x0085990b, but a single exact rounding must publish
-        // 0x0085990c.
+        // barCount 2，衰减率为 0.5，基于 float 的源数据[-a, a, d]种子方差a^2（亚正常）位于索引 1
+        // 处，并观察到偏差d（正常）位于索引 2 处。加权平方偏差d^2 * 0.5 为亚正常，而更新后的方差a^2 * 0.5 + d^2 * 0.5
+        // 为正常，因此基于一元结果的恢复保护未能成功。
+        // 在次正规项中进行四舍五入：分开四舍五入的浮点数会输出 0x0085990b，但单次精确四舍五入则必须输出 0x0085990c。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         float a = Float.intBitsToFloat(0x1f519a47);
         float d = Float.intBitsToFloat(0x20315b2f);
@@ -754,18 +709,16 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
         EwmaVarianceIndicator variance = new EwmaVarianceIndicator(
                 new MockIndicator(series, 0, negativeA, positiveA, deviation), 2, 0.5);
 
-        // Seed is the population variance of [-a, a] = a^2.
+        // 种子是区间[-a, a]内的总体方差，其计算公式为：种子 = a^2。
         assertEquals(0x001573a9, Float.floatToRawIntBits(variance.getValue(1).floatValue()));
         assertEquals(0x0085990c, Float.floatToRawIntBits(variance.getValue(2).floatValue()));
     }
 
     @Test
     public void decayedSubnormalPreviousVarianceRecombinesNormalVariance() {
-        // barCount 2 with decay 0.5 and float-backed source [-a, a, d] seeds
-        // variance a^2 at index 1. Its decayed product is subnormal at index 2
-        // while the weighted squared-deviation product and their sum are normal.
-        // Separately rounding the decayed state publishes 0x00800005; exact
-        // recombination of both products must publish 0x00800006.
+        // 索引为 2 时，衰减系数为 0.5，源数据范围为[-a, a, d]，方差为a^2。其衰减后的乘积在索引 1
+        // 处为次正态，而加权平方偏差乘积及其之和为正态。
+        // 分别对衰减状态进行四舍五入后，结果为 0x00800005；两个产品的精确重组后，结果应为 0x00800006。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         float a = Float.intBitsToFloat(0x1a35048f);
         float d = Float.intBitsToFloat(0x203504f7);
@@ -781,13 +734,10 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void decimalOperandsBeyondDoubleRangeCombineExactly() {
-        // A precision-1 DecimalNum mean of 1E1000 with current 2E1000 at
-        // decay 0.9 stalls the difference form (the 0.1-weighted delta 1E999
-        // rounds the sum back to 1E1000) and falls back to the exact convex
-        // sum 1.1E1000, which rounds to 1E1000. The operands' doubleValue()
-        // is infinite, so the fallback must use the exact decimal expansion
-        // instead of the binary one (BigDecimal rejects non-finite
-        // conversions).
+        // 一个精度为 1 的 DecimalNum，其值为 1E1000，当前值为 2E1000，衰减率为 0.9。该值会触发差异函数（即 0.1 加权的
+        // Delta，其结果为 1E999），该结果会重新归为 1E1000。最终值会回到精确的凸和 1.1E1000，该值四舍五入后仍为
+        // 1E1000。由于操作数的 doubleValue()是无限的，因此回退机制必须使用精确的十进制展开方式。
+        // 而不是二进制方式（BigDecimal 会拒绝非有限位数的转换）。
         NumFactory precisionOne = DecimalNumFactory.getInstance(1);
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(precisionOne).build();
         series.barBuilder().closePrice(precisionOne.numOf(new BigDecimal("1E1000"))).add();
@@ -902,8 +852,7 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
         Indicator<Num> source = new AbstractIndicator<Num>(series) {
             @Override
             public Num getValue(int index) {
-                // The variance leg reads the terminal once; the mean leg's read then
-                // lands after a terminal edit that leaves the removal count unchanged.
+                // 方差腿会读取一次终端值；均值腿的读取则会在终端编辑后完成，此时删除计数保持不变。
                 if (index == 3 && armed.get() && terminalReads.incrementAndGet() == 2) {
                     getBarSeries().getLastBar().addPrice(numOf(10));
                 }
@@ -934,7 +883,7 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void sharedMeanReadAtRemovedIndexAnchorsAtRetainedHead() {
-        // Removed reads use the retained recurrence; fresh owners seed at that head.
+        // 已移除的读数使用保留的递归方法；新的所有者在此头部开始投资。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2, 3, 4, 5).build();
         EwmaVarianceIndicator pruned = new EwmaVarianceIndicator(
                 new MockIndicator(series, 0, numOf(1), numOf(2), numOf(3), numOf(4), numOf(5)), 1, 0.5);
@@ -958,19 +907,19 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
         series.setMaximumBarCount(4);
 
-        // Fresh chain: beginIndex = 4, with two warm-up bars.
+        // 新鲜链：beginIndex = 4，有两个预热 K 线。
         assertTrue(pruned.getValue(4).isNaN());
         assertTrue(pruned.getValue(5).isNaN());
-        // index 6 re-seeds from the rolling variance of [4, 6] = [5, 6, 7] =
+        // 索引 6 从[4, 6]的滚动方差中重新播种 = [5, 6, 7] =
         // 2/3.
         assertNumEquals(2.0 / 3.0, pruned.getValue(6));
-        // The shared mean seeds at SMA(5, 6, 7) = 6, not a one-bar EWMA seed.
+        // 在 SMA(5, 6, 7) = 6 处的共享平均种子，并非单根 K 线的 EWMA 种子。
         assertNumEquals(7.0 / 3.0, pruned.getValue(7));
     }
 
     @Test
     public void freshSeedWaitsForSourceWarmUpAfterPrune() {
-        // A fresh owner must not pull source-unstable values into its seed window.
+        // 新的所有者不得将来源不稳定的数值引入其种子窗口中。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
                 .build();
@@ -979,24 +928,20 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
         series.setMaximumBarCount(5);
 
-        // Fresh chain: beginIndex = 5; combined warm-up is four bars.
+        // 新鲜链：beginIndex = 5；综合预热时间为四根 K 线。
         assertTrue(pruned.getValue(5).isNaN());
         assertTrue(pruned.getValue(6).isNaN());
         assertTrue(pruned.getValue(7).isNaN());
         assertTrue(pruned.getValue(8).isNaN());
-        // index 9 is the first source-stable index: the full window [7, 9] of
-        // stable values [8, 9, 10] seeds 2/3.
+        // 索引 9 是第一个源稳定索引：完整窗口[7, 9]中的稳定值[8, 9, 10]会生成 2/3 的结果。
         assertNumEquals(2.0 / 3.0, pruned.getValue(9));
     }
 
     @Test
     public void weightedDeviationKeepsFiniteVarianceNearOverflow() {
-        // A deviation of 1e160 has a square of 1e320, which overflows
-        // DoubleNum even though the decay-weighted contribution
-        // (1 - decay) * deviation^2 with a decay one ulp below one (about
-        // 1e304) is representable; scaling one deviation factor by the
-        // complement weight before completing the product must keep the
-        // variance finite.
+        // 偏差为 1e160 时，其平方为 1e320，即使使用衰减加权贡献（1 - decay）* 偏差^2 的计算方式，且衰减值略低于
+        // 1（大约），该结果仍会导致 DoubleNum 溢出。
+        // 1e304) 是可以表示的；在完成乘积之前，通过补码权重将一个偏差因子缩放一个因子，必须确保方差是有限的。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(0, 1e160).build();
         EwmaVarianceIndicator variance = new EwmaVarianceIndicator(new MockIndicator(series, 0, numOf(0), numOf(1e160)),
                 1, Math.nextDown(1d));
@@ -1005,25 +950,19 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
         assertTrue(Num.isFinite(value));
         if (numFactory instanceof DoubleNumFactory) {
-            // Replicate the exact multiplication order for a bit-identical
-            // comparison: deviation * (deviation * oneMinusDecay), where
-            // oneMinusDecay converts the exact BigDecimal complement
-            // BigDecimal.ONE - BigDecimal.valueOf(decayFactor) (1E-16 for a
-            // decay one ulp below one).
+            // 按照与 bit-identical 比较相同的乘法顺序进行复制：偏差 * (偏差 * 一减去衰减)，其中一减去衰减将精确的大整数补码
+            // BigDecimal.COMPLEMENT_ONE - BigDecimal.valueOf(衰减因子)进行转换（当衰减量小于 1 个 ulp 时，取值为
+            // 1E-16）。
             assertNumEquals(1e160 * (1e160 * 1e-16), value);
         }
     }
 
     @Test
     public void recoveryReanchorsAroundRetainedMean() {
-        // Three -100 bars warm up; the 2e154 bar then produces a deviation
-        // whose square (4e308) overflows DoubleNum and collapses the
-        // variance leg to NaN while the EWMA mean stays finite. The next
-        // bar re-anchors the variance on the seed window measured around
-        // the retained EWMA mean (1e154 at index 4), publishing about
-        // 1e308 at index 4 instead of the rolling window variance
-        // (non-finite, because the window spans -100 and 2e154). Index 5
-        // then continues the normal recursion from the recovered variance:
+        // 三个-100 K 线开始升温；第二个 2e154 K 线随后产生一个偏差，其平方（4e308）超过 DoubleNum，并导致方差部分塌陷到 NaN，而
+        // EWMA 平均值仍然保持有限。下一根 K 线将方差重新锚定在围绕保留的 EWMA 平均值（索引 4 处的 1e154）所测量的种子窗口上，并发布大约
+        // 1e308 在索引 4 处，而不是使用滚动窗口方差（因为窗口的范围为-100 到 2e154，所以不是非有限值）。索引 5
+        // 处则继续从恢复的方差中进行常规递归计算：
         // 0.5 * 1e308 + 0.5 * (2e154 - 1.5e154)^2 = 6.25e307.
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(-100, -100, -100, 2e154, 2e154, 2e154)
@@ -1050,13 +989,10 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void recoveryScalesTermsBeforeSquaring() {
-        // Zero warm-up; the 2e154 bar collapses the variance leg (its
-        // deviation squared, 4e308, overflows DoubleNum) while the EWMA
-        // mean stays finite (1e154). The following zero bar re-anchors on
-        // the seed window [0, 2e154, 0] around the retained mean: each
-        // squared deviation is 1e308 and their sum overflows, but the
-        // per-term scaled accumulation keeps the averaged population
-        // variance 1e308 finite.
+        // 零温升阶段；2e154 根 K 线压缩了方差腿（其偏差的平方为 4e308，溢出 DoubleNum），而 EWMA
+        // 平均值保持有限（1e154）。接下来的零 K 线在保留的均值周围，即种子窗口[0, 2e154, 0]上重新定位：每个偏差的平方为
+        // 1e308，它们的总和会溢出，但……
+        // 按周期进行缩放的积累可以使平均总体方差保持在 1e308 这个有限范围内。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(0, 0, 0, 2e154, 0).build();
         EwmaVarianceIndicator variance = new EwmaVarianceIndicator(
                 new MockIndicator(series, 0, numOf(0), numOf(0), numOf(0), numOf(2e154), numOf(0)), 3, 0.5);
@@ -1072,10 +1008,8 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void subnormalMeanDecaysThroughZero() {
-        // A mean seeded at Double.MIN_VALUE followed by a zero bar must decay
-        // toward zero: the difference-form update stalls at MIN_VALUE when the
-        // weighted delta underflows, and the stall check reroutes through the
-        // convex combination, which rounds correctly for both factories.
+        // 一个以 Double.MIN_VALUE 为起始值、随后为 0 的K 线，必须向零衰减：当加权 Delta 下溢时，差异形式更新会在 MIN_VALUE
+        // 处停滞，而停滞检查会重新进行凸组合计算，这种处理方式对两种工厂来说都能正确进行。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(Double.MIN_VALUE, 0).build();
         EwmaVarianceIndicator variance = new EwmaVarianceIndicator(
                 new MockIndicator(series, 0, numOf(Double.MIN_VALUE), numOf(0)), 1, 0.5);
@@ -1087,7 +1021,7 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void removedIndexReadAnchorsAtRetainedHead() {
-        // A removed read returns the retained head's consumed-history value.
+        // 被删除的读取操作会返回被保留的头部已消耗历史值。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2, 3, 4).build();
         EwmaVarianceIndicator variance = new EwmaVarianceIndicator(
                 new MockIndicator(series, 0, numOf(1), numOf(2), numOf(3), numOf(4)), 1, 0.94);
@@ -1114,12 +1048,10 @@ public class EwmaVarianceIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
         Num beforeTerminal = variance.getValue(Integer.MAX_VALUE - 1);
         if (numFactory instanceof DoubleNumFactory) {
-            // DoubleNum cannot represent the weighted 2e308 update, so the
-            // terminal bar exercises the non-finite recovery path.
+            // DoubleNum 无法表示加权的 2e308 更新，因此终端栏会采用非有限恢复路径。
             assertTrue(beforeTerminal.isNaN());
         } else {
-            // DecimalNum retains that update beyond the double range and
-            // reaches the terminal index through the normal recursion.
+            // DecimalNum 会保留该更新信息，使其超出双范围，并通过常规递归方法达到终端索引。
             assertTrue(Num.isFinite(beforeTerminal));
         }
         Num recovered = getValueWithin(variance, Integer.MAX_VALUE);

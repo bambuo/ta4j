@@ -11,7 +11,7 @@ import org.ta4j.core.num.DecimalNum;
 import org.ta4j.core.num.Num;
 
 /**
- * Chande Momentum Oscillator (CMO) indicator.
+ * Chande 动量振荡器（CMO）指标。
  *
  * @see <a href=
  *      "http://tradingsim.com/blog/chande-momentum-oscillator-cmo-technical-indicator/">
@@ -30,10 +30,10 @@ public class CMOIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator a price indicator
-     * @param barCount  the time frame
+     * @param indicator 价格指标
+     * @param barCount  计算周期
      */
     public CMOIndicator(Indicator<Num> indicator, int barCount) {
         super(indicator);

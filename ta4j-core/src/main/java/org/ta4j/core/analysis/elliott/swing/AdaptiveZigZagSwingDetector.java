@@ -21,28 +21,20 @@ import org.ta4j.core.indicators.zigzag.ZigZagStateIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Swing detector that adapts the ZigZag reversal threshold to volatility.
+ * 根据波动率调整 ZigZag 反转阈值的摆动检测器。
  *
  * <p>
- * Use this detector when a fixed reversal threshold is too rigid for changing
- * volatility regimes. It derives reversal thresholds from ATR, optionally
- * smoothed, and feeds the result into a ZigZag-based swing detector. Repeated
- * detection on the same series and degree reuses one bounded indicator pipeline
- * so live updates advance the recursive ZigZag state instead of rescanning the
- * full history. Historical queries that move backward rebuild the pipeline to
- * preserve causal pivot confirmation.
+ * 当固定反转阈值对波动率的变化过于严格时，使用此检测器。 它从 ATR 中推导出反转阈值，并可选地进行平滑处理，然后将结果输入到基于 ZigZag
+ * 的波段检测器中。 在相同的序列和程度上重复检测时，会重用一个有限的指标管道，因此实时更新会推进递归的 ZigZag 状态，而不是重新扫描全部历史数据。
+ * 用于回溯的历史查询会重建管道结构，以保留因果枢轴确认。
  *
  * <p>
- * Series without bar-history revisions are revalidated by retained high, low
- * and close values before and after evaluation. A changed history rebuilds the
- * detector's dependent indicators; supported revisions keep constant-size
- * history checks. Indicator evaluation runs outside the detector's series read
- * scopes.
+ * 没有 K
+ * 线历史数据的系列在评估前后通过保留的高值、低值和收盘价重新验证。更改历史数据会重新构建检测器的相关指标；支持的修订保留了固定大小的历史数据检查。指标评估在检测器系列读取范围之外进行。
  *
  * <p>
- * Queries retry until the before/after history observations agree, at most
- * eight times; a query against a series that keeps changing throws
- * {@link java.util.ConcurrentModificationException}.
+ * 在查询重试过程中，直到前后历史观测结果一致为止，最多可重试八次；如果针对一个不断变化的序列进行查询，则会抛出
+ * {@link java.util.ConcurrentModificationException} 错误。
  *
  * @since 0.22.2
  */
@@ -57,9 +49,9 @@ public final class AdaptiveZigZagSwingDetector implements SwingDetector {
     private SwingHistorySnapshot observedHistory;
 
     /**
-     * Creates a detector using the supplied configuration.
+     * 使用提供的配置创建一个检测器。
      *
-     * @param config adaptive ZigZag configuration
+     * @param config 自适应 ZigZag 配置
      * @since 0.22.2
      */
     public AdaptiveZigZagSwingDetector(final AdaptiveZigZagConfig config) {
@@ -70,8 +62,8 @@ public final class AdaptiveZigZagSwingDetector implements SwingDetector {
     public SwingDetectorResult detect(final BarSeries series, final int index, final ElliottDegree degree) {
         Objects.requireNonNull(series, "series");
         Objects.requireNonNull(degree, "degree");
-        // Never wait for an owner that may itself be waiting to read this series.
-        // A caller can already hold the series lock; contention uses a fresh graph.
+        // 永远不要等待可能本身也在等待读取此系列内容的所有者。
+        // 呼叫者已经可以持有该系列锁；争用会使用一个新的图表。
         if (!detectionLock.tryLock()) {
             return new AdaptiveZigZagSwingDetector(config).detect(series, index, degree);
         }
@@ -106,8 +98,8 @@ public final class AdaptiveZigZagSwingDetector implements SwingDetector {
                 SwingDetectorResult result = null;
                 IndexOutOfBoundsException evaluationFailure = null;
                 try {
-                    // Indicator caches acquire their own locks before reading bars.
-                    // The graph must run outside our short series read scopes.
+                    // 指标缓存在读取 K 线之前会获取自己的锁。
+                    // 图表必须在我们的短期阅读范围之外运行。
                     result = SwingDetectorResult.fromSwings(cachedIndicator.getValue(clampedIndex));
                 } catch (IndexOutOfBoundsException exception) {
                     evaluationFailure = exception;
@@ -118,8 +110,7 @@ public final class AdaptiveZigZagSwingDetector implements SwingDetector {
                     cachedIndex = clampedIndex;
                     return result;
                 }
-                // Discard the complete dependent graph, including ATR and recursive
-                // state, so a retry cannot inherit values from another history.
+                // 丢弃整个依赖图，包括 ATR 和递归状态，这样重试操作就无法从其他历史记录中继承值。
                 cachedIndicator = null;
                 observedHistory = null;
                 if (!changedDuringEvaluation) {
@@ -133,7 +124,7 @@ public final class AdaptiveZigZagSwingDetector implements SwingDetector {
     }
 
     /**
-     * @return adaptive configuration
+     * @return 自适应配置
      * @since 0.22.2
      */
     public AdaptiveZigZagConfig getConfig() {

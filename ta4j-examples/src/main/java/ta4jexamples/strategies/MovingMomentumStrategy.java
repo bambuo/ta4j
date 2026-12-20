@@ -25,7 +25,7 @@ import ta4jexamples.charting.workflow.ChartWorkflow;
 import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 
 /**
- * Moving momentum strategy.
+ * 移动动量策略。
  *
  * @see <a href=
  *      "http://stockcharts.com/help/doku.php?id=chart_school:trading_strategies:moving_momentum">
@@ -36,8 +36,8 @@ public class MovingMomentumStrategy {
     private static final Logger LOG = LogManager.getLogger(MovingMomentumStrategy.class);
 
     /**
-     * @param series the bar series
-     * @return the moving momentum strategy
+     * @param series K 线序列
+     * @return 移动动量策略
      */
     public static Strategy buildStrategy(BarSeries series) {
         if (series == null) {
@@ -46,10 +46,8 @@ public class MovingMomentumStrategy {
 
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
 
-        // The bias is bullish when the shorter-moving average moves above the longer
-        // moving average.
-        // The bias is bearish when the shorter-moving average moves below the longer
-        // moving average.
+        // 当较短的移动平均线超过较长移动平均线时，偏差为看涨。
+        // 当较短的移动平均线低于较长移动平均线时，趋势为看空。
         EMAIndicator shortEma = new EMAIndicator(closePrice, 9);
         EMAIndicator longEma = new EMAIndicator(closePrice, 26);
 
@@ -58,15 +56,15 @@ public class MovingMomentumStrategy {
         MACDIndicator macd = new MACDIndicator(closePrice, 9, 26);
         EMAIndicator emaMacd = new EMAIndicator(macd, 18);
 
-        // Entry rule
-        Rule entryRule = new OverIndicatorRule(shortEma, longEma) // Trend
-                .and(new CrossedDownIndicatorRule(stochasticOscillK, 20)) // Signal 1
-                .and(new OverIndicatorRule(macd, emaMacd)); // Signal 2
+        // 开仓规则
+        Rule entryRule = new OverIndicatorRule(shortEma, longEma) // 趋势
+                .and(new CrossedDownIndicatorRule(stochasticOscillK, 20)) // 信号 1
+                .and(new OverIndicatorRule(macd, emaMacd)); // 信号 2
 
-        // Exit rule
-        Rule exitRule = new UnderIndicatorRule(shortEma, longEma) // Trend
-                .and(new CrossedUpIndicatorRule(stochasticOscillK, 80)) // Signal 1
-                .and(new UnderIndicatorRule(macd, emaMacd)); // Signal 2
+        // 平仓规则
+        Rule exitRule = new UnderIndicatorRule(shortEma, longEma) // 趋势
+                .and(new CrossedUpIndicatorRule(stochasticOscillK, 80)) // 信号 1
+                .and(new UnderIndicatorRule(macd, emaMacd)); // 信号 2
 
         String strategyName = "MovingMomentumStrategy";
         return new BaseStrategy(strategyName, entryRule, exitRule);
@@ -74,19 +72,19 @@ public class MovingMomentumStrategy {
 
     public static void main(String[] args) {
 
-        // Getting the bar series
+        // 获取 K 线序列
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
 
-        // Building the trading strategy
+        // 构建交易策略
         Strategy strategy = buildStrategy(series);
 
-        // Running the strategy
+        // 运行策略
         BarSeriesManager seriesManager = new BarSeriesManager(series);
         TradingRecord tradingRecord = seriesManager.run(strategy);
         LOG.debug(() -> strategy.toJson());
         LOG.debug("{}'s number of positions: {}", strategy.getName(), tradingRecord.getPositionCount());
 
-        // Analysis
+        // 分析
         var grossReturn = new GrossReturnCriterion().calculate(series, tradingRecord);
         LOG.debug("{}'s gross return: {}", strategy.getName(), grossReturn);
 
@@ -97,7 +95,7 @@ public class MovingMomentumStrategy {
         EMAIndicator emaMacd = new EMAIndicator(macd, 18);
         StochasticOscillatorKIndicator stochasticOscillK = new StochasticOscillatorKIndicator(series, 14);
 
-        // Charting
+        // 图表绘制
         ChartWorkflow chartWorkflow = new ChartWorkflow();
         JFreeChart chart = chartWorkflow.builder()
                 .withSeries(series)

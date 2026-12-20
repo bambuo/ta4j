@@ -12,17 +12,11 @@ import java.util.TreeMap;
 import java.util.function.Predicate;
 
 /**
- * Tracks the active relation edges across observations and emits an immutable
- * {@link ScaleRelation.Event} whenever an edge appears, changes version, or
- * stops being active.
+ * 跟踪观测值之间的活跃关系边，并在某个边出现、版本发生变化或不再活跃时发出不可更改的 {@link ScaleRelation.Event} 信号。
  *
  * <p>
- * Nothing is rewritten: a revised edge keeps its key and gets a new version,
- * and an ended edge keeps its last version. The end reason distinguishes a
- * parent that was revised, invalidated, or retired from a child pivot that was
- * withdrawn and from a retained-edge cap that merely stopped listing the edge.
- * Disappearance of a parent never removes child evidence; the child scale's own
- * tape and candidates are untouched by this class.
+ * 没有任何内容会被重写：经过修订的边缘会保留其关键部分并生成新版本，而已终止的边缘则会保留其最后版本。终止边缘的原因将区分于那些被修订、无效或退役的父级边缘，以及那些被撤下的子级边缘，以及那些仅停止列出该边缘的保留边缘上限。
+ * 父母的消失并不能消除孩子的证据；孩子自己的证据和候选者不会受到这一类别的影响。
  */
 final class ScaleRelationLineage {
 
@@ -30,12 +24,11 @@ final class ScaleRelationLineage {
     private final Map<String, String> parentSlotByEdgeKey = new TreeMap<>();
 
     /**
-     * Presence key of a parent candidate. Two scales may report the same placement,
-     * so the candidate key alone never identifies a scale's parent.
+     * 父候选项的存在键。两个刻度可能会显示相同的位置，因此仅通过候选项键无法确定刻度的父级。
      *
-     * @param scale        parent scale name
-     * @param candidateKey parent candidate key
-     * @return composite key
+     * @param scale        父级比例名称
+     * @param candidateKey 父候选键
+     * @return 复合键
      */
     static String parentRef(final String scale, final String candidateKey) {
         return scale + "|" + candidateKey;
@@ -46,15 +39,13 @@ final class ScaleRelationLineage {
     }
 
     /**
-     * What the extraction layer knows about the current observation.
+     * 提取层对当前观测结果的理解。
      *
-     * @param currentParentSlots   slot of every parent candidate present now, keyed
-     *                             by {@link #parentRef(String, String)}
-     * @param invalidatedScales    parent scales whose topology analysis reported an
-     *                             explicit invalidation at this observation
-     * @param omittedEdgeKeys      keys of edges generated but dropped by the cap
-     * @param childEvidencePresent whether an edge's stored child pivots are all
-     *                             still confirmed, unchanged, on the child tape
+     * @param currentParentSlots   当前存在的每个父候选片段，以 {@link #parentRef(String, String)}
+     *                             为键
+     * @param invalidatedScales    那些拓扑分析显示在此观察点存在明确无效的父级尺度
+     * @param omittedEdgeKeys      由 cap 生成的边缘密钥，但被丢弃。
+     * @param childEvidencePresent 是否所有存储的边缘子枢轴在子磁带上仍然保持确认状态，未发生变化
      */
     record Observation(Map<String, String> currentParentSlots, Set<String> invalidatedScales,
             Set<String> omittedEdgeKeys, Predicate<ScaleRelation.Edge> childEvidencePresent) {
@@ -67,13 +58,12 @@ final class ScaleRelationLineage {
     }
 
     /**
-     * Folds one observation into the lineage.
+     * 将一项观察结果纳入谱系中。
      *
-     * @param asOfIndex   observation bar index
-     * @param retained    edges active now, after the cap
-     * @param observation context used to explain disappearances
-     * @return events in deterministic order: ended edges by key, then active edges
-     *         by key
+     * @param asOfIndex   观察 K 线索引
+     * @param retained    当前活跃的边界，在上限之后
+     * @param observation 用于解释消失情况的上下文
+     * @return 事件按确定性顺序进行：先按键结束边缘事件，然后按键结束活动边缘事件。
      */
     List<ScaleRelation.Event> advance(final int asOfIndex, final List<ScaleRelation.Edge> retained,
             final Observation observation) {
@@ -116,7 +106,7 @@ final class ScaleRelationLineage {
         return List.copyOf(events);
     }
 
-    /** @return number of edges active after the last observation */
+    /** @return 最后一次观测后仍处于活跃状态的边数量 */
     int activeCount() {
         return active.size();
     }

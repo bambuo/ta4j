@@ -17,134 +17,126 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * A {@code Bar} is aggregated open/high/low/close/volume/etc. data over a time
- * period. It represents the "end bar" of a time period.
+ * {@code Bar} 汇总一个周期内的开盘价、最高价、最低价、收盘价、成交量等数据，以周期结束时间标识这根 K 线。
  */
 public interface Bar extends Serializable {
 
     /**
-     * @return the time period of the bar
+     * @return K 线周期
      */
     Duration getTimePeriod();
 
     /**
-     * @return the begin timestamp of the bar period (in UTC).
+     * @return K 线周期的起始时间戳（UTC）
      */
     Instant getBeginTime();
 
     /**
-     * @return the end timestamp of the bar period (in UTC).
+     * @return K 线周期的结束时间戳（UTC）
      */
     Instant getEndTime();
 
     /**
-     * @return the open price of the bar period
+     * @return 该周期的开盘价
      */
     Num getOpenPrice();
 
     /**
-     * @return the high price of the bar period
+     * @return 该周期的最高价
      */
     Num getHighPrice();
 
     /**
-     * @return the low price of the bar period
+     * @return 该周期的最低价
      */
     Num getLowPrice();
 
     /**
-     * @return the close price of the bar period
+     * @return 该周期的收盘价
      */
     Num getClosePrice();
 
     /**
-     * @return the total traded volume of the bar period
+     * @return 该周期的总成交量
      */
     Num getVolume();
 
     /**
-     * @return the total traded amount (tradePrice x tradeVolume) of the bar period
+     * @return 该周期的总成交额（逐笔累加 tradePrice × tradeVolume）
      */
     Num getAmount();
 
     /**
-     * @return the number of trades of the bar period
+     * @return 该周期的成交笔数
      */
     long getTrades();
 
     /**
-     * @param timestamp a timestamp
-     * @return true if the provided timestamp is between the begin time and the end
-     *         time of the current period, false otherwise
+     * @param timestamp 待判断的时间戳
+     * @return 若时间戳落在当前周期内则返回 true，否则返回 false
      */
     default boolean inPeriod(Instant timestamp) {
         return timestamp != null && !timestamp.isBefore(getBeginTime()) && timestamp.isBefore(getEndTime());
     }
 
     /**
-     * @return the bar's begin time in UTC as {@link ZonedDateTime}
+     * @return 以 {@link ZonedDateTime} 表示的 K 线起始时间（UTC）
      */
     default ZonedDateTime getZonedBeginTime() {
         return getBeginTime().atZone(ZoneOffset.UTC);
     }
 
     /**
-     * @return the bar's end time in UTC as {@link ZonedDateTime}
+     * @return 以 {@link ZonedDateTime} 表示的 K 线结束时间（UTC）
      */
     default ZonedDateTime getZonedEndTime() {
         return getEndTime().atZone(ZoneOffset.UTC);
     }
 
     /**
-     * Converts the begin time of the bar to a time in the system's time zone.
+     * 将 K 线起始时间转换为系统时区的时间。
      *
      * <p>
-     * <b>Warning:</b> The use of {@link ZoneId#systemDefault()} may introduce
-     * variability based on the system's default time zone settings. This can result
-     * in inconsistencies in time calculations and comparisons, particularly due to
-     * daylight saving time (DST). It is recommended to always utilize either
-     * {@link #getBeginTime()} or {@link #getZonedBeginTime()} for accurate results.
+     * <b>注意：</b>使用 {@link ZoneId#systemDefault()}
+     * 时，结果受系统默认时区影响。尤其在切换夏令时（DST）时，时间计算和比较可能出现不一致。为确保准确，建议使用
+     * {@link #getBeginTime()} 或 {@link #getZonedBeginTime()}。
      *
-     * @return the bar's begin time converted to system time zone
+     * @return 转换为系统时区的 K 线起始时间
      */
     default ZonedDateTime getSystemZonedBeginTime() {
         return getBeginTime().atZone(ZoneId.systemDefault());
     }
 
     /**
-     * Converts the end time of the bar to a time in the system's time zone.
+     * 将 K 线结束时间转换为系统时区的时间。
      *
      * <p>
-     * <b>Warning:</b> The use of {@link ZoneId#systemDefault()} may introduce
-     * variability based on the system's default time zone settings. This can result
-     * in inconsistencies in time calculations and comparisons, particularly due to
-     * daylight saving time (DST). It is recommended to always utilize either
-     * {@link #getEndTime()} or {@link #getZonedEndTime()} for accurate results.
+     * <b>注意：</b>使用 {@link ZoneId#systemDefault()}
+     * 时，结果受系统默认时区影响。尤其在切换夏令时（DST）时，时间计算和比较可能出现不一致。为确保准确，建议使用 {@link #getEndTime()}
+     * 或 {@link #getZonedEndTime()}。
      *
-     * @return the bar's end time converted to system time zone
+     * @return 转换为系统时区的 K 线结束时间
      */
     default ZonedDateTime getSystemZonedEndTime() {
         return getEndTime().atZone(ZoneId.systemDefault());
     }
 
     /**
-     * @return a user-friendly representation of the end timestamp in the system's
-     *         time zone
+     * @return 以系统时区显示的易读结束时间
      */
     default String getDateName() {
         return getSystemZonedEndTime().format(DateTimeFormatter.ISO_DATE_TIME);
     }
 
     /**
-     * @return an even more user-friendly representation of the end timestamp in the
-     *         system's time zone
+     * @return 以系统时区显示的更简洁的结束时间
      */
     default String getSimpleDateName() {
         return getSystemZonedEndTime().format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
     }
 
     /**
-     * @return true if this is a bearish bar, false otherwise
+     * @return 若为阴线则返回 true，否则返回 false
      */
     default boolean isBearish() {
         Num openPrice = getOpenPrice();
@@ -153,7 +145,7 @@ public interface Bar extends Serializable {
     }
 
     /**
-     * @return true if this is a bullish bar, false otherwise
+     * @return 若为阳线则返回 true，否则返回 false
      */
     default boolean isBullish() {
         Num openPrice = getOpenPrice();
@@ -162,50 +154,45 @@ public interface Bar extends Serializable {
     }
 
     /**
-     * Adds a trade and updates the close price at the end of the bar period.
+     * 添加一笔成交，并更新本周期的收盘价。
      *
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the actual price per asset
+     * @param tradeVolume 成交量
+     * @param tradePrice  每单位资产的实际成交价
      */
     void addTrade(Num tradeVolume, Num tradePrice);
 
     /**
-     * Updates the close price at the end of the bar period. The open, high and low
-     * prices are also updated as needed.
+     * 更新本周期的收盘价，必要时同时更新开盘价、最高价和最低价。
      *
-     * @param price       the actual price per asset
-     * @param numFunction the numbers precision
+     * @param price       每单位资产的实际成交价
+     * @param numFunction 数值精度
      */
     default void addPrice(String price, Function<Number, Num> numFunction) {
         addPrice(numFunction.apply(new BigDecimal(price)));
     }
 
     /**
-     * Updates the close price at the end of the bar period. The open, high and low
-     * prices are also updated as needed.
+     * 更新本周期的收盘价，必要时同时更新开盘价、最高价和最低价。
      *
-     * @param price       the actual price per asset
-     * @param numFunction the numbers precision
+     * @param price       每单位资产的实际成交价
+     * @param numFunction 数值精度
      */
     default void addPrice(Number price, Function<Number, Num> numFunction) {
         addPrice(numFunction.apply(price));
     }
 
     /**
-     * Updates the close price at the end of the bar period. The open, high and low
-     * prices are also updated as needed.
+     * 更新本周期的收盘价，必要时同时更新开盘价、最高价和最低价。
      *
-     * @param price the actual price per asset
+     * @param price 每单位资产的实际成交价
      */
     void addPrice(Num price);
 
     /**
-     * Returns the {@link NumFactory} associated with the first available price
-     * field on the bar.
+     * 返回与本根 K 线中第一个可用价格字段关联的 {@link NumFactory}。
      *
-     * @return the {@link NumFactory} derived from the bar's numeric values
-     * @throws IllegalArgumentException if no price fields are available to
-     *                                  determine a factory
+     * @return 根据 K 线数值确定的 {@link NumFactory}
+     * @throws IllegalArgumentException 没有可用于确定数值工厂的价格字段时抛出
      *
      * @since 0.22.1
      */

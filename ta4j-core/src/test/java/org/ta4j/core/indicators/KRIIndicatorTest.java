@@ -28,7 +28,7 @@ public class KRIIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
 
     @BeforeEach
     public void setUp() {
-        // Values borrowed from HMAIndicatorTest
+        // 从 HMAIndicatorTest 中借用的数值
         series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(84.53, 87.39, 84.55, 82.83, 82.58, 83.74, 83.33, 84.57, 86.98, 87.10, 83.11, 83.60, 83.66,
                         82.76, 79.22, 79.03, 78.18, 77.42, 74.65, 77.48, 76.87)

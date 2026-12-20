@@ -14,17 +14,15 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.indicators.helpers.DateTimeIndicator;
 
 /**
- * Satisfied when the "hour of the day" value of the {@link DateTimeIndicator}
- * matches the specified set of hours (0-23).
+ * 当 {@link DateTimeIndicator} 的“一天中的小时”值与指定的小时范围（0-23）匹配时，视为满足条件。
  *
  * <p>
- * The {@link java.time.Instant UTC} represents a point in time on the
- * time-line, typically measured in milliseconds. It is independent of time
- * zones, days of the week, or months. However, this rule converts a UTC to a
- * ZonedDateTime with UTC to get the hour of the day in that time zone.
+ * {@link java.time.Instant
+ * UTC}代表时间轴上的一个时间点，通常以毫秒为单位进行测量。它不依赖于时区、星期几或月份。然而，这一规则会将 UTC 转换为
+ * ZonedDateTime，以便在该时区得到一天中的具体时间。
  *
  * <p>
- * This rule does not use the {@code tradingRecord}.
+ * 此规则未使用 {@code tradingRecord}。
  *
  * @since 0.19
  */
@@ -35,11 +33,11 @@ public class HourOfDayRule extends AbstractRule {
     private final DateTimeIndicator timeIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param timeIndicator the {@link DateTimeIndicator}
-     * @param hoursOfDay    the hours of the day (0-23)
-     * @throws IllegalArgumentException if any hour is not in the range 0-23
+     * @param timeIndicator {@link DateTimeIndicator}
+     * @param hoursOfDay    一天中的小时数（0-23）
+     * @throws IllegalArgumentException 如果任何小时不在 0-23 的范围内
      */
     public HourOfDayRule(DateTimeIndicator timeIndicator, int... hoursOfDay) {
         this(validatedConfig(timeIndicator, hoursOfDay));
@@ -65,7 +63,7 @@ public class HourOfDayRule extends AbstractRule {
         return new Config(validatedTimeIndicator, copiedHours, copiedHourSet);
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         Instant dateTime = timeIndicator.getValue(index);

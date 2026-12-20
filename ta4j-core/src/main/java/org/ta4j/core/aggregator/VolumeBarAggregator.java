@@ -12,14 +12,13 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Aggregates source bars into volume-threshold bars.
+ * 将源 K 线汇总为达到阈值数量的 K 线。
  *
  * <p>
- * A volume bar is closed once the aggregated volume reaches the configured
- * threshold. Source bars must be contiguous and evenly spaced.
+ * 当累计成交量达到配置的阈值时，一个成交量 K 线将关闭。源 K 线必须连续且间隔均匀。
  *
  * <p>
- * Usage:
+ * 使用：
  *
  * <pre>{@code
  * BarAggregator volumeAggregator = new VolumeBarAggregator(10_000);
@@ -27,8 +26,7 @@ import org.ta4j.core.num.NumFactory;
  * }</pre>
  *
  * <p>
- * Source bars that do not complete the configured volume threshold are emitted
- * only when {@code onlyFinalBars} is {@code false}.
+ * 只有当 {@code onlyFinalBars} 转换为 {@code false} 时，那些未达到配置成交量阈值的源 K 线才会被记录。
  *
  * @since 0.22.4
  */
@@ -38,12 +36,11 @@ public class VolumeBarAggregator implements BarAggregator {
     private final boolean onlyFinalBars;
 
     /**
-     * Creates a volume-bar aggregator that emits only completed volume bars.
+     * 创建一个仅显示已完成的成交量 K 线的聚合器。
      *
-     * @param volumeThreshold the minimum aggregated volume required to close a bar
-     * @throws NullPointerException     if {@code volumeThreshold} is {@code null}
-     * @throws IllegalArgumentException if {@code volumeThreshold} is not a finite,
-     *                                  positive value
+     * @param volumeThreshold 关闭一根 K 线所需的最小累计成交量
+     * @throws NullPointerException     如果 {@code volumeThreshold} 等于 {@code null}
+     * @throws IllegalArgumentException 如果 {@code volumeThreshold} 不是有限的正数
      *
      * @since 0.22.4
      */
@@ -52,13 +49,12 @@ public class VolumeBarAggregator implements BarAggregator {
     }
 
     /**
-     * Creates a volume-bar aggregator.
+     * 创建一个成交量 K 线聚合器。
      *
-     * @param volumeThreshold the minimum aggregated volume required to close a bar
-     * @param onlyFinalBars   if {@code true}, incomplete trailing bars are omitted
-     * @throws NullPointerException     if {@code volumeThreshold} is {@code null}
-     * @throws IllegalArgumentException if {@code volumeThreshold} is not a finite,
-     *                                  positive value
+     * @param volumeThreshold 关闭一根 K 线所需的最小累计成交量
+     * @param onlyFinalBars   如果 {@code true}，则省略未完成的后续 K 线
+     * @throws NullPointerException     如果 {@code volumeThreshold} 等于 {@code null}
+     * @throws IllegalArgumentException 如果 {@code volumeThreshold} 不是有限的正数
      *
      * @since 0.22.4
      */
@@ -68,13 +64,12 @@ public class VolumeBarAggregator implements BarAggregator {
     }
 
     /**
-     * Aggregates bars into volume bars.
+     * 将 K 线汇总为成交量 K 线
      *
-     * @param bars source bars in chronological order
-     * @return volume bars
-     * @throws NullPointerException     if {@code bars} is {@code null}
-     * @throws IllegalArgumentException if source intervals are uneven or
-     *                                  non-contiguous
+     * @param bars 按时间顺序排列的源 K 线
+     * @return 成交量 K 线
+     * @throws NullPointerException     如果 {@code bars} 等于 {@code null}
+     * @throws IllegalArgumentException 如果源间隔不均匀或非连续
      */
     @Override
     public List<Bar> aggregate(List<Bar> bars) {

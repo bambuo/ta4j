@@ -28,14 +28,14 @@ public class PriceClusterSupportIndicatorTest extends AbstractIndicatorTest<Indi
     private BarSeries series;
 
     /**
-     * Creates a new PriceClusterSupportIndicatorTest instance.
+     * 创建一个新的 PriceClusterSupportIndicatorTest 实例。
      */
     public PriceClusterSupportIndicatorTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -44,7 +44,7 @@ public class PriceClusterSupportIndicatorTest extends AbstractIndicatorTest<Indi
     }
 
     /**
-     * Verifies that respect lookback window.
+     * 验证相应的回溯窗口。
      */
     @Test
     public void shouldRespectLookbackWindow() {
@@ -62,7 +62,7 @@ public class PriceClusterSupportIndicatorTest extends AbstractIndicatorTest<Indi
     }
 
     /**
-     * Verifies that propagate na nwhen window contains no valid values.
+     * 验证窗口内没有有效值时传播 NaN。
      */
     @Test
     public void shouldPropagateNaNWhenWindowContainsNoValidValues() {
@@ -71,7 +71,7 @@ public class PriceClusterSupportIndicatorTest extends AbstractIndicatorTest<Indi
             private final Set<Integer> invalidIndices = Set.of(5, 6, 7, 8);
 
             /**
-             * Returns the value at the requested index.
+             * 返回请求索引处的值。
              */
             @Override
             public Num getValue(int index) {
@@ -82,7 +82,7 @@ public class PriceClusterSupportIndicatorTest extends AbstractIndicatorTest<Indi
             }
 
             /**
-             * Returns the bar series bound to this indicator.
+             * 返回与这个指标绑定的 K 线序列
              */
             @Override
             public BarSeries getBarSeries() {
@@ -90,7 +90,7 @@ public class PriceClusterSupportIndicatorTest extends AbstractIndicatorTest<Indi
             }
 
             /**
-             * Returns the number of unstable bars required before values become reliable.
+             * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
              */
             @Override
             public int getCountOfUnstableBars() {
@@ -100,8 +100,8 @@ public class PriceClusterSupportIndicatorTest extends AbstractIndicatorTest<Indi
 
         var indicator = new PriceClusterSupportIndicator(withNaN, 2, numOf(0.1));
 
-        // KDE weights use the factory-precision square root, so DecimalNum's weighted
-        // cluster price rounds to one 16-digit ulp above 20; DoubleNum stays exact.
+        // KDE 权重使用工厂精度平方根，因此 DecimalNum 的加权
+        // 集群价格四舍五入到 20 以上的一个 16 位 ULP；DoubleNum 保持不变。
         Num expectedPrice = numFactory instanceof DecimalNumFactory ? numOf(new BigDecimal("20.00000000000001"))
                 : numOf(20);
         assertThat(indicator.getValue(2)).as("valid values should survive mixed window")
@@ -113,7 +113,7 @@ public class PriceClusterSupportIndicatorTest extends AbstractIndicatorTest<Indi
     }
 
     /**
-     * Verifies that favor volume heavier cluster before tie breakers.
+     * 验证在平局决断前，支持量较大的集群占优。
      */
     @Test
     public void shouldFavorVolumeHeavierClusterBeforeTieBreakers() {
@@ -128,7 +128,7 @@ public class PriceClusterSupportIndicatorTest extends AbstractIndicatorTest<Indi
     }
 
     /**
-     * Verifies that round trip serialize and deserialize.
+     * 验证往返序列化与反序列化功能是否正常。
      */
     @Test
     public void shouldRoundTripSerializeAndDeserialize() {
@@ -147,7 +147,7 @@ public class PriceClusterSupportIndicatorTest extends AbstractIndicatorTest<Indi
     }
 
     /**
-     * Verifies that unstable bars include input warmup and lookback.
+     * 验证不稳定的 K 线包含输入的预热期和回溯期。
      */
     @Test
     public void unstableBarsIncludeInputWarmupAndLookback() {
@@ -165,7 +165,7 @@ public class PriceClusterSupportIndicatorTest extends AbstractIndicatorTest<Indi
     }
 
     /**
-     * Builds series.
+     * 构建系列。
      */
     private BarSeries buildSeries(double[] closes, double[] volumes) {
         var builder = new MockBarSeriesBuilder().withNumFactory(numFactory);

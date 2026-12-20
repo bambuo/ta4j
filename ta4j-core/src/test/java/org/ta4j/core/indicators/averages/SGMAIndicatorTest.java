@@ -92,29 +92,24 @@ public class SGMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
 
     @Test
     public void headAdvancePropagatesSourceRebasePolicy() {
-        // SGMA must register its source indicator, not just the series: the
-        // stochastic source discards its whole cache on a head advance (its
-        // zero-range branch is history-dependent beyond the default eviction
-        // band), and that policy has to propagate so SGMA entries inside its
-        // own default band are recomputed too. The flat retained window turns
-        // every retained stochastic value from 100 into 0, so a kept SGMA entry
-        // serves a stale 100 unless the source policy propagates.
+        // SGMA
+        // 必须注册其来源指标，而不仅仅是系列编号：随机源在窗口起点前移时会丢弃其全部缓存（其零范围分支依赖于历史数据，超出默认的淘汰区间），这一政策必须得到执行，因此
+        // SGMA 内部默认区间内的条目也需要重新计算。保留的平坦窗口将保持不变。
+        // 每个保留的随机值从 100 降至 0，因此一个保留的 SGMA 条目在源策略传播之前仅具有 100 的时效。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (double close : new double[] { 10, 20, 30, 40, 40, 40, 40, 40 }) {
             series.barBuilder().openPrice(close).closePrice(close).highPrice(close).lowPrice(close).add();
         }
         StochasticIndicator stochastic = new StochasticIndicator(new ClosePriceIndicator(series), 3);
         SGMAIndicator sgma = new SGMAIndicator(stochastic, 3, 0);
-        sgma.getValue(7); // (100 + 100 + 100) / 3 = 100 before the advance
+        sgma.getValue(7); // (100 + 100 + 100) / 3 = 100，在上涨之前
 
         series.setMaximumBarCount(5);
         assertEquals(3, series.getBeginIndex());
 
-        // The re-anchored stochastic seeds at zero (the removed bars leave a
-        // zero stochastic range) and stays zero over the flat retained window:
-        // (0 + 0 + 0) / 3 = 0. The pre-fix SGMA kept its cached 100 because
-        // index 7 sits inside the default unstable band, which the source
-        // rebase policy never reached it.
+        // 重新锚定的随机指标种子保持在零位置（被移除的 K 线部分留下了零随机范围），并且在平坦的保留窗口期间始终保持在零水平：
+        // (0 + 0 + 0) / 3 = 0。前缀 SGMA 保留了其缓存的 100
+        // 索引 7 位于默认的不稳定区间内，而源代码的重新合并策略从未触及过这个区间。
         assertNumEquals(0, sgma.getValue(7));
     }
 

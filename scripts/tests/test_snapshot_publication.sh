@@ -597,8 +597,7 @@ test_snapshot_consumption_does_not_claim_optional_native_publication() {
   prepare_consumption_fixture "$publisher_root" "$version"
   write_maven_stub "$maven_stub"
   mkdir -p "$publisher_root/ta4j-acceleration/target"
-  # Ordinary provider output and even local profile-built classifiers do not
-  # expand the external parent/core/examples checksum proof into native evidence.
+  # 普通的提供程序输出，甚至是基于本地配置文件构建的分类器，都无法将外部父级/核心/示例的校验和证明转化为原生证据。
   for classifier in "" "-sources" \
     "-metal-macos-aarch64" "-cuda-linux-x86_64" "-cuda-windows-x86_64" \
     "-opencl-linux-x86_64" "-opencl-linux-aarch64"; do

@@ -8,25 +8,24 @@ import org.ta4j.core.Strategy;
 import org.ta4j.core.TradingRecord;
 
 /**
- * Generates a {@link BaseTradingStatement} based on the provided trading record
- * and bar series.
+ * 根据提供的交易记录和 K 线序列，生成一份 {@link BaseTradingStatement} 格式的数据。
  */
 public record TradingStatementGenerator(PerformanceReportGenerator performanceReportGenerator,
         PositionStatsReportGenerator positionStatsReportGenerator) implements ReportGenerator<TradingStatement> {
 
     /**
-     * Constructor with new {@link PerformanceReportGenerator} and new
-     * {@link PositionStatsReportGenerator}.
+     * 带有新 {@link PerformanceReportGenerator} 和新
+     * {@link PositionStatsReportGenerator} 的构造方法。
      */
     public TradingStatementGenerator() {
         this(new PerformanceReportGenerator(), new PositionStatsReportGenerator());
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param performanceReportGenerator   the {@link PerformanceReportGenerator}
-     * @param positionStatsReportGenerator the {@link PositionStatsReportGenerator}
+     * @param performanceReportGenerator   {@link PerformanceReportGenerator}
+     * @param positionStatsReportGenerator {@link PositionStatsReportGenerator}
      */
     public TradingStatementGenerator {
     }

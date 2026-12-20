@@ -16,22 +16,18 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Choppiness Index (CHOP), used to distinguish sideways markets from
- * directional trends.
+ * Choppiness Index (CHOP)，用于区分横向市场与方向性趋势。
  *
  * <pre>
  * CHOP = log(sum(ATR(1), n) / (highestHigh(n) - lowestLow(n))) / log(n)
  * </pre>
  *
  * <p>
- * The two-argument constructor returns conventional percentage values, normally
- * read on a {@code 0-100} scale. Use {@link ReturnRepresentation#DECIMAL} for
- * the equivalent decimal ratio. Log and multiplicative return representations
- * are not meaningful for this bounded oscillator and are rejected.
+ * 这个双参数构造方法返回的是常规百分比值，通常按照 {@code 0-100} 刻度进行读取。如果需要表示等效的十进制比例，请使用
+ * {@link ReturnRepresentation#DECIMAL}。对于这种有界振荡器来说，对数和乘法表示方式并不适用，因此被排除在外。
  *
  * <p>
- * The legacy integer scale constructor remains available for compatibility with
- * arbitrary historical scales.
+ * 为了与任意历史比例兼容，传统的整数比例构造方法仍然可用。
  *
  * @see <a href=
  *      "https://www.tradingview.com/wiki/Choppiness_Index_(CHOP)">https://www.tradingview.com/wiki/Choppiness_Index_(CHOP)</a>
@@ -47,10 +43,10 @@ public final class ChopIndicator extends CachedIndicator<Num> {
     private final transient Num logTimeFrame;
 
     /**
-     * Constructor using conventional percentage output.
+     * 构造方法使用传统的百分比输出方式。
      *
-     * @param barSeries   bar series
-     * @param ciTimeFrame rolling observation count
+     * @param barSeries   K 线序列
+     * @param ciTimeFrame 滚动观察次数
      * @since 0.23.1
      */
     public ChopIndicator(BarSeries barSeries, int ciTimeFrame) {
@@ -58,12 +54,11 @@ public final class ChopIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor using an explicit decimal or percentage representation.
+     * 构造方法使用明确的十进制或百分比表示方式。
      *
-     * @param barSeries            bar series
-     * @param ciTimeFrame          rolling observation count, at least two
-     * @param returnRepresentation output representation; either
-     *                             {@link ReturnRepresentation#DECIMAL} or
+     * @param barSeries            K 线序列
+     * @param ciTimeFrame          滚动观察次数，至少两次
+     * @param returnRepresentation 输出表示；可以是 {@link ReturnRepresentation#DECIMAL} 或
      *                             {@link ReturnRepresentation#PERCENTAGE}
      * @since 0.23.1
      */
@@ -72,13 +67,13 @@ public final class ChopIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Legacy constructor using an arbitrary output scale.
+     * Legacy 构造方法使用了任意的输出比例。
      *
-     * @param barSeries   bar series
-     * @param ciTimeFrame rolling observation count, at least two
-     * @param scaleTo     legacy output scale
-     * @deprecated use {@link #ChopIndicator(BarSeries, int, ReturnRepresentation)}
-     *             with {@link ReturnRepresentation#DECIMAL} or
+     * @param barSeries   K 线序列
+     * @param ciTimeFrame 滚动观察次数，至少两次
+     * @param scaleTo     传统输出比例
+     * @deprecated 使用 {@link #ChopIndicator(BarSeries, int, ReturnRepresentation)} 与
+     *             {@link ReturnRepresentation#DECIMAL} 或
      *             {@link ReturnRepresentation#PERCENTAGE}
      */
     @Deprecated(since = "0.23.1")

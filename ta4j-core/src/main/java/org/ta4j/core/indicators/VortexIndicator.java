@@ -15,18 +15,18 @@ import org.ta4j.core.indicators.helpers.TRIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Vortex indicator.
+ * 涡旋指标
  *
  * <p>
- * This implementation exposes all three Vortex series:
+ * 这个实现涵盖了 Vortex 系列的所有三个版本：
  * <ul>
- * <li>{@code +VI} through {@link #getPositiveValue(int)}</li>
- * <li>{@code -VI} through {@link #getNegativeValue(int)}</li>
- * <li>Vortex oscillator ({@code +VI - -VI}) through {@link #getValue(int)}</li>
+ * <li>{@code +VI} 至 {@link #getPositiveValue(int)}</li>
+ * <li>{@code -VI} 至 {@link #getNegativeValue(int)}</li>
+ * <li>Vortex 振荡器（{@code +VI - -VI}）至 {@link #getValue(int)}。</li>
  * </ul>
  *
  * <p>
- * Formulas:
+ * 公式：
  *
  * <pre>
  * VM+ = |high(i) - low(i-1)|
@@ -39,12 +39,12 @@ import org.ta4j.core.num.Num;
  * </pre>
  *
  * @see <a href="https://en.wikipedia.org/wiki/Vortex_indicator">Wikipedia:
- *      Vortex Indicator</a>
+ *      漩涡指标</a>
  * @since 0.22.3
  */
 public class VortexIndicator extends CachedIndicator<Num> {
 
-    /** Default look-back period. */
+    /** 默认回顾周期。 */
     public static final int DEFAULT_BAR_COUNT = 14;
 
     private final int barCount;
@@ -63,9 +63,9 @@ public class VortexIndicator extends CachedIndicator<Num> {
     private final transient RunningTotalIndicator trueRangeSumIndicator;
 
     /**
-     * Constructor using the common 14-period look-back.
+     * 构造方法采用常见的 14 周期历史数据作为回溯期。
      *
-     * @param series the bar series
+     * @param series K 线序列
      * @since 0.22.3
      */
     public VortexIndicator(BarSeries series) {
@@ -73,10 +73,10 @@ public class VortexIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount look-back period (must be greater than 1)
+     * @param series   K 线序列
+     * @param barCount 回溯期（必须大于 1）
      * @since 0.22.3
      */
     public VortexIndicator(BarSeries series, int barCount) {
@@ -84,12 +84,12 @@ public class VortexIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param highPriceIndicator  high-price indicator
-     * @param lowPriceIndicator   low-price indicator
-     * @param closePriceIndicator close-price indicator
-     * @param barCount            look-back period (must be greater than 1)
+     * @param highPriceIndicator  高价指标
+     * @param lowPriceIndicator   低价格指标
+     * @param closePriceIndicator 关闭价格指标
+     * @param barCount            回溯期（必须大于 1）
      * @since 0.22.3
      */
     public VortexIndicator(Indicator<Num> highPriceIndicator, Indicator<Num> lowPriceIndicator,
@@ -134,10 +134,10 @@ public class VortexIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns {@code +VI} at the requested index.
+     * 返回请求索引处的 {@code +VI} 值。
      *
-     * @param index bar index
-     * @return positive Vortex line ({@code +VI})
+     * @param index K 线索引
+     * @return 正向漩涡线（{@code +VI}）
      * @since 0.22.3
      */
     public Num getPositiveValue(int index) {
@@ -145,10 +145,10 @@ public class VortexIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns {@code -VI} at the requested index.
+     * 返回请求索引处的 {@code -VI} 值。
      *
-     * @param index bar index
-     * @return negative Vortex line ({@code -VI})
+     * @param index K 线索引
+     * @return 负涡线（{@code -VI}）
      * @since 0.22.3
      */
     public Num getNegativeValue(int index) {

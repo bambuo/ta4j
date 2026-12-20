@@ -18,7 +18,7 @@ import org.ta4j.core.num.NumFactory;
 import org.ta4j.core.portfolio.PortfolioSnapshot.RebalanceStatus;
 
 /**
- * Benchmark for {@link PortfolioSnapshot#getAssetWeights()}.
+ * {@link PortfolioSnapshot#getAssetWeights()} 的基准点：
  */
 @Tag("benchmark")
 class PortfolioSnapshotBenchmarkTest {
@@ -44,7 +44,7 @@ class PortfolioSnapshotBenchmarkTest {
                 NUM.numOf(10_000), NUM.numOf(1_000_000), NUM.zero(), NUM.zero(), NUM.zero(), NUM.zero(),
                 RebalanceStatus.NOT_SCHEDULED);
 
-        // Warmup
+        // 预热期
         for (int i = 0; i < 5_000; i++) {
             Map<String, Num> weights = snapshot.getAssetWeights();
             assertFalse(weights.isEmpty());

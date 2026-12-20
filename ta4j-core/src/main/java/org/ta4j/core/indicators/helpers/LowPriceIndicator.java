@@ -8,17 +8,17 @@ import org.ta4j.core.indicators.AbstractIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Low price indicator.
+ * 最低价指标。
  *
  * <p>
- * Returns the low price of a bar.
+ * 返回某根 K 线的低价格。
  */
 public class LowPriceIndicator extends AbstractIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public LowPriceIndicator(BarSeries series) {
         super(series);

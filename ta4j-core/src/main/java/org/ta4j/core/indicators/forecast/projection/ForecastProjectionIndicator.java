@@ -8,24 +8,24 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Indicator that returns numeric forecast projection summaries.
+ * 返回一个返回数字预测预测摘要的指标。
  *
  * @since 0.22.9
  */
 public interface ForecastProjectionIndicator extends Indicator<Forecast> {
 
     /**
-     * Returns the configured forecast horizon.
+     * 返回配置的预测范围。
      *
-     * @return positive horizon in bars
+     * @return K 线中的正值范围
      * @since 0.23.1
      */
     int getHorizon();
 
     /**
-     * Returns a point indicator for the forecast mean.
+     * 返回预测均值的点指标。
      *
-     * @return mean point forecast indicator
+     * @return 平均点预测指标
      * @since 0.22.9
      */
     default Indicator<Num> mean() {
@@ -33,9 +33,9 @@ public interface ForecastProjectionIndicator extends Indicator<Forecast> {
     }
 
     /**
-     * Returns a point indicator for the forecast median.
+     * 返回预测中位数的点指标。
      *
-     * @return median point forecast indicator
+     * @return 中位数点预测指标
      * @since 0.22.9
      */
     default Indicator<Num> median() {
@@ -43,9 +43,9 @@ public interface ForecastProjectionIndicator extends Indicator<Forecast> {
     }
 
     /**
-     * Returns a point indicator for the forecast standard deviation.
+     * 返回用于预测标准差的点指标。
      *
-     * @return standard deviation point forecast indicator
+     * @return 标准差点预测指标
      * @since 0.22.9
      */
     default Indicator<Num> standardDeviation() {
@@ -53,14 +53,13 @@ public interface ForecastProjectionIndicator extends Indicator<Forecast> {
     }
 
     /**
-     * Returns a point indicator for a forecast quantile.
+     * 返回预测分位数的点指标。
      *
      * <p>
-     * The returned indicator emits {@link NaN#NaN} when the forecast is unstable or
-     * when the valid probability was not configured on the forecast source.
+     * 当预测不稳定或预测源未配置有效概率时，返回的指标会发出 {@link NaN#NaN} 信号。
      *
-     * @param probability quantile probability in {@code [0, 1]}
-     * @return quantile point forecast indicator
+     * @param probability {@code [0, 1]} 中的分位数概率
+     * @return 分位数点预测指标
      * @since 0.22.9
      */
     default Indicator<Num> quantile(double probability) {

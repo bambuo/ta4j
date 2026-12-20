@@ -1,14 +1,15 @@
 ---
-name: General question
-about: A general question about how to use ta4j
+name: 使用问题
+about: 咨询 ta4j 的使用方法
 title: ''
 labels: question
 assignees: ''
 
 ---
 
-**I have checked existing issues and wiki**
-- [ ] I could not find similar [issues](https://github.com/ta4j/ta4j/issues?utf8=%E2%9C%93&q=)
-- [ ] I could not find a solution in the [wiki](https://ta4j.github.io/ta4j-wiki/) or [faq section](https://ta4j.github.io/ta4j-wiki/FAQ.html)
+**我已查阅现有议题和 Wiki**
 
-If possible provide a **[minimal working example](https://stackoverflow.com/help/mcve)**!
+- [ ] 我没有找到类似的[议题](https://github.com/ta4j/ta4j/issues?utf8=%E2%9C%93&q=)。
+- [ ] 我在 [Wiki](https://ta4j.github.io/ta4j-wiki/) 和[常见问题](https://ta4j.github.io/ta4j-wiki/FAQ.html)中没有找到解决办法。
+
+请尽可能提供[最小可运行示例](https://stackoverflow.com/help/mcve)。

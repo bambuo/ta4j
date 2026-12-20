@@ -34,9 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Behavioural tests for how the Elliott research launcher binds traces to a
- * run: a trace that is damaged, foreign, linked or from another run is never
- * evidence.
+ * 行为测试用于了解 Elliott 研究启动器如何将痕迹与一段运行联系起来：一个受损、陌生的、关联的或来自另一段的痕迹永远不能作为证据。
  */
 class ElliottResearchTraceBindingTest {
 
@@ -76,8 +74,7 @@ class ElliottResearchTraceBindingTest {
         assertEquals(0, inspect.code(), inspect.err());
         assertTrue(inspect.out().contains("Selected null member trace: traces/smoke-null-b20-m3.jsonl"), inspect.out());
         assertTrue(inspect.out().contains("member 3"), inspect.out());
-        // The viewer reads the real trace by default; a run that retained only the null
-        // member must name that mode or the printed command fails.
+        // 查看器默认会读取真实痕迹；如果仅保留空成员的运行结果，则必须指定该模式，否则打印出的命令会失败。
         assertTrue(replayLine(inspect.out()).contains("--trace selected-null-member"), inspect.out());
         final JsonObject nullReport = readJson(run.resolve("reports/smoke.json")).getAsJsonArray("nulls")
                 .asList()
@@ -106,8 +103,7 @@ class ElliottResearchTraceBindingTest {
         assertEquals(0, summary.code(), summary.err());
         assertTrue(Files.readString(run.resolve("summary.md")).contains("--trace real"));
 
-        // A genuine competing row has no captured null stream: request a real
-        // recapture, not an unusable viewer command.
+        // 一个真正的竞争行没有捕获的空流：请求一个真实的重新捕获，而不是一个不可使用的查看器命令。
         final String competingKey = "smoke|competing|competing-3+3|fractal-w5|calibration|completeOccupancyRate|b-";
         final Result competing = launch("inspect", run.toString(), competingKey);
         assertEquals(2, competing.code(), competing.err());
@@ -146,8 +142,8 @@ class ElliottResearchTraceBindingTest {
         assertEquals(2, result.code());
         assertTrue(result.err().contains("footer complete flag [] is not true"), result.err());
 
-        // Regression: a complete:false marker mid-file must not let later records and a
-        // valid footer pass as a complete trace.
+        // 回归：一个完整的“false”标记必须位于文件中间，不能出现在后面的记录中。
+        // 有效的页脚传递作为完整的记录。
         final List<String> spliced = new java.util.ArrayList<>(original.subList(0, original.size() - 1));
         final JsonObject falseFooter = new JsonObject();
         falseFooter.addProperty("complete", false);
@@ -163,9 +159,8 @@ class ElliottResearchTraceBindingTest {
 
     @Test
     void inspectRejectsTraceCapturedForAnotherDatasetModeOrRun() throws Exception {
-        // Regression: a complete trace from another dataset, null member, or run
-        // (other revision, configuration or source) at the expected path was trusted
-        // on schema, footer and coordinates alone.
+        // 回归：从另一个数据集、空成员或运行中获取的完整记录
+        // 在预期的路径上，仅依赖模式、页脚和坐标来进行其他修订、配置或处理。
         final List<java.util.function.Consumer<JsonObject>> foreign = List
                 .of(header -> header.addProperty("dataset", "other"), header -> {
                     header.addProperty("traceMode", "selected-null-member");
@@ -189,9 +184,8 @@ class ElliottResearchTraceBindingTest {
 
     @Test
     void summaryReportsEvidenceNotCapturedWhenTheTraceIsMissingTruncatedOrForeign() throws Exception {
-        // Regression: summarize labelled every row "trace captured" from the run's
-        // trace mode alone, even after the trace file was deleted, truncated, or
-        // replaced by a null-member trace or one captured at another revision.
+        // 回归分析：从运行结果中汇总每一行“捕获的痕迹”。
+        // 即使在删除、截断或替换为空成员跟踪文件或在其他版本中捕获的跟踪文件之后，仅使用跟踪模式。
         final List<java.util.function.Consumer<Path>> damage = List.of(trace -> {
             try {
                 Files.delete(trace);
@@ -227,9 +221,8 @@ class ElliottResearchTraceBindingTest {
 
     @Test
     void inspectRefusesTraceReferencesThatLeaveTheRunDirectory() throws Exception {
-        // Regression: a trace reference in run.json was resolved against the run
-        // directory without containment, so a received run could make inspect read
-        // whatever file the reference pointed at.
+        // 回归：在 run.json 中的一条轨迹引用与运行相关联
+        // 没有包含关系的目录，因此接收的运行时可以检查参考所指向的任何文件。
         final Path outside = work.resolve("outside-real.jsonl");
         Files.copy(smokeRun.resolve("traces/smoke-real.jsonl"), outside, StandardCopyOption.REPLACE_EXISTING);
         final List<String> references = List.of("../outside-real.jsonl", outside.toString());
@@ -250,8 +243,8 @@ class ElliottResearchTraceBindingTest {
 
     @Test
     public void traceLinkedFromOutsideTheRunDirectoryIsNotEvidence() throws Exception {
-        // Regression: a trace that was a link to a file elsewhere was read as the
-        // run's own evidence by both summarize and inspect.
+        // 回归分析：原本与文件链接的痕迹被识别为
+        // 通过总结和检查来运行自己的证据。
         final Path outside = work.resolve("linked-target-real.jsonl");
         Files.copy(smokeRun.resolve("traces/smoke-real.jsonl"), outside, StandardCopyOption.REPLACE_EXISTING);
         final Path copy = work.resolve("linked-trace");
@@ -271,8 +264,8 @@ class ElliottResearchTraceBindingTest {
 
     @Test
     public void summarizeReplacesALinkedSummaryInsteadOfWritingThroughIt() throws Exception {
-        // Regression: summarize wrote summary.md through an existing link, so a
-        // received run could make it overwrite any file the link pointed at.
+        // 回归：通过现有的链接，将 summarize 写入 summary.md 文件，因此
+        // 接收运行可能会覆盖链接指向的任何文件。
         final Path copy = work.resolve("linked-summary");
         copyTree(smokeRun, copy);
         final Path victim = work.resolve("victim.txt");

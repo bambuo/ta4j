@@ -117,9 +117,7 @@ public class ValueAtRiskCriterionTest {
 
     @Test
     public void calculateWithUndefinedFirstRetainedReturnDoesNotSlicePastRawValues() {
-        // The pre-window entry is valued at the first retained close, 0, and
-        // exits there at 0: the undefined 0/0 return occupies the first raw
-        // slot and must not shift the slice past the raw values.
+        // 窗口前的条目以第一个保留的收盘价 0 作为价值，并在该位置以 0 结束：未定义的 0/0 返回值占据第一个原始位置，不得将切片移出原始数值范围。
         series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         series.setMaximumBarCount(2);
         series.barBuilder().closePrice(10d).add();

@@ -43,10 +43,8 @@ final class JniMetalNativeBridge implements MetalNativeBridge {
             return new MetalProbeResult(false, "", 0L, "Malformed Metal probe metadata");
         }
         if (!"OK".equals(fields[0])) {
-            // Native failure payloads leave the numeric fields empty; the
-            // last field carries the actionable detail (for example
-            // ERROR|||metal_device_unavailable) and must be surfaced as-is
-            // instead of being replaced by a number-parse error.
+            // 原生错误负载会让数字字段为空；最后一个字段会包含可操作的详细信息（例如
+            // ERROR|||metal_device_unavailable），必须保持原样，而不是被数字解析错误所替代。
             return new MetalProbeResult(false, "", 0L, fields[3]);
         }
         try {

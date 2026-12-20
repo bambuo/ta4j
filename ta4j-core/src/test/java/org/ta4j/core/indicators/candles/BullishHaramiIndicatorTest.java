@@ -33,9 +33,9 @@ public class BullishHaramiIndicatorTest extends AbstractIndicatorTest<Indicator<
                 .add();
     }
 
-    // 5 baseline bars of body 10 (open 0, close 10), then a long bearish body
-    // (prevOpen, prevClose) at 5 and a short body (currOpen, currClose) at 6;
-    // with the default period the first stable index is 6.
+    // 5 条基线 K 线，其体部长度为 10（开盘价 0，收盘价 10），随后出现一个较长的看跌体部
+    // (prevOpen, prevClose)位于 5 处，短体部分(currOpen, currClose)位于 6 处；
+    // 在默认周期下，第一个稳定索引为 6。
     private BarSeries haramiSeries(double prevOpen, double prevClose, double currOpen, double currClose) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
@@ -75,10 +75,9 @@ public class BullishHaramiIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void shouldTreatSignedZeroContainmentAsInclusive() {
-        // Baseline bodies of 9 so that the previous body 10 counts as long.
-        // Bearish previous body [0.0, 10] and bullish current body [-0.0, 2]
-        // share a numerically zero bottom: containment is inclusive, so the
-        // sign bit must not break it regardless of num factory.
+        // 基线数值为 9，因此之前的数值 10 也被算作一个完整的数据点。
+        // 阴线前的实体部分在[0.0, 10]区间，而阳线当前部分的实体在[-0.0, 2]区间。这两个部分的底部在数值上为零：包含关系，因此无论 num
+        // 工厂如何设置，符号位都不能破坏这一关系。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
             addBar(series, 0, 9);
@@ -87,7 +86,7 @@ public class BullishHaramiIndicatorTest extends AbstractIndicatorTest<Indicator<
         addBar(series, -0.0, 2);
         assertThat(new BullishHaramiIndicator(series).getValue(6)).isTrue();
 
-        // Control: containment across genuinely distinct non-zero levels.
+        // 控制：在真正不同的非零水平上进行控制。
         BarSeries control = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
             addBar(control, 0, 9);
@@ -99,14 +98,14 @@ public class BullishHaramiIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void shouldNotDetectPatternWhenPreviousBodyIsNotLong() {
-        // previous body exactly at the prior-average body (10): strict > required
+        // 前实体与之前的平均实体完全一致（10）：严格大于要求
         BullishHaramiIndicator indicator = new BullishHaramiIndicator(haramiSeries(15, 5, 20, 22));
         assertThat(indicator.getValue(6)).isFalse();
     }
 
     @Test
     public void shouldNotDetectPatternWhenCurrentBodyIsNotShort() {
-        // current body exactly at half the prior-average body (6): strict < required
+        // 当前实体长度正好为之前平均实体长度的一半（6）：严格小于要求
         BullishHaramiIndicator indicator = new BullishHaramiIndicator(haramiSeries(25, 5, 19, 25));
         assertThat(indicator.getValue(6)).isFalse();
     }
@@ -125,15 +124,14 @@ public class BullishHaramiIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void shouldDetectPatternWhenCurrentBodySharesPreviousEndpoint() {
-        // containment is inclusive: the current bodyTop equals the previous one
+        // 包含边界，当前 bodyTop 等于前一个值
         BullishHaramiIndicator indicator = new BullishHaramiIndicator(haramiSeries(25, 5, 23, 25));
         assertThat(indicator.getValue(6)).isTrue();
     }
 
     @Test
     public void shouldNotDetectPatternWhenSecondCandleIsNotBullish() {
-        // the reversal color is part of the contract: the second candle must
-        // be bullish, opposite the first
+        // 反转颜色是合约的一部分：第二根 K 线必须是上涨的，与第一个相反。
         BullishHaramiIndicator indicator = new BullishHaramiIndicator(haramiSeries(25, 5, 22, 20));
         assertThat(indicator.getValue(6)).isFalse();
     }
@@ -154,8 +152,8 @@ public class BullishHaramiIndicatorTest extends AbstractIndicatorTest<Indicator<
         addBar(downtrend, 20, 22);
         addBar(uptrend, 25, 5);
         addBar(uptrend, 20, 22);
-        // bars 0..5 lie outside the pattern window (11, 12) and the threshold
-        // baseline windows [6..10] and [7..11]; varying them must not matter.
+        // 第 0 至 5 根 K 线位于模式窗口之外（11, 12），并且处于阈值位置。
+        // 基线窗口[6..10]和[7..11]；调整这些参数并不重要。
         assertThat(new BullishHaramiIndicator(downtrend).getValue(12)).isTrue();
         assertThat(new BullishHaramiIndicator(uptrend).getValue(12)).isTrue();
     }
@@ -167,14 +165,14 @@ public class BullishHaramiIndicatorTest extends AbstractIndicatorTest<Indicator<
             addBar(series, 0, 10);
         }
         for (int i = 0; i < 5; i++) {
-            addBar(series, 0, 10); // baseline at 10..14
+            addBar(series, 0, 10); // 基线在 10..14
         }
-        addBar(series, 25, 5); // previous at index 15
-        addBar(series, 20, 22); // current at index 16
+        addBar(series, 25, 5); // 之前的指数值为 15
+        addBar(series, 20, 22); // 当前索引位置 16
         for (int i = 0; i < 7; i++) {
             addBar(series, 0, 10);
         }
-        series.setMaximumBarCount(14); // beginIndex advances to 10
+        series.setMaximumBarCount(14); // beginIndex 上升至 10
         BullishHaramiIndicator indicator = new BullishHaramiIndicator(series);
         assertThat(indicator.getValue(15)).isFalse();
         assertThat(indicator.getValue(16)).isTrue();
@@ -187,16 +185,16 @@ public class BullishHaramiIndicatorTest extends AbstractIndicatorTest<Indicator<
             addBar(series, 0, 10);
         }
         for (int i = 0; i < 5; i++) {
-            addBar(series, 0, 10); // baseline at 10..14
+            addBar(series, 0, 10); // 基线在 10..14
         }
-        addBar(series, 25, 5); // previous at index 15
-        addBar(series, 20, 22); // current at index 16
+        addBar(series, 25, 5); // 之前的指数值为 15
+        addBar(series, 20, 22); // 当前索引位置 16
         for (int i = 0; i < 7; i++) {
             addBar(series, 0, 10);
         }
         BullishHaramiIndicator indicator = new BullishHaramiIndicator(series);
         assertThat(indicator.getValue(16)).isTrue();
-        series.setMaximumBarCount(9); // beginIndex advances past the baseline window
+        series.setMaximumBarCount(9); // beginIndex 突破基线窗口
         assertThat(indicator.getValue(16)).isFalse();
     }
 
@@ -206,8 +204,8 @@ public class BullishHaramiIndicatorTest extends AbstractIndicatorTest<Indicator<
         addBar(series, 0, 10);
         addBar(series, 0, 10);
         addBar(series, 0, 10);
-        addBar(series, 25, 5); // previous at index 3
-        addBar(series, 20, 22); // current at index 4
+        addBar(series, 25, 5); // 之前的指数位置 3
+        addBar(series, 20, 22); // 当前索引为 4
         BullishHaramiIndicator indicator = new BullishHaramiIndicator(series, 3);
         assertThat(indicator.getCountOfUnstableBars()).isEqualTo(4);
         assertThat(indicator.getValue(3)).isFalse();

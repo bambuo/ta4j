@@ -6,7 +6,7 @@ package org.ta4j.core.criteria.pnl;
 import org.ta4j.core.criteria.NumberOfWinningPositionsCriterion;
 
 /**
- * Average net profit criterion.
+ * 平均净利润分析指标。
  */
 public class NetAverageProfitCriterion extends AbstractAveragePnlCriterion {
 

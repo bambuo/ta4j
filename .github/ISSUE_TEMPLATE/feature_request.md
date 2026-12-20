@@ -1,24 +1,29 @@
 ---
-name: Feature request
-about: Suggest an idea for this project
+name: 功能建议
+about: 提出项目改进建议
 title: ''
 labels: enhancement
 assignees: ''
 
 ---
 
-**I have checked existing issues and wiki**
-- [ ] I could not find similar [issues](https://github.com/ta4j/ta4j/issues?utf8=%E2%9C%93&q=)
-- [ ] I could not find a solution in the [wiki](https://ta4j.github.io/ta4j-wiki/) or [faq section](https://ta4j.github.io/ta4j-wiki/FAQ.html)
+**我已查阅现有议题和 Wiki**
 
-**Is your feature request related to a problem? Please describe.**
-A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+- [ ] 我没有找到类似的[议题](https://github.com/ta4j/ta4j/issues?utf8=%E2%9C%93&q=)。
+- [ ] 我在 [Wiki](https://ta4j.github.io/ta4j-wiki/) 和[常见问题](https://ta4j.github.io/ta4j-wiki/FAQ.html)中没有找到解决办法。
 
-**Describe the solution you'd like**
-A clear and concise description of what you want to happen. If possible provide a **[minimal working example](https://stackoverflow.com/help/mcve)**!
+**你希望解决什么问题？**
 
-**Describe alternatives you've considered**
-A clear and concise description of any alternative solutions or features you've considered.
+请简要描述问题，例如“每次……时，我都会遇到……”。
 
-**Additional context**
-Add any other context or screenshots about the feature request here.
+**期望的解决方案**
+
+请简要说明你希望实现的效果。尽可能提供[最小可运行示例](https://stackoverflow.com/help/mcve)。
+
+**考虑过的其他方案**
+
+请简要说明你考虑过的其他解决方案或功能。
+
+**补充信息**
+
+可在此提供与功能建议相关的其他背景或截图。

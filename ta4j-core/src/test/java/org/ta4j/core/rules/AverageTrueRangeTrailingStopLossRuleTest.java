@@ -80,11 +80,11 @@ public class AverageTrueRangeTrailingStopLossRuleTest {
         var rules = constructRules(3, 1.0);
 
         for (var rule : rules) {
-            assertFalse(rule.isSatisfied(1, tradingRecord)); // Price is still above stop loss
-            assertFalse(rule.isSatisfied(2, tradingRecord)); // Price is still above stop loss
+            assertFalse(rule.isSatisfied(1, tradingRecord)); // 价格仍高于止损价
+            assertFalse(rule.isSatisfied(2, tradingRecord)); // 价格仍高于止损价
         }
 
-        // Simulate a price drop to trigger stop loss
+        // 模拟价格下跌以触发止损
         series.barBuilder()
                 .endTime(series.getLastBar().getEndTime().plus(Duration.ofDays(1)))
                 .openPrice(11)
@@ -95,7 +95,7 @@ public class AverageTrueRangeTrailingStopLossRuleTest {
                 .add();
 
         for (var rule : rules) {
-            assertTrue(rule.isSatisfied(5, tradingRecord)); // Stop loss should trigger now
+            assertTrue(rule.isSatisfied(5, tradingRecord)); // 止损应现在触发
         }
     }
 
@@ -107,10 +107,10 @@ public class AverageTrueRangeTrailingStopLossRuleTest {
         var rules = constructRules(3, 1.0);
 
         for (var rule : rules) {
-            assertFalse(rule.isSatisfied(1, tradingRecord)); // Price is still below stop loss
-            assertFalse(rule.isSatisfied(2, tradingRecord)); // Price is still below stop loss
+            assertFalse(rule.isSatisfied(1, tradingRecord)); // 价格仍低于止损价
+            assertFalse(rule.isSatisfied(2, tradingRecord)); // 价格仍低于止损价
         }
-        // Simulate a price increase to trigger stop loss
+        // 模拟价格上涨以触发止损
         series.barBuilder()
                 .endTime(series.getLastBar().getEndTime().plus(Duration.ofDays(1)))
                 .openPrice(15)
@@ -121,7 +121,7 @@ public class AverageTrueRangeTrailingStopLossRuleTest {
                 .add();
 
         for (var rule : rules) {
-            assertTrue(rule.isSatisfied(5, tradingRecord)); // Stop loss should trigger now
+            assertTrue(rule.isSatisfied(5, tradingRecord)); // 止损应现在触发
         }
     }
 
@@ -151,7 +151,7 @@ public class AverageTrueRangeTrailingStopLossRuleTest {
             assertFalse(rule.isSatisfied(2, tradingRecord));
         }
 
-        // Simulate a price drop to trigger stop loss
+        // 模拟价格下跌以触发止损
         series.barBuilder()
                 .endTime(series.getLastBar().getEndTime().plus(Duration.ofDays(1)))
                 .openPrice(11)
@@ -173,7 +173,7 @@ public class AverageTrueRangeTrailingStopLossRuleTest {
         var rules = constructRules(3, 1.0);
 
         for (var rule : rules) {
-            // No trade, so the rule should never be satisfied
+            // 没有交易，因此该规则永远不应被满足
             assertFalse(rule.isSatisfied(0, tradingRecord));
             assertFalse(rule.isSatisfied(1, tradingRecord));
             assertFalse(rule.isSatisfied(2, tradingRecord));

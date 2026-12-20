@@ -12,18 +12,15 @@ import org.ta4j.core.indicators.numeric.BinaryOperationIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * The Detrended Price Oscillator (DPO) indicator.
+ * 去趋势价格振荡器（DPO）指标。
  *
  * <p>
- * The Detrended Price Oscillator (DPO) is an indicator designed to remove trend
- * from price and make it easier to identify cycles. DPO does not extend to the
- * last date because it is based on a displaced moving average. However,
- * alignment with the most recent is not an issue because DPO is not a momentum
- * oscillator. Instead, DPO is used to identify cycles highs/lows and estimate
- * cycle length.
+ * 去趋势价格振荡器（DPO）是一种旨在去除价格趋势并简化周期识别的指标。DPO
+ * 并不适用于最后的数据，因为它基于位移移动平均线。然而，与最新数据的对齐并不成问题，因为 DPO 并非动量振荡器。相反，DPO
+ * 用于识别周期的高点/低点和估计周期长度。
  *
  * <p>
- * In short, DPO(20) equals price 11 days ago less the 20-day SMA.
+ * 简而言之，DPO(20)等于 11 天前的价格减去 20 天的简单移动平均线。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:detrended_price_osci">
@@ -37,20 +34,20 @@ public class DPOIndicator extends CachedIndicator<Num> {
     private final String name;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public DPOIndicator(BarSeries series, int barCount) {
         this(new ClosePriceIndicator(series), barCount);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param price    the price
-     * @param barCount the time frame
+     * @param price    价格
+     * @param barCount 计算周期
      */
     public DPOIndicator(Indicator<Num> price, int barCount) {
         super(price);

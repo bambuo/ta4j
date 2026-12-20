@@ -14,23 +14,21 @@ import org.ta4j.core.indicators.numeric.NumericIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Composite score that estimates whether a strong trend has cooled enough for
- * mean-reversion or reset logic to resume.
+ * 估计强趋势是否已经足够减弱，以便均值回归或重置逻辑能够恢复的综合得分。
  *
  * <p>
- * The score uses four one-sided sub-signals:
+ * 该指标使用四个单边子信号：
  * </p>
  *
  * <ul>
- * <li>falling ADX</li>
- * <li>MACD histogram reverting toward zero</li>
- * <li>price re-centering toward a medium EMA</li>
- * <li>renewed compression</li>
+ * <li>下降的 ADX</li>
+ * <li>MACD 直方图回归至零</li>
+ * <li>价格重新趋向于中等 EMA</li>
+ * <li>续期的压缩</li>
  * </ul>
  *
  * <p>
- * The final value is expressed on a {@code 0-100} scale, where higher values
- * indicate stronger evidence that a prior trend has likely concluded or cooled.
+ * 最终数值以 {@code 0-100} 刻度表示，数值越高表示先前趋势可能已经结束或趋于缓和。
  * </p>
  *
  * @since 0.22.7
@@ -46,16 +44,16 @@ public class TrendConclusionIndicator extends CachedIndicator<Num> {
     private final int normalizationBarCount;
 
     /**
-     * Creates a trend-conclusion score from price and volatility defaults.
+     * 根据价格和波动率默认值，创建趋势结论评分。
      *
-     * @param series                the bar series
-     * @param mediumEmaBarCount     the medium EMA used for re-centering
-     * @param macdFastBarCount      the fast MACD period
-     * @param macdSlowBarCount      the slow MACD period
-     * @param macdSignalBarCount    the signal MACD EMA period
-     * @param adxBarCount           the ADX period
-     * @param compressionBarCount   the compression metric period
-     * @param normalizationBarCount the lookback used for percentile normalization
+     * @param series                K 线序列
+     * @param mediumEmaBarCount     用于重新居中的中等 EMA
+     * @param macdFastBarCount      快速 MACD 周期
+     * @param macdSlowBarCount      慢速 MACD 周期
+     * @param macdSignalBarCount    信号 MACD EMA 周期
+     * @param adxBarCount           ADX 周期
+     * @param compressionBarCount   压缩指标周期
+     * @param normalizationBarCount 用于百分比归一化的回顾时间
      * @since 0.22.7
      */
     public TrendConclusionIndicator(BarSeries series, int mediumEmaBarCount, int macdFastBarCount, int macdSlowBarCount,
@@ -65,18 +63,13 @@ public class TrendConclusionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a trend-conclusion score from explicit component indicators.
+     * 根据明确的成分指标，创建趋势结论评分。
      *
-     * @param adxFadeIndicator                signal that increases when ADX is
-     *                                        fading
-     * @param histogramMeanReversionIndicator signal that increases as MACD
-     *                                        histogram contracts toward zero
-     * @param priceRecenterIndicator          signal that increases as price
-     *                                        re-centers toward the medium trend
-     *                                        reference
-     * @param compressionIndicator            compression score
-     * @param normalizationBarCount           the lookback used for percentile
-     *                                        normalization
+     * @param adxFadeIndicator                当 ADX 减弱时，该信号会增强。
+     * @param histogramMeanReversionIndicator 随着 MACD 直方图向零靠近而增加的信号
+     * @param priceRecenterIndicator          随着价格重新趋向于中等趋势参考区间，信号会增强。
+     * @param compressionIndicator            压缩得分
+     * @param normalizationBarCount           用于百分比归一化的回顾时间
      * @since 0.22.7
      */
     public TrendConclusionIndicator(Indicator<Num> adxFadeIndicator, Indicator<Num> histogramMeanReversionIndicator,
@@ -142,7 +135,7 @@ public class TrendConclusionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the ADX-fade contribution
+     * @return ADX-淡化贡献
      * @since 0.22.7
      */
     public Indicator<Num> getAdxFadeComponent() {
@@ -150,7 +143,7 @@ public class TrendConclusionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the MACD-histogram mean-reversion contribution
+     * @return MACD 直方图中的逆转贡献
      * @since 0.22.7
      */
     public Indicator<Num> getHistogramMeanReversionComponent() {
@@ -158,7 +151,7 @@ public class TrendConclusionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the price re-centering contribution
+     * @return 价格重新定位的贡献。
      * @since 0.22.7
      */
     public Indicator<Num> getPriceRecenterComponent() {
@@ -166,7 +159,7 @@ public class TrendConclusionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the compression contribution
+     * @return 压缩贡献
      * @since 0.22.7
      */
     public Indicator<Num> getCompressionComponent() {
@@ -174,7 +167,7 @@ public class TrendConclusionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the percentile-normalization lookback
+     * @return 百分比归一化回看时间
      * @since 0.22.7
      */
     public int getNormalizationBarCount() {

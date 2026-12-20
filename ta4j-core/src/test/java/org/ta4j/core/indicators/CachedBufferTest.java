@@ -25,7 +25,7 @@ import java.util.function.Function;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Tests for {@link CachedBuffer}.
+ * {@link CachedBuffer} 的测试。
  */
 public class CachedBufferTest {
 
@@ -42,7 +42,7 @@ public class CachedBufferTest {
         assertEquals(Integer.valueOf(10), result);
         assertEquals(1, computations.get());
 
-        // Second call should use cache
+        // 第二次调用应使用缓存
         result = buffer.getOrCompute(5, i -> {
             computations.incrementAndGet();
             return i * 2;
@@ -217,11 +217,11 @@ public class CachedBufferTest {
 
     @Test
     public void testRingBufferEvictionWithSmallCapacity() {
-        // Test with small maximumBarCount (3) and >10 bars to verify wraparound
+        // 使用较小的 maximumBarCount（3）和超过 10 根 K 线进行测试，以验证数据是否完整。
         CachedBuffer<Integer> buffer = CachedBuffer.of(3);
         AtomicInteger computations = new AtomicInteger(0);
 
-        // Fill indices 0, 1, 2
+        // 填充索引 0、1、2
         for (int i = 0; i < 3; i++) {
             buffer.getOrCompute(i, x -> {
                 computations.incrementAndGet();
@@ -232,7 +232,7 @@ public class CachedBufferTest {
         assertEquals(0, buffer.getFirstCachedIndex());
         assertEquals(2, buffer.getHighestResultIndex());
 
-        // Add indices 3, 4, 5 - should evict 0, 1, 2
+        // 添加索引 3、4、5——应释放索引 0、1、2
         for (int i = 3; i < 6; i++) {
             buffer.getOrCompute(i, x -> {
                 computations.incrementAndGet();
@@ -243,19 +243,19 @@ public class CachedBufferTest {
         assertEquals(3, buffer.getFirstCachedIndex());
         assertEquals(5, buffer.getHighestResultIndex());
 
-        // Verify values 3, 4, 5 are still cached
+        // 验证值 3、4、5 仍然被缓存，
         int prevComputations = computations.get();
         assertEquals(Integer.valueOf(30), buffer.get(3));
         assertEquals(Integer.valueOf(40), buffer.get(4));
         assertEquals(Integer.valueOf(50), buffer.get(5));
-        assertEquals(prevComputations, computations.get()); // No new computations
+        assertEquals(prevComputations, computations.get()); // 没有新的计算
 
-        // Values 0, 1, 2 should be evicted (null)
+        // 值 0、1、2 应被清除（设为 null）
         assertNull(buffer.get(0));
         assertNull(buffer.get(1));
         assertNull(buffer.get(2));
 
-        // Continue advancing to 10+ to test full wraparound
+        // 继续推进至 10+以测试完整的回包。
         for (int i = 6; i <= 12; i++) {
             buffer.getOrCompute(i, x -> {
                 computations.incrementAndGet();
@@ -263,7 +263,7 @@ public class CachedBufferTest {
             });
         }
 
-        // Buffer should contain 10, 11, 12
+        // 缓冲区应包含 10、11、12
         assertEquals(10, buffer.getFirstCachedIndex());
         assertEquals(12, buffer.getHighestResultIndex());
 
@@ -290,7 +290,7 @@ public class CachedBufferTest {
                     start.await();
                     buffer.getOrCompute(42, x -> {
                         computations.incrementAndGet();
-                        // Simulate some work
+                        // 模拟一些工作
                         try {
                             Thread.sleep(10);
                         } catch (InterruptedException e) {
@@ -311,7 +311,7 @@ public class CachedBufferTest {
         assertTrue(done.await(5, TimeUnit.SECONDS), "Concurrent tasks did not finish in time");
         executor.shutdownNow();
 
-        // Only one computation should occur despite concurrent access
+        // 尽管存在并发访问，也只应进行一次计算。
         assertEquals(1, computations.get(), "Only one computation should be performed for the same index");
     }
 
@@ -320,7 +320,7 @@ public class CachedBufferTest {
         CachedBuffer<Integer> buffer = CachedBuffer.of(100);
         AtomicInteger computations = new AtomicInteger(0);
 
-        // Prefill 0 to 9 (exclusive of 10)
+        // 预填充 0 到 9（不包括 10）
         buffer.prefillUntil(0, 10, i -> {
             computations.incrementAndGet();
             return i * 3;
@@ -330,19 +330,19 @@ public class CachedBufferTest {
         assertEquals(0, buffer.getFirstCachedIndex());
         assertEquals(9, buffer.getHighestResultIndex());
 
-        // Verify all values
+        // 验证所有数值
         for (int i = 0; i < 10; i++) {
             assertEquals(Integer.valueOf(i * 3), buffer.get(i));
         }
 
-        // Another prefill should not recompute existing values
+        // 另一个预填充操作不应重新计算现有值。
         computations.set(0);
         buffer.prefillUntil(5, 15, i -> {
             computations.incrementAndGet();
             return i * 3;
         });
 
-        // Should only compute 10-14 (5 values)
+        // 应仅计算 10-14 项（5 个数值）
         assertEquals(5, computations.get());
         assertEquals(14, buffer.getHighestResultIndex());
     }
@@ -354,17 +354,14 @@ public class CachedBufferTest {
         for (int i = 0; i < 100; i++) {
             buffer.put(i, i);
         }
-        // A backward read truncates the retained tail, leaving the hole [11, 35]
-        // inside the represented [10, 73] range.
+        // 反向读取会截断保留的尾部，使得[11, 35]这个区间被保留在[10, 73]的范围内。
         buffer.put(10, 10);
 
         assertFalse(buffer.isCached(20));
         assertTrue(buffer.isCached(50));
         assertEquals(11, buffer.recursivePrefillStart(10, 20));
 
-        // A prefill starting inside the hole must fill it, not jump past the
-        // reported highest index and skip the gap. Only the range at or above
-        // the requested start index is filled.
+        // 在孔内部开始的预填充内容必须填满该孔，不能跳过报告中的最高索引位置，也不能跳过该间隙。只有位于请求开始索引位置及以上范围内的内容才会被填充。
         buffer.prefillUntil(15, 40, i -> i);
 
         assertTrue(buffer.isCached(20));
@@ -373,7 +370,7 @@ public class CachedBufferTest {
         assertEquals(Integer.valueOf(50), buffer.get(50));
         assertEquals(11, buffer.recursivePrefillStart(10, 14));
 
-        // A prefill rooted at the first missing index completes the whole hole.
+        // 一个以第一个缺失索引为起点的预填充可以填补整个空缺。
         buffer.prefillUntil(11, 40, i -> i);
 
         assertEquals(14, buffer.recursivePrefillStart(10, 14));
@@ -410,17 +407,17 @@ public class CachedBufferTest {
         assertEquals(0, buffer.getFirstCachedIndex());
         assertEquals(4, buffer.getHighestResultIndex());
 
-        // Invalidate from index 2
+        // 从索引 2 开始失效
         buffer.invalidateFrom(2);
 
         assertEquals(0, buffer.getFirstCachedIndex());
         assertEquals(1, buffer.getHighestResultIndex());
 
-        // Values 0, 1 should still be cached
+        // 值 0、1 仍然需要缓存。
         assertEquals(Integer.valueOf(0), buffer.get(0));
         assertEquals(Integer.valueOf(10), buffer.get(1));
 
-        // Values 2, 3, 4 should be invalidated
+        // 数值 2、3、4 应该被无效化
         assertNull(buffer.get(2));
         assertNull(buffer.get(3));
         assertNull(buffer.get(4));
@@ -458,7 +455,7 @@ public class CachedBufferTest {
     public void testUnboundedBufferGrows() {
         CachedBuffer<Integer> buffer = CachedBuffer.of(Integer.MAX_VALUE);
 
-        // Store values at large indices
+        // 将数值存储到较大索引中
         buffer.put(0, 0);
         buffer.put(1000, 1000);
 
@@ -486,11 +483,10 @@ public class CachedBufferTest {
 
     @Test
     public void testStoreBeforeFirstCachedIndexInBoundedBuffer() {
-        // Test storing an index before firstCachedIndex in a bounded buffer
-        // This is the bug case: the slot mapping becomes inconsistent
+        // 在有界缓冲区中，在 firstCachedIndex 之前测试存储索引。这是存在问题的案例：槽位映射变得不一致。
         CachedBuffer<Integer> buffer = CachedBuffer.of(5);
 
-        // First, store values at indices 10, 11, 12, 13, 14 (fills capacity)
+        // 首先，将值存储在索引 10、11、12、13、14 处（成交容量）。
         for (int i = 10; i < 15; i++) {
             buffer.put(i, i * 100);
         }
@@ -498,26 +494,23 @@ public class CachedBufferTest {
         assertEquals(10, buffer.getFirstCachedIndex());
         assertEquals(14, buffer.getHighestResultIndex());
 
-        // Verify initial values are correct
+        // 验证初始值是否正确
         assertEquals(Integer.valueOf(1000), buffer.get(10));
         assertEquals(Integer.valueOf(1100), buffer.get(11));
         assertEquals(Integer.valueOf(1200), buffer.get(12));
         assertEquals(Integer.valueOf(1300), buffer.get(13));
         assertEquals(Integer.valueOf(1400), buffer.get(14));
 
-        // Now store at index 8 (before firstCachedIndex). This should clear the buffer
-        // and restart since slot mapping would be broken
+        // 现在存储到索引 8（在 firstCachedIndex 之前）。这应该会清除缓冲区，并重新启动，因为槽位映射会被破坏。
         buffer.put(8, 800);
 
-        // The value at index 8 should be retrievable
+        // 索引 8 的值应可获取
         assertEquals(Integer.valueOf(800), buffer.get(8));
 
         Integer val10 = buffer.get(10);
         Integer val11 = buffer.get(11);
 
-        // These should either be null (buffer was cleared) or correct values (buffer
-        // rebuilt)
-        // They should NOT be wrong values due to slot mapping inconsistency
+        // 这些值应该是空值（缓冲区已清除）或正确的值（缓冲区已重建）。它们不应该是由于插槽映射不一致而产生的错误值。
         if (val10 != null) {
             assertEquals(Integer.valueOf(1000), val10, "Value at index 10 should be correct if still cached");
         }
@@ -528,10 +521,10 @@ public class CachedBufferTest {
 
     @Test
     public void testStoreBeforeFirstCachedIndexWithEviction() {
-        // Bounded buffer with backward insert should rebuild to avoid stale slots
+        // 具有反向插入功能的有限缓冲区应被重建，以避免出现过期的槽位
         CachedBuffer<Integer> buffer = CachedBuffer.of(3);
 
-        // Store at indices 5, 6, 7 (fills capacity of 3)
+        // 存储在索引 5、6、7 处（占用的容量为 3）
         buffer.put(5, 500);
         buffer.put(6, 600);
         buffer.put(7, 700);
@@ -539,46 +532,43 @@ public class CachedBufferTest {
         assertEquals(5, buffer.getFirstCachedIndex());
         assertEquals(7, buffer.getHighestResultIndex());
 
-        // Insert before firstCachedIndex; buffer should rebuild and keep consistency
+        // 在 firstCachedIndex 之前插入；缓冲区应重新构建以保持一致性。
         buffer.put(2, 200);
 
-        // The value at index 2 should be retrievable
+        // 索引 2 的值也应可获取
         assertEquals(Integer.valueOf(200), buffer.get(2));
 
-        // After rebuild, firstCachedIndex should be 2 and highestResultIndex should
-        // not exceed capacity window
+        // 重建后，firstCachedIndex 应变为 2，而 highestResultIndex 不应超过容量窗口。
         assertEquals(2, buffer.getFirstCachedIndex());
         assertTrue(buffer.getHighestResultIndex() >= 2 && buffer.getHighestResultIndex() <= 4);
 
-        // Any retained overlapping values must be correct, not stale
+        // 任何保留的重叠值必须准确无误，不能出现过时的情况。
         Integer val3 = buffer.get(3);
         Integer val4 = buffer.get(4);
-        // Indices 3 and 4 were never stored, so they must be null
+        // 索引 3 和 4 从未被存储，因此它们必须为空。
         assertNull(val3, "Index 3 was never stored, should be null");
         assertNull(val4, "Index 4 was never stored, should be null");
     }
 
     @Test
     public void testStoreBeforeFirstCachedIndexSlotMappingConsistency() {
-        // This test specifically verifies that slot mapping remains consistent
-        // after storing before firstCachedIndex
+        // 此测试专门用于验证在存储后，插槽映射是否保持一致 firstCachedIndex
         CachedBuffer<Integer> buffer = CachedBuffer.of(3);
 
-        // Store at indices 5, 6, 7
-        // Slot mapping: index 5 -> slot 0, index 6 -> slot 1, index 7 -> slot 2
+        // 存储在索引 5、6、7 处。槽位映射：索引 5 对应槽位 0，索引 6 对应槽位 1，索引 7 对应槽位 2。
         buffer.put(5, 555);
         buffer.put(6, 666);
         buffer.put(7, 777);
 
-        // Verify initial state
+        // 验证初始状态
         assertEquals(Integer.valueOf(555), buffer.get(5));
         assertEquals(Integer.valueOf(666), buffer.get(6));
         assertEquals(Integer.valueOf(777), buffer.get(7));
 
-        // Now store at index 3 (before firstCachedIndex=5)
+        // 现在存储在索引 3 中（在 firstCachedIndex=5 之前）
         buffer.put(3, 333);
 
-        // The value we just stored should be correct (slot 0 was overwritten)
+        // 我们刚刚存储的值应该是正确的（槽 0 被覆盖了）。
         assertEquals(Integer.valueOf(333), buffer.get(3), "Value at index 3 should be what we stored");
 
         Integer val4 = buffer.get(4);
@@ -594,20 +584,20 @@ public class CachedBufferTest {
 
     @Test
     public void testNullValueCaching() {
-        // Test that null values are cached correctly and not recomputed
+        // 测试是否正确地缓存了空值，并且没有重新计算
         CachedBuffer<String> buffer = CachedBuffer.of(10);
         AtomicInteger computations = new AtomicInteger(0);
 
-        // First call: compute null value
+        // 首次调用：计算空值
         String result1 = buffer.getOrCompute(5, i -> {
             computations.incrementAndGet();
-            return null; // Legitimate null return value
+            return null; // 合法的空返回值
         });
 
         assertNull(result1, "First call should return null");
         assertEquals(1, computations.get(), "Should have computed once");
 
-        // Second call: should use cached null, not recompute
+        // 第二次调用：应使用缓存的 null 值，无需重新计算
         String result2 = buffer.getOrCompute(5, i -> {
             computations.incrementAndGet();
             return null;
@@ -616,7 +606,7 @@ public class CachedBufferTest {
         assertNull(result2, "Second call should return cached null");
         assertEquals(1, computations.get(), "Should not recompute - null is cached");
 
-        // Verify get() also returns cached null
+        // 验证 get()方法也会返回缓存的 null
         String result3 = buffer.get(5);
         assertNull(result3, "get() should return cached null");
     }
@@ -625,18 +615,18 @@ public class CachedBufferTest {
     public void testIsCachedDistinguishesNotComputedFromCachedNull() {
         CachedBuffer<String> buffer = CachedBuffer.of(10);
 
-        // Index 5 has not been computed yet
+        // 索引 5 尚未计算
         assertFalse(buffer.isCached(5), "Index 5 should not be cached initially");
         assertNull(buffer.get(5), "get() should return null for not-computed index");
 
-        // Cache a null value at index 5
+        // 将索引为 5 的位置缓存为空值
         buffer.getOrCompute(5, i -> null);
 
-        // Now index 5 is cached (with null value)
+        // 现在索引 5 已被缓存（值为空）
         assertTrue(buffer.isCached(5), "Index 5 should be cached after computation");
         assertNull(buffer.get(5), "get() should still return null for cached null value");
 
-        // Index 6 is still not cached
+        // 索引 6 仍未被缓存
         assertFalse(buffer.isCached(6), "Index 6 should not be cached");
     }
 
@@ -651,14 +641,13 @@ public class CachedBufferTest {
         assertTrue(buffer.isCached(3), "Index should be cached after put");
         assertEquals(Integer.valueOf(300), buffer.get(3));
 
-        // Out-of-range index
+        // 超出范围的索引
         assertFalse(buffer.isCached(100), "Out-of-range index should not be cached");
     }
 
     @Test
     public void testConcurrentBufferGrowthStress() throws InterruptedException {
-        // Stress test: multiple threads concurrently writing to an unbounded buffer
-        // that must grow. Modest thread count is sufficient to expose race conditions.
+        // 压力测试：多个线程同时向一个无限增长的缓冲区写入数据。即使线程数量不多，也足以引发竞争条件。
         CachedBuffer<Integer> buffer = CachedBuffer.of(Integer.MAX_VALUE);
         int threads = 8;
         int operationsPerThread = 200;
@@ -675,7 +664,7 @@ public class CachedBufferTest {
                 ready.countDown();
                 try {
                     start.await();
-                    // Each thread writes to its own range of indices
+                    // 每个线程将其数据写入自己对应的索引范围
                     int baseIndex = threadId * operationsPerThread;
                     for (int i = 0; i < operationsPerThread; i++) {
                         int index = baseIndex + i;
@@ -697,10 +686,10 @@ public class CachedBufferTest {
         assertTrue(done.await(60, TimeUnit.SECONDS), "Stress test did not complete in time");
         executor.shutdownNow();
 
-        // All indices should have been computed exactly once
+        // 所有指数应仅计算一次
         assertEquals(threads * operationsPerThread, computations.get(), "Each index should be computed exactly once");
 
-        // Verify all values are correct
+        // 验证所有数值是否正确
         for (int t = 0; t < threads; t++) {
             int baseIndex = t * operationsPerThread;
             for (int i = 0; i < operationsPerThread; i++) {
@@ -713,15 +702,15 @@ public class CachedBufferTest {
 
     @Test
     public void testConcurrentReadWriteStress() throws InterruptedException {
-        // Stress test: mix of readers and writers operating concurrently.
-        // Moderate iteration count catches race conditions without excessive runtime.
+        // 压力测试：同时运行的读取器和写入器混合使用。
+        // 适当的迭代次数可以捕获竞争条件，而不会导致过长的运行时间。
         CachedBuffer<Integer> buffer = CachedBuffer.of(100);
         int threads = 8;
         int iterationsPerThread = 500;
         AtomicInteger computations = new AtomicInteger(0);
         AtomicLong readChecksum = new AtomicLong(0);
 
-        // Pre-populate some values
+        // 预先填充一些值
         for (int i = 0; i < 50; i++) {
             buffer.put(i, i * 10);
         }
@@ -740,14 +729,14 @@ public class CachedBufferTest {
                     long localChecksum = 0;
                     for (int i = 0; i < iterationsPerThread; i++) {
                         if (threadId % 2 == 0) {
-                            // Reader thread: read random indices
+                            // 读者线程：读取随机索引
                             int index = (threadId * 7 + i) % 100;
                             Integer value = buffer.get(index);
                             if (value != null) {
                                 localChecksum += value;
                             }
                         } else {
-                            // Writer thread: compute or update values
+                            // 编写者线程：计算或更新值
                             int index = 50 + (threadId * 3 + i) % 50;
                             buffer.getOrCompute(index, x -> {
                                 computations.incrementAndGet();
@@ -769,7 +758,7 @@ public class CachedBufferTest {
         assertTrue(done.await(60, TimeUnit.SECONDS), "Mixed read/write stress test did not complete in time");
         executor.shutdownNow();
 
-        // Verify buffer integrity: all cached values should be consistent
+        // 验证缓冲区的完整性：所有缓存的值应保持一致
         for (int i = 0; i < 100; i++) {
             Integer value = buffer.get(i);
             if (value != null) {
@@ -780,12 +769,11 @@ public class CachedBufferTest {
 
     @Test
     public void testLargeGapForwardEvictionDoesNotCorruptRange() {
-        // Test case for bug: when a large gap requires evicting more items than
-        // actually cached, firstCachedIndex was advanced by the calculated evictCount
-        // instead of the actual number of evicted items, corrupting the range.
+        // 测试缺陷案例：当存在较大的间隙时，需要移除的条目数量比实际缓存的数量更多。firstCachedIndex 的值被计算得到的 evictCount
+        // 所替代，而不是根据实际移除的条目数量来确定，这导致了范围的不准确。
         CachedBuffer<Integer> buffer = CachedBuffer.of(5);
 
-        // Cache values at indices 0, 1, 2 (3 entries, capacity is 5)
+        // 索引 0、1、2 处的缓存值（共 3 个条目，容量为 5）必须正确。
         buffer.put(0, 1000);
         buffer.put(1, 1001);
         buffer.put(2, 1002);
@@ -793,46 +781,45 @@ public class CachedBufferTest {
         assertEquals(0, buffer.getFirstCachedIndex());
         assertEquals(2, buffer.getHighestResultIndex());
 
-        // Verify initial values
+        // 验证初始值
         assertEquals(Integer.valueOf(1000), buffer.get(0));
         assertEquals(Integer.valueOf(1001), buffer.get(1));
         assertEquals(Integer.valueOf(1002), buffer.get(2));
 
-        // Now store at index 100 - a large jump.
-        // newSize = (highestResultIndex - firstCachedIndex + 1) + gap
+        // 现在将其存储在索引 100 处——这是一个较大的跳跃。
+        // newSize = (highestResultIndex - firstCachedIndex + 1) + 差距
         // = (2 - 0 + 1) + (100 - 2) = 3 + 98 = 101
         // evictCount = 101 - 5 = 96
-        // But we only have 3 cached entries (0, 1, 2)!
-        // The loop should only clear 3 entries, not advance firstCachedIndex by 96.
+        // 但我们只有 3 个缓存记录（0, 1, 2）！
+        // 循环应只清除 3 个条目，而不是将 firstCachedIndex 向前推进 96。
         buffer.put(100, 2000);
 
-        // After storing, the range should be valid:
-        // - highestResultIndex should be 100
+        // 存储后，范围应有效：
+        // - highestResultIndex 应为 100
         assertEquals(100, buffer.getHighestResultIndex());
 
-        // Critical assertion: when we evict all existing entries due to a large gap,
-        // firstCachedIndex should be set to the new index (100), not an incorrect
-        // value derived from adding evictCount to the old firstCachedIndex.
-        // BUG: firstCachedIndex would be 96 (0 + 96) instead of 100
+        // 关键断言：当由于巨大差异需要清除所有现有开仓时，firstCachedIndex 应被设置为新的索引值（100），而不是通过将 evictCount
+        // 加到旧的 firstCachedIndex 上得到的错误值。
+        // 错误：firstCachedIndex 应为 96（0 + 96），而不是 100
         assertEquals(100, buffer.getFirstCachedIndex(),
                 "When all entries are evicted by large gap, firstCachedIndex should equal new index");
 
-        // The stored value should be correct
+        // 存储的值应正确
         assertEquals(Integer.valueOf(2000), buffer.get(100));
 
-        // Indices in the "phantom" range (if bug existed) should not return values
+        // 如果“幻影”区间存在的话，那么指数应该不会返回相应的值。
         Integer val96 = buffer.get(96);
         Integer val97 = buffer.get(97);
         Integer val98 = buffer.get(98);
         Integer val99 = buffer.get(99);
 
-        // All these should be null - they were never stored
+        // 所有这些都应该为 null——它们从未被存储过。
         assertNull(val96, "Index 96 was never stored, must be null");
         assertNull(val97, "Index 97 was never stored, must be null");
         assertNull(val98, "Index 98 was never stored, must be null");
         assertNull(val99, "Index 99 was never stored, must be null");
 
-        // Also verify that old indices are properly evicted
+        // 同时，确认旧指标索引已正确清除。
         assertNull(buffer.get(0), "Index 0 should be evicted");
         assertNull(buffer.get(1), "Index 1 should be evicted");
         assertNull(buffer.get(2), "Index 2 should be evicted");
@@ -840,11 +827,11 @@ public class CachedBufferTest {
 
     @Test
     public void testLargeGapForwardEvictionPreservesInvariant() {
-        // Additional test: verify the invariant
-        // highestResultIndex - firstCachedIndex + 1 <= capacity
+        // 附加测试：验证该属性是否保持不变
+        // highestResultIndex - firstCachedIndex + 1 <= 容量
         CachedBuffer<Integer> buffer = CachedBuffer.of(10);
 
-        // Cache 5 values
+        // 缓存 5 个值
         for (int i = 0; i < 5; i++) {
             buffer.put(i, i * 100);
         }
@@ -852,17 +839,17 @@ public class CachedBufferTest {
         assertEquals(0, buffer.getFirstCachedIndex());
         assertEquals(4, buffer.getHighestResultIndex());
 
-        // Jump to index 1000
+        // 跳转到索引 1000
         buffer.put(1000, 9999);
 
         int first = buffer.getFirstCachedIndex();
         int highest = buffer.getHighestResultIndex();
         int rangeSize = highest - first + 1;
 
-        // The invariant must hold: rangeSize <= capacity (10)
+        // 该不变量必须满足：rangeSize <= 容量(10)
         assertTrue(rangeSize <= 10, "Range size (" + rangeSize + ") must be <= capacity (10)");
 
-        // The new value should be retrievable
+        // 新值应该可以检索到
         assertEquals(Integer.valueOf(9999), buffer.get(1000));
     }
 
@@ -882,11 +869,9 @@ public class CachedBufferTest {
 
     @Test
     public void testOptimisticReadWithBufferGrowth() throws InterruptedException {
-        // Test that optimistic reads work correctly when the buffer grows.
-        // This verifies that using localBuffer.length (not capacity) for slot
-        // calculation
-        // is correct, since it matches the buffer we're actually reading from.
-        CachedBuffer<Integer> buffer = CachedBuffer.of(Integer.MAX_VALUE); // Unbounded
+        // 测试这种乐观的读取方式在缓冲区增长时是否能够正确工作。
+        // 这验证了使用 localBuffer.length（而非 capacity）进行槽位计算是正确的，因为这与我们实际读取的缓冲区内容相匹配。
+        CachedBuffer<Integer> buffer = CachedBuffer.of(Integer.MAX_VALUE); // 无边界。
         int readers = 4;
         int writers = 2;
         int iterations = 2000;
@@ -898,7 +883,7 @@ public class CachedBufferTest {
         CountDownLatch start = new CountDownLatch(1);
         CountDownLatch done = new CountDownLatch(readers + writers);
 
-        // Writer threads that grow the buffer by writing at increasing indices
+        // 写入器线程通过以递增的索引进行写入来扩展缓冲区
         for (int w = 0; w < writers; w++) {
             final int writerId = w;
             executor.submit(() -> {
@@ -906,9 +891,9 @@ public class CachedBufferTest {
                 try {
                     start.await();
                     for (int i = 0; i < iterations; i++) {
-                        // Write at progressively larger indices to trigger buffer growth
+                        // 将索引值逐步增加至触发缓冲区的增长。
                         int index = writerId * iterations + i;
-                        buffer.put(index, index); // Store index as value for verification
+                        buffer.put(index, index); // 将存储索引作为值进行验证
                         maxIndex.updateAndGet(current -> Math.max(current, index));
                     }
                 } catch (InterruptedException e) {
@@ -919,7 +904,7 @@ public class CachedBufferTest {
             });
         }
 
-        // Reader threads verify values are correct (value == index when present)
+        // 阅读器会验证数值是否正确（当存在时，使用 value == index）
         for (int r = 0; r < readers; r++) {
             executor.submit(() -> {
                 ready.countDown();
@@ -928,7 +913,7 @@ public class CachedBufferTest {
                     for (int i = 0; i < iterations * 2; i++) {
                         int index = i % (maxIndex.get() + 1);
                         Integer value = buffer.get(index);
-                        // Value should be either null (not yet written or evicted) or equal to index
+                        // 值应为 null（尚未写入或已驱逐）或等于索引。
                         if (value != null && !value.equals(index)) {
                             incorrectReads.incrementAndGet();
                         }
@@ -951,16 +936,15 @@ public class CachedBufferTest {
 
     @Test
     public void testOptimisticReadCorrectnessUnderContention() throws InterruptedException {
-        // Test that optimistic reads never return wrong values under write contention.
-        // Lower iteration count is sufficient to validate correctness without long
-        // runtime.
+        // 测试这种乐观的读取方式在写争用情况下是否永远不会返回错误值。
+        // 较低的迭代次数足以验证正确性，而无需长时间的运行时间。
         CachedBuffer<Integer> buffer = CachedBuffer.of(1000);
         int readers = 4;
         int writers = 2;
         int iterations = 1000;
         AtomicInteger incorrectReads = new AtomicInteger(0);
 
-        // Pre-populate with known values
+        // 用已知值预先填充
         for (int i = 0; i < 1000; i++) {
             buffer.put(i, i);
         }
@@ -970,7 +954,7 @@ public class CachedBufferTest {
         CountDownLatch start = new CountDownLatch(1);
         CountDownLatch done = new CountDownLatch(readers + writers);
 
-        // Reader threads verify values are correct
+        // 读者提供的数据已验证数值正确
         for (int r = 0; r < readers; r++) {
             executor.submit(() -> {
                 ready.countDown();
@@ -979,7 +963,7 @@ public class CachedBufferTest {
                     for (int i = 0; i < iterations; i++) {
                         int index = i % 1000;
                         Integer value = buffer.get(index);
-                        // Value should be either null (evicted) or equal to index
+                        // 值应为 null（已移除）或等于索引
                         if (value != null && !value.equals(index)) {
                             incorrectReads.incrementAndGet();
                         }
@@ -992,7 +976,7 @@ public class CachedBufferTest {
             });
         }
 
-        // Writer threads invalidate and recompute
+        // Writer 线程无效，需要重新计算
         for (int w = 0; w < writers; w++) {
             final int writerId = w;
             executor.submit(() -> {
@@ -1022,9 +1006,8 @@ public class CachedBufferTest {
 
     @Test
     public void testReadOnlyQueriesInsideWriteLockReturnOwnStateWithoutDeadlock() {
-        // A recursive calculate() runs while its thread holds the write lock (odd
-        // stamp). Every read-only query must answer from the current state
-        // without deadlocking and without leaving the write-locked section.
+        // 一个递归的 calculate()
+        // 函数会在其线程持有写锁（奇数标记）的情况下运行。所有只读查询必须能够在不导致死锁且不会离开已锁定的写锁区域的情况下完成执行。
         CachedBuffer<Integer> buffer = CachedBuffer.of(1000);
         for (int i = 0; i < 10; i++) {
             buffer.put(i, i * 10);
@@ -1054,7 +1037,7 @@ public class CachedBufferTest {
             if (!buffer.isInRange(i - 1) || buffer.isInRange(i) || buffer.getCapacity() < i) {
                 failures.add("range/capacity queries inconsistent at " + i);
             }
-            // a nested hit through getOrCompute must not recompute
+            // 通过 getOrCompute 进行的嵌套交易，不得重新计算
             Integer previous = buffer.getOrCompute(i - 1, x -> {
                 failures.add("cached predecessor recomputed at " + x);
                 return -1;
@@ -1074,10 +1057,7 @@ public class CachedBufferTest {
 
     @Test
     public void testReadOnlyQueriesWaitForActiveWriterOnOtherThread() throws Exception {
-        // While another thread holds the write lock the optimistic path must not
-        // validate. Each query runs as the first and only call of its own reader,
-        // so every query on its own must park on the read lock and then observe
-        // the state the writer published.
+        // 当另一个线程持有写锁时，乐观路径必须无法验证。每个查询都是其自身读取器的第一次也是唯一的一次调用，因此每个查询本身必须先挂起读锁，然后观察写入器所发布的状态。
         Map<String, Function<CachedBuffer<Integer>, Object>> queries = new LinkedHashMap<>();
         queries.put("isCached", buffer -> buffer.isCached(1));
         queries.put("get", buffer -> buffer.get(1));
@@ -1103,8 +1083,7 @@ public class CachedBufferTest {
                     Future<Integer> writer = executor.submit(() -> buffer.getOrCompute(1, i -> {
                         writerInside.countDown();
                         try {
-                            // no timeout of its own: the coordinator bounds the observation
-                            // and its finally block always releases the writer
+                            // 没有自己的超时限制：协调器会限制观察操作的执行时间，而最终阻塞操作会释放 writer 的资源。
                             releaseWriter.await();
                         } catch (InterruptedException e) {
                             Thread.currentThread().interrupt();
@@ -1118,7 +1097,7 @@ public class CachedBufferTest {
                         readerThread.set(Thread.currentThread());
                         return query.getValue().apply(buffer);
                     }, executor);
-                    // Wait until the reader is parked on the lock instead of sleeping.
+                    // 等待直到读取器停留在锁上，而不是处于睡眠状态。
                     long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
                     while (readerThread.get() == null || readerThread.get().getState() != Thread.State.WAITING) {
                         assertTrue(System.nanoTime() < deadline,
@@ -1142,24 +1121,16 @@ public class CachedBufferTest {
 
     @Test
     public void testOptimisticReadsNeverObserveTornRingState() throws Exception {
-        // One writer keeps growing, wrapping, truncating, shrinking and clearing a
-        // small ring, which reallocates the backing array and moves the logical
-        // range. Readers use only the optimistic query paths and check invariants
-        // that a torn snapshot (old array with new bounds, or vice versa) would
-        // break: a value read for index i must be the value stored for i.
+        // 一位作家不断进行着各种操作：复制、截断、压缩、缩小以及清理一个小型数组。该数组会重新分配底层数组，并移动逻辑范围。读者仅使用乐观查询路径，并检查不变量，即确保被撕裂的快照（旧数组与新边界，或反之）会导致错误：对于索引i
+        // 所读取的值，必须就是存储在该索引处的值。
         CachedBuffer<Integer> buffer = CachedBuffer.of(64);
         int readers = 4;
         AtomicBoolean stop = new AtomicBoolean();
-        // Counts completed writer mutations. Readers also store values (their
-        // getOrCompute misses), so only this counter, not the write stamp, tells
-        // that the writer itself mutated the ring during a reader's query.
+        // 统计已完成的写入者突变。读取器也会存储值（即它们的 getOrCompute
+        // 未命中情况），因此只有这个计数器，而不是写入标记，能够表明在读取器的查询过程中，写入者本身对环进行了突变。
         AtomicLong writerMutations = new AtomicLong();
         AtomicReference<String> violation = new AtomicReference<>();
-        // The writer starts mutating only once every reader has completed a probe,
-        // then keeps mutating (bounded) until every reader has had one optimistic
-        // query that a writer mutation overlapped (the writer completed a mutation
-        // between the samples taken right before and right after that query), so
-        // the test cannot pass with readers that never overlapped the writes.
+        // 作者只在每个读者完成一次探测后开始变异，然后持续变异（有界变异），直到每个读者都至少有一个乐观查询，且作者在该查询前后的样本之间完成了一次变异。因此，如果读者与作者之间的变异没有重叠，那么测试就无法通过。
         CountDownLatch readersProbing = new CountDownLatch(readers);
         CountDownLatch readersProbedDuringMutation = new CountDownLatch(readers);
         ExecutorService executor = Executors.newFixedThreadPool(readers + 1);
@@ -1171,8 +1142,7 @@ public class CachedBufferTest {
                 int next = 0;
                 for (int round = 0; (round < 30_000 || readersProbedDuringMutation.getCount() > 0)
                         && violation.get() == null; round++) {
-                    // bound only the wait for missing probes; the timed Future#get calls
-                    // bound the fixed rounds
+                    // 仅绑定了用于缺失探测的等待时间；定时的 Future#get 调用绑定了固定的轮次
                     assertTrue(readersProbedDuringMutation.getCount() == 0 || System.nanoTime() < deadline,
                             "readers did not probe during mutation");
                     for (int k = 0; k < 40; k++) {
@@ -1204,22 +1174,20 @@ public class CachedBufferTest {
                     long probes = 0;
                     boolean probedDuringMutation = false;
                     while (!stop.get() && violation.get() == null) {
-                        // Each query is validated on its own; two consecutive queries
-                        // may straddle a write, so only per-call invariants are checked.
+                        // 每个查询都会单独进行验证；两个连续的查询可能会同时出现在一个写入操作中，因此只会在每次调用时检查不变性。
                         int highest = buffer.getHighestResultIndex();
                         if (highest < -1 || buffer.getFirstCachedIndex() < -1) {
                             violation.compareAndSet(null, "negative range bound below -1");
                         }
                         int probe = highest < 0 ? (int) (probes % 100) : Math.max(0, highest - (int) (probes % 80));
-                        // The overlap sample brackets this one optimistic query: a counted probe
-                        // had a writer mutation complete inside the window of that single query.
+                        // 这个重叠样本与这个乐观查询相吻合：一个已计数的探针在该单一查询的窗口内完成了写入操作。
                         long mutationsBefore = writerMutations.get();
                         Integer value = buffer.get(probe);
                         boolean overlapped = writerMutations.get() != mutationsBefore;
                         if (value != null && value != probe) {
                             violation.compareAndSet(null, "get(" + probe + ") returned " + value);
                         }
-                        // A distinct fallback keeps a miss distinguishable from a hit.
+                        // 一个独特的备用方案能够与成功交易区分开来。
                         Integer orElse = buffer.getOrElse(probe, () -> -1 - probe);
                         if (orElse == null || (orElse != probe && orElse != -1 - probe)) {
                             violation.compareAndSet(null, "getOrElse(" + probe + ") returned " + orElse);
@@ -1237,16 +1205,14 @@ public class CachedBufferTest {
                             probedDuringMutation = true;
                             readersProbedDuringMutation.countDown();
                         }
-                        // getOrCompute may store a missing value itself; reader stores never count
-                        // as overlap, because the sample reads only the writer's counter.
+                        // getOrCompute 可能会自行存储缺失值；读取器存储的数据不会被视为重叠，因为样本只读取写入器的计数器。
                         Integer computed = buffer.getOrCompute(probe, i -> i);
                         if (computed == null || computed != probe) {
                             violation.compareAndSet(null, "getOrCompute(" + probe + ") returned " + computed);
                         }
                     }
                     if (violation.get() != null) {
-                        // left early because a reader found a violation: release the
-                        // writer instead of letting it time out on a latch
+                        // 提前离开，因为一名读者发现存在违规行为：应释放作者，而不是让程序超时等待。
                         if (probes == 0) {
                             readersProbing.countDown();
                         }
@@ -1260,7 +1226,7 @@ public class CachedBufferTest {
                 try {
                     future.get(60, TimeUnit.SECONDS);
                 } catch (ExecutionException e) {
-                    // report the observed violation, not its knock-on failure
+                    // 报告所观察到的违规行为，而非其连锁效应导致的失败。
                     assertNull(violation.get());
                     throw e;
                 }
@@ -1276,14 +1242,10 @@ public class CachedBufferTest {
 
     @Test
     public void testOptimisticReadsNeverMissRetainedEntriesDuringResize() throws Exception {
-        // Indices 1024..1123 stay cached throughout: the writer grows the ring well
-        // past its initial capacity (reallocating it several times), truncates back
-        // to the retained range, shrinks the ring, and raises the ceiling again. The
-        // retained indices map to different slots at the different ring widths
-        // (index 1024 is slot 504 at width 520), so pairing an array with the wrong
-        // bounds cannot go unnoticed. A false miss from a torn or mis-validated
-        // optimistic read would surface as the distinct fallback value or a
-        // recomputation.
+        // 索引从 1024 到 1123
+        // 在整个过程中都被缓存：写入者将环形缓冲区的大小扩大超过其初始容量（多次重新分配），然后截断到保留的范围，接着缩小环形缓冲区的大小，最后再次提高上限。保留的索引在不同的环形缓冲区宽度下映射到不同的槽位（例如，索引
+        // 1024 在宽度为 520 的环形缓冲区中对应到槽位 504）。因此，将数组与错误的索引配对会导致问题。
+        // 错误的结果不会轻易被忽视。由于撕裂或损坏的乐观读取而导致的误判，可能会表现为一个明显不同的回退值，或者需要重新计算。
         int base = 1024;
         int retained = 100;
         CachedBuffer<Integer> buffer = CachedBuffer.of(1_000_000);
@@ -1293,11 +1255,7 @@ public class CachedBufferTest {
         int readers = 4;
         AtomicBoolean stop = new AtomicBoolean();
         AtomicReference<String> violation = new AtomicReference<>();
-        // The writer starts mutating only once every reader has completed a probe,
-        // then keeps mutating (bounded) until every reader has had one optimistic
-        // query that a write overlapped (the write stamp changed between the
-        // samples taken right before and right after that query), so the test
-        // cannot pass with readers that never overlapped the writes.
+        // 作者只在每个读者完成一次探测后开始变异，然后持续变异（有限制地），直到每个读者都进行了一次乐观查询，且写操作在查询前后样本之间的时间戳有所变化。因此，如果读者从未与写操作产生重叠，则测试无法通过。
         CountDownLatch readersProbing = new CountDownLatch(readers);
         CountDownLatch readersProbedDuringMutation = new CountDownLatch(readers);
         ExecutorService executor = Executors.newFixedThreadPool(readers + 1);
@@ -1308,8 +1266,7 @@ public class CachedBufferTest {
                 long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
                 for (int round = 0; (round < 300 || readersProbedDuringMutation.getCount() > 0)
                         && violation.get() == null; round++) {
-                    // bound only the wait for missing probes; the timed Future#get calls
-                    // bound the fixed rounds
+                    // 仅绑定了用于缺失探测的等待时间；定时的 Future#get 调用绑定了固定的轮次
                     assertTrue(readersProbedDuringMutation.getCount() == 0 || System.nanoTime() < deadline,
                             "readers did not probe during mutation");
                     for (int i = base + retained; i < base + 3_000; i++) {
@@ -1329,7 +1286,7 @@ public class CachedBufferTest {
                     boolean probedDuringMutation = false;
                     while (!stop.get() && violation.get() == null) {
                         int probe = base + (int) ((probes * 7 + offset) % retained);
-                        // The overlap sample brackets this one optimistic query.
+                        // 重叠的样本将这一乐观查询排除在外。
                         long stampBefore = buffer.getWriteStamp();
                         Integer orElse = buffer.getOrElse(probe, () -> -1);
                         boolean overlapped = buffer.getWriteStamp() != stampBefore;
@@ -1363,8 +1320,7 @@ public class CachedBufferTest {
                         }
                     }
                     if (violation.get() != null) {
-                        // left early because a reader found a violation: release the
-                        // writer instead of letting it time out on a latch
+                        // 提前离开，因为一名读者发现存在违规行为：应释放作者，而不是让程序超时等待。
                         if (probes == 0) {
                             readersProbing.countDown();
                         }
@@ -1378,7 +1334,7 @@ public class CachedBufferTest {
                 try {
                     future.get(60, TimeUnit.SECONDS);
                 } catch (ExecutionException e) {
-                    // report the observed violation, not its knock-on failure
+                    // 报告所观察到的违规行为，而非其连锁效应导致的失败。
                     assertNull(violation.get());
                     throw e;
                 }

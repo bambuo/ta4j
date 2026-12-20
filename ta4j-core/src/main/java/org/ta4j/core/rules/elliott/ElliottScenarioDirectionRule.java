@@ -12,7 +12,7 @@ import org.ta4j.core.indicators.elliott.ElliottScenarioSet;
 import org.ta4j.core.rules.AbstractRule;
 
 /**
- * Checks that the base scenario direction matches the desired direction.
+ * 检查基础场景的方向是否与期望的方向一致。
  *
  * @since 0.22.2
  */
@@ -22,11 +22,10 @@ public class ElliottScenarioDirectionRule extends AbstractRule {
     private final boolean bullish;
 
     /**
-     * Creates a direction-matching rule.
+     * 创建一种匹配方向的规则。
      *
-     * @param scenarioIndicator indicator supplying scenario sets
-     * @param bullish           {@code true} for bullish scenarios, {@code false}
-     *                          for bearish
+     * @param scenarioIndicator 提供情景集合的指标
+     * @param bullish           {@code true} 表示看涨情景，{@code false} 表示看跌情景
      * @since 0.22.2
      */
     public ElliottScenarioDirectionRule(final Indicator<ElliottScenarioSet> scenarioIndicator, final boolean bullish) {

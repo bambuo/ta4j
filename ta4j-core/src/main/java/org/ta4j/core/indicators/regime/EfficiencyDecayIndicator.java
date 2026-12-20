@@ -18,38 +18,33 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Efficiency decay: how far Kaufman's efficiency ratio has fallen from its peak
- * since the current trend began.
+ * 效率衰减：自当前趋势开始以来，Kaufman 效率比率从峰值下降了多少。
  *
  * <pre>
  * ER[i]    = |price[i] - price[i - n]| / sum(|price[k] - price[k - 1]|, k = i - n + 1 .. i)
  * dir[i]   = sign(price[i] - price[i - n])
- * peak[i]  = max(ER[j .. i]), where j is the first bar of the current run of equal, non-zero dir
+ * peak[i]  = max(ER[j .. i]), 其中 j 是当前连续同向且 dir 非零的第一根 K 线索引
  * value[i] = 1 - ER[i] / peak[i]
  * </pre>
  *
  * <p>
- * The value is {@code 0} while the trend is as efficient as it has been since
- * it began and approaches {@code 1} as the trend turns into noise. The trend
- * restarts when the direction of the {@code n}-bar change flips. The default
- * window is 20 bars. Values are {@code NaN} during warm-up ({@code n} bars), on
- * bars without a direction (no net change or no movement) and on undefined
- * prices; the peak restarts after such a bar. Each bar costs O(1) for
- * sequential reads.
+ * 该值等于 {@code 0}，而趋势则像开始以来一样保持高效，当趋势转变为噪声时，该值接近 {@code 1}。 当 {@code n}-K
+ * 线的方向发生翻转时，趋势会重新开始。 默认窗口为 20 根 K 线在预热期（{@code n} 根 K 线），无方向变化的 K
+ * 线（无净变化或无移动）以及未定义的价位上，数值为 {@code NaN}；此类 K 线出现后，峰值会重新开始计算。 每根 K
+ * 线在连续读取时成本为O(1)。
  *
  * <p>
- * The running peak depends on every bar since the trend began, so on a bounded
- * series it carries state computed from bars that were since removed.
+ * 运行峰值取决于趋势开始以来的每一根 K 线，因此在一个有界序列中，它携带的状态是从已移除的 K 线中计算得出的。
  *
  * @see <a href=
  *      "https://school.stockcharts.com/doku.php?id=technical_indicators:kaufman_s_adaptive_moving_average">
- *      Kaufman efficiency ratio</a>
+ *      考夫曼效率比</a>
  * @since 0.30.2
  */
 @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Fail-fast parameter validation is a documented constructor contract; subclassing remains supported.")
 public class EfficiencyDecayIndicator extends CachedIndicator<Num> {
 
-    /** Default efficiency-ratio window. */
+    /** 默认效率比率窗口 */
     public static final int DEFAULT_BAR_COUNT = 20;
 
     private final Indicator<Num> priceIndicator;
@@ -58,9 +53,9 @@ public class EfficiencyDecayIndicator extends CachedIndicator<Num> {
     private final transient PeakEfficiency peakEfficiency;
 
     /**
-     * Creates efficiency decay of close prices with a 20-bar window.
+     * 在 20 根 K 线窗口内，计算收盘价之间的效率衰减。
      *
-     * @param series bar series
+     * @param series K 线序列
      * @since 0.30.2
      */
     public EfficiencyDecayIndicator(BarSeries series) {
@@ -68,10 +63,10 @@ public class EfficiencyDecayIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates efficiency decay of a price indicator.
+     * 创建价格指标的效率衰减值。
      *
-     * @param priceIndicator price source
-     * @param barCount       efficiency-ratio window (at least 1)
+     * @param priceIndicator 价格来源
+     * @param barCount       效率比率窗口（至少 1）。
      * @since 0.30.2
      */
     public EfficiencyDecayIndicator(Indicator<Num> priceIndicator, int barCount) {
@@ -99,10 +94,10 @@ public class EfficiencyDecayIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns Kaufman's efficiency ratio at an index.
+     * 返回 Kaufman 效率比率，以索引表示
      *
-     * @param index bar index
-     * @return efficiency ratio in {@code [0, 1]}, or {@code NaN} when undefined
+     * @param index K 线索引
+     * @return 效率比率在 {@code [0, 1]} 中，或当未定义时采用 {@code NaN}
      * @since 0.30.2
      */
     public Num efficiencyRatio(int index) {
@@ -110,10 +105,10 @@ public class EfficiencyDecayIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the highest efficiency ratio since the current trend began.
+     * 返回自当前趋势开始以来的最高效率比率。
      *
-     * @param index bar index
-     * @return peak efficiency ratio, or {@code NaN} when undefined
+     * @param index K 线索引
+     * @return 峰值效率比率，或 {@code NaN}（在未定义时）
      * @since 0.30.2
      */
     public Num peakEfficiencyRatio(int index) {
@@ -136,7 +131,7 @@ public class EfficiencyDecayIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the price source
+     * @return 价格来源
      * @since 0.30.2
      */
     public Indicator<Num> getPriceIndicator() {
@@ -144,7 +139,7 @@ public class EfficiencyDecayIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the efficiency-ratio window
+     * @return 效率比率窗口
      * @since 0.30.2
      */
     public int getBarCount() {
@@ -157,8 +152,7 @@ public class EfficiencyDecayIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Signed Kaufman efficiency ratio: positive for a net rise, negative for a net
-     * fall, so the peak tracker can detect direction flips without a second read.
+     * 签署的 Kaufman 效率比率：正值表示净上涨，负值表示净下跌，因此峰值追踪器能够在不进行第二次读取的情况下检测到方向反转。
      */
     private static final class EfficiencyRatio extends CachedIndicator<Num> {
 
@@ -200,9 +194,7 @@ public class EfficiencyDecayIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Running maximum of the efficiency ratio over the current trend run, signed by
-     * the trend direction so the recurrence carries the direction with the peak
-     * instead of re-reading an earlier, possibly no longer computable, ratio.
+     * 当前趋势运行期间，效率比率的峰值与趋势方向一致，因此重复出现的峰值代表了趋势的方向，而不是重新读取一个可能已经不再适用的、较早的、无法再计算的比率。
      */
     private static final class PeakEfficiency extends RecursiveCachedIndicator<Num> {
 

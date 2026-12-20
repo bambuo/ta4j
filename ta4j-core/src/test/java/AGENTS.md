@@ -1,30 +1,29 @@
-# AGENTS instructions for `ta4j-core/src/test/java`
+# `ta4j-core/src/test/java` 测试指南
 
-These are cross-cutting test rules for ta4j-core. Deeper package guides can add stricter local conventions.
+本指南适用于 ta4j-core 的全部测试。子包可在此基础上增加更严格的约定。
 
-## Non-negotiable test policy
+## 必须遵守的测试规则
 
-- Never skip tests without explicit user approval.
-- Never hide failures with `@Ignore`, unconditional assumptions, or silent try/catch blocks.
-- Treat failing tests as defects to fix or escalate, not as noise.
+- 未经用户明确许可，不得跳过测试。
+- 不得用 `@Ignore`、无条件跳过测试的假设或静默捕获异常的 try/catch 掩盖失败。
+- 测试失败必须视为缺陷，予以修复或上报。
 
-## Test design conventions
+## 测试设计
 
-- Default unit-test ownership is 1:1: `MyType` belongs in `MyTypeTest`. Do not add roll-up, inventory, or broad
-  suite-style unit test classes for new coverage; place focused tests in the owning production class's test file.
-- Use `assertThrows` for exception assertions (avoid `@Test(expected = ...)` and manual try/catch assertions).
-- Avoid reflection-based access to private APIs; test through public behavior or refactor for dependency injection.
-- Prefer dependency injection when production code is hard to test.
-- Keep assertion intent explicit and deterministic; avoid flaky timing assumptions.
-- Profile slow test work from the full gate's Surefire class timings before optimizing; keep measured before/after evidence when a class is targeted.
-- Avoid blanket `AbstractIndicatorTest` parameterization for structural tests. Use both `DoubleNum` and `DecimalNum` only when the behavior under test depends on `NumFactory`, precision, arithmetic, or factory coercion.
-- Keep unit tests isolated from heavyweight fixtures, generated histories, sleeps, and broad end-to-end workflows unless that boundary is the behavior under test.
-- Use the shortest `BarSeries` history and fewest walk-forward folds that cross the behavior's warm-up, boundary, and interaction cases; keep exhaustive series sweeps in one owning test.
-- Reuse immutable parsed fixtures through helpers such as `XlsTestsUtils` instead of reopening or reparsing the same workbook in each test method.
+- 默认按一一对应的关系组织单元测试，例如 `MyType` 的测试放在 `MyTypeTest` 中。新增覆盖时，直接在对应生产类的测试文件中增加针对性用例，避免新增汇总式、清单式或大范围套件式测试类。
+- 使用 `assertThrows` 断言异常，避免 `@Test(expected = ...)` 和手写 try/catch 断言。
+- 避免通过反射访问私有 API。通过公开行为测试，或重构代码以支持依赖注入。
+- 生产代码难以测试时，优先考虑依赖注入。
+- 断言意图应明确，结果应可复现，避免依赖不稳定的时序假设。
+- 优化前，先根据完整构建中 Surefire 的分类耗时定位慢测试。针对具体测试类优化时，保留优化前后的实测数据。
+- 结构测试无需一律继承 `AbstractIndicatorTest` 进行参数化。仅当被测行为依赖 `NumFactory`、精度、算术运算或工厂类型转换时，才同时测试 `DoubleNum` 和 `DecimalNum`。
+- 除非测试的正是相应边界，否则应避免引入重量级测试夹具、生成大量历史数据、休眠等待或执行大范围端到端流程。
+- `BarSeries` 历史长度和滚动前推测试的折数以覆盖预热期、边界和交互情况所需的最小值为准。完整序列的穷举扫描只放在一个负责该行为的测试中。
+- 通过 `XlsTestsUtils` 等工具复用已解析的不可变测试夹具，避免每个测试方法重复打开或解析同一工作簿。
 
-## Editing hygiene
+## 编辑规范
 
-- Keep diffs surgical in test files (touch only lines relevant to the behavior change).
-- Add imports incrementally rather than replacing entire import blocks.
-- Match production typing standards in tests: prefer explicit local variable types.
-- Use `var` in tests only when the type is immediately obvious from a constructor or literal.
+- 测试文件只修改与行为变更相关的行。
+- 按需增添导入语句，避免整体替换导入区。
+- 测试代码遵循生产代码的类型规范，优先显式声明局部变量类型。
+- 只有从构造方法或字面量就能一眼看出类型时，才在测试中使用 `var`。

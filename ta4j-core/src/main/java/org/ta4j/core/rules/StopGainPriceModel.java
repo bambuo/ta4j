@@ -8,16 +8,12 @@ import org.ta4j.core.Position;
 import org.ta4j.core.num.Num;
 
 /**
- * Computes an initial stop-gain price for a position.
- *
+ * 计算持仓的初始止盈价。
  * <p>
- * Implementations should derive the stop-gain price based on the position's
- * entry context, such as a fixed percentage, an absolute price distance, or
- * indicator-driven thresholds.
- *
+ * 实现类应根据开仓时的情况确定止盈价，可使用固定百分比、绝对价差或指标给出的阈值。
  * <p>
- * See <a href="https://www.investopedia.com/terms/s/stoporder.asp">Stop
- * orders</a> for background on stop-gain concepts.
+ * 有关背景知识，请参阅<a href=
+ * "https://www.investopedia.com/terms/s/stoporder.asp">触发单</a>。
  *
  * @since 0.22.3
  */
@@ -25,11 +21,11 @@ import org.ta4j.core.num.Num;
 public interface StopGainPriceModel {
 
     /**
-     * Returns the stop-gain price for the supplied position.
+     * 返回指定持仓的止盈价。
      *
-     * @param series   the price series
-     * @param position the position being evaluated
-     * @return the stop-gain price, or {@code null} if it cannot be determined
+     * @param series   价格序列
+     * @param position 待评估的持仓
+     * @return 止盈价，无法确定时返回 {@code null}
      * @since 0.22.3
      */
     Num stopPrice(BarSeries series, Position position);

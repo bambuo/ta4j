@@ -4,27 +4,24 @@
 package org.ta4j.core.indicators.wyckoff;
 
 /**
- * Enumerates the canonical Wyckoff market cycles.
+ * 列举规范的 Wyckoff 市场周期
  *
  * @since 0.22.3
  */
 public enum WyckoffCycleType {
 
     /**
-     * Represents the accumulation cycle where smart money builds positions quietly
-     * before a markup.
+     * 表示在上涨前，资金会悄悄建立持仓的积累周期。
      */
     ACCUMULATION,
 
     /**
-     * Represents the distribution cycle where smart money unwinds positions ahead
-     * of a markdown.
+     * 表示在降价前，聪明资金会提前平仓的分配周期。
      */
     DISTRIBUTION,
 
     /**
-     * Represents an unknown or indeterminate cycle when insufficient evidence is
-     * available.
+     * 当缺乏足够的证据时，表示是一个未知或不确定的周期。
      */
     UNKNOWN
 }

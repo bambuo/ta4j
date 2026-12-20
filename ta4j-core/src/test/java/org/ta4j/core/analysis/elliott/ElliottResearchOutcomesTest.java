@@ -38,7 +38,7 @@ import org.ta4j.core.analysis.elliott.swing.SwingPivotType;
 import org.ta4j.core.num.DecimalNum;
 
 /**
- * Tests for causal event enrollment and forward outcome labelling.
+ * 测试因果事件的注册和结果的前瞻性标记。
  */
 class ElliottResearchOutcomesTest {
 
@@ -196,8 +196,7 @@ class ElliottResearchOutcomesTest {
     @Test
     void originPriceBreachBetweenTheMotiveEndAndLateEnrollmentIsNotAdministrativelyKnownBeforeEnrollment() {
         final Settings priceSettings = new Settings(List.of(5), "all-rules", Invalidation.ORIGIN_PRICE);
-        // Pivots sit at bars 4..9 but are only confirmed (and the event only enrolled)
-        // at bar 20.
+        // 转折点位于 K 线图 4 到 9 的位置，但只有在 K 线图 20 时才被确认（并且该事件才被记录）。
         final List<ConfirmedPivot> pivots = new ArrayList<>();
         final double[] prices = { 100, 120, 110, 140, 130, 160 };
         for (int at = 0; at < prices.length; at++) {
@@ -220,7 +219,7 @@ class ElliottResearchOutcomesTest {
 
     @Test
     void bullishAndBearishTapesAlignReturnsAndExcursionsWithMotiveDirection() {
-        // Bullish event at 10: start 100; bars 11..15 close 102..110, high +1, low -1.
+        // 10 点的看涨事件：起始点 100；第 11 至 15 点的 K 线结束点 102 至 110，最高价+1，最低价-1。
         final BarSeries rising = series(i -> i <= 10 ? 100 : 100 + (i - 10) * 2, 1, 1);
         final Price bull = ElliottResearchOutcomes.label(bullishEvent(10), 5, 15, new Tape(rising, 0), SETTINGS, -1)
                 .price();
@@ -230,7 +229,7 @@ class ElliottResearchOutcomesTest {
         assertEquals(0.11d, bull.favorable(), 1e-12);
         assertEquals(0.01d, bull.adverse(), 1e-12);
 
-        // The same rising tape is adverse to a bearish motive.
+        // 同样的上涨趋势对看跌推动浪不利。
         final Price bear = ElliottResearchOutcomes.label(bearishEvent(10), 5, 15, new Tape(rising, 0), SETTINGS, -1)
                 .price();
         assertEquals(0.10d, bear.raw(), 1e-12);
@@ -271,15 +270,15 @@ class ElliottResearchOutcomesTest {
 
     @Test
     void sameBarTargetAndInvalidationTouchIsUnresolvedUnderResearchAndInvalidationFirstUnderLegacy() {
-        // Bullish event: target 130 (wave 4), invalidation 160 (wave 5 end).
-        // Bar 11 reaches both levels.
+        // 看涨事件：目标 130（第 4 波），无效值 160（第 5 波结束）。
+        // Bar 11 达到了两个水平位。
         final BarSeries wide = series(i -> 145, i -> i == 11 ? 165 : 146, i -> i == 11 ? 125 : 144);
         final Price touch = ElliottResearchOutcomes.label(bullishEvent(10), 5, 15, new Tape(wide, 0), SETTINGS, -1)
                 .price();
         assertEquals(Touch.UNRESOLVED_INTRABAR_ORDER, touch.researchTouch());
         assertEquals(Touch.INVALIDATION_FIRST, touch.legacyTouch());
 
-        // Separate bars: target at 11, invalidation at 12.
+        // 单独的 K 线：目标在 11 点，无效在 12 点。
         final BarSeries ordered = series(i -> 145, i -> i == 12 ? 165 : 146, i -> i == 11 ? 125 : 144);
         final Price sequenced = ElliottResearchOutcomes
                 .label(bullishEvent(10), 5, 15, new Tape(ordered, 0), SETTINGS, -1)
@@ -295,9 +294,8 @@ class ElliottResearchOutcomesTest {
 
     @Test
     void legacyTouchPolicyMatchesTheReleasedOutcomeLabelerAndLeavesItUnchanged() {
-        // A bullish motive's correction runs down: target = wave-4 low, invalidation =
-        // wave-5 high,
-        // which is the released labeler's bearish scenario with the same levels.
+        // 看涨推动浪的修正已下降：目标位为第 4 波的低点，无效区间……
+        // wave-5 高点，即发布后的标签器呈现的看跌情景，其水平与之前相同。
         final Curve flatClose = i -> 145;
         final List<BarSeries> tapes = List.of(series(flatClose, i -> i == 11 ? 165 : 146, i -> i == 11 ? 125 : 144),
                 series(flatClose, i -> i == 12 ? 165 : 146, i -> i == 11 ? 125 : 144),
@@ -339,8 +337,7 @@ class ElliottResearchOutcomesTest {
     @Test
     void nonOverlappingCohortKeepsEarliestSkipsRunningHorizonsAndBreaksTiesByKey() {
         final List<Label> labels = new ArrayList<>();
-        // Decisions 10, 12 (skipped: 10's horizon runs to 15), 15 (kept: boundary), two
-        // at 30 tied by key.
+        // 决定 10、12（跳过：10 的范围持续到 15），15（保留：边界），30 处的两个数字由键决定。
         for (final int decision : new int[] { 15, 12, 10 }) {
             labels.add(ElliottResearchOutcomes.label(keyed(decision, "k" + decision), 5, 100, null, SETTINGS, -1));
         }
@@ -425,12 +422,12 @@ class ElliottResearchOutcomesTest {
             labels.add(ElliottResearchOutcomes.label(event, 5, 20, tape, SETTINGS, -1));
         }
 
-        // Structural: completed known at 12, late at 15, open (horizon expiry) at 15.
+        // 结构性：在 12 点完成，在 15 点结束，开盘（到期时间）在 15 点。
         assertEquals(List.of(completed), events(ElliottResearchOutcomes.purgeStructural(labels, 12)));
         assertEquals(3, ElliottResearchOutcomes.purgeStructural(labels, 15).size());
         assertTrue(ElliottResearchOutcomes.purgeStructural(labels, 9).isEmpty());
-        // Price windows all end at decision + horizon = 15, regardless of structural
-        // result.
+        // 价格窗口在所有情况下都以决策点+视野范围=15 结束，无论结构如何
+        // 结果。
         assertTrue(ElliottResearchOutcomes.purgePrice(labels, 14).isEmpty());
         assertEquals(3, ElliottResearchOutcomes.purgePrice(labels, 15).size());
     }
@@ -463,7 +460,7 @@ class ElliottResearchOutcomesTest {
     @Test
     void comparatorDatesShareTheEventPriceWindowEligibility() {
         final BarSeries clean = seriesOf(30, index -> 100 + index);
-        // A zero low on bar 20 invalidates every five-bar window that reads it.
+        // 第 20 根 K 线上的零值使得所有包含它的五根 K 线窗口均无效。
         final BarSeries zeroLow = seriesOf(30, index -> 100 + index, index -> index == 20 ? 0 : 99 + index);
 
         final Tally cleanTally = evaluate(clean).all("real", 5).tally();

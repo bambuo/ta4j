@@ -30,26 +30,22 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Forecasts cumulative log returns from historically similar return states.
+ * 根据历史类似收益率状态预测累计对数收益率。
  *
  * <p>
- * Each decision compares the current feature vector with eligible historical
- * states, where a candidate is eligible only after its complete forward return
- * has matured. Candidate features are standardized using historical candidates
- * only, then ranked by Euclidean distance and source index. Selected neighbors
- * receive normalized exponential distance weights and produce an empirical
- * {@link Forecast} whose support count is the selected-neighbor count.
+ * 每个决策都会将当前特征向量与符合条件的历史状态进行比较，而一个候选者只有在其完整的预期收益率已经到期之后才具有资格。
+ * 候选特征仅通过历史候选数据进行标准化处理，然后根据欧几里得距离和源索引对它们进行排序。 选定的邻居接收到标准化的指数距离权重，并生成一个经验性
+ * {@link Forecast}，其支持数等于选定邻居的数量。
  *
  * <p>
- * The shortest path uses a return-derived state source and the
- * {@code [mean, volatility]} log-return schema:
+ * 最短路径使用基于收益率的状态源和 {@code [mean, volatility]} 对数收益率模式：
  *
  * <pre>{@code
  * var states = new EwmaReturnForecastStateIndicator(logReturns);
  * var projection = new AnalogReturnProjectionIndicator<>(states);
  * }</pre>
  *
- * @param <S> return-moment state type
+ * @param <S> 收益率统计矩的状态类型
  * @since 0.23.1
  */
 public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> extends CachedIndicator<Forecast>
@@ -69,9 +65,9 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
     private final List<Double> quantileProbabilities;
 
     /**
-     * Creates a one-bar analog projection with operator defaults.
+     * 创建具有默认操作符设置的一根 K 线模拟投影图。
      *
-     * @param stateIndicator log-return state source
+     * @param stateIndicator 对数收益率状态来源
      * @since 0.23.1
      */
     public AnalogReturnProjectionIndicator(ReturnForecastStateIndicator<S> stateIndicator) {
@@ -79,11 +75,10 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
     }
 
     /**
-     * Creates an analog projection with operator defaults for the requested
-     * horizon.
+     * 使用操作符默认值创建适用于所请求时点的类似投影。
      *
-     * @param stateIndicator log-return state source
-     * @param horizon        positive forecast horizon in bars
+     * @param stateIndicator 对数收益率状态来源
+     * @param horizon        在 K 线中的正面预测范围
      * @since 0.23.1
      */
     public AnalogReturnProjectionIndicator(ReturnForecastStateIndicator<S> stateIndicator, int horizon) {
@@ -105,11 +100,11 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
     }
 
     /**
-     * Starts an advanced builder and infers the source return stream.
+     * 启动高级构建器并推断源返回流。
      *
-     * @param stateIndicator return-derived state source
-     * @param <S>            state type
-     * @return analog projection builder
+     * @param stateIndicator 基于收益率的状态来源
+     * @param <S>            状态类型
+     * @return 模拟投影构建器
      * @since 0.23.1
      */
     public static <S extends ReturnMomentState> Builder<S> builder(ReturnForecastStateIndicator<S> stateIndicator) {
@@ -124,13 +119,12 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
     }
 
     /**
-     * Starts an advanced builder for a state source that does not expose its return
-     * stream.
+     * 启动一个高级构建器，用于一个不暴露其返回流的状态源。
      *
-     * @param stateIndicator  state source
-     * @param returnIndicator forward-return source from the same series
-     * @param <S>             state type
-     * @return analog projection builder
+     * @param stateIndicator  状态来源
+     * @param returnIndicator 来自同一序列的向前-返回源
+     * @param <S>             状态类型
+     * @return 模拟投影构建器
      * @since 0.23.1
      */
     public static <S extends ReturnMomentState> Builder<S> builder(ForecastStateIndicator<S> stateIndicator,
@@ -215,9 +209,7 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
      * {@inheritDoc}
      *
      * <p>
-     * Restarting states (such as online change-point models) rebuild their
-     * estimation after a head advance, so cached analog forecasts must be discarded
-     * and recomputed from the restarted state.
+     * 重新启动的状态（如在线变点模型）在窗口起点前移后需要重新构建其估计值，因此必须丢弃缓存的类似预测，并从重新启动的状态开始重新计算。
      *
      * @since 0.24.2
      */
@@ -488,9 +480,9 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
     }
 
     /**
-     * Builder for advanced analog settings.
+     * 高级模拟设置构建器。
      *
-     * @param <S> state type
+     * @param <S> 状态类型
      * @since 0.23.1
      */
     public static final class Builder<S extends ReturnMomentState> {
@@ -512,10 +504,10 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
         }
 
         /**
-         * Sets the positive forecast horizon in bars.
+         * 在 K 线中设置正向预测范围。
          *
-         * @param value horizon in bars
-         * @return this builder
+         * @param value 以 K 线数量表示的预测期
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder<S> horizon(int value) {
@@ -524,10 +516,10 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
         }
 
         /**
-         * Sets the maximum number of historical candidate decision rows.
+         * 设置历史候选决策行的最大数量。
          *
-         * @param value positive candidate lookback
-         * @return this builder
+         * @param value 正向候选回溯期
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder<S> lookbackBarCount(int value) {
@@ -536,10 +528,10 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
         }
 
         /**
-         * Sets the maximum number of nearest neighbors selected.
+         * 设置所选最近邻居的最大数量。
          *
-         * @param value positive neighbor count
-         * @return this builder
+         * @param value 正邻居计数
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder<S> neighborCount(int value) {
@@ -548,10 +540,10 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
         }
 
         /**
-         * Sets the minimum usable neighbors required for a forecast.
+         * 设定预测所需的最小可用邻居数量。
          *
-         * @param value positive minimum not greater than {@link #neighborCount(int)}
-         * @return this builder
+         * @param value 正值最小值不超过 {@link #neighborCount(int)}
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder<S> minimumNeighborCount(int value) {
@@ -560,10 +552,10 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
         }
 
         /**
-         * Enables or disables candidate-only feature standardization.
+         * 启用或禁用仅候选特征的标准化。
          *
-         * @param value {@code true} to standardize each feature
-         * @return this builder
+         * @param value {@code true} 标准化每个特征
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder<S> standardizeFeatures(boolean value) {
@@ -572,10 +564,10 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
         }
 
         /**
-         * Sets the fixed-schema feature extractor used for distance calculations.
+         * 设置用于距离计算的固定模式特征提取器。
          *
-         * @param value representation-aware extractor
-         * @return this builder
+         * @param value 表示感知型提取器
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder<S> featureExtractor(ForecastFeatureExtractor<? super S> value) {
@@ -584,10 +576,10 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
         }
 
         /**
-         * Sets quantile probabilities included in each forecast.
+         * 设置每个预测中包含的分位数概率。
          *
-         * @param probabilities probabilities in {@code [0, 1]}
-         * @return this builder
+         * @param probabilities {@code [0, 1]} 中的概率
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder<S> quantiles(double... probabilities) {
@@ -601,9 +593,9 @@ public final class AnalogReturnProjectionIndicator<S extends ReturnMomentState> 
         }
 
         /**
-         * Builds the validated analog projection.
+         * 构建已验证的类似项投影。
          *
-         * @return configured projection
+         * @return 配置好的预测
          * @since 0.23.1
          */
         public AnalogReturnProjectionIndicator<S> build() {

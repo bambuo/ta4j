@@ -18,52 +18,44 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Utility class for {@code Num} tests.
+ * {@code Num} 测试的工具类。
  */
 public class TestUtils {
 
-    /** Offset for double equality checking */
+    /** 双相等性检查的偏移量 */
     public static final double GENERAL_OFFSET = 0.0001;
 
     private static final Logger log = LoggerFactory.getLogger(TestUtils.class);
 
     /**
-     * Verifies that the actual {@code Num} value is equal to the given
-     * {@code String} representation.
+     * 验证实际的 {@code Num} 值是否等于给定的 {@code String} 表示形式。
      *
-     * @param expected the given {@code String} representation to compare the actual
-     *                 value to
-     * @param actual   the actual {@code Num} value
-     * @throws AssertionError if the actual value is not equal to the given
-     *                        {@code String} representation
+     * @param expected 将给定的 {@code String} 表示形式与实际值进行比较
+     * @param actual   实际的 {@code Num} 数值
+     * @throws AssertionError 如果实际值不等于给定的 {@code String} 表示形式
      */
     public static void assertNumEquals(String expected, Num actual) {
         assertEquals(actual.getNumFactory().numOf(new BigDecimal(expected)), actual);
     }
 
     /**
-     * Verifies that the actual {@code Num} value is equal to the given {@code Num}.
+     * 验证实际得到的 {@code Num} 值是否等于给定的 {@code Num} 值。
      *
-     * @param expected the given {@code Num} representation to compare the actual
-     *                 value to
-     * @param actual   the actual {@code Num} value
-     * @throws AssertionError if the actual value is not equal to the given
-     *                        {@code Num} representation
+     * @param expected 将给定的 {@code Num} 表示形式与实际值进行比较
+     * @param actual   实际的 {@code Num} 数值
+     * @throws AssertionError 如果实际值不等于给定的 {@code Num} 表示形式
      */
     public static void assertNumEquals(Num expected, Num actual) {
         assertEquals(expected, actual);
     }
 
     /**
-     * Verifies that the actual {@code Num} value is equal (within a positive
-     * offset) to the given {@code Num} representation.
+     * 验证实际的 {@code Num} 值是否等于给定的 {@code Num} 表示值（在正偏移范围内）。
      *
-     * @param expected the given {@code Num} representation to compare the actual
-     *                 value to
-     * @param actual   the actual {@code Num} value
-     * @param offset   the allowed difference between expected and actual
-     * @throws AssertionError if the actual value is not equal to the given
-     *                        {@code Num} representation within the offset
+     * @param expected 将给定的 {@code Num} 表示形式与实际值进行比较
+     * @param actual   实际的 {@code Num} 数值
+     * @param offset   预期值与实际值之间的允许差异
+     * @throws AssertionError 如果实际值不等于给定的 {@code Num} 表示形式在偏移范围内的数值
      */
     public static void assertNumEquals(Num expected, Num actual, double offset) {
         if (Num.isNaNOrNull(expected) || Num.isNaNOrNull(actual)) {
@@ -78,15 +70,12 @@ public class TestUtils {
     }
 
     /**
-     * Verifies that the actual {@code Num} value is equal to the given {@code int}
-     * representation.
+     * 验证实际的 {@code Num} 值是否等于给定的 {@code int} 表示形式。
      *
      *
-     * @param expected the given {@code int} representation to compare the actual
-     *                 value to
-     * @param actual   the actual {@code Num} value
-     * @throws AssertionError if the actual value is not equal to the given
-     *                        {@code int} representation
+     * @param expected 将给定的 {@code int} 表示形式与实际值进行比较
+     * @param actual   实际的 {@code Num} 数值
+     * @throws AssertionError 如果实际值不等于给定的 {@code int} 表示形式
      */
     public static void assertNumEquals(int expected, Num actual) {
         if (actual.isNaN()) {
@@ -96,38 +85,32 @@ public class TestUtils {
     }
 
     /**
-     * Verifies that the actual {@code Num} value is equal (within a positive
-     * offset) to the given {@code double} representation.
+     * 验证实际的 {@code Num} 值是否等于给定的 {@code double} 表示值（在正偏移范围内）。
      *
-     * @param expected the given {@code double} representation to compare the actual
-     *                 value to
-     * @param actual   the actual {@code Num} value
-     * @throws AssertionError if the actual value is not equal to the given
-     *                        {@code double} representation
+     * @param expected 将给定的 {@code double} 表示形式与实际值进行比较
+     * @param actual   实际的 {@code Num} 数值
+     * @throws AssertionError 如果实际值不等于给定的 {@code double} 表示形式
      */
     public static void assertNumEquals(double expected, Num actual) {
         assertEquals(expected, actual.doubleValue(), GENERAL_OFFSET);
     }
 
     /**
-     * Verifies that the actual {@code Num} value is not equal to the given
-     * {@code int} representation.
+     * 验证实际的 {@code Num} 值并不等于给定的 {@code int} 表示值。
      *
-     * @param actual     the actual {@code Num} value
-     * @param unexpected the given {@code int} representation to compare the actual
-     *                   value to
-     * @throws AssertionError if the actual value is equal to the given {@code int}
-     *                        representation
+     * @param actual     实际的 {@code Num} 数值
+     * @param unexpected 将给定的 {@code int} 表示形式与实际值进行比较
+     * @throws AssertionError 如果实际值等于给定的 {@code int} 表示
      */
     public static void assertNumNotEquals(int unexpected, Num actual) {
         assertNotEquals(actual.getNumFactory().numOf(unexpected), actual);
     }
 
     /**
-     * Verifies that two indicators have the same size and values to an offset
+     * 验证两个指标的大小和数值到偏移量的一致性
      *
-     * @param expected indicator of expected values
-     * @param actual   indicator of actual values
+     * @param expected 预期值的指标
+     * @param actual   实际值的指标
      */
     public static void assertIndicatorEquals(Indicator<Num> expected, Indicator<Num> actual) {
         org.junit.jupiter.api.Assertions.assertEquals(expected.getBarSeries().getBarCount(),
@@ -136,8 +119,7 @@ public class TestUtils {
             Num expectedValue = expected.getValue(i);
             Num actualValue = actual.getValue(i);
 
-            // Handle NaN values - if both are NaN, they match; if only one is NaN, they
-            // don't match
+            // 处理 NaN 值——如果两个都为 NaN，则它们匹配；如果只有一个为 NaN，则它们不匹配。
             if (Num.isNaNOrNull(expectedValue) || Num.isNaNOrNull(actualValue)) {
                 boolean expectedIsNaN = Num.isNaNOrNull(expectedValue);
                 boolean actualIsNaN = Num.isNaNOrNull(actualValue);
@@ -145,7 +127,7 @@ public class TestUtils {
                     throw new AssertionError(String.format("Failed at index %s: %s expected %s but actual was %s", i,
                             actual.toString(), expectedValue, actualValue));
                 }
-                // Both are NaN, continue to next index
+                // 这两个都是 NaN 级别，继续到下一个索引
                 continue;
             }
 
@@ -155,11 +137,10 @@ public class TestUtils {
     }
 
     /**
-     * Verifies that two indicators have either different size or different values
-     * to an offset
+     * 验证两个指标要么大小不同，要么数值与偏移量不同
      *
-     * @param expected indicator of expected values
-     * @param actual   indicator of actual values
+     * @param expected 预期值的指标
+     * @param actual   实际值的指标
      */
     public static void assertIndicatorNotEquals(Indicator<Num> expected, Indicator<Num> actual) {
         if (expected.getBarSeries().getBarCount() != actual.getBarSeries().getBarCount())
@@ -172,52 +153,43 @@ public class TestUtils {
     }
 
     /**
-     * Verifies that the actual {@code Num} value is not equal to the given
-     * {@code String} representation.
+     * 验证实际的 {@code Num} 值并不等于给定的 {@code String} 表示值。
      *
-     * @param actual   the actual {@code Num} value
-     * @param expected the given {@code String} representation to compare the actual
-     *                 value to
-     * @throws AssertionError if the actual value is equal to the given
-     *                        {@code String} representation
+     * @param actual   实际的 {@code Num} 数值
+     * @param expected 将给定的 {@code String} 表示形式与实际值进行比较
+     * @throws AssertionError 如果实际值等于给定的 {@code String} 表示
      */
     public static void assertNumNotEquals(String expected, Num actual) {
         assertNotEquals(actual.getNumFactory().numOf(new BigDecimal(expected)), actual);
     }
 
     /**
-     * Verifies that the actual {@code Num} value is not equal to the given
-     * {@code Num}.
+     * 验证实际的 {@code Num} 值不等于给定的 {@code Num} 值。
      *
-     * @param actual   the actual {@code Num} value
-     * @param expected the given {@code Num} representation to compare the actual
-     *                 value to
-     * @throws AssertionError if the actual value is equal to the given {@code Num}
-     *                        representation
+     * @param actual   实际的 {@code Num} 数值
+     * @param expected 将给定的 {@code Num} 表示形式与实际值进行比较
+     * @throws AssertionError 如果实际值等于给定的 {@code Num} 表示
      */
     public static void assertNumNotEquals(Num expected, Num actual) {
         assertNotEquals(expected, actual);
     }
 
     /**
-     * Verifies that the actual {@code Num} value is not equal (within a positive
-     * offset) to the given {@code double} representation.
+     * 验证实际的 {@code Num} 值是否不等于给定的 {@code double} 表示值（在正偏移范围内）。
      *
-     * @param actual   the actual {@code Num} value
-     * @param expected the given {@code double} representation to compare the actual
-     *                 value to
-     * @throws AssertionError if the actual value is equal to the given
-     *                        {@code double} representation
+     * @param actual   实际的 {@code Num} 数值
+     * @param expected 将给定的 {@code double} 表示形式与实际值进行比较
+     * @throws AssertionError 如果实际值等于给定的 {@code double} 表示
      */
     public static void assertNumNotEquals(double expected, Num actual) {
         assertNotEquals(expected, actual.doubleValue(), GENERAL_OFFSET);
     }
 
     /**
-     * Verifies that two indicators have the same size and values
+     * 验证两个指标的大小和值是否相同。
      *
-     * @param expected indicator of expected values
-     * @param actual   indicator of actual values
+     * @param expected 预期值的指标
+     * @param actual   实际值的指标
      */
     public static void assertIndicatorEquals(Indicator<Num> expected, Indicator<Num> actual, Num delta) {
         org.junit.jupiter.api.Assertions.assertEquals(expected.getBarSeries().getBarCount(),
@@ -234,8 +206,7 @@ public class TestUtils {
                         expectedValue, actualValue));
             }
 
-            // convert to DecimalNum via String (auto-precision) avoids Cast Class
-            // Exception
+            // 通过字符串转换为 DecimalNum（自动精度）可以避免类型转换异常
             Num exp = DecimalNum.valueOf(expectedValue.toString());
             Num act = DecimalNum.valueOf(actualValue.toString());
             Num result = exp.minus(act).abs();
@@ -257,12 +228,11 @@ public class TestUtils {
     }
 
     /**
-     * Verifies that two indicators have either different size or different values
-     * to an offset
+     * 验证两个指标要么大小不同，要么数值与偏移量不同
      *
-     * @param expected indicator of expected values
-     * @param actual   indicator of actual values
-     * @param delta    num offset to which the indicators must be different
+     * @param expected 预期值的指标
+     * @param actual   实际值的指标
+     * @param delta    指标必须与之不同的偏移量
      */
     public static void assertIndicatorNotEquals(Indicator<Num> expected, Indicator<Num> actual, Num delta) {
         if (expected.getBarSeries().getBarCount() != actual.getBarSeries().getBarCount()) {
@@ -272,12 +242,12 @@ public class TestUtils {
             Num expectedValue = expected.getValue(i);
             Num actualValue = actual.getValue(i);
 
-            // Handle potential NaN values in double representations
+            // 处理可能出现的 NaN 值，采用双重表示方式
             if (expectedValue.isNaN() || actualValue.isNaN()) {
                 if (!expectedValue.isNaN() || !actualValue.isNaN()) {
-                    return; // Found a NaN mismatch - test passes
+                    return; // 发现 NaN 不匹配 - 测试通过
                 }
-                continue; // Both NaNs, continue checking other values
+                continue; // NaNs，继续检查其他数值
             }
 
             Num exp = DecimalNum.valueOf(expectedValue.toString());
@@ -291,18 +261,15 @@ public class TestUtils {
     }
 
     /**
-     * Builds a {@link BaseBarSeries} whose retained window occupies the index range
-     * just below {@link Integer#MAX_VALUE}, where the discard-everything sentinel
-     * in {@link org.ta4j.core.indicators.CachedIndicator} collides with real bar
-     * indexes. The backing package-private constructor is only reachable from this
-     * package, so tests outside {@code org.ta4j.core} construct such series through
-     * this factory.
+     * 构建一个 {@link BaseBarSeries}，其保留的窗口占据 {@link Integer#MAX_VALUE} 下方的索引范围，其中
+     * {@link org.ta4j.core.indicators.CachedIndicator} 中的“丢弃所有”哨兵与实际的 K
+     * 线索引相碰撞。该包专用的构造方法仅从这个包中访问，因此 {@code org.ta4j.core} 之外的测试通过此工厂来创建此类序列。
      *
-     * @param bars             the bar data
-     * @param beginIndex       the first retained index
-     * @param endIndex         the last available index
-     * @param removedBarsCount the number of bars preceding the retained storage
-     * @return the saturated series
+     * @param bars             K 线数据
+     * @param beginIndex       第一个保留的索引
+     * @param endIndex         最后一个可用索引
+     * @param removedBarsCount 在保留的存储之前的所有 K 线数量
+     * @return 饱和序列
      */
     public static BaseBarSeries saturatedRetainedWindowSeries(List<Bar> bars, int beginIndex, int endIndex,
             int removedBarsCount) {
@@ -311,15 +278,13 @@ public class TestUtils {
     }
 
     /**
-     * Builds a {@link BaseBarSeries} whose {@link Object#equals} collides with
-     * every other series produced by this method: identity grouping must treat each
-     * instance as a distinct dependency observation.
+     * 构建一个 {@link BaseBarSeries}，其 {@link Object#equals}
+     * 与该方法产生的所有其他序列发生碰撞：身份分组必须将每个实例视为独立的依赖项。
      *
-     * @param name       the series name
-     * @param bars       the bar data
-     * @param numFactory the factory of numbers used in series {@link Num Num}
-     *                   implementation
-     * @return the series
+     * @param name       系列名称
+     * @param bars       K 线数据
+     * @param numFactory 在 {@link Num Num} 实现中使用的数值工厂
+     * @return 序列
      */
     public static BaseBarSeries equalsCollidingSeries(String name, List<Bar> bars, NumFactory numFactory) {
         return new BaseBarSeries(name, bars, 0, bars.size() - 1, 0, false, numFactory, new MockBarBuilderFactory()) {

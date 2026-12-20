@@ -14,29 +14,22 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Prepared inputs handed to a {@link MonteCarloMethod} for one decision index.
+ * 为某个决策指标准备输入数据给 {@link MonteCarloMethod}
  *
  * <p>
- * The simulation engine validates stability, assembles the historical
- * log-return window, and seeds the random generator deterministically before
- * invoking a method. Implementations must draw all randomness exclusively from
- * {@link #random()} -- or, when {@link #perPathRandoms()} is present, from
- * {@link #randomForPath(int)} per simulated path -- so that equal seeds
- * reproduce equal forecasts independently of path execution order.
+ * 模拟引擎会验证稳定性，整理历史对数收益率窗口，并在调用方法之前确定性地初始化随机生成器。 实现方式必须完全从 {@link #random()}
+ * 中获取所有随机性——或者，在 {@link #perPathRandoms()} 存在的情况下，从 {@link #randomForPath(int)}
+ * 中通过模拟路径获取随机性——这样，相同的种子就能产生相同的预测结果，而无需考虑路径执行顺序。
  *
- * @param index                decision bar index of the forecast
- * @param horizon              positive forecast horizon in bars
- * @param iterationCount       exact number of terminal samples the method must
- *                             return
- * @param historicalLogReturns finite log-return window ending at {@code index};
- *                             size equals the configured lookback bar count
- * @param moments              stable canonical log-return moments at
- *                             {@code index}
- * @param random               deterministic seeded random generator
- * @param numFactory           number factory of the underlying bar series
- * @param perPathRandoms       optional engine-provided factory of independent
- *                             per-path streams; {@code null} selects the shared
- *                             sequential stream in {@code random}
+ * @param index                预测的决策 K 线索引
+ * @param horizon              在 K 线中的正面预测范围
+ * @param iterationCount       该方法必须返回的终端样本的确切数量
+ * @param historicalLogReturns 有限的对数收益率窗口以 {@code index} 结束； 大小等于配置的回顾周期条数
+ * @param moments              在 {@code index} 处的稳定规范对数收益率统计矩
+ * @param random               确定性种子随机生成器
+ * @param numFactory           底层 K 线序列的数值工厂
+ * @param perPathRandoms       可选的引擎提供的、用于独立路径流的工厂；{@code null} 选择
+ *                             {@code random} 中的共享顺序流
  * @since 0.24.2
  */
 public record MonteCarloContext(int index, int horizon, int iterationCount, List<Num> historicalLogReturns,
@@ -44,8 +37,7 @@ public record MonteCarloContext(int index, int horizon, int iterationCount, List
         IntFunction<RandomGenerator> perPathRandoms) {
 
     /**
-     * Validates a context. The eight-component form carrying {@code perPathRandoms}
-     * is canonical since 0.27.1.
+     * 验证上下文。携带 {@code perPathRandoms} 的八组件形式在 0.27.1 版本中属于规范形式。
      *
      * @since 0.27.1
      */
@@ -63,18 +55,15 @@ public record MonteCarloContext(int index, int horizon, int iterationCount, List
     }
 
     /**
-     * Creates a context without per-path streams: the method draws all randomness
-     * sequentially from {@code random}.
+     * 创建一个不依赖于每条路径流的上下文：该方法从 {@code random} 依次抽取所有随机性。
      *
-     * @param index                decision bar index of the forecast
-     * @param horizon              positive forecast horizon in bars
-     * @param iterationCount       exact number of terminal samples the method must
-     *                             return
-     * @param historicalLogReturns finite log-return window ending at {@code index}
-     * @param moments              stable canonical log-return moments at
-     *                             {@code index}
-     * @param random               deterministic seeded random generator
-     * @param numFactory           number factory of the underlying bar series
+     * @param index                预测的决策 K 线索引
+     * @param horizon              在 K 线中的正面预测范围
+     * @param iterationCount       该方法必须返回的终端样本的确切数量
+     * @param historicalLogReturns 以 {@code index} 结束的有限对数收益率窗口。
+     * @param moments              在 {@code index} 处的稳定规范对数收益率统计矩
+     * @param random               确定性种子随机生成器
+     * @param numFactory           底层 K 线序列的数值工厂
      * @since 0.24.2
      */
     public MonteCarloContext(int index, int horizon, int iterationCount, List<Num> historicalLogReturns,
@@ -83,10 +72,9 @@ public record MonteCarloContext(int index, int horizon, int iterationCount, List
     }
 
     /**
-     * Returns the engine-provided factory of independent per-path random streams.
+     * 返回引擎提供的、独立的每条路径随机流生成器。
      *
-     * @return the per-path stream factory, or {@code null} when methods use the
-     *         shared sequential stream
+     * @return 路径流工厂，或 {@code null}，当方法使用共享的序列流时。
      * @since 0.27.1
      */
     public IntFunction<RandomGenerator> perPathRandoms() {
@@ -94,14 +82,11 @@ public record MonteCarloContext(int index, int horizon, int iterationCount, List
     }
 
     /**
-     * Returns the random generator a method must consume for simulated path
-     * {@code pathIndex}: an independent engine-seeded stream when per-path streams
-     * are present, otherwise the shared sequential stream. Drawing each path's
-     * randomness exclusively from this accessor keeps forecasts reproducible
-     * regardless of path execution order.
+     * 返回模拟路径时，随机生成器a
+     * 方法必须使用的对象：{@code pathIndex}。如果存在每条路径的流，则使用独立的种子流；如果不存在，则使用共享的连续流。通过此访问器单独获取每条路径的随机性，可以确保在任何路径执行顺序下，预测结果都具有可重复性。
      *
-     * @param pathIndex zero-based index of the simulated path
-     * @return the deterministic random generator for that path
+     * @param pathIndex 模拟路径的零基索引。
+     * @return 该路径的确定性随机生成器
      * @since 0.27.1
      */
     public RandomGenerator randomForPath(int pathIndex) {
@@ -109,10 +94,9 @@ public record MonteCarloContext(int index, int horizon, int iterationCount, List
     }
 
     /**
-     * Returns the engine-owned lookback log-return window handed to the method for
-     * this invocation.
+     * 返回本次调用时引擎传给该方法的对数收益率回溯窗口。
      *
-     * @return the engine-owned historical log-return window, read-only by contract
+     * @return 引擎持有的历史对数收益率窗口，调用方只能读取
      * @since 0.24.2
      */
     @Override

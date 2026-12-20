@@ -9,16 +9,15 @@ import org.ta4j.core.indicators.helpers.LowestValueIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Shared base for confirmation-based fractal indicators.
+ * 基于确认模式的分形指标具有共享的基础。
  * <p>
- * Concrete implementations provide only the directional comparison semantics
- * ({@link FractalDetectionHelper.Direction#HIGH} or
- * {@link FractalDetectionHelper.Direction#LOW}); this base class centralizes:
+ * 具体实现仅提供了方向性比较语义（{@link FractalDetectionHelper.Direction#HIGH} 或
+ * {@link FractalDetectionHelper.Direction#LOW}）；这个基类将以下内容进行了集中处理：
  * <ul>
- * <li>window validation</li>
- * <li>warm-up/unstable-bar handling</li>
- * <li>confirmation-bar evaluation (without look-ahead bias)</li>
- * <li>pivot-index mapping via {@link #getConfirmedFractalIndex(int)}</li>
+ * <li>窗口验证</li>
+ * <li>预热/不稳定 K 线处理</li>
+ * <li>确认-K 线评估（无提前查看偏差）</li>
+ * <li>通过 {@link #getConfirmedFractalIndex(int)} 进行枢轴索引映射</li>
  * </ul>
  */
 abstract class AbstractFractalConfirmationIndicator extends CachedIndicator<Boolean> {
@@ -30,14 +29,14 @@ abstract class AbstractFractalConfirmationIndicator extends CachedIndicator<Bool
     private transient volatile Windows windows;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator     source price indicator
-     * @param precedingBars bars that must be dominated before the pivot
-     * @param followingBars bars that must be dominated after the pivot
-     * @throws IllegalArgumentException if {@code indicator} is {@code null},
-     *                                  {@code precedingBars < 1}, or
-     *                                  {@code followingBars < 1}
+     * @param indicator     源价格指标
+     * @param precedingBars 在转折点之前必须被主导的 K 线
+     * @param followingBars 在转折点之后必须占优的 K 线。
+     * @throws IllegalArgumentException 如果 {@code indicator} 等于
+     *                                  {@code null}、{@code precedingBars < 1} 或
+     *                                  {@code followingBars < 1}，
      */
     protected AbstractFractalConfirmationIndicator(Indicator<Num> indicator, int precedingBars, int followingBars) {
         this(validatedConfig(indicator, precedingBars, followingBars));
@@ -129,18 +128,17 @@ abstract class AbstractFractalConfirmationIndicator extends CachedIndicator<Bool
     }
 
     /**
-     * Returns the pivot index confirmed at {@code index}.
+     * 返回在 {@code index} 处确认的枢轴索引。
      *
-     * @param index current bar index
-     * @return confirmed fractal pivot index, or {@code -1} when no confirmation
-     *         occurs at {@code index}
+     * @param index 当前 K 线索引
+     * @return 确认的分裂点枢轴点指数，或在 {@code index} 处没有确认出现时，称为 {@code -1}
      */
     public int getConfirmedFractalIndex(int index) {
         return Boolean.TRUE.equals(getValue(index)) ? index - followingBars : -1;
     }
 
     /**
-     * @return source indicator used for fractal comparisons
+     * @return 用于分形比较的源指标
      */
     public Indicator<Num> getPriceIndicator() {
         return indicator;
@@ -152,9 +150,9 @@ abstract class AbstractFractalConfirmationIndicator extends CachedIndicator<Bool
     }
 
     /**
-     * Returns the directional dominance rule used for confirmation.
+     * 返回用于确认的方向性支配规则。
      *
-     * @return fractal direction
+     * @return 分形方向
      */
     protected abstract FractalDetectionHelper.Direction direction();
 

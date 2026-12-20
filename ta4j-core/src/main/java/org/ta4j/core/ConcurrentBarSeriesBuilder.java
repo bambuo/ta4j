@@ -11,7 +11,7 @@ import org.ta4j.core.num.DecimalNumFactory;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Builder for {@link ConcurrentBarSeries} instances.
+ * {@link ConcurrentBarSeries} 实例的构建器。
  *
  * @since 0.22.2
  */
@@ -28,7 +28,7 @@ public class ConcurrentBarSeriesBuilder implements BarSeriesBuilder {
     private BarBuilderFactory barBuilderFactory = new TimeBarBuilderFactory(true);
 
     /**
-     * Creates a builder for {@link ConcurrentBarSeries}.
+     * 为 {@link ConcurrentBarSeries} 创建构建器。
      *
      * @since 0.22.2
      */
@@ -48,8 +48,7 @@ public class ConcurrentBarSeriesBuilder implements BarSeriesBuilder {
      * {@inheritDoc}
      *
      * @since 0.22.2
-     * @throws ArithmeticException if the configured begin index and bars would
-     *                             exceed {@link Integer#MAX_VALUE}
+     * @throws ArithmeticException 如果配置的开始索引和 K 线超过 {@link Integer#MAX_VALUE}
      */
     @Override
     public ConcurrentBarSeries build() {
@@ -59,8 +58,7 @@ public class ConcurrentBarSeriesBuilder implements BarSeriesBuilder {
             beginIndex = this.beginIndex;
             endIndex = Math.addExact(beginIndex, bars.size() - 1);
         }
-        // If maxBarCount is configured, the series must be unconstrained to allow
-        // removals.
+        // 如果配置了 maxBarCount，则系列必须不受限制，以便进行删除操作。
         boolean effectiveConstrained = !maxBarCountConfigured;
         var series = new ConcurrentBarSeries(name == null ? UNNAMED_SERIES_NAME : name, bars, beginIndex, endIndex,
                 beginIndex < 0 ? 0 : beginIndex, effectiveConstrained, numFactory, barBuilderFactory);
@@ -72,7 +70,7 @@ public class ConcurrentBarSeriesBuilder implements BarSeriesBuilder {
     }
 
     /**
-     * @param numFactory {@link NumFactory} to back the series
+     * @param numFactory {@link NumFactory} 用于支持该系列
      * @return {@code this}
      *
      * @since 0.22.2
@@ -83,7 +81,7 @@ public class ConcurrentBarSeriesBuilder implements BarSeriesBuilder {
     }
 
     /**
-     * @param name name of the series
+     * @param name 系列名称
      * @return {@code this}
      *
      * @since 0.22.2
@@ -94,7 +92,7 @@ public class ConcurrentBarSeriesBuilder implements BarSeriesBuilder {
     }
 
     /**
-     * @param bars initial bars for the series
+     * @param bars 该系列的初始 K 线
      * @return {@code this}
      *
      * @since 0.22.2
@@ -105,9 +103,9 @@ public class ConcurrentBarSeriesBuilder implements BarSeriesBuilder {
     }
 
     /**
-     * Sets the absolute index assigned to the first supplied bar.
+     * 设置传入的第一根 K 线所对应的绝对索引。
      *
-     * @param beginIndex non-negative first bar index
+     * @param beginIndex 非负第一根 K 线索引
      * @return {@code this}
      * @since 0.22.9
      */
@@ -120,8 +118,7 @@ public class ConcurrentBarSeriesBuilder implements BarSeriesBuilder {
     }
 
     /**
-     * @param maxBarCount maximum retained bars (also opts the series into
-     *                    pruning/unconstrained mode)
+     * @param maxBarCount 最大保留 K 线（也可将系列选项设置为修剪/无限制模式）
      * @return {@code this}
      *
      * @since 0.22.2
@@ -133,7 +130,7 @@ public class ConcurrentBarSeriesBuilder implements BarSeriesBuilder {
     }
 
     /**
-     * @param barBuilderFactory builder factory for bars
+     * @param barBuilderFactory K 线的构建器工厂。
      * @return {@code this}
      *
      * @since 0.22.2

@@ -6,20 +6,20 @@ package org.ta4j.core.analysis;
 import org.ta4j.core.BarSeries;
 
 /**
- * Selects a series window or transformed series for one-shot analysis.
+ * 选择用于一次性分析的序列窗口或转换后的序列。
  *
- * @param <C> selector context type (for example degree, timeframe, or offset)
+ * @param <C> 选择器上下文类型（例如：度数、时间周期或偏移量）
  * @since 0.22.4
  */
 @FunctionalInterface
 public interface SeriesSelector<C> {
 
     /**
-     * Selects the series to analyze for the supplied context.
+     * 选择用于分析的系列，以提供的上下文为准。
      *
-     * @param series  root input series
-     * @param context caller-provided selector context
-     * @return selected series (may be a subseries or transformed series)
+     * @param series  根输入序列
+     * @param context 调用者提供的选择器上下文
+     * @return 选定的系列（可能是子系列或转换后的系列）
      * @since 0.22.4
      */
     BarSeries select(BarSeries series, C context);

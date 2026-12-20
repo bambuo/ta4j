@@ -6,9 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# Windows PowerShell 5.1 turns redirected native stderr into error records, which
-# "Stop" makes fatal (java -version always writes to stderr). Run native tools
-# with a local "Continue" preference and keep their output as plain strings.
+# Windows PowerShell 5.1 将原生错误日志重定向到错误记录中，而“Stop”操作会导致这些错误日志被标记为致命错误（java -version 操作总是会写入错误日志）。使用本地“Continue”选项运行原生工具，并将它们的输出保留为普通字符串。
 function Invoke-Native {
     param([scriptblock]$Command)
     $ErrorActionPreference = "Continue"
@@ -79,8 +77,7 @@ foreach ($workload in $workloads) {
             "-Dta4j.cuda.benchmark.repetitions=3", "test"
         )
         $mavenWrapper = Join-Path $root "mvnw.cmd"
-        # Maven resolves the reactor from the working directory, so run it from the
-        # repository root even when the caller passes -RepoRoot from elsewhere.
+        # Maven 是从工作目录中解析 reactor 的，因此即使调用者从其他地方传递了 -RepoRoot，也仍然需要从仓库根目录运行它。
         Push-Location $root
         try {
             $lines = Invoke-Native { & $mavenWrapper @arguments }

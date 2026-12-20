@@ -2,35 +2,24 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Causal L2 observations on an explicitly selected bar timeline. The frozen
- * {@link org.ta4j.core.indicators.orderbook.OrderBookIndicator} selects by
- * availability time, not exchange time or event index. Equal timestamps retain
- * input order; decreasing availability is rejected rather than silently sorted.
- * Its inclusive freshness limit permits zero only for exact boundary matches.
- * Fresh gap markers remain observable until a later synchronized observation.
+ * 在明确选定的 K 线时间轴上进行因果L2 观测。冻结的
+ * {@link org.ta4j.core.indicators.orderbook.OrderBookIndicator}
+ * 根据可用时间进行选择，而非交易所时间或事件索引。相同的时间戳保持输入顺序；递减的可用时间会被拒绝，而不是被静默排序。
+ * 其包含的新鲜度限制仅适用于精确的边界匹配情况，此时才允许为零。 新鲜的缺口标记在后续同步观察之前仍然可见。
  *
  * <p>
- * Metric leaves read one observation per call and preserve the owning numeric
- * factory. Missing, stale or unusable observations produce NaN, not zero or
- * neutral liquidity. Spread and midpoint use quoted price units; depth uses the
- * book's declared quantity unit; imbalance is dimensionless, not a probability.
- * Unknown tail liquidity is never extrapolated. Custom sources must preserve
- * immutable, causal historical-index meaning and enforce freshness themselves.
+ * 指标记录每次调用时的一条观测数据，并保留所属的数值工厂。缺失、过时或无法使用的观测数据会产生
+ * NaN，而不是零或中性的流动性。价差和中点使用报价单位；深度使用书籍声明的数量单位；不平衡是无量纲的，而不是一个概率。 未知的尾部流动性 never
+ * 被外推。自定义来源必须保持不可变、因果的历史索引含义，并自行确保新鲜度。
  *
  * <p>
- * Input storage is O(observations times retained depth), with immutable
- * {@link org.ta4j.core.BaseOrderBook} reuse. As-of lookup is O(log
- * observations), and depth metrics scan the requested known levels. Callers
- * control sampling; there is no mutable live-history adapter. External
- * histories cannot be rebound by configuration descriptor, JSON or expression
- * reconstruction. Unsupported serialization fails explicitly; ordinary
- * rule-copy fallback preserves the original book-bound rule instead of dropping
- * its dataset.
+ * 输入存储为O（观测次数乘以保留深度），具有不可更改的 {@link org.ta4j.core.BaseOrderBook} 重用特性。
+ * “查找”操作的时间复杂度为O(log 观测值)，而“深度指标”则会扫描所要求的已知层级。
+ * 调用者控制采样过程；不存在可修改的实时历史适配器外部历史数据无法通过配置描述符、JSON 格式或表达式重构来恢复。
+ * 不支持的序列化失败会被明确显示；普通的规则复制回退方式会保留原始的书籍绑定规则，而不是丢弃其数据集。
  *
  * <p>
- * Bar-close signals are not earlier fills or guaranteed best-quote fills. Use
- * an explicitly chosen execution model; these indicators do not simulate book
- * walking, queues, partial fills, slippage or latency.
+ * 收盘信号并不等同于提前成交或保证最佳报价成交。应使用明确选定的执行模型；这些指标无法模拟簿记操作、排队、部分成交、滑点或延迟现象。
  *
  * @since 0.28.1
  */

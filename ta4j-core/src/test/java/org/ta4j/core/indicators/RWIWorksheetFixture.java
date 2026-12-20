@@ -22,12 +22,9 @@ import org.ta4j.core.mocks.MockBarSeriesBuilder;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Loads the Excel-compatible TSV once for both RWI tests. For each lookback n,
- * ATR starts with the true range at bar n after warm-up, then follows
- * {@code previousATR + (trueRange - previousATR) / n}. The RWI columns select
- * the maximum of the n=2 and n=3 values. The expected columns were calculated
- * independently and rounded to 12 decimal places; the tests compare both the
- * formulas and indicators to those values.
+ * 为两个 RWI 测试分别加载一个与 Excel 兼容的 TSV 文件。 对于每个回溯期n，ATR 从预热后的第n 根 K 线的真实波幅开始计算，然后按照
+ * {@code previousATR + (trueRange - previousATR) / n} 进行后续计算。 RWI 列选择了n=2 和n=3
+ * 值中的最大值。 预期的列是独立计算出来的，并保留到 12 位小数；测试将公式和指标与这些数值进行比较。
  */
 final class RWIWorksheetFixture {
 
@@ -65,7 +62,7 @@ final class RWIWorksheetFixture {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(input, StandardCharsets.UTF_8));
                 HSSFWorkbook workbook = new HSSFWorkbook()) {
             Sheet sheet = workbook.createSheet("RWI");
-            reader.readLine(); // The first line is the spreadsheet header (row 1).
+            reader.readLine(); // 第一行是电子表格的标题（第 1 行）。
             String line;
             int rowIndex = 1;
             while ((line = reader.readLine()) != null) {

@@ -15,37 +15,29 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Runs Wyckoff cycle one-shot analysis across one or more degrees or
- * configurations.
+ * Runs Wyckoff 周期一次性分析，可以应用于一个或多个级别或配置。
  *
  * <p>
- * This is the analysis entry point for workflows where you want a complete
- * snapshot (phase transitions and the latest inferred state) rather than
- * per-bar indicator outputs.
+ * 这是用于工作流的分析入口点，在这里您希望获得完整的快照（相位转换以及最新的推断状态），而不是每 K 线一个指标的输出。
  *
  * <p>
- * For indicator-style access (rules/strategies and chart overlays), use
- * {@link WyckoffCycleFacade}.
+ * 如需以指标形式查看（规则/策略和图表叠加），请使用 {@link WyckoffCycleFacade}。
  *
- * <h2>Degrees</h2>
+ * <h2>度</h2>度
  * <p>
- * Unlike Elliott Wave, this package does not define a canonical degree enum.
- * This analysis treats "degrees" as configuration offsets from the base
- * configuration: higher degree offsets typically use coarser swing detection
- * and longer volume windows; lower degree offsets typically use finer swing
- * detection and shorter windows.
+ * 与艾略特波浪不同，此包未定义规范的枚举级别。
+ * 该分析将“度数”视为与基础配置相比的配置偏移量：较高度的偏移通常采用更粗糙的波段检测方式和更长的成交量窗口；较低度的偏移通常采用更精细的波段检测方式和更短的窗口。
  *
  * <p>
- * The default {@link DegreeConfigurationProvider} applies a small, linear
- * scaling based on the degree offset. For full control, provide a custom
- * configuration provider via {@link Builder#configurationProvider}.
+ * 默认的 {@link DegreeConfigurationProvider} 基于度偏移应用了一个小的线性缩放。为了获得完全控制，可以通过
+ * {@link Builder#configurationProvider} 提供一个自定义配置提供者。
  *
  * @since 0.22.4
  */
 public final class WyckoffCycleAnalysisRunner {
 
     /**
-     * Produces degree-specific configurations from a base configuration.
+     * 从基础配置生成特定程度的配置。
      *
      * @since 0.22.4
      */
@@ -53,13 +45,12 @@ public final class WyckoffCycleAnalysisRunner {
     public interface DegreeConfigurationProvider {
 
         /**
-         * Returns the configuration to use for {@code degreeOffset}.
+         * 返回用于 {@code degreeOffset} 的配置
          *
-         * @param series            series selected for this degree offset
-         * @param degreeOffset      degree offset (base is {@code 0})
-         * @param baseConfiguration base configuration normalized to the series
-         *                          {@link NumFactory}
-         * @return configuration for the degree offset
+         * @param series            本次筛选出的序列
+         * @param degreeOffset      度数偏移（基数为 {@code 0}）
+         * @param baseConfiguration 标准化为系列 {@link NumFactory} 的基础配置
+         * @return 度数偏移配置
          * @since 0.22.4
          */
         WyckoffCycleAnalysisResult.DegreeConfiguration configurationFor(BarSeries series, int degreeOffset,
@@ -94,7 +85,7 @@ public final class WyckoffCycleAnalysisRunner {
     private final Number dryUpThreshold;
 
     /**
-     * Creates a new WyckoffCycleAnalysisRunner instance.
+     * 创建一个新的 WyckoffCycleAnalysisRunner 实例。
      */
     private WyckoffCycleAnalysisRunner(final Builder builder) {
         this.baseDegreeOffset = 0;
@@ -117,9 +108,9 @@ public final class WyckoffCycleAnalysisRunner {
     }
 
     /**
-     * Creates a new builder.
+     * 创建一个新的构建器
      *
-     * @return builder
+     * @return 构建器
      * @since 0.22.4
      */
     public static Builder builder() {
@@ -127,15 +118,14 @@ public final class WyckoffCycleAnalysisRunner {
     }
 
     /**
-     * Runs analysis on the supplied series.
+     * 对提供的序列进行运行分析。
      *
      * <p>
-     * The result always contains the base-degree analysis. If
-     * {@link Builder#higherDegrees(int)} or {@link Builder#lowerDegrees(int)} are
-     * configured to positive values, supporting degree analyses are included.
+     * 结果始终包含基础度分析。如果 {@link Builder#higherDegrees(int)} 或
+     * {@link Builder#lowerDegrees(int)} 被配置为正值，则包含支持度分析。
      *
-     * @param series root series
-     * @return analysis result
+     * @param series 根序列
+     * @return 分析结果
      * @since 0.22.4
      */
     public WyckoffCycleAnalysisResult analyze(final BarSeries series) {
@@ -234,7 +224,7 @@ public final class WyckoffCycleAnalysisRunner {
     }
 
     /**
-     * Implements base configuration.
+     * 实现基础配置。
      */
     private WyckoffCycleAnalysisResult.DegreeConfiguration baseConfiguration(BarSeries series) {
         final NumFactory numFactory = series.numFactory();
@@ -244,7 +234,7 @@ public final class WyckoffCycleAnalysisRunner {
     }
 
     /**
-     * Implements safe bar duration.
+     * 实现安全的 K 线持续时间。
      */
     private static Duration safeBarDuration(BarSeries series) {
         Duration duration = series.getFirstBar().getTimePeriod();
@@ -252,7 +242,7 @@ public final class WyckoffCycleAnalysisRunner {
     }
 
     /**
-     * Implements degree offsets to analyze.
+     * 实现了级别偏移以进行分析
      */
     private static List<Integer> degreeOffsetsToAnalyze(final int higher, final int lower) {
         final int safeHigher = Math.max(0, higher);
@@ -270,7 +260,7 @@ public final class WyckoffCycleAnalysisRunner {
     }
 
     /**
-     * Builds the default series selector.
+     * 构建默认的序列选择器。
      */
     private static SeriesSelector<Integer> defaultSeriesSelector() {
         return (series, degreeOffset) -> {
@@ -283,7 +273,7 @@ public final class WyckoffCycleAnalysisRunner {
     }
 
     /**
-     * Builds the default degree configuration provider.
+     * 构建默认的度配置提供程序。
      */
     private static DegreeConfigurationProvider defaultDegreeConfigurationProvider() {
         return (series, degreeOffset, baseConfiguration) -> {
@@ -308,7 +298,7 @@ public final class WyckoffCycleAnalysisRunner {
     }
 
     /**
-     * Builder for {@link WyckoffCycleAnalysisRunner}.
+     * {@link WyckoffCycleAnalysisRunner} 的构建器
      *
      * @since 0.22.4
      */
@@ -331,16 +321,16 @@ public final class WyckoffCycleAnalysisRunner {
         private Number dryUpThreshold = DEFAULT_DRY_UP_THRESHOLD;
 
         /**
-         * Implements builder.
+         * 实现了构建器。
          */
         private Builder() {
         }
 
         /**
-         * Sets how many higher degree offsets should be analyzed.
+         * 设置应分析多少高阶偏移量。
          *
-         * @param higherDegrees number of higher degree offsets
-         * @return builder
+         * @param higherDegrees 更高阶偏移的数量
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder higherDegrees(int higherDegrees) {
@@ -349,10 +339,10 @@ public final class WyckoffCycleAnalysisRunner {
         }
 
         /**
-         * Sets how many lower degree offsets should be analyzed.
+         * 设置应分析多少低阶偏移量。
          *
-         * @param lowerDegrees number of lower degree offsets
-         * @return builder
+         * @param lowerDegrees 较低度偏移的数量
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder lowerDegrees(int lowerDegrees) {
@@ -361,10 +351,10 @@ public final class WyckoffCycleAnalysisRunner {
         }
 
         /**
-         * Sets the series selector used to provide degree-specific series slices.
+         * 设置用于提供特定阶段数据切片的系列选择器。
          *
-         * @param seriesSelector series selector
-         * @return builder
+         * @param seriesSelector 系列选择器
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder seriesSelector(SeriesSelector<Integer> seriesSelector) {
@@ -373,11 +363,10 @@ public final class WyckoffCycleAnalysisRunner {
         }
 
         /**
-         * Sets the configuration provider used to derive degree-specific
-         * configurations.
+         * 设置用于推导特定度数的配置的配置提供程序。
          *
-         * @param configurationProvider configuration provider
-         * @return builder
+         * @param configurationProvider 配置提供程序
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder configurationProvider(DegreeConfigurationProvider configurationProvider) {
@@ -386,10 +375,10 @@ public final class WyckoffCycleAnalysisRunner {
         }
 
         /**
-         * Sets the analysis runner used to perform single-degree analysis.
+         * 设置用于执行单度分析的分析执行器。
          *
-         * @param analysisRunner analysis runner
-         * @return builder
+         * @param analysisRunner 分析执行器
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder analysisRunner(
@@ -399,13 +388,12 @@ public final class WyckoffCycleAnalysisRunner {
         }
 
         /**
-         * Sets swing-point configuration.
+         * 设置波段拐点配置。
          *
-         * @param precedingSwingBars bars preceding a swing point (must be {@code >= 1})
-         * @param followingSwingBars bars following a swing point (must be {@code >= 0})
-         * @param allowedEqualBars   number of equal bars allowed in swing detection
-         *                           (must be {@code >= 0})
-         * @return builder
+         * @param precedingSwingBars 在波段拐点之前的 K 线（必须是 {@code >= 1}）
+         * @param followingSwingBars 在 Swing 点之后的 K 线（必须是 {@code >= 0}）
+         * @param allowedEqualBars   在波段检测中允许出现的相等 K 线数量（必须为 {@code >= 0}）
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder withSwingConfiguration(int precedingSwingBars, int followingSwingBars, int allowedEqualBars) {
@@ -425,11 +413,11 @@ public final class WyckoffCycleAnalysisRunner {
         }
 
         /**
-         * Sets volume window lengths.
+         * 设置成交量窗口长度
          *
-         * @param shortWindow short volume SMA window (must be {@code >= 1})
-         * @param longWindow  long volume SMA window (must be {@code >= shortWindow})
-         * @return builder
+         * @param shortWindow 短期成交量 SMA 窗口（必须为 {@code >= 1}）
+         * @param longWindow  长期成交量 SMA 窗口（必须大于等于 {@code >= shortWindow}）
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder withVolumeWindows(int shortWindow, int longWindow) {
@@ -445,13 +433,11 @@ public final class WyckoffCycleAnalysisRunner {
         }
 
         /**
-         * Sets breakout and retest tolerances.
+         * 设置突破和重新测试的容忍度
          *
-         * @param breakoutTolerance breakout tolerance applied to range bounds (must be
-         *                          finite and {@code >= 0})
-         * @param retestTolerance   retest tolerance applied to range bounds (must be be
-         *                          finite and {@code >= 0})
-         * @return builder
+         * @param breakoutTolerance 将突破容忍度应用于区间边界（必须是有限的，且 {@code >= 0}）
+         * @param retestTolerance   对区间边界应用的重新测试容忍度（必须是有限的，且不小于 {@code >= 0}）
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder withTolerances(Number breakoutTolerance, Number retestTolerance) {
@@ -471,13 +457,11 @@ public final class WyckoffCycleAnalysisRunner {
         }
 
         /**
-         * Sets volume climax and dry-up thresholds.
+         * 设置成交量高潮点和干涸阈值。
          *
-         * @param climaxThreshold ratio above which volume is treated as a climax (must
-         *                        be finite and {@code >= 0})
-         * @param dryUpThreshold  ratio below which volume is treated as drying up (must
-         *                        be finite and {@code >= 0})
-         * @return builder
+         * @param climaxThreshold 比率超过该数值时，成交量被视为阶段性高点（该数值必须为有限数值，且大于等于 {@code >= 0}）。
+         * @param dryUpThreshold  低于此比例的成交量被视为逐渐减少（该比例必须为有限数值，且不小于 {@code >= 0}）。
+         * @return 构建器
          * @since 0.22.4
          */
         public Builder withVolumeThresholds(Number climaxThreshold, Number dryUpThreshold) {
@@ -497,9 +481,9 @@ public final class WyckoffCycleAnalysisRunner {
         }
 
         /**
-         * Builds the configured analysis orchestrator.
+         * 构建配置好的分析编排器。
          *
-         * @return analysis instance
+         * @return 分析实例
          * @since 0.22.4
          */
         public WyckoffCycleAnalysisRunner build() {

@@ -12,7 +12,7 @@ import org.ta4j.core.indicators.numeric.NumericIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Shared causal prominence detection for recent swing highs and lows.
+ * 检测近期波动高峰和低点的共同因果显著性。
  */
 abstract class AbstractRecentProminenceSwingIndicator extends AbstractRecentSwingIndicator {
 

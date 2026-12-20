@@ -6,16 +6,11 @@ package org.ta4j.core.indicators.zigzag;
 import org.ta4j.core.num.Num;
 
 /**
- * Immutable state object representing the current state of a ZigZag pattern at
- * a given bar index.
+ * 不可变状态对象，表示在给定 K 线索引时 ZigZag 模式的当前状态。
  * <p>
- * This class encapsulates all the information needed to track the ZigZag
- * pattern's progress, including the most recently confirmed swing high and low,
- * the current trend direction, and the current extreme point being tracked.
+ * 这个类封装了追踪 ZigZag 模式进展所需的所有信息，包括最近确认的波动最高点和最低点、当前趋势方向，以及正在追踪的当前极端点。
  * <p>
- * The state is updated by {@link ZigZagStateIndicator} as it processes each bar
- * in the series, tracking price movements and confirming swing points when
- * reversals exceed the specified threshold.
+ * 状态由 {@link ZigZagStateIndicator} 在处理系列中的每根 K 线时更新，跟踪价格走势并在反转超过指定阈值时确认转折点。
  *
  * @see ZigZagStateIndicator
  * @since 0.20
@@ -40,25 +35,15 @@ public final class ZigZagState {
     private final Num initialLowReversalAmount;
 
     /**
-     * Constructs a new ZigZagState.
+     * 构建一个新的 ZigZagState。
      *
-     * @param lastHighIndex    the bar index of the most recently confirmed swing
-     *                         high, or {@code -1} if no swing high has been
-     *                         confirmed yet
-     * @param lastHighPrice    the price value at the most recently confirmed swing
-     *                         high, or {@code null} if no swing high has been
-     *                         confirmed yet
-     * @param lastLowIndex     the bar index of the most recently confirmed swing
-     *                         low, or {@code -1} if no swing low has been confirmed
-     *                         yet
-     * @param lastLowPrice     the price value at the most recently confirmed swing
-     *                         low, or {@code null} if no swing low has been
-     *                         confirmed yet
-     * @param trend            the current trend direction being tracked
-     * @param lastExtremeIndex the bar index of the current extreme point (the
-     *                         highest point in an up-trend or lowest point in a
-     *                         down-trend) that may become a confirmed swing point
-     * @param lastExtremePrice the price value at the current extreme point
+     * @param lastHighIndex    最近一次确认的高点对应的 K 线指标索引，如果尚未确认高点，则使用 {@code -1}
+     * @param lastHighPrice    最近一次确认的高点价格，如果尚未确认高点，则记为 {@code null}
+     * @param lastLowIndex     最近确认的最低点所对应的 K 线索引，如果尚未确认最低点，则使用 {@code -1}
+     * @param lastLowPrice     最近一次确认的最低价，如果尚未确认最低价，则记为 {@code null}
+     * @param trend            正在追踪的当前趋势方向
+     * @param lastExtremeIndex 当前极端点（即上升趋势中的最高点或下降趋势中的最低点）的 K 线指标，该点可能成为确认的转折点
+     * @param lastExtremePrice 当前极端点的价格值
      */
     public ZigZagState(int lastHighIndex, Num lastHighPrice, int lastLowIndex, Num lastLowPrice, ZigZagTrend trend,
             int lastExtremeIndex, Num lastExtremePrice) {
@@ -87,93 +72,80 @@ public final class ZigZagState {
     }
 
     /**
-     * Returns the bar index of the most recently confirmed swing high.
+     * 返回最近一次确认波段高点的 K 线索引。
      *
-     * @return the bar index of the most recently confirmed swing high, or
-     *         {@code -1} if no swing high has been confirmed yet
+     * @return 最近一次确认的高点对应的 K 线指标索引，如果尚未确认高点，则使用 {@code -1}
      */
     public int getLastHighIndex() {
         return lastHighIndex;
     }
 
     /**
-     * Returns the price value at the most recently confirmed swing high.
+     * 返回最近确认的高点时的价格值。
      *
-     * @return the price value at the most recently confirmed swing high, or
-     *         {@code null} if no swing high has been confirmed yet
+     * @return 最近一次确认的高点价格，如果尚未确认高点，则记为 {@code null}
      */
     public Num getLastHighPrice() {
         return lastHighPrice;
     }
 
     /**
-     * Returns the bar index of the most recently confirmed swing low.
+     * 返回最近一次确认的低点对应的 K 线索引。
      *
-     * @return the bar index of the most recently confirmed swing low, or {@code -1}
-     *         if no swing low has been confirmed yet
+     * @return 最近确认的最低点所对应的 K 线索引，如果尚未确认最低点，则使用 {@code -1}
      */
     public int getLastLowIndex() {
         return lastLowIndex;
     }
 
     /**
-     * Returns the price value at the most recently confirmed swing low.
+     * 返回最近确认过的 Swing-Low 的价格值。
      *
-     * @return the price value at the most recently confirmed swing low, or
-     *         {@code null} if no swing low has been confirmed yet
+     * @return 最近一次确认的最低价，如果尚未确认最低价，则记为 {@code null}
      */
     public Num getLastLowPrice() {
         return lastLowPrice;
     }
 
     /**
-     * Returns the current trend direction being tracked by the ZigZag algorithm.
+     * 返回 ZigZag 算法正在跟踪的当前趋势方向。
      *
-     * @return the current trend direction (UP, DOWN, or UNDEFINED)
+     * @return 当前趋势方向（上涨、下跌或未定义）
      */
     public ZigZagTrend getTrend() {
         return trend;
     }
 
     /**
-     * Returns the bar index of the current extreme point being tracked.
+     * 返回当前被追踪的极端点的 K 线索引。
      * <p>
-     * The extreme point is the highest point in an up-trend, the lowest point in a
-     * down-trend, or the most recently extended unambiguous candidate while the
-     * initial trend is undefined. This point may become a confirmed swing high or
-     * low if price reverses by at least the reversal threshold.
+     * 极端点是指上涨趋势中的最高点、下跌趋势中的最低点，或是最近新增的明确候选点，而初始趋势尚未确定。如果价格至少反转到反转阈值，该点可能会成为确认的波段高点或低点。
      *
-     * @return the bar index of the current extreme point
+     * @return 当前极端点的 K 线指标索引
      */
     public int getLastExtremeIndex() {
         return lastExtremeIndex;
     }
 
     /**
-     * Returns the price value at the current extreme point being tracked.
+     * 返回当前被追踪的极端点处的价格值。
      * <p>
-     * The extreme point is the highest point in an up-trend, the lowest point in a
-     * down-trend, or the most recently extended unambiguous candidate while the
-     * initial trend is undefined. This point may become a confirmed swing high or
-     * low if price reverses by at least the reversal threshold.
+     * 极端点是指上涨趋势中的最高点、下跌趋势中的最低点，或是最近新增的明确候选点，而初始趋势尚未确定。如果价格至少反转到反转阈值，该点可能会成为确认的波段高点或低点。
      *
-     * @return the price value at the current extreme point
+     * @return 当前极端点的价格值
      */
     public Num getLastExtremePrice() {
         return lastExtremePrice;
     }
 
     /**
-     * Returns the reversal amount pinned to the active extreme.
+     * 返回被锁定在活跃极端位置的逆转幅度。
      *
      * <p>
-     * A new leg resolves this value lazily on its next state evaluation. When the
-     * threshold source is still warming up at the extreme bar, the first later
-     * finite positive value is retained. This prevents a warm-up value from
-     * permanently blocking confirmation while keeping an established threshold
-     * stable for the life of the candidate.
+     * 在下一个状态评估中，新的分支会延迟地解析这个值。当阈值源在极端 K
+     * 线处仍在升温时，会保留第一个较晚的有限正值。这样可以防止升温值永久性地阻塞确认过程，同时使已确定的阈值在整个候选过程中保持稳定。
      *
-     * @return active reversal amount, or {@code null} until it is resolved
+     * @return 活跃反转金额，或 {@code null}，直至其明确。
      * @since 0.23.1
      */
     public Num getLastExtremeReversalAmount() {

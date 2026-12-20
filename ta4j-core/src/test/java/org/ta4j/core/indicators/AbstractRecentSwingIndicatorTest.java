@@ -69,7 +69,7 @@ public class AbstractRecentSwingIndicatorTest extends AbstractIndicatorTest<Indi
 
         assertThat(indicator.getSwingPointIndexesUpTo(2)).containsExactly(2);
         assertThat(indicator.getSwingPointIndexesUpTo(5)).containsExactly(2, 5);
-        // Only swing points at or before the requested index are returned
+        // 仅返回在请求索引或之前出现的波段拐点
         assertThat(indicator.getSwingPointIndexesUpTo(3)).containsExactly(2);
 
         assertThat(indicator.getLatestSwingIndex(4)).isEqualTo(2);
@@ -85,7 +85,7 @@ public class AbstractRecentSwingIndicatorTest extends AbstractIndicatorTest<Indi
 
         assertThat(indicator.getSwingPointIndexesUpTo(series.getEndIndex())).containsExactly(2, 5);
 
-        series.setMaximumBarCount(2); // beginIndex will advance to drop the swing at index 2
+        series.setMaximumBarCount(2); // beginIndex 将推进以在索引 2 处结束波动
         final int endIndexAfterPurge = series.getEndIndex();
         assertThat(indicator.getSwingPointIndexesUpTo(endIndexAfterPurge)).containsExactly(5);
         assertThat(indicator.getLatestSwingIndex(endIndexAfterPurge)).isEqualTo(5);
@@ -94,22 +94,22 @@ public class AbstractRecentSwingIndicatorTest extends AbstractIndicatorTest<Indi
 
     @Test
     public void shouldFilterSwingPointsByIndexParameter() {
-        // Test the specific regression: getSwingPointIndexesUpTo should filter by index
+        // 测试特定的回归：getSwingPointIndexesUpTo 应根据索引进行筛选
         final var series = seriesFromCloses(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
-        // Swing points at indices: 2, 5, 8
+        // 指数处的波段拐点：2、5、8
         final int[] latestSwingIndexes = { -1, -1, 2, 2, 2, 5, 5, 5, 8, 8 };
         final var indicator = new FixedSwingIndicator(new ClosePriceIndicator(series), latestSwingIndexes);
 
-        // First call with larger index - discovers all swings
+        // 首次调用时，索引较大 - 会发现所有波动
         assertThat(indicator.getSwingPointIndexesUpTo(9)).containsExactly(2, 5, 8);
 
-        // Call with smaller index - should only return swings up to that index
+        // 以较小的指数进行调用——应仅返回到该指数的上升波动
         assertThat(indicator.getSwingPointIndexesUpTo(4)).containsExactly(2);
         assertThat(indicator.getSwingPointIndexesUpTo(6)).containsExactly(2, 5);
         assertThat(indicator.getSwingPointIndexesUpTo(7)).containsExactly(2, 5);
         assertThat(indicator.getSwingPointIndexesUpTo(8)).containsExactly(2, 5, 8);
 
-        // Verify filtering works regardless of call order
+        // 无论执行什么指令，都需验证过滤功能是否正常工作
         assertThat(indicator.getSwingPointIndexesUpTo(3)).containsExactly(2);
         assertThat(indicator.getSwingPointIndexesUpTo(1)).isEmpty();
     }
@@ -133,7 +133,7 @@ public class AbstractRecentSwingIndicatorTest extends AbstractIndicatorTest<Indi
     @Test
     public void shouldBoundSwingsBetweenByConfirmationIndex() {
         final BarSeries series = seriesFromCloses(1, 2, 3, 4, 5, 6);
-        // The swing at index 1 is confirmed at index 3, the swing at 4 at index 5.
+        // 在指数 1 时出现的波动在指数 3 时得到确认，在指数 4 时出现的波动在指数 5 时得到确认。
         final int[] latestSwingIndexes = { -1, -1, -1, 1, 1, 4 };
         final var indicator = new FixedSwingIndicator(new ClosePriceIndicator(series), latestSwingIndexes);
 
@@ -192,7 +192,7 @@ public class AbstractRecentSwingIndicatorTest extends AbstractIndicatorTest<Indi
         final int[] latestSwingIndexes = { -1, -1, 2, 2, 2, 5, 5 };
         final var indicator = new FixedSwingIndicator(new ClosePriceIndicator(series), latestSwingIndexes);
 
-        // Test at exact swing point boundaries
+        // 在精确的波段拐点边界进行测试
         assertThat(indicator.getSwingPointIndexesUpTo(2)).containsExactly(2);
         assertThat(indicator.getSwingPointIndexesUpTo(3)).containsExactly(2);
         assertThat(indicator.getSwingPointIndexesUpTo(4)).containsExactly(2);
@@ -203,31 +203,30 @@ public class AbstractRecentSwingIndicatorTest extends AbstractIndicatorTest<Indi
     @Test
     public void shouldReturnEmptyListWhenNoSwingPointsUpToIndex() {
         final var series = seriesFromCloses(1, 2, 3, 4, 5, 6, 7);
-        // First swing point is at index 2
+        // 第一个波段拐点位于索引 2 处
         final int[] latestSwingIndexes = { -1, -1, 2, 2, 2, 5, 5 };
         final var indicator = new FixedSwingIndicator(new ClosePriceIndicator(series), latestSwingIndexes);
 
-        // Before any swing points are discovered
+        // 在发现任何波段拐点之前，
         assertThat(indicator.getSwingPointIndexesUpTo(0)).isEmpty();
         assertThat(indicator.getSwingPointIndexesUpTo(1)).isEmpty();
 
-        // After discovering swings, requesting before first swing should still return
-        // empty
-        indicator.getSwingPointIndexesUpTo(6); // Discover swings
+        // 在发现波段后，即使在第一次请求时仍然会返回空结果。
+        indicator.getSwingPointIndexesUpTo(6); // 发现波动
         assertThat(indicator.getSwingPointIndexesUpTo(1)).isEmpty();
     }
 
     @Test
     public void shouldFilterCorrectlyWithMultipleSwingPoints() {
         final var series = seriesFromCloses(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12);
-        // Swing points at indices: 1, 4, 7, 10
+        // 指数处的波段拐点：1、4、7、10
         final int[] latestSwingIndexes = { -1, 1, 1, 1, 4, 4, 4, 7, 7, 7, 10, 10 };
         final var indicator = new FixedSwingIndicator(new ClosePriceIndicator(series), latestSwingIndexes);
 
-        // Discover all swings first
+        // 先发现所有波动
         assertThat(indicator.getSwingPointIndexesUpTo(11)).containsExactly(1, 4, 7, 10);
 
-        // Test various filtering scenarios
+        // 测试各种过滤场景
         assertThat(indicator.getSwingPointIndexesUpTo(0)).isEmpty();
         assertThat(indicator.getSwingPointIndexesUpTo(1)).containsExactly(1);
         assertThat(indicator.getSwingPointIndexesUpTo(2)).containsExactly(1);
@@ -247,18 +246,18 @@ public class AbstractRecentSwingIndicatorTest extends AbstractIndicatorTest<Indi
         final int[] latestSwingIndexes = { -1, -1, 2, 2, 2, 5, 5, 5, 8 };
         final var indicator = new FixedSwingIndicator(new ClosePriceIndicator(series), latestSwingIndexes);
 
-        // Call in ascending order
+        // 按升序调用
         assertThat(indicator.getSwingPointIndexesUpTo(2)).containsExactly(2);
         assertThat(indicator.getSwingPointIndexesUpTo(5)).containsExactly(2, 5);
         assertThat(indicator.getSwingPointIndexesUpTo(8)).containsExactly(2, 5, 8);
 
-        // Create a new indicator and call in descending order
+        // 创建一个新的指标，并按降序调用
         final var indicator2 = new FixedSwingIndicator(new ClosePriceIndicator(series), latestSwingIndexes);
         assertThat(indicator2.getSwingPointIndexesUpTo(8)).containsExactly(2, 5, 8);
         assertThat(indicator2.getSwingPointIndexesUpTo(5)).containsExactly(2, 5);
         assertThat(indicator2.getSwingPointIndexesUpTo(2)).containsExactly(2);
 
-        // Create a new indicator and call in mixed order
+        // 创建一个新的指标，并以混合顺序调用
         final var indicator3 = new FixedSwingIndicator(new ClosePriceIndicator(series), latestSwingIndexes);
         assertThat(indicator3.getSwingPointIndexesUpTo(5)).containsExactly(2, 5);
         assertThat(indicator3.getSwingPointIndexesUpTo(2)).containsExactly(2);
@@ -317,7 +316,7 @@ public class AbstractRecentSwingIndicatorTest extends AbstractIndicatorTest<Indi
     @Test
     public void shouldRetainSwingsWhenDetectorReportsNegativeWithoutPurge() {
         final var series = seriesFromCloses(1, 2, 3, 4, 5, 6);
-        // Swings at 2 then 4; detector returns -1 at index 4 but should not clear
+        // 振幅在 2 然后 4 之间；检测器在索引 4 处返回-1，但不应清除
         final int[] latestSwingIndexes = { -1, -1, 2, 2, -1, 4 };
         final var indicator = new FixedSwingIndicator(new ClosePriceIndicator(series), latestSwingIndexes);
 
@@ -376,7 +375,7 @@ public class AbstractRecentSwingIndicatorTest extends AbstractIndicatorTest<Indi
         assertThat(series.getEndIndex()).isEqualTo(end);
         final RecentFractalSwingHighIndicator fresh = new RecentFractalSwingHighIndicator(series, 1);
         assertThat(fresh.getSwingPointIndexesUpTo(end)).containsExactly(2);
-        // Historical outer-cache hits must validate even before querying the tracker.
+        // 在查询追踪器之前，必须验证历史外部缓存的命中情况。
         assertThat(indicator.getValue(3)).isEqualByComparingTo(fresh.getValue(3));
         assertThat(indicator.getSwingPointIndexesUpTo(end)).isEqualTo(fresh.getSwingPointIndexesUpTo(end));
         assertThat(indicator.getLatestSwingIndex(end)).isEqualTo(fresh.getLatestSwingIndex(end));
@@ -492,7 +491,7 @@ public class AbstractRecentSwingIndicatorTest extends AbstractIndicatorTest<Indi
         assertThat(indicator.getValue(3)).isEqualByComparingTo(series.numFactory().numOf(10));
         series.afterTrackerValidation = () -> {
             series.getBar(2).addPrice(series.numFactory().numOf(20));
-            // Refresh the shared tracker after the outer query fetched its cached value.
+            // 在外层查询获取其缓存值后，刷新共享跟踪器。
             assertThat(indicator.getValue(3)).isEqualByComparingTo(series.numFactory().numOf(20));
         };
         final Num value = indicator.getValue(3);

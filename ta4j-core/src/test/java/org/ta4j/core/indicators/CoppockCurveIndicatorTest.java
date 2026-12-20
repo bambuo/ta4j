@@ -26,7 +26,7 @@ public class CoppockCurveIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
     @Test
     public void coppockCurveWithRoc14Roc11Wma10() {
-        // Example from
+        // 示例来源
         // http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:coppock_curve
         var data = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(872.81, 919.14, 919.32, 987.48, 1020.62, 1057.08, 1036.19, 1095.63, 1115.1, 1073.87, 1104.49,

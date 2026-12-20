@@ -38,7 +38,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Regression tests for {@link KlingerVolumeOscillatorIndicator}.
+ * {@link KlingerVolumeOscillatorIndicator} 的回归测试。
  */
 public class KlingerVolumeOscillatorIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> {
 
@@ -84,8 +84,8 @@ public class KlingerVolumeOscillatorIndicatorTest extends AbstractIndicatorTest<
 
     @Test
     public void matchesSpreadsheetReferenceValuesWithDefaultScaleAcrossScenarios() {
-        // Spreadsheet references were generated with Klinger VF, EMA(3), EMA(5),
-        // and KVO = EMA(3) - EMA(5).
+        // 电子表格引用是通过 Klinger VF、EMA(3)、EMA(5)生成的。
+        // 以及 KVO = EMA(3) - EMA(5)。
         assertScenarioMatches(bullish(numFactory), BULLISH_EXPECTED);
         assertScenarioMatches(bearish(numFactory), BEARISH_EXPECTED);
         assertScenarioMatches(sideways(numFactory), SIDEWAYS_EXPECTED);
@@ -93,8 +93,7 @@ public class KlingerVolumeOscillatorIndicatorTest extends AbstractIndicatorTest<
 
     @Test
     public void matchesSpreadsheetReferenceValuesWithCustomScaleAcrossScenarios() {
-        // Spreadsheet references were generated using the same input bars and periods,
-        // with Klinger VF scale multiplier set to 250.
+        // 电子表格的引用数据是使用相同的输入数据和周期生成的，Klinger VF 比例乘数被设定为 250。
         assertScenarioMatches(bullish(numFactory), BULLISH_250X_EXPECTED, 250);
         assertScenarioMatches(bearish(numFactory), BEARISH_250X_EXPECTED, 250);
         assertScenarioMatches(sideways(numFactory), SIDEWAYS_250X_EXPECTED, 250);
@@ -125,26 +124,24 @@ public class KlingerVolumeOscillatorIndicatorTest extends AbstractIndicatorTest<
 
     @Test
     public void continuesNegativeTrendAndCumulativeMeasurementThroughZeroVolumePlateau() {
-        // Equal-basis bars retain the negative direction established at indexes
-        // 1..2, even after those bars leave the window. Zero volume resets the
-        // EMAs, not the trend or cumulative measurement.
+        // 等距条线在离开窗口后仍然保持 1 至 2 索引处所建立的负方向。零量会重置 EMA，而不是趋势或累积测量值。
         final BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
-        series.barBuilder().openPrice(10).closePrice(10).highPrice(14).lowPrice(10).volume(1000).add(); // basis 34
-        series.barBuilder().openPrice(9).closePrice(9).highPrice(13).lowPrice(9).volume(1000).add(); // basis 31
-        series.barBuilder().openPrice(9).closePrice(9).highPrice(12).lowPrice(9).volume(1000).add(); // basis 30
+        series.barBuilder().openPrice(10).closePrice(10).highPrice(14).lowPrice(10).volume(1000).add(); // 基础 34
+        series.barBuilder().openPrice(9).closePrice(9).highPrice(13).lowPrice(9).volume(1000).add(); // 基础 31
+        series.barBuilder().openPrice(9).closePrice(9).highPrice(12).lowPrice(9).volume(1000).add(); // 基础 30
         for (int i = 0; i < 68; i++) {
-            series.barBuilder().openPrice(9).closePrice(9).highPrice(12).lowPrice(9).volume(0).add(); // basis 30
+            series.barBuilder().openPrice(9).closePrice(9).highPrice(12).lowPrice(9).volume(0).add(); // 基础 30
         }
         final KlingerVolumeOscillatorIndicator oscillator = new KlingerVolumeOscillatorIndicator(series, 3, 5);
         assertThat(Num.isNaNOrNull(oscillator.getValue(70))).isTrue();
 
-        series.barBuilder().openPrice(9).closePrice(9).highPrice(12).lowPrice(9).volume(1000).add(); // index 71
-        series.barBuilder().openPrice(9).closePrice(9).highPrice(12).lowPrice(9).volume(1000).add(); // index 72
+        series.barBuilder().openPrice(9).closePrice(9).highPrice(12).lowPrice(9).volume(1000).add(); // 索引 71
+        series.barBuilder().openPrice(9).closePrice(9).highPrice(12).lowPrice(9).volume(1000).add(); // 索引 72
         series.setMaximumBarCount(12);
         assertThat(series.getBeginIndex()).isEqualTo(61);
 
-        // Cumulative measurement is 218 at index 71 and 221 at index 72.
-        // Both EMAs recover at 71; their multipliers differ by 1/6 at 72.
+        // 累积测量值为 218，位于索引 71 处；在索引 72 处为 221。
+        // 两个指数平滑移动平均线在 71 处恢复；它们的乘数差异为 1/6，为 72。
         assertNumEquals(numFactory.numOf(-300000d / (218d * 221d)), oscillator.getValue(72), 1e-9);
     }
 
@@ -197,7 +194,7 @@ public class KlingerVolumeOscillatorIndicatorTest extends AbstractIndicatorTest<
         }
         assertFreshRetainedReference(series, new KlingerVolumeOscillatorIndicator(series, 3, 5));
 
-        // Skip enough observations to lose every predecessor, not just its inputs.
+        // 跳过足够多的观测数据，以丢失其所有前驱，而不仅仅是输入数据。
         for (int index = 32; index < 64; index++) {
             appendContinuationBar(series, index);
         }
@@ -415,11 +412,11 @@ public class KlingerVolumeOscillatorIndicatorTest extends AbstractIndicatorTest<
 
     private BarSeries klingerPlateauSeries() {
         final BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
-        series.barBuilder().openPrice(10).closePrice(10).highPrice(14).lowPrice(10).volume(1000).add(); // basis 34
-        series.barBuilder().openPrice(9).closePrice(9).highPrice(13).lowPrice(9).volume(1000).add(); // basis 31
-        series.barBuilder().openPrice(9).closePrice(9).highPrice(12).lowPrice(9).volume(1000).add(); // basis 30
+        series.barBuilder().openPrice(10).closePrice(10).highPrice(14).lowPrice(10).volume(1000).add(); // 基础 34
+        series.barBuilder().openPrice(9).closePrice(9).highPrice(13).lowPrice(9).volume(1000).add(); // 基础 31
+        series.barBuilder().openPrice(9).closePrice(9).highPrice(12).lowPrice(9).volume(1000).add(); // 基础 30
         for (int i = 0; i < 70; i++) {
-            series.barBuilder().openPrice(9).closePrice(9).highPrice(12).lowPrice(9).volume(1000).add(); // basis 30
+            series.barBuilder().openPrice(9).closePrice(9).highPrice(12).lowPrice(9).volume(1000).add(); // 基础 30
         }
         return series;
     }

@@ -16,22 +16,15 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Estimates an immutable constant-velocity Kalman state from a numeric source.
+ * 从数值源估计一个不可变的恒定速度卡尔曼状态。
  *
  * <p>
- * The state vector is {@code [position, velocity]} with one-bar transition
- * {@code position' = position + velocity}. Only position is observed. Process
- * noise is diagonal in position and velocity, and measurement noise applies to
- * the observed position. Invalid source or noise values make only that index
- * unavailable; the last usable state remains available for later recovery.
- * Before the first usable observation, the state remains uninitialized. The
- * first usable observation seeds position at the measurement and velocity at
- * zero, using the normal initial covariance update even after an unavailable
- * prefix.
+ * 状态向量为 {@code [position, velocity]}，有一根 K 线转换到
+ * {@code position' = position + velocity}。仅观察到位置信息。过程噪声在位置和速度上呈对角线分布，而测量噪声则适用于已观测到的位置。无效的源值或噪声值只会使该索引不可用；最后一个可用的状态仍可用于后续恢复。
+ * 在第一个可用的观测结果之前，状态保持未初始化状态。第一个可用的观测结果将位置初始化为测量值，速度初始化为零，并采用正常的初始协方差更新方式，即使在没有可用的前缀情况下也是如此。
  *
  * <p>
- * State is cached per index, so late, reverse, and random historical reads do
- * not mutate or replay a single shared filter instance.
+ * 状态按索引进行缓存，因此晚于、反向和随机的历史数据读取不会修改或重新加载任何一个共享的过滤器实例。
  *
  * @since 0.23.1
  */
@@ -44,9 +37,9 @@ public final class KinematicKalmanForecastStateIndicator extends CachedIndicator
     private transient volatile StateIndicator stateIndicator;
 
     /**
-     * Creates a state estimator using the scalar Kalman defaults.
+     * 使用标量卡尔曼算法创建状态估计器。
      *
-     * @param indicator observed numeric source
+     * @param indicator 观测到的数值来源
      * @since 0.23.1
      */
     public KinematicKalmanForecastStateIndicator(Indicator<Num> indicator) {
@@ -54,11 +47,11 @@ public final class KinematicKalmanForecastStateIndicator extends CachedIndicator
     }
 
     /**
-     * Creates a state estimator using constant noise variances.
+     * 使用恒定的噪声方差来创建状态估计器。
      *
-     * @param indicator        observed numeric source
-     * @param processNoise     finite, positive process-noise variance
-     * @param measurementNoise finite, positive measurement-noise variance
+     * @param indicator        观测到的数值来源
+     * @param processNoise     有限的、正的流程-噪声方差
+     * @param measurementNoise 有限的、正的测量-噪声方差
      * @since 0.23.1
      */
     public KinematicKalmanForecastStateIndicator(Indicator<Num> indicator, double processNoise,
@@ -70,11 +63,11 @@ public final class KinematicKalmanForecastStateIndicator extends CachedIndicator
     }
 
     /**
-     * Creates a state estimator using dynamic noise variances.
+     * 利用动态噪声方差创建状态估计器。
      *
-     * @param indicator                 observed numeric source
-     * @param processNoiseIndicator     dynamic process-noise variance
-     * @param measurementNoiseIndicator dynamic measurement-noise variance
+     * @param indicator                 观测到的数值来源
+     * @param processNoiseIndicator     动态过程-噪声方差
+     * @param measurementNoiseIndicator 动态测量-噪声方差
      * @since 0.23.1
      */
     public KinematicKalmanForecastStateIndicator(Indicator<Num> indicator, KalmanNoiseIndicator processNoiseIndicator,
@@ -211,7 +204,7 @@ public final class KinematicKalmanForecastStateIndicator extends CachedIndicator
                     return initialState(measurement, processNoise, measurementNoise);
                 }
                 NumFactory numFactory = getBarSeries().numFactory();
-                // No observation has initialized this placeholder yet.
+                // 目前还没有任何观测数据初始化此占位符。
                 return new State(numFactory.zero(), numFactory.zero(), numFactory.one(), numFactory.zero(),
                         numFactory.one(), processNoise, measurementNoise, 0, false, false);
             }

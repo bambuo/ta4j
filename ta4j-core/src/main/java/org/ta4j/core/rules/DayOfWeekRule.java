@@ -16,17 +16,15 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.indicators.helpers.DateTimeIndicator;
 
 /**
- * Satisfied when the "day of the week" value of the {@link DateTimeIndicator}
- * matches the specified set of {@link DayOfWeek}.
+ * 当 {@link DateTimeIndicator} 的“一周中的一天”值与指定的 {@link DayOfWeek} 集合匹配时，视为满足条件。
  *
  * <p>
- * The {@link java.time.Instant UTC} represents a point in time on the
- * time-line, typically measured in milliseconds. It is independent of time
- * zones, days of the week, or months. However, this rule converts a UTC to a
- * ZonedDateTime with UTC to get the day, week and month in that time zone.
+ * {@link java.time.Instant
+ * UTC}代表时间轴上的一个时间点，通常以毫秒为单位进行测量。它不依赖于时区、星期几或月份。然而，这一规则会将 UTC 转换为
+ * ZonedDateTime，以便在该时区中确定日期、星期和月份。
  *
  * <p>
- * This rule does not use the {@code tradingRecord}.
+ * 此规则未使用 {@code tradingRecord}。
  */
 public class DayOfWeekRule extends AbstractRule {
 
@@ -34,10 +32,10 @@ public class DayOfWeekRule extends AbstractRule {
     private final DateTimeIndicator timeIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param timeIndicator the {@link DateTimeIndicator}
-     * @param daysOfWeek    the days of the week
+     * @param timeIndicator {@link DateTimeIndicator}
+     * @param daysOfWeek    一周中的天数
      */
     public DayOfWeekRule(DateTimeIndicator timeIndicator, DayOfWeek... daysOfWeek) {
         this(validatedConfig(timeIndicator, daysOfWeek));
@@ -59,7 +57,7 @@ public class DayOfWeekRule extends AbstractRule {
         return new Config(validatedTimeIndicator, Collections.unmodifiableSet(copiedDaySet));
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         Instant dateTime = timeIndicator.getValue(index);

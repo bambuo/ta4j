@@ -184,13 +184,11 @@ public class VolumeIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
         final VolumeIndicator volumeIndicator = new VolumeIndicator(series, barCount);
         volumeIndicator.getValue(series.getEndIndex());
 
-        // Retain the cached tail but evict the initial recursive base range.
+        // 保留缓存的尾部，但移除初始的递归基础范围。
         series.setMaximumBarCount(fullLength - 1);
         assertEquals(1, series.getBeginIndex());
 
-        // Index 9_999 lies below the retained cache tail. It must be rebuilt
-        // iteratively from the new begin index rather than recursively walking
-        // ten thousand values back toward it.
+        // 索引 9_999 位于保留的缓存尾部以下。必须从新的开始索引开始重新构建，而不是递归地遍历一万个值回到该索引处。
         assertNumEquals(barCount - 1, volumeIndicator.getValue(barCount - 1));
     }
 
@@ -222,10 +220,10 @@ public class VolumeIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     @Test
     public void rollingSumRespectsBeginIndexAfterConstrainedEviction() {
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withMaxBarCount(3).build();
-        series.barBuilder().closePrice(0).volume(10).add(); // index 0
-        series.barBuilder().closePrice(0).volume(11).add(); // index 1
-        series.barBuilder().closePrice(0).volume(12).add(); // index 2
-        series.barBuilder().closePrice(0).volume(13).add(); // index 3 (index 0 removed)
+        series.barBuilder().closePrice(0).volume(10).add(); // 索引 0
+        series.barBuilder().closePrice(0).volume(11).add(); // 索引 1
+        series.barBuilder().closePrice(0).volume(12).add(); // 索引 2
+        series.barBuilder().closePrice(0).volume(13).add(); // 索引 3（索引 0 已移除）
 
         var volumeIndicator = new VolumeIndicator(series, 2);
 
@@ -236,14 +234,11 @@ public class VolumeIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * Regression: after a head advance on a bounded series, reads inside the
-     * evicted unstable band must be rebuilt iteratively. A fixed trailing window
-     * larger than the recursion prefill threshold would otherwise recurse one entry
-     * per bar from the read index down to the cached suffix, which stack overflows
-     * for large windows. The series keeps {@code barCount + 2} bars so that the
-     * cached suffix survives the advance and the band below it is genuinely evicted
-     * (with {@code barCount + 1} kept bars the floor clears the whole cache, which
-     * prefills normally and masks the recursion).
+     * 回归分析：在有限区间的窗口起点前移之后，被移除的不稳定区间内的读数需要重新迭代重建。
+     * 如果设置一个比递归预填充阈值更大的固定后窗口，那么就会从读取的索引开始，逐条遍历每根 K
+     * 线，直到缓存的后缀，但在较大的窗口情况下，这种遍历会导致堆栈溢出。 该系列保留了 {@code barCount + 2} 根 K
+     * 线，以确保缓存后缀在后续操作中仍然有效，而其下方的区域确实被清空了（通过保留 {@code barCount + 1} 根 K
+     * 线，缓存底部会完全填满整个缓存空间，这通常会预先填充并避免递归调用）。
      */
     @Test
     public void headAdvanceEvictsUnstableBandWithoutStackOverflow() {
@@ -266,9 +261,8 @@ public class VolumeIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
                 .volume(100)
                 .add();
         assertEquals(1999, series.getBeginIndex());
-        // Index 40000 sits deep inside the evicted band [1999, 51997] while the
-        // suffix [51998, 51999] stays cached: the read must rebuild the band
-        // iteratively and return the window sum over the retained bars only.
+        // 索引 40000 位于被移除的波段内深处[1999, 51997]，而后缀[51998,
+        // 51999]则保持缓存状态：读取操作必须迭代重建波段，并仅对保留的 K 线进行窗口求和计算。
         assertNumEquals(3800200, volume.getValue(40000));
     }
 }

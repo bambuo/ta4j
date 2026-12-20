@@ -25,18 +25,15 @@ import org.ta4j.core.indicators.lppl.LPPLSConfidence;
 import org.ta4j.core.indicators.lppl.LPPLSConfidenceScanIndicator;
 
 /**
- * JMH benchmark of one LPPLS Confidence update for one asset.
+ * JMH 基准测试，一个 LPPLS 置信度更新，用于一个资产。
  *
  * <p>
- * Each operation builds fresh scan indicators, so nothing is read from the
- * cache, and evaluates the latest bar of a {@value #BAR_COUNT}-bar seeded
- * random walk of daily closes. {@code dailyUpdate} computes both scales, the
- * cost of one new daily close; multiply it by the bars after the 749-bar
- * long-scale warm-up to estimate a historical backfill. Scores are seconds per
- * update, single-threaded.
+ * 每项操作都会生成新的扫描指标，因此不会从缓存中读取任何数据，而是对 {@value #BAR_COUNT}-K 线中的最新 K 线进行评估，该 K
+ * 线是基于随机步长的每日收盘价生成的。{@code dailyUpdate} 会计算两个指标：一个表示每个新每日收盘价的成本；将这一成本乘以在 749 根
+ * K 线长周期预热期之后的 K 线数量，以估算历史填充量。评分以每秒更新一次，采用单线程方式进行计算。
  *
  * <p>
- * Run it the same way as {@link CachedIndicatorJmhBenchmark}, for example:
+ * 以与 {@link CachedIndicatorJmhBenchmark} 相同的方式运行，例如：
  *
  * <pre>
  * java -cp ta4j-core/target/classes:ta4j-examples/target/test-classes:ta4j-examples/target/classes:$(cat ta4j-examples/target/cp.txt) \

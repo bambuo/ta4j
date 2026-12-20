@@ -1,21 +1,16 @@
-# Configuration variables in array of strings defined in your repository or
-# organization. `null` means disabling configuration variables check.
-# Empty array means no configuration variable is allowed.
+# 在您的仓库或组织中定义的字符串数组中的配置变量。`null`表示禁用配置变量检查。
+# 空数组表示不允许配置任何变量。
 config-variables: null
 
-# Configuration for file paths. The keys are glob patterns to match to file
-# paths relative to the repository root. The values are the configurations for
-# the file paths. Note that the path separator is always '/'.
-# The following configurations are available.
+# 文件路径的配置。键是匹配到相对于仓库根目录的文件路径的全局模式。值是文件路径的配置。请注意，路径分隔符始终为“/”。
+# 以下配置可供选择。
 #
-# "ignore" is an array of regular expression patterns. Matched error messages
-# are ignored. This is similar to the "-ignore" command line option.
+# “ignore”是一个正则表达式模式的数组。匹配到的错误信息将被忽略。这类似于“-ignore”命令行选项。
 paths:
   .github/workflows/**/*.yml:
     ignore:
       - 'shellcheck reported issue in this script: SC[0-9]+:(info|warning|style):'
-      # GitHub supports queue:max; 1.7.12 predates it. The queue contract fixture
-      # validates its value, placement and cancellation policy independently.
+      # GitHub支持queue:max；1.7.12的版本更早。队列合约组件会独立地验证其值、放置方式以及取消策略。
       - '^unexpected key "queue" for "concurrency" section\.'
   .github/workflows/**/*.yaml:
     ignore:

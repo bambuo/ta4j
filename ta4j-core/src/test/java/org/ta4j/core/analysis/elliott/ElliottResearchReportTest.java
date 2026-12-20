@@ -549,8 +549,7 @@ class ElliottResearchReportTest {
         assertTrue(off.contains("gap \\| missing"));
         assertTrue(off.contains("1 unavailable or not-comparable row(s) omitted"));
         assertFalse(off.contains("noMatchRate"));
-        // Evidence is judged per dataset: one verified trace does not vouch for
-        // another.
+        // 证据的判断基于数据集：一个已验证的痕迹不能证明另一个痕迹的有效性。
         final String d1Section = mixed.substring(mixed.indexOf("### d1"), mixed.indexOf("### d2"));
         final String d2Section = mixed.substring(mixed.indexOf("### d2"), mixed.indexOf("## Evidence"));
         assertTrue(d1Section.contains("evidence not captured"), d1Section);

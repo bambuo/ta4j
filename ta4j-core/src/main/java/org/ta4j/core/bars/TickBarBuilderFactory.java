@@ -26,24 +26,22 @@ public class TickBarBuilderFactory implements BarBuilderFactory {
     private transient SeriesBuilderCache<TickBarBuilder> barBuilders;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param tickCount the number of ticks at which a new bar should be created;
-     *                  must be positive
-     * @throws IllegalArgumentException if {@code tickCount} is not positive
+     * @param tickCount 创建新 K 线所需的刻度数量； 必须为正值
+     * @throws IllegalArgumentException 如果 {@code tickCount} 不为正
      */
     public TickBarBuilderFactory(final int tickCount) {
         this(tickCount, false);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param tickCount    the number of ticks at which a new bar should be created;
-     *                     must be positive
-     * @param realtimeBars {@code true} to build {@link BaseRealtimeBar} instances
+     * @param tickCount    创建新 K 线所需的刻度数量； 必须为正值
+     * @param realtimeBars {@code true} 用于构建 {@link BaseRealtimeBar} 实例
      *
-     * @throws IllegalArgumentException if {@code tickCount} is not positive
+     * @throws IllegalArgumentException 如果 {@code tickCount} 不为正
      * @since 0.22.2
      */
     public TickBarBuilderFactory(final int tickCount, final boolean realtimeBars) {
@@ -68,7 +66,7 @@ public class TickBarBuilderFactory implements BarBuilderFactory {
         return builders().get(requestedSeries, this::createBoundBuilder);
     }
 
-    // Package-private for tests.
+    // 用于测试时采用包级私有方式。
     SeriesBuilderCache<TickBarBuilder> builders() {
         if (barBuilders == null) {
             barBuilders = new SeriesBuilderCache<>();

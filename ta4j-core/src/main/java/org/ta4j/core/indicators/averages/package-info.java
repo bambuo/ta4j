@@ -2,11 +2,10 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Moving-average and smoothing indicators.
+ * 移动平均线和平滑指标。
  *
  * <p>
- * Start here for trend baselines (SMA/EMA/WMA/HMA and variants) used throughout
- * ta4j strategy examples.
+ * 从这里开始，用于整个 ta4j 策略示例中的趋势基线（SMA/EMA/WMA/HMA 及其变体）。
  * </p>
  */
 package org.ta4j.core.indicators.averages;

@@ -8,13 +8,13 @@ import org.ta4j.core.indicators.averages.SMAIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Know Sure Thing (KST) indicator.
+ * Know Sure Thing (KST) 指标。
  *
  * <pre>
- * RCMA1 = X1-Period SMA of Y1-Period Rate-of-Change
- * RCMA2 = X2-Period SMA of Y2-Period Rate-of-Change
- * RCMA3 = X3-Period SMA of Y3-Period Rate-of-Change
- * RCMA4 = X4-Period SMA of Y4-Period Rate-of-Change
+ * RCMA1 = 对 Y1 周期变化率计算 X1 周期简单移动平均线
+ * RCMA2 = 对 Y2 周期变化率计算 X2 周期简单移动平均线
+ * RCMA3 = 对 Y3 周期变化率计算 X3 周期简单移动平均线
+ * RCMA4 = 对 Y4 周期变化率计算 X4 周期简单移动平均线
  *
  * KST = (RCMA1 x 1) + (RCMA2 x 2) + (RCMA3 x 3) + (RCMA4 x 4)
  * </pre>
@@ -45,33 +45,33 @@ public class KSTIndicator extends CachedIndicator<Num> {
     private final transient Num RCMA4_Multiplier = getBarSeries().numFactory().numOf(4);
 
     /**
-     * Constructor with:
+     * 使用以下默认参数构造指标：
      *
      * <ul>
-     * <li>RCMA1 = 10-Period SMA of 10-Period Rate-of-Change
-     * <li>RCMA2 = 10-Period SMA of 15-Period Rate-of-Change
-     * <li>RCMA3 = 10-Period SMA of 20-Period Rate-of-Change
-     * <li>RCMA4 = 15-Period SMA of 30-Period Rate-of-Change
+     * <li>RCMA1 = 10 期变化率 10 期 SMA
+     * <li>RCMA2 = 10 期周期 15 期变化率的短期移动平均
+     * <li>RCMA3 = 20 周期变化率的标准差，周期长度为 10 年
+     * <li>RCMA4 = 15 期移动平均 30 期变化率
      * </ul>
      *
-     * @param indicator the {@link Indicator}
+     * @param indicator 输入指标 {@link Indicator}
      */
     public KSTIndicator(Indicator<Num> indicator) {
         this(indicator, 10, 10, 10, 15, 10, 20, 15, 30);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator        the indicator.
-     * @param rcma1SMABarCount RCMA1 SMA period.
-     * @param rcma1ROCBarCount RCMA1 ROC period.
-     * @param rcma2SMABarCount RCMA2 SMA period.
-     * @param rcma2ROCBarCount RCMA2 ROC period.
-     * @param rcma3SMABarCount RCMA3 SMA period.
-     * @param rcma3ROCBarCount RCMA3 ROC period.
-     * @param rcma4SMABarCount RCMA4 SMA period.
-     * @param rcma4ROCBarCount RCMA4 ROC period.
+     * @param indicator        指标。
+     * @param rcma1SMABarCount RCMA1 简单移动平均周期。
+     * @param rcma1ROCBarCount RCMA1 周期。
+     * @param rcma2SMABarCount RCMA2 移动平均线周期。
+     * @param rcma2ROCBarCount RCMA2 周期。
+     * @param rcma3SMABarCount RCMA3 简单移动平均线周期。
+     * @param rcma3ROCBarCount RCMA3 周期。
+     * @param rcma4SMABarCount RCMA4 简单移动平均线周期。
+     * @param rcma4ROCBarCount RCMA4 周期。
      */
     public KSTIndicator(Indicator<Num> indicator, int rcma1SMABarCount, int rcma1ROCBarCount, int rcma2SMABarCount,
             int rcma2ROCBarCount, int rcma3SMABarCount, int rcma3ROCBarCount, int rcma4SMABarCount,

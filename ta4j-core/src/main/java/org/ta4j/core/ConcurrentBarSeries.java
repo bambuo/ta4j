@@ -28,56 +28,42 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 
 /**
- * Thread-safe {@link BarSeries} implementation for concurrent read/write use
- * cases.
+ * 适用于并发读写场景的线程安全 {@link BarSeries} 实现。
  *
  * <p>
- * Choose this type only when ingestion and evaluation can overlap on different
- * threads. For single-threaded backtests and deterministic replay pipelines,
- * {@link BaseBarSeries} is usually simpler.
+ * 仅在 ingestion 和 evaluation
+ * 可以在不同的线程上重叠时选择此类型。对于单线程回测和确定性重放管道，{@link BaseBarSeries} 通常更为简单。
  * </p>
  *
  * <p>
- * For real-time data feeds, prefer {@link #ingestTrade(Instant, Num, Num)} and
- * {@link #ingestTrade(Instant, Number, Number)} to let the configured
- * {@link BarBuilder} handle bar rollovers. Direct bar mutations remain
- * available for reconciliation and data correction workflows.
+ * 对于实时数据源，建议使用 {@link #ingestTrade(Instant, Num, Num)} 和
+ * {@link #ingestTrade(Instant, Number, Number)}，以便配置的 {@link BarBuilder} 能够处理 K
+ * 线的滚动效果。直接的 K 线变化仍然可用于数据对账和数据修正工作。
  * </p>
  *
  * <p>
- * A direct mutation of a retained {@link BaseBar} (for example
- * {@code bar.addPrice(...)}) takes the write lock of every concurrent series
- * retaining the bar when the mutation starts, and publishes the history
- * revisions of those series before releasing their locks. A reader holding the
- * read lock of one of them therefore never sees new values under the previous
- * revision, and the mutation waits for such readers to finish. The locks are
- * taken in series creation order and the mutation never waits for one lock
- * while holding another: on contention it releases them all, waits for the
- * contended lock and starts over. The guarantee has limits:
+ * 对保留的 {@link BaseBar}（例如 {@code bar.addPrice(...)}）进行直接修改时，会锁定所有仍在保留该根 K
+ * 线的并发序列，并在修改开始之前，先发布这些序列的历史版本，之后才会释放它们的锁定。
+ * 持有其中一项的读者永远不会看到修订后的新值，因此突变会等待这些读者完成操作之后才发生。
+ * 锁的获取按照创建顺序进行，而修改操作不会在持有另一个锁的同时等待一个锁的释放：在争用期间，它会释放所有锁，然后等待被争用的锁，再重新开始。 保证有局限性：
  * </p>
  * <ul>
- * <li>A series that starts retaining the bar while the mutation runs is not
- * locked; it is invalidated after the locks are released.</li>
- * <li>A bar subclass whose {@code addPrice} or {@code addTrade} also changes a
- * companion bar does so without locking the companion's series. Their callbacks
- * run after the locks are released, so readers of the companion's series can
- * see the companion bar mid-update.</li>
- * <li>Inside {@link #withWriteLock(Runnable)} only this series' lock is held. A
- * direct mutation there takes no further locks, even for a bar retained only by
- * other series, and their callbacks run after the outermost lease is released,
- * so their readers can see the bar mid-update.</li>
+ * <li>在突变持续期间开始保留该根 K 线的序列并未被锁定；在锁定释放后，该序列将被无效化。</li>
+ * <li>一根 K 线子类，其 {@code addPrice} 或 {@code addTrade} 也改变了对应的 K 线，但这样做不会锁定对应 K
+ * 线的系列。它们的回调在锁定被释放后运行，因此对应 K 线的系列中的读者可以在 K 线更新过程中看到对应的 K 线。</li>
+ * <li>仅当该系列处于锁定状态时，才会持有 Inside
+ * {@link #withWriteLock(Runnable)}。在该位置的直接突变不会进一步锁定，即使其他系列保留了该 K
+ * 线，它们的回调在最外层锁定被释放后运行，因此它们的读取器可以在更新过程中看到该 K 线。</li>
  * </ul>
  *
  * <p>
- * Bars that are not {@link BaseBar} instances do not report mutations; update
- * the last one through {@link #addPrice(Num)} or {@link #addTrade(Num, Num)},
- * and correct any bar with {@link #replaceBar(int, Bar)}.
+ * 不是 {@link BaseBar} 实例的 K 线不报告突变；通过 {@link #addPrice(Num)} 或
+ * {@link #addTrade(Num, Num)} 更新最后一根 K 线，并用 {@link #replaceBar(int, Bar)}
+ * 修正任何有突变的 K 线。
  *
  * <p>
- * Java serialization preserves bar data, the {@link NumFactory}, and the
- * {@link BarBuilderFactory} configuration. Transient locks are reinitialized on
- * deserialization, and the trade bar builder is recreated lazily on the next
- * ingestion call.
+ * Java 序列化保留了 K 线数据、{@link NumFactory} 和 {@link BarBuilderFactory}
+ * 配置。在反序列化时，瞬态锁会被重新初始化，而交易 K 线的构建会在下一次数据摄取时延迟重建。
  *
  * @since 0.22.2
  */
@@ -93,7 +79,7 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     private transient BarBuilder tradeBarBuilder;
 
     /**
-     * Indicates how a streaming bar was applied to the series.
+     * 表示如何将流式 K 线数据应用于该序列。
      *
      * @since 0.22.2
      */
@@ -102,10 +88,10 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Describes the outcome of ingesting a streaming bar.
+     * 描述了接收流式 K 线后的结果。
      *
-     * @param action indicates how the bar was applied
-     * @param index  the affected series index
+     * @param action 指示 K 线的应用方式
+     * @param index  受影响的序列索引
      *
      * @since 0.22.2
      */
@@ -388,11 +374,10 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Returns the builder used for streaming trade ingestion. Configure it (for
-     * example, set the time period) before calling
-     * {@link #ingestTrade(Instant, Num, Num)}.
+     * 返回用于流式交易处理的构建器。在调用 {@link #ingestTrade(Instant, Num, Num)}
+     * 之前，请对其进行配置（例如，设置时间周期）。
      *
-     * @return the trade bar builder
+     * @return 交易 K 线构建器
      *
      * @since 0.22.2
      */
@@ -408,11 +393,10 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Runs the supplied action while holding the read lock. Writers wait until it
-     * returns; see {@link BarSeries#withReadLock(Runnable)} for what is safe to do
-     * inside it.
+     * 在持有读取锁的同时执行提供的操作。写入者需要等待其返回；有关在内部可以安全执行的操作，请参见
+     * {@link BarSeries#withReadLock(Runnable)}。
      *
-     * @param action read-only action to execute
+     * @param action 要执行的只读操作
      *
      * @since 0.22.2
      */
@@ -428,13 +412,12 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Runs the supplied action while holding the read lock. Writers wait until it
-     * returns; see {@link BarSeries#withReadLock(Runnable)} for what is safe to do
-     * inside it.
+     * 在持有读取锁的同时执行提供的操作。写入者需要等待其返回；有关在内部可以安全执行的操作，请参见
+     * {@link BarSeries#withReadLock(Runnable)}。
      *
-     * @param action read-only action to execute
-     * @param <T>    return type
-     * @return the action result
+     * @param action 要执行的只读操作
+     * @param <T>    返回类型
+     * @return 操作结果
      *
      * @since 0.22.2
      */
@@ -450,11 +433,9 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Runs the supplied action while holding the write lock. Retained-bar callbacks
-     * triggered by the action publish on this series before unlock; callbacks for
-     * peer series run after the outermost write lease is released.
+     * 在保持写锁的情况下执行提供的操作。在解锁之前，由该操作在系列上触发的保留栏回调会被触发；对于同级系列的回调，则在最外层的写租约释放后才会触发。
      *
-     * @param action mutating action to execute
+     * @param action 要执行的转换操作
      *
      * @since 0.22.2
      */
@@ -467,11 +448,11 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Runs the supplied action while holding the write lock.
+     * 在持有写锁的情况下执行提供的操作。
      *
-     * @param action mutating action to execute
-     * @param <T>    return type
-     * @return the action result
+     * @param action 要执行的转换操作
+     * @param <T>    返回类型
+     * @return 操作结果
      *
      * @since 0.22.2
      */
@@ -497,10 +478,8 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Serializes direct retained-bar callbacks with structural mutations.
-     * {@link BaseBar} releases its retaining-series monitor before invoking this
-     * method, so acquiring the write lock here cannot invert the attachment lock
-     * order.
+     * 通过结构化变异序列化直接保留的 K 线回调。 在调用此方法之前，{@link BaseBar}
+     * 会释放其保留系列监控器，因此在此获取写锁不会反转附件锁的顺序。
      */
     @Override
     void retainedBarMutated(final BaseBar bar, final int index) {
@@ -518,37 +497,32 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Whether the calling thread runs inside {@link #withWriteLock(Supplier)},
-     * where retained-bar callbacks are deferred until the outermost lease is
-     * released.
+     * 调用线程是否运行在 {@link #withWriteLock(Supplier)} 内部，其中，保留的 K 线回调会延迟到最外层的租约释放后才会执行。
      */
     static boolean isDeferringRetainedMutationCallbacks() {
         return DEFERRED_RETAINED_MUTATION_CALLBACKS.get() != null;
     }
 
     /**
-     * Position of this series' write lock in the order direct retained-bar
-     * mutations take their locks. Series are ordered by creation, so concurrent
-     * mutations of a shared bar always compete for the same lock first.
+     * 该系列在订单直接保留的 K 线突变中，其写锁的持有持仓。系列按照创建顺序进行排序，因此，对共享 K 线的并发突变总是会争夺同一个锁。
      */
     long retainedMutationLockOrder() {
         return retainedMutationLockOrder;
     }
 
-    /** Takes this series' write lock for a direct retained-bar mutation. */
+    /** 获取该系列的数据锁，以进行直接保留 K 线突变操作。 */
     void lockForRetainedMutation() {
         this.writeLock.lock();
     }
 
     /**
-     * Takes this series' write lock if it is free or already held by the calling
-     * thread.
+     * 如果此系列的资源空闲或已被调用线程持有，则获取该资源的写锁。
      */
     boolean tryLockForRetainedMutation() {
         return this.writeLock.tryLock();
     }
 
-    /** Releases a lock taken for a direct retained-bar mutation. */
+    /** 释放用于直接保留 K 线突变的锁定。 */
     void unlockAfterRetainedMutation() {
         this.writeLock.unlock();
     }
@@ -625,8 +599,7 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     /**
      * {@inheritDoc}
      * <p>
-     * Acquires the write lock so live bar restatements cannot interleave with
-     * concurrent series access.
+     * 获取写锁，以便实时 K 线的重述不会与同时进行的系列访问发生冲突。
      *
      * @since 0.22.9
      */
@@ -684,11 +657,11 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Ingests a trade event into the series using the configured bar builder.
+     * 使用配置的 K 线构建器将交易事件插入到序列中。
      *
-     * @param tradeTime   the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
+     * @param tradeTime   交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
      *
      * @since 0.22.2
      */
@@ -697,11 +670,11 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Ingests a trade event into the series using the configured bar builder.
+     * 使用配置的 K 线构建器将交易事件插入到序列中。
      *
-     * @param tradeTime   the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
+     * @param tradeTime   交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
      *
      * @since 0.22.2
      */
@@ -710,13 +683,13 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Ingests a trade event into the series using the configured bar builder.
+     * 使用配置的 K 线构建器将交易事件插入到序列中。
      *
-     * @param tradeTime   the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
-     * @param side        aggressor side (optional)
-     * @param liquidity   liquidity classification (optional)
+     * @param tradeTime   交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
+     * @param side        攻击方侧（可选）
+     * @param liquidity   流动性分类（可选）
      *
      * @since 0.22.2
      */
@@ -730,13 +703,13 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Ingests a trade event into the series using the configured bar builder.
+     * 使用配置的 K 线构建器将交易事件插入到序列中。
      *
-     * @param tradeTime   the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
-     * @param side        aggressor side (optional)
-     * @param liquidity   liquidity classification (optional)
+     * @param tradeTime   交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
+     * @param side        攻击方侧（可选）
+     * @param liquidity   流动性分类（可选）
      *
      * @since 0.22.2
      */
@@ -927,15 +900,13 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Ingests a single streaming bar (e.g., one emitted from an exchange WebSocket
-     * candles) and appends or replaces the matching interval.
+     * 摄取了一个单一的交易记录（例如，来自交易所 WebSocketK 线图中的一个记录），并添加或替换了相应的间隔。
      *
      * <p>
-     * Unlike {@link #addBar(Bar, boolean)}, this method can replace historical bars
-     * when exchanges replay snapshots that include prior intervals.
+     * 与 {@link #addBar(Bar, boolean)} 不同，这种方法可以在交易所重放包含先前间隔的快照时，替代历史 K 线。
      *
-     * @param bar streaming bar payload
-     * @return the applied action and affected series index
+     * @param bar 流式 K 线负载
+     * @return 所采取的行动及受影响的序列索引
      *
      * @since 0.22.2
      */
@@ -950,12 +921,10 @@ public class ConcurrentBarSeries extends BaseBarSeries {
     }
 
     /**
-     * Bulk-ingests streaming bars. Incoming payloads are sorted by their end time
-     * to gracefully handle candle snapshots that are emitted with the most recent
-     * intervals first.
+     * 批量获取流式数据。传入的数据包按照结束时间进行排序，以便先处理最近发布的 K 线图快照。
      *
-     * @param bars streaming bars to ingest
-     * @return applied actions in ascending end-time order
+     * @param bars 需要处理的 K 线数据。
+     * @return 按升序结束时间顺序应用操作
      *
      * @since 0.22.2
      */
@@ -1003,8 +972,7 @@ public class ConcurrentBarSeries extends BaseBarSeries {
         final int internalIndex = findBarIndexByEndTime(internal, newEndTime);
         if (internalIndex >= 0) {
             final int seriesIndex = internalIndex + super.getRemovedBarsCount();
-            // Replacing a historical bar doesn't change bar count or indices, so we bypass
-            // addBar().
+            // 替换历史 K 线并不会改变条数的计数或索引，因此我们可以跳过 addBar()。
             super.replaceBar(seriesIndex, newBar);
             return new StreamingBarIngestResult(StreamingBarIngestAction.REPLACED_HISTORICAL, seriesIndex);
         }

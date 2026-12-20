@@ -67,8 +67,8 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
 
         var result = returnOverMaxDrawDown.calculate(series, tradingRecord);
 
-        // Total return = (2/1) * (20/3) = 40/3, rate of return = 40/3 - 1 = 37/3
-        // If there's no drawdown, result = rate of return
+        // 总收益率 = (2/1) * (20/3) = 40/3，收益率 = 40/3 - 1 = 37/3
+        // 如果没有清算，结果 = 收益率
         var totalReturn = 2d * (20d / 3d);
         var rateOfReturn = totalReturn - 1;
         assertNumEquals(rateOfReturn, result);
@@ -93,21 +93,21 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
 
         var result = ratioCriterion.calculate(series, position);
 
-        // Rate of return = (95/100) - 1 = -0.05, drawdown = 0.05
-        // Result = -0.05 / 0.05 = -1
+        // 收益率 = (95/100) - 1 = -0.05，亏损额 = 0.05
+        // 结果 = -0.05 / 0.05 = -1
         assertNumEquals(-1d, result);
 
         var ratioCriterionMultiplicative = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         var resultMultiplicative = ratioCriterionMultiplicative.calculate(series, position);
-        // Rate of return = -0.05 (0-based), drawdown = 0.05
-        // Result = -0.05 / 0.05 = -1.0
-        // MULTIPLICATIVE is a 1-based growth factor: 1 + (-1.0) = 0.0
+        // 收益率 = -0.05（以 0 为基础），回撤率 = 0.05
+        // 结果 = -0.05 / 0.05 = -1.0
+        // MULTIPLICATIVE 是一个基于 1 的增长因子：1 + (-1.0) = 0.0
         assertNumEquals(0.0, resultMultiplicative);
 
         var ratioCriterionPercentage = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.PERCENTAGE);
         var resultPercentage = ratioCriterionPercentage.calculate(series, position);
-        // Return = -5.0 (PERCENTAGE), drawdown = 0.05 (always decimal)
-        // Result = -5.0 / 0.05 = -100.0
+        // 收益率 = -5.0（百分比），回撤率 = 0.05（始终为小数形式）
+        // 结果 = -5.0 / 0.05 = -100.0
         assertNumEquals(-100.0, resultPercentage);
     }
 
@@ -128,19 +128,19 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
 
         var result = returnOverMaxDrawDown.calculate(series, tradingRecord);
 
-        // Total return = (105/100) * (100/95) = 105/95, rate of return = 105/95 - 1 =
+        // 总收益率 = (105/100) * (100/95) = 105/95，收益率 = 105/95 - 1 =
         // 10/95
-        // No drawdown, so result = rate of return
+        // 无需清算，因此结果等于收益率
         assertNumEquals((105d / 95d) - 1, result);
 
         var criterionMultiplicative = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         var resultMultiplicative = criterionMultiplicative.calculate(series, tradingRecord);
-        // Total return = 105/95, no drawdown, so result = total return
+        // 总收益率 = 105/95，无回撤，因此结果为总收益率
         assertNumEquals(105d / 95d, resultMultiplicative);
 
         var criterionPercentage = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.PERCENTAGE);
         var resultPercentage = criterionPercentage.calculate(series, tradingRecord);
-        // Rate of return = (105/95 - 1) * 100, no drawdown, so result = rate of return
+        // 收益率 = (105/95 - 1) * 100，没有回撤，因此结果即为收益率。
         assertNumEquals(((105d / 95d) - 1) * 100, resultPercentage);
     }
 
@@ -153,18 +153,18 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
 
         var result = returnOverMaxDrawDown.calculate(series, position);
 
-        // Total return = 105/100 = 1.05, rate of return = 0.05
-        // No drawdown, so result = rate of return
+        // 总收益率 = 105/100 = 1.05，收益率 = 0.05
+        // 无需清算，因此结果等于收益率
         assertNumEquals(0.05, result);
 
         var criterionMultiplicative = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         var resultMultiplicative = criterionMultiplicative.calculate(series, position);
-        // Total return = 1.05, no drawdown, so result = total return
+        // 总收益率为 1.05，没有亏损，因此结果即为总收益率
         assertNumEquals(1.05, resultMultiplicative);
 
         var criterionPercentage = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.PERCENTAGE);
         var resultPercentage = criterionPercentage.calculate(series, position);
-        // Rate of return = 5.0, no drawdown, so result = rate of return
+        // 收益率 = 5.0，无亏损，因此结果 = 收益率
         assertNumEquals(5.0, resultPercentage);
     }
 
@@ -189,8 +189,7 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
         var position = new Position();
         position.operate(0, numFactory.hundred(), numFactory.one());
 
-        // A still open position has no completed equity path; MULTIPLICATIVE is a
-        // 1-based growth factor, so its neutral value is one rather than zero.
+        // 未平仓头寸没有完成权益变化路径；乘法是一种基于 1 的增长因子，因此其中性值为 1 而不是 0。
         var multiplicative = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
 
         assertNumEquals(numFactory.one(), multiplicative.calculate(series, position));
@@ -239,7 +238,7 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
 
         Num result = criterion.calculate(series, tradingRecord);
 
-        // +10% at the window close with no drawdown; the later exit (-45%) is unseen.
+        // 在窗口关闭时获得+10%的收益，且没有亏损；而之后的平仓损失（-45%）则难以察觉。
         assertNumEquals(0.1, result);
         assertNumEquals(criterion.calculate(truncated, openAtWindowEnd), result);
     }
@@ -277,39 +276,39 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void testPositiveReturnWithDrawdownAllRepresentations() {
-        // Position: buy at 100, price goes to 110, then drops to 105, then sell at 110
-        // Net return: (110/100) - 1 = 0.10
-        // Drawdown: from peak 110 to trough 105 = (110-105)/110 = 0.04545...
+        // 持仓：在 100 处买入，价格升至 110，然后降至 105，最后在 110 处卖出。
+        // 净收益率：(110/100) - 1 = 0.10
+        // 回撤：从峰值 110 降至谷值 105 = (110-105)/110 = 0.04545...
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 110, 105, 110).build();
         var position = new Position(Trade.buyAt(0, series), Trade.sellAt(3, series));
 
         var decimalCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.DECIMAL);
         var decimalResult = decimalCriterion.calculate(series, position);
-        // Should have a positive ratio (return > drawdown)
+        // 应该有一个正的收益比率（收益率大于回撤）
         assertTrue(decimalResult.isGreaterThan(numFactory.zero()));
 
         var multiplicativeCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         var multiplicativeResult = multiplicativeCriterion.calculate(series, position);
-        // For positive ratio: 1 + decimalResult
+        // 对于正比率：1 + decimalResult
         var expectedMultiplicative = decimalResult.plus(numFactory.one());
         assertNumEquals(expectedMultiplicative, multiplicativeResult);
 
         var percentageCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.PERCENTAGE);
         var percentageResult = percentageCriterion.calculate(series, position);
-        // Ratio * 100
+        // 比率 * 100
         var expectedPercentage = decimalResult.multipliedBy(numFactory.numOf(100));
         assertNumEquals(expectedPercentage, percentageResult);
     }
 
     @Test
     public void testNegativeReturnWithDrawdownAllRepresentations() {
-        // Position: buy at 100, sell at 90 (10% loss)
-        // Drawdown: from 100 to 90 (10% drawdown)
+        // 持仓：以 100 买入，以 90 卖出（10%的亏损）
+        // 回撤：从 100 降至 90（10%的回撤）
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 90, 95, 100).build();
         var position = new Position(Trade.buyAt(0, series), Trade.sellAt(1, series));
 
-        // Rate of return = (90/100) - 1 = -0.10, drawdown = 0.10
-        // Ratio = -0.10 / 0.10 = -1.0
+        // 收益率 = (90/100) - 1 = -0.10，亏损额 = 0.10
+        // 比率 = -0.10 / 0.10 = -1.0
 
         var decimalCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.DECIMAL);
         var decimalResult = decimalCriterion.calculate(series, position);
@@ -317,24 +316,24 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
 
         var multiplicativeCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         var multiplicativeResult = multiplicativeCriterion.calculate(series, position);
-        // For negative ratio: 1 + (-1.0) = 0.0 (MULTIPLICATIVE is 1-based)
+        // 对于负比率：1 + (-1.0) = 0.0（乘法以 1 为基础）
         assertNumEquals(0.0, multiplicativeResult);
 
         var percentageCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.PERCENTAGE);
         var percentageResult = percentageCriterion.calculate(series, position);
-        // Ratio * 100 = -1.0 * 100 = -100.0
+        // 比率 * 100 = -1.0 * 100 = -100.0
         assertNumEquals(-100.0, percentageResult);
     }
 
     @Test
     public void testZeroReturnWithDrawdown() {
-        // Position: buy at 100, sell at 100 (0% return)
-        // Drawdown: from 100 to 95 (5% drawdown)
+        // 持仓：以 100 买入，以 100 卖出（0%收益率）
+        // 回撤情况：从 100 降至 95（即 5%的回撤）。
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 95, 100, 100).build();
         var position = new Position(Trade.buyAt(0, series), Trade.sellAt(2, series));
 
-        // Rate of return = (100/100) - 1 = 0.0, drawdown = 0.05
-        // Ratio = 0.0 / 0.05 = 0.0
+        // 收益率 = (100/100) - 1 = 0.0，回撤率 = 0.05
+        // 比率 = 0.0 / 0.05 = 0.0
 
         var decimalCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.DECIMAL);
         var decimalResult = decimalCriterion.calculate(series, position);
@@ -342,86 +341,84 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
 
         var multiplicativeCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         var multiplicativeResult = multiplicativeCriterion.calculate(series, position);
-        // For zero ratio: 1 + 0.0 = 1.0
+        // 对于零比率：1 + 0.0 = 1.0
         assertNumEquals(1.0, multiplicativeResult);
 
         var percentageCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.PERCENTAGE);
         var percentageResult = percentageCriterion.calculate(series, position);
-        // Ratio * 100 = 0.0 * 100 = 0.0
+        // 比率 * 100 = 0.0 * 100 = 0.0
         assertNumEquals(0.0, percentageResult);
     }
 
     @Test
     public void testMultiplicativeUsesZeroBasedReturnInternally() {
-        // This test specifically verifies the fix: MULTIPLICATIVE representation
-        // should use 0-based return internally, not 1-based
-        // Position: buy at 100, sell at 95 (5% loss)
-        // Drawdown: 5%
+        // 此测试专门用于验证以下修复：乘法表示法在内部应使用基于 0 的返回值，而非基于 1 的 Position：以 100 买入，以 95
+        // 卖出（5%的亏损）亏损幅度：5%
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 95, 95, 100).build();
         var position = new Position(Trade.buyAt(0, series), Trade.sellAt(1, series));
 
-        // If using 1-based return (buggy): 0.95 / 0.05 = 19.0
-        // If using 0-based return (correct): -0.05 / 0.05 = -1.0
-        // MULTIPLICATIVE with negative ratio: 1 + (-1.0) = 0.0
+        // 如果使用以 1 为基础的收益率（buggy）：0.95 / 0.05 = 19.0
+        // 如果使用基于 0 的收益率（正确）：-0.05 / 0.05 = -1.0
+        // 以负比率进行乘法：1 + (-1.0) = 0.0
 
         var multiplicativeCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         Num result = multiplicativeCriterion.calculate(series, position);
-        // Should be 0.0 (1 + -1.0), not 19.0 (which would be the buggy result)
+        // 应显示为 0.0（1 + -1.0），而非 19.0（那将是错误的结果）。
         assertNumEquals(0.0, result);
-        // Explicitly verify it's NOT the buggy value
+        // 明确验证这不是有缺陷的值
         assertFalse(result.isEqual(numFactory.numOf(19.0)));
     }
 
     @Test
     public void testLargePositiveRatioAllRepresentations() {
-        // Position: buy at 100, price goes to 200, then drops to 190, then sell at 200
-        // Net return: (200/100) - 1 = 1.0
-        // Drawdown: from peak 200 to trough 190 = (200-190)/200 = 0.05
-        // Ratio = 1.0 / 0.05 = 20.0
+        // 持仓：在 100 处买入，价格升至 200，然后降至 190，最后在 200 处卖出。
+        // 净收益率：(200/100) - 1 = 1.0
+        // 回撤率：从峰值 200 到谷底 190 = (200-190)/200 = 0.05
+        // 比率 = 1.0 / 0.05 = 20.0
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 200, 190, 200).build();
         var position = new Position(Trade.buyAt(0, series), Trade.sellAt(3, series));
 
         var decimalCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.DECIMAL);
         var decimalResult = decimalCriterion.calculate(series, position);
-        // Should have a large positive ratio
+        // 应该有一个较大的正比率，
         assertTrue(decimalResult.isGreaterThan(numFactory.numOf(10)));
 
         var multiplicativeCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         var multiplicativeResult = multiplicativeCriterion.calculate(series, position);
-        // For positive ratio: 1 + decimalResult
+        // 对于正比率：1 + decimalResult
         var expectedMultiplicative = decimalResult.plus(numFactory.one());
         assertNumEquals(expectedMultiplicative, multiplicativeResult);
 
         var percentageCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.PERCENTAGE);
         var percentageResult = percentageCriterion.calculate(series, position);
-        // Ratio * 100
+        // 比率 * 100
         var expectedPercentage = decimalResult.multipliedBy(numFactory.numOf(100));
         assertNumEquals(expectedPercentage, percentageResult);
     }
 
     @Test
     public void testSmallPositiveRatioAllRepresentations() {
-        // Position: buy at 100, price goes to 101, then drops to 100.5, then sell at
+        // 持仓：在 100 点买入，价格升至 101 点，然后降至 100.5 点，最后在此时卖出
         // 101
-        // Net return: (101/100) - 1 = 0.01
-        // Drawdown: from peak 101 to trough 100.5 = (101-100.5)/101 ≈ 0.00495
+        // 净收益率：(101/100) - 1 = 0.01
+        // 回撤：从峰值 101 下降到谷值 100.5 = (101-100.5)/101 ≈ 0.00495
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 101, 100.5, 101).build();
         var position = new Position(Trade.buyAt(0, series), Trade.sellAt(3, series));
 
         var decimalCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.DECIMAL);
         var decimalResult = decimalCriterion.calculate(series, position);
-        // Should have a positive ratio
+        // 应该有一个正的比例
         assertTrue(decimalResult.isGreaterThan(numFactory.zero()));
 
         var multiplicativeCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         var multiplicativeResult = multiplicativeCriterion.calculate(series, position);
-        // For positive ratio: 1 + decimalResult
+        // 对于正比率：1 + decimalResult
         var expectedMultiplicative = decimalResult.plus(numFactory.one());
         assertNumEquals(expectedMultiplicative, multiplicativeResult);
 
         var percentageCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.PERCENTAGE);
         var percentageResult = percentageCriterion.calculate(series, position);
-        // Ratio * 100
+        // 比率 * 100
         var expectedPercentage = decimalResult.multipliedBy(numFactory.numOf(100));
         assertNumEquals(expectedPercentage, percentageResult);
     }
@@ -453,8 +450,7 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
         gain.enter(0, numFactory.hundred(), numFactory.one());
         gain.exit(0, numFactory.numOf(110), numFactory.one());
 
-        // The realized ratio fills the only slot; there is no earlier slot to rebase
-        // on.
+        // 已实现的比率填满了唯一的空位；没有更早的空位可以重新合并。
         assertNumEquals(0.1, returnOverMaxDrawDown.calculate(series, gain));
     }
 
@@ -466,52 +462,49 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
         record.enter(0, numFactory.hundred(), numFactory.one());
         record.exit(1, numFactory.numOf(105), numFactory.one());
 
-        // Exiting at 105 on the first retained bar (close 100) realizes +5% inside the
-        // window; nothing was pruned, so that is not carried pre-window equity.
+        // 在第一个保留的 K 线（收盘价为 100）以 105 的价格卖出，实现 5%的盈利。
+        // 窗口期间没有进行任何修剪操作，因此这并不计入窗口前的持仓。
         assertNumEquals(0.05, returnOverMaxDrawDown.calculate(series, record));
     }
 
     @Test
     public void testTradingRecordWithMultiplePositionsAllRepresentations() {
-        // Multiple positions with gains and drawdowns
+        // 多种持仓策略，包括获利和亏损的情况
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(100, 110, 105, 115, 110, 120)
                 .build();
         var tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series),
                 Trade.buyAt(2, series), Trade.sellAt(3, series), Trade.buyAt(4, series), Trade.sellAt(5, series));
 
-        // Total return = (110/100) * (115/105) * (120/110) = 1.1 * 1.095... * 1.091...
-        // ≈ 1.315
-        // Rate of return ≈ 0.315
-        // Max drawdown occurs from 110 to 105, then recovers, so drawdown ≈ 0.045
-        // Ratio ≈ 0.315 / 0.045 ≈ 7.0
+        // 总收益率 = (110/100) * (115/105) * (120/110) = 1.1 * 1.095... * 1.091...
+        // ≈ 1.315 收益率 ≈ 0.315 最大回撤发生在 110 到 105 之间，之后会恢复，因此亏损约为 0.045 比率 ≈ 0.315 /
+        // 0.045 ≈ 7.0
 
         var decimalCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.DECIMAL);
         var decimalResult = decimalCriterion.calculate(series, tradingRecord);
-        // Verify it's a positive ratio
+        // 验证这是一个正的比例
         assertTrue(decimalResult.isGreaterThan(numFactory.zero()));
 
         var multiplicativeCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         var multiplicativeResult = multiplicativeCriterion.calculate(series, tradingRecord);
-        // Should be 1 + decimalResult for positive ratio
+        // 应该是 1 + decimalResult，表示正的比例
         var expectedMultiplicative = decimalResult.plus(numFactory.one());
         assertNumEquals(expectedMultiplicative, multiplicativeResult);
 
         var percentageCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.PERCENTAGE);
         var percentageResult = percentageCriterion.calculate(series, tradingRecord);
-        // Should be decimalResult * 100
+        // 应该是 decimalResult * 100
         var expectedPercentage = decimalResult.multipliedBy(numFactory.numOf(100));
         assertNumEquals(expectedPercentage, percentageResult);
     }
 
     @Test
     public void testNoDrawdownReturnsNetReturnInCorrectRepresentation() {
-        // Position with no drawdown: buy at 100, sell at 110
-        // No drawdown occurs
+        // 无亏损的持仓：以 100 的价格买入，以 110 的价格卖出，不会造成亏损
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 110, 115, 120).build();
         var position = new Position(Trade.buyAt(0, series), Trade.sellAt(1, series));
 
-        // Rate of return = (110/100) - 1 = 0.10
+        // 收益率 = (110/100) - 1 = 0.10
 
         var decimalCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.DECIMAL);
         var decimalResult = decimalCriterion.calculate(series, position);
@@ -519,26 +512,26 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
 
         var multiplicativeCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         var multiplicativeResult = multiplicativeCriterion.calculate(series, position);
-        // Should convert 0.10 rate to MULTIPLICATIVE: 1 + 0.10 = 1.10
+        // 应将 0.10 的汇率转换为乘法形式：1 + 0.10 = 1.10
         assertNumEquals(1.10, multiplicativeResult);
 
         var percentageCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.PERCENTAGE);
         var percentageResult = percentageCriterion.calculate(series, position);
-        // Should convert 0.10 rate to PERCENTAGE: 0.10 * 100 = 10.0
+        // 应将 0.10 转换为百分比：0.10 * 100 = 10.0
         assertNumEquals(10.0, percentageResult);
     }
 
     @Test
     public void testNegativeReturnWithDrawdown() {
-        // Position: buy at 100, sell at 90 (10% loss)
-        // Drawdown: from 100 to 90 = 10% = 0.10
-        // When return equals drawdown, ratio = -0.10 / 0.10 = -1.0
+        // 持仓：以 100 买入，以 90 卖出（10%的亏损）
+        // 回撤：从 100 降至 90 = 10% = 0.10
+        // 当回撤等于亏损率时，比率 = -0.10 / 0.10 = -1.0
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 90, 95, 100).build();
         var position = new Position(Trade.buyAt(0, series), Trade.sellAt(1, series));
 
-        // Rate of return = (90/100) - 1 = -0.10
-        // Drawdown = 0.10 (from entry to exit)
-        // Ratio = -0.10 / 0.10 = -1.0
+        // 收益率 = (90/100) - 1 = -0.10
+        // 回撤率 = 0.10（从进入到平仓）
+        // 比率 = -0.10 / 0.10 = -1.0
 
         var decimalCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.DECIMAL);
         var decimalResult = decimalCriterion.calculate(series, position);
@@ -546,47 +539,47 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
 
         var multiplicativeCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         var multiplicativeResult = multiplicativeCriterion.calculate(series, position);
-        // For negative ratio: 1 + (-1.0) = 0.0 (MULTIPLICATIVE is 1-based)
+        // 对于负比率：1 + (-1.0) = 0.0（乘法以 1 为基础）
         assertNumEquals(0.0, multiplicativeResult);
 
         var percentageCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.PERCENTAGE);
         var percentageResult = percentageCriterion.calculate(series, position);
-        // Ratio * 100 = -1.0 * 100 = -100.0
+        // 比率 * 100 = -1.0 * 100 = -100.0
         assertNumEquals(-100.0, percentageResult);
     }
 
     @Test
     public void testBoundaryCaseZeroRatio() {
-        // Position: buy at 100, price goes to 105, then drops to 100, then sell at 105
-        // Net return: (105/100) - 1 = 0.05
-        // Drawdown: from peak 105 to trough 100 = (105-100)/105 ≈ 0.0476
-        // Ratio ≈ 0.05 / 0.0476 ≈ 1.05 (close to 1.0)
+        // 持仓：在 100 买入，价格涨至 105，然后跌至 100，最后在 105 卖出
+        // 净收益率：(105/100) - 1 = 0.05
+        // 回撤率：从峰值 105 降至谷值 100 = (105-100)/105 ≈ 0.0476
+        // 比率 ≈ 0.05 / 0.0476 ≈ 1.05（接近 1.0）
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 105, 100, 105).build();
         var position = new Position(Trade.buyAt(0, series), Trade.sellAt(3, series));
 
         var decimalCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.DECIMAL);
         var decimalResult = decimalCriterion.calculate(series, position);
-        // Should have a positive ratio close to 1.0
+        // 关闭后，比率应接近 1.0
         assertTrue(decimalResult.isGreaterThan(numFactory.zero()));
         assertTrue(decimalResult.isLessThanOrEqual(numFactory.numOf(2.0)));
 
         var multiplicativeCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         var multiplicativeResult = multiplicativeCriterion.calculate(series, position);
-        // For positive ratio: 1 + decimalResult
+        // 对于正比率：1 + decimalResult
         var expectedMultiplicative = decimalResult.plus(numFactory.one());
         assertNumEquals(expectedMultiplicative, multiplicativeResult);
 
         var percentageCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.PERCENTAGE);
         var percentageResult = percentageCriterion.calculate(series, position);
-        // Ratio * 100
+        // 比率 * 100
         var expectedPercentage = decimalResult.multipliedBy(numFactory.numOf(100));
         assertNumEquals(expectedPercentage, percentageResult);
     }
 
     @Test
     public void testNegativeRatioMultiplicativeUsesSharedConversion() {
-        // Position: buy at 100, sell at 90 (10% loss), drawdown = 10%
-        // Rate of return = (90/100) - 1 = -0.10, drawdown = 0.10, ratio = -1.0
+        // 持仓：以 100 的价格买入，以 90 的价格卖出（10%的亏损），亏损额 = 10%
+        // 收益率 = (90/100) - 1 = -0.10，回撤率 = 0.10，比率 = -1.0
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 90, 95, 100).build();
         var position = new Position(Trade.buyAt(0, series), Trade.sellAt(1, series));
 
@@ -594,13 +587,12 @@ public class ReturnOverMaxDrawdownCriterionTest extends AbstractCriterionTest {
         var multiplicativeCriterion = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.MULTIPLICATIVE);
         Num multiplicativeResult = multiplicativeCriterion.calculate(series, position);
 
-        // MULTIPLICATIVE is a 1-based growth factor: 1 + ratio, also for negative
-        // ratios, and matches the shared conversion used by other criteria
+        // MULTIPLICATIVE 是一个基于 1 的增长因子：1 加上比率，也适用于负比率，并且与其他分析指标使用的共享转换方式一致
         assertNumEquals(numFactory.one().plus(rawRatio), multiplicativeResult);
         assertNumEquals(ReturnRepresentation.MULTIPLICATIVE.toRepresentationFromRateOfReturn(rawRatio),
                 multiplicativeResult);
 
-        // PERCENTAGE, DECIMAL, and LOG keep their existing mappings
+        // 百分比、小数和对数保持原有的对应关系。
         Num decimalResult = new ReturnOverMaxDrawdownCriterion(ReturnRepresentation.DECIMAL).calculate(series,
                 position);
         assertNumEquals(ReturnRepresentation.DECIMAL.toRepresentationFromRateOfReturn(rawRatio), decimalResult);

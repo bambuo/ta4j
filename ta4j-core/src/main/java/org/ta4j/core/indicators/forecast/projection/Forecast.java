@@ -22,19 +22,18 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Immutable numeric forecast distribution captured at one decision index.
+ * 在某一决策索引处捕捉到的不可变数值预测分布。
  *
  * <p>
- * Use {@link #ofSamples(int, int, List)} for empirical distributions and
- * {@link #builder(int, int, NumFactory, ForecastSupport)} for model-produced
- * summaries. All stable values belong to one {@link NumFactory}, and
- * {@link #support()} makes empirical versus analytic provenance explicit.
+ * 使用 {@link #ofSamples(int, int, List)}
+ * 表示经验分布，{@link #builder(int, int, NumFactory, ForecastSupport)}
+ * 表示模型生成的摘要。所有稳定值都属于一个 {@link NumFactory}，而 {@link #support()} 则明确区分了经验性与分析性来源。
  *
  * @since 0.22.9
  */
 public final class Forecast {
 
-    /** Default quantiles included by sample-based factories. */
+    /** 基于样本的工厂所包含的默认分位数。 */
     public static final List<Double> DEFAULT_QUANTILE_PROBABILITIES = List.of(0.05, 0.25, 0.5, 0.75, 0.95);
 
     private final int decisionIndex;
@@ -57,20 +56,20 @@ public final class Forecast {
         this.quantiles = immutableQuantiles(quantiles);
     }
 
-    /** @return decision index where the forecast was made */
+    /** @return 做出预测的决策索引 */
     public int decisionIndex() {
         return decisionIndex;
     }
 
-    /** @return forecast horizon in bars */
+    /** @return 以 K 线数量表示的预测期 */
     public int horizon() {
         return horizon;
     }
 
     /**
-     * Returns distribution provenance.
+     * 返回来源分布。
      *
-     * @return unavailable, empirical, or analytic support
+     * @return 不可用、经验性或分析性支持
      * @since 0.23.1
      */
     public ForecastSupport support() {
@@ -78,23 +77,22 @@ public final class Forecast {
     }
 
     /**
-     * Compatibility accessor for empirical support size.
+     * 提供与经验支持大小相关的兼容性访问器。
      *
-     * @return empirical represented value count, or zero for analytic and
-     *         unavailable forecasts
+     * @return 经验性表示值计数，或对于分析和无法获得的预测为 0
      * @since 0.23.1
      */
     public int sampleCount() {
         return support instanceof ForecastSupport.Empirical empirical ? empirical.count() : 0;
     }
 
-    /** @return whether the forecast is stable and usable */
+    /** @return 该预测是否稳定且可用 */
     public boolean isStable() {
         return !(support instanceof ForecastSupport.Unavailable);
     }
 
     /**
-     * @return forecast mean
+     * @return 预测平均值
      * @since 0.23.1
      */
     public Num mean() {
@@ -102,7 +100,7 @@ public final class Forecast {
     }
 
     /**
-     * @return forecast median
+     * @return 预测中位数
      * @since 0.23.1
      */
     public Num median() {
@@ -110,7 +108,7 @@ public final class Forecast {
     }
 
     /**
-     * @return population standard deviation
+     * @return 总体标准差
      * @since 0.23.1
      */
     public Num standardDeviation() {
@@ -118,24 +116,24 @@ public final class Forecast {
     }
 
     /**
-     * @return immutable probability-to-quantile map
+     * @return 不可变的概率-比例映射。
      * @since 0.23.1
      */
     public Map<Double, Num> quantiles() {
         return Collections.unmodifiableMap(new LinkedHashMap<>(quantiles));
     }
 
-    /** @return alias for {@link #decisionIndex()} */
+    /** @return {@link #decisionIndex()} 的别名 */
     public int index() {
         return decisionIndex;
     }
 
     /**
-     * Creates an unstable forecast.
+     * 创建一个不稳定的预测结果。
      *
-     * @param decisionIndex decision index
-     * @param horizon       horizon in bars
-     * @return unstable forecast
+     * @param decisionIndex 决策索引
+     * @param horizon       以 K 线数量表示的预测期
+     * @return 不稳定预测
      * @since 0.23.1
      */
     public static Forecast unstable(int decisionIndex, int horizon) {
@@ -143,13 +141,13 @@ public final class Forecast {
     }
 
     /**
-     * Starts a validated stable-summary builder.
+     * 启动一个经过验证的稳定摘要构建器。
      *
-     * @param decisionIndex decision index
-     * @param horizon       horizon in bars
-     * @param numFactory    owning numeric factory
-     * @param support       empirical or analytic support
-     * @return summary builder
+     * @param decisionIndex 决策索引
+     * @param horizon       以 K 线数量表示的预测期
+     * @param numFactory    数值工厂的拥有权
+     * @param support       经验性或分析性支撑
+     * @return 摘要构建器
      * @since 0.23.1
      */
     public static Builder builder(int decisionIndex, int horizon, NumFactory numFactory, ForecastSupport support) {
@@ -157,13 +155,12 @@ public final class Forecast {
     }
 
     /**
-     * Summarizes samples using {@link #DEFAULT_QUANTILE_PROBABILITIES}.
+     * 使用 {@link #DEFAULT_QUANTILE_PROBABILITIES} 对样本进行总结。
      *
-     * @param decisionIndex decision index
-     * @param horizon       horizon in bars
-     * @param samples       candidate empirical values
-     * @return empirical forecast, or an unstable forecast when no finite samples
-     *         remain
+     * @param decisionIndex 决策索引
+     * @param horizon       以 K 线数量表示的预测期
+     * @param samples       候选经验值
+     * @return 经验性预测，或者在没有有限样本时采用不稳定的预测方法。
      * @since 0.23.1
      */
     public static Forecast ofSamples(int decisionIndex, int horizon, List<Num> samples) {
@@ -171,18 +168,16 @@ public final class Forecast {
     }
 
     /**
-     * Summarizes finite samples using the requested quantiles.
+     * 使用要求的分位数对有限样本进行总结。
      *
      * <p>
-     * Every retained sample is coerced through the first finite sample's factory.
-     * Returns an unstable forecast when no finite samples remain.
+     * 每个保留的样本都会通过第一个有限样本的处理器进行转换。 当没有有限的样本数据时，返回不稳定的预测结果。
      *
-     * @param decisionIndex         decision index
-     * @param horizon               horizon in bars
-     * @param samples               candidate empirical values
-     * @param quantileProbabilities requested quantile probabilities
-     * @return empirical forecast, or an unstable forecast when no finite samples
-     *         remain
+     * @param decisionIndex         决策索引
+     * @param horizon               以 K 线数量表示的预测期
+     * @param samples               候选经验值
+     * @param quantileProbabilities 请求的分位数概率
+     * @return 经验性预测，或者在没有有限样本时采用不稳定的预测方法。
      * @since 0.23.1
      */
     public static Forecast ofSamples(int decisionIndex, int horizon, List<Num> samples,
@@ -225,9 +220,8 @@ public final class Forecast {
     }
 
     /**
-     * Equivalent to {@link #coerce} for a finite {@link DoubleNum} entering a
-     * {@link DoubleNumFactory}: the decimal round trip is the identity except that
-     * it turns {@code -0.0} into {@code +0.0}.
+     * 相当于 {@link #coerce}，对于有限的 {@link DoubleNum} 进入
+     * {@link DoubleNumFactory}：十进制循环过程是恒等操作，只是它将 {@code -0.0} 转换为 {@code +0.0}。
      */
     private static Num normalizeDouble(Num sample, NumFactory numFactory) {
         return sample.isZero() ? numFactory.zero() : sample;
@@ -240,8 +234,8 @@ public final class Forecast {
     }
 
     /**
-     * Sorts normalized {@link DoubleNum} samples as primitives, which orders finite
-     * values without signed zeros exactly like {@link DoubleNum#compareTo}.
+     * 将标准化的 {@link DoubleNum} 样本分类为原始样本，这样就能像 {@link DoubleNum#compareTo}
+     * 那样准确地对有限值进行排序，而无需考虑带符号的零值。
      */
     private static List<Num> sortedDoubles(List<Num> samples) {
         double[] values = new double[samples.size()];
@@ -276,7 +270,7 @@ public final class Forecast {
         Num mean;
         Num sumOfSquaredDeviations;
         if (numFactory instanceof DoubleNumFactory) {
-            // Same Num Welford recurrence as SampleSummary, without unused m3/m4.
+            // 与 SampleSummary 相同的 Welford 递归，没有未使用的m3/m4。
             Num runningMean = numFactory.zero();
             Num runningM2 = numFactory.zero();
             int count = 0;
@@ -338,17 +332,17 @@ public final class Forecast {
         return new SampleMoments(mean, standardDeviation);
     }
 
-    /** @return whether the requested valid quantile is available */
+    /** @return 请求的有效分位数是否可用 */
     public boolean hasQuantile(double probability) {
         validateProbability(probability);
         return quantiles.containsKey(probability);
     }
 
     /**
-     * Returns an available quantile or {@link NaN#NaN}.
+     * 返回可用的分位数或 {@link NaN#NaN}。
      *
-     * @param probability probability in {@code [0, 1]}
-     * @return quantile value, or {@code NaN.NaN} when absent
+     * @param probability {@code [0, 1]} 中的概率
+     * @return 分位数值，或当缺失时为 {@code NaN.NaN}
      * @since 0.23.1
      */
     public Num quantile(double probability) {
@@ -357,10 +351,10 @@ public final class Forecast {
     }
 
     /**
-     * Scales the distribution through the origin.
+     * 通过原点缩放分布。
      *
-     * @param factor scale factor
-     * @return scaled distribution
+     * @param factor 比例因子
+     * @return 缩放分布
      * @since 0.23.1
      */
     public Forecast scale(Num factor) {
@@ -368,12 +362,11 @@ public final class Forecast {
     }
 
     /**
-     * Applies {@code scale * value + offset} with correct dispersion and quantile
-     * semantics.
+     * 应用 {@code scale * value + offset}，并采用正确的离散度和分位数语义。
      *
-     * @param scale  finite scale
-     * @param offset finite offset
-     * @return transformed distribution
+     * @param scale  固定比例
+     * @param offset 有限偏移
+     * @return 转换后的分布
      * @since 0.23.1
      */
     public Forecast affine(Num scale, Num offset) {
@@ -468,7 +461,7 @@ public final class Forecast {
     }
 
     /**
-     * Builder for validated stable summaries.
+     * 用于验证的稳定摘要的构建器。
      *
      * @since 0.23.1
      */
@@ -495,10 +488,10 @@ public final class Forecast {
         }
 
         /**
-         * Sets the required distribution mean.
+         * 设置所需的分布均值。
          *
-         * @param mean finite mean
-         * @return this builder
+         * @param mean 有限均值
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder mean(Num mean) {
@@ -507,10 +500,10 @@ public final class Forecast {
         }
 
         /**
-         * Sets the required distribution median.
+         * 设置所需的分布中位数。
          *
-         * @param median finite median
-         * @return this builder
+         * @param median 有限中位数
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder median(Num median) {
@@ -519,10 +512,10 @@ public final class Forecast {
         }
 
         /**
-         * Sets the required non-negative population standard deviation.
+         * 设置所需的非负总体标准差。
          *
-         * @param standardDeviation finite, non-negative population standard deviation
-         * @return this builder
+         * @param standardDeviation 有限、非负总体标准差
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder standardDeviation(Num standardDeviation) {
@@ -531,11 +524,10 @@ public final class Forecast {
         }
 
         /**
-         * Sets optional probability-to-value quantiles; the map is copied at build
-         * time.
+         * 设置可选的概率-价值分位数；地图在构建时会被复制。
          *
-         * @param quantiles probability-to-value quantiles
-         * @return this builder
+         * @param quantiles 概率值分位数
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder quantiles(Map<Double, Num> quantiles) {
@@ -544,9 +536,9 @@ public final class Forecast {
         }
 
         /**
-         * Builds the normalized, validated forecast.
+         * 构建标准化的、经过验证的预测结果。
          *
-         * @return stable forecast summary
+         * @return 稳定预测摘要
          * @since 0.23.1
          */
         public Forecast build() {

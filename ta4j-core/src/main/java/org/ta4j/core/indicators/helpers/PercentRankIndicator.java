@@ -12,33 +12,25 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Percent Rank indicator.
+ * 百分比等级指标
  *
  * <p>
- * Calculates the percentile rank of the current value within a rolling window
- * of the specified period. The percentile rank is the percentage of values in
- * the window that are less than the current value, expressed as a value between
- * 0 and 100.
+ * 计算当前值在指定时期的滚动窗口中的百分位数排名。百分位数排名是指窗口中小于当前值的值所占的百分比，取值范围在 0 到 100 之间。
  *
  * <p>
- * For example, if the current value is greater than 80% of the values in the
- * window, the percentile rank will be 80.
+ * 例如，如果当前值超过窗口内数值的 80%，则百分比排名将为 80。
  *
  * <p>
- * NaN values in the window are ignored when calculating the percentile rank.
+ * 在计算百分比排名时，会忽略窗口中的 NaN 值。
  *
  * <p>
- * <strong>Percentage Representation:</strong> This indicator uses percentage
- * scale representation (0-100). The calculation converts a ratio (0-1) to a
- * percentage (0-100) by multiplying by 100. For example, a ratio of 0.8 becomes
- * 80.0 (representing the 80th percentile). This is neither multiplicative total
- * returns nor additive rate of returns representation, but rather a standard
- * percentage scale conversion. Return representations do not apply to a
- * percentile rank.
+ * <strong>百分比表示法：</strong> 该指标采用百分比刻度表示（0-100）。 该计算通过将比率（0-1）乘以
+ * 100，将其转换为百分比（0-100）。 例如，一个比例为 0.8 的数据会转换为 80.0（表示第 80 百分位数）。
+ * 这不是乘法总收益率或加性收益率的表示方式，而是一种标准的百分比比例转换。 收益率表示方式不适用于百分位数排名。
  *
  * @see <a href=
  *      "https://www.investopedia.com/terms/p/percentile-rank.asp">Investopedia:
- *      Percentile Rank</a>
+ *      百分位排名</a>
  * @since 0.20
  */
 public class PercentRankIndicator extends CachedIndicator<Num> {
@@ -47,11 +39,11 @@ public class PercentRankIndicator extends CachedIndicator<Num> {
     private final int period;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the {@link Indicator} to calculate the percentile rank for
-     * @param period    the look-back period for the percentile rank calculation
-     * @throws IllegalArgumentException if period is less than 1
+     * @param indicator {@link Indicator} 用于计算百分位排名
+     * @param period    百分位等级计算所使用的回溯期
+     * @throws IllegalArgumentException 如果周期小于 1
      * @since 0.20
      */
     public PercentRankIndicator(Indicator<Num> indicator, int period) {
@@ -83,8 +75,7 @@ public class PercentRankIndicator extends CachedIndicator<Num> {
         }
 
         int beginIndex = getBarSeries().getBeginIndex();
-        // Account for underlying indicator's unstable period to avoid including NaN
-        // values
+        // 记录基础指标不稳定时期的数值，避免包含 NaN 值
         int adjustedBeginIndex = beginIndex + indicator.getCountOfUnstableBars();
         int startIndex = Math.max(adjustedBeginIndex, index - period);
         int valid = 0;
@@ -109,15 +100,13 @@ public class PercentRankIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Converts a ratio (0-1) to a percentage (0-100) using percentage scale
-     * representation.
+     * 将比率（0-1）转换为百分比（0-100），使用百分比刻度表示。
      *
-     * @param ratio the ratio value between 0 and 1
-     * @return the percentage value between 0 and 100
+     * @param ratio 0 到 1 之间的比例值
+     * @return 0 到 100 之间的百分比值。
      */
     protected Num convertRatioToPercentage(Num ratio) {
-        // Percentage scale: ratio * 100
-        // For example: 0.8 -> 80.0 (80th percentile)
+        // 百分比刻度：比率 * 100 例如：0.8 -> 80.0（第 80 百分位）
         return ratio.multipliedBy(getBarSeries().numFactory().hundred());
     }
 

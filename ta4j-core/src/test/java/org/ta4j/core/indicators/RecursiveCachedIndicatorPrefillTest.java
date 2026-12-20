@@ -54,17 +54,17 @@ public class RecursiveCachedIndicatorPrefillTest extends AbstractIndicatorTest<I
 
     @Test
     public void largeGapRequestDoesNotCauseStackOverflow() {
-        // Create a series with 500 bars
+        // 创建包含 500 根 K 线的序列
         double[] data = new double[500];
         for (int i = 0; i < data.length; i++) {
             data[i] = i + 1;
         }
         BarSeries largeSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(data).build();
 
-        // ZLEMA is a recursive indicator
+        // ZLEMA 是一个递归指标
         ZLEMAIndicator zlema = new ZLEMAIndicator(new ClosePriceIndicator(largeSeries), 20);
 
-        // Request value at the end - should use iterative prefill
+        // 请求值应在最后部分出现——应使用迭代填充方式。
         try {
             Num value = zlema.getValue(499);
             assertNotNull(value);
@@ -78,7 +78,7 @@ public class RecursiveCachedIndicatorPrefillTest extends AbstractIndicatorTest<I
         BarSeries longSeries = transientSeries(5_300);
         RunningSum sum = new RunningSum(new ClosePriceIndicator(longSeries));
         assertNumEquals(5_201.0 * 5_202 / 2, sum.getValue(5_200));
-        // Model the cache's capacity ceiling without millions of input bars.
+        // 在不包含数百万条输入数据的情况下，模拟缓存的容量上限。
         sum.getCache().synchronize(0, 128, -1);
 
         assertNumEquals(1, sum.getValue(0));
@@ -87,22 +87,22 @@ public class RecursiveCachedIndicatorPrefillTest extends AbstractIndicatorTest<I
 
     @Test
     public void iterativePrefillComputesValuesCorrectly() {
-        // Create a simple recursive indicator that adds previous value
+        // 创建一个简单的递归指标，用于累加之前的值
         double[] data = new double[300];
         for (int i = 0; i < data.length; i++) {
-            data[i] = 1; // All values are 1
+            data[i] = 1; // 所有值均为 1
         }
         BarSeries testSeries = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(data).build();
 
         SumIndicator sumIndicator = new SumIndicator(testSeries);
 
-        // Request value at index 200 - should trigger iterative prefill
+        // 索引 200 处的请求值应触发迭代填充。
         Num value = sumIndicator.getValue(200);
 
-        // Each value should be index + 1 (since sum starts at 1)
+        // 每个数值应递增 1（因为总和从 1 开始）。
         assertEquals(numFactory.numOf(201), value);
 
-        // Verify intermediate values were computed correctly
+        // 验证中间值计算是否正确
         assertEquals(numFactory.numOf(1), sumIndicator.getValue(0));
         assertEquals(numFactory.numOf(101), sumIndicator.getValue(100));
         assertEquals(numFactory.numOf(151), sumIndicator.getValue(150));
@@ -118,25 +118,25 @@ public class RecursiveCachedIndicatorPrefillTest extends AbstractIndicatorTest<I
 
         CountingRecursiveIndicator indicator = new CountingRecursiveIndicator(testSeries);
 
-        // First request triggers prefill
+        // 第一个请求会触发预填充
         indicator.getValue(250);
 
-        // Get the computation count
+        // 获取计算次数
         int firstCount = indicator.getComputationCount();
 
-        // Subsequent requests should use cache
+        // 后续请求应使用缓存
         indicator.getValue(100);
         indicator.getValue(150);
         indicator.getValue(200);
         indicator.getValue(250);
 
-        // No additional computations should occur
+        // 不应进行额外的计算。
         assertEquals(firstCount, indicator.getComputationCount());
     }
 
     @Test
     public void highestResultIndexSynchronizedAfterPrefill() {
-        // Create a series with a large gap to trigger prefill
+        // 创建一个具有较大间隔的序列以触发预填充。
         double[] data = new double[300];
         for (int i = 0; i < data.length; i++) {
             data[i] = i;
@@ -145,33 +145,31 @@ public class RecursiveCachedIndicatorPrefillTest extends AbstractIndicatorTest<I
 
         TestRecursiveIndicator indicator = new TestRecursiveIndicator(testSeries);
 
-        // Initially both should be -1
+        // 最初两者都应为-1
         assertEquals(-1, indicator.getHighestResultIndex());
         assertEquals(-1, indicator.getCacheHighestResultIndex());
 
-        // Request value at index 200 - should trigger prefill (gap > 100)
+        // 索引为 200 的请求值应触发预填充（差距大于 100）
         indicator.getValue(200);
 
-        // After prefill, indicator's highestResultIndex should be synchronized with
-        // cache
+        // 预填充后，指标的 highestResultIndex 应能与缓存同步。
         int indicatorHighest = indicator.getHighestResultIndex();
         int cacheHighest = indicator.getCacheHighestResultIndex();
         assertEquals(cacheHighest, indicatorHighest,
                 "highestResultIndex should be synchronized from cache after prefill");
         assertTrue(indicatorHighest >= 200, "highestResultIndex should be >= 200 after prefill");
 
-        // Request another value that requires prefill
+        // 请求另一个需要预填充的值。
         indicator.getValue(250);
 
-        // Should still be synchronized
+        // 仍应保持同步
         assertEquals(indicator.getCacheHighestResultIndex(), indicator.getHighestResultIndex(),
                 "highestResultIndex should remain synchronized after second prefill");
     }
 
     @Test
     public void highestResultIndexUpdatedWhenLastBarAccessedFirst() {
-        // Create a series where accessing last bar first should update
-        // highestResultIndex
+        // 创建一个序列，在访问最后一根 K 线时首先更新 highestResultIndex。
         double[] data = new double[150];
         for (int i = 0; i < data.length; i++) {
             data[i] = i;
@@ -180,20 +178,19 @@ public class RecursiveCachedIndicatorPrefillTest extends AbstractIndicatorTest<I
 
         TestRecursiveIndicator indicator = new TestRecursiveIndicator(testSeries);
 
-        // Initially both should be -1
+        // 最初两者都应为-1
         assertEquals(-1, indicator.getHighestResultIndex());
         assertEquals(-1, indicator.getCacheHighestResultIndex());
 
         int endIndex = testSeries.getEndIndex();
 
-        // Access last bar first - should update highestResultIndex
-        // This is the key fix: getLastBarValue() now updates highestResultIndex
+        // 以最近的数据条开始更新——应该更新 highestResultIndex。这是关键的修复点：现在 getLastBarValue()可以更新
+        // highestResultIndex。
         Num value = indicator.getValue(endIndex);
         assertNotNull(value);
 
-        // highestResultIndex should be updated to endIndex when last bar is accessed
-        // first
-        // This ensures RecursiveCachedIndicator prefilling logic works correctly
+        // 当首次访问最后一根 K 线时，应将 highestResultIndex 更新为 endIndex。这确保了
+        // RecursiveCachedIndicator 的预填充逻辑能够正常运作。
         assertEquals(endIndex, indicator.getHighestResultIndex(),
                 "highestResultIndex should be updated when last bar is accessed first");
     }
@@ -233,7 +230,7 @@ public class RecursiveCachedIndicatorPrefillTest extends AbstractIndicatorTest<I
     }
 
     /**
-     * Simple recursive indicator that sums from 0 to index.
+     * 一个简单的递归指标，从 0 到索引进行求和。
      */
     private final class SumIndicator extends RecursiveCachedIndicator<Num> {
 
@@ -256,7 +253,7 @@ public class RecursiveCachedIndicatorPrefillTest extends AbstractIndicatorTest<I
     }
 
     /**
-     * Recursive indicator that counts how many times calculate() is called.
+     * 递归指标，用于计算计算()被调用的次数。
      */
     private final class CountingRecursiveIndicator extends RecursiveCachedIndicator<Num> {
 
@@ -286,7 +283,7 @@ public class RecursiveCachedIndicatorPrefillTest extends AbstractIndicatorTest<I
     }
 
     /**
-     * Recursive indicator that exposes highestResultIndex for testing.
+     * 递归指标，用于检测 highestResultIndex。
      */
     private final class TestRecursiveIndicator extends RecursiveCachedIndicator<Num> {
 

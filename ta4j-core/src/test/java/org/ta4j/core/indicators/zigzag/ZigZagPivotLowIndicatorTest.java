@@ -43,12 +43,12 @@ public class ZigZagPivotLowIndicatorTest extends AbstractIndicatorTest<Indicator
 
     @Test
     public void shouldReturnTrueWhenSwingLowIsConfirmed() {
-        // Price: 100, 95, 90 (low), 92, 97 (reversal >= 5)
+        // 价格：100, 95, 90（低点），92, 97（反转≥5）
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(95).add();
-        series.barBuilder().closePrice(90).add(); // low
+        series.barBuilder().closePrice(90).add(); // 低
         series.barBuilder().closePrice(92).add();
-        series.barBuilder().closePrice(97).add(); // reversal: 97 - 90 = 7 >= 5
+        series.barBuilder().closePrice(97).add(); // 逆转：97 - 90 = 7 >= 5
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
@@ -59,17 +59,17 @@ public class ZigZagPivotLowIndicatorTest extends AbstractIndicatorTest<Indicator
         assertThat(indicator.getValue(1)).isFalse();
         assertThat(indicator.getValue(2)).isFalse();
         assertThat(indicator.getValue(3)).isFalse();
-        assertThat(indicator.getValue(4)).isTrue(); // Swing low confirmed at index 4
+        assertThat(indicator.getValue(4)).isTrue(); // 在索引 4 处确认了低点
     }
 
     @Test
     public void shouldReturnFalseWhenNoNewSwingLow() {
-        // Price: 100, 95, 90 (low), 92, 97 (reversal), 96, 95
+        // 价格：100、95、90（低点）、92、97（反转）、96、95
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(95).add();
         series.barBuilder().closePrice(90).add();
         series.barBuilder().closePrice(92).add();
-        series.barBuilder().closePrice(97).add(); // Swing low confirmed
+        series.barBuilder().closePrice(97).add(); // 确认了低波幅
         series.barBuilder().closePrice(96).add();
         series.barBuilder().closePrice(95).add();
 
@@ -78,37 +78,37 @@ public class ZigZagPivotLowIndicatorTest extends AbstractIndicatorTest<Indicator
         final ZigZagStateIndicator stateIndicator = new ZigZagStateIndicator(price, threshold);
         final ZigZagPivotLowIndicator indicator = new ZigZagPivotLowIndicator(stateIndicator);
 
-        assertThat(indicator.getValue(4)).isTrue(); // Swing low confirmed
-        assertThat(indicator.getValue(5)).isFalse(); // No new swing low
-        assertThat(indicator.getValue(6)).isFalse(); // No new swing low
+        assertThat(indicator.getValue(4)).isTrue(); // 确认了低波幅
+        assertThat(indicator.getValue(5)).isFalse(); // 没有新的波低点
+        assertThat(indicator.getValue(6)).isFalse(); // 没有新的波低点
     }
 
     @Test
     public void shouldReturnTrueForMultipleSwingLows() {
-        // Price: 100, 90 (low1), 95, 105, 85 (low2), 90
+        // 价格：100, 90（低 1），95, 105, 85（低 2），90
         series.barBuilder().closePrice(100).add();
-        series.barBuilder().closePrice(90).add(); // low1
-        series.barBuilder().closePrice(95).add(); // reversal: 95 - 90 = 5 >= 5
-        series.barBuilder().closePrice(105).add(); // reversal: 105 - 95 = 10 >= 5
-        series.barBuilder().closePrice(85).add(); // low2
-        series.barBuilder().closePrice(90).add(); // reversal: 90 - 85 = 5 >= 5
+        series.barBuilder().closePrice(90).add(); // 低 1
+        series.barBuilder().closePrice(95).add(); // 逆转：95 - 90 = 5 >= 5
+        series.barBuilder().closePrice(105).add(); // 逆转：105 - 95 = 10 >= 5
+        series.barBuilder().closePrice(85).add(); // 低 2
+        series.barBuilder().closePrice(90).add(); // 逆转：90 - 85 = 5 >= 5
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
         final ZigZagStateIndicator stateIndicator = new ZigZagStateIndicator(price, threshold);
         final ZigZagPivotLowIndicator indicator = new ZigZagPivotLowIndicator(stateIndicator);
 
-        assertThat(indicator.getValue(2)).isTrue(); // First swing low confirmed
-        assertThat(indicator.getValue(3)).isFalse(); // Swing high confirmed, not low
-        assertThat(indicator.getValue(5)).isTrue(); // Second swing low confirmed
+        assertThat(indicator.getValue(2)).isTrue(); // 首次低点已确认
+        assertThat(indicator.getValue(3)).isFalse(); // 确认了高波段拐点，而非低波段拐点。
+        assertThat(indicator.getValue(5)).isTrue(); // 第二次低点已确认
     }
 
     @Test
     public void shouldReturnLatestSwingLowIndex() {
-        // Price: 100, 90 (low), 95
+        // 价格：100，90（低），95
         series.barBuilder().closePrice(100).add();
-        series.barBuilder().closePrice(90).add(); // low
-        series.barBuilder().closePrice(95).add(); // reversal
+        series.barBuilder().closePrice(90).add(); // 低
+        series.barBuilder().closePrice(95).add(); // 反转
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
@@ -118,12 +118,12 @@ public class ZigZagPivotLowIndicatorTest extends AbstractIndicatorTest<Indicator
         assertThat(indicator.getLatestSwingLowIndex(0)).isEqualTo(-1);
         assertThat(indicator.getLatestSwingLowIndex(1)).isEqualTo(-1);
         assertThat(indicator.getLatestSwingLowIndex(2)).isEqualTo(1);
-        assertThat(indicator.getLatestSwingLowIndex(2)).isEqualTo(1); // Still 1
+        assertThat(indicator.getLatestSwingLowIndex(2)).isEqualTo(1); // 仍为 1
     }
 
     @Test
     public void shouldReturnFalseWhenReversalThresholdNotMet() {
-        // Price: 100, 90 (low), 92, 93 (reversal: 93 - 90 = 3 < 5)
+        // 价格：100，90（低），92，93（反转：93 - 90 = 3 < 5）
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(90).add();
         series.barBuilder().closePrice(92).add();
@@ -134,7 +134,7 @@ public class ZigZagPivotLowIndicatorTest extends AbstractIndicatorTest<Indicator
         final ZigZagStateIndicator stateIndicator = new ZigZagStateIndicator(price, threshold);
         final ZigZagPivotLowIndicator indicator = new ZigZagPivotLowIndicator(stateIndicator);
 
-        assertThat(indicator.getValue(3)).isFalse(); // No swing low confirmed
+        assertThat(indicator.getValue(3)).isFalse(); // 未确认下跌低点
         assertThat(indicator.getLatestSwingLowIndex(3)).isEqualTo(-1);
     }
 
@@ -163,7 +163,7 @@ public class ZigZagPivotLowIndicatorTest extends AbstractIndicatorTest<Indicator
         final ZigZagStateIndicator stateIndicator = new ZigZagStateIndicator(price, threshold);
         final ZigZagPivotLowIndicator original = new ZigZagPivotLowIndicator(stateIndicator);
 
-        // Use the indicator to populate stateful fields
+        // 使用指标填充状态字段
         for (int i = series.getBeginIndex(); i <= series.getEndIndex(); i++) {
             original.getValue(i);
         }
@@ -174,7 +174,7 @@ public class ZigZagPivotLowIndicatorTest extends AbstractIndicatorTest<Indicator
         assertThat(restored).isInstanceOf(ZigZagPivotLowIndicator.class);
         assertThat(restored.toDescriptor()).isEqualTo(original.toDescriptor());
 
-        // Verify the restored indicator produces the same values
+        // 验证恢复的指标能够产生相同的数值
         for (int i = series.getBeginIndex(); i <= series.getEndIndex(); i++) {
             assertThat(restored.getValue(i)).isEqualTo(original.getValue(i));
         }

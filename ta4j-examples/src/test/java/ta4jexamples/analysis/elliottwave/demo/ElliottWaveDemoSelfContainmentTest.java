@@ -15,11 +15,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
- * Regression coverage for the demo self-containment refactor.
+ * 针对演示版自包含重构器的回归覆盖情况。
  * <p>
- * Demo classes must be independently runnable and copyable; none of them may
- * reference the sibling suite demo's public surface. Degree selection is shared
- * through {@link ElliottWaveDemoSupport} instead.
+ * 演示课程必须能够独立运行并复制；其中没有任何一个课程可以引用兄弟套件的演示的公开接口。学位选择则通过
+ * {@link ElliottWaveDemoSupport} 进行共享。
  */
 class ElliottWaveDemoSelfContainmentTest {
 

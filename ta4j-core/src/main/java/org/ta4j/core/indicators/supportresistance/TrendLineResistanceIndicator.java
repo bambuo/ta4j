@@ -11,46 +11,36 @@ import org.ta4j.core.indicators.helpers.HighPriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Projects a resistance trend line that spans a configurable look-back window
- * of swing highs.
+ * 绘制一个阻力趋势线，该线跨越可配置的波段高窗口。
  * <p>
- * The indicator selects the straight line that maximizes a scoring function
- * across confirmed swing highs within the window. Scoring favors (in order of
- * weight) swing-touch count, extreme-anchor inclusion, minimizing outside
- * swings, proximity to swing prices, and recency of anchors. Tolerance for
- * touch proximity is configurable (percentage, absolute, or tick-size). The
- * currently selected segment can be retrieved via {@link #getCurrentSegment()}
- * for charting/diagnostics.
+ * 该指标选择了在窗口内确认的波段高点中，能够最大化得分函数的直线。
+ * 评分因素包括：按权重排序的触底计数、极端锚点包含、最小化外部波动、接近波段价格，以及锚点的时效性。
+ * 对触碰距离的容忍度可以配置（以百分比、绝对值或跳动大小表示）。 当前选定的部分可以通过 {@link #getCurrentSegment()}
+ * 进行检索，用于图表绘制/诊断。
  * <p>
- * Unless built with {@code causal = true}, the indicator is end-anchored: every
- * index of the window reports the line fitted at the series end, so earlier
- * values use swing highs confirmed later and all values change as bars arrive.
- * For backtests and signals use {@link #causal(RecentSwingIndicator, int)},
- * whose value at each index is fitted from the bars up to that index only (see
- * {@link AbstractTrendLineIndicator}).
+ * 除非使用 {@code causal = true}
+ * 构建，否则该指标会采用末端锚定方式：窗口中的每个索引都会显示位于序列末端拟合的线条，因此早期的值会采用后来确认的波段高点，而所有值在 K
+ * 线出现时都会发生变化。 在回测和信号生成中，使用
+ * {@link #causal(RecentSwingIndicator, int)}，其每个索引的值仅根据该索引之前的 K 线数据进行拟合（参见
+ * {@link AbstractTrendLineIndicator}）。
  *
  * @see <a href="https://www.investopedia.com/trading/trendlines/">Investopedia:
- *      Trendlines</a>
+ *      趋势线</a>
  * @see <a href=
  *      "https://www.investopedia.com/terms/r/resistance.asp">Investopedia:
- *      Resistance</a>
+ *      阻力位</a>
  * @since 0.20
  */
 public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
 
     /**
-     * Builds a resistance trend line from an arbitrary indicator that provides the
-     * values inspected by the underlying swing-high detector.
+     * 从某个任意指标构建阻力趋势线，该指标提供了由基础资产的高点检测器检测到的数值。
      *
-     * @param indicator          the indicator supplying the candidate swing-high
-     *                           values
-     * @param precedingLowerBars number of immediately preceding bars that must be
-     *                           strictly lower than a swing high
-     * @param followingLowerBars number of immediately following bars that must be
-     *                           strictly lower than a swing high
-     * @param allowedEqualBars   maximum additional bars in a flat-high plateau
-     * @param barCount           number of bars to look back when selecting swing
-     *                           points for the trend line
+     * @param indicator          提供候选 Swing-High 值的指标。
+     * @param precedingLowerBars 必须严格低于 Swing High 的、紧接在前的 K 线数量
+     * @param followingLowerBars 必须严格低于最高价波段幅度的、紧接其后的 K 线图数量
+     * @param allowedEqualBars   在平稳上涨的高位平台中，最大可增加的 K 线数量
+     * @param barCount           在选择趋势线的波段拐点时，用于回溯的 K 线数量
      * @since 0.20
      */
     public TrendLineResistanceIndicator(Indicator<Num> indicator, int precedingLowerBars, int followingLowerBars,
@@ -60,18 +50,13 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Builds a resistance trend line from an arbitrary indicator that provides the
-     * values inspected by the underlying swing-high detector.
+     * 从某个任意指标构建阻力趋势线，该指标提供了由基础资产的高点检测器检测到的数值。
      *
-     * @param indicator          the indicator supplying the candidate swing-high
-     *                           values
-     * @param precedingLowerBars number of immediately preceding bars that must be
-     *                           strictly lower than a swing high
-     * @param followingLowerBars number of immediately following bars that must be
-     *                           strictly lower than a swing high
-     * @param allowedEqualBars   maximum additional bars in a flat-high plateau
-     * @param barCount           number of bars to look back when selecting swing
-     *                           points for the trend line
+     * @param indicator          提供候选 Swing-High 值的指标。
+     * @param precedingLowerBars 必须严格低于 Swing High 的、紧接在前的 K 线数量
+     * @param followingLowerBars 必须严格低于最高价波段幅度的、紧接其后的 K 线图数量
+     * @param allowedEqualBars   在平稳上涨的高位平台中，最大可增加的 K 线数量
+     * @param barCount           在选择趋势线的波段拐点时，用于回溯的 K 线数量
      * @since 0.20
      */
     public TrendLineResistanceIndicator(Indicator<Num> indicator, int precedingLowerBars, int followingLowerBars,
@@ -81,16 +66,12 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Builds a resistance trend line from an arbitrary indicator that provides the
-     * values inspected by the underlying swing-high detector.
+     * 从某个任意指标构建阻力趋势线，该指标提供了由基础资产的高点检测器检测到的数值。
      *
-     * @param indicator          the indicator supplying the candidate swing-high
-     *                           values
-     * @param precedingLowerBars number of immediately preceding bars that must be
-     *                           strictly lower than a swing high
-     * @param followingLowerBars number of immediately following bars that must be
-     *                           strictly lower than a swing high
-     * @param allowedEqualBars   maximum additional bars in a flat-high plateau
+     * @param indicator          提供候选 Swing-High 值的指标。
+     * @param precedingLowerBars 必须严格低于 Swing High 的、紧接在前的 K 线数量
+     * @param followingLowerBars 必须严格低于最高价波段幅度的、紧接其后的 K 线图数量
+     * @param allowedEqualBars   在平稳上涨的高位平台中，最大可增加的 K 线数量
      * @since 0.20
      */
     public TrendLineResistanceIndicator(Indicator<Num> indicator, int precedingLowerBars, int followingLowerBars,
@@ -100,17 +81,13 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Builds a resistance trend line from an arbitrary indicator with custom
-     * scoring weights, using all available bars in the series.
+     * 使用自定义评分权重，从任意指标构建阻力趋势线，并采用系列中所有可用的 K 线数据。
      *
-     * @param indicator          the indicator supplying the candidate swing-high
-     *                           values
-     * @param precedingLowerBars number of immediately preceding bars that must be
-     *                           strictly lower than a swing high
-     * @param followingLowerBars number of immediately following bars that must be
-     *                           strictly lower than a swing high
-     * @param allowedEqualBars   maximum additional bars in a flat-high plateau
-     * @param scoringWeights     the scoring weights to use for candidate evaluation
+     * @param indicator          提供候选 Swing-High 值的指标。
+     * @param precedingLowerBars 必须严格低于 Swing High 的、紧接在前的 K 线数量
+     * @param followingLowerBars 必须严格低于最高价波段幅度的、紧接其后的 K 线图数量
+     * @param allowedEqualBars   在平稳上涨的高位平台中，最大可增加的 K 线数量
+     * @param scoringWeights     用于评估候选者的评分权重
      * @since 0.20
      */
     public TrendLineResistanceIndicator(Indicator<Num> indicator, int precedingLowerBars, int followingLowerBars,
@@ -119,15 +96,12 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Builds a resistance trend line from a swing-high indicator implementation.
+     * 根据波段高指标的实现，构建阻力趋势线。
      *
-     * @param recentSwingHighIndicator the swing-high indicator to use
-     * @param precedingLowerBars       number of immediately preceding bars that
-     *                                 must be strictly lower than a swing high
-     * @param followingLowerBars       number of immediately following bars that
-     *                                 must be strictly lower than a swing high
-     * @param barCount                 number of bars to look back when selecting
-     *                                 swing points for the trend line
+     * @param recentSwingHighIndicator 要使用的 Swing-High 指标
+     * @param precedingLowerBars       必须严格低于 Swing High 的、紧接在前的 K 线数量
+     * @param followingLowerBars       必须严格低于最高价波段幅度的、紧接其后的 K 线图数量
+     * @param barCount                 在选择趋势线的波段拐点时，用于回溯的 K 线数量
      * @since 0.20
      */
     public TrendLineResistanceIndicator(RecentSwingIndicator recentSwingHighIndicator, int precedingLowerBars,
@@ -136,17 +110,12 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Constructs a TrendLineResistanceIndicator with the specified swing high
-     * indicator and bar parameters.
+     * 构建了一个具有指定波段高点和 K 线参数的 TrendLineResistanceIndicator。
      *
-     * @param recentSwingHighIndicator the indicator that identifies recent swing
-     *                                 high points
-     * @param precedingLowerBars       the number of bars that must be lower before
-     *                                 a swing high to confirm the trend line
-     * @param followingLowerBars       the number of bars that must be lower after a
-     *                                 swing high to confirm the trend line
-     * @param barCount                 the total number of bars to consider when
-     *                                 calculating the trend line resistance
+     * @param recentSwingHighIndicator 识别近期波段高点的指标
+     * @param precedingLowerBars       在确认趋势线之前，必须有多少根 K 线低于当前水平
+     * @param followingLowerBars       在达到最高点之后，必须出现更多较低的 K 线，以确认趋势线。
+     * @param barCount                 计算趋势线阻力时需要考虑的 K 线总数
      *
      * @since 0.20
      */
@@ -157,17 +126,15 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Deserialization-friendly constructor that accepts explicit scoring weight
-     * parameters as individual values.
+     * 一种易于反序列化的构造方法，可以接受作为单独值的明确评分权重参数。
      *
-     * @param swingHighIndicator     the swing-high indicator to use
-     * @param barCount               number of bars to look back when selecting
-     *                               swing points
-     * @param touchCountWeight       weight for swing point touch count
-     * @param touchesExtremeWeight   weight for extreme point inclusion
-     * @param outsideCountWeight     weight for minimizing outside swings
-     * @param averageDeviationWeight weight for minimizing average deviation
-     * @param anchorRecencyWeight    weight for anchor point recency
+     * @param swingHighIndicator     要使用的 Swing-High 指标
+     * @param barCount               选择波段拐点时回溯的 K 线数量
+     * @param touchCountWeight       波段拐点触碰次数权重
+     * @param touchesExtremeWeight   极端点包含权重
+     * @param outsideCountWeight     最小化外部波动的权重
+     * @param averageDeviationWeight 用于最小化平均偏差的权重
+     * @param anchorRecencyWeight    锚点最近性的权重
      * @since 0.20
      */
     public TrendLineResistanceIndicator(RecentSwingIndicator swingHighIndicator, int barCount, double touchCountWeight,
@@ -179,21 +146,18 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Deserialization-friendly constructor that accepts explicit scoring weights,
-     * tolerance settings, and search caps.
+     * 一个易于反序列化的构造方法，可以接受明确的评分权重、容忍度设置以及搜索上限。
      *
-     * @param swingHighIndicator         the swing-high indicator to use
-     * @param barCount                   number of bars to look back when selecting
-     *                                   swing points
-     * @param touchCountWeight           weight for swing point touch count
-     * @param touchesExtremeWeight       weight for extreme point inclusion
-     * @param outsideCountWeight         weight for minimizing outside swings
-     * @param averageDeviationWeight     weight for minimizing average deviation
-     * @param anchorRecencyWeight        weight for anchor point recency
-     * @param toleranceSettings          tolerance settings for touch detection
-     * @param maxSwingPointsForTrendline maximum number of swing points to consider
-     * @param maxCandidatePairs          maximum number of candidate pairs to
-     *                                   evaluate
+     * @param swingHighIndicator         要使用的 Swing-High 指标
+     * @param barCount                   选择波段拐点时回溯的 K 线数量
+     * @param touchCountWeight           波段拐点触碰次数权重
+     * @param touchesExtremeWeight       极端点包含权重
+     * @param outsideCountWeight         最小化外部波动的权重
+     * @param averageDeviationWeight     用于最小化平均偏差的权重
+     * @param anchorRecencyWeight        锚点最近性的权重
+     * @param toleranceSettings          触摸检测的容忍度设置
+     * @param maxSwingPointsForTrendline 需要考虑的最大波段拐点数。
+     * @param maxCandidatePairs          需要评估的候选对的最大数量
      * @since 0.20
      */
     public TrendLineResistanceIndicator(RecentSwingIndicator swingHighIndicator, int barCount, double touchCountWeight,
@@ -206,21 +170,18 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Deserialization-friendly constructor that accepts explicit scoring weights
-     * and tolerance parameters as strings/primitives.
+     * 一个易于反序列化的构造方法，可以接受以字符串/原语表示的显式评分权重和容忍度参数。
      *
-     * @param swingHighIndicator     the swing-high indicator to use
-     * @param barCount               number of bars to look back when selecting
-     *                               swing points
-     * @param touchCountWeight       weight for swing point touch count
-     * @param touchesExtremeWeight   weight for extreme point inclusion
-     * @param outsideCountWeight     weight for minimizing outside swings
-     * @param averageDeviationWeight weight for minimizing average deviation
-     * @param anchorRecencyWeight    weight for anchor point recency
-     * @param toleranceMode          tolerance mode as string (PERCENTAGE, ABSOLUTE,
-     *                               or TICK_SIZE)
-     * @param toleranceValue         tolerance value
-     * @param toleranceMinimum       minimum absolute tolerance
+     * @param swingHighIndicator     要使用的 Swing-High 指标
+     * @param barCount               选择波段拐点时回溯的 K 线数量
+     * @param touchCountWeight       波段拐点触碰次数权重
+     * @param touchesExtremeWeight   极端点包含权重
+     * @param outsideCountWeight     最小化外部波动的权重
+     * @param averageDeviationWeight 用于最小化平均偏差的权重
+     * @param anchorRecencyWeight    锚点最近性的权重
+     * @param toleranceMode          容差模式为字符串（百分比、绝对值或 TICK_SIZE）
+     * @param toleranceValue         容差值
+     * @param toleranceMinimum       最低绝对容差
      * @since 0.20
      */
     public TrendLineResistanceIndicator(RecentSwingIndicator swingHighIndicator, int barCount, double touchCountWeight,
@@ -233,24 +194,20 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Deserialization-friendly constructor that accepts explicit scoring weights,
-     * tolerance parameters, and search caps as strings/primitives.
+     * 一个易于反序列化的构造方法，可以接受以字符串/原语形式表示的评分权重、容忍度参数和搜索上限。
      *
-     * @param swingHighIndicator         the swing-high indicator to use
-     * @param barCount                   number of bars to look back when selecting
-     *                                   swing points
-     * @param touchCountWeight           weight for swing point touch count
-     * @param touchesExtremeWeight       weight for extreme point inclusion
-     * @param outsideCountWeight         weight for minimizing outside swings
-     * @param averageDeviationWeight     weight for minimizing average deviation
-     * @param anchorRecencyWeight        weight for anchor point recency
-     * @param toleranceMode              tolerance mode as string (PERCENTAGE,
-     *                                   ABSOLUTE, or TICK_SIZE)
-     * @param toleranceValue             tolerance value
-     * @param toleranceMinimum           minimum absolute tolerance
-     * @param maxSwingPointsForTrendline maximum number of swing points to consider
-     * @param maxCandidatePairs          maximum number of candidate pairs to
-     *                                   evaluate
+     * @param swingHighIndicator         要使用的 Swing-High 指标
+     * @param barCount                   选择波段拐点时回溯的 K 线数量
+     * @param touchCountWeight           波段拐点触碰次数权重
+     * @param touchesExtremeWeight       极端点包含权重
+     * @param outsideCountWeight         最小化外部波动的权重
+     * @param averageDeviationWeight     用于最小化平均偏差的权重
+     * @param anchorRecencyWeight        锚点最近性的权重
+     * @param toleranceMode              容差模式为字符串（百分比、绝对值或 TICK_SIZE）
+     * @param toleranceValue             容差值
+     * @param toleranceMinimum           最低绝对容差
+     * @param maxSwingPointsForTrendline 需要考虑的最大波段拐点数。
+     * @param maxCandidatePairs          需要评估的候选对的最大数量
      * @since 0.23.1
      */
     public TrendLineResistanceIndicator(RecentSwingIndicator swingHighIndicator, int barCount, double touchCountWeight,
@@ -264,27 +221,21 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Deserialization-friendly constructor that accepts explicit scoring weights,
-     * tolerance parameters, and search caps as strings/primitives, and selects
-     * end-anchored or causal evaluation.
+     * 一个易于反序列化的构造方法，可以接受以字符串/原语表示的显式评分权重、容忍度参数和搜索上限，并选择末端锚定或因果评估方式。
      *
-     * @param swingHighIndicator         the swing-high indicator to use
-     * @param barCount                   number of bars to look back when selecting
-     *                                   swing points
-     * @param touchCountWeight           weight for swing point touch count
-     * @param touchesExtremeWeight       weight for extreme point inclusion
-     * @param outsideCountWeight         weight for minimizing outside swings
-     * @param averageDeviationWeight     weight for minimizing average deviation
-     * @param anchorRecencyWeight        weight for anchor point recency
-     * @param toleranceMode              tolerance mode as string (PERCENTAGE,
-     *                                   ABSOLUTE, or TICK_SIZE)
-     * @param toleranceValue             tolerance value
-     * @param toleranceMinimum           minimum absolute tolerance
-     * @param maxSwingPointsForTrendline maximum number of swing points to consider
-     * @param maxCandidatePairs          maximum number of candidate pairs to
-     *                                   evaluate
-     * @param causal                     {@code true} to fit each index from the
-     *                                   bars up to that index only
+     * @param swingHighIndicator         要使用的 Swing-High 指标
+     * @param barCount                   选择波段拐点时回溯的 K 线数量
+     * @param touchCountWeight           波段拐点触碰次数权重
+     * @param touchesExtremeWeight       极端点包含权重
+     * @param outsideCountWeight         最小化外部波动的权重
+     * @param averageDeviationWeight     用于最小化平均偏差的权重
+     * @param anchorRecencyWeight        锚点最近性的权重
+     * @param toleranceMode              容差模式为字符串（百分比、绝对值或 TICK_SIZE）
+     * @param toleranceValue             容差值
+     * @param toleranceMinimum           最低绝对容差
+     * @param maxSwingPointsForTrendline 需要考虑的最大波段拐点数。
+     * @param maxCandidatePairs          需要评估的候选对的最大数量
+     * @param causal                     {@code true}：仅适用于从 K 线到该索引的所有索引
      * @since 0.29.1
      */
     public TrendLineResistanceIndicator(RecentSwingIndicator swingHighIndicator, int barCount, double touchCountWeight,
@@ -298,15 +249,12 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Builds a causal resistance trend line with default scoring weights, tolerance
-     * and search caps. The value at each index is the line fitted over the
-     * {@code barCount} bars ending at that index from the swing highs confirmed by
-     * then, so it does not change when later bars arrive unless a bounded series
-     * removes bars it was fitted from.
+     * 构建具有默认评分权重、容忍度和搜索上限的因果抵抗趋势线。每个索引的值是从 {@code barCount} 根 K
+     * 线中拟合出的线，从确认后的波段高点开始，一直延续到该索引，因此当后续 K 线出现时，该值不会发生变化，除非有一个有界序列移除了它原本所在的 K 线。
      *
-     * @param swingHighIndicator the swing-high indicator to use
-     * @param barCount           number of bars in each index's look-back window
-     * @return causal resistance trend line
+     * @param swingHighIndicator 要使用的 Swing-High 指标
+     * @param barCount           每个索引的回溯窗口中的 K 线数量
+     * @return 因果阻力趋势线
      * @since 0.29.1
      */
     public static TrendLineResistanceIndicator causal(RecentSwingIndicator swingHighIndicator, int barCount) {
@@ -319,13 +267,11 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Builds a resistance trend line from a swing-high indicator implementation.
+     * 根据波段高指标的实现，构建阻力趋势线。
      *
-     * @param recentSwingHighIndicator the swing-high indicator to use
-     * @param precedingLowerBars       number of immediately preceding bars that
-     *                                 must be strictly lower than a swing high
-     * @param followingLowerBars       number of immediately following bars that
-     *                                 must be strictly lower than a swing high
+     * @param recentSwingHighIndicator 要使用的 Swing-High 指标
+     * @param precedingLowerBars       必须严格低于 Swing High 的、紧接在前的 K 线数量
+     * @param followingLowerBars       必须严格低于最高价波段幅度的、紧接其后的 K 线图数量
      * @since 0.20
      */
     public TrendLineResistanceIndicator(RecentSwingIndicator recentSwingHighIndicator, int precedingLowerBars,
@@ -334,27 +280,20 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Builds a resistance trend line by analysing the high price of each bar using
-     * a symmetric look-back and look-forward window.
+     * 通过使用对称的回溯窗口和展望窗口，分析每根 K 线的最高价，从而构建一条抵抗趋势线。
      *
-     * @param series               the series to analyse
-     * @param surroundingLowerBars number of bars on each side that must be strictly
-     *                             lower than the swing high
-     * @param barCount             number of bars to look back when selecting swing
-     *                             points for the trend line
+     * @param series               要分析的系列
+     * @param surroundingLowerBars 每一侧的 K 线数量必须严格低于波段高点
+     * @param barCount             在选择趋势线的波段拐点时，用于回溯的 K 线数量
      * @since 0.20
      */
     /**
-     * Builds a resistance trend line by analysing the high price of each bar using
-     * a symmetric look-back and look-forward window with custom scoring weights.
+     * 通过使用对称的回溯窗口和回溯窗口，结合自定义的评分权重，分析每根 K 线的最高价，从而构建出抵抗趋势线。
      *
-     * @param series               the series to analyse
-     * @param surroundingLowerBars number of bars on each side that must be strictly
-     *                             lower than the swing high
-     * @param barCount             number of bars to look back when selecting swing
-     *                             points for the trend line
-     * @param scoringWeights       the scoring weights to use for candidate
-     *                             evaluation
+     * @param series               要分析的系列
+     * @param surroundingLowerBars 每一侧的 K 线数量必须严格低于波段高点
+     * @param barCount             在选择趋势线的波段拐点时，用于回溯的 K 线数量
+     * @param scoringWeights       用于评估候选者的评分权重
      * @since 0.20
      */
     public TrendLineResistanceIndicator(BarSeries series, int surroundingLowerBars, int barCount,
@@ -367,12 +306,10 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Builds a resistance trend line by analysing the high price of each bar using
-     * a symmetric look-back and look-forward window.
+     * 通过使用对称的回溯窗口和展望窗口，分析每根 K 线的最高价，从而构建一条抵抗趋势线。
      *
-     * @param series               the series to analyse
-     * @param surroundingLowerBars number of bars on each side that must be strictly
-     *                             lower than the swing high
+     * @param series               要分析的系列
+     * @param surroundingLowerBars 每一侧的 K 线数量必须严格低于波段高点
      * @since 0.20
      */
     public TrendLineResistanceIndicator(BarSeries series, int surroundingLowerBars) {
@@ -380,10 +317,9 @@ public class TrendLineResistanceIndicator extends AbstractTrendLineIndicator {
     }
 
     /**
-     * Builds a resistance trend line that uses a default three-bar symmetric
-     * window.
+     * 构建使用默认的三根 K 线对称窗口的阻力趋势线。
      *
-     * @param series the series to analyse
+     * @param series 要分析的系列
      * @since 0.20
      */
     public TrendLineResistanceIndicator(BarSeries series) {

@@ -52,7 +52,7 @@ public class ExitOnRunEndModelTest {
         assertEquals(3, exit.getIndex());
         assertEquals(series.getBar(3).getClosePrice(), exit.getPricePerAsset());
         assertEquals(numFactory.two(), exit.getAmount());
-        // 1% of the 2 x close(3) exit value.
+        // 2 x 收盘价(3)的平仓价值的 1%
         Num expectedCost = series.getBar(3)
                 .getClosePrice()
                 .multipliedBy(numFactory.two())
@@ -116,9 +116,8 @@ public class ExitOnRunEndModelTest {
 
         TradingRecord record = manager.run(strategy, TradeType.BUY, 1, 3);
 
-        // The entry signal on bar 1 fills at bar 2's open. The exit signal on the
-        // run's last bar would fill at bar 4's open, after the run: it does not
-        // fill, and the wrapper exits at bar 3's close instead.
+        // 在第一个K 线上的进入信号在第二个K 线的开盘时成交。在运行图最后一个K 线上的退出信号将在第四个K
+        // 线的开盘时成交，但在实际成交后，该信号并未完成成交，取巧者反而会在第三个K 线的收盘时退出。
         assertTrue(record.isClosed());
         assertEquals(1, record.getPositionCount());
         Position position = record.getPositions().getFirst();
@@ -128,8 +127,7 @@ public class ExitOnRunEndModelTest {
         assertEquals(series.getBar(3).getClosePrice(), position.getExit().getPricePerAsset());
         assertNotEquals(series.getBar(4).getOpenPrice(), position.getExit().getPricePerAsset());
 
-        // An entry signal on the run's last bar never fills, so there is nothing
-        // to exit.
+        // 在运行的最后一根 K 线上，开仓信号并未成交，因此没有理由平仓。
         TradingRecord lateEntry = manager.run(new BaseStrategy(new FixedRule(3), new FixedRule()), TradeType.BUY, 1, 3);
         assertTrue(lateEntry.getTrades().isEmpty());
         assertTrue(lateEntry.isClosed());
@@ -147,9 +145,8 @@ public class ExitOnRunEndModelTest {
         TradingRecord record = new BarSeriesManager(series, new ExitOnRunEndModel(stopLimit)).run(strategy,
                 TradeType.BUY, numFactory.numOf(3));
 
-        // Bar 1's volume of 2 at 50% participation fills 1 of the 3 requested.
-        // The delegate expires the order at run end and commits that fill; only
-        // then is the committed unit exited at bar 1's close.
+        // 第 1 条K 线的成交量为 2，占请求量的 50%，满足了其中 1 条要求。
+        // 代理在运行结束时结束订单，并确认该笔成交；只有在 1 分钟结束时，已确认的单位才会结束。
         assertTrue(stopLimit.getPendingOrder(record).isEmpty());
         assertEquals(1, stopLimit.getRejectedOrders(record).size());
         assertEquals(numFactory.one(), stopLimit.getRejectedOrders(record).getFirst().filledAmount());
@@ -176,7 +173,7 @@ public class ExitOnRunEndModelTest {
         assertFoldsEndFlat(series, executor.execute(enterAndHold, TradeType.BUY, numFactory.one(), config));
         assertFoldsEndFlat(series, alreadyWrapped.execute(enterAndHold, TradeType.BUY, numFactory.one(), config));
         assertFoldsEndFlat(series, manager.runWalkForward(enterAndHold, TradeType.BUY, numFactory.one(), config));
-        // A plain run keeps the position open for criteria to mark or ignore.
+        // 简单的运行方式会保持持仓开放，以便根据分析指标来标记或忽略该持仓。
         assertTrue(manager.run(enterAndHold, TradeType.BUY, 12, 17).getCurrentPosition().isOpened());
     }
 
@@ -204,7 +201,7 @@ public class ExitOnRunEndModelTest {
 
         new ExitOnRunEndModel(new TradeOnCurrentCloseModel()).onRunEnd(2, record, series);
 
-        // One exit of the 3 open units at bar 2's close closes both lots.
+        // 在 2 号 K 线结束时，对 3 个未平仓单位进行平仓操作，从而关闭了这两个订单。
         assertTrue(record.getOpenPositions().isEmpty());
         assertTrue(record.isClosed());
         assertEquals(2, record.getPositionCount());
@@ -218,8 +215,7 @@ public class ExitOnRunEndModelTest {
     }
 
     /**
-     * Builds bars whose open (100 + 10i) differs from their close (105 + 10i), so a
-     * fill price identifies the bar and price source it came from.
+     * 构建那些开盘价（100 + 10i）与收盘价（105 + 10i）不同的 K 线，因此成交价格可以标识出该 K 线及其来源的价格。
      */
     private BarSeries seriesWithOpensAndCloses(int barCount) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();

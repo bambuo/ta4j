@@ -10,7 +10,7 @@ import org.ta4j.core.criteria.AbstractAnalysisCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Base class for profit and loss criteria.
+ * 损益分析指标的基类。
  */
 public abstract class AbstractPnlCriterion extends AbstractAnalysisCriterion {
 
@@ -33,38 +33,38 @@ public abstract class AbstractPnlCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Calculates the criterion value for the given position.
+     * 计算给定持仓的指标值。
      *
-     * @param position the trading position
-     * @return the value for the position
+     * @param position 交易持仓
+     * @return 该持仓的价值
      */
     protected abstract Num calculatePosition(Position position);
 
     /**
-     * Returns the net profit or loss of the position (includes costs).
+     * 返回持仓的净收益或损失（包括成本）。
      *
-     * @param position the position
-     * @return the net profit or loss
+     * @param position 持仓
+     * @return 净利润或亏损
      */
     protected Num netPnL(Position position) {
         return position.getProfit();
     }
 
     /**
-     * Returns the gross profit or loss of the position (excludes costs).
+     * 返回该持仓的毛利润或亏损（不包括成本）。
      *
-     * @param position the position
-     * @return the gross profit or loss
+     * @param position 持仓
+     * @return 毛利润或毛损失
      */
     protected Num grossPnL(Position position) {
         return position.getGrossProfit();
     }
 
     /**
-     * Returns the profit part of the given pnl, otherwise zero.
+     * 返回给定收益中的盈利部分，否则返回零。
      *
-     * @param pnl the profit or loss
-     * @return the profit or zero
+     * @param pnl 利润或亏损
+     * @return 盈利或为零
      */
     protected Num profit(Num pnl) {
         if (pnl.isPositive()) {
@@ -74,10 +74,10 @@ public abstract class AbstractPnlCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Returns the loss part of the given pnl, otherwise zero.
+     * 返回给定净利润中的亏损部分，否则为零。
      *
-     * @param pnl the profit or loss
-     * @return the loss or zero
+     * @param pnl 利润或亏损
+     * @return 损失或为零
      */
     protected Num loss(Num pnl) {
         if (pnl.isNegative()) {
@@ -86,7 +86,7 @@ public abstract class AbstractPnlCriterion extends AbstractAnalysisCriterion {
         return pnl.getNumFactory().zero();
     }
 
-    /** The higher the criterion value, the better. */
+    /** 分析指标值越高越好。 */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {
         return criterionValue1.isGreaterThan(criterionValue2);

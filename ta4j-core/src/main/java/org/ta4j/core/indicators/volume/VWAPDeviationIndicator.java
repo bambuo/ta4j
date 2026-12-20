@@ -12,9 +12,9 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Measures the absolute price premium/discount versus VWAP.
+ * 衡量绝对价格溢价/折扣与 VWAP 之间的关系。
  * <p>
- * Uses the same VWAP window/anchor definition as the supplied VWAP indicator.
+ * 使用与提供的 VWAP 指标相同的 VWAP 窗口/锚点定义。
  *
  * @since 0.19
  */
@@ -26,10 +26,10 @@ public class VWAPDeviationIndicator extends CachedIndicator<Num> {
     private final transient Indicator<Num> difference;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator the price indicator (for example close price)
-     * @param vwapIndicator  the VWAP indicator to compare against
+     * @param priceIndicator 价格指标（例如收盘价）
+     * @param vwapIndicator  用于比较的 VWAP 指标
      *
      * @since 0.19
      */
@@ -53,7 +53,7 @@ public class VWAPDeviationIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the indicator value at the requested index.
+     * 在请求的索引处计算指标值。
      */
     @Override
     protected Num calculate(int index) {
@@ -66,7 +66,7 @@ public class VWAPDeviationIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the number of unstable bars required before values become reliable.
+     * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
      */
     @Override
     public int getCountOfUnstableBars() {

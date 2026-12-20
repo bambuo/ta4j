@@ -22,21 +22,15 @@ import org.ta4j.core.rules.OverIndicatorRule;
 import org.ta4j.core.rules.UnderIndicatorRule;
 
 /**
- * Demonstrates a copyable "build your own candle morphology" rule.
+ * 演示了一个可复制的“自创 K 线形态”规则
  *
  * <p>
- * The synthetic series ends with a strong body and small shadows. The custom
- * morphology rule is intentionally local to this example; it demonstrates
- * direct composition with the geometry primitives rather than defining a new
- * named pattern.
+ * 这个合成序列以强健的实体和较小的影线作为结束特征。这个自定义形态规则是专门针对这个例子而设计的；它展示了与几何原语的直接组合，而不是定义一个新的命名模式。
  * </p>
  * <p>
- * This class and its {@code main} method are public because ta4j-examples is a
- * runnable demo catalog: examples are executed directly as JVM entry points
- * ({@code java ta4jexamples.research.CandleMorphologyExample}), which requires
- * a public class exposing a public static {@code main}. This is an intentional
- * exception to the package-private default for library code and is scoped to
- * the examples module.
+ * 这个类及其 {@code main} 方法为公共成员，因为 ta4j-examples 是一个可运行的示例目录：这些示例作为 JVM
+ * 入口点直接执行（{@code java ta4jexamples.research.CandleMorphologyExample}），这需要一个公开的类来暴露一个公共的静态
+ * {@code main} 方法。这是对库代码默认的包私有属性的有意例外，并且仅限于示例模块使用。
  * </p>
  *
  * @since 0.24.2
@@ -47,9 +41,9 @@ public class CandleMorphologyExample {
     private static final int CONTEXT_PERIOD = 20;
 
     /**
-     * Runs the deterministic candle-morphology composition example.
+     * 运行确定性 K 线形态组合示例。
      *
-     * @param args ignored
+     * @param args 忽略
      */
     public static void main(String[] args) {
         BarSeries series = buildSeries();

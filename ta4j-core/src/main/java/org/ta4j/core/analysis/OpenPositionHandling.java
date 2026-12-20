@@ -4,21 +4,21 @@
 package org.ta4j.core.analysis;
 
 /**
- * Controls how open positions are treated in analysis calculations.
+ * 控制分析计算中如何处理未平仓头寸。
  *
  * @since 0.22.2
  */
 public enum OpenPositionHandling {
 
     /**
-     * Include open positions and mark them to market at the final index.
+     * 包括未平仓头寸，并在最终指数时将其标记为市场状态。
      *
      * @since 0.22.2
      */
     MARK_TO_MARKET,
 
     /**
-     * Ignore open positions.
+     * 忽略未平仓头寸。
      *
      * @since 0.22.2
      */

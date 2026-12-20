@@ -14,9 +14,7 @@ final class MetalNativeLibrary {
     }
 
     /**
-     * Answers whether a packaged Metal library exists for this platform without
-     * extracting or loading native code. Assessment calls this so library presence
-     * never initializes the native lane.
+     * 测试是否该平台存在封装的 Metal 库，而不需要提取或加载原生代码。评估要求该库的存在不会初始化原生通道。
      */
     static boolean packagedResourcePresent() {
         String resource = platformResource();

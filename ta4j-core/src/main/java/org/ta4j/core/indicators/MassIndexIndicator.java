@@ -13,7 +13,7 @@ import org.ta4j.core.num.DecimalNum;
 import org.ta4j.core.num.Num;
 
 /**
- * Mass index indicator.
+ * 质量指数指标
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:mass_index">
@@ -28,11 +28,11 @@ public class MassIndexIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series      the bar series
-     * @param emaBarCount the time frame for EMAs (usually 9)
-     * @param barCount    the time frame
+     * @param series      K 线序列
+     * @param emaBarCount 指数平滑移动平均线的时间周期（通常为 9）
+     * @param barCount    计算周期
      */
     public MassIndexIndicator(BarSeries series, int emaBarCount, int barCount) {
         BinaryOperationIndicator highLowDifferential = BinaryOperationIndicator
@@ -44,7 +44,7 @@ public class MassIndexIndicator extends CachedIndicator<Num> {
         this.barCount = barCount;
         this.singleEma = first;
         this.ratioTotal = new RunningTotalIndicator(BinaryOperationIndicator.quotient(first, second), barCount);
-        this.doubleEma = second; // Not the same formula as DoubleEMAIndicator
+        this.doubleEma = second; // 与 DoubleEMAIndicator 不同的公式
     }
 
     @Override

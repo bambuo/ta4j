@@ -7,17 +7,17 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.indicators.CachedIndicator;
 
 /**
- * Trade count indicator.
+ * 交易次数指标。
  *
  * <p>
- * Returns the number of trades of a bar.
+ * 返回某一 K 线的交易数量。
  */
 public class TradeCountIndicator extends CachedIndicator<Long> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public TradeCountIndicator(BarSeries series) {
         super(series);

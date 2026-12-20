@@ -13,18 +13,17 @@ import org.ta4j.core.indicators.elliott.ElliottSwing;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Context required to score confidence factors.
+ * 需要上下文来评分置信度因素。
  *
  * <p>
- * This immutable context bundles swings, phase, channel, and Fibonacci
- * validation utilities so each factor can compute a normalized score. It is
- * constructed by {@link ConfidenceModel} implementations.
+ * 这个不可更改的上下文包含了波动、相位、通道和斐波那契验证等工具，以便每个因素都能计算出一个标准化的评分。它由
+ * {@link ConfidenceModel} 实现构成。
  *
- * @param swings     swing sequence
- * @param phase      current Elliott phase
- * @param channel    Elliott channel (nullable)
- * @param validator  Fibonacci validator
- * @param numFactory numeric factory for score creation
+ * @param swings     波段序列
+ * @param phase      当前艾略特阶段
+ * @param channel    艾略特通道（可选）
+ * @param validator  斐波那契验证器
+ * @param numFactory 分数生成的数值工厂
  * @since 0.22.2
  */
 public record ElliottConfidenceContext(List<ElliottSwing> swings, ElliottPhase phase, ElliottChannel channel,

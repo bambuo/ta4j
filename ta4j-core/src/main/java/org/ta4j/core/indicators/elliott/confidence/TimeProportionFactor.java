@@ -14,12 +14,10 @@ import org.ta4j.core.indicators.elliott.ElliottSwing;
 import org.ta4j.core.num.Num;
 
 /**
- * Scores time proportion conformance.
+ * 计算时间比例一致性。
  *
  * <p>
- * This factor checks whether wave durations conform to expected Elliott
- * relationships. Use it when you want time-based structure checks to influence
- * confidence scoring.
+ * 该因素会检查波浪的持续时间是否符合预期的艾略特关系。在需要基于时间的结构检查来影响信心评分时，可以使用此功能。
  *
  * @since 0.22.2
  */
@@ -28,9 +26,9 @@ public final class TimeProportionFactor implements ConfidenceFactor {
     private final ElliottConfidenceScorer scorer;
 
     /**
-     * Creates the factor using the provided scorer.
+     * 使用提供的评分器创建该因素。
      *
-     * @param scorer confidence scorer
+     * @param scorer 置信度评分器
      * @since 0.22.2
      */
     public TimeProportionFactor(final ElliottConfidenceScorer scorer) {

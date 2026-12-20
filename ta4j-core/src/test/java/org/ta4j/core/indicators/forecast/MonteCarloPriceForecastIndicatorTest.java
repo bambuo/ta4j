@@ -68,8 +68,7 @@ public class MonteCarloPriceForecastIndicatorTest
                 List.of(0.0, 0.5, 1.0));
 
         assertEquivalent(expected, prediction);
-        // Independent of Forecast.ofSamples: the two paths terminate at exactly
-        // price * e^-1 and price * e^1, so the extremes and mean follow directly.
+        // 与预测无关。ofSamples：两条路径在价格 * e^-1 和价格 * e^1 处精确相交，因此极端值和平均值直接相连。
         Num lowerPrice = price.multipliedBy(numOf(-1).exp());
         Num upperPrice = price.multipliedBy(numOf(1).exp());
         assertNumEquals(lowerPrice, prediction.quantile(0.0));

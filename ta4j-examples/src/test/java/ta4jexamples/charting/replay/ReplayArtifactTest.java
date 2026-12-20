@@ -519,9 +519,8 @@ class ReplayArtifactTest {
 
     @Test
     void nullTraceOfAnotherMemberOfTheSameRunRecipeIsRejected() throws IOException {
-        // Regression: only the row's block length was compared, so a null trace of the
-        // same source, revision and configuration but another member passed run.json's
-        // selected block/member check.
+        // 回归分析：只比较了行块的长度，因此没有检测到任何趋势。
+        // 相同来源、版本和配置，但另一个成员通过了 run.json 中选定的块/成员检查。
         final Path run = ReplayFixture.write(temp.resolve("run"), options -> {
             options.nullTrace = true;
             return options;

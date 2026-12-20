@@ -49,7 +49,7 @@ public class ExpectedShortfallCriterionTest {
 
     @Test
     public void calculateWithASimplePosition() {
-        // if only one position in tail, VaR = ES
+        // 如果尾部只有一个持仓，VaR = ES
         series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(100d, 104d, 90d, 100d, 95d, 105d)
                 .build();
@@ -60,7 +60,7 @@ public class ExpectedShortfallCriterionTest {
 
     @Test
     public void calculateOnlyWithLossPosition() {
-        // regularly decreasing prices
+        // 价格定期下降
         List<Double> prices = IntStream.rangeClosed(1, 100)
                 .asDoubleStream()
                 .boxed()
@@ -110,7 +110,7 @@ public class ExpectedShortfallCriterionTest {
 
     @Test
     public void calculateRateOfReturnRepresentation() {
-        // if only one position in tail, VaR = ES
+        // 如果尾部只有一个持仓，VaR = ES
         series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(100d, 104d, 90d, 100d, 95d, 105d)
                 .build();
@@ -129,9 +129,7 @@ public class ExpectedShortfallCriterionTest {
 
     @Test
     public void calculateWithUndefinedFirstRetainedReturnDoesNotSlicePastRawValues() {
-        // The pre-window entry is valued at the first retained close, 0, and
-        // exits there at 0: the undefined 0/0 return occupies the first raw
-        // slot and must not shift the slice past the raw values.
+        // 窗口前的条目以第一个保留的收盘价 0 作为价值，并在该位置以 0 结束：未定义的 0/0 返回值占据第一个原始位置，不得将切片移出原始数值范围。
         series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         series.setMaximumBarCount(2);
         series.barBuilder().closePrice(10d).add();
@@ -155,8 +153,7 @@ public class ExpectedShortfallCriterionTest {
 
     @Test
     public void shortfallIgnoresAnExitAfterTheWindow() {
-        // The exit lands on a bar after the window; its -50% return must not
-        // join the tail distribution.
+        // 在窗口之后，平仓点落在了 K 线上；其-50%的收益率不应与尾部分布重合。
         BarSeries series = ConstrainedSeriesSupport.trailingConstrainedSeries("tail", numFactory, 1, 100d, 110d, 55d);
         TradingRecord tradingRecord = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(2, series));
         BarSeries truncated = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100d, 110d).build();
@@ -170,11 +167,9 @@ public class ExpectedShortfallCriterionTest {
 
     @Test
     public void shortfallIncludesFirstRetainedExitLoss() {
-        // The entry predates the retained window and exits on its first bar at
-        // 25, half the 50 close it is valued at: that -50% loss is a real
-        // observation that must join the tail distribution instead of being
-        // dropped by the unconditional placeholder trim. A re-entry at 50 then
-        // earns +140%.
+        // 该入场操作发生在保留窗口之前，并在第 25 个K 线时首次开仓。该股票的收盘价为其价值的
+        // 50%，但出现了-50%的亏损。这种亏损是一个真实的观察结果，必须被纳入尾部分布中，而不是被无条件的占位符修剪掉。在 50
+        // 的位置再次入场后，收益为+140%。
         BarSeries rolling = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         rolling.setMaximumBarCount(2);
         rolling.barBuilder().closePrice(100d).add();
@@ -187,8 +182,8 @@ public class ExpectedShortfallCriterionTest {
 
         Num es = getCriterion().calculate(rolling, tradingRecord);
 
-        // Rates: -50% on the first retained bar and +140%; the .95 tail keeps
-        // the single worst rate, whose log mean converts back to 25/50.
+        // 利率：第一个保留的 K 线为-50%，之后的利率为+140%；.95 尾线保持不变
+        // 最糟糕的收益率，其对数平均值转换后等于 25/50。
         assertNumEquals(numFactory.numOf(0.5d), es);
     }
 

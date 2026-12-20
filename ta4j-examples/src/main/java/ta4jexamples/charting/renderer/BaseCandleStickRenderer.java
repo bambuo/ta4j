@@ -10,13 +10,11 @@ import org.jfree.data.xy.XYDataset;
 import java.awt.*;
 
 /**
- * Custom candlestick renderer that provides distinct colors for up and down
- * candles.
+ * 为上升和下降 K 线提供不同颜色的自定义 K 线图渲染器。
  *
  * <p>
- * This renderer extends the standard JFreeChart CandlestickRenderer to provide
- * custom coloring based on whether a candle represents a price increase (up) or
- * decrease (down). Up candles are colored green, down candles are colored red.
+ * 这个渲染器扩展了标准 JFreeChart 到 CandlestickRenderer 的功能，根据 K
+ * 线代表价格上涨（上升）还是下降（下降）来提供自定义颜色标注。上升的 K 线用绿色表示，下降的 K 线用红色表示。
  * </p>
  *
  * @see CandlestickRenderer
@@ -25,28 +23,25 @@ import java.awt.*;
 public class BaseCandleStickRenderer extends CandlestickRenderer {
 
     /**
-     * Color for up candles (close > open). Matches TradingView's default bullish
-     * candle color.
+     * 高于开盘价的 K 线颜色（Close > Open）。与 TradingView 的默认阳线颜色一致。
      *
      * @since 0.19
      */
     public static final Color DEFAULT_UP_COLOR = new Color(0x26A69A);
 
     /**
-     * Color for down candles (close {@literal <} open). Matches TradingView's
-     * default bearish candle color.
+     * 对于下跌的 K 线，颜色设置为与 {@literal <} 开盘价相反的颜色。这与 TradingView 默认的下跌 K 线颜色一致。
      *
      * @since 0.19
      */
     public static final Color DEFAULT_DOWN_COLOR = new Color(0xEF5350);
 
     /**
-     * Returns the paint color for the specified item based on whether it's an up or
-     * down candle.
+     * 根据指定项目是上升 K 线还是下降 K 线，返回该项目的颜色。
      *
-     * @param row    the row (series) index
-     * @param column the column (item) index
-     * @return the paint color for the item
+     * @param row    行（系列）索引
+     * @param column 列（项目）索引
+     * @return 该物品的颜料颜色
      * @since 0.19
      */
     @Override
@@ -56,9 +51,9 @@ public class BaseCandleStickRenderer extends CandlestickRenderer {
             return super.getItemPaint(row, column);
         }
 
-        // Check for valid indices
+        // 检查有效索引
         if (row < 0 || row >= highLowData.getSeriesCount() || column < 0 || column >= highLowData.getItemCount(row)) {
-            return new Color(128, 128, 128); // Return neutral gray for invalid indices
+            return new Color(128, 128, 128); // 返回无效索引的中性灰色
         }
 
         Number yOpen = highLowData.getOpen(row, column);

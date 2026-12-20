@@ -46,7 +46,7 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
                 if (index < 10) {
                     assertThat(value.isNaN()).isTrue();
                 } else {
-                    // The original high seed keeps the average falling at index 10.
+                    // 原始最高点使平均值保持在索引 10 处
                     assertNumEquals(0, value);
                 }
             }
@@ -68,10 +68,10 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         percentRank = new PercentRankIndicator(closePrice, 5);
 
         int unstableBars = percentRank.getCountOfUnstableBars();
-        // Unstable period: 0 (underlying) + 5 (period) - 1 = 4
+        // 不稳定期：0（基础数据）+ 5（周期）- 1 = 4
         assertThat(unstableBars).isEqualTo(4);
 
-        // All indices before unstable period should return NaN
+        // 在不稳定时期之前的所有指数应返回 NaN
         for (int i = 0; i < unstableBars; i++) {
             assertThat(percentRank.getValue(i).isNaN()).isTrue();
         }
@@ -86,17 +86,16 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         percentRank = new PercentRankIndicator(closePrice, 5);
 
         int unstableBars = percentRank.getCountOfUnstableBars();
-        // Unstable period: 0 + 5 - 1 = 4 (indices 0-3)
+        // 不稳定期：0 + 5 - 1 = 4（索引 0-3）
         assertThat(unstableBars).isEqualTo(4);
 
-        // During unstable period, should return NaN
+        // 在不稳定时期，应返回 NaN
         for (int i = 0; i < unstableBars; i++) {
             assertThat(percentRank.getValue(i).isNaN()).isTrue();
         }
 
-        // At index 5, value is 6
-        // Window: [1, 2, 3, 4, 5] (indices 0-4)
-        // All 5 values are less than 6, so percent rank = 100%
+        // 在索引 5 处，值为 6。窗口：[1, 2, 3, 4, 5]（索引 0-4）
+        // 所有 5 个值都小于 6，因此百分比排名 = 100%
         Num value = percentRank.getValue(5);
         assertNumEquals(100, value);
     }
@@ -110,12 +109,11 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         percentRank = new PercentRankIndicator(closePrice, 5);
 
         int unstableBars = percentRank.getCountOfUnstableBars();
-        // Unstable period: 0 + 5 - 1 = 4 (indices 0-3)
+        // 不稳定期：0 + 5 - 1 = 4（索引 0-3）
         assertThat(unstableBars).isEqualTo(4);
 
-        // At index 5, value is 5
-        // Window: [10, 9, 8, 7, 6] (indices 0-4)
-        // All 5 values are greater than 5, so percent rank = 0%
+        // 在索引 5 处，值为 5。窗口范围：[10, 9, 8, 7, 6]（索引 0-4）
+        // 所有 5 个值都大于 5，因此百分比等级为 0%。
         Num value = percentRank.getValue(5);
         assertNumEquals(0, value);
     }
@@ -129,13 +127,11 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         percentRank = new PercentRankIndicator(closePrice, 5);
 
         int unstableBars = percentRank.getCountOfUnstableBars();
-        // Unstable period: 0 + 5 - 1 = 4 (indices 0-3)
+        // 不稳定期：0 + 5 - 1 = 4（索引 0-3）
         assertThat(unstableBars).isEqualTo(4);
 
-        // At index 5, value is 10
-        // Window: [10, 11, 9, 12, 11] (indices 0-4)
-        // Values less than 10: [9] (1 value)
-        // Percent rank = 1/5 * 100 = 20%
+        // 在索引 5 处，值为 10。窗口范围：[10, 11, 9, 12, 11]（索引 0-4）。值小于 10 的：[9]（1 个值）
+        // 百分比排名 = 1/5 * 100 = 20%
         Num value = percentRank.getValue(5);
         assertNumEquals(20, value);
     }
@@ -147,12 +143,11 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         percentRank = new PercentRankIndicator(closePrice, 5);
 
         int unstableBars = percentRank.getCountOfUnstableBars();
-        // Unstable period: 0 + 5 - 1 = 4 (indices 0-3)
+        // 不稳定期：0 + 5 - 1 = 4（索引 0-3）
         assertThat(unstableBars).isEqualTo(4);
 
-        // At index 5, value is 5
-        // Window: [5, 5, 5, 5, 5] (indices 0-4)
-        // No values are less than 5, so percent rank = 0%
+        // 在索引 5 处，值为 5。窗口：[5, 5, 5, 5, 5]（索引 0-4）
+        // 没有数值小于 5，因此百分比排名 = 0%
         Num value = percentRank.getValue(5);
         assertNumEquals(0, value);
     }
@@ -166,45 +161,41 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         percentRank = new PercentRankIndicator(closePrice, 5);
 
         int unstableBars = percentRank.getCountOfUnstableBars();
-        // Unstable period: 0 + 5 - 1 = 4 (indices 0-3)
+        // 不稳定期：0 + 5 - 1 = 4（索引 0-3）
         assertThat(unstableBars).isEqualTo(4);
 
-        // At index 5, value is 3
-        // Window: [1, 2, 3, 4, 5] (indices 0-4)
-        // Values less than 3: [1, 2] (2 values)
-        // Percent rank = 2/5 * 100 = 40%
+        // 在索引 5 处，值为 3。窗口：[1, 2, 3, 4, 5]（索引 0-4）。值小于 3 的：[1, 2]（2 个值）
+        // 百分比排名 = 2/5 * 100 = 40%
         Num value = percentRank.getValue(5);
         assertNumEquals(40, value);
     }
 
     @Test
     public void returnsValidValuesForNormalData() {
-        // Test that normal data produces valid (non-NaN) results
+        // 测试正常数据是否能产生有效的结果（非 NaN）
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2, 3, 4, 5, 3, 7).build();
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
         percentRank = new PercentRankIndicator(closePrice, 5);
 
         int unstableBars = percentRank.getCountOfUnstableBars();
-        // Unstable period: 0 + 5 - 1 = 4 (indices 0-3)
+        // 不稳定期：0 + 5 - 1 = 4（索引 0-3）
         assertThat(unstableBars).isEqualTo(4);
 
-        // After unstable period, values should be valid (not NaN)
+        // 在不稳定期之后，数值应该是有效的（不设为 NaN）。
         for (int i = unstableBars; i < series.getBarCount(); i++) {
             Num value = percentRank.getValue(i);
             assertThat(value.isNaN()).isFalse();
         }
 
-        // At index 5, value is 3
-        // Window: [1, 2, 3, 4, 5] (indices 0-4)
-        // Values less than 3: [1, 2] (2 values)
-        // Percent rank = 2/5 * 100 = 40%
+        // 在索引 5 处，值为 3。窗口：[1, 2, 3, 4, 5]（索引 0-4）。值小于 3 的：[1, 2]（2 个值）
+        // 百分比排名 = 2/5 * 100 = 40%
         Num value = percentRank.getValue(5);
         assertNumEquals(40, value);
     }
 
     @Test
     public void returnsValidValuesWithVaryingData() {
-        // Test that varying data produces valid (non-NaN) results
+        // 测试不同数据是否能产生有效的（非 NaN）结果
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10, 8, 12, 9, 11, 5, 7)
                 .build();
@@ -212,13 +203,11 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         percentRank = new PercentRankIndicator(closePrice, 5);
 
         int unstableBars = percentRank.getCountOfUnstableBars();
-        // Unstable period: 0 + 5 - 1 = 4 (indices 0-3)
+        // 不稳定期：0 + 5 - 1 = 4（索引 0-3）
         assertThat(unstableBars).isEqualTo(4);
 
-        // At index 5, value is 5
-        // Window: [10, 8, 12, 9, 11] (indices 0-4)
-        // Values less than 5: [] (0 values)
-        // Percent rank = 0/5 * 100 = 0%
+        // 在索引 5 处，值为 5。窗口：[10, 8, 12, 9, 11]（索引 0-4）。小于 5 的值：[]（0 个值）。
+        // 百分比排名 = 0/5 * 100 = 0%
         Num value = percentRank.getValue(5);
         assertThat(value.isNaN()).isFalse();
         assertNumEquals(0, value);
@@ -233,19 +222,17 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         percentRank = new PercentRankIndicator(closePrice, 10);
 
         int unstableBars = percentRank.getCountOfUnstableBars();
-        // Unstable period: 0 + 10 - 1 = 9 (indices 0-8)
+        // 不稳定期：0 + 10 - 1 = 9（索引 0-8）
         assertThat(unstableBars).isEqualTo(9);
 
-        // During unstable period, should return NaN
+        // 在不稳定时期，应返回 NaN
         for (int i = 0; i < unstableBars; i++) {
             assertThat(percentRank.getValue(i).isNaN()).isTrue();
         }
 
-        // Period is 10, but at index 9, we have enough data
-        // At index 9, value is 10
-        // Window: [1, 2, 3, 4, 5, 6, 7, 8, 9] (indices 0-8)
-        // Values less than 10: [1, 2, 3, 4, 5, 6, 7, 8, 9] (9 values)
-        // Percent rank = 9/9 * 100 = 100%
+        // 周期为 10，但在索引 9 处，我们有足够的数据。索引 9 处的值为 10。窗口范围：[1, 2, 3, 4, 5, 6, 7, 8, 9]（索引
+        // 0-8）。小于 10 的值有：[1, 2, 3, 4, 5, 6, 7, 8, 9]（9 个值）。
+        // 百分比排名 = 9/9 * 100 = 100%
         Num value = percentRank.getValue(9);
         assertNumEquals(100, value);
     }
@@ -253,7 +240,7 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
     @Test
     public void returnsCorrectUnstableBarsCount() {
         ClosePriceIndicator closePrice = new ClosePriceIndicator(barSeries);
-        // ClosePriceIndicator has unstable period 0, so formula is: 0 + period - 1
+        // ClosePriceIndicator 具有不稳定的周期 0，因此公式为：0 + 周期 - 1
         percentRank = new PercentRankIndicator(closePrice, 5);
         assertThat(percentRank.getCountOfUnstableBars()).isEqualTo(4); // 0 + 5 - 1
 
@@ -263,17 +250,16 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
     @Test
     public void returnsCorrectUnstableBarsCountWithUnderlyingIndicatorUnstablePeriod() {
-        // Test that PercentRankIndicator correctly accounts for underlying indicator's
-        // unstable period
+        // 测试该 PercentRankIndicator 是否能够正确反映底层指标的不稳定期
         ClosePriceIndicator closePrice = new ClosePriceIndicator(barSeries);
-        // DifferenceIndicator has unstable period 1
+        // DifferenceIndicator 有一个不稳定的时期 1
         DifferenceIndicator diffIndicator = new DifferenceIndicator(closePrice);
         percentRank = new PercentRankIndicator(diffIndicator, 5);
-        // Should be: 1 (underlying) + 5 (period) - 1 = 5
+        // 应计算为：1（基础值）+ 5（周期数）- 1 = 5
         assertThat(percentRank.getCountOfUnstableBars()).isEqualTo(5);
 
         percentRank = new PercentRankIndicator(diffIndicator, 10);
-        // Should be: 1 (underlying) + 10 (period) - 1 = 10
+        // 应该是：1（基础值）+ 10（周期）- 1 = 10
         assertThat(percentRank.getCountOfUnstableBars()).isEqualTo(10);
     }
 
@@ -284,20 +270,16 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         percentRank = new PercentRankIndicator(closePrice, 1);
 
         int unstableBars = percentRank.getCountOfUnstableBars();
-        // Unstable period: 0 + 1 - 1 = 0 (no unstable period)
+        // 不稳定期：0 + 1 - 1 = 0（没有不稳定期）
         assertThat(unstableBars).isEqualTo(0);
 
-        // At index 1, value is 2
-        // Window: [1] (index 0)
-        // Values less than 2: [1] (1 value)
-        // Percent rank = 1/1 * 100 = 100%
+        // 在索引 1 处，值为 2。窗口：[1]（索引 0）。小于 2 的值有：[1]（1 个值）。
+        // 百分比等级 = 1/1 * 100 = 100%
         Num value = percentRank.getValue(1);
         assertNumEquals(100, value);
 
-        // At index 2, value is 3
-        // Window: [2] (index 1)
-        // Values less than 3: [2] (1 value)
-        // Percent rank = 1/1 * 100 = 100%
+        // 在索引 2 处，值为 3 的条目位于窗口：[2]（索引 1）中。小于 3 的条目有：[2]（1 个条目）。
+        // 百分比等级 = 1/1 * 100 = 100%
         value = percentRank.getValue(2);
         assertNumEquals(100, value);
     }
@@ -311,10 +293,10 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         DifferenceIndicator priceChange = new DifferenceIndicator(closePrice);
         percentRank = new PercentRankIndicator(priceChange, 3);
 
-        // At index 4, price change is 11 - 12 = -1
-        // Window: [11-10=1, 9-11=-2, 12-9=3] (indices 1-3)
-        // Values less than -1: [-2] (1 value)
-        // Percent rank = 1/3 * 100 = 33.33...%
+        // 在指数 4 处，价格变化为 11 - 12 = -1
+        // 窗口：[11-10=1, 9-11=-2, 12-9=3]（索引 1-3）
+        // 数值小于-1 的情况：[-2]（1 个数值）
+        // 百分比排名 = 1/3 * 100 = 33.33%
         Num value = percentRank.getValue(4);
         Num expected = numFactory.numOf(100).dividedBy(numFactory.numOf(3));
         assertNumEquals(expected, value, 1e-12);
@@ -322,30 +304,29 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
     @Test
     public void excludesUnstablePeriodValuesFromUnderlyingIndicator() {
-        // This test verifies that PercentRankIndicator correctly excludes values
-        // from the underlying indicator's unstable period when calculating the window
+        // 此测试用于验证，在计算窗口期间，PercentRankIndicator 是否能够正确地排除基础指标不稳定时期内的数值。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10, 11, 9, 12, 11, 10, 13)
                 .build();
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
         DifferenceIndicator priceChange = new DifferenceIndicator(closePrice);
-        // DifferenceIndicator has unstable period of 1, so index 0 returns NaN
+        // DifferenceIndicator 有一个不稳定的周期，长度为 1，因此索引 0 会返回 NaN
         percentRank = new PercentRankIndicator(priceChange, 5);
 
         int unstableBars = percentRank.getCountOfUnstableBars();
-        // Unstable period: 1 (underlying) + 5 (period) - 1 = 5 (indices 0-4)
+        // 不稳定期：1（基础值）+ 5（周期）- 1 = 5（索引 0-4）
         assertThat(unstableBars).isEqualTo(5);
 
-        // During unstable period, should return NaN
+        // 在不稳定时期，应返回 NaN
         for (int i = 0; i < unstableBars; i++) {
             assertThat(percentRank.getValue(i).isNaN()).isTrue();
         }
 
-        // After unstable period, at index 5, price change is 10 - 11 = -1
-        // With fix: startIndex = max(0+1, 5-5) = max(1, 0) = 1
-        // Window: [11-10=1, 9-11=-2, 12-9=3, 11-12=-1] (indices 1-4)
-        // Values less than -1: [-2] (1 value)
-        // Percent rank = 1/4 * 100 = 25%
+        // 在不稳定的时期之后，索引 5 处的价格变化为 10 - 11 = -1
+        // 在修复后：startIndex = max(0+1, 5-5) = max(1, 0) = 1
+        // 窗口：[11-10=1, 9-11=-2, 12-9=3, 11-12=-1]（索引 1-4）
+        // 数值小于-1 的情况：[-2]（1 个数值）
+        // 百分比排名 = 1/4 * 100 = 25%
         Num value = percentRank.getValue(5);
         Num expected = numFactory.numOf(100).dividedBy(numFactory.numOf(4));
         assertNumEquals(expected, value);
@@ -360,10 +341,10 @@ public class PercentRankIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         percentRank = new PercentRankIndicator(closePrice, 5);
 
         int unstableBars = percentRank.getCountOfUnstableBars();
-        // Unstable period: 0 + 5 - 1 = 4
+        // 不稳定期：0 + 5 - 1 = 4
         assertThat(unstableBars).isEqualTo(4);
 
-        // All indices before unstable period should return NaN
+        // 在不稳定时期之前的所有指数应返回 NaN
         for (int i = 0; i < unstableBars; i++) {
             assertThat(percentRank.getValue(i).isNaN()).isTrue();
         }

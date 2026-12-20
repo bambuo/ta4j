@@ -8,8 +8,7 @@ import java.util.Objects;
 import org.ta4j.core.BarSeries;
 
 /**
- * Immutable context describing a chart definition alongside its shared
- * metadata.
+ * 不可变上下文描述了图表定义及其共享元数据。
  *
  * @since 0.22.2
  */

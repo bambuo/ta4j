@@ -9,7 +9,7 @@ import org.ta4j.core.indicators.averages.EMAIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Chaikin Oscillator.
+ * Chaikin 振荡器。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:chaikin_oscillator">
@@ -24,11 +24,11 @@ public class ChaikinOscillatorIndicator extends CachedIndicator<Num> {
     private final transient EMAIndicator emaLong;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series        the {@link BarSeries}
-     * @param shortBarCount the bar count for {@link #emaShort} (usually 3)
-     * @param longBarCount  the bar count for {@link #emaLong} (usually 10)
+     * @param series        {@link BarSeries}
+     * @param shortBarCount {@link #emaShort} 的 K 线计数（通常为 3）
+     * @param longBarCount  {@link #emaLong} 的 K 线计数（通常为 10）
      */
     public ChaikinOscillatorIndicator(BarSeries series, int shortBarCount, int longBarCount) {
         AccumulationDistributionIndicator cumulative = new AccumulationDistributionIndicator(series);
@@ -43,9 +43,9 @@ public class ChaikinOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor with {@code shortBarCount} = 3 and {@code longBarCount} = 10.
+     * Constructor，其中 {@code shortBarCount} = 3 且 {@code longBarCount} = 10。
      *
-     * @param series the {@link BarSeries}
+     * @param series {@link BarSeries}
      */
     public ChaikinOscillatorIndicator(BarSeries series) {
         this(series, 3, 10);

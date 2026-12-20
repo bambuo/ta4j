@@ -34,7 +34,7 @@ class StandardReversalIndicatorBenchmarkTest {
         StandardReversalIndicator s2 = new StandardReversalIndicator(pivotPointIndicator, PivotLevel.SUPPORT_2);
         StandardReversalIndicator s3 = new StandardReversalIndicator(pivotPointIndicator, PivotLevel.SUPPORT_3);
 
-        // Warmup
+        // 预热期
         for (int i = 0; i < series.getBarCount(); i++) {
             r3.getValue(i);
             r2.getValue(i);

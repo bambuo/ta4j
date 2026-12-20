@@ -51,9 +51,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Behavioural tests for the Elliott research launcher: the smoke run, its
- * artifacts, the summary, the inventory binding and the guards on published
- * files.
+ * Elliott 研究启动器的行为测试：烟雾运行、其结果、摘要、库存绑定以及对已发布文件的保护。
  */
 class ElliottResearchTest {
 
@@ -95,8 +93,8 @@ class ElliottResearchTest {
         assertEquals("reports/smoke.json", dataset.get("report").getAsString());
         assertFalse(run.toString().contains(smokeRun.toString()), "artifact paths must stay relative");
         assertFalse(ElliottResearchReport.readCsv(smokeRun.resolve("comparisons.csv")).isEmpty());
-        // Regression: a run from uncommitted sources recorded only HEAD, so it
-        // looked reproducible from a revision that never produced it.
+        // 回归：从未承诺的源头获取的数据，仅记录于 HEAD 中，因此
+        // 从某个从未产生过该结果的修订版本中，可以重现该结果。
         final String worktree = run.get("worktree").getAsString();
         assertTrue(List.of("clean", "dirty", "unknown").contains(worktree), worktree);
         assertEquals(0, launch("summarize", smokeRun.toString()).code());
@@ -109,8 +107,8 @@ class ElliottResearchTest {
         assertEquals(0, inspect.code(), inspect.err());
         assertTrue(inspect.out().contains(denominator + " in this row's scope"), inspect.out());
         assertTrue(inspect.out().contains("-> match"), inspect.out());
-        // Replay: the sidecar bars are hashed and complete, and inspect names the
-        // viewer command with this key.
+        // 重放：侧边栏的 K 线已哈希处理且完整，并检查名称
+        // 带有此键的查看器命令
         final JsonObject priceBars = dataset.getAsJsonObject("priceBars");
         assertEquals("bars/smoke.csv", priceBars.get("path").getAsString());
         final byte[] barBytes = Files.readAllBytes(smokeRun.resolve("bars/smoke.csv"));
@@ -245,8 +243,7 @@ class ElliottResearchTest {
 
     @Test
     void summarizeRejectsARunThatNeverDeclaredItsOutcomeRecordCounts() throws Exception {
-        // A run interrupted while publishing keeps the checkpoint run.json: status
-        // "running" and no record counts, beside artifacts that may look complete.
+        // 在发布过程中中断的构建会继续保留检查点 run.json 中的状态为“running”，并且不会记录次数，只是会生成看似完整的产物。
         final Path copy = work.resolve("no-records");
         copyTree(smokeRun, copy);
         Files.delete(copy.resolve("summary.md"));
@@ -619,8 +616,7 @@ class ElliottResearchTest {
                         protocol.nullEnsemble().blockLengths(), protocol.nullEnsemble().ensembleSize(), detectors,
                         protocol.primaryDetector(), protocol.competingGrammars()),
                 protocol.ablationSet());
-        // One out-of-window bar exercises the frozen producer's full unavailable
-        // inventory without evaluating bundled market histories.
+        // 一个窗口外的 K 线展示了冻结生产商的完整不可用库存，而无需评估捆绑的市场历史数据。
         final BarSeries series = new BaseBarSeriesBuilder().withName("inventory-boundary").build();
         series.barBuilder()
                 .timePeriod(Duration.ofDays(1))
@@ -873,7 +869,7 @@ class ElliottResearchTest {
 
     @Test
     void overwriteRefusesDirectoryThatIsNotAPreviousRun() throws Exception {
-        // Regression: a refused reservation must not leave its lock file behind.
+        // 拒绝的预订必须不会留下其锁定文件。
         final Path other = work.resolve("foreign");
         Files.createDirectories(other);
         Files.writeString(other.resolve("precious.txt"), "keep");

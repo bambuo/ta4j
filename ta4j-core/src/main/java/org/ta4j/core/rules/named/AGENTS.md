@@ -1,17 +1,17 @@
-# AGENTS instructions for `org.ta4j.core.rules.named`
+# `org.ta4j.core.rules.named`的代理指令
 
-## Constructors
+## 构造方法
 
-- Provide a constructor accepting `(BarSeries series, String... params)` alongside strongly typed constructors.
-- Parse parameters in the varargs constructor, then delegate to the main constructor to avoid duplicated rule-building logic.
-- Validate inputs eagerly and throw informative `IllegalArgumentException`s for malformed parameters.
-- Validate in the argument expressions passed to `super(YourClass.class, params...)` (static helpers), not after `super(...)`: a constructor that throws after the superclass constructor leaves a partially initialized object (SpotBugs `CT_CONSTRUCTOR_THROW`).
+- 提供一个接受 `(BarSeries series, String... params)`的构造方法，以及强类型构造方法。
+- 在 varargs 构造方法中解析参数，然后将其委托给主构造方法，以避免重复的规则构建逻辑。
+- 应积极验证输入参数，并对参数格式错误发出包含信息的 `IllegalArgumentException`通知。
+- 在传递给 `super(YourClass.class, params...)`的参数表达式中进行验证（静态帮助器），而不是在 `super(...)`之后进行验证：一个在超类构造方法之后抛出的构造方法会留下一个部分初始化的对象（SpotBugs `CT_CONSTRUCTOR_THROW`）。
 
-## Registry and label contract
+## 注册表和标签合同
 
-- Register each named rule with `NamedRule.registerImplementation(YourClass.class)` so label lookups resolve simple names.
-- Projects may call `NamedRule.initializeRegistry()` (defaults) or `NamedRule.initializeRegistry("com.mycompany.rules")` once at startup for package scanning.
-- Rule labels must serialize as `<SimpleName>_<param...>`.
-- Pass the concrete class and label parameters to `super(YourClass.class, params...)`; `NamedRule` builds the label. Use `NamedRule.buildLabel(...)` only when a label is needed without an instance.
-- Callers rebuild a rule from its label with `NamedRule.fromLabel(series, label)`; keep the `(BarSeries, String...)` constructor the exact inverse of the label.
-- Ensure the label encodes all reconstruction-critical data.
+- 将每条命名规则注册到 `NamedRule.registerImplementation(YourClass.class)`中，以便标签查找能够解析出简单的名称。
+- 在启动过程中，项目可能会调用 `NamedRule.initializeRegistry()`（默认值）或 `NamedRule.initializeRegistry("com.mycompany.rules")`进行数据包扫描。
+- 规则标签必须以 `<SimpleName>_<param...>`的形式序列化。
+- 将具体类别和标签参数传递给 `super(YourClass.class, params...)`；`NamedRule`用于构建标签。仅在不需要实例而需要标签时才使用 `NamedRule.buildLabel(...)`。
+- 调用者根据其标签重新构建规则，其中 `NamedRule.fromLabel(series, label)`表示标签；将 `(BarSeries, String...)`构造方法设置为标签的完全逆函数。
+- 确保标签包含所有对重建至关重要的数据。

@@ -15,11 +15,8 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Displayed quantity up to the requested depth; unknown tails are not
- * extrapolated. Reads one source observation per call; unavailable measurements
- * return NaN. Custom sources must enforce causal availability, freshness and
- * immutable historical-index meaning. Null source results are programming
- * errors.
+ * 显示的数量达到要求的深度；未知的尾部不进行外推。每次调用读取一个源观测值；无法使用的测量值返回
+ * NaN。自定义源必须确保因果有效性、新鲜度以及不可变的历史索引含义。空源结果属于编程错误。
  *
  * @since 0.28.1
  */
@@ -29,9 +26,9 @@ public final class OrderBookDepthIndicator extends AbstractIndicator<Num> {
     private final int levelCount;
 
     /**
-     * @param source     availability/freshness-filtered observations
-     * @param side       required book side
-     * @param levelCount positive number of levels
+     * @param source     可用性/新鲜度过滤后的观测数据
+     * @param side       所需书籍侧
+     * @param levelCount 正数级
      * @since 0.28.1
      */
     public OrderBookDepthIndicator(Indicator<Optional<OrderBook>> source, OrderBook.Side side, int levelCount) {

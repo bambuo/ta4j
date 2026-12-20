@@ -13,43 +13,37 @@ import org.ta4j.core.serialization.ComponentSerialization;
 import org.ta4j.core.serialization.RuleSerialization;
 
 /**
- * A rule (also called "trading rule") used to build a {@link Strategy trading
- * strategy}. A trading rule can consist of a combination of other rules.
+ * 用于构建 {@link Strategy 交易策略} 的交易规则。一条规则可由其他规则组合而成。
  *
  * <p>
- * Rules encapsulate the logic for trading decisions (e.g., crossing indicators,
- * stop-loss thresholds, or boolean conditions). They are evaluated per bar
- * index using {@link #isSatisfied(int, TradingRecord)}. Complex logic is built
- * by composing primitive rules with logical operators like {@link #and(Rule)},
- * {@link #or(Rule)}, or {@link #negation()}.
+ * 规则封装交易决策逻辑，例如指标交叉、止损阈值或布尔条件。通过 {@link #isSatisfied(int, TradingRecord)} 按 K
+ * 线索引评估规则。使用 {@link #and(Rule)}、{@link #or(Rule)} 或 {@link #negation()}
+ * 等逻辑运算组合基本规则，即可表达复杂的决策逻辑。
  * </p>
  */
 public interface Rule {
 
     /**
-     * Controls trace logging behavior for rule evaluation.
+     * 控制规则评估过程中的日志记录行为。
      *
      * <p>
-     * SLF4J TRACE logging is the off switch. This selector only changes the amount
-     * of detail emitted during an evaluation where the relevant logger is already
-     * TRACE-enabled.
+     * SLF4J TRACE 日志记录是关闭功能。此选项仅改变评估过程中所输出的详细信息量，此时相关的日志记录功能已启用 TRACE 模式。
      *
      * @since 0.22.7
      */
     enum TraceMode {
         /**
-         * Emit one trace event for the evaluated rule while suppressing child-rule
-         * trace events inside the same scoped evaluation.
+         * 在相同的范围评估中，为已评估的规则发出一个追踪事件，同时抑制子规则的追踪事件。
          */
         SUMMARY,
-        /** Emit trace logs for this rule and all children in an evaluation scope. */
+        /** 为这条规则及其在评估范围内的所有子规则生成跟踪日志。 */
         VERBOSE
     }
 
     /**
-     * Serializes this rule to JSON.
+     * 将这条规则序列化为 JSON 格式。
      *
-     * @return JSON representation
+     * @return JSON 表示形式
      * @since 0.22
      */
     default String toJson() {
@@ -58,9 +52,9 @@ public interface Rule {
     }
 
     /**
-     * Converts this rule into a structured descriptor.
+     * 将这一规则转换为结构化描述符。
      *
-     * @return component descriptor for the rule
+     * @return 规则的组件描述
      * @since 0.23.1
      */
     default ComponentDescriptor toDescriptor() {
@@ -68,12 +62,10 @@ public interface Rule {
     }
 
     /**
-     * Renders this rule as a compact named shorthand expression using ta4j's
-     * default named asset registry.
+     * 使用 ta4j 的默认命名资产注册表，将这一规则表示为一个简洁的简写表达式。
      *
-     * @return compact shorthand expression
-     * @throws IllegalArgumentException if no registered shorthand can represent the
-     *                                  rule
+     * @return 简写表达式
+     * @throws IllegalArgumentException 如果没有可以表示该规则的注册简写
      * @since 0.23.1
      */
     default String toExpression() {
@@ -81,13 +73,11 @@ public interface Rule {
     }
 
     /**
-     * Renders this rule as a compact named shorthand expression using the supplied
-     * named asset registry.
+     * 将这条规则用提供的命名资产注册表转换为简洁的简写表达式。
      *
-     * @param registry named asset registry
-     * @return compact shorthand expression
-     * @throws IllegalArgumentException if no registered shorthand can represent the
-     *                                  rule
+     * @param registry 命名资产注册表
+     * @return 简写表达式
+     * @throws IllegalArgumentException 如果没有可以表示该规则的注册简写
      * @since 0.23.1
      */
     default String toExpression(NamedAssetRegistry registry) {
@@ -95,11 +85,11 @@ public interface Rule {
     }
 
     /**
-     * Builds a rule from JSON.
+     * 从 JSON 中构建规则。
      *
-     * @param series bar series context
-     * @param json   payload
-     * @return reconstructed rule
+     * @param series K 线序列上下文
+     * @param json   载荷
+     * @return 重构规则
      * @since 0.22
      */
     static Rule fromJson(BarSeries series, String json) {
@@ -108,12 +98,11 @@ public interface Rule {
     }
 
     /**
-     * Builds a rule from a compact named shorthand expression using ta4j's default
-     * named asset registry.
+     * 使用 ta4j 的默认命名资产注册表，从简洁的简写表达式中构建规则。
      *
-     * @param series     bar series context
-     * @param expression shorthand expression
-     * @return reconstructed rule
+     * @param series     K 线序列上下文
+     * @param expression 简写表达式
+     * @return 重构规则
      * @since 0.23.1
      */
     static Rule fromExpression(BarSeries series, String expression) {
@@ -121,13 +110,12 @@ public interface Rule {
     }
 
     /**
-     * Builds a rule from a compact named shorthand expression using the supplied
-     * named asset registry.
+     * 使用提供的命名资产注册表，从简洁的命名简写表达式中构建规则。
      *
-     * @param series     bar series context
-     * @param expression shorthand expression
-     * @param registry   named asset registry
-     * @return reconstructed rule
+     * @param series     K 线序列上下文
+     * @param expression 简写表达式
+     * @param registry   命名资产注册表
+     * @return 重构规则
      * @since 0.23.1
      */
     static Rule fromExpression(BarSeries series, String expression, NamedAssetRegistry registry) {
@@ -135,65 +123,58 @@ public interface Rule {
     }
 
     /**
-     * @param rule another trading rule
-     * @return a rule which is the AND combination of this rule with the provided
-     *         one
+     * @param rule 另一条交易规则
+     * @return 这个规则是此规则与所提供的规则的 AND 组合
      */
     default Rule and(Rule rule) {
         return new AndRule(this, rule);
     }
 
     /**
-     * @param rule another trading rule
-     * @return a rule which is the OR combination of this rule with the provided one
+     * @param rule 另一条交易规则
+     * @return 一条规则，是这条规则与所提供的规则的或组合。
      */
     default Rule or(Rule rule) {
         return new OrRule(this, rule);
     }
 
     /**
-     * @param rule another trading rule
-     * @return a rule which is the XOR combination of this rule with the provided
-     *         one
+     * @param rule 另一条交易规则
+     * @return 这个规则是此规则与所提供的规则的 XOR 组合
      */
     default Rule xor(Rule rule) {
         return new XorRule(this, rule);
     }
 
     /**
-     * @return a rule which is the logical negation of this rule
+     * @return 一条与该规则逻辑相反的规则。
      */
     default Rule negation() {
         return new NotRule(this);
     }
 
     /**
-     * @param index the bar index
-     * @return true if this rule is satisfied for the provided index, false
-     *         otherwise
+     * @param index K 线索引
+     * @return 如果提供的索引满足此规则，则返回 true；否则返回 false。
      */
     default boolean isSatisfied(int index) {
         return isSatisfied(index, (TradingRecord) null);
     }
 
     /**
-     * @param index         the bar index
-     * @param tradingRecord the potentially needed trading history
-     * @return true if this rule is satisfied for the provided index, false
-     *         otherwise
+     * @param index         K 线索引
+     * @param tradingRecord 可能需要的交易历史记录
+     * @return 如果提供的索引满足此规则，则返回 true；否则返回 false。
      */
     boolean isSatisfied(int index, TradingRecord tradingRecord);
 
     /**
-     * Evaluates this rule once with the supplied trace detail. Implementations that
-     * do not support scoped tracing may ignore {@code traceMode} and delegate to
-     * {@link #isSatisfied(int, TradingRecord)}.
+     * 根据提供的跟踪细节，对这条规则进行一次性评估。不支持范围跟踪的实现方式可能会忽略 {@code traceMode}，并将任务委托给
+     * {@link #isSatisfied(int, TradingRecord)} 来处理。
      *
-     * @param index     the bar index
-     * @param traceMode trace detail for this evaluation only; {@code null} uses
-     *                  {@link TraceMode#VERBOSE}
-     * @return true if this rule is satisfied for the provided index, false
-     *         otherwise
+     * @param index     K 线索引
+     * @param traceMode 仅此评估的跟踪详情；{@code null} 使用 {@link TraceMode#VERBOSE}
+     * @return 如果提供的索引满足此规则，则返回 true；否则返回 false。
      * @since 0.22.7
      */
     default boolean isSatisfiedWithTraceMode(int index, TraceMode traceMode) {
@@ -201,16 +182,13 @@ public interface Rule {
     }
 
     /**
-     * Evaluates this rule once with the supplied trace detail. Implementations that
-     * do not support scoped tracing may ignore {@code traceMode} and delegate to
-     * {@link #isSatisfied(int, TradingRecord)}.
+     * 根据提供的跟踪细节，对这条规则进行一次性评估。不支持范围跟踪的实现方式可能会忽略 {@code traceMode}，并将任务委托给
+     * {@link #isSatisfied(int, TradingRecord)} 来处理。
      *
-     * @param index         the bar index
-     * @param tradingRecord the potentially needed trading history
-     * @param traceMode     trace detail for this evaluation only; {@code null} uses
-     *                      {@link TraceMode#VERBOSE}
-     * @return true if this rule is satisfied for the provided index, false
-     *         otherwise
+     * @param index         K 线索引
+     * @param tradingRecord 可能需要的交易历史记录
+     * @param traceMode     仅此评估的跟踪详情；{@code null} 使用 {@link TraceMode#VERBOSE}
+     * @return 如果提供的索引满足此规则，则返回 true；否则返回 false。
      * @since 0.22.7
      */
     default boolean isSatisfiedWithTraceMode(int index, TradingRecord tradingRecord, TraceMode traceMode) {
@@ -218,25 +196,22 @@ public interface Rule {
     }
 
     /**
-     * Sets a human friendly name for this rule. Implementations that support naming
-     * should override this method.
+     * 为这条规则设置一个易于理解的名称。支持名称设置的实现应覆盖此方法。
      *
      * <p>
-     * The default implementation is a no-op and does not store the name.
+     * 默认实现是一个无操作函数，不存储名称。
      *
-     * @param name desired name; {@code null} or blank should reset the rule name
-     *             back to the implementation specific default
+     * @param name 期望的名称；如果 {@code null} 为空，则应将规则名称重置为实施特定的默认设置。
      * @since 0.19
      */
     default void setName(String name) {
-        // no-op by default to preserve backwards compatibility for custom Rule
-        // implementations that do not support naming yet
+        // 默认设置为 no-op，以保留那些尚未支持命名规则的自定义规则实现的向后兼容性
     }
 
     /**
-     * Returns the configured name for this rule.
+     * 返回该规则配置的名称。
      *
-     * @return a descriptive name or a lightweight default
+     * @return 一个描述性的名称或轻量级的默认名称
      * @since 0.19
      */
     default String getName() {

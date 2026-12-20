@@ -20,15 +20,14 @@ import org.ta4j.core.num.NumFactory;
 public class PriceClusterResistanceIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
     /**
-     * Creates a new PriceClusterResistanceIndicatorTest instance.
+     * 创建一个新的 PriceClusterResistanceIndicatorTest 实例。
      */
     public PriceClusterResistanceIndicatorTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Implements support and resistance should choose different clusters when
-     * frequencies tie.
+     * 在频率相同的情况下，应选择不同的支撑和阻力位。
      */
     @Test
     public void supportAndResistanceShouldChooseDifferentClustersWhenFrequenciesTie() {
@@ -47,7 +46,7 @@ public class PriceClusterResistanceIndicatorTest extends AbstractIndicatorTest<I
     }
 
     /**
-     * Verifies that favor heavier high cluster for resistance.
+     * 验证更重的高点集群具有抵抗作用
      */
     @Test
     public void shouldFavorHeavierHighClusterForResistance() {
@@ -63,7 +62,7 @@ public class PriceClusterResistanceIndicatorTest extends AbstractIndicatorTest<I
     }
 
     /**
-     * Verifies that round trip serialize and deserialize.
+     * 验证往返序列化与反序列化功能是否正常。
      */
     @Test
     public void shouldRoundTripSerializeAndDeserialize() {
@@ -85,7 +84,7 @@ public class PriceClusterResistanceIndicatorTest extends AbstractIndicatorTest<I
     }
 
     /**
-     * Verifies that unstable bars include input warmup and lookback.
+     * 验证不稳定的 K 线包含输入的预热期和回溯期。
      */
     @Test
     public void unstableBarsIncludeInputWarmupAndLookback() {
@@ -103,7 +102,7 @@ public class PriceClusterResistanceIndicatorTest extends AbstractIndicatorTest<I
     }
 
     /**
-     * Builds series.
+     * 构建系列。
      */
     private BarSeries buildSeries(double[] closes, double[] volumes) {
         var builder = new MockBarSeriesBuilder().withNumFactory(numFactory);

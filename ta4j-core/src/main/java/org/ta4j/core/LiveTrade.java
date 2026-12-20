@@ -14,20 +14,20 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.utils.DeprecationNotifier;
 
 /**
- * Deprecated live-trade compatibility record.
+ * 已弃用的实时交易兼容性记录。
  *
  * <p>
- * Use {@link BaseTrade} and {@link TradeFill} for new code.
+ * 使用 {@link BaseTrade} 和 {@link TradeFill} 作为新代码。
  * </p>
  *
- * @param index         trade index
- * @param time          execution timestamp (UTC)
- * @param price         execution price per asset
- * @param amount        execution amount
- * @param fee           execution fee (nullable, defaults to zero)
- * @param side          execution side (BUY/SELL)
- * @param orderId       optional order identifier
- * @param correlationId optional correlation identifier
+ * @param index         交易索引
+ * @param time          执行时间戳（UTC）
+ * @param price         每资产执行价格
+ * @param amount        执行金额
+ * @param fee           执行费用（可选，默认为零）
+ * @param side          执行类型（买入/卖出）
+ * @param orderId       可选订单标识符
+ * @param correlationId 可选的相关标识符
  * @since 0.22.2
  */
 @Deprecated(since = "0.22.4")
@@ -112,10 +112,10 @@ public record LiveTrade(int index, Instant time, Num price, Num amount, Num fee,
     }
 
     /**
-     * Returns a copy of this trade with a new index.
+     * 返回此交易的副本，并赋予新的索引
      *
-     * @param index the trade index
-     * @return a trade with the provided index
+     * @param index 交易指数
+     * @return 与所提供的索引相关的交易
      * @since 0.22.2
      */
     public LiveTrade withIndex(int index) {

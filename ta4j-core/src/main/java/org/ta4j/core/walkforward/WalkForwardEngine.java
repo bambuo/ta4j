@@ -26,15 +26,14 @@ import org.ta4j.core.backtest.ProgressCompletion;
 import org.ta4j.core.num.Num;
 
 /**
- * Generic walk-forward execution engine.
+ * 通用滚动前推执行引擎。
  *
  * <p>
- * The engine orchestrates split iteration, snapshot generation, fixed-horizon
- * outcome labeling, leakage audit tracing, and metric aggregation.
+ * 该引擎负责调度分割迭代、快照生成、固定时域下的结果标记、泄漏审计追踪以及指标汇总工作。
  *
- * @param <C> provider context type
- * @param <P> prediction payload type
- * @param <O> realized outcome type
+ * @param <C> 提供者上下文类型
+ * @param <P> 预测结果载荷类型
+ * @param <O> 实现的结果类型
  * @since 0.22.4
  */
 public final class WalkForwardEngine<C, P, O> {
@@ -51,57 +50,53 @@ public final class WalkForwardEngine<C, P, O> {
     private final Object progressCallbackLock = new Object();
 
     /**
-     * Creates an engine with no-op progress and audit hooks.
+     * 创建一个没有操作进度的引擎，并添加审计钩子。
      *
-     * @param splitter           split strategy
-     * @param predictionProvider prediction provider
-     * @param outcomeLabeler     outcome labeler
-     * @param metrics            metrics to compute
+     * @param splitter           分割策略
+     * @param predictionProvider 预测提供者
+     * @param outcomeLabeler     结果标记器
+     * @param metrics            需要计算的指标
      * @since 0.22.4
      */
     public WalkForwardEngine(WalkForwardSplitter splitter, PredictionProvider<C, P> predictionProvider,
             OutcomeLabeler<P, O> outcomeLabeler, List<WalkForwardMetric<P, O>> metrics) {
         this(splitter, predictionProvider, outcomeLabeler, metrics, ProgressCompletion.noOp(), record -> {
-            // no-op
+            // 无操作
         }, 1);
     }
 
     /**
-     * Creates an engine with bounded fold-level parallelism and no-op progress and
-     * audit hooks.
+     * 创建一个具有有限折级并行性且无操作进度的引擎，并配备审计钩子。
      *
-     * @param splitter           split strategy
-     * @param predictionProvider prediction provider
-     * @param outcomeLabeler     outcome labeler
-     * @param metrics            metrics to compute
-     * @param maxParallelFolds   maximum number of folds to evaluate concurrently.
-     *                           When {@code maxParallelFolds > 1},
-     *                           {@link WalkForwardEngine} invokes the shared
-     *                           {@code predictionProvider} from
+     * @param splitter           分割策略
+     * @param predictionProvider 预测提供者
+     * @param outcomeLabeler     结果标记器
+     * @param metrics            需要计算的指标
+     * @param maxParallelFolds   同时评估的最大折数 当
+     *                           {@code maxParallelFolds > 1}、{@link WalkForwardEngine}
+     *                           在多个工作线程中调用来自
      *                           {@link #executeFold(BarSeries, Object, WalkForwardConfig, WalkForwardSplit, int, int, AtomicInteger)}
-     *                           on multiple worker threads while reusing the same
-     *                           {@code context} instance, so the provider and any
-     *                           mutable state reachable from the context must be
-     *                           stateless, thread-safe, or otherwise
-     *                           thread-confined by the caller
+     *                           的共享 {@code predictionProvider} 时，同时重用相同的
+     *                           {@code context}
+     *                           实例，因此提供者和从上下文可访问的任何可变状态必须是无状态的、线程安全的，或者由调用者进行线程限制。
      * @since 0.22.4
      */
     public WalkForwardEngine(WalkForwardSplitter splitter, PredictionProvider<C, P> predictionProvider,
             OutcomeLabeler<P, O> outcomeLabeler, List<WalkForwardMetric<P, O>> metrics, int maxParallelFolds) {
         this(splitter, predictionProvider, outcomeLabeler, metrics, ProgressCompletion.noOp(), record -> {
-            // no-op
+            // 无操作
         }, maxParallelFolds);
     }
 
     /**
-     * Creates an engine with explicit progress and audit hooks.
+     * 创建一个具有明确进度和审计钩子的引擎。
      *
-     * @param splitter           split strategy
-     * @param predictionProvider prediction provider
-     * @param outcomeLabeler     outcome labeler
-     * @param metrics            metrics to compute
-     * @param progressCallback   callback invoked after each decision index
-     * @param leakageAuditHook   callback invoked for each audit record
+     * @param splitter           分割策略
+     * @param predictionProvider 预测提供者
+     * @param outcomeLabeler     结果标记器
+     * @param metrics            需要计算的指标
+     * @param progressCallback   在每次决策后调用回调函数
+     * @param leakageAuditHook   为每个审计记录调用回调
      * @since 0.22.4
      */
     public WalkForwardEngine(WalkForwardSplitter splitter, PredictionProvider<C, P> predictionProvider,
@@ -111,25 +106,21 @@ public final class WalkForwardEngine<C, P, O> {
     }
 
     /**
-     * Creates an engine with explicit progress and audit hooks plus bounded
-     * fold-level parallelism.
+     * 创建一个具有明确进度和审计钩子的引擎，并且具有有限的多级并行性。
      *
-     * @param splitter           split strategy
-     * @param predictionProvider prediction provider
-     * @param outcomeLabeler     outcome labeler
-     * @param metrics            metrics to compute
-     * @param progressCallback   callback invoked after each decision index
-     * @param leakageAuditHook   callback invoked for each audit record
-     * @param maxParallelFolds   maximum number of folds to evaluate concurrently.
-     *                           When {@code maxParallelFolds > 1},
-     *                           {@link WalkForwardEngine} invokes the shared
-     *                           {@code predictionProvider} from
+     * @param splitter           分割策略
+     * @param predictionProvider 预测提供者
+     * @param outcomeLabeler     结果标记器
+     * @param metrics            需要计算的指标
+     * @param progressCallback   在每次决策后调用回调函数
+     * @param leakageAuditHook   为每个审计记录调用回调
+     * @param maxParallelFolds   同时评估的最大折数 当
+     *                           {@code maxParallelFolds > 1}、{@link WalkForwardEngine}
+     *                           在多个工作线程中调用来自
      *                           {@link #executeFold(BarSeries, Object, WalkForwardConfig, WalkForwardSplit, int, int, AtomicInteger)}
-     *                           on multiple worker threads while reusing the same
-     *                           {@code context} instance, so the provider and any
-     *                           mutable state reachable from the context must be
-     *                           stateless, thread-safe, or otherwise
-     *                           thread-confined by the caller
+     *                           的共享 {@code predictionProvider} 时，同时重用相同的
+     *                           {@code context}
+     *                           实例，因此提供者和从上下文可访问的任何可变状态必须是无状态的、线程安全的，或者由调用者进行线程限制。
      * @since 0.22.4
      */
     public WalkForwardEngine(WalkForwardSplitter splitter, PredictionProvider<C, P> predictionProvider,
@@ -142,7 +133,7 @@ public final class WalkForwardEngine<C, P, O> {
         this.metrics = List.copyOf(Objects.requireNonNull(metrics, "metrics"));
         this.progressCallback = progressCallback == null ? ProgressCompletion.noOp() : progressCallback;
         this.leakageAuditHook = leakageAuditHook == null ? record -> {
-            // no-op
+            // 无操作
         } : leakageAuditHook;
         if (maxParallelFolds <= 0) {
             throw new IllegalArgumentException("maxParallelFolds must be > 0");
@@ -151,13 +142,12 @@ public final class WalkForwardEngine<C, P, O> {
     }
 
     /**
-     * Executes walk-forward evaluation for one candidate context.
+     * 对一个候选上下文执行滚动前推评估。
      *
-     * @param series  input series
-     * @param context provider context
-     * @param config  run configuration. Keep this configuration fixed as a baseline
-     *                when comparing candidates inside the same tuning cycle.
-     * @return run result bundle
+     * @param series  输入序列
+     * @param context 提供程序上下文
+     * @param config  运行配置。在比较同一调整周期内的候选者时，保持此配置不变作为基准。
+     * @return 运行结果包
      * @since 0.22.4
      */
     public WalkForwardRunResult<P, O> run(BarSeries series, C context, WalkForwardConfig config) {
@@ -165,17 +155,14 @@ public final class WalkForwardEngine<C, P, O> {
     }
 
     /**
-     * Executes walk-forward evaluation for one candidate context and manifest
-     * metadata.
+     * 对一个候选上下文执行滚动前推评估，并生成元数据。
      *
-     * @param series           input series
-     * @param context          provider context
-     * @param config           run configuration. Keep this configuration fixed as a
-     *                         baseline when comparing candidates inside the same
-     *                         tuning cycle.
-     * @param candidateId      candidate id for manifesting
-     * @param manifestMetadata additional manifest metadata
-     * @return run result bundle
+     * @param series           输入序列
+     * @param context          提供程序上下文
+     * @param config           运行配置。在比较同一调整周期内的候选者时，保持此配置不变作为基准。
+     * @param candidateId      用于执行的候选者 ID
+     * @param manifestMetadata 附加清单元数据
+     * @return 运行结果包
      * @since 0.22.4
      */
     public WalkForwardRunResult<P, O> run(BarSeries series, C context, WalkForwardConfig config, String candidateId,
@@ -385,16 +372,14 @@ public final class WalkForwardEngine<C, P, O> {
             try {
                 progressCallback.accept(progressCounter.incrementAndGet());
             } catch (RuntimeException e) {
-                // Callback failures belong to the caller; mark them so fold
-                // isolation never records them as fold failures.
+                // 回调失败由调用方负责处理；请标记这些失败，这样折操作就不会将其记录为折失败。
                 throw new ProgressCallbackException(e);
             }
         }
     }
 
     /**
-     * Marker for progress-callback failures. Never classified as a fold failure;
-     * the originating callback exception is rethrown to the caller.
+     * 用于进度回调失败的标记。绝不会归类为折失败； 原始的回调异常会被重新抛回给调用者。
      */
     private static final class ProgressCallbackException extends RuntimeException {
 
@@ -404,11 +389,9 @@ public final class WalkForwardEngine<C, P, O> {
     }
 
     /**
-     * Unwraps the originating callback exception and attaches the marker as a
-     * suppressed exception, so callers that isolate candidate or fold failures (for
-     * example {@link WalkForwardTuner}) can still distinguish a callback failure
-     * from a genuine evaluation failure via
-     * {@link #isProgressCallbackFailure(RuntimeException)}.
+     * 解除了原始回调异常，并将该异常标记为被抑制的异常。这样，那些能够隔离候选或折失败的调用者（例如
+     * {@link WalkForwardTuner}）仍然可以通过
+     * {@link #isProgressCallbackFailure(RuntimeException)} 来区分回调失败和真正的评估失败。
      */
     private static RuntimeException markProgressCallbackFailure(ProgressCallbackException failure) {
         RuntimeException original = (RuntimeException) failure.getCause();
@@ -417,11 +400,10 @@ public final class WalkForwardEngine<C, P, O> {
     }
 
     /**
-     * Returns whether an exception propagated from {@code run} originated from the
-     * progress callback rather than from candidate evaluation.
+     * 返回的信息表明，从 {@code run} 传递来的异常是由进度回调引起的，而不是由候选评估引起的。
      *
-     * @param exception exception rethrown by this engine
-     * @return {@code true} when the exception was raised by the progress callback
+     * @param exception 由本引擎重新抛出的异常
+     * @return {@code true} 当进度回调触发异常时
      * @since 0.24.2
      */
     static boolean isProgressCallbackFailure(RuntimeException exception) {
@@ -467,9 +449,7 @@ public final class WalkForwardEngine<C, P, O> {
     private WalkForwardRuntimeReport buildRuntimeReport(List<WalkForwardRuntimeReport.FoldRuntime> foldRuntimes,
             Duration overallRuntime) {
         if (foldRuntimes.isEmpty()) {
-            // No fold completed (for example when every fold failed), but the run
-            // still consumed wall-clock time: retain the measured overall runtime
-            // while leaving the fold summary fields at zero.
+            // 未完成折操作（例如，当所有折尝试都失败时），但运行时间仍超过了时钟时间：保留测量的总运行时间，同时将折摘要字段置为 0。
             return new WalkForwardRuntimeReport(overallRuntime, Duration.ZERO, Duration.ZERO, Duration.ZERO,
                     Duration.ZERO, List.of());
         }

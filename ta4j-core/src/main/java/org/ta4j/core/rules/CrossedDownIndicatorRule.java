@@ -10,46 +10,44 @@ import org.ta4j.core.indicators.helpers.CrossIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Satisfied when the value of the first {@link Indicator indicator}
- * crosses-down the value of the second one.
+ * 当第一个指标（{@link Indicator indicator}）的值下穿第二个指标值时，规则成立。
  */
 public class CrossedDownIndicatorRule extends AbstractRule {
 
-    /** The cross indicator */
+    /** 交叉指标 */
     /**
-     * The operands in constructor order. Serialization reads rule fields, and the
-     * cross indicator alone exposes them as {@code low}/{@code up}, which for a
-     * cross-down is the reverse of the constructor order.
+     * 按照构造方法的顺序排列操作数。序列化过程会读取规则字段，而交叉指标则单独将它们表示为
+     * {@code low}/{@code up}，对于交叉下降的情况，这与构造方法的顺序相反。
      */
     private final Indicator<Num> first;
     private final Indicator<Num> second;
     private final CrossIndicator cross;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator
-     * @param threshold a threshold
+     * @param indicator 指标
+     * @param threshold 一个阈值
      */
     public CrossedDownIndicatorRule(Indicator<Num> indicator, Number threshold) {
         this(indicator, indicator.getBarSeries().numFactory().numOf(threshold));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator
-     * @param threshold a threshold
+     * @param indicator 指标
+     * @param threshold 一个阈值
      */
     public CrossedDownIndicatorRule(Indicator<Num> indicator, Num threshold) {
         this(indicator, new ConstantIndicator<>(indicator.getBarSeries(), threshold));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param first  the first indicator
-     * @param second the second indicator
+     * @param first  第一个指标
+     * @param second 第二个指标
      */
     public CrossedDownIndicatorRule(Indicator<Num> first, Indicator<Num> second) {
         this.first = first;
@@ -57,7 +55,7 @@ public class CrossedDownIndicatorRule extends AbstractRule {
         this.cross = new CrossIndicator(first, second);
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         final boolean satisfied = cross.getValue(index);
@@ -68,12 +66,12 @@ public class CrossedDownIndicatorRule extends AbstractRule {
         return satisfied;
     }
 
-    /** @return the initial lower indicator */
+    /** @return 初始下界指标 */
     public Indicator<Num> getLow() {
         return cross.getLow();
     }
 
-    /** @return the initial upper indicator */
+    /** @return 初始上界指标 */
     public Indicator<Num> getUp() {
         return cross.getUp();
     }

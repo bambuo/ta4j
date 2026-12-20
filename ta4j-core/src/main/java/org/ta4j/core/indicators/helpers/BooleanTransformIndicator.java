@@ -10,7 +10,7 @@ import org.ta4j.core.num.Num;
 import java.util.function.Predicate;
 
 /**
- * Transforms any indicator to a boolean indicator.
+ * 将任何指标转换为布尔指标。
  */
 public class BooleanTransformIndicator<T> extends CachedIndicator<Boolean> {
 
@@ -74,10 +74,10 @@ public class BooleanTransformIndicator<T> extends CachedIndicator<Boolean> {
     private final Predicate<T> transform;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator
-     * @param transform the transform {@link Predicate} to apply
+     * @param indicator 指标
+     * @param transform 要应用的转换 {@link Predicate}
      */
     public BooleanTransformIndicator(Indicator<T> indicator, Predicate<T> transform) {
         super(indicator);

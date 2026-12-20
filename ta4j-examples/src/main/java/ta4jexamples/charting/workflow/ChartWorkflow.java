@@ -34,21 +34,19 @@ import ta4jexamples.charting.storage.ChartStorage;
 import ta4jexamples.charting.storage.FileSystemChartStorage;
 
 /**
- * Facade for composing, displaying, and persisting TA4J charts.
+ * 用于组合、显示和持久化 TA4J 图表的接口
  *
  * <p>
- * The refactored {@link ChartWorkflow} decomposes responsibilities into
- * dedicated collaborators:
+ * 重构后的 {@link ChartWorkflow} 将职责分配给专门的合作人员：
  * </p>
  * <ul>
- * <li>{@link TradingChartFactory} builds {@link JFreeChart} instances.</li>
- * <li>{@link ChartDisplayer} presents charts to a user interface.</li>
- * <li>{@link ChartStorage} persists charts to the filesystem (optional).</li>
+ * <li>{@link TradingChartFactory} 构建 {@link JFreeChart} 实例。</li>
+ * <li>{@link ChartDisplayer} 向用户界面展示图表。</li>
+ * <li>{@link ChartStorage} 将图表保存到文件系统中（可选）</li>
  * </ul>
  *
  * <p>
- * High-level convenience methods remain available while delegating to these
- * collaborators, enabling more focused unit testing and future extension.
+ * 在将职责委托给这些协作人员的同时，高级的便捷方法仍然可用，这使得单元测试更加集中，并且未来可以进一步扩展。
  * </p>
  *
  * @since 0.19
@@ -56,13 +54,11 @@ import ta4jexamples.charting.storage.FileSystemChartStorage;
 public final class ChartWorkflow {
 
     /**
-     * Default saved chart image width.
+     * 默认的保存图表图像宽度。
      *
      * <p>
-     * Saved/exported charts default to 4K so persisted artifacts retain detail even
-     * when the on-screen display uses a smaller, screen-aware size. The constant
-     * itself has existed since 0.19; the default export size was raised from
-     * 1920x1080 to 3840x2160 in 0.22.7.
+     * 保存/导出的图表默认设置为 4K，因此即使屏幕显示使用更小的、适应屏幕的尺寸，保留的图表细节仍然清晰。这个常数自 0.19 版本就已存在；在 0.22.7
+     * 版本中，默认的导出尺寸从 1920x1080 增加到 3840x2160。
      * </p>
      *
      * @since 0.19
@@ -70,11 +66,11 @@ public final class ChartWorkflow {
     static final int DEFAULT_CHART_IMAGE_WIDTH = 3840;
 
     /**
-     * Default saved chart image height.
+     * 默认保存的图表图像高度
      *
      * <p>
-     * Paired with {@link #DEFAULT_CHART_IMAGE_WIDTH}, the default export size was
-     * raised to 3840x2160 in 0.22.7 while keeping the same constant in place.
+     * 与 {@link #DEFAULT_CHART_IMAGE_WIDTH} 配对时，默认的导出尺寸被提升为 3840x2160，分辨率为
+     * 0.22.7，同时保持了原有的恒定比例。
      * </p>
      *
      * @since 0.19
@@ -89,8 +85,7 @@ public final class ChartWorkflow {
     private final ChartStorage chartStorage;
 
     /**
-     * Creates a {@link ChartWorkflow} that supports chart composition and display
-     * but omits chart persistence.
+     * 创建一个支持图表组合和显示的 {@link ChartWorkflow}，但省略了图表的持久性功能。
      *
      * @since 0.19
      */
@@ -99,9 +94,9 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Creates a {@link ChartWorkflow} with filesystem persistence enabled.
+     * 创建一个具有文件系统持久性功能的 {@link ChartWorkflow}。
      *
-     * @param chartImageSaveDirectory the directory to store generated chart images
+     * @param chartImageSaveDirectory 用于存储生成的图表图像的目录。
      * @since 0.19
      */
     public ChartWorkflow(String chartImageSaveDirectory) {
@@ -110,17 +105,15 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Creates a {@link ChartWorkflow} with explicit collaborators.
+     * 创建一个带有明确合作者的 {@link ChartWorkflow}。
      *
      * <p>
-     * This constructor is the dependency-injection entry point for tests and
-     * callers that want to swap rendering, display, or persistence behavior without
-     * subclassing the workflow facade.
+     * 这个构造方法是测试和调用者的依赖注入入口点，它们希望在不继承工作流外观的情况下切换渲染、显示或持久化行为。
      * </p>
      *
-     * @param chartFactory   factory responsible for composing charts
-     * @param chartDisplayer display strategy used for on-screen rendering
-     * @param chartStorage   persistence strategy used for saved chart artifacts
+     * @param chartFactory   负责绘制图表的工厂。
+     * @param chartDisplayer 用于屏幕渲染的显示策略。
+     * @param chartStorage   用于保存的图表数据的持久性策略
      * @since 0.22.7
      */
     public ChartWorkflow(TradingChartFactory chartFactory, ChartDisplayer chartDisplayer, ChartStorage chartStorage) {
@@ -130,9 +123,9 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Creates a new chart builder for fluent chart construction.
+     * 为流畅的图表构建创建新的图表构建器。
      *
-     * @return a new chart builder
+     * @return 新的图表构建工具
      * @since 0.19
      */
     public ChartBuilder builder() {
@@ -140,10 +133,10 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Renders a chart from the provided plan.
+     * 从提供的计划中渲染图表。
      *
-     * @param plan the chart plan to render
-     * @return the rendered chart
+     * @param plan 要显示的图表计划
+     * @return 渲染的图表
      */
     public JFreeChart render(ChartPlan plan) {
         Objects.requireNonNull(plan, "Chart plan cannot be null");
@@ -151,10 +144,10 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Renders a chart from the provided chart context.
+     * 从提供的图表上下文中绘制图表。
      *
-     * @param context the chart context to render
-     * @return the rendered chart
+     * @param context 需要渲染的图表上下文
+     * @return 渲染的图表
      * @since 0.22.2
      */
     public JFreeChart render(ChartContext context) {
@@ -163,9 +156,9 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays the chart described by the provided plan.
+     * 根据提供的计划显示图表。
      *
-     * @param plan the chart plan
+     * @param plan 图表计划
      */
     public void display(ChartPlan plan) {
         String windowTitle = plan.metadata().title();
@@ -177,22 +170,21 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays the chart described by the provided plan with a custom window title.
+     * 按照提供的计划显示图表，并自定义窗口标题。
      *
-     * @param plan        the chart plan
-     * @param windowTitle custom window title
+     * @param plan        图表计划
+     * @param windowTitle 自定义窗口标题
      */
     public void display(ChartPlan plan, String windowTitle) {
         displayChart(render(plan), windowTitle);
     }
 
     /**
-     * Displays the chart described by the provided plan with a custom window title
-     * and preferred display size.
+     * 使用提供的计划描述图表，并采用自定义的窗口标题和首选显示尺寸。
      *
-     * @param plan          the chart plan
-     * @param windowTitle   custom window title
-     * @param preferredSize preferred display size for the on-screen window
+     * @param plan          图表计划
+     * @param windowTitle   自定义窗口标题
+     * @param preferredSize 屏幕窗口的推荐显示尺寸
      * @since 0.22.7
      */
     public void display(ChartPlan plan, String windowTitle, Dimension preferredSize) {
@@ -205,24 +197,22 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Saves the chart described by the provided plan using the default storage
-     * strategy.
+     * 按照提供的计划保存所描述的图表，使用默认的存储策略。
      *
-     * @param plan the chart plan
-     * @return the optional path to the saved chart
+     * @param plan 图表计划
+     * @return 保存的图表的可选路径
      */
     public Optional<Path> save(ChartPlan plan) {
         return saveChartImage(render(plan), plan.primarySeries());
     }
 
     /**
-     * Saves the chart described by the provided plan using an explicit export
-     * resolution.
+     * 使用明确的导出分辨率保存由提供的计划描述的图表。
      *
-     * @param plan        the chart plan
-     * @param imageWidth  exported image width
-     * @param imageHeight exported image height
-     * @return the optional path to the saved chart
+     * @param plan        图表计划
+     * @param imageWidth  导出图片宽度
+     * @param imageHeight 导出的图像高度
+     * @return 保存的图表的可选路径
      * @since 0.22.7
      */
     public Optional<Path> save(ChartPlan plan, int imageWidth, int imageHeight) {
@@ -230,25 +220,24 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Saves the chart described by the provided plan with a custom filename.
+     * 使用自定义文件名保存由提供的计划描述的图表。
      *
-     * @param plan     the chart plan
-     * @param filename desired filename
-     * @return the optional path to the saved chart
+     * @param plan     图表计划
+     * @param filename 期望的文件名
+     * @return 保存的图表的可选路径
      */
     public Optional<Path> save(ChartPlan plan, String filename) {
         return saveChartImage(render(plan), plan.primarySeries(), filename);
     }
 
     /**
-     * Saves the chart described by the provided plan with a custom filename and an
-     * explicit export resolution.
+     * 将提供的计划所描述的图表保存为自定义文件名，并指定明确的导出分辨率。
      *
-     * @param plan        the chart plan
-     * @param filename    desired filename
-     * @param imageWidth  exported image width
-     * @param imageHeight exported image height
-     * @return the optional path to the saved chart
+     * @param plan        图表计划
+     * @param filename    期望的文件名
+     * @param imageWidth  导出图片宽度
+     * @param imageHeight 导出的图像高度
+     * @return 保存的图表的可选路径
      * @since 0.22.7
      */
     public Optional<Path> save(ChartPlan plan, String filename, int imageWidth, int imageHeight) {
@@ -256,25 +245,24 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Saves the chart described by the provided plan to the supplied directory.
+     * 将提供的计划所描述的图表保存到指定的目录中。
      *
-     * @param plan      the chart plan
-     * @param directory target directory
-     * @return optional saved path
+     * @param plan      图表计划
+     * @param directory 目标目录
+     * @return 可选保存路径
      */
     public Optional<Path> save(ChartPlan plan, Path directory) {
         return saveChartImage(render(plan), plan.primarySeries(), directory);
     }
 
     /**
-     * Saves the chart described by the provided plan to the supplied directory
-     * using an explicit export resolution.
+     * 使用指定的导出分辨率，将提供的计划所描述的图表保存到指定的目录中。
      *
-     * @param plan        the chart plan
-     * @param directory   target directory
-     * @param imageWidth  exported image width
-     * @param imageHeight exported image height
-     * @return optional saved path
+     * @param plan        图表计划
+     * @param directory   目标目录
+     * @param imageWidth  导出图片宽度
+     * @param imageHeight 导出的图像高度
+     * @return 可选保存路径
      * @since 0.22.7
      */
     public Optional<Path> save(ChartPlan plan, Path directory, int imageWidth, int imageHeight) {
@@ -282,28 +270,26 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Saves the chart described by the provided plan using string directory and
-     * filename inputs.
+     * 根据提供的计划保存所描述的图表，使用字符串目录和文件名作为输入。
      *
-     * @param plan      the chart plan
-     * @param directory directory expressed as a string
-     * @param filename  optional filename
-     * @return optional saved path
+     * @param plan      图表计划
+     * @param directory 目录以字符串形式表示
+     * @param filename  可选文件名
+     * @return 可选保存路径
      */
     public Optional<Path> save(ChartPlan plan, String directory, String filename) {
         return saveChartImage(render(plan), plan.primarySeries(), filename, directory);
     }
 
     /**
-     * Saves the chart described by the provided plan using string directory and
-     * filename inputs plus an explicit export resolution.
+     * 根据提供的计划保存所描述的图表，使用字符串目录和文件名作为输入，并指定一个明确的导出分辨率。
      *
-     * @param plan        the chart plan
-     * @param directory   directory expressed as a string
-     * @param filename    optional filename
-     * @param imageWidth  exported image width
-     * @param imageHeight exported image height
-     * @return optional saved path
+     * @param plan        图表计划
+     * @param directory   目录以字符串形式表示
+     * @param filename    可选文件名
+     * @param imageWidth  导出图片宽度
+     * @param imageHeight 导出的图像高度
+     * @return 可选保存路径
      * @since 0.22.7
      */
     public Optional<Path> save(ChartPlan plan, String directory, String filename, int imageWidth, int imageHeight) {
@@ -311,13 +297,12 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Saves the chart described by the provided plan to the supplied directory with
-     * a custom filename.
+     * 将提供的计划中所描述的图表保存到指定的目录中，并使用自定义的文件名进行保存。
      *
-     * @param plan      the chart plan
-     * @param directory target directory
-     * @param filename  desired filename
-     * @return optional saved path
+     * @param plan      图表计划
+     * @param directory 目标目录
+     * @param filename  期望的文件名
+     * @return 可选保存路径
      */
     public Optional<Path> save(ChartPlan plan, Path directory, String filename) {
         Objects.requireNonNull(directory, "Directory cannot be null");
@@ -325,15 +310,14 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Saves the chart described by the provided plan to the supplied directory with
-     * a custom filename and export resolution.
+     * 将提供的计划所描述的图表保存到指定的目录中，使用自定义的文件名和输出分辨率。
      *
-     * @param plan        the chart plan
-     * @param directory   target directory
-     * @param filename    desired filename
-     * @param imageWidth  exported image width
-     * @param imageHeight exported image height
-     * @return optional saved path
+     * @param plan        图表计划
+     * @param directory   目标目录
+     * @param filename    期望的文件名
+     * @param imageWidth  导出图片宽度
+     * @param imageHeight 导出的图像高度
+     * @return 可选保存路径
      * @since 0.22.7
      */
     public Optional<Path> save(ChartPlan plan, Path directory, String filename, int imageWidth, int imageHeight) {
@@ -342,7 +326,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Builds a chart that overlays a trading record on top of OHLC data.
+     * 构建一个图表，将交易记录与 OHLC 数据叠加显示。
      *
      * @since 0.19
      */
@@ -351,8 +335,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Builds a chart that overlays a trading record on top of OHLC data using the
-     * supplied time axis mode.
+     * 构建一个图表，将交易记录与 OHLC 数据叠加在一起，使用提供的时间轴模式。
      *
      * @since 0.22.2
      */
@@ -363,17 +346,14 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Builds a chart that overlays a trading record on top of OHLC data using
-     * labels that begin at the supplied source position number.
+     * 构建一个图表，将交易记录与 OHLC 数据叠加在一起，并使用从提供的源位置编号开始的标签进行标注。
      *
-     * @param series              the bar series to chart
-     * @param strategyName        the strategy name shown in the chart title
-     * @param tradingRecord       the trading record to render
-     * @param timeAxisMode        the chart time-axis mode
-     * @param sourcePositionStart the 1-based source number for the first rendered
-     *                            position
-     * @return a chart with position bands and trade labels using source position
-     *         numbers
+     * @param series              要绘制的 K 线序列
+     * @param strategyName        图表标题中显示的策略名称
+     * @param tradingRecord       需要渲染的交易记录
+     * @param timeAxisMode        图表时间轴模式
+     * @param sourcePositionStart 图中第一笔持仓在源数据中的编号，从 1 开始
+     * @return 标有持仓区间和交易标签的图表，持仓编号沿用源数据中的编号
      * @since 0.22.9
      */
     public JFreeChart createTradingRecordChart(BarSeries series, String strategyName, TradingRecord tradingRecord,
@@ -383,8 +363,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Builds a chart that overlays a trading record on top of OHLC data and appends
-     * indicator subplots.
+     * 构建一个图表，将交易记录叠加在 OHLC 数据上，并附加指标子图。
      *
      * @since 0.19
      */
@@ -395,8 +374,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Builds a chart that overlays a trading record on top of OHLC data and appends
-     * indicator subplots using the supplied time axis mode.
+     * 构建一个图表，将交易记录叠加在 OHLC 数据上，并使用提供的时间轴模式添加指标子图。
      *
      * @since 0.22.2
      */
@@ -408,19 +386,15 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Builds a chart that overlays a trading record on top of OHLC data, appends
-     * indicator subplots, and uses labels that begin at the supplied source
-     * position number.
+     * 构建一个图表，将交易记录叠加在 OHLC 数据上，添加指标子图，并使用从提供的源位置编号开始的标签。
      *
-     * @param series              the bar series to chart
-     * @param strategyName        the strategy name shown in the chart title
-     * @param tradingRecord       the trading record to render
-     * @param timeAxisMode        the chart time-axis mode
-     * @param sourcePositionStart the 1-based source number for the first rendered
-     *                            position
-     * @param indicators          optional indicators rendered in subplots
-     * @return a chart with position bands and trade labels using source position
-     *         numbers
+     * @param series              要绘制的 K 线序列
+     * @param strategyName        图表标题中显示的策略名称
+     * @param tradingRecord       需要渲染的交易记录
+     * @param timeAxisMode        图表时间轴模式
+     * @param sourcePositionStart 图中第一笔持仓在源数据中的编号，从 1 开始
+     * @param indicators          在子图中显示的可选指标
+     * @return 标有持仓区间和交易标签的图表，持仓编号沿用源数据中的编号
      * @since 0.22.9
      */
     @SafeVarargs
@@ -431,9 +405,9 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Persists a trading record chart if persistence is configured.
+     * 如果配置了持续显示功能，则会持续显示交易记录图表。
      *
-     * @return an optional path to the stored chart
+     * @return 存储的图表的可选路径
      * @since 0.19
      */
     public Optional<Path> saveTradingRecordChart(BarSeries series, String strategyName, TradingRecord tradingRecord) {
@@ -441,10 +415,9 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Persists a trading record chart if persistence is configured, using the
-     * supplied time axis mode.
+     * 如果配置了持续显示功能，并且使用了所提供的时间轴模式，则会持续显示交易记录图表。
      *
-     * @return an optional path to the stored chart
+     * @return 存储的图表的可选路径
      * @since 0.22.2
      */
     public Optional<Path> saveTradingRecordChart(BarSeries series, String strategyName, TradingRecord tradingRecord,
@@ -453,16 +426,14 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Persists a trading-record chart using labels that begin at the supplied
-     * source position number.
+     * 使用从提供的源位置编号开始的标签，持续显示交易记录图表。
      *
-     * @param series              the bar series to chart
-     * @param strategyName        the strategy name shown in the chart title
-     * @param tradingRecord       the trading record to render
-     * @param timeAxisMode        the chart time-axis mode
-     * @param sourcePositionStart the 1-based source number for the first rendered
-     *                            position
-     * @return an optional path to the stored chart
+     * @param series              要绘制的 K 线序列
+     * @param strategyName        图表标题中显示的策略名称
+     * @param tradingRecord       需要渲染的交易记录
+     * @param timeAxisMode        图表时间轴模式
+     * @param sourcePositionStart 图中第一笔持仓在源数据中的编号，从 1 开始
+     * @return 存储的图表的可选路径
      * @since 0.22.9
      */
     public Optional<Path> saveTradingRecordChart(BarSeries series, String strategyName, TradingRecord tradingRecord,
@@ -474,10 +445,9 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Persists a trading record chart with indicator subplots if persistence is
-     * configured.
+     * 如果启用了持久性功能，则会显示一个带有指标子图的交易记录图表。
      *
-     * @return an optional path to the stored chart
+     * @return 存储的图表的可选路径
      * @since 0.19
      */
     @SafeVarargs
@@ -487,10 +457,9 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Persists a trading record chart with indicator subplots if persistence is
-     * configured, using the supplied time axis mode.
+     * 如果启用了持久性功能，会加载带有指标子图的交易记录图表，同时使用提供的时间轴模式。
      *
-     * @return an optional path to the stored chart
+     * @return 存储的图表的可选路径
      * @since 0.22.2
      */
     @SafeVarargs
@@ -501,17 +470,15 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Persists a trading-record chart with indicator subplots using labels that
-     * begin at the supplied source position number.
+     * 保留带有指标的图表，使用从提供的源位置编号开始的标签。
      *
-     * @param series              the bar series to chart
-     * @param strategyName        the strategy name shown in the chart title
-     * @param tradingRecord       the trading record to render
-     * @param timeAxisMode        the chart time-axis mode
-     * @param sourcePositionStart the 1-based source number for the first rendered
-     *                            position
-     * @param indicators          optional indicators rendered in subplots
-     * @return an optional path to the stored chart
+     * @param series              要绘制的 K 线序列
+     * @param strategyName        图表标题中显示的策略名称
+     * @param tradingRecord       需要渲染的交易记录
+     * @param timeAxisMode        图表时间轴模式
+     * @param sourcePositionStart 图中第一笔持仓在源数据中的编号，从 1 开始
+     * @param indicators          在子图中显示的可选指标
+     * @return 存储的图表的可选路径
      * @since 0.22.9
      */
     @SafeVarargs
@@ -525,7 +492,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a trading record chart, logging any presentation exceptions.
+     * 显示交易记录图表，记录任何展示异常。
      *
      * @since 0.19
      */
@@ -534,8 +501,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a trading record chart, logging any presentation exceptions, using
-     * the supplied time axis mode.
+     * 显示交易记录图表，记录任何展示异常，使用提供的时间轴模式。
      *
      * @since 0.22.2
      */
@@ -545,15 +511,13 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a trading-record chart using labels that begin at the supplied
-     * source position number, logging any presentation exceptions.
+     * 使用从提供的源位置编号开始的标签显示交易记录图表，并记录任何展示异常。
      *
-     * @param series              the bar series to chart
-     * @param strategyName        the strategy name shown in the chart title
-     * @param tradingRecord       the trading record to render
-     * @param timeAxisMode        the chart time-axis mode
-     * @param sourcePositionStart the 1-based source number for the first rendered
-     *                            position
+     * @param series              要绘制的 K 线序列
+     * @param strategyName        图表标题中显示的策略名称
+     * @param tradingRecord       需要渲染的交易记录
+     * @param timeAxisMode        图表时间轴模式
+     * @param sourcePositionStart 图中第一笔持仓在源数据中的编号，从 1 开始
      * @since 0.22.9
      */
     public void displayTradingRecordChart(BarSeries series, String strategyName, TradingRecord tradingRecord,
@@ -567,8 +531,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a trading record chart with indicator subplots, logging any
-     * presentation exceptions.
+     * 显示带有指标子图的交易记录图表，记录任何展示异常。
      *
      * @since 0.19
      */
@@ -579,8 +542,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a trading record chart with indicator subplots, logging any
-     * presentation exceptions, using the supplied time axis mode.
+     * 显示带有指标子图的交易记录图表，记录任何展示异常，使用提供的时间轴模式。
      *
      * @since 0.22.2
      */
@@ -591,17 +553,14 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a trading-record chart with indicator subplots using labels that
-     * begin at the supplied source position number, logging any presentation
-     * exceptions.
+     * 显示带有指标子图的交易记录图表，使用从提供的源位置编号开始的标签，并记录任何展示异常。
      *
-     * @param series              the bar series to chart
-     * @param strategyName        the strategy name shown in the chart title
-     * @param tradingRecord       the trading record to render
-     * @param timeAxisMode        the chart time-axis mode
-     * @param sourcePositionStart the 1-based source number for the first rendered
-     *                            position
-     * @param indicators          optional indicators rendered in subplots
+     * @param series              要绘制的 K 线序列
+     * @param strategyName        图表标题中显示的策略名称
+     * @param tradingRecord       需要渲染的交易记录
+     * @param timeAxisMode        图表时间轴模式
+     * @param sourcePositionStart 图中第一笔持仓在源数据中的编号，从 1 开始
+     * @param indicators          在子图中显示的可选指标
      * @since 0.22.9
      */
     @SafeVarargs
@@ -617,7 +576,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Produces a PNG representation of a trading record chart.
+     * 生成交易记录图表的 PNG 格式文件。
      *
      * @since 0.19
      */
@@ -626,8 +585,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Produces a PNG representation of a trading record chart using the supplied
-     * time axis mode.
+     * 使用所提供的时间轴模式，生成交易记录图表的 PNG 格式。
      *
      * @since 0.22.2
      */
@@ -637,16 +595,14 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Produces a PNG representation of a trading-record chart using labels that
-     * begin at the supplied source position number.
+     * 生成一个使用标签从提供的源位置编号开始的 PNG 格式的交易记录图表。
      *
-     * @param series              the bar series to chart
-     * @param strategyName        the strategy name shown in the chart title
-     * @param tradingRecord       the trading record to render
-     * @param timeAxisMode        the chart time-axis mode
-     * @param sourcePositionStart the 1-based source number for the first rendered
-     *                            position
-     * @return the encoded PNG bytes
+     * @param series              要绘制的 K 线序列
+     * @param strategyName        图表标题中显示的策略名称
+     * @param tradingRecord       需要渲染的交易记录
+     * @param timeAxisMode        图表时间轴模式
+     * @param sourcePositionStart 图中第一笔持仓在源数据中的编号，从 1 开始
+     * @return 编码后的 PNG 字节
      * @since 0.22.9
      */
     public byte[] createTradingRecordChartBytes(BarSeries series, String strategyName, TradingRecord tradingRecord,
@@ -657,8 +613,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Produces a PNG representation of a trading record chart with indicator
-     * subplots.
+     * 生成带有指标子图的交易记录图表的 PNG 格式。
      *
      * @since 0.19
      */
@@ -669,8 +624,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Produces a PNG representation of a trading record chart with indicator
-     * subplots using the supplied time axis mode.
+     * 生成一个 PNG 格式的交易记录图表，该图表包含使用提供的时间轴模式绘制的指标子图。
      *
      * @since 0.22.2
      */
@@ -682,17 +636,15 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Produces a PNG representation of a trading-record chart with indicator
-     * subplots using labels that begin at the supplied source position number.
+     * 生成一个 PNG 格式的交易记录图表，该图表包含使用从提供的源位置编号开始的标签的指标子图。
      *
-     * @param series              the bar series to chart
-     * @param strategyName        the strategy name shown in the chart title
-     * @param tradingRecord       the trading record to render
-     * @param timeAxisMode        the chart time-axis mode
-     * @param sourcePositionStart the 1-based source number for the first rendered
-     *                            position
-     * @param indicators          optional indicators rendered in subplots
-     * @return the encoded PNG bytes
+     * @param series              要绘制的 K 线序列
+     * @param strategyName        图表标题中显示的策略名称
+     * @param tradingRecord       需要渲染的交易记录
+     * @param timeAxisMode        图表时间轴模式
+     * @param sourcePositionStart 图中第一笔持仓在源数据中的编号，从 1 开始
+     * @param indicators          在子图中显示的可选指标
+     * @return 编码后的 PNG 字节
      * @since 0.22.9
      */
     @SafeVarargs
@@ -705,8 +657,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Builds an indicator chart with the bar series in the main section and each
-     * indicator in its own section below, each with its own Y-axis.
+     * 构建一个指标图表，将 K 线序列作为主部分，每个指标作为独立的部分，每个指标都有自己的Y 轴。
      *
      * @since 0.19
      */
@@ -716,9 +667,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Builds an indicator chart with the bar series in the main section and each
-     * indicator in its own section below, each with its own Y-axis, using the
-     * supplied time axis mode.
+     * 在主要部分构建一个指标图表，其中 K 线序列位于主体部分，每个指标分别位于其下方的独立部分，每个部分都有自己的Y 轴，并使用提供的时间轴模式。
      *
      * @since 0.22.2
      */
@@ -729,8 +678,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays an indicator chart with the bar series in the main section and each
-     * indicator in its own section below, each with its own Y-axis.
+     * 在主部分显示一个指标图表，其中 K 线序列位于主区域，每个指标分别位于下方独立的区域，每个指标都有自己的Y 轴。
      *
      * @since 0.19
      */
@@ -740,9 +688,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays an indicator chart with the bar series in the main section and each
-     * indicator in its own section below, each with its own Y-axis, using the
-     * supplied time axis mode.
+     * 在主部分显示一个指标图表，其中 K 线序列位于主区域，每个指标分别位于下方独立的区域，每个区域都有自己的Y 轴，并采用提供的时间轴模式。
      *
      * @since 0.22.2
      */
@@ -754,14 +700,14 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Builds a dual-axis chart with two indicators.
+     * 构建一个带有两个指标的双轴图表。
      *
-     * @param series             the bar series
-     * @param primaryIndicator   the primary indicator (left axis)
-     * @param primaryLabel       the label for the primary axis
-     * @param secondaryIndicator the secondary indicator (right axis)
-     * @param secondaryLabel     the label for the secondary axis
-     * @return the dual-axis chart
+     * @param series             K 线序列
+     * @param primaryIndicator   主要指标（左轴）
+     * @param primaryLabel       主轴的标签
+     * @param secondaryIndicator 次要指标（右侧轴）
+     * @param secondaryLabel     次要坐标轴的标签
+     * @return 双轴图表
      * @since 0.19
      */
     public JFreeChart createDualAxisChart(BarSeries series, Indicator<Num> primaryIndicator, String primaryLabel,
@@ -771,16 +717,15 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Builds a dual-axis chart with two indicators and a custom chart title.
+     * 构建一个双轴图表，其中包含两个指标和一个自定义图表标题。
      *
-     * @param series             the bar series
-     * @param primaryIndicator   the primary indicator (left axis)
-     * @param primaryLabel       the label for the primary axis
-     * @param secondaryIndicator the secondary indicator (right axis)
-     * @param secondaryLabel     the label for the secondary axis
-     * @param chartTitle         the title for the chart (optional, uses series name
-     *                           if null)
-     * @return the dual-axis chart
+     * @param series             K 线序列
+     * @param primaryIndicator   主要指标（左轴）
+     * @param primaryLabel       主轴的标签
+     * @param secondaryIndicator 次要指标（右侧轴）
+     * @param secondaryLabel     次要坐标轴的标签
+     * @param chartTitle         图表的标题（可选，如果为空则使用系列名称）
+     * @return 双轴图表
      * @since 0.19
      */
     public JFreeChart createDualAxisChart(BarSeries series, Indicator<Num> primaryIndicator, String primaryLabel,
@@ -790,18 +735,16 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Builds a dual-axis chart with two indicators, a custom chart title, and a
-     * custom time axis mode.
+     * 构建一个双轴图表，包含两个指标、一个自定义的图表标题，以及一个自定义的时间轴模式。
      *
-     * @param series             the bar series
-     * @param primaryIndicator   the primary indicator (left axis)
-     * @param primaryLabel       the label for the primary axis
-     * @param secondaryIndicator the secondary indicator (right axis)
-     * @param secondaryLabel     the label for the secondary axis
-     * @param chartTitle         the title for the chart (optional, uses series name
-     *                           if null)
-     * @param timeAxisMode       the time axis mode to use
-     * @return the dual-axis chart
+     * @param series             K 线序列
+     * @param primaryIndicator   主要指标（左轴）
+     * @param primaryLabel       主轴的标签
+     * @param secondaryIndicator 次要指标（右侧轴）
+     * @param secondaryLabel     次要坐标轴的标签
+     * @param chartTitle         图表的标题（可选，如果为空则使用系列名称）
+     * @param timeAxisMode       使用的时间轴模式
+     * @return 双轴图表
      * @since 0.22.2
      */
     public JFreeChart createDualAxisChart(BarSeries series, Indicator<Num> primaryIndicator, String primaryLabel,
@@ -825,13 +768,13 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a dual-axis chart with two indicators.
+     * 显示带有两个指标的双轴图表。
      *
-     * @param series             the bar series
-     * @param primaryIndicator   the primary indicator (left axis)
-     * @param primaryLabel       the label for the primary axis
-     * @param secondaryIndicator the secondary indicator (right axis)
-     * @param secondaryLabel     the label for the secondary axis
+     * @param series             K 线序列
+     * @param primaryIndicator   主要指标（左轴）
+     * @param primaryLabel       主轴的标签
+     * @param secondaryIndicator 次要指标（右侧轴）
+     * @param secondaryLabel     次要坐标轴的标签
      * @since 0.19
      */
     public void displayDualAxisChart(BarSeries series, Indicator<Num> primaryIndicator, String primaryLabel,
@@ -841,14 +784,14 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a dual-axis chart with two indicators and a custom time axis mode.
+     * 显示带有两个指标和一个自定义时间轴模式的双轴图表。
      *
-     * @param series             the bar series
-     * @param primaryIndicator   the primary indicator (left axis)
-     * @param primaryLabel       the label for the primary axis
-     * @param secondaryIndicator the secondary indicator (right axis)
-     * @param secondaryLabel     the label for the secondary axis
-     * @param timeAxisMode       the time axis mode to use
+     * @param series             K 线序列
+     * @param primaryIndicator   主要指标（左轴）
+     * @param primaryLabel       主轴的标签
+     * @param secondaryIndicator 次要指标（右侧轴）
+     * @param secondaryLabel     次要坐标轴的标签
+     * @param timeAxisMode       使用的时间轴模式
      * @since 0.22.2
      */
     public void displayDualAxisChart(BarSeries series, Indicator<Num> primaryIndicator, String primaryLabel,
@@ -858,18 +801,15 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a dual-axis chart with two indicators, optional chart title, and
-     * optional window title.
+     * 显示带有两个指标的双轴图表，可选择图表标题和窗口标题。
      *
-     * @param series             the bar series
-     * @param primaryIndicator   the primary indicator (left axis)
-     * @param primaryLabel       the label for the primary axis
-     * @param secondaryIndicator the secondary indicator (right axis)
-     * @param secondaryLabel     the label for the secondary axis
-     * @param chartTitle         the title for the chart (optional, uses series name
-     *                           if null)
-     * @param windowTitle        the title for the window/frame (optional, uses
-     *                           default if null)
+     * @param series             K 线序列
+     * @param primaryIndicator   主要指标（左轴）
+     * @param primaryLabel       主轴的标签
+     * @param secondaryIndicator 次要指标（右侧轴）
+     * @param secondaryLabel     次要坐标轴的标签
+     * @param chartTitle         图表的标题（可选，如果为空则使用系列名称）
+     * @param windowTitle        窗口/框架的标题（可选，如果为空则使用默认标题）
      * @since 0.19
      */
     public void displayDualAxisChart(BarSeries series, Indicator<Num> primaryIndicator, String primaryLabel,
@@ -879,19 +819,16 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a dual-axis chart with two indicators, optional chart title,
-     * optional window title, and a custom time axis mode.
+     * 显示一个双轴图表，其中包含两个指标、可选的图表标题、可选的窗口标题，以及自定义的时间轴模式。
      *
-     * @param series             the bar series
-     * @param primaryIndicator   the primary indicator (left axis)
-     * @param primaryLabel       the label for the primary axis
-     * @param secondaryIndicator the secondary indicator (right axis)
-     * @param secondaryLabel     the label for the secondary axis
-     * @param chartTitle         the title for the chart (optional, uses series name
-     *                           if null)
-     * @param windowTitle        the title for the window/frame (optional, uses
-     *                           default if null)
-     * @param timeAxisMode       the time axis mode to use
+     * @param series             K 线序列
+     * @param primaryIndicator   主要指标（左轴）
+     * @param primaryLabel       主轴的标签
+     * @param secondaryIndicator 次要指标（右侧轴）
+     * @param secondaryLabel     次要坐标轴的标签
+     * @param chartTitle         图表的标题（可选，如果为空则使用系列名称）
+     * @param windowTitle        窗口/框架的标题（可选，如果为空则使用默认标题）
+     * @param timeAxisMode       使用的时间轴模式
      * @since 0.22.2
      */
     public void displayDualAxisChart(BarSeries series, Indicator<Num> primaryIndicator, String primaryLabel,
@@ -904,7 +841,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a caller-provided chart using the configured displayer.
+     * 使用配置的显示器显示调用方提供的图表。
      *
      * @since 0.19
      */
@@ -913,12 +850,10 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a caller-provided chart using the configured displayer with a custom
-     * window title.
+     * 使用配置的显示器以自定义窗口标题显示调用方提供的图表。
      *
-     * @param chart       the chart to display
-     * @param windowTitle the title for the window/frame (optional, uses default if
-     *                    null)
+     * @param chart       用于显示的图表
+     * @param windowTitle 窗口/框架的标题（可选，如果为空则使用默认标题）
      * @since 0.19
      */
     public void displayChart(JFreeChart chart, String windowTitle) {
@@ -926,13 +861,11 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Displays a caller-provided chart using the configured displayer with a custom
-     * window title and preferred display size.
+     * 使用配置的显示工具来显示调用方提供的图表，并采用自定义的窗口标题和首选显示尺寸。
      *
-     * @param chart         the chart to display
-     * @param windowTitle   the title for the window/frame (optional, uses default
-     *                      if null)
-     * @param preferredSize preferred display size for the on-screen window
+     * @param chart         用于显示的图表
+     * @param windowTitle   窗口/框架的标题（可选，如果为空则使用默认标题）
+     * @param preferredSize 屏幕窗口的推荐显示尺寸
      * @since 0.22.7
      */
     public void displayChart(JFreeChart chart, String windowTitle, Dimension preferredSize) {
@@ -949,10 +882,9 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Persists the supplied chart. Uses the default save directory if configured
-     * via constructor, otherwise saves to the current directory.
+     * 保留提供的图表。如果通过构造方法配置了默认保存目录，则使用该目录；否则，保存至当前目录。
      *
-     * @return an optional path to the stored chart
+     * @return 存储的图表的可选路径
      * @since 0.19
      */
     public Optional<Path> saveChartImage(JFreeChart chart, BarSeries series, String chartFileName) {
@@ -960,15 +892,14 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Persists the supplied chart. Uses the default save directory if configured
-     * via constructor, otherwise saves to the current directory.
+     * 保留提供的图表。如果通过构造方法配置了默认保存目录，则使用该目录；否则，保存至当前目录。
      *
-     * @param chart         the chart to persist
-     * @param series        the originating bar series
-     * @param chartFileName the filename for the chart (optional)
-     * @param imageWidth    exported image width
-     * @param imageHeight   exported image height
-     * @return an optional path to the stored chart
+     * @param chart         需要保存的图表
+     * @param series        原始 K 线序列
+     * @param chartFileName 图表的文件名（可选）。
+     * @param imageWidth    导出图片宽度
+     * @param imageHeight   导出的图像高度
+     * @return 存储的图表的可选路径
      * @since 0.22.7
      */
     public Optional<Path> saveChartImage(JFreeChart chart, BarSeries series, String chartFileName, int imageWidth,
@@ -982,11 +913,10 @@ public final class ChartWorkflow {
                 : (chart.getTitle() != null ? chart.getTitle().getText()
                         : chartFactory.buildChartTitle(series.getName(), ""));
 
-        // Try using constructor storage first, if it returns empty (no-op), use current
-        // directory
+        // 首先尝试使用构造方法存储，如果返回为空（无操作），则使用当前目录。
         Optional<Path> result = chartStorage.save(chart, series, effectiveFileName, imageWidth, imageHeight);
         if (result.isEmpty()) {
-            // Constructor storage is no-op, use current directory
+            // 构造方法存储为无操作，使用当前目录
             ChartStorage currentDirStorage = new FileSystemChartStorage(Paths.get("."));
             return currentDirStorage.save(chart, series, effectiveFileName, imageWidth, imageHeight);
         }
@@ -994,13 +924,11 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Saves a chart image to a file path. Uses the default save directory if
-     * configured via constructor, otherwise saves to the current directory.
+     * 将图表图像保存到指定的文件路径中。如果通过构造方法配置了默认保存目录，则使用该目录；否则，将保存至当前目录。
      *
-     * @param chart  the JFreeChart object to be saved as an image
-     * @param series the BarSeries object containing chart data
-     * @return an Optional containing the Path where the chart image was saved, or
-     *         empty if saving failed
+     * @param chart  将 JFreeChart 对象保存为图像
+     * @param series 包含图表数据的 BarSeries 对象
+     * @return 一个可选的字段，包含图表图像保存的路径，如果保存失败，则为空
      * @since 0.19
      */
     public Optional<Path> saveChartImage(JFreeChart chart, BarSeries series) {
@@ -1008,16 +936,13 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Saves a chart image to a file path using an explicit export resolution. Uses
-     * the default save directory if configured via constructor, otherwise saves to
-     * the current directory.
+     * 使用明确的导出分辨率将图表图像保存到文件路径中。如果通过构造方法配置了默认保存目录，则使用该目录；否则，将文件保存到当前目录中。
      *
-     * @param chart       the JFreeChart object to be saved as an image
-     * @param series      the BarSeries object containing chart data
-     * @param imageWidth  exported image width
-     * @param imageHeight exported image height
-     * @return an Optional containing the Path where the chart image was saved, or
-     *         empty if saving failed
+     * @param chart       将 JFreeChart 对象保存为图像
+     * @param series      包含图表数据的 BarSeries 对象
+     * @param imageWidth  导出图片宽度
+     * @param imageHeight 导出的图像高度
+     * @return 一个可选的字段，包含图表图像保存的路径，如果保存失败，则为空
      * @since 0.22.7
      */
     public Optional<Path> saveChartImage(JFreeChart chart, BarSeries series, int imageWidth, int imageHeight) {
@@ -1025,12 +950,12 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Persists the supplied chart to the specified directory.
+     * 将提供的图表保存到指定的目录中。
      *
-     * @param chart                   the chart to persist
-     * @param series                  the originating bar series
-     * @param chartImageSaveDirectory the directory to save the chart image to
-     * @return an optional path to the stored chart
+     * @param chart                   需要保存的图表
+     * @param series                  原始 K 线序列
+     * @param chartImageSaveDirectory 保存图表图像的目录
+     * @return 存储的图表的可选路径
      * @since 0.19
      */
     public Optional<Path> saveChartImage(JFreeChart chart, BarSeries series, Path chartImageSaveDirectory) {
@@ -1039,15 +964,14 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Persists the supplied chart to the specified directory using an explicit
-     * export resolution.
+     * 将提供的图表以指定的导出分辨率保存到指定的目录中。
      *
-     * @param chart                   the chart to persist
-     * @param series                  the originating bar series
-     * @param chartImageSaveDirectory the directory to save the chart image to
-     * @param imageWidth              exported image width
-     * @param imageHeight             exported image height
-     * @return an optional path to the stored chart
+     * @param chart                   需要保存的图表
+     * @param series                  原始 K 线序列
+     * @param chartImageSaveDirectory 保存图表图像的目录
+     * @param imageWidth              导出图片宽度
+     * @param imageHeight             导出的图像高度
+     * @return 存储的图表的可选路径
      * @since 0.22.7
      */
     public Optional<Path> saveChartImage(JFreeChart chart, BarSeries series, Path chartImageSaveDirectory,
@@ -1062,14 +986,13 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Persists the supplied chart to the specified directory.
+     * 将提供的图表保存到指定的目录中。
      *
-     * @param chart                   the chart to persist
-     * @param series                  the originating bar series
-     * @param chartFileName           the filename for the chart (optional, can be
-     *                                null)
-     * @param chartImageSaveDirectory the directory to save the chart image to
-     * @return an optional path to the stored chart
+     * @param chart                   需要保存的图表
+     * @param series                  原始 K 线序列
+     * @param chartFileName           图表的文件名（可选，可以为空）
+     * @param chartImageSaveDirectory 保存图表图像的目录
+     * @return 存储的图表的可选路径
      * @since 0.19
      */
     public Optional<Path> saveChartImage(JFreeChart chart, BarSeries series, String chartFileName,
@@ -1079,17 +1002,15 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Persists the supplied chart to the specified directory using an explicit
-     * export resolution.
+     * 将提供的图表以指定的导出分辨率保存到指定的目录中。
      *
-     * @param chart                   the chart to persist
-     * @param series                  the originating bar series
-     * @param chartFileName           the filename for the chart (optional, can be
-     *                                null)
-     * @param chartImageSaveDirectory the directory to save the chart image to
-     * @param imageWidth              exported image width
-     * @param imageHeight             exported image height
-     * @return an optional path to the stored chart
+     * @param chart                   需要保存的图表
+     * @param series                  原始 K 线序列
+     * @param chartFileName           图表的文件名（可选，可以为空）
+     * @param chartImageSaveDirectory 保存图表图像的目录
+     * @param imageWidth              导出图片宽度
+     * @param imageHeight             导出的图像高度
+     * @return 存储的图表的可选路径
      * @since 0.22.7
      */
     public Optional<Path> saveChartImage(JFreeChart chart, BarSeries series, String chartFileName,
@@ -1110,7 +1031,7 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Converts a chart into PNG bytes.
+     * 将图表转换为 PNG 字节格式。
      *
      * @since 0.19
      */
@@ -1119,12 +1040,12 @@ public final class ChartWorkflow {
     }
 
     /**
-     * Converts a chart into PNG bytes using an explicit export resolution.
+     * 使用明确的导出分辨率将图表转换为 PNG 字节。
      *
-     * @param chart       the chart to encode
-     * @param imageWidth  exported image width
-     * @param imageHeight exported image height
-     * @return the encoded PNG bytes
+     * @param chart       需要编码的图表
+     * @param imageWidth  导出图片宽度
+     * @param imageHeight 导出的图像高度
+     * @return 编码后的 PNG 字节
      * @since 0.22.7
      */
     public byte[] getChartAsByteArray(JFreeChart chart, int imageWidth, int imageHeight) {

@@ -17,10 +17,10 @@ import org.ta4j.core.indicators.numeric.BinaryOperationIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Force Index indicator.
+ * 强制索引指标
  *
  * <p>
- * The Force Index combines price momentum and traded volume:
+ * 力量指标结合了价格动能和成交量：
  *
  * <pre>
  * rawForce(i) = (close(i) - close(i - 1)) * volume(i)
@@ -28,20 +28,19 @@ import org.ta4j.core.num.Num;
  * </pre>
  *
  * <p>
- * Positive values indicate buying pressure and negative values indicate selling
- * pressure.
+ * 正值表示买入压力，负值表示卖出压力。
  *
  * @see <a href=
  *      "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/force-index">StockCharts:
- *      Force Index</a>
+ *      力量指数</a>
  * @see <a href=
  *      "https://www.investopedia.com/terms/f/force-index.asp">Investopedia:
- *      Force Index</a>
+ *      力量指数</a>
  * @since 0.22.4
  */
 public class ForceIndexIndicator extends CachedIndicator<Num> {
 
-    /** Default EMA period. */
+    /** 默认 EMA 周期。 */
     public static final int DEFAULT_BAR_COUNT = 13;
 
     private final int barCount;
@@ -57,9 +56,9 @@ public class ForceIndexIndicator extends CachedIndicator<Num> {
     private final transient EMAIndicator smoothedForceIndexIndicator;
 
     /**
-     * Constructor using the canonical 13-period smoothing.
+     * Constructor 使用标准的 13 期平滑算法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      * @since 0.22.4
      */
     public ForceIndexIndicator(final BarSeries series) {
@@ -67,10 +66,10 @@ public class ForceIndexIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount smoothing period (must be greater than 0)
+     * @param series   K 线序列
+     * @param barCount 平滑期（必须大于 0）
      * @since 0.22.4
      */
     public ForceIndexIndicator(final BarSeries series, final int barCount) {
@@ -78,10 +77,10 @@ public class ForceIndexIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor using the canonical 13-period smoothing.
+     * Constructor 使用标准的 13 期平滑算法。
      *
-     * @param closePriceIndicator close-price indicator
-     * @param volumeIndicator     volume indicator
+     * @param closePriceIndicator 关闭价格指标
+     * @param volumeIndicator     成交量指标
      * @since 0.22.4
      */
     public ForceIndexIndicator(final Indicator<Num> closePriceIndicator, final Indicator<Num> volumeIndicator) {
@@ -89,11 +88,11 @@ public class ForceIndexIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param closePriceIndicator close-price indicator
-     * @param volumeIndicator     volume indicator
-     * @param barCount            smoothing period (must be greater than 0)
+     * @param closePriceIndicator 关闭价格指标
+     * @param volumeIndicator     成交量指标
+     * @param barCount            平滑期（必须大于 0）
      * @since 0.22.4
      */
     public ForceIndexIndicator(final Indicator<Num> closePriceIndicator, final Indicator<Num> volumeIndicator,
@@ -152,9 +151,9 @@ public class ForceIndexIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the first stable index for Force Index values.
+     * 返回 Force Index 值的第一个稳定索引。
      *
-     * @return unstable bar count
+     * @return 不稳定期的 K 线数量
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -164,9 +163,9 @@ public class ForceIndexIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the indicator label including configured period.
+     * 返回包括已配置周期在内的指标标签
      *
-     * @return string representation
+     * @return 字符串表示
      */
     @Override
     public String toString() {

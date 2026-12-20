@@ -24,15 +24,12 @@ import org.ta4j.core.indicators.helpers.ClosePriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Executes a verified {@link ElliottStudyProtocol} end to end.
+ * 执行已验证的 {@link ElliottStudyProtocol} 端到端流程。
  *
  * <p>
- * This is the package-private test-plane path for frozen protocols: the
- * classpath-verified JSON is translated into a {@link StudyRunner}
- * configuration, every protocol dataset is evaluated, and each report is
- * written under {@code build/study-reports/}. No dataset, detector, grammar,
- * rule, momentum indicator, null parameter, or seed may be chosen at runtime;
- * anything not encoded by the protocol fails to load or resolve.
+ * 这是冻结协议的包私有测试路径：经过类路径验证的 JSON 被转换为 {@link StudyRunner}
+ * 配置，每个协议数据集都将被评估，并且每个报告都写在 {@code build/study-reports/}
+ * 下。在运行时无法选择任何数据集、检测器、语法、规则、动量指标、空参数或种子； 任何未被协议编码的内容都无法加载或解析。
  * </p>
  *
  * @since 0.25.1
@@ -49,10 +46,10 @@ final class FrozenProtocolStudy {
     }
 
     /**
-     * Runs the bundled CF-525 protocol over all of its datasets.
+     * 在所有数据集中运行内置的 CF-525 协议。
      *
-     * @param args ignored
-     * @throws IOException when reports cannot be written
+     * @param args 忽略
+     * @throws IOException 当报告无法写入时。
      */
     public static void main(String[] args) throws IOException {
         ElliottStudyProtocol protocol = ElliottStudyProtocol.load();
@@ -60,36 +57,29 @@ final class FrozenProtocolStudy {
     }
 
     /**
-     * Evaluates every dataset of the supplied verified protocol and writes one JSON
-     * report per dataset.
+     * 对提供的验证协议中的每个数据集进行评估，并为每个数据集生成一份 JSON 报告。
      *
-     * @param protocol  verified study protocol
-     * @param reportDir directory receiving {@code <dataset>.json} reports
-     * @throws IOException when reports cannot be written
+     * @param protocol  已验证的研究方案
+     * @param reportDir 目录接收 {@code <dataset>.json} 报告
+     * @throws IOException 当报告无法写入时。
      */
     static void run(final ElliottStudyProtocol protocol, final Path reportDir) throws IOException {
         run(protocol, reportDir, DatasetListener.NONE);
     }
 
     /**
-     * Evaluates every dataset of the supplied verified protocol, writes one JSON
-     * report per dataset, and reports each dataset outcome to a listener.
+     * 对提供的验证过的协议中的每个数据集进行评估，为每个数据集生成一份 JSON 报告，并将每个数据集的结果报告给听众。
      *
      * <p>
-     * The listener may attach an observer and receives each completed report; it
-     * can never change the protocol's analytical configuration. A dataset that
-     * fails during observation, loading, evaluation, or report writing is handed to
-     * {@link DatasetListener#failed}; the default listener rethrows, preserving the
-     * fail-fast frozen path and checked I/O failures. When a listener handles a
-     * failure, any stale or partial report file is removed before proceeding to the
-     * next dataset; directories at report paths are left untouched.
+     * 监听器可以附加一个观察者，并接收每个完成的报告；它永远无法更改协议的分析配置。 在观察、加载、评估或报告编写过程中出现失败的数据集将交给
+     * {@link DatasetListener#failed} 处理；默认情况下，监听器会重新抛出异常，保留快速失败机制以及已检查的I/O 失败情况。
+     * 当监听器处理失败时，任何过时的或部分报告文件在继续处理下一个数据集之前会被删除；报告路径下的目录则保持不变。
      * </p>
      *
-     * @param protocol  verified study protocol
-     * @param reportDir directory receiving {@code <dataset>.json} reports
-     * @param listener  dataset outcome listener
-     * @throws IOException when reports cannot be written or a failed report cannot
-     *                     be removed
+     * @param protocol  已验证的研究方案
+     * @param reportDir 目录接收 {@code <dataset>.json} 报告
+     * @param listener  数据集结果监听器
+     * @throws IOException 当无法编写报告或已失败的报告无法被删除时。
      * @since 0.25.1
      */
     static void run(final ElliottStudyProtocol protocol, final Path reportDir, final DatasetListener listener)
@@ -111,8 +101,8 @@ final class FrozenProtocolStudy {
 
         Files.createDirectories(reportDir);
         for (ElliottStudyProtocol.DatasetSpec dataset : protocol.datasets()) {
-            // The frozen protocol executes exactly its declared competing
-            // set; undeclared kernel experiments stay out of the report.
+            // 冻结的协议会严格执行其声明中的竞争规则。
+            // 未声明的内核实验不计入报告范围。
             List<String> competingModes = protocol.competingGrammars();
             StudyRunner.Configuration configuration = configuration(protocol, robustness);
             StudyRunner runner = StudyRunner.frozenPreregistered(primaryDetector, momentumFactory, configuration,
@@ -146,8 +136,7 @@ final class FrozenProtocolStudy {
     }
 
     /**
-     * Opens the dataset's observer, rethrowing an I/O failure unchecked so it fails
-     * only that dataset.
+     * 打开数据集的观察器，将I/O 失败错误忽略，因此仅针对该数据集出现失败。
      */
     private static StudyObserver openObserver(final DatasetListener listener, final String datasetId) {
         try {
@@ -158,8 +147,7 @@ final class FrozenProtocolStudy {
     }
 
     /**
-     * Writes one dataset's report, rethrowing an I/O failure unchecked so it fails
-     * only that dataset.
+     * 编写一个数据集的报告，将I/O 失败的错误类型重新抛出，以便仅影响该数据集。
      */
     private static void writeReport(final Path target, final StudyReport report, final DatasetExecution execution) {
         try {
@@ -170,7 +158,7 @@ final class FrozenProtocolStudy {
     }
 
     /**
-     * Real dataset execution, replaceable only to bound lifecycle and I/O tests.
+     * 真实数据集执行，仅能在有限的生命周期和I/O 测试中替换。
      */
     interface DatasetExecution {
         DatasetExecution DEFAULT = new DatasetExecution() {
@@ -187,11 +175,11 @@ final class FrozenProtocolStudy {
     }
 
     /**
-     * Builds the locked runner configuration the frozen protocol executes.
+     * 构建被冻结协议执行的锁定运行器配置。
      *
-     * @param protocol   verified study protocol
-     * @param robustness resolved robustness detector matrix
-     * @return frozen runner configuration
+     * @param protocol   已验证的研究方案
+     * @param robustness 解决鲁棒性检测矩阵问题。
+     * @return 冻结运行配置
      */
     private static StudyRunner.Configuration configuration(final ElliottStudyProtocol protocol,
             final List<DetectorRobustnessMatrix.DetectorSpec> robustness) {
@@ -202,50 +190,47 @@ final class FrozenProtocolStudy {
     }
 
     /**
-     * Receives per-dataset outcomes of a frozen protocol run.
+     * 接收每个数据集运行后的冻结协议结果。
      *
      * @since 0.25.1
      */
     interface DatasetListener {
 
-        /** Listener without observation capture that rethrows dataset failures. */
+        /** 未观测的监听器捕获并重新抛出数据集失败。 */
         DatasetListener NONE = new DatasetListener() {
         };
 
         /**
-         * Supplies the optional observer for one dataset's real-data evaluation.
+         * 为可选的观察器提供某个数据集的实态数据评估功能。
          *
-         * @param datasetId protocol dataset id
-         * @return observer, or {@code null} for no capture
-         * @throws IOException when the observer cannot be opened
+         * @param datasetId 协议数据集 ID
+         * @return 观察者，或 {@code null} 表示未捕获
+         * @throws IOException 当无法打开观察者时
          */
         default StudyObserver observer(final String datasetId) throws IOException {
             return null;
         }
 
         /**
-         * Receives one completed dataset evaluation after its report was written.
+         * 在报告完成后会收到一个已完成的数据集评估。
          *
-         * @param datasetId  protocol dataset id
-         * @param runner     runner that produced the report
-         * @param series     evaluated source series
-         * @param report     completed report
-         * @param reportFile written report file
-         * @throws IOException when follow-up artifacts cannot be written
+         * @param datasetId  协议数据集 ID
+         * @param runner     生成报告的执行者
+         * @param series     评估的源序列
+         * @param report     已完成报告
+         * @param reportFile 撰写报告文件
+         * @throws IOException 当后续的文件无法生成时
          */
         default void completed(final String datasetId, final StudyRunner runner, final BarSeries series,
                 final StudyReport report, final Path reportFile) throws IOException {
         }
 
         /**
-         * Receives one dataset that failed during observation, loading, evaluation, or
-         * report writing. The default listener rethrows I/O causes checked and leaves
-         * other runtime failures unchanged.
+         * 接收到一份在观察、加载、评估或报告撰写过程中出现失败的数据集。默认的监听器会重新抛出I/O 错误，导致已检查的代码和其他运行时错误保持不变。
          *
-         * @param datasetId protocol dataset id
-         * @param failure   observation, load, evaluation, or report-writing failure
-         * @throws IOException when dataset I/O fails or failure artifacts cannot be
-         *                     written
+         * @param datasetId 协议数据集 ID
+         * @param failure   观测、加载、评估或报告撰写失败。
+         * @throws IOException 当数据集的读写出现故障时，或者无法写入故障的残差时。
          */
         default void failed(final String datasetId, final RuntimeException failure) throws IOException {
             if (failure instanceof UncheckedIOException ioFailure) {

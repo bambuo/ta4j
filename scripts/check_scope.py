@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Select independent Maven and script/action checks from the actual changed paths."""
+"""从实际发生变化的路径中，选择独立的Maven检查和脚本/动作检查。"""
 import argparse
 import json
 import os
@@ -9,7 +9,7 @@ import subprocess
 
 
 def classify(paths):
-    """Select independent lanes; documentation alone does not require Maven."""
+    """分别选择所需的检查，仅修改文档时无需运行 Maven。"""
     maven = scripts = False
     for path in paths:
         script = path.startswith(('scripts/', '.github/', '.githooks/', '.mvn/wrapper/')) or path in ('mvnw', 'mvnw.cmd')
@@ -22,12 +22,12 @@ def classify(paths):
 
 
 def main():
-    """Classify a complete rename-aware diff, conservatively selecting both if unspecified."""
+    """对完整的重命名感知差异进行分类，在未指定的情况下，两者都将被保守地选择。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base', default='')
     parser.add_argument('--head', default='')
     args = parser.parse_args()
-    # Explicit manual runs or missing/initial history conservatively select both.
+    # 显式的手动运行或缺失/初始历史数据会被谨慎地选择；
     selected = {'maven': True, 'scripts': True}
     if all(re.fullmatch('[0-9a-f]{40}', sha) and set(sha) != {'0'} for sha in (args.base, args.head)):
         changed = subprocess.check_output(['git', 'diff', '--no-renames', '--name-only', '-z',

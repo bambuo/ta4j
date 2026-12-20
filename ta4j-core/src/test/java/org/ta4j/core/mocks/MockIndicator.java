@@ -16,35 +16,32 @@ public class MockIndicator implements Indicator<Num> {
     private final List<Num> values;
 
     /**
-     * Constructs a MockIndicator with the specified bar series and values. The
-     * unstable bars count is set to zero by default.
+     * 构建具有指定 K 线序列和值的 MockIndicator。默认情况下，不稳定的 K 线数量被设置为零。
      *
-     * @param series the bar series associated with this indicator
-     * @param values the list of numeric values for this indicator
+     * @param series 与该指标相关的 K 线序列
+     * @param values 该指标的数值列表
      */
     public MockIndicator(BarSeries series, List<Num> values) {
         this(series, 0, values);
     }
 
     /**
-     * Constructs a MockIndicator with the specified bar series, unstable bars
-     * count, and values.
+     * 构建一个具有指定 K 线序列、不稳定 K 线计数以及数值的 MockIndicator。
      *
-     * @param series            the bar series associated with this indicator
-     * @param unstableBarsCount the number of unstable bars for this indicator
-     * @param values            the numeric values for this indicator
+     * @param series            与该指标相关的 K 线序列
+     * @param unstableBarsCount 该指标中不稳定 K 线的数量
+     * @param values            该指标的数值
      */
     public MockIndicator(BarSeries series, int unstableBarsCount, Num... values) {
         this(series, unstableBarsCount, List.of(values));
     }
 
     /**
-     * Constructs a MockIndicator with the specified bar series, unstable bars
-     * count, and values.
+     * 构建一个具有指定 K 线序列、不稳定 K 线计数以及数值的 MockIndicator。
      *
-     * @param series            the bar series associated with this indicator
-     * @param unstableBarsCount the number of unstable bars for this indicator
-     * @param values            the list of numeric values for this indicator
+     * @param series            与该指标相关的 K 线序列
+     * @param unstableBarsCount 该指标中不稳定 K 线的数量
+     * @param values            该指标的数值列表
      */
     public MockIndicator(BarSeries series, int unstableBarsCount, List<Num> values) {
         this.unstableBarsCount = unstableBarsCount;
@@ -53,11 +50,10 @@ public class MockIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns the numeric value at the specified index from the indicator's value
-     * list.
+     * 返回指标值列表中指定索引处的数值。
      *
-     * @param index the position of the value to retrieve
-     * @return the numeric value at the given index
+     * @param index 要检索的值的位置
+     * @return 给定索引处的数值
      */
     @Override
     public Num getValue(int index) {
@@ -65,11 +61,9 @@ public class MockIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns the number of unstable bars for this indicator. Unstable bars are
-     * typically excluded from certain calculations or analyses to ensure
-     * reliability and stability of the results.
+     * 返回该指标中不稳定 K 线的数量。通常，不稳定 K 线会被排除在某些计算或分析之外，以确保结果的可靠性和稳定性。
      *
-     * @return the count of unstable bars
+     * @return 不稳定 K 线的计数
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -77,9 +71,9 @@ public class MockIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns the bar series associated with this indicator.
+     * 返回与这个指标相关的 K 线序列。
      *
-     * @return the bar series instance
+     * @return K 线序列实例
      */
     @Override
     public BarSeries getBarSeries() {

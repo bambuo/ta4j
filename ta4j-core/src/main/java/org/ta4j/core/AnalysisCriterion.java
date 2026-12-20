@@ -24,29 +24,28 @@ import org.ta4j.core.serialization.AnalysisCriterionSerialization;
 import org.ta4j.core.serialization.ComponentDescriptor;
 
 /**
- * An analysis criterion. It can be used to:
+ * 一个分析指标。它可以用于：
  *
  * <ul>
- * <li>analyze the performance of a {@link Strategy strategy}
- * <li>compare several {@link Strategy strategies} together
+ * <li>分析 {@link Strategy 策略} 的表现
+ * <li>将几个 {@link Strategy strategies} 进行比较
  * </ul>
  */
 public interface AnalysisCriterion {
 
-    /** Filter to differentiate between winning or losing positions. */
+    /** 过滤以区分盈利或亏损持仓。 */
     enum PositionFilter {
-        /** Consider only winning positions. */
+        /** 仅考虑盈利持仓。 */
         PROFIT,
-        /** Consider only losing positions. */
+        /** 仅考虑已平仓头寸。 */
         LOSS;
     }
 
     /**
-     * Serializes this criterion into canonical descriptor JSON.
+     * 将此分析指标序列化为规范的 JSON 描述符。
      *
-     * @return JSON representation
-     * @throws IllegalArgumentException if this criterion has constructor state that
-     *                                  cannot be represented safely
+     * @return JSON 表示形式
+     * @throws IllegalArgumentException 如果这一分析指标具有无法安全表示的构造状态
      * @since 0.23.1
      */
     default String toJson() {
@@ -54,11 +53,10 @@ public interface AnalysisCriterion {
     }
 
     /**
-     * Converts this criterion into a structured descriptor.
+     * 将此分析指标转换为结构化描述符。
      *
-     * @return component descriptor for this criterion
-     * @throws IllegalArgumentException if this criterion has constructor state that
-     *                                  cannot be represented safely
+     * @return 此分析指标的组成部分描述
+     * @throws IllegalArgumentException 如果这一分析指标具有无法安全表示的构造状态
      * @since 0.23.1
      */
     default ComponentDescriptor toDescriptor() {
@@ -66,12 +64,10 @@ public interface AnalysisCriterion {
     }
 
     /**
-     * Renders this criterion as a compact named shorthand expression using ta4j's
-     * default named asset registry.
+     * 将这一分析指标用 Ta4j 默认的名称资产注册表格式，以简洁的简写形式表达出来。
      *
-     * @return compact shorthand expression
-     * @throws IllegalArgumentException if no registered shorthand can represent the
-     *                                  criterion without dropping constructor state
+     * @return 简写表达式
+     * @throws IllegalArgumentException 如果没有任何已注册的简写方式能够代表该分析指标，而不导致构造状态的变化
      * @since 0.23.1
      */
     default String toExpression() {
@@ -79,13 +75,11 @@ public interface AnalysisCriterion {
     }
 
     /**
-     * Renders this criterion as a compact named shorthand expression using the
-     * supplied named asset registry.
+     * 使用提供的命名资产注册表，将这一分析指标表示为一个简洁的简写表达式。
      *
-     * @param registry named asset registry
-     * @return compact shorthand expression
-     * @throws IllegalArgumentException if no registered shorthand can represent the
-     *                                  criterion without dropping constructor state
+     * @param registry 命名资产注册表
+     * @return 简写表达式
+     * @throws IllegalArgumentException 如果没有任何已注册的简写方式能够代表该分析指标，而不导致构造状态的变化
      * @since 0.23.1
      */
     default String toExpression(NamedAssetRegistry registry) {
@@ -93,15 +87,13 @@ public interface AnalysisCriterion {
     }
 
     /**
-     * Reconstructs an analysis criterion from canonical descriptor JSON.
+     * 从规范描述 JSON 中重构分析指标。
      * <p>
-     * The JSON is treated as untrusted, so only criteria in the
-     * {@code org.ta4j.core.criteria} package tree are restored. Custom criteria
-     * from trusted data use
-     * {@link AnalysisCriterionSerialization#fromTrustedJson(String)}.
+     * JSON 被视为不可信任，因此只恢复了 {@code org.ta4j.core.criteria} 包树中的分析指标条件。来自可信数据的自定义条件使用
+     * {@link AnalysisCriterionSerialization#fromTrustedJson(String)}。
      *
-     * @param json JSON payload
-     * @return reconstructed criterion
+     * @param json JSON 负载
+     * @return 重建的分析指标
      * @since 0.23.1
      */
     static AnalysisCriterion fromJson(String json) {
@@ -109,11 +101,10 @@ public interface AnalysisCriterion {
     }
 
     /**
-     * Reconstructs an analysis criterion from compact named shorthand using ta4j's
-     * default named asset registry.
+     * 利用 ta4j 的默认命名资产注册表，从简洁的命名规范中重构出分析指标。
      *
-     * @param expression shorthand expression
-     * @return reconstructed criterion
+     * @param expression 简写表达式
+     * @return 重建的分析指标
      * @since 0.23.1
      */
     static AnalysisCriterion fromExpression(String expression) {
@@ -121,12 +112,11 @@ public interface AnalysisCriterion {
     }
 
     /**
-     * Reconstructs an analysis criterion from compact named shorthand using the
-     * supplied named asset registry.
+     * 根据提供的命名资产注册表，从简洁的简写名称中重构出一个分析指标。
      *
-     * @param expression shorthand expression
-     * @param registry   named asset registry
-     * @return reconstructed criterion
+     * @param expression 简写表达式
+     * @param registry   命名资产注册表
+     * @return 重建的分析指标
      * @since 0.23.1
      */
     static AnalysisCriterion fromExpression(String expression, NamedAssetRegistry registry) {
@@ -134,39 +124,39 @@ public interface AnalysisCriterion {
     }
 
     /**
-     * @param series   the bar series, not null
-     * @param position the position, not null
-     * @return the criterion value for the position
+     * @param series   K 线序列，不为空
+     * @param position 持仓，不得为 null
+     * @return 该持仓的分析指标值
      */
     Num calculate(BarSeries series, Position position);
 
     /**
-     * @param series        the bar series, not null
-     * @param tradingRecord the trading record, not null
-     * @return the criterion value for the positions
+     * @param series        K 线序列，不为空
+     * @param tradingRecord 交易记录，非空
+     * @return 各持仓的分析指标值
      */
     Num calculate(BarSeries series, TradingRecord tradingRecord);
 
     /**
-     * Calculates this criterion over a specific analysis window using
-     * {@link AnalysisContext#defaults() default context options}.
+     * 使用 {@link AnalysisContext#defaults() default context
+     * options}在特定的分析窗口内计算这一分析指标。
      *
      * <p>
-     * Examples:
+     * 示例：
      * </p>
      * <ul>
-     * <li>Past 7 days:
+     * <li>过去 7 天：
      * {@code criterion.calculate(series, record, AnalysisWindow.lookbackDuration(Duration.ofDays(7)))}</li>
-     * <li>Past 30 days:
+     * <li>过去 30 天：
      * {@code criterion.calculate(series, record, AnalysisWindow.lookbackDuration(Duration.ofDays(30)))}</li>
-     * <li>Explicit date range:
+     * <li>明确的日期范围：
      * {@code criterion.calculate(series, record, AnalysisWindow.timeRange(Instant.parse("2026-02-10T00:00:00Z"), Instant.parse("2026-02-14T00:00:00Z")))}</li>
      * </ul>
      *
-     * @param series        the bar series, not null
-     * @param tradingRecord the trading record, not null
-     * @param window        the requested analysis window, not null
-     * @return the criterion value for the window
+     * @param series        K 线序列，不为空
+     * @param tradingRecord 交易记录，非空
+     * @param window        请求的分析窗口，而非空
+     * @return 窗口的指标值
      * @since 0.22.4
      */
     default Num calculate(BarSeries series, TradingRecord tradingRecord, AnalysisWindow window) {
@@ -174,35 +164,30 @@ public interface AnalysisCriterion {
     }
 
     /**
-     * Calculates this criterion over a specific analysis window.
+     * 在特定的分析窗口内计算这一分析指标。
      *
      * <p>
-     * Window boundaries follow:
+     * 窗口边界如下：
      * </p>
      * <ul>
-     * <li>bar indices: start inclusive, end inclusive</li>
-     * <li>time windows: start inclusive, end exclusive (bar membership is based on
-     * bar end time)</li>
+     * <li>K 线索引：包含起始点，也包含结束点。</li>
+     * <li>时间窗口：包括开始时间，不包括结束时间（K 线的会员资格基于 K 线的结束时间）</li>
      * </ul>
      *
      * <p>
-     * On constrained or moving series (for example when
-     * {@link BarSeries#setMaximumBarCount(int)} removed historical bars), missing
-     * history is handled according to
-     * {@link AnalysisContext#missingHistoryPolicy()}:
+     * 在受限或移动序列中（例如当 {@link BarSeries#setMaximumBarCount(int)} 移除了历史 K
+     * 线时），缺失的历史数据将按照 {@link AnalysisContext#missingHistoryPolicy()} 进行处理：
      * </p>
      * <ul>
-     * <li>{@link AnalysisContext.MissingHistoryPolicy#STRICT}: fails when requested
-     * history is unavailable</li>
-     * <li>{@link AnalysisContext.MissingHistoryPolicy#CLAMP}: intersects requested
-     * range with available logical indices</li>
+     * <li>{@link AnalysisContext.MissingHistoryPolicy#STRICT}：当请求的历史数据不可用时，此操作将失败。</li>
+     * <li>{@link AnalysisContext.MissingHistoryPolicy#CLAMP}: 将请求范围与可用的逻辑索引相交</li>
      * </ul>
      *
-     * @param series        the bar series, not null
-     * @param tradingRecord the trading record, not null
-     * @param window        the requested analysis window, not null
-     * @param context       window resolution and projection options, not null
-     * @return the criterion value for the window
+     * @param series        K 线序列，不为空
+     * @param tradingRecord 交易记录，非空
+     * @param window        请求的分析窗口，而非空
+     * @param context       窗口分辨率和投影选项，非空
+     * @return 窗口的指标值
      * @since 0.22.4
      */
     default Num calculate(BarSeries series, TradingRecord tradingRecord, AnalysisWindow window,
@@ -453,22 +438,19 @@ public interface AnalysisCriterion {
     }
 
     /**
-     * @param manager    the bar series manager with entry type of BUY
-     * @param strategies a list of strategies
-     * @return the best strategy (among the provided ones) according to the
-     *         criterion
+     * @param manager    具有买入类型的 K 线序列管理器；
+     * @param strategies 一系列策略列表
+     * @return 根据分析指标，最佳策略（在提供的策略中）
      */
     default Strategy chooseBest(BarSeriesManager manager, List<Strategy> strategies) {
         return chooseBest(manager, TradeType.BUY, strategies);
     }
 
     /**
-     * @param manager    the bar series manager
-     * @param tradeType  the entry type (BUY or SELL) of the first trade in the
-     *                   trading session
-     * @param strategies a list of strategies
-     * @return the best strategy (among the provided ones) according to the
-     *         criterion
+     * @param manager    K 线序列管理器
+     * @param tradeType  交易时段中第一笔交易的买入或卖出类型
+     * @param strategies 一系列策略列表
+     * @return 根据分析指标，最佳策略（在提供的策略中）
      */
     default Strategy chooseBest(BarSeriesManager manager, TradeType tradeType, List<Strategy> strategies) {
         Strategy bestStrategy = strategies.getFirst();
@@ -488,10 +470,9 @@ public interface AnalysisCriterion {
     }
 
     /**
-     * @param criterionValue1 the first value
-     * @param criterionValue2 the second value
-     * @return true if the first value is better than (according to the criterion)
-     *         the second one, false otherwise
+     * @param criterionValue1 第一个值
+     * @param criterionValue2 第二个数值
+     * @return 如果第一个值比第二个值更优（根据所述分析指标），则返回 true；否则返回 false。
      */
     boolean betterThan(Num criterionValue1, Num criterionValue2);
 }

@@ -8,25 +8,25 @@ import org.ta4j.core.indicators.averages.SMAIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Stochastic oscillator D.
+ * 随机振荡器D。
  */
 public class StochasticOscillatorDIndicator extends CachedIndicator<Num> {
 
     private final Indicator<Num> indicator;
 
     /**
-     * Constructor with {@code indicator} = {@link SMAIndicator SMAIndicator(3)}.
+     * 构造方法，{@code indicator} = {@link SMAIndicator SMAIndicator(3)}。
      *
-     * @param k the StochasticOscillatorKIndicator for the {@link SMAIndicator}
+     * @param k StochasticOscillatorKIndicator 与 {@link SMAIndicator} 的关系
      */
     public StochasticOscillatorDIndicator(StochasticOscillatorKIndicator k) {
         this(new SMAIndicator(k, 3));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the {@link Indicator}
+     * @param indicator 输入指标 {@link Indicator}
      */
     public StochasticOscillatorDIndicator(Indicator<Num> indicator) {
         super(indicator);

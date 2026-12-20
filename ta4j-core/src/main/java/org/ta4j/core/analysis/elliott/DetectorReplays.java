@@ -12,16 +12,11 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.analysis.elliott.swing.SwingDetector;
 
 /**
- * Memoizes causal detector replays of one real series so every consumer of the
- * same detector configuration shares a single replay.
+ * 将因果检测器的重放记录存储起来，这样每个使用相同检测器配置的用户都可以共享一个重放记录。
  *
  * <p>
- * A replay is keyed by the identity of its detector supplier and is only shared
- * for the series and end index the cache is bound to; any other series (for
- * example a null-ensemble member) or end index is replayed fresh and never
- * stored. The scale-relation study draws its per-scale tapes from the same
- * cache the study runner used for its modes, so a hierarchy never re-detects a
- * scale the study already observed.
+ * 重放功能取决于其检测器的供应商身份，并且仅针对特定的序列和结束索引进行共享；缓存会绑定到这些特定的序列和结束索引上；对于其他任何序列（例如空集合成员）或结束索引，则需要进行新的重放操作，且不会进行存储。
+ * 该比例关系研究从与研究运行工具在模式设置中相同的缓存中获取各个比例的数据，因此层次结构不会重新检测到研究已经观察到的比例。
  * </p>
  */
 final class DetectorReplays {
@@ -38,31 +33,30 @@ final class DetectorReplays {
         this.end = end;
     }
 
-    /** @return an instance that never shares replays */
+    /** @return 从不分享回放实例 */
     static DetectorReplays uncached() {
         return UNCACHED;
     }
 
     /**
-     * Binds a cache to one series and causal end index.
+     * 将缓存绑定到某个系列和因果结束索引上。
      *
-     * @param series series every shared replay observes
-     * @param end    last observed bar of every shared replay
-     * @return the cache
+     * @param series 系列中的每个共享回放都观察到
+     * @param end    每个共享回放中最后一次观测到的 K 线
+     * @return 缓存
      */
     static DetectorReplays forSeries(final BarSeries series, final int end) {
         return new DetectorReplays(Objects.requireNonNull(series, "series"), end);
     }
 
     /**
-     * Returns the causal replay of {@code factory}'s detector over {@code series}
-     * up to {@code endIndex}, reusing a prior identical replay when the cache is
-     * bound to that series and end.
+     * 返回从 {@code factory} 的探测器到 {@code series} 的因果重放过程，直到
+     * {@code endIndex}，当缓存与该系列相关联时，会重用之前相同的重放。
      *
-     * @param target   series to observe
-     * @param factory  detector supplier
-     * @param endIndex last observed bar, inclusive
-     * @return causal replay
+     * @param target   需要观察的序列
+     * @param factory  检测器供应商
+     * @param endIndex 最后一个观测到的 K 线，包括在内。
+     * @return 因果重放
      */
     ConfirmationTracker.CausalReplay replay(final BarSeries target, final Supplier<SwingDetector> factory,
             final int endIndex) {
@@ -79,7 +73,7 @@ final class DetectorReplays {
         return fresh;
     }
 
-    /** @return number of replays actually computed by this instance */
+    /** @return 本实例实际计算出的重放次数 */
     int computedCount() {
         return computed;
     }
@@ -90,8 +84,7 @@ final class DetectorReplays {
         if (this != UNCACHED) {
             computed++;
         }
-        // Causally truncate: a detector contradiction on a bar beyond the
-        // requested range must not abort a report about an earlier interval.
+        // 基于因果性的截断：在请求的区间之外的 K 线上的检测矛盾不应导致对之前区间的报告被终止。
         return new ConfirmationTracker(detector).observeReplay(target, endIndex);
     }
 }

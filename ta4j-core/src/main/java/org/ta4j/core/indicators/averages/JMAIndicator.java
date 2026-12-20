@@ -11,40 +11,33 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Jurik Moving Average (JMA) Indicator.
+ * Jurik 移动平均线指标（JMA Indicator）
  *
- * JMA, or Jurik Moving Average, is a type of moving average developed by Mark
- * Jurik. It is known for its ability to respond to price changes more smoothly
- * than traditional moving averages like SMA (Simple Moving Average) or EMA
- * (Exponential Moving Average), while avoiding much of the lag associated with
- * those averages.
+ * JMA，即 Jurik 移动平均线，是由 Mark Jurik 开发的一种移动平均线方法。它的特点在于能够比传统的移动平均线如 SMA（简单移动平均线）或
+ * EMA（指数移动平均线）更平滑地响应价格变化，同时避免了这些平均线所伴随的延迟。
  * <p>
- * On a bounded series, retained values keep the full-history recurrence. Read
- * each appended bar to continue the chain at a cost independent of the retained
- * window, including a one-bar window. Finalized input mutations must also be
- * consumed before their bars are evicted: with one-bar retention, read after
- * the final mutation and before appending, or retain at least two bars so the
- * previous bar can be recomputed on the next read. A fresh indicator, or a
- * reader that loses every valid cached predecessor and its required inputs,
- * seeds from the first retained bar instead.
+ * 在有界序列中，保留的值会保持完整的历史记录。 请阅读每个新增的 K 线，以继续该流程，其成本与保留的窗口无关，包括一根 K 线的窗口。 在清除 K
+ * 线之前，必须消耗完最终化的输入变异：采用一根 K 线的保留方式，应在最后一次变异之后但在追加之前进行读取，或者至少保留两根 K
+ * 线，以便在下一次读取时重新计算前一根 K 线。 一个新的指标，或者一个每次都丢失所有有效缓存的前身及其所需输入的读者，会从第一个保留的 K
+ * 线开始生成新的指标。
  *
  */
 public class JMAIndicator extends CachedIndicator<Num> {
 
-    private final Indicator<Num> indicator; // Base indicator (e.g., Close Price)
-    private final int barCount; // Period for the JMA calculation
-    private final Num phase; // Phase adjustment (usually between -100 and +100)
-    private final Num power; // Smoothing power factor (default is 2)
+    private final Indicator<Num> indicator; // 基础指标（例如，收盘价）。
+    private final int barCount; // 进行 JMA 计算的周期
+    private final Num phase; // 相位调整（通常在-100 到+100 之间）
+    private final Num power; // 平滑系数（默认为 2）
     private final transient StateIndicator state;
     private final transient int unstableBars;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator The input indicator (e.g., Close Price).
-     * @param barCount  The number of periods for the JMA.
-     * @param phase     The phase adjustment (-100 to +100).
-     * @param power     The smoothing power factor (default is 2).
+     * @param indicator 输入指标（例如，收盘价）。
+     * @param barCount  JMA 的周期数。
+     * @param phase     相位调整（-100 至+100）
+     * @param power     平滑功率因子（默认值为 2）。
      */
     public JMAIndicator(Indicator<Num> indicator, int barCount, double phase, double power) {
         this(new StateIndicator(indicator, barCount, phase, power));
@@ -66,7 +59,7 @@ public class JMAIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Retains full-history values carried by the shared recursive state.
+     * 保留由共享递归状态承载的完整历史数据。
      *
      * @return {@code true}
      * @since 0.27.1
@@ -77,8 +70,7 @@ public class JMAIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Owns all four recurrence components in one cache, including revision
-     * invalidation, bounded retention and concurrent last-bar publication.
+     * 在一个缓存中拥有所有四个递归组件，包括修订无效、有限保留时间和并发的最后一笔发布。
      */
     private static final class StateIndicator extends RecursiveCachedIndicator<JmaData> {
 

@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 
 /**
- * Performance profiling for {@link DecimalNum} precision trade-offs.
+ * 针对 {@link DecimalNum} 精度的性能分析，以权衡取舍。
  */
 class DecimalNumPrecisionPerformanceTest {
 
@@ -109,7 +109,7 @@ class DecimalNumPrecisionPerformanceTest {
         DecimalNum.configureDefaultPrecision(precision);
         try {
             final var factory = DecimalNumFactory.getInstance();
-            // Warm-up ensures JIT compilation happens before measurements start.
+            // 预热操作确保在测量开始之前完成即时编译。
             for (int i = 0; i < WARMUP_ITERATIONS; i++) {
                 computeSummary(factory);
             }

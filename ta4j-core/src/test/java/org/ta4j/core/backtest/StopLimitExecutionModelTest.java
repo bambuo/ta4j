@@ -203,10 +203,8 @@ public class StopLimitExecutionModelTest extends AbstractIndicatorTest<BarSeries
 
     @Test
     public void currentCloseSignalOnTerminalBarHasNoActivationBar() {
-        // The bar after Integer.MAX_VALUE cannot exist: stop-limit activation
-        // must not wrap to a negative index, which would hand a sizing
-        // context a negative entry index and make sizers that read the entry
-        // bar throw.
+        // 整数 MAX_VALUE 之后的 K 线是不存在的：止损限价订单的激活不应导致索引为负数，因为这样会导致尺寸参数具有负索引，从而使读取 K
+        // 线的尺寸器出现错误。
         Bar bar = new TimeBarBuilder(numFactory).timePeriod(Duration.ofDays(1))
                 .endTime(Instant.parse("2024-01-01T00:00:00Z"))
                 .openPrice(100)
@@ -232,9 +230,8 @@ public class StopLimitExecutionModelTest extends AbstractIndicatorTest<BarSeries
 
     @Test
     public void stopLimitExpiryDoesNotWrapNearMaxValue() {
-        // When activation happens near Integer.MAX_VALUE, the fillable-bar
-        // window must not wrap the expiry index negative: the order stays
-        // pending past its activation bar and fills on the terminal bar.
+        // 当激活发生在整数 MAX_VALUE 附近时，可填充 K 线的窗口不得包含负的到期索引：订单在激活 K 线之后仍保持待处理状态，并且在终端 K
+        // 线上出现成交。
         Bar first = new TimeBarBuilder(numFactory).timePeriod(Duration.ofDays(1))
                 .endTime(Instant.parse("2024-01-01T00:00:00Z"))
                 .openPrice(100)
@@ -270,13 +267,12 @@ public class StopLimitExecutionModelTest extends AbstractIndicatorTest<BarSeries
         model.execute(Integer.MAX_VALUE - 2, tradingRecord, series, numFactory.one());
         assertTrue(model.getPendingOrder(tradingRecord).isPresent());
 
-        // Activation bar: the stop is not triggered, so the order must
-        // survive instead of expiring through a wrapped expiry index.
+        // 激活栏：止损未触发，因此订单必须持续有效，而不是通过包装到期指数到期。
         model.onBar(Integer.MAX_VALUE - 1, tradingRecord, series);
         assertTrue(model.getPendingOrder(tradingRecord).isPresent());
         assertTrue(model.getRejectedOrders(tradingRecord).isEmpty());
 
-        // Terminal bar: trigger and limit are both reached; the order fills.
+        // 终端栏：触发价格和限价都达到了；订单已成交。
         model.onBar(Integer.MAX_VALUE, tradingRecord, series);
         assertTrue(model.getPendingOrder(tradingRecord).isEmpty());
         assertTrue(model.getRejectedOrders(tradingRecord).isEmpty());
@@ -285,9 +281,8 @@ public class StopLimitExecutionModelTest extends AbstractIndicatorTest<BarSeries
 
     @Test
     public void stopLimitTtlIsNotClampedToConstrainedSeriesEnd() {
-        // Expiry follows the configured time-to-live, clamped only at
-        // Integer.MAX_VALUE: clamping to a constrained series end instead
-        // would expire orders before tail bars beyond that end could fill.
+        // 到期时间遵循配置的时间至生存周期，仅限制在整数 MAX_VALUE
+        // 以内。如果改为限制在受限的序列末端，那么到期订单可能会在末端之前失效，而超过该末端的新订单则无法成交。
         Bar first = new TimeBarBuilder(numFactory).timePeriod(Duration.ofDays(1))
                 .endTime(Instant.parse("2024-01-01T00:00:00Z"))
                 .openPrice(100)
@@ -578,7 +573,7 @@ public class StopLimitExecutionModelTest extends AbstractIndicatorTest<BarSeries
                 startGate.countDown();
                 for (Future<List<RecordOutcome>> future : futures) {
                     for (RecordOutcome outcome : future.get(30, TimeUnit.SECONDS)) {
-                        // Expiry commits the filled portion as one trade per fill
+                        // 到期时，将已成交的部分视为一次交易。
                         assertEquals(2, outcome.tradeCount());
                         assertEquals(numFactory.numOf(4), outcome.totalTradeAmount());
                         assertEquals(2, outcome.rejectionCount());
@@ -601,16 +596,15 @@ public class StopLimitExecutionModelTest extends AbstractIndicatorTest<BarSeries
         }
         List<RecordOutcome> outcomes = new ArrayList<>(recordsPerThread);
         for (TradingRecord record : records) {
-            // Second signal while a pending order exists -> rejection
+            // 存在待处理订单时发出第二信号 -> 拒绝
             model.execute(0, record, series, numFactory.numOf(10));
-            // First partial fill on the activation bar (no expiry yet)
+            // 激活栏上的首次部分成交（尚未到期）
             model.onBar(0, record, series);
-            // Second partial fill, then expiry (maxBarsToFill=2) commits the filled
-            // portion as one trade per fill
+            // 第二次部分成交，然后到期结算（maxBarsToFill=2）时，将已成交的部分视为一次交易处理。
             model.onBar(1, record, series);
-            // No pending order left, so this must be a no-op
+            // 没有未执行的订单，因此这必须是一个无操作
             model.onBar(2, record, series);
-            // Still no pending order, so this must be a no-op
+            // 尚未有待执行的订单，因此这一定是一个无操作
             model.onRunEnd(2, record);
 
             List<Trade> trades = record.getTrades();
@@ -626,9 +620,7 @@ public class StopLimitExecutionModelTest extends AbstractIndicatorTest<BarSeries
     }
 
     /**
-     * Per-record outcome of one concurrent drive: the expiry commits the filled
-     * portion as one trade per fill (2 x 2), two rejections (ignored-while-pending,
-     * expired-partial), and no leftover pending order.
+     * 单次同时进行的交易中的每笔记录结果：到期时，已成交的部分按每笔交易计算（2 x 2），两次拒绝（在等待期间被忽略，部分到期），且没有剩余的待处理订单。
      */
     private record RecordOutcome(int tradeCount, Num totalTradeAmount, int rejectionCount,
             boolean pendingOrderPresent) {

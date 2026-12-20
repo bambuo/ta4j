@@ -156,8 +156,7 @@ class FractalSwingDetectorTest {
 
     @Test
     void boundedCacheEvictionKeepsResultsCorrect() {
-        // More distinct series than MAX_CACHED_SERIES; evicted entries must not
-        // corrupt later evaluations of re-touched or fresh series.
+        // 比 MAX_CACHED_SERIES 更明显的序列；被移除的条目不得影响后续对重新处理或新序列的评估。
         final List<BarSeries> seriesList = new ArrayList<>();
         for (long seed = 10; seed < 22; seed++) {
             seriesList.add(noisySeries(90, seed));
@@ -177,8 +176,7 @@ class FractalSwingDetectorTest {
         final FractalSwingDetector shared = new FractalSwingDetector(2);
         final int end = seriesEnd(series);
 
-        // Ascend past the target indices first so the later queries exercise
-        // the non-ascending and repeated-query paths of the replay state.
+        // 首先遍历目标索引，以便后续的查询能够使用非升序遍历和重复查询路径来处理重放状态。
         for (int index = 0; index <= end; index++) {
             shared.detectPivots(series, index);
         }
@@ -194,10 +192,8 @@ class FractalSwingDetectorTest {
 
     @Test
     void inPlaceLastBarMutationInvalidatesSameIndexReplayResult() {
-        // HIGH@2 is confirmed by the final bar's high (7 < 10). Raising the
-        // retained last bar's prices in place withdraws that confirmation while
-        // leaving the series revision, bar identity, and end index untouched,
-        // so only a last-bar value snapshot can detect the change.
+        // 高@2 被最终一根 K 线的高度（7 < 10）所确认。提高保留的最后一根 K 线的价格会撤销这一确认，同时不改变序列的修订、K
+        // 线标识和结束索引，因此只有最后一根 K 线的数值快照能够检测到这种变化。
         final BarSeries series = seriesWithHighsAndLows(new double[] { 5, 6, 10, 7 }, new double[] { 4, 5, 9, 6 });
         final FractalSwingDetector shared = new FractalSwingDetector(1);
 
@@ -274,11 +270,9 @@ class FractalSwingDetectorTest {
 
     @Test
     void earlierBarMutationDuringUnlockedReplayOnRevisionlessSeriesRetriesTheReplay() {
-        // The replay confirms HIGH@1 at price 6, then bar 1's high is raised to 20 when
-        // it
-        // first reads bar 4. Without a series revision only value snapshots can notice;
-        // the
-        // replay must be re-verified against every retained bar, not just the last one.
+        // 重播显示，在价格 6 时达到高点@1，然后第 1 个交易日内的最高价被提升至 20。
+        // 首先阅读 K 线 4。如果没有进行系列修订，就只能看到数值快照；
+        // 必须重新验证重播内容，以与每一个保留的 K 线进行对比，而不仅仅是与最后一根 K 线进行对比。
         final RevisionlessSeries series = new RevisionlessSeries(
                 seriesWithHighsAndLows(new double[] { 5, 6, 5, 7, 5, 6 }, new double[] { 4, 5, 3, 6, 4, 5 })
                         .getBarData());
@@ -311,12 +305,9 @@ class FractalSwingDetectorTest {
 
     @Test
     void descendingQueryAfterRetractionRebuildsIndicatorScanState() {
-        // The equal-high plateau [2..3] truncates differently as later bars
-        // arrive: HIGH@2 confirms at bar 4, purges at bar 5 when the plateau
-        // grows to [2..4] with no canonical candidate, and re-confirms at bar
-        // 6. After ascending past those retractions, a descending query must
-        // rebuild the swing indicators instead of replaying through trackers
-        // whose confirmed swings were mutated by the later scans.
+        // 当后续 K 线出现时，等高平台[2..3]的截断方式有所不同：在 K 线 4 时确认 HIGH@2，在 K 线 5 时因平台上升至[2..4]而清除，并在
+        // K 线 6 时再次确认。在超过这些回缩后，下降查询必须重新构建波段指标，而不是通过追踪器进行重放。
+        // 那些已确认的波动在后续的扫描中发生了变异。
         final BarSeries series = seriesWithHighsAndLows(new double[] { 5, 9, 10, 10, 8, 10, 11, 7 },
                 new double[] { 1, 2, 3, 3, 4, 5, 6, 6 });
         final FractalSwingDetector shared = new FractalSwingDetector(1, 1, 1);
@@ -339,12 +330,10 @@ class FractalSwingDetectorTest {
 
     @Test
     void inPlaceEarlierBarMutationInvalidatesAscendingReplayResult() {
-        // HIGH@2 is confirmed while bar 1's high (6) stays below it. Replaying
-        // through bar 2, raising that earlier retained bar in place, and then
-        // restoring its original close leaves its close unchanged, but the
-        // BaseBarSeries mutation epoch advances and moves the fractal pivot to
-        // HIGH@1. O(1) revision invalidation must stop the ascending query at
-        // bar 3 from returning stale HIGH@2.
+        // 确认 HIGH@2 的价格高于K 线，而第 1 条K 线的高点（6）仍然低于 HIGH@2。重新绘制第 2 条K
+        // 线，将之前保留的高点提升，然后恢复其原始收盘价，这样其收盘价保持不变，但 BaseBarSeries 的突变时期会提前，并将分形转折点移动到
+        // HIGH@1。O(1)的无效修正必须停止上升行情。
+        // 从返回陈旧的高电平状态@2 开始，第 3 个周期。
         final BarSeries series = seriesWithHighsAndLows(new double[] { 5, 6, 10, 7 }, new double[] { 4, 5, 9, 6 });
         final FractalSwingDetector shared = new FractalSwingDetector(1);
 
@@ -413,13 +402,9 @@ class FractalSwingDetectorTest {
 
     @Test
     void inPlaceMutationOfObservedLastBarIsDetectedAfterAppend() {
-        // HIGH@2 is confirmed by the final bar's high (7 < 10). Raising that
-        // bar's high to 11 withdraws the confirmation, and appending a further
-        // bar leaves the append operation itself revision-neutral while the
-        // retained-bar mutation epoch already invalidated the prior result.
-        // Because no later scan re-evaluates an already-confirmed fractal and
-        // the appended bar confirms no new pivot, the O(1) revision signal must
-        // stop the replay from extending over stale HIGH@2.
+        // 高@2 被最终一根 K 线的高度（7 < 10）所确认。将那根 K 线的高度提高到 11，会撤销这一确认，而添加另一根 K
+        // 线后，该操作本身变得中立，因为保留的 K 线突变事件已经使之前的结果无效。
+        // 因为后续的扫描不会重新评估已经确认的分形结构，而附加的 K 线也没有表明有新的转折点出现，所以O(1)修订信号必须阻止重放对过时的 HIGH@2 的延伸。
         final BarSeries series = seriesWithHighsAndLows(new double[] { 5, 6, 10, 7 }, new double[] { 4, 5, 9, 6 });
         final FractalSwingDetector shared = new FractalSwingDetector(1);
 
@@ -432,8 +417,8 @@ class FractalSwingDetectorTest {
 
         assertThat(series.getBarHistoryRevision()).isGreaterThan(revisionBeforeMutation);
         final int end = series.getEndIndex();
-        // Fresh detection sees highs {5, 6, 10, 11, 12} and lows
-        // {4, 5, 9, 6, 5}: no fractal survives the mutation.
+        // 最新检测显示高点为{5, 6, 10, 11, 12}，低点也为这些数值
+        // {4, 5, 9, 6, 5}：修改后不再有符合条件的分形。
         assertThat(shared.detectPivots(series, end)).isEmpty();
         assertThat(shared.detectPivots(series, end)).isEqualTo(new FractalSwingDetector(1).detectPivots(series, end));
         assertThat(shared.detect(series, end, ElliottDegree.MINUETTE).pivots())
@@ -507,9 +492,7 @@ class FractalSwingDetectorTest {
         final FractalSwingDetector largeDetector = new FractalSwingDetector(2);
         final long largeReads = replayAscending(largeDetector, large);
 
-        // Incremental replay work doubles with the series length. Rebuilding
-        // the cumulative pivot prefix at every as-of index would re-price all
-        // known pivots per index and roughly quadruple the counted reads.
+        // 随着系列长度的增加，增量重放工作量会翻倍。在每一个索引值处重新构建累积枢轴前缀会重新定价每个索引中的所有已知枢轴，并且会使已计数的读取次数增加大约四倍。
         assertThat(largeReads).isLessThan(3 * smallReads);
     }
 
@@ -531,9 +514,8 @@ class FractalSwingDetectorTest {
 
     @Test
     void staggeredSameIndexSidesReconcileInsteadOfAppendingZeroLengthSwings() {
-        // With window 1 the LOW@1 (price 0) confirms at bar 2 while the HIGH
-        // plateau [1..2] only completes at bar 3, so the opposite-type side
-        // reaches pivot index 1 one bar later than the low side did.
+        // 在窗口 1 中，低点@1（价格 0）在 K 线 2 处确认，而高点[1..2]仅在 K 线 3 处完成，因此相反类型的趋势在比低点晚一根 K
+        // 线后到达枢轴索引 1。
         final BarSeries series = seriesWithHighsAndLows(new double[] { 5, 10, 10, 5, 4, 6, 8, 3 },
                 new double[] { 5, 0, 5, 5, 2, 3, 4, 2 });
         final FractalSwingDetector shared = new FractalSwingDetector(1);
@@ -550,12 +532,9 @@ class FractalSwingDetectorTest {
 
     @Test
     void lateCrossSideConfirmationBehindMergedTailStaysChronological() {
-        // With windows (1, 1) and three allowed equal bars the HIGH@5 spike
-        // confirms at bar 6, while the four-bar LOW plateau [3..6] only
-        // completes at bar 7 and reports LOW@4 behind the already merged
-        // HIGH@5. The fallback rebuild triggered by that late confirmation
-        // must re-merge chronologically instead of appending the low after
-        // the high.
+        // 在窗口（1, 1）和三个允许的等宽条状区域中，HIGH@5 的峰值在条状区域 6 处确认，而四个条状区域的 LOW 高原[3..6]仅在条状区域 7
+        // 处完成，并在已经合并的 HIGH@5 之后显示 LOW@4。由该延迟确认触发的回退重建必须按时间顺序重新合并，而不是在 LOW 之后追加。
+        // 最高价。
         final BarSeries series = seriesWithHighsAndLows(new double[] { 7, 8, 9, 10, 11, 16, 10, 9, 8 },
                 new double[] { 6, 5, 4, 2, 2, 2, 2, 5, 4 });
         final FractalSwingDetector shared = new FractalSwingDetector(1, 1, 3);
@@ -584,10 +563,8 @@ class FractalSwingDetectorTest {
             shared.detectPivots(series, index);
         }
         final List<SwingPivot> tail = shared.detectPivots(series, end);
-        // Unchanged replay state must not rebuild the cumulative swing chain:
-        // rebuilding would allocate an ElliottSwing for every accumulated pivot
-        // on every query, keeping causal replay quadratic in transient
-        // allocations. Instance identity proves the cached snapshot is reused.
+        // 不变的重放状态不得重建累积波段链。
+        // 重建操作将为每个查询中累积的每一个枢轴分配一个 ElliottSwing，同时使因果重放与瞬态分配的平方成正比。实例标识证明缓存的快照被重复利用。
         assertThat(shared.detectPivots(series, end)).isSameAs(tail);
         assertThat(shared.detectPivots(series, end)).isSameAs(tail);
 
@@ -692,8 +669,7 @@ class FractalSwingDetectorTest {
                 pause::beforeBarRead);
         series.setMaximumBarCount(Integer.MAX_VALUE);
         final FractalSwingDetector detector = new FractalSwingDetector(2);
-        // Creates the replay state first, so the paused read below comes from the
-        // swing indicators evaluating the ascending replay.
+        // 首先创建重放状态，因此下面的暂停读取来自评估上升波段指标的记录。
         detector.detectPivots(series, series.getBeginIndex());
         final Bar last = series.getLastBar();
         final Bar appended = new BaseBar(last.getTimePeriod(), last.getEndTime(),
@@ -705,11 +681,10 @@ class FractalSwingDetectorTest {
                     .submit(() -> pause.run(() -> detector.detectPivots(series, endIndex)));
             awaitLatch(pause.paused);
 
-            // A feed writer must not wait for the detection's indicator work; its bound
-            // stays below the paused read's, so a held series lock surfaces here.
+            // 数据编写者不得等待检测指标的完成；其边界应保持在暂停读取值以下，因此一个被保留的系列锁定在此处显现。
             threads.submit(() -> series.addBar(appended)).get(2, TimeUnit.SECONDS);
             final List<SwingPivot> expected = new FractalSwingDetector(2).detectPivots(source, endIndex);
-            // Nor does another query wait for the busy replay state.
+            // 没有其他查询在繁忙的重放状态下等待。
             assertThat(threads.submit(() -> detector.detectPivots(series, endIndex)).get(2, TimeUnit.SECONDS))
                     .isEqualTo(expected);
             pause.release.countDown();
@@ -732,8 +707,7 @@ class FractalSwingDetectorTest {
         final FractalSwingDetector detector = new FractalSwingDetector(2);
         detector.detectPivots(series, series.getBeginIndex());
         final List<SwingPivot> before = new FractalSwingDetector(2).detectPivots(source, endIndex);
-        // Raises a pivot high the paused replay has already merged: its index stays
-        // a confirmed swing, so only a re-verified replay can report the new price.
+        // 在暂停的回放中，如果已经合并了某个高点，那么该高点的索引将保持为已确认的波段，因此只有经过重新验证的回放才能报告新的价格。
         final int replacedIndex = before.stream()
                 .filter(pivot -> pivot.type() == SwingPivotType.HIGH && pivot.index() <= endIndex - 5)
                 .reduce((earlier, later) -> later)
@@ -780,8 +754,7 @@ class FractalSwingDetectorTest {
     }
 
     /**
-     * Pauses the first read of one bar index made by the thread inside
-     * {@link #run(Supplier)} until released.
+     * 在 {@link #run(Supplier)} 内，线程对第一根 K 线索引的首次读取会暂停，直到被释放。
      */
     private static final class PausedBarRead {
         private final int pausedIndex;
@@ -807,8 +780,7 @@ class FractalSwingDetectorTest {
     }
 
     /**
-     * Legacy series that publishes no bar-history revision and can run one action
-     * when a chosen bar index is first read.
+     * Legacy 系列不发布历史数据修订记录，但在首次读取选定的 K 线索引时可以执行一项操作。
      */
     private static final class RevisionlessSeries extends BaseBarSeries {
         private static final long serialVersionUID = 1L;
@@ -883,7 +855,7 @@ class FractalSwingDetectorTest {
         return fixture.barReads.sum() - readsBefore;
     }
 
-    /** Zigzag fixture counting series reads with an optional untrackable bar. */
+    /** 用于统计序列读取次数的 ZigZag 测试夹具，可选用一根无法跟踪的 K 线。 */
     private static final class CountedZigZagSeries {
 
         private final LongAdder barReads = new LongAdder();

@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Elliott Wave adapters for the generic walk-forward framework.
+ * 适用于通用滚动前推框架的 Elliott Wave 适配器。
  *
  * @since 0.22.4
  */

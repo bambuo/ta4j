@@ -30,12 +30,12 @@ import ta4jexamples.datasources.CoinbaseHttpBarSeriesDataSource;
 import ta4jexamples.datasources.CoinbaseHttpBarSeriesDataSource.CoinbaseInterval;
 
 /**
- * Black-box analysis-demo funnel for the live Elliott Wave macro report.
+ * 黑盒分析-演示漏斗，用于实时艾略特波浪宏观报告。
  *
  * <p>
- * Set {@code ta4j.analysisDemoInstrument} to a provider-qualified input such as
- * {@code coinbase:BTC-USD}. Set {@code ta4j.analysisDemoOutputDir} to control
- * where JSON, chart, and cached provider-response artifacts are written.
+ * 将 {@code ta4j.analysisDemoInstrument} 设置为像 {@code coinbase:BTC-USD}
+ * 这样的经过认证的服务提供程序输入。将 {@code ta4j.analysisDemoOutputDir} 设置为控制
+ * JSON、图表以及缓存的服务提供程序响应文件存储的位置。
  */
 @Tag("analysis-demo")
 class ElliottWaveAnalysisDemoReportTest {

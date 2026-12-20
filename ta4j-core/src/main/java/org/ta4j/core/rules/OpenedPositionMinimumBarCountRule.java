@@ -7,28 +7,26 @@ import org.ta4j.core.Position;
 import org.ta4j.core.TradingRecord;
 
 /**
- * A rule for setting the minimum number of bars up to which an open position
- * should not be closed.
+ * 一条规则，用于设定不应关闭的未平仓头寸的最小 K 线数量。
  *
  * <p>
- * Using this rule only makes sense for exit rules. For entry rules,
- * {@link OpenedPositionMinimumBarCountRule#isSatisfied(int, TradingRecord)}
- * always returns {@code false}.
+ * 仅针对平仓规则时，使用此规则才有意义。对于开仓规则，{@link OpenedPositionMinimumBarCountRule#isSatisfied(int, TradingRecord)}
+ * 始终返回 {@code false}。
  *
  * <p>
- * This rule uses the {@code tradingRecord}.
+ * 此规则使用 {@code tradingRecord}。
  */
 public class OpenedPositionMinimumBarCountRule extends AbstractRule {
 
     /**
-     * The minimum number of bars up to which an open position should not be closed.
+     * 开仓后必须持有的最少 K 线根数，在此之前不得平仓。
      */
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barCount the {@link #barCount}
+     * @param barCount {@link #barCount}
      */
     public OpenedPositionMinimumBarCountRule(int barCount) {
         this(validatedConfig(barCount));
@@ -46,11 +44,11 @@ public class OpenedPositionMinimumBarCountRule extends AbstractRule {
     }
 
     /**
-     * This rule uses the {@code tradingRecord}.
+     * 此规则使用 {@code tradingRecord}。
      *
-     * @param index         the bar index
-     * @param tradingRecord the required trading history
-     * @return true if opened trade has reached {@link #barCount}, otherwise false
+     * @param index         K 线索引
+     * @param tradingRecord 所需的交易历史记录
+     * @return 如果已打开的交易达到 {@link #barCount}，则返回 true，否则返回 false
      */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
@@ -67,7 +65,7 @@ public class OpenedPositionMinimumBarCountRule extends AbstractRule {
         return satisfied;
     }
 
-    /** @return the {@link #barCount} */
+    /** @return {@link #barCount} */
     public int getBarCount() {
         return barCount;
     }

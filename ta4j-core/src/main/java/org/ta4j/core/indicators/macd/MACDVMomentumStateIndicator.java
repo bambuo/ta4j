@@ -11,11 +11,10 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Classifies MACD-V values into momentum states.
+ * 将 MACD-V 值分类为动量状态。
  *
  * <p>
- * During the unstable window inherited from the source MACD-V indicator, this
- * indicator returns {@link MACDVMomentumState#UNDEFINED}.
+ * 在从源 MACD-V 指标继承来的不稳定窗口期间，该指标返回 {@link MACDVMomentumState#UNDEFINED}。
  *
  * @since 0.22.3
  */
@@ -29,9 +28,9 @@ public class MACDVMomentumStateIndicator extends CachedIndicator<MACDVMomentumSt
     private final BigDecimal negativeRiskThreshold;
 
     /**
-     * Creates a momentum-state indicator using the default thresholds.
+     * 使用默认的阈值创建一个动量状态指标。
      *
-     * @param macdVIndicator MACD-V source indicator
+     * @param macdVIndicator MACD-V 源指标
      * @since 0.22.3
      */
     public MACDVMomentumStateIndicator(Indicator<Num> macdVIndicator) {
@@ -39,10 +38,10 @@ public class MACDVMomentumStateIndicator extends CachedIndicator<MACDVMomentumSt
     }
 
     /**
-     * Creates a momentum-state indicator using a custom profile.
+     * 使用自定义曲线创建动量状态指标。
      *
-     * @param macdVIndicator  MACD-V source indicator
-     * @param momentumProfile momentum profile
+     * @param macdVIndicator  MACD-V 源指标
+     * @param momentumProfile 动量曲线
      * @since 0.22.3
      */
     public MACDVMomentumStateIndicator(Indicator<Num> macdVIndicator, MACDVMomentumProfile momentumProfile) {
@@ -52,13 +51,13 @@ public class MACDVMomentumStateIndicator extends CachedIndicator<MACDVMomentumSt
     }
 
     /**
-     * Creates a momentum-state indicator with explicit threshold values.
+     * 创建一个具有明确阈值的动量状态指标。
      *
-     * @param macdVIndicator         MACD-V source indicator
-     * @param positiveRangeThreshold lower bound of positive momentum range
-     * @param positiveRiskThreshold  lower bound of positive risk range
-     * @param negativeRangeThreshold upper bound of negative momentum range
-     * @param negativeRiskThreshold  upper bound of negative risk range
+     * @param macdVIndicator         MACD-V 源指标
+     * @param positiveRangeThreshold 正向趋势范围的下限
+     * @param positiveRiskThreshold  正风险范围的下限
+     * @param negativeRangeThreshold 负动量范围的上下限
+     * @param negativeRiskThreshold  负风险范围的上限
      * @since 0.22.3
      */
     public MACDVMomentumStateIndicator(Indicator<Num> macdVIndicator, Number positiveRangeThreshold,
@@ -92,7 +91,7 @@ public class MACDVMomentumStateIndicator extends CachedIndicator<MACDVMomentumSt
     }
 
     /**
-     * @return source MACD-V indicator
+     * @return 源 MACD-V 指标
      * @since 0.22.3
      */
     public Indicator<Num> getMacdVIndicator() {
@@ -100,7 +99,7 @@ public class MACDVMomentumStateIndicator extends CachedIndicator<MACDVMomentumSt
     }
 
     /**
-     * @return positive momentum-range threshold
+     * @return 正向动量区间阈值
      * @since 0.22.3
      */
     public Number getPositiveRangeThreshold() {
@@ -108,7 +107,7 @@ public class MACDVMomentumStateIndicator extends CachedIndicator<MACDVMomentumSt
     }
 
     /**
-     * @return positive risk-range threshold
+     * @return 正向风险范围阈值
      * @since 0.22.3
      */
     public Number getPositiveRiskThreshold() {
@@ -116,7 +115,7 @@ public class MACDVMomentumStateIndicator extends CachedIndicator<MACDVMomentumSt
     }
 
     /**
-     * @return negative momentum-range threshold
+     * @return 负向动量区间阈值
      * @since 0.22.3
      */
     public Number getNegativeRangeThreshold() {
@@ -124,7 +123,7 @@ public class MACDVMomentumStateIndicator extends CachedIndicator<MACDVMomentumSt
     }
 
     /**
-     * @return negative risk-range threshold
+     * @return 负风险范围阈值
      * @since 0.22.3
      */
     public Number getNegativeRiskThreshold() {
@@ -132,7 +131,7 @@ public class MACDVMomentumStateIndicator extends CachedIndicator<MACDVMomentumSt
     }
 
     /**
-     * @return momentum profile represented by this indicator
+     * @return 该指标所表示的动量曲线。
      * @since 0.22.3
      */
     public MACDVMomentumProfile getMomentumProfile() {

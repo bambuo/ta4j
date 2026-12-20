@@ -46,9 +46,8 @@ import org.ta4j.core.num.NumFactory;
 import org.ta4j.core.serialization.IndicatorSerialization;
 
 /**
- * Rolling-window semantics of {@link EventSynchronizationIndicator}: closed
- * trailing windows, boundary censoring, {@code NaN} until the window is fully
- * available, event-index cache extension, and constructor validation.
+ * {@link EventSynchronizationIndicator} 的滚动窗口语义：关闭的后续窗口、边界审查、在窗口完全可用之前使用
+ * {@code NaN}、事件索引缓存扩展以及构造方法验证。
  */
 public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
@@ -135,15 +134,14 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         Indicator<Boolean> signal = events(series, 0, 3);
         EventSynchronizationIndicator indicator = indicator(signal, signal, 5, 0, 0);
         assertEquals(4, indicator.getCountOfUnstableBars());
-        // Below the boundary the window [index - 4, index] contains unstable bars.
+        // 在边界以下，窗口[index - 4, index]包含不稳定的 K 线。
         assertNumEquals(Double.NaN, indicator.getValue(3));
         Result unstable = indicator.getResult(3);
         assertNumEquals(Double.NaN, unstable.f1Score());
         assertEquals(0, unstable.predictedCount());
         assertEquals(-1, unstable.windowStartIndex());
         assertFalse(unstable.windowAvailable());
-        // At the boundary the complete window [0, 4] is evaluated: both events at 3
-        // coincide exactly.
+        // 在边界处，完整的窗口[0, 4]被评估：第 3 个位置的两个事件完全重合。
         assertNumEquals(1.0, indicator.getValue(4));
         Result stable = indicator.getResult(4);
         assertEquals(0, stable.windowStartIndex());
@@ -159,14 +157,12 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         Indicator<Boolean> reference = events(series, 0, 15);
         EventSynchronizationIndicator indicator = indicator(predicted, reference, 10, 0, 0);
 
-        // Index 19 is evaluated while the window [10, 19] is fully available.
+        // 索引 19 在窗口[10, 19]完全可用时进行评估。
         assertNumEquals(1.0, indicator.getValue(19));
 
-        series.setMaximumBarCount(5); // begin index advances to 15
+        series.setMaximumBarCount(5); // 开始索引进展至 15
 
-        // Index 19 stays in-domain, but its window now reaches below the
-        // retained head: the cached F1 must not outlive the window it was
-        // computed from, and getResult must agree.
+        // 索引 19 仍然在域内，但其窗口现在低于保留的头部：缓存的F1 必须不会超过其计算出的窗口时间，并且 getResult 必须保持一致。
         assertTrue(indicator.getValue(19).isNaN());
         assertFalse(indicator.getResult(19).windowAvailable());
     }
@@ -189,8 +185,8 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
             }
         };
         Indicator<Boolean> reference = events(series, 0, 4);
-        // Boundary = 4 + 5 - 1 = 8: every index below 8 must resolve to NaN without
-        // ever consulting the throwing source.
+        // 边界 = 4 + 5 - 1 = 8：所有低于 8 的指标必须转换为 NaN，而无需进行复杂的处理。
+        // 曾咨询过投掷来源。
         EventSynchronizationIndicator indicator = indicator(predicted, reference, 5, 0, 0);
         for (int i = 0; i < 8; i++) {
             assertNumEquals(Double.NaN, indicator.getValue(i));
@@ -201,8 +197,7 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
     @Test
     public void windowIsTheClosedTrailingRangeAndCensorsBoundaryEvents() {
         BarSeries series = series();
-        // A prediction near the window end must not match a reference that occurs
-        // after the window end, even when the tolerance window would reach it.
+        // 位于窗口端附近的预测结果不得与窗口端之后的参考结果相匹配，即使容忍窗口能够覆盖到该参考结果也是如此。
         Indicator<Boolean> predicted = events(series, 0, 9);
         Indicator<Boolean> reference = events(series, 0, 11);
 
@@ -214,7 +209,7 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         assertEquals(0, before.matchedCount());
         assertEquals(List.of(9), before.unmatchedPredictedIndexes());
 
-        // One bar later the same window length now contains the reference event.
+        // 再等一个时间条，同一个窗口长度现在包含了参考事件。
         EventSynchronizationIndicator.Result after = indicator(predicted, reference, 5, 5, 5).getResult(11);
         assertEquals(7, after.windowStartIndex());
         assertEquals(1, after.matchedCount());
@@ -227,8 +222,7 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         BarSeries series = series();
         Indicator<Boolean> predicted = events(series, 0, 0, 9);
         Indicator<Boolean> reference = events(series, 0, 9);
-        // Window [5, 9]: the predicted event at 0 is outside and must not inflate
-        // the denominator.
+        // 窗口[5, 9]：在 0 位置预测的事件在范围之外，因此分母不应被放大。
         Result result = indicator(predicted, reference, 5, 0, 0).getResult(9);
         assertEquals(5, result.windowStartIndex());
         assertEquals(1, result.predictedCount());
@@ -243,8 +237,7 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         BarSeries series = series();
         Indicator<Boolean> predicted = events(series, 0, 7);
         Indicator<Boolean> reference = events(series, 0, 3);
-        // Window [6, 10]: the reference event at 3 is before the window and counts
-        // as neither a match nor a false negative.
+        // 窗口[6, 10]：在 3 处的参考事件位于窗口之前，既不被视为匹配，也不被视为假阴性。
         Result result = indicator(predicted, reference, 5, 5, 5).getResult(10);
         assertEquals(1, result.predictedCount());
         assertEquals(0, result.referenceCount());
@@ -260,11 +253,11 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         assertEquals(10, series.getBeginIndex());
         Indicator<Boolean> signal = events(series, 0, 12);
         EventSynchronizationIndicator indicator = indicator(signal, signal, 20, 0, 0);
-        // Window [1, 20] reaches below the retained begin index 10.
+        // 窗口[1, 20]低于保留的起始索引 10。
         Result undefined = indicator.getResult(20);
         assertNumEquals(Double.NaN, undefined.f1Score());
         assertEquals(0, undefined.predictedCount());
-        // Window [10, 29] is fully available.
+        // 窗口[10, 29]完全可用。
         Result defined = indicator.getResult(29);
         assertEquals(10, defined.windowStartIndex());
         assertEquals(1, defined.matchedCount());
@@ -291,23 +284,21 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         series.setMaximumBarCount(20);
         assertEquals(20, series.getBeginIndex());
         Indicator<Boolean> signal = events(series, 0, 25);
-        // Window [15, 39] reaches below the retained begin index 20.
+        // 窗口[15, 39]低于保留的起始索引 20。
         assertNumEquals(Double.NaN, indicator(signal, signal, 25, 0, 0).getValue(39));
-        // Window [20, 39] is fully available.
+        // 窗口[20, 39]完全可用。
         assertNumEquals(1.0, indicator(signal, signal, 20, 0, 0).getValue(39));
     }
 
     @Test
     public void prunedScalarIndexesStayUndefinedAfterHeadDrop() {
-        // The inherited CachedIndicator contract remaps indexes below the
-        // retained begin index to the first retained bar; this indicator's
-        // window semantics keep them undefined instead, matching getResult's
-        // availability gate.
+        // 继承的 CachedIndicator 合约重新映射了以下索引：
+        // 保留到第一个被保留的条目的起始索引；此指标的窗口语义会保持它们未定义状态，以匹配 getResult 的可用性门限。
         BarSeries series = series(40);
         Indicator<Boolean> signal = events(series, 0, 12, 25);
         EventSynchronizationIndicator indicator = indicator(signal, signal, 1, 0, 0);
         assertNumEquals(1.0, indicator.getValue(12));
-        series.setMaximumBarCount(15); // begin index advances to 25, pruning 12
+        series.setMaximumBarCount(15); // 索引开始上升至 25，修剪掉 12
         assertEquals(25, series.getBeginIndex());
         assertNumEquals(Double.NaN, indicator.getValue(12));
         assertNumEquals(1.0, indicator.getValue(25));
@@ -345,8 +336,7 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         assertEquals(1, before.matchedCount());
         assertNumEquals(1.0, before.f1Score());
 
-        // Extend the series; the event cache must pick up the new reference event
-        // at 22 instead of serving a stale scan.
+        // 扩展该系列；事件缓存必须在 22 处获取新的引用事件，而不是提供已过期的扫描结果。
         Instant endTime = Instant.EPOCH.plus(Duration.ofDays(20));
         for (int i = 20; i <= 24; i++) {
             endTime = endTime.plus(Duration.ofDays(1));
@@ -383,14 +373,12 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
             }
         };
         EventSynchronizationIndicator indicator = indicator(signal, signal, 20, 0, 0);
-        // Window [0, 19]: the last close (20) exceeds the threshold, so both
-        // streams fire at 19 and match exactly.
+        // 窗口[0, 19]：最后一个关闭事件（20）超过了阈值，因此两个流都在 19 处触发，并且匹配成功。
         Result before = indicator.getResult(19);
         assertEquals(1, before.matchedCount());
         assertNumEquals(1.0, before.f1Score());
 
-        // A live forming bar is revised in place instead of appended: replacing
-        // the end bar must re-read its event state, not serve the stale scan.
+        // 实时形成的 K 线会被就地修改，而不是追加：替换末尾的 K 线必须重新读取其事件状态，而不是使用过期的扫描结果。
         series.addBar(series.barBuilder()
                 .timePeriod(Duration.ofDays(1))
                 .endTime(Instant.EPOCH.plus(Duration.ofDays(19)))
@@ -453,20 +441,18 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void historicalReplaceInvalidatesTheEventIndexCache() {
-        BarSeries series = series(); // closes 1..40
-        Indicator<Boolean> predicted = thresholdSignal(series, 15.5); // events at 15..39
+        BarSeries series = series(); // 收盘价 1..40
+        Indicator<Boolean> predicted = thresholdSignal(series, 15.5); // 事件发生在 15..39 之间
         Indicator<Boolean> reference = events(series, 0, 15, 16, 17, 18, 19);
         EventSynchronizationIndicator indicator = indicator(predicted, reference, 20, 0, 0);
-        // Window [0, 19]: predicted and reference both carry events 15..19.
+        // 窗口[0, 19]：预测和参考都包含事件 15..19。
         Result before = indicator.getResult(19);
         assertEquals(5, before.predictedCount());
         assertEquals(5, before.matchedCount());
         assertNumEquals(1.0, before.f1Score());
         assertNumEquals(1.0, indicator.getValue(19));
 
-        // Replace a retained bar inside the scanned range, flipping its predicted
-        // event membership. The event-index caches must observe the published
-        // revision change and rescan instead of serving the stale event at 16.
+        // 替换扫描范围内已保留的 K 线，并翻转其预测的事件成员身份。事件索引缓存必须观察已发布的修订变更，并重新扫描，而不是在 16 号时提供过期的事件。
         ((BaseBarSeries) series).replaceBar(16,
                 series.barBuilder()
                         .timePeriod(Duration.ofDays(1))
@@ -486,17 +472,15 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void clearAndRebuildInvalidatesTheEventIndexCache() {
-        BarSeries series = series(); // closes 1..40
+        BarSeries series = series(); // 收盘价 1..40
         Indicator<Boolean> signal = thresholdSignal(series, 15.5);
         EventSynchronizationIndicator indicator = indicator(signal, signal, 20, 0, 0);
-        // Window [0, 19] with events 15..19.
+        // 窗口为[0, 19]，包含事件 15..19。
         Result before = indicator.getResult(19);
         assertEquals(5, before.predictedCount());
         assertNumEquals(1.0, before.f1Score());
 
-        // Clear and rebuild from index zero with a different event pattern. The
-        // new bars reuse absolute indexes 0..24, so only revision-based
-        // invalidation can prevent the old cached events from leaking.
+        // 从索引零开始，采用不同的事件模式进行清理和重建。新的 K 线会重用绝对索引 0 到 24，因此只有基于修订的无效化才能防止旧的缓存事件泄露。
         series.clear();
         Instant endTime = Instant.EPOCH;
         for (int i = 0; i < 25; i++) {
@@ -506,7 +490,7 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
                     series.barBuilder().timePeriod(Duration.ofDays(1)).endTime(endTime).closePrice(close).build());
         }
 
-        // Window [5, 24] contains events at 10..24 (15 events).
+        // 窗口[5, 24]包含 10..24 的时间段内的事件，共 15 个事件。
         Result after = indicator.getResult(24);
         assertEquals(15, after.predictedCount());
         assertEquals(15, after.matchedCount());
@@ -521,12 +505,11 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         BarSeries series = series();
         Indicator<Boolean> signal = events(series, 0, 5);
         EventSynchronizationIndicator indicator = indicator(signal, signal, 5, 0, 0);
-        // Before the unstable boundary the window [ -1, 3] is unavailable.
+        // 在不稳定边界之前，窗口[ -1, 3]不可用。
         assertFalse(indicator.getResult(3).windowAvailable());
-        // Evaluated windows with events are available.
+        // 已评估的包含事件的窗口可用。
         assertTrue(indicator.getResult(9).windowAvailable());
-        // An available window whose streams contain no events keeps zero counts
-        // and NaN metrics but is still available.
+        // 一个可用的窗口，其流中没有任何事件，计数为零，指标为 NaN，但仍然处于可用状态。
         Result empty = indicator(events(series, 0), events(series, 0), 5, 0, 0).getResult(9);
         assertTrue(empty.windowAvailable());
         assertEquals(0, empty.predictedCount());
@@ -554,9 +537,8 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         EventSynchronizationIndicator descriptorRestored = (EventSynchronizationIndicator) descriptorCopy;
         assertTrue(jsonCopy instanceof EventSynchronizationIndicator);
         EventSynchronizationIndicator restored = (EventSynchronizationIndicator) jsonCopy;
-        // Crossings at 10 (predicted) and 12 (reference) match within the
-        // tolerance window; both reconstructions must agree with the original
-        // on unavailable (pre-stability and empty-window) and available indexes.
+        // 在 10 点（预测）和 12 点（参考）之间的交叉点，在发布内容中有所体现
+        // 容忍度窗口；两种重建结果必须在不可用的（稳定性测试前和空窗口期间）和可用的索引上与原始数据一致。
         for (int index : new int[] { 3, 9, 14, 20, 21, 25 }) {
             assertNumEquals(indicator.getValue(index), restored.getValue(index));
             assertEquals(indicator.getResult(index), restored.getResult(index));
@@ -572,11 +554,9 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void unstableBoundarySaturationDoesNotLeakPastIntOverflow() {
-        // Sources unstable through Integer.MAX_VALUE - 1 saturate the published
-        // boundary at Integer.MAX_VALUE; with barCount = 2 the true boundary is
-        // MAX_VALUE + 1, which no int index can reach. The availability check
-        // must not let the saturated count make the window at MAX_VALUE look
-        // complete.
+        // 来源不稳定，通过 Integer.MAX_VALUE - 1 饱和处理
+        // 边界为整数 MAX_VALUE；其中 barCount=2，真正的边界是
+        // MAX_VALUE + 1，这个数值无法被任何整数索引表示。可用性检查必须确保饱和计数不会使得位于 MAX_VALUE 位置的窗口看起来是完整的。
         BarSeries series = series(1);
         BarSeries atMaxSeries = new BaseBarSeries(series.getName(), series.getBarData()) {
             @Override
@@ -601,10 +581,9 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
             }
         };
         EventSynchronizationIndicator indicator = indicator(unstable, unstable, 2, 0, 0);
-        // The combined boundary overflows int and saturates...
+        // 合并的边界溢出并饱和了 int 和 saturates...
         assertEquals(Integer.MAX_VALUE, indicator.getCountOfUnstableBars());
-        // ...but the window [MAX_VALUE - 1, MAX_VALUE] still contains the
-        // unstable bar MAX_VALUE - 1 and must not be evaluated.
+        // ...但窗口[MAX_VALUE - 1, MAX_VALUE]中仍包含不稳定的 K 线 MAX_VALUE - 1，不得进行评估。
         Result result = indicator.getResult(Integer.MAX_VALUE);
         assertEquals(Integer.MAX_VALUE - 1, result.windowStartIndex());
         assertNumEquals(Double.NaN, result.f1Score());
@@ -615,9 +594,7 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void eventCacheStaysBoundedByTheRollingWindow() {
-        // One event per bar over a history long enough to cross the rolling
-        // eviction threshold: without window eviction the event caches would
-        // grow unbounded and eventually trip the matcher's capacity limit.
+        // 在足够长的历史记录中，每个时间段内出现一次事件，并且该事件的时间跨度超过了滚动驱逐的阈值：如果没有窗口驱逐机制，事件缓存会无限增长，最终会超出匹配器的容量限制。
         int barCount = 100;
         BarSeries series = series(barCount);
         Indicator<Boolean> everyBar = new AbstractIndicator<Boolean>(series) {
@@ -635,12 +612,12 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         for (int i = 0; i < barCount; i++) {
             indicator.getValue(i);
         }
-        // Rolling evaluation evicts everything below the last window.
+        // 滚动评估会移除最后一个窗口以下的所有数据。
         assertTrue(indicator.predictedEvents.size <= 10, "predictedEvents.size=" + indicator.predictedEvents.size);
         assertTrue(indicator.referenceEvents.size <= 10, "referenceEvents.size=" + indicator.referenceEvents.size);
         assertNumEquals(1.0, indicator.getValue(barCount - 1));
-        // A backward evaluation below the eviction frontier resets the caches
-        // and rescans from scratch; results stay correct and the bound holds.
+        // 在淘汰边界以下进行反向评估，可以重置缓存
+        // 并且能够从零开始重新扫描；结果保持正确，界限也得到维护。
         assertNumEquals(1.0, indicator.getResult(barCount - 21).f1Score());
         assertTrue(indicator.predictedEvents.size <= 10, "predictedEvents.size=" + indicator.predictedEvents.size);
         assertTrue(indicator.referenceEvents.size <= 10, "referenceEvents.size=" + indicator.referenceEvents.size);
@@ -648,10 +625,8 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void firstRequestAtDistantIndexKeepsCacheBounded() {
-        // A first evaluation that jumps far ahead of the current scan frontier
-        // must evict below the requested window while catching up: with a signal
-        // firing every bar, a 100-bar catch-up would otherwise retain 100
-        // events even though the requested window is only 10 bars wide.
+        // 在首次评估中，如果评估结果远超当前的扫描边界，那么需要在一个比要求的窗口宽度更低的范围内进行数据提取，同时还需要进行追赶：如果信号每 bar
+        // 触发一次，那么即使要求的窗口宽度只有 10bar，100bar 的追赶仍会保留 100 个事件。
         int barCount = 100;
         BarSeries series = series(barCount);
         Indicator<Boolean> everyBar = new AbstractIndicator<Boolean>(series) {
@@ -786,15 +761,10 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void windowWiderThanHalfTheMatcherCapacityStillBoundsTheCache() {
-        // The eviction cap keeps this scenario cheap (the catch-up scan is
-        // bounded well below the array ceiling), so it runs for both numeric
-        // factories instead of silently skipping one parameterized leg.
-        // A window wider than half the matcher capacity (8,000,000 cells) makes
-        // the rolling eviction threshold exceed the events array's growth
-        // ceiling: without capping the threshold, a catch-up over more than
-        // 4,194,304 events that all predate the window would fill the array and
-        // throw before the first eviction. The capped threshold keeps the cache
-        // bounded and the event-free window evaluable.
+        // 这种驱逐限制使得该方案成本较低（补检的结果远低于数组的顶端值），因此它能够同时处理多个数值工厂，而不是默默地跳过其中一个参数化步骤。
+        // 一个宽度超过匹配器容量一半的窗口（8,000,000 个单元）会导致滚动淘汰的阈值超过事件数组的增长上限：如果不对阈值进行限制，那么超过
+        // 4,194,304 个事件（这些事件都早于该窗口）将会填满数组，并在第一次淘汰之前就触发异常。设置上限后，缓存就能得到保护。
+        // 有边界的且无事件的窗口也可评估。
         int windowSize = 2_097_153;
         int lastEventIndex = 4_194_304;
         BarSeries series = series(1);
@@ -821,13 +791,11 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
             }
         };
         EventSynchronizationIndicator indicator = indicator(earlyOnly, earlyOnly, windowSize, 0, 0);
-        // The requested window [lastEventIndex + 1, lastEventIndex + windowSize]
-        // is event-free and far above the initial scan frontier: the catch-up
-        // must evict instead of accumulating the 4,194,305 earlier events.
+        // 所请求的窗口 lastEventIndex+1，lastEventIndex+windowSize
+        // 中没有事件，且远高于初始扫描边界：必须执行“清除”操作，而不是继续累积之前有 4,194,305 个事件。
         indicator.getResult(lastEventIndex + windowSize);
-        // Every cached event predates the window, so the caches end up empty;
-        // the backing arrays must shrink back to the initial capacity instead
-        // of retaining ~32 MiB of dead storage until the end of the run.
+        // 每个缓存的事件都早于该窗口，因此缓存最终为空；
+        // 后备数组必须缩小到初始容量，而不是在运行结束前保留约 32 个 MiB 的无效存储空间。
         assertEquals(0, indicator.predictedEvents.size);
         assertEquals(16, indicator.predictedEvents.events.length);
         assertEquals(0, indicator.referenceEvents.size);
@@ -836,10 +804,9 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void minimalEventCacheIsReusedAcrossRollingEvictions() {
-        // A one-bar window whose latest bar is event-free evicts to empty on
-        // every evaluation; the cache previously allocated a fresh 16-cell
-        // backing array per bar (allocation churn on the hot rolling path).
-        // An already-minimal array must be reused instead.
+        // 一个没有最新交易记录的一根 K 线窗口，逐渐消失。
+        // 每次评估时；缓存之前会为每根 K 线分配一个新的 16 个元素的后备数组（在热滚动路径上的分配变化）。
+        // 必须重新使用已经最小的数组。
         BarSeries series = series();
         Indicator<Boolean> signal = events(series, 0, 0, 1, 2);
         EventSynchronizationIndicator indicator = indicator(signal, signal, 1, 0, 0);
@@ -856,10 +823,9 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void failedScanRollsBackSoARetryNeverAppendsEventsTwice() {
-        // A signal that throws mid-catch-up leaves the cache partially
-        // appended; without a rollback the retry scans the same range again
-        // and appends every pre-failure event twice, doubling the matches.
-        // The result after a failed attempt must equal a clean first pass.
+        // 在补补过程中，一个信号会抛出，导致缓存部分被移除
+        // 附加；不回滚的情况下，重试操作会再次扫描相同的范围，并且每个失败前的事件会被重复添加两次，从而使匹配次数翻倍。
+        // 在失败尝试之后，结果必须等于一次干净的通过。
         BarSeries series = series();
         Indicator<Boolean> predicted = events(series, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
         Indicator<Boolean> reference = new AbstractIndicator<Boolean>(series) {
@@ -890,10 +856,7 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void concurrentRandomAccessEvaluationMatchesSequentialResults() throws Exception {
-        // Concurrent evaluations for different indexes must never observe the
-        // event caches between a reset/eviction and the following rescan: both
-        // event windows are captured inside the coordination lock, so every
-        // concurrent result equals the sequential one.
+        // 对于不同的索引，同时进行的评估在重置/淘汰操作与下一次重新扫描之间绝不应访问事件缓存：这两个事件窗口都在协调锁的保护下，因此每个同时进行的评估结果都与顺序执行时的结果相同。
         int barCount = 1_200;
         BarSeries series = series(barCount);
         Indicator<Boolean> everyBar = new AbstractIndicator<Boolean>(series) {
@@ -954,8 +917,8 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void evaluationAtMaximumBarIndexTerminatesWithoutOverflow() {
-        // A rolling series may legally reach getEndIndex() == Integer.MAX_VALUE;
-        // the indicator must evaluate the single-bar window there and terminate.
+        // 滚动序列允许出现 getEndIndex() == Integer.MAX_VALUE 的情况。
+        // 该指标必须评估该单根 K 线，并终止操作。
         BarSeries series = series(1);
         BarSeries atMaxSeries = new BaseBarSeries(series.getName(), series.getBarData()) {
             @Override
@@ -994,9 +957,7 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         BarSeries bars = series();
         EventSynchronizationIndicator indicator = indicator(events(bars, 0, 5), events(bars, 0, 7), 4, 1, 1);
 
-        // Integer.MIN_VALUE used to wrap the window start into a large positive
-        // index that passed every availability check and threw from the event
-        // slice instead of reporting an unavailable window.
+        // 整数 MIN_VALUE 用于将窗口起始位置转换为一个较大的正索引，该索引通过所有可用性检查，并在事件切片中触发操作，而不是报告窗口不可用。
         assertFalse(indicator.getResult(Integer.MIN_VALUE).windowAvailable());
         assertFalse(indicator.getResult(-1).windowAvailable());
         assertFalse(indicator.getResult(bars.getEndIndex() + 1).windowAvailable());
@@ -1026,8 +987,8 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
         EventSynchronizationIndicator indicator = indicator(predicted, reference, 3, 0, 0);
 
-        // The scan must start at beginIndex + unstableBars = 8; treating the
-        // unstable count as an absolute index would read bars 6-7 and throw.
+        // 扫描必须从 beginIndex + unstableBars = 8 开始；处理时需要注意这一点。
+        // 将“不稳定计数”作为一个绝对索引，会在第 6-7 根 K 线上显示，并触发动作。
         assertTrue(indicator.getResult(11).windowAvailable());
         assertFalse(indicator.getResult(9).windowAvailable());
     }
@@ -1046,9 +1007,7 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
                 if (index < rolling.getBeginIndex() + 2) {
                     throw new IllegalStateException("lookback below the retained-head warm-up");
                 }
-                // Advance the retained head mid-evaluation by shrinking the
-                // maximum bar count: the first retained bar is removed and the
-                // series revision moves while this very result is computed.
+                // 在评估过程中提前保留部分，方法是减少最大 K 线的数量：第一个被保留的 K 线会被移除，同时系列修订也会在计算结果计算的同时进行。
                 if (sourceReads.incrementAndGet() == 3) {
                     rolling.setMaximumBarCount(5);
                 }
@@ -1063,11 +1022,8 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
         EventSynchronizationIndicator indicator = indicator(predicted, reference, 4, 0, 0);
 
-        // Window [8..11] passes the outer availability gate at head 6 where
-        // the anchored boundary is 8. The scan itself then advances the head
-        // to 7, moving the stable boundary to 9, so the coordinated snapshot
-        // recheck must censor the window instead of reporting counts that
-        // include the now-warm-up bar 8.
+        // 窗口[8..11]通过外部可用门，头部为 6，其中锚定边界为 8。扫描过程会将窗口起点前移到 7，并将稳定边界移动到
+        // 9，因此协调快照的重新检查必须屏蔽该窗口，而不是报告包括现在已加热的窗口 8 在内的计数。
         assertFalse(indicator.getResult(11).windowAvailable());
     }
 
@@ -1078,16 +1034,12 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
                 .withMaxBarCount(8)
                 .build();
         EventSynchronizationIndicator indicator = indicator(events(rolling, 2, 10), events(rolling, 2, 10), 3, 0, 0);
-        // Head 4: stability boundary 6; window [9..11] is fully available and
-        // the F1 scalar for index 11 caches a defined value.
+        // 头部 4：稳定性边界为 6；窗口[9..11]完全可用，而索引 11 的F1 标量缓存了定义好的数值。
         assertTrue(indicator.getResult(11).windowAvailable());
         assertFalse(indicator.getValue(11).isNaN());
 
-        // Shrinking the maximum bar count advances the retained head to 8
-        // without pruning index 11: the stability boundary rises to 10 while
-        // the window start stays 9. Both the diagnostics and the cached scalar
-        // must report the window as unavailable instead of serving the stale
-        // score cached at the smaller boundary.
+        // 减少最大 K 线数量会将保留的头部提升为 8，而无需修剪索引 11：稳定性边界升至 10，同时窗口起始值保持为
+        // 9。诊断和缓存的标量都必须报告窗口不可用，而不是提供存储在较小边界处的过时得分。
         for (int maxBarCount = 7; maxBarCount >= 4; maxBarCount--) {
             rolling.setMaximumBarCount(maxBarCount);
         }
@@ -1107,14 +1059,11 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         Indicator<Boolean> predicted = new AbstractIndicator<Boolean>(rolling) {
             @Override
             public Boolean getValue(int index) {
-                // Clear the series mid-evaluation: the end index drops below
-                // the requested bar while this very result is being computed.
+                // 清除系列中期评估：在计算出这个结果时，结束索引值低于要求的 K 线。
                 if (sourceReads.incrementAndGet() == 3) {
                     rolling.clear();
                 }
-                // A bar-backed source reads the live series after the clear,
-                // which must surface as an unavailable window rather than a
-                // propagated scan exception.
+                // 一个具有 K 线背景的源在清除后读取实时序列，该序列必须以不可用的窗口形式呈现，而不是作为传播的扫描异常。
                 rolling.getBar(index);
                 return false;
             }
@@ -1127,9 +1076,8 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
         EventSynchronizationIndicator indicator = indicator(predicted, reference, 4, 0, 0);
 
-        // Window [8..11] passes the outer domain check, but the scan itself
-        // clears the series; the coordinated snapshot recheck must censor the
-        // window instead of scanning sources for out-of-domain indexes.
+        // 窗口[8..11]通过了外部域检查，但扫描过程本身存在问题
+        // 清除系列；协调的快照重新检查必须筛选窗口，而不是在源代码中查找域外的索引。
         assertFalse(indicator.getResult(11).windowAvailable());
     }
 
@@ -1144,9 +1092,8 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
             @Override
             public Boolean getValue(int index) {
                 if (reads.incrementAndGet() > 1) {
-                    // Bump the revision on every read after the first so every
-                    // coordinated iteration observes a moved series; without a
-                    // retry budget this evaluation would never terminate.
+                    // 在第一次阅读之后，每次阅读都会对修订内容进行更新，因此每次
+                    // 协调的迭代过程会观察一个移动的序列；如果没有重试预算，这种评估永远无法终止。
                     rolling.replaceBar(rolling.getEndIndex(), rolling.getBar(rolling.getEndIndex()));
                 }
                 return false;
@@ -1159,14 +1106,12 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
         };
 
         EventSynchronizationIndicator indicator = indicator(mutating, events(rolling, 0), 4, 0, 0);
-        // Exhaustion must surface as an exception rather than a cached
-        // unavailable result: a cached NaN would survive later revisions that
-        // never touch this window.
+        // 异常情况应以例外形式出现，而不是作为缓存不可用结果：缓存的 NaN 将在后续的操作中继续存在，而这些操作不会触及这个窗口。
         ConcurrentModificationException exhausted = assertThrows(ConcurrentModificationException.class,
                 () -> indicator.getResult(11));
         assertTrue(exhausted.getMessage().contains("retry budget exhausted"));
-        // The window must actually have been scanned (the stub mutated on
-        // every read); a vacuous outer-domain rejection would leave reads 0.
+        // 窗口实际上必须已经被扫描（存根发生了变异）
+        // 每个读取操作); 如果外部域的拒绝结果为零，则读取结果为 0。
         assertTrue(reads.get() > 2);
     }
 
@@ -1237,27 +1182,24 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
             }
         };
 
-        // begin 1 + unstable MAX_VALUE overflows the int domain; no signal bar
-        // may be read and the effective range must resolve empty.
+        // 开始 1 + 不稳定 MAX_VALUE 超出整数域；无法读取信号条，有效范围必须解析为空。
         EventSynchronizationResult result = EventSynchronizationSupport.synchronize(extreme, extreme, 1,
                 Integer.MAX_VALUE, 0, 0);
         assertEquals(0, reads.get());
         assertEquals(0, result.predictedCount());
         assertEquals(0, result.referenceCount());
-        // The overflowed warm-up leaves no evaluable window: unavailable, not
-        // an available empty result.
+        // 溢出的预热数据没有可评估的窗口：不可用，不是可用的空结果。
         assertFalse(result.windowAvailable());
     }
 
     @Test
     public void emptyEffectiveRangeAtIntMaxEndDoesNotWrapIntoAFullScan() {
-        // begin == end == Integer.MAX_VALUE with a warm-up beyond it: encoding
-        // the empty range as end + 1 would wrap to Integer.MIN_VALUE and scan
-        // the whole int domain. The signals must not be read at all.
+        // begin == end == 整数.MAX_VALUE 带有超出其范围的预热：编码
+        // 空范围，即 end+1 会扩展到整数域 MIN_VALUE，并且会扫描整个整数域。这些信号根本不应该被读取。
         AtomicInteger reads = new AtomicInteger();
         BarSeries base = series(1);
-        // begin == end == Integer.MAX_VALUE: the whole domain sits at the int
-        // ceiling, so any wrapped empty-range marker would alias a real index.
+        // begin == end == 整数.MAX_VALUE：整个领域位于整数位置
+        // 上限，因此任何被包裹的空范围标记都会替代一个真实的索引。
         BaseBarSeries domain = new BaseBarSeries(base.getName(), base.getBarData()) {
             @Override
             public int getBeginIndex() {
@@ -1295,8 +1237,8 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
 
     @Test
     public void emptySeriesEndSentinelReportsUnavailableWithoutScanning() {
-        // An empty series reports begin == end == -1: the raw overload must
-        // reject that sentinel as a domain instead of reading bar -1.
+        // 一个空的序列报告开始 == 结束 == -1：原始过载必须
+        // 将那个哨兵视为领域，而不是读取 K 线 -1。
         BarSeries base = series(1);
         BarSeries emptyProxy = new BaseBarSeries(base.getName(), base.getBarData()) {
             @Override
@@ -1340,9 +1282,8 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
                 .withData(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
                 .withMaxBarCount(8)
                 .build();
-        // The raw signal overload must anchor source instability at
-        // beginIndex + unstableBars: on this rolling series (retained head 4,
-        // unstable 2) nothing below index 6 may be read.
+        // 原始信号过载必须使源不稳定性的指标达到 beginIndex + unstableBars：在这个滚动序列中（保留头 4 个，不稳定 2 个），低于索引
+        // 6 的数据将无法读取。
         AtomicInteger warmUpReads = new AtomicInteger();
         EventSignal strict = new EventSignal() {
             @Override
@@ -1365,8 +1306,8 @@ public class EventSynchronizationIndicatorTest extends AbstractIndicatorTest<Ind
             }
         };
 
-        // Pre-fix this reads bars 4 and 5 inside the sources' warm-up and the
-        // strict signal throws; the anchored overload never touches them.
+        // 在源代码的预热部分，前置部分会显示第 4 条和第 5 根 K 线。
+        // 严格的信号抛出；固定的过载永远不会触及它们。
         EventSynchronizationResult result = EventSynchronizationSupport.synchronize(strict, strict, 0, 11, 0, 0);
         assertEquals(0, warmUpReads.get());
         assertFalse(result.predictedCount() > 0 || result.referenceCount() > 0);

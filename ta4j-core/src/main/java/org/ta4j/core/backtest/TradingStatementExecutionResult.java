@@ -24,40 +24,39 @@ import org.ta4j.core.num.NumFactory;
 import org.ta4j.core.reports.TradingStatement;
 
 /**
- * Shared contract for execution results that expose statement-level outputs.
+ * 共享合约用于执行结果，会显示声明级别的输出。
  *
  * <p>
- * This contract provides common statement/criterion utilities for backtest and
- * strategy walk-forward result models.
+ * 该合同提供了用于回测和策略滚动前推结果模型的通用声明/分析指标。
  * </p>
  *
- * @param <R> runtime report type
+ * @param <R> 运行时报告类型
  * @since 0.22.4
  */
 public interface TradingStatementExecutionResult<R> {
 
     /**
-     * @return bar series used to produce this result
+     * @return 用于生成此结果的 K 线序列
      * @since 0.22.4
      */
     BarSeries barSeries();
 
     /**
-     * @return ordered trading statements produced by this result
+     * @return 由该结果生成的有序交易语句
      * @since 0.22.4
      */
     List<TradingStatement> tradingStatements();
 
     /**
-     * @return runtime report for this result
+     * @return 该结果的运行时间报告。
      * @since 0.22.4
      */
     R runtimeReport();
 
     /**
-     * Returns trading records in statement order.
+     * 按语句顺序返回交易记录。
      *
-     * @return ordered trading records
+     * @return 有序的交易记录
      * @since 0.22.4
      */
     default List<TradingRecord> tradingRecords() {
@@ -69,11 +68,10 @@ public interface TradingStatementExecutionResult<R> {
     }
 
     /**
-     * Evaluates one criterion over all statement trading records in statement
-     * order.
+     * 按语句顺序，对所有的语句交易记录中的一项分析指标进行评估。
      *
-     * @param criterion analysis criterion
-     * @return criterion values in statement order
+     * @param criterion 分析指标
+     * @return 按语句顺序排列的分析指标值
      * @since 0.22.4
      */
     default List<Num> criterionValues(AnalysisCriterion criterion) {
@@ -89,10 +87,10 @@ public interface TradingStatementExecutionResult<R> {
     }
 
     /**
-     * Evaluates one criterion and returns values keyed by statement index.
+     * 评估一个分析指标，并返回根据语句索引键定的值。
      *
-     * @param criterion analysis criterion
-     * @return ordered statement-index to criterion value map
+     * @param criterion 分析指标
+     * @return 将语句索引顺序转换为指标值映射
      * @since 0.22.4
      */
     default Map<Integer, Num> criterionValuesByIndex(AnalysisCriterion criterion) {
@@ -109,10 +107,10 @@ public interface TradingStatementExecutionResult<R> {
     }
 
     /**
-     * Ranks all statements using a weighted, normalized criterion profile.
+     * 使用加权、标准化的分析指标对所有语句进行排名。
      *
-     * @param profile ranking profile
-     * @return ranked statement rows sorted by composite score descending
+     * @param profile 排名配置文件
+     * @return 按综合得分降序排列的排名语句行
      * @since 0.22.4
      */
     default List<RankedTradingStatement> rankTradingStatements(RankingProfile profile) {
@@ -210,17 +208,14 @@ public interface TradingStatementExecutionResult<R> {
     }
 
     /**
-     * Ranks all statements using weighted criteria with the default normalizer and
-     * missing-value policy.
+     * 使用默认的归一化器和缺失值策略，根据加权分析指标对所有的语句进行排序。
      *
      * <p>
-     * This is the shortest path when callers already know the criteria and weights
-     * they want to combine and do not need a reusable {@link RankingProfile}
-     * instance.
+     * 这是最短的路径，当调用者已经知道他们想要组合的分析指标和权重，并且不需要一个可重用的 {@link RankingProfile} 实例时。
      * </p>
      *
-     * @param criteria weighted criteria to normalize and combine
-     * @return ranked statement rows sorted by composite score descending
+     * @param criteria 用于规范和合并的加权分析指标
+     * @return 按综合得分降序排列的排名语句行
      * @since 0.22.4
      */
     default List<RankedTradingStatement> rankTradingStatements(WeightedCriterion... criteria) {
@@ -228,11 +223,11 @@ public interface TradingStatementExecutionResult<R> {
     }
 
     /**
-     * Returns top-ranked statements for the supplied weighted profile.
+     * 返回为所提供的加权配置文件所排名最高的语句。
      *
-     * @param limit   maximum number of statements to return
-     * @param profile weighted ranking profile
-     * @return top-ranked statements
+     * @param limit   返回的语句的最大数量
+     * @param profile 加权排名曲线
+     * @return 排名最高的语句
      * @since 0.22.4
      */
     default List<TradingStatement> topTradingStatements(int limit, RankingProfile profile) {
@@ -253,12 +248,11 @@ public interface TradingStatementExecutionResult<R> {
     }
 
     /**
-     * Returns top-ranked statements for the supplied weighted criteria using the
-     * default normalizer and missing-value policy.
+     * 根据提供的加权分析指标，使用默认的归一器和缺失值策略，返回排名最高的语句。
      *
-     * @param limit    maximum number of statements to return
-     * @param criteria weighted criteria to normalize and combine
-     * @return top-ranked statements
+     * @param limit    返回的语句的最大数量
+     * @param criteria 用于规范和合并的加权分析指标
+     * @return 排名最高的语句
      * @since 0.22.4
      */
     default List<TradingStatement> topTradingStatements(int limit, WeightedCriterion... criteria) {
@@ -266,19 +260,19 @@ public interface TradingStatementExecutionResult<R> {
     }
 
     /**
-     * Weighted criterion entry for composite ranking.
+     * 用于复合排名的加权分析指标条目。
      *
-     * @param criterion  criterion to evaluate
-     * @param multiplier arbitrary non-negative multiplier
+     * @param criterion  评估的分析指标。
+     * @param multiplier 任意非负乘数
      * @since 0.22.4
      */
     record WeightedCriterion(AnalysisCriterion criterion, Num multiplier) {
 
         /**
-         * Creates a validated weighted criterion.
+         * 创建经过验证的加权分析指标
          *
-         * @param criterion  criterion to evaluate
-         * @param multiplier arbitrary non-negative multiplier
+         * @param criterion  评估的分析指标。
+         * @param multiplier 任意非负乘数
          * @since 0.22.4
          */
         public WeightedCriterion {
@@ -296,10 +290,10 @@ public interface TradingStatementExecutionResult<R> {
         }
 
         /**
-         * Creates an equally weighted criterion.
+         * 创建等权重的分析指标。
          *
-         * @param criterion criterion to evaluate
-         * @return weighted criterion with multiplier {@code 1}
+         * @param criterion 评估的分析指标。
+         * @return 带乘数的加权分析指标 {@code 1}
          * @since 0.22.4
          */
         public static WeightedCriterion of(AnalysisCriterion criterion) {
@@ -307,11 +301,11 @@ public interface TradingStatementExecutionResult<R> {
         }
 
         /**
-         * Creates a weighted criterion from an explicit {@link Num} multiplier.
+         * 根据明确的 {@link Num} 乘数，创建一个加权分析指标。
          *
-         * @param criterion  criterion to evaluate
-         * @param multiplier arbitrary non-negative multiplier
-         * @return weighted criterion
+         * @param criterion  评估的分析指标。
+         * @param multiplier 任意非负乘数
+         * @return 加权分析指标
          * @since 0.22.4
          */
         public static WeightedCriterion of(AnalysisCriterion criterion, Num multiplier) {
@@ -319,16 +313,15 @@ public interface TradingStatementExecutionResult<R> {
         }
 
         /**
-         * Creates a weighted criterion from a primitive multiplier.
+         * 从原始乘数中创建一个加权分析指标。
          *
          * <p>
-         * Primitive multipliers are stored as {@link org.ta4j.core.num.DoubleNum}
-         * values and normalized into the result series factory during ranking.
+         * 原始乘数被存储为 {@link org.ta4j.core.num.DoubleNum} 值，并在排名过程中被规范到结果序列工厂中。
          * </p>
          *
-         * @param criterion  criterion to evaluate
-         * @param multiplier arbitrary non-negative multiplier
-         * @return weighted criterion
+         * @param criterion  评估的分析指标。
+         * @param multiplier 任意非负乘数
+         * @return 加权分析指标
          * @since 0.22.4
          */
         public static WeightedCriterion of(AnalysisCriterion criterion, double multiplier) {
@@ -337,7 +330,7 @@ public interface TradingStatementExecutionResult<R> {
     }
 
     /**
-     * Criterion normalization strategy used by weighted ranking.
+     * 采用加权排名策略进行分析指标归一化。
      *
      * @since 0.22.4
      */
@@ -345,28 +338,24 @@ public interface TradingStatementExecutionResult<R> {
     interface CriterionNormalizer {
 
         /**
-         * Normalizes a raw criterion value using criterion-specific best/worst values.
+         * 使用特定分析指标的最佳/最差值对原始指标值进行标准化处理。
          *
-         * @param criterion  criterion being normalized
-         * @param rawValue   raw criterion value for one statement
-         * @param bestValue  best observed finite value across statements for this
-         *                   criterion
-         * @param worstValue worst observed finite value across statements for this
-         *                   criterion
-         * @param numFactory target num factory
-         * @return normalized value (expected in {@code [0,1]}); NaN to indicate
-         *         missing/unavailable normalization
+         * @param criterion  分析指标已标准化
+         * @param rawValue   某一语句的原始指标值
+         * @param bestValue  在此分析指标下，各语句中观测到的有效值最大。
+         * @param worstValue 在该分析指标下，各语句中最差的有限值。
+         * @param numFactory 目标数量工厂
+         * @return 标准化值（预期在 {@code [0,1]} 中）；NaN 表示缺失/无法获取的标准化值
          * @since 0.22.4
          */
         Num normalize(AnalysisCriterion criterion, Num rawValue, Num bestValue, Num worstValue, NumFactory numFactory);
     }
 
     /**
-     * Direction-aware min-max normalizer.
+     * 方向感知的 Min-Max 归一化器。
      *
      * <p>
-     * Best observed value maps to {@code 1}, worst observed value maps to
-     * {@code 0}, and intermediate values are scaled linearly.
+     * 最佳观测值对应 {@code 1}，最差观测值对应 {@code 0}，而中间值则按线性方式缩放。
      * </p>
      *
      * @since 0.22.4
@@ -374,7 +363,7 @@ public interface TradingStatementExecutionResult<R> {
     final class DirectionAwareMinMaxNormalizer implements CriterionNormalizer {
 
         /**
-         * Shared singleton instance.
+         * 共享单例实例
          *
          * @since 0.22.4
          */
@@ -420,38 +409,37 @@ public interface TradingStatementExecutionResult<R> {
     }
 
     /**
-     * Missing-value behavior for weighted ranking.
+     * 加权排名的缺失值行为。
      *
      * @since 0.22.4
      */
     enum MissingValuePolicy {
-        /** Treat missing criterion values as normalized score 0. */
+        /** 将缺失的指标值视为标准化得分 0。 */
         WORST_SCORE,
-        /** Exclude missing criteria from statement-level weight sum. */
+        /** 从语句级别的权重总和中排除缺失的分析指标。 */
         RENORMALIZE_WEIGHTS,
-        /** Exclude statements with any missing criterion value. */
+        /** 排除任何缺少指标值的语句 */
         EXCLUDE_STATEMENT
     }
 
     /**
-     * Weighted ranking configuration.
+     * 加权排名配置。
      *
-     * @param criteria           criterion multipliers
-     * @param normalizer         criterion normalizer (defaults to
-     *                           {@link DirectionAwareMinMaxNormalizer#INSTANCE})
-     * @param missingValuePolicy missing-value handling policy (defaults to
-     *                           {@link MissingValuePolicy#WORST_SCORE})
+     * @param criteria           分析指标乘数。
+     * @param normalizer         分析指标归一器（默认为
+     *                           {@link DirectionAwareMinMaxNormalizer#INSTANCE}）
+     * @param missingValuePolicy 缺失值处理策略（默认为 {@link MissingValuePolicy#WORST_SCORE}）
      * @since 0.22.4
      */
     record RankingProfile(List<WeightedCriterion> criteria, CriterionNormalizer normalizer,
             MissingValuePolicy missingValuePolicy) {
 
         /**
-         * Creates a validated ranking profile.
+         * 创建已验证的排名配置文件。
          *
-         * @param criteria           criterion multipliers
-         * @param normalizer         criterion normalizer
-         * @param missingValuePolicy missing-value handling policy
+         * @param criteria           分析指标乘数。
+         * @param normalizer         分析指标归一化器
+         * @param missingValuePolicy 缺失值处理策略
          * @since 0.22.4
          */
         public RankingProfile {
@@ -472,10 +460,10 @@ public interface TradingStatementExecutionResult<R> {
         }
 
         /**
-         * Creates a profile with default normalizer and missing-value policy.
+         * 创建一个带有默认归一器和缺失值策略的配置文件。
          *
-         * @param criteria criterion multipliers
-         * @return ranking profile
+         * @param criteria 分析指标乘数。
+         * @return 排名配置文件
          * @since 0.22.4
          */
         public static RankingProfile of(List<WeightedCriterion> criteria) {
@@ -483,15 +471,14 @@ public interface TradingStatementExecutionResult<R> {
         }
 
         /**
-         * Creates a profile with default normalizer and missing-value policy.
+         * 创建一个带有默认归一器和缺失值策略的配置文件。
          *
          * <p>
-         * This named factory is the main entry point for callers who want weighted,
-         * normalized ranking without choosing custom normalization behavior.
+         * 这个名为“工厂”的入口点，是那些希望获得加权、标准化排名的用户的首要选择，而无需选择自定义的归一化行为。
          * </p>
          *
-         * @param criteria criterion multipliers
-         * @return ranking profile
+         * @param criteria 分析指标乘数。
+         * @return 排名配置文件
          * @since 0.22.4
          */
         public static RankingProfile weighted(List<WeightedCriterion> criteria) {
@@ -500,10 +487,10 @@ public interface TradingStatementExecutionResult<R> {
         }
 
         /**
-         * Creates a profile with default normalizer and missing-value policy.
+         * 创建一个带有默认归一器和缺失值策略的配置文件。
          *
-         * @param criteria criterion multipliers
-         * @return ranking profile
+         * @param criteria 分析指标乘数。
+         * @return 排名配置文件
          * @since 0.22.4
          */
         public static RankingProfile of(WeightedCriterion... criteria) {
@@ -512,10 +499,10 @@ public interface TradingStatementExecutionResult<R> {
         }
 
         /**
-         * Creates a profile with default normalizer and missing-value policy.
+         * 创建一个带有默认归一器和缺失值策略的配置文件。
          *
-         * @param criteria criterion multipliers
-         * @return ranking profile
+         * @param criteria 分析指标乘数。
+         * @return 排名配置文件
          * @since 0.22.4
          */
         public static RankingProfile weighted(WeightedCriterion... criteria) {
@@ -525,26 +512,26 @@ public interface TradingStatementExecutionResult<R> {
     }
 
     /**
-     * Ranked statement row with composite and per-criterion details.
+     * 包含复合指标和每个分析指标详细信息的排序语句行。
      *
-     * @param statement        trading statement
-     * @param compositeScore   weighted normalized composite score
-     * @param rawScores        raw criterion scores by criterion
-     * @param normalizedScores normalized criterion scores by criterion
-     * @param originalIndex    original statement index before ranking
+     * @param statement        交易报告
+     * @param compositeScore   加权标准化综合评分。
+     * @param rawScores        按分析指标逐条计算原始评分
+     * @param normalizedScores 按分析指标划分的归一化分析指标得分
+     * @param originalIndex    排名前的原始声明索引
      * @since 0.22.4
      */
     record RankedTradingStatement(TradingStatement statement, Num compositeScore, Map<AnalysisCriterion, Num> rawScores,
             Map<AnalysisCriterion, Num> normalizedScores, int originalIndex) {
 
         /**
-         * Creates a validated ranked statement row.
+         * 创建经过验证的排序语句行。
          *
-         * @param statement        trading statement
-         * @param compositeScore   weighted normalized composite score
-         * @param rawScores        raw criterion scores by criterion
-         * @param normalizedScores normalized criterion scores by criterion
-         * @param originalIndex    original statement index before ranking
+         * @param statement        交易报告
+         * @param compositeScore   加权标准化综合评分。
+         * @param rawScores        按分析指标逐条计算原始评分
+         * @param normalizedScores 按分析指标划分的归一化分析指标得分
+         * @param originalIndex    排名前的原始声明索引
          * @since 0.22.4
          */
         public RankedTradingStatement {

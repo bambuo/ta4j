@@ -12,39 +12,35 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * A stop-gain rule.
- *
+ * 止盈规则。
  * <p>
- * Satisfied when the configured price indicator touches or moves beyond the
- * gain threshold. Long positions trigger at or above the target price; short
- * positions trigger at or below it.
- *
+ * 当指定价格指标触及或越过止盈阈值时，规则成立。多头持仓在价格大于或等于目标价时触发，空头持仓在价格小于或等于目标价时触发。
  * <p>
- * This rule uses the {@code tradingRecord}.
+ * 此规则使用 {@code tradingRecord}。
  */
 public class StopGainRule extends AbstractRule implements StopGainPriceModel {
 
-    /** The reference price indicator. */
+    /** 参考价指标。 */
     private final Indicator<Num> priceIndicator;
 
-    /** The gain percentage. */
+    /** 止盈百分比。 */
     private final Num gainPercentage;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator the price indicator
-     * @param gainPercentage the gain percentage
+     * @param priceIndicator 价格指标
+     * @param gainPercentage 止盈百分比
      */
     public StopGainRule(Indicator<Num> priceIndicator, Number gainPercentage) {
         this(validatedConfig(priceIndicator, numOf(priceIndicator, gainPercentage, "gainPercentage")));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator the price indicator
-     * @param gainPercentage the gain percentage
+     * @param priceIndicator 价格指标
+     * @param gainPercentage 止盈百分比
      */
     public StopGainRule(Indicator<Num> priceIndicator, Num gainPercentage) {
         this(validatedConfig(priceIndicator, gainPercentage));
@@ -64,12 +60,12 @@ public class StopGainRule extends AbstractRule implements StopGainPriceModel {
     }
 
     /**
-     * Computes the stop-gain price from the entry price and gain percentage.
+     * 根据开仓价和止盈百分比计算止盈价。
      *
-     * @param entryPrice     the entry price
-     * @param gainPercentage the gain percentage
-     * @param isBuy          true for long positions, false for short positions
-     * @return the stop-gain price
+     * @param entryPrice     开仓价
+     * @param gainPercentage 止盈百分比
+     * @param isBuy          多头持仓为 true，空头持仓为 false
+     * @return 止盈价
      * @since 0.22.3
      */
     public static Num stopGainPrice(Num entryPrice, Num gainPercentage, boolean isBuy) {
@@ -86,13 +82,12 @@ public class StopGainRule extends AbstractRule implements StopGainPriceModel {
     }
 
     /**
-     * Computes the stop-gain price from the entry price and an absolute gain
-     * distance.
+     * 根据开仓价和止盈绝对价差计算止盈价。
      *
-     * @param entryPrice   the entry price
-     * @param gainDistance the absolute price distance to the gain target
-     * @param isBuy        true for long positions, false for short positions
-     * @return the stop-gain price
+     * @param entryPrice   开仓价
+     * @param gainDistance 开仓价与止盈目标价之间的绝对价差
+     * @param isBuy        多头持仓为 true，空头持仓为 false
+     * @return 止盈价
      * @since 0.22.3
      */
     public static Num stopGainPriceFromDistance(Num entryPrice, Num gainDistance, boolean isBuy) {
@@ -106,14 +101,12 @@ public class StopGainRule extends AbstractRule implements StopGainPriceModel {
     }
 
     /**
-     * Computes the trailing stop-gain retracement price from a favorable price and
-     * retracement percentage.
+     * 根据最有利价格和回撤百分比计算移动止盈触发价。
      *
-     * @param favorablePrice        the most favorable price reached so far
-     * @param retracementPercentage the retracement percentage
-     * @param isBuy                 true for long positions, false for short
-     *                              positions
-     * @return the trailing stop-gain retracement price
+     * @param favorablePrice        迄今为止对该持仓最有利的价格
+     * @param retracementPercentage 回撤百分比
+     * @param isBuy                 多头持仓为 true，空头持仓为 false
+     * @return 移动止盈触发价
      * @since 0.22.3
      */
     public static Num trailingStopGainPrice(Num favorablePrice, Num retracementPercentage, boolean isBuy) {
@@ -130,13 +123,12 @@ public class StopGainRule extends AbstractRule implements StopGainPriceModel {
     }
 
     /**
-     * Computes the trailing stop-gain retracement price from a favorable price and
-     * retracement distance.
+     * 根据最有利价格和回撤价差计算移动止盈触发价。
      *
-     * @param favorablePrice      the most favorable price reached so far
-     * @param retracementDistance the retracement distance
-     * @param isBuy               true for long positions, false for short positions
-     * @return the trailing stop-gain retracement price
+     * @param favorablePrice      迄今为止对该持仓最有利的价格
+     * @param retracementDistance 回撤价差
+     * @param isBuy               多头持仓为 true，空头持仓为 false
+     * @return 移动止盈触发价
      * @since 0.22.3
      */
     public static Num trailingStopGainPriceFromDistance(Num favorablePrice, Num retracementDistance, boolean isBuy) {
@@ -150,11 +142,11 @@ public class StopGainRule extends AbstractRule implements StopGainPriceModel {
     }
 
     /**
-     * Returns the stop-gain price for the supplied position entry.
+     * 根据指定的开仓交易返回止盈价。
      *
-     * @param series   the price series
-     * @param position the position being evaluated
-     * @return the stop-gain price, or {@code null} if unavailable
+     * @param series   价格序列
+     * @param position 待评估的持仓
+     * @return 止盈价，不可用时返回 {@code null}
      * @since 0.22.3
      */
     @Override
@@ -169,7 +161,7 @@ public class StopGainRule extends AbstractRule implements StopGainPriceModel {
         return stopGainPrice(entryPrice, gainPercentage, position.getEntry().isBuy());
     }
 
-    /** This rule uses the {@code tradingRecord}. */
+    /** 此规则使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         if (tradingRecord == null) {

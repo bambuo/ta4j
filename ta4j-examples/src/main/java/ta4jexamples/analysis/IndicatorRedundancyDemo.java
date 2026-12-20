@@ -29,8 +29,7 @@ import org.ta4j.core.indicators.helpers.ClosePriceIndicator;
 import ta4jexamples.datasources.JsonFileBarSeriesDataSource;
 
 /**
- * Which common indicators carry the same information on daily BTC-USD, and
- * which few SMA lookbacks stand in for testing all of 2 to 100.
+ * 哪些常见的指标在每日 BTC-USD 交易中携带相同的信息，以及哪些较少的 SMA 回测指标可以代表 2 到 100 的所有测试。
  */
 public class IndicatorRedundancyDemo {
 

@@ -14,17 +14,15 @@ import org.ta4j.core.criteria.NumberOfPositionsCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Variance criterion.
+ * 方差分析指标
  *
  * <p>
- * Calculates the variance for a Criterion.
+ * 计算一个分析指标的方差。
  */
 public class VarianceCriterion extends AbstractAnalysisCriterion {
 
     /**
-     * If true, then the lower the criterion value the better, otherwise the higher
-     * the criterion value the better. This property is only used for
-     * {@link #betterThan(Num, Num)}.
+     * 如果为真，则指标值越低越好；反之，指标值越高越好。此属性仅用于 {@link #betterThan(Num, Num)}。
      */
     private final boolean lessIsBetter;
 
@@ -32,9 +30,9 @@ public class VarianceCriterion extends AbstractAnalysisCriterion {
     private final NumberOfPositionsCriterion numberOfPositionsCriterion = new NumberOfPositionsCriterion();
 
     /**
-     * Constructor with {@link #lessIsBetter} = false.
+     * 构造方法，其中 {@link #lessIsBetter} = false。
      *
-     * @param criterion the criterion from which the "variance" is calculated
+     * @param criterion 计算“方差”的分析指标。
      */
     public VarianceCriterion(AnalysisCriterion criterion) {
         this.criterion = criterion;
@@ -42,10 +40,10 @@ public class VarianceCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param criterion    the criterion from which the "variance" is calculated
-     * @param lessIsBetter the {@link #lessIsBetter}
+     * @param criterion    计算“方差”的分析指标。
+     * @param lessIsBetter {@link #lessIsBetter}
      */
     public VarianceCriterion(AnalysisCriterion criterion, boolean lessIsBetter) {
         this.criterion = criterion;
@@ -86,8 +84,7 @@ public class VarianceCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * If {@link #lessIsBetter} == false, then the lower the criterion value, the
-     * better, otherwise the higher the criterion value the better.
+     * 如果 {@link #lessIsBetter} == false，那么指标值越低越好；反之，指标值越高越好。
      */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {

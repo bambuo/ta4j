@@ -51,17 +51,17 @@ public class UnstableIndicatorStrategy {
     }
 
     private static void inappropriateTrade() {
-        // Should not trade
+        // 不应进行交易
         test("Inappropriate trade", Stream.of(10d, 2d, 6d, 16d, 8d));
     }
 
     private static void appropriateTrade() {
-        // Should trade
+        // 应交易
         test("Appropriate trade", Stream.of(10d, 8d, 6d, 16d, 8d));
     }
 
     private static void test(String name, Stream<Double> closePrices) {
-        // Getting the bar series
+        // 获取 K 线序列
         BarSeries series = new BaseBarSeriesBuilder().build();
 
         Instant[] currentTime = { TIME };
@@ -77,10 +77,10 @@ public class UnstableIndicatorStrategy {
             currentTime[0] = currentTime[0].plus(MINUTE);
         });
 
-        // Building the trading strategy
+        // 构建交易策略
         Strategy strategy = buildStrategy(series);
 
-        // Running the strategy
+        // 运行策略
         BarSeriesManager seriesManager = new BarSeriesManager(series);
         TradingRecord tradingRecord = seriesManager.run(strategy);
 

@@ -17,7 +17,7 @@ import org.ta4j.core.indicators.elliott.ScenarioType;
 import org.ta4j.core.rules.AbstractRule;
 
 /**
- * Checks that the base scenario is an impulse phase within the allowed set.
+ * 检查基础场景是否为允许范围内的冲动阶段。
  *
  * @since 0.22.2
  */
@@ -27,10 +27,10 @@ public class ElliottImpulsePhaseRule extends AbstractRule {
     private final Set<ElliottPhase> allowedPhases;
 
     /**
-     * Creates a rule that matches impulse scenarios in the supplied phases.
+     * 创建一个规则，以匹配所提供的阶段中的冲动场景。
      *
-     * @param scenarioIndicator indicator supplying scenario sets
-     * @param phases            impulse phases to accept
+     * @param scenarioIndicator 提供情景集合的指标
+     * @param phases            可接受的脉冲阶段
      * @since 0.22.2
      */
     public ElliottImpulsePhaseRule(final Indicator<ElliottScenarioSet> scenarioIndicator,

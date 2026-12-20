@@ -6,7 +6,7 @@ package org.ta4j.core.indicators.ichimoku;
 import org.ta4j.core.BarSeries;
 
 /**
- * Ichimoku clouds: Kijun-sen (Base line) indicator.
+ * 伊吉莫克云：基分线指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:ichimoku_cloud">
@@ -15,19 +15,19 @@ import org.ta4j.core.BarSeries;
 public class IchimokuKijunSenIndicator extends IchimokuLineIndicator {
 
     /**
-     * Constructor with {@code barCount} = 26.
+     * 构造方法，{@code barCount} = 26。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public IchimokuKijunSenIndicator(BarSeries series) {
         super(series, 26);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame (usually 26)
+     * @param series   K 线序列
+     * @param barCount 时间周期（通常为 26）
      */
     public IchimokuKijunSenIndicator(BarSeries series, int barCount) {
         super(series, barCount);

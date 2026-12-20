@@ -31,17 +31,17 @@ import org.ta4j.core.num.Num;
 import ta4jexamples.datasources.CsvFileBarSeriesDataSource;
 
 /**
- * This class builds a graphical chart showing values from indicators.
+ * 此类会生成一个图形图表，显示来自指标的数值。
  */
 public class IndicatorsToChart {
 
     /**
-     * Builds a JFreeChart time series from a Ta4j bar series and an indicator.
+     * 从 Ta4j K 线序列和指标中构建 JFreeChart 时间序列。
      *
-     * @param barSeries the ta4j bar series
-     * @param indicator the indicator
-     * @param name      the name of the chart time series
-     * @return the JFreeChart time series
+     * @param barSeries ta4jK 线序列
+     * @param indicator 指标
+     * @param name      图表时间序列的名称。
+     * @return JFreeChart 时间序列
      */
     private static TimeSeries buildChartBarSeries(BarSeries barSeries, Indicator<Num> indicator, String name) {
         TimeSeries chartTimeSeries = new TimeSeries(name);
@@ -53,18 +53,17 @@ public class IndicatorsToChart {
     }
 
     /**
-     * Displays a chart in a frame. The frame is configured to avoid stealing focus
-     * when launched from tests or scripts.
+     * 在框架中显示图表。该框架被配置为在从测试或脚本中启动时避免焦点被窃取。
      *
-     * @param chart the chart to be displayed
+     * @param chart 要显示的图表
      */
     private static void displayChart(JFreeChart chart) {
-        // Chart panel
+        // 图表面板
         ChartPanel panel = new ChartPanel(chart);
         panel.setFillZoomRectangle(true);
         panel.setMouseWheelEnabled(true);
         panel.setPreferredSize(new Dimension(500, 270));
-        // Application frame
+        // 应用框架
         ApplicationFrame frame = new ApplicationFrame("Ta4j example - Indicators to chart");
         frame.setContentPane(panel);
         frame.pack();
@@ -78,25 +77,25 @@ public class IndicatorsToChart {
     public static void main(String[] args) {
 
         /*
-         * Getting bar series
+         * 获取 K 线序列
          */
         BarSeries series = CsvFileBarSeriesDataSource.loadSeriesFromFile();
 
         /*
-         * Creating indicators
+         * 创建指标
          */
-        // Close price
+        // 收盘价
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
         EMAIndicator avg14 = new EMAIndicator(closePrice, 14);
         StandardDeviationIndicator sd14 = new StandardDeviationIndicator(closePrice, 14);
 
-        // Bollinger bands
+        // 布林带
         BollingerBandsMiddleIndicator middleBBand = new BollingerBandsMiddleIndicator(avg14);
         BollingerBandsLowerIndicator lowBBand = new BollingerBandsLowerIndicator(middleBBand, sd14);
         BollingerBandsUpperIndicator upBBand = new BollingerBandsUpperIndicator(middleBBand, sd14);
 
         /*
-         * Building chart dataset
+         * 构建图表数据集
          */
         TimeSeriesCollection dataset = new TimeSeriesCollection();
         dataset.addSeries(buildChartBarSeries(series, closePrice, "Apple Inc. (AAPL) - NASDAQ GS"));
@@ -104,22 +103,22 @@ public class IndicatorsToChart {
         dataset.addSeries(buildChartBarSeries(series, upBBand, "High Bollinger Band"));
 
         /*
-         * Creating the chart
+         * 创建图表
          */
-        JFreeChart chart = ChartFactory.createTimeSeriesChart("Apple Inc. 2013 Close Prices", // title
-                "Date", // x-axis label
-                "Price Per Unit", // y-axis label
-                dataset, // data
-                true, // create legend?
-                true, // generate tooltips?
-                false // generate URLs?
+        JFreeChart chart = ChartFactory.createTimeSeriesChart("Apple Inc. 2013 Close Prices", // 标题
+                "Date", // x 轴标签
+                "Price Per Unit", // y 轴标签
+                dataset, // 数据
+                true, // 创建图例？
+                true, // 生成工具提示？
+                false // 生成 URL？
         );
         XYPlot plot = (XYPlot) chart.getPlot();
         DateAxis axis = (DateAxis) plot.getDomainAxis();
         axis.setDateFormatOverride(new SimpleDateFormat("yyyy-MM-dd"));
 
         /*
-         * Displaying the chart
+         * 显示图表
          */
         displayChart(chart);
     }

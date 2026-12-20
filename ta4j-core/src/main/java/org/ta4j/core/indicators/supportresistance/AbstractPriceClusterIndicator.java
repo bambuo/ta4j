@@ -19,11 +19,10 @@ import org.ta4j.core.indicators.helpers.ConstantIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Base class for price cluster support and resistance indicators.
+ * 价格簇支撑和阻力指标的基础类。
  *
  * <p>
- * Concrete implementations provide the tie-breaking behaviour for equally
- * popular clusters.
+ * 具体实现为同样受欢迎的集群提供了解绑行为。
  *
  * @since 0.22.3
  */
@@ -38,12 +37,11 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     private transient int lastPrunedCacheBeginIndex;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator the price source to cluster
-     * @param lookbackCount  the number of bars to evaluate (non-positive for the
-     *                       full history)
-     * @param tolerance      the absolute tolerance for bucket membership
+     * @param priceIndicator 价格来源聚类
+     * @param lookbackCount  需要评估的 K 线数量（对于整个历史记录，该数值为非正数）
+     * @param tolerance      桶成员资格的绝对容忍度
      * @since 0.22.3
      */
     protected AbstractPriceClusterIndicator(Indicator<Num> priceIndicator, int lookbackCount, Num tolerance) {
@@ -51,14 +49,12 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Constructor supporting a custom weight indicator.
+     * 支持自定义权重指标的构造方法。
      *
-     * @param priceIndicator  the price source to cluster
-     * @param weightIndicator optional weight indicator (defaults to unit weights
-     *                        when {@code null})
-     * @param lookbackCount   the number of bars to evaluate (non-positive for the
-     *                        full history)
-     * @param tolerance       the absolute tolerance for bucket membership
+     * @param priceIndicator  价格来源聚类
+     * @param weightIndicator 可选权重指标（在 {@code null} 情况下默认为单位权重）
+     * @param lookbackCount   需要评估的 K 线数量（对于整个历史记录，该数值为非正数）
+     * @param tolerance       桶成员资格的绝对容忍度
      * @since 0.22.3
      */
     protected AbstractPriceClusterIndicator(Indicator<Num> priceIndicator, Indicator<Num> weightIndicator,
@@ -67,15 +63,13 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Constructor supporting separate source and derived weight indicators.
+     * 支持使用独立的来源指标和衍生权重指标。
      *
-     * @param priceIndicator        the price source to cluster
-     * @param weightIndicator       indicator used for weighting calculations
-     * @param weightIndicatorSource logical weight indicator to expose for
-     *                              serialization
-     * @param lookbackCount         the number of bars to evaluate (non-positive for
-     *                              the full history)
-     * @param tolerance             the absolute tolerance for bucket membership
+     * @param priceIndicator        价格来源聚类
+     * @param weightIndicator       用于权重计算的指标
+     * @param weightIndicatorSource 用于序列化的逻辑权重指标
+     * @param lookbackCount         需要评估的 K 线数量（对于整个历史记录，该数值为非正数）
+     * @param tolerance             桶成员资格的绝对容忍度
      * @since 0.22.3
      */
     protected AbstractPriceClusterIndicator(Indicator<Num> priceIndicator, Indicator<Num> weightIndicator,
@@ -126,12 +120,11 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series        the bar series backing the indicator
-     * @param lookbackCount the number of bars to evaluate (non-positive for the
-     *                      full history)
-     * @param tolerance     the absolute tolerance for bucket membership
+     * @param series        支持该指标的 K 线序列
+     * @param lookbackCount 需要评估的 K 线数量（对于整个历史记录，该数值为非正数）
+     * @param tolerance     桶成员资格的绝对容忍度
      * @since 0.22.3
      */
     protected AbstractPriceClusterIndicator(BarSeries series, int lookbackCount, Num tolerance) {
@@ -139,7 +132,7 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Calculates the indicator value at the requested index.
+     * 在请求的索引处计算指标值。
      */
     @Override
     protected Num calculate(int index) {
@@ -168,10 +161,9 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Returns the unstable warmup covering source indicator warmup plus the
-     * configured look-back window.
+     * 返回包含源指标预热时间以及配置好的回溯窗口的不稳定预热时间。
      *
-     * @return number of unstable bars
+     * @return 不稳定 K 线的数量
      * @since 0.22.3
      */
     @Override
@@ -182,12 +174,10 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Returns the index of the most recent price that belongs to the dominant
-     * cluster at the requested bar.
+     * 返回在请求的 K 线中属于主导集群的最新价格的索引。
      *
-     * @param index the bar index
-     * @return the most recent cluster member index or {@code -1} when no cluster is
-     *         available
+     * @param index K 线索引
+     * @return 当没有集群可用时，使用最新的集群成员索引或 {@code -1}
      * @since 0.22.3
      */
     public int getClusterIndex(int index) {
@@ -196,7 +186,7 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Computes start index.
+     * 计算起始索引
      */
     private int computeStartIndex(int index, BarSeries series) {
         if (lookbackCount <= 0) {
@@ -207,7 +197,7 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Builds clusters.
+     * 构建集群
      */
     private List<PriceCluster> buildClusters(int startIndex, int endIndex) {
         List<PriceCluster> clusters = new ArrayList<>();
@@ -235,7 +225,7 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Selects best cluster.
+     * 选择最佳集群。
      */
     private PriceCluster selectBestCluster(List<PriceCluster> clusters) {
         PriceCluster best = null;
@@ -273,10 +263,9 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Indicates whether tied clusters should favour the lower price.
+     * 表明是否应将价格较低的集群优先考虑。
      *
-     * @return {@code true} to prefer lower prices, {@code false} to prefer higher
-     *         prices
+     * @return {@code true} 偏好较低的价格，{@code false} 偏好较高的价格
      * @since 0.22.3
      */
     protected abstract boolean preferLowerPriceOnTie();
@@ -289,7 +278,7 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
         private int lastIndex;
 
         /**
-         * Implements price cluster.
+         * 实现价格聚类功能。
          */
         private PriceCluster(Num value, Num weight, int index) {
             this.weightedSum = value.multipliedBy(weight);
@@ -300,7 +289,7 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
         }
 
         /**
-         * Implements try include.
+         * 实现尝试包括。
          */
         private boolean tryInclude(Num value, Num weight, int index, Num tolerance) {
             if (value.minus(representativePrice).abs().isLessThanOrEqual(tolerance)) {
@@ -315,28 +304,28 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
         }
 
         /**
-         * Returns the total weight.
+         * 返回总权重。
          */
         private Num getTotalWeight() {
             return totalWeight;
         }
 
         /**
-         * Returns the count.
+         * 返回计数。
          */
         private int getCount() {
             return count;
         }
 
         /**
-         * Returns the representative price.
+         * 返回代表价格。
          */
         private Num getRepresentativePrice() {
             return representativePrice;
         }
 
         /**
-         * Returns the last index.
+         * 返回最后一个索引。
          */
         private int getLastIndex() {
             return lastIndex;
@@ -344,7 +333,7 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Implements weight indicator.
+     * 实施权重指标。
      */
     private Indicator<Num> weightIndicator() {
         if (weightIndicator == null) {
@@ -354,7 +343,7 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Implements cluster index cache.
+     * 实现聚类索引缓存。
      */
     private Map<Integer, Integer> clusterIndexCache() {
         if (clusterIndexCache == null) {
@@ -364,7 +353,7 @@ public abstract class AbstractPriceClusterIndicator extends CachedIndicator<Num>
     }
 
     /**
-     * Prunes cluster index cache.
+     * 修剪集群索引缓存。
      */
     private void pruneClusterIndexCache(BarSeries series) {
         int beginIndex = series.getBeginIndex();

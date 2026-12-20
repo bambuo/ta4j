@@ -15,7 +15,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Tests for {@link UltimateOscillatorIndicator}.
+ * {@link UltimateOscillatorIndicator} 的测试。
  */
 public class UltimateOscillatorIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> {
 
@@ -25,7 +25,7 @@ public class UltimateOscillatorIndicatorTest extends AbstractIndicatorTest<BarSe
 
     @Test
     public void matchesPublishedReferenceValues() {
-        // Reference checkpoints from:
+        // 参考点来自：
         // https://github.com/DaveSkender/Stock.Indicators/blob/main/tests/indicators/s-z/Ultimate/Ultimate.Tests.cs
         BarSeries series = publishedReferenceSeries();
         UltimateOscillatorIndicator indicator = new UltimateOscillatorIndicator(series, 7, 14, 28);

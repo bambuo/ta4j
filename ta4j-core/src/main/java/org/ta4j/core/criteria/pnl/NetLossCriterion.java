@@ -7,7 +7,7 @@ import org.ta4j.core.Position;
 import org.ta4j.core.num.Num;
 
 /**
- * Net loss criterion.
+ * 净损失分析指标
  */
 public class NetLossCriterion extends AbstractPnlCriterion {
 

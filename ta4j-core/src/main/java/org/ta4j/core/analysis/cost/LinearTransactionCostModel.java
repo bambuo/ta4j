@@ -9,20 +9,19 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * With this cost model, the trading costs for opening or closing a position
- * accrue linearly.
+ * 在这种成本模式下，开仓或平仓的交易成本呈线性增长。
  */
 public class LinearTransactionCostModel implements CostModel {
 
-    /** The slope of the linear model (fee per position). */
+    /** 线性模型的斜率（每持仓的费用）。 */
     private final double feePerPosition;
 
     /**
-     * Constructor with {@code feePerPosition * x}.
+     * {@code feePerPosition * x} 的构造者。
      *
-     * @param feePerPosition the feePerPosition coefficient (e.g. 0.005 for 0.5% per
-     *                       {@link Trade trade})
-     * @throws IllegalArgumentException if {@code feePerPosition} is not finite
+     * @param feePerPosition feePerPosition 系数（例如，0.005 表示每 {@link Trade trade} 的
+     *                       0.5%）
+     * @throws IllegalArgumentException 如果 {@code feePerPosition} 不是有限的
      */
     public LinearTransactionCostModel(double feePerPosition) {
         this(new Fee(feePerPosition));
@@ -42,10 +41,9 @@ public class LinearTransactionCostModel implements CostModel {
     }
 
     /**
-     * @param position     the position
-     * @param currentIndex current bar index (irrelevant for the
-     *                     LinearTransactionCostModel)
-     * @return the trading cost of the single {@code position}
+     * @param position     持仓
+     * @param currentIndex 当前 K 线索引（对 LinearTransactionCostModel 无关）
+     * @return 单个 {@code position} 的交易成本
      */
     @Override
     public Num calculate(Position position, int currentIndex) {
@@ -57,7 +55,7 @@ public class LinearTransactionCostModel implements CostModel {
         Num totalPositionCost = NaN.NaN;
         Trade entryTrade = position.getEntry();
         if (entryTrade != null) {
-            // transaction costs of the entry trade
+            // 开仓交易的交易成本
             totalPositionCost = entryTrade.getCost();
             if (position.getExit() != null) {
                 totalPositionCost = totalPositionCost.plus(position.getExit().getCost());

@@ -41,15 +41,14 @@ public class HeikinAshiBarAggregatorTest extends AbstractIndicatorTest<BarSeries
         var haBars = unit.aggregate(ohlcBars);
         assertEquals(2, haBars.size());
 
-        // First HA bar should be identical to the original bar, since no previous HA
-        // data
+        // 第一个高波动 K 线应该与原始 K 线相同，因为之前没有高波动数据。
         var firstHA = haBars.getFirst();
         assertEquals(bar1.getOpenPrice(), firstHA.getOpenPrice());
         assertEquals(bar1.getHighPrice(), firstHA.getHighPrice());
         assertEquals(bar1.getLowPrice(), firstHA.getLowPrice());
         assertEquals(bar1.getClosePrice(), firstHA.getClosePrice());
 
-        // Second HA bar uses first bar’s HA open/close in the formula
+        // 第二个 HAK 线在公式中使用了第一个 HAK 线的开盘价/收盘价
         var secondHA = haBars.get(1);
         var haClose2Expected = bar2.getOpenPrice()
                 .plus(bar2.getHighPrice())

@@ -12,12 +12,11 @@ import org.ta4j.core.indicators.helpers.VolumeIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Provides relative volume measurements to support Wyckoff event detection.
+ * 提供相对成交量数据，以支持 Wyckoff 事件检测。
  *
  * <p>
- * This is a lower-level building block used by {@link WyckoffPhaseIndicator}
- * and the higher-level entry points {@link WyckoffCycleFacade} and
- * {@link WyckoffCycleAnalysisRunner}.
+ * 这是由 {@link WyckoffPhaseIndicator} 以及更高级别的进入点 {@link WyckoffCycleFacade} 和
+ * {@link WyckoffCycleAnalysisRunner} 所使用的较低级别的构建模块。
  *
  * @since 0.22.3
  */
@@ -30,13 +29,13 @@ public final class WyckoffVolumeProfile {
     private final Num dryUpThreshold;
 
     /**
-     * Creates a profile that compares short and long volume averages.
+     * 创建一份对比短期和长期成交量平均值的报告。
      *
-     * @param series          bar series to analyse
-     * @param shortWindow     size of the fast moving average window
-     * @param longWindow      size of the slow moving average window
-     * @param climaxThreshold ratio above which volume is treated as a climax
-     * @param dryUpThreshold  ratio below which volume is treated as drying up
+     * @param series          要分析的 K 线序列
+     * @param shortWindow     快速移动平均窗口的大小
+     * @param longWindow      慢速移动平均窗口的大小
+     * @param climaxThreshold 超过该比例的数据量被视为高潮期
+     * @param dryUpThreshold  将低于此比例的成交量视为正在减少
      * @since 0.22.3
      */
     public WyckoffVolumeProfile(BarSeries series, int shortWindow, int longWindow, Num climaxThreshold,
@@ -58,10 +57,10 @@ public final class WyckoffVolumeProfile {
     }
 
     /**
-     * Returns a snapshot of the relative volume state.
+     * 返回相对成交量状态的快照。
      *
-     * @param index the bar index
-     * @return snapshot capturing the current relative volume conditions
+     * @param index K 线索引
+     * @return 捕捉当前相对成交量状况的快照。
      * @since 0.22.3
      */
     public VolumeSnapshot snapshot(int index) {
@@ -81,18 +80,18 @@ public final class WyckoffVolumeProfile {
     }
 
     /**
-     * Immutable view of the current volume regime.
+     * 当前成交量模式的不可变视图。
      *
-     * @param volume         raw volume at {@code index}
-     * @param relativeVolume ratio of short to long averages
-     * @param climax         whether the ratio indicates a volume climax
-     * @param dryUp          whether the ratio indicates volume dry-up
+     * @param volume         {@code index} 处的原始成交量
+     * @param relativeVolume 短期均值与长期均值之比
+     * @param climax         判断该比率是否表明成交量达到顶峰。
+     * @param dryUp          比率是否表示成交量减少
      * @since 0.22.3
      */
     public record VolumeSnapshot(Num volume, Num relativeVolume, boolean climax, boolean dryUp) {
 
         /**
-         * Implements empty.
+         * 实现为空。
          */
         private static VolumeSnapshot empty() {
             return new VolumeSnapshot(NaN, NaN, false, false);

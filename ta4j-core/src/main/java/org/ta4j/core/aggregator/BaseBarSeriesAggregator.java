@@ -11,17 +11,16 @@ import org.ta4j.core.BaseBarSeries;
 import org.ta4j.core.BaseBarSeriesBuilder;
 
 /**
- * Aggregates a {@link BaseBarSeries} into another one using a
- * {@link BarAggregator}.
+ * 将 {@link BaseBarSeries} 与另一个 {@link BarAggregator} 进行合并。
  */
 public class BaseBarSeriesAggregator implements BarSeriesAggregator {
 
     private final BarAggregator barAggregator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barAggregator the {@link BarAggregator}
+     * @param barAggregator {@link BarAggregator}
      */
     public BaseBarSeriesAggregator(BarAggregator barAggregator) {
         this.barAggregator = barAggregator;

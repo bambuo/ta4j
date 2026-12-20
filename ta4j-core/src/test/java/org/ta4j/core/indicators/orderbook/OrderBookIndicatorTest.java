@@ -117,7 +117,7 @@ class OrderBookIndicatorTest {
         ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
         AtomicReference<Runnable> eviction = new AtomicReference<>();
         ConcurrentBarSeries series = ConstrainedSeriesSupport.seriesWithReadWriteLock(series(1), lock, index -> {
-            // A feed may evict between separate reads, but not inside a read lease.
+            // 一个源可能在不同的读取之间切换，但在一个读取租约内不能进行切换。
             if (lock.getReadHoldCount() == 0 && eviction.get() != null) {
                 eviction.getAndSet(null).run();
             }
@@ -341,7 +341,7 @@ class OrderBookIndicatorTest {
                 }
             });
             assertTrue(readerHoldsSeries.await(5, TimeUnit.SECONDS));
-            // A queued writer makes new series readers wait, like a bar feed.
+            // 一个排队写入器使得新的系列读取器等待，就像一根 K 线数据线一样。
             Future<?> writer = threads.submit(() -> series.withWriteLock(() -> {
             }));
             awaitQueued(seriesLock, 1);

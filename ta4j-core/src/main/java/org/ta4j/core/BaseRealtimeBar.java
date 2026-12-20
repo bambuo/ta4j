@@ -15,8 +15,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * {@link Bar} implementation that tracks realtime side and liquidity
- * breakdowns.
+ * {@link Bar} 实现，用于跟踪实时侧和流动性分解。
  *
  * @since 0.22.2
  */
@@ -43,36 +42,33 @@ public class BaseRealtimeBar extends BaseBar implements RealtimeBar {
     private boolean hasLiquidityData;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param timePeriod   the time period (optional if beginTime and endTime is
-     *                     given)
-     * @param beginTime    the begin time of the bar period (in UTC) (optional if
-     *                     endTime is given)
-     * @param endTime      the end time of the bar period (in UTC) (optional if
-     *                     beginTime is given)
-     * @param openPrice    the open price of the bar period
-     * @param highPrice    the highest price of the bar period
-     * @param lowPrice     the lowest price of the bar period
-     * @param closePrice   the close price of the bar period
-     * @param volume       the total traded volume of the bar period
-     * @param amount       the total traded amount of the bar period
-     * @param trades       the number of trades of the bar period
-     * @param buyVolume    buy-side volume
-     * @param sellVolume   sell-side volume
-     * @param buyAmount    buy-side amount
-     * @param sellAmount   sell-side amount
-     * @param buyTrades    buy-side trades
-     * @param sellTrades   sell-side trades
-     * @param makerVolume  maker-side volume
-     * @param takerVolume  taker-side volume
-     * @param makerAmount  maker-side amount
-     * @param takerAmount  taker-side amount
-     * @param makerTrades  maker-side trades
-     * @param takerTrades  taker-side trades
-     * @param hasSideData  {@code true} if side data was provided
-     * @param hasLiquidity {@code true} if liquidity data was provided
-     * @param numFactory   the number factory backing this bar
+     * @param timePeriod   时间区间（如果给定了 beginTime 和 endTime 则可选）
+     * @param beginTime    K 线周期的开始时间（以 UTC 表示）（如果指定了 endTime，则此为可选字段）
+     * @param endTime      K 线周期结束时间（以 UTC 表示）（如果指定了 beginTime，则此项为可选）
+     * @param openPrice    该周期的开盘价
+     * @param highPrice    该 K 线周期的最高价
+     * @param lowPrice     该 K 线周期的最低价
+     * @param closePrice   该周期的收盘价
+     * @param volume       该周期的总成交量
+     * @param amount       该 K 线期间的总交易金额。
+     * @param trades       该周期的成交笔数
+     * @param buyVolume    买入方成交量
+     * @param sellVolume   卖方成交量
+     * @param buyAmount    买入方金额
+     * @param sellAmount   卖方数量
+     * @param buyTrades    买入方交易
+     * @param sellTrades   卖方交易
+     * @param makerVolume  做市商侧成交量
+     * @param takerVolume  投机者侧成交量
+     * @param makerAmount  做市商侧金额
+     * @param takerAmount  投机者侧金额
+     * @param makerTrades  做市商侧的交易
+     * @param takerTrades  吞币方交易
+     * @param hasSideData  {@code true} 如果提供了侧面数据
+     * @param hasLiquidity {@code true}：如果提供了流动性数据
+     * @param numFactory   支持此 K 线的数值生成器。
      *
      * @since 0.22.2
      */
@@ -175,15 +171,11 @@ public class BaseRealtimeBar extends BaseBar implements RealtimeBar {
      * {@inheritDoc}
      *
      * <p>
-     * Called directly on a bar retained by {@link ConcurrentBarSeries} instances,
-     * this waits for each series' write lock before any field changes and publishes
-     * the complete trade, side and liquidity breakdowns included, before releasing
-     * the locks. Readers of those series therefore never see a partial trade or the
-     * new values under the previous history revision. Calls made through a series,
-     * inside a write lease or from another bar mutation take no locks of their own,
-     * and series that start retaining the bar afterwards or that retain a companion
-     * bar are published after the locks are released, as described for
-     * {@link BaseBar#addPrice(Num)}.
+     * 直接调用了由 {@link ConcurrentBarSeries} 实例保留的 K 线，该 K
+     * 线在任意字段发生变化之前，都会等待每个序列的写锁，并在发布包含侧边和流动性分析的完整交易记录后，释放锁。
+     * 因此，阅读这些系列内容的读者永远不会看到部分交易或历史修订后的新数据。 通过一系列交易、在写租协议中进行的交易，或者由另一根 K
+     * 线突变引发的交易，本身并不持有任何锁仓。而那些在之后开始保留该 K 线的交易，或者保留了另一根 K 线的交易，在锁仓释放后才会被公布，正如
+     * {@link BaseBar#addPrice(Num)} 中所描述的那样。
      */
     @Override
     public void addTrade(final Num tradeVolume, final Num tradePrice, final Side side, final Liquidity liquidity) {

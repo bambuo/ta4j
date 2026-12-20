@@ -2,18 +2,16 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Causal Log-Periodic Power Law (LPPL) fitting and normalized one-step
- * prediction residual indicators. Start with
- * {@link org.ta4j.core.indicators.lppl.LPPLResidualIndicator} for numeric
- * composition and reuse its backing
- * {@link org.ta4j.core.indicators.lppl.LPPLFitIndicator} when diagnostics are
- * also required.
+ * 因果逻辑周期幂律（LPPL）拟合及标准化的一步预测残差指标。以
+ * {@link org.ta4j.core.indicators.lppl.LPPLResidualIndicator}
+ * 为数值构成基础，在需要诊断时复用其基础 {@link org.ta4j.core.indicators.lppl.LPPLFitIndicator}。
  *
  * <p>
- * For multi-window bubble detection, build one
- * {@link org.ta4j.core.indicators.lppl.LPPLSConfidenceScanIndicator} and read
- * it through {@link org.ta4j.core.indicators.lppl.LPPLSConfidenceIndicator} and
- * {@link org.ta4j.core.indicators.lppl.LPPLSCriticalTimeProximityIndicator}.
+ * 对于多窗口气泡检测，构建一个
+ * {@link org.ta4j.core.indicators.lppl.LPPLSConfidenceScanIndicator}，并通过
+ * {@link org.ta4j.core.indicators.lppl.LPPLSConfidenceIndicator} 和
+ * {@link org.ta4j.core.indicators.lppl.LPPLSCriticalTimeProximityIndicator}
+ * 进行读取。
  *
  * @since 0.23.1
  */

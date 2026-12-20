@@ -55,8 +55,7 @@ public class ChangePointProbabilityIndicatorTest {
     }
 
     /**
-     * Random-walk closes whose per-bar volatility jumps from 1% to 4% at
-     * {@code stepIndex}.
+     * 在 {@code stepIndex} 时刻，随机游走交易的每根 K 线的波动率从 1%跃升至 4%。
      */
     private static BarSeries volatilityStepSeries(int count, int stepIndex) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance()).build();
@@ -113,7 +112,7 @@ public class ChangePointProbabilityIndicatorTest {
             afterShift = Math.max(afterShift, probability.getValue(i).doubleValue());
         }
         assertThat(afterShift).isGreaterThan(0.9);
-        // Once the new regime is established, the recent-change probability fades.
+        // 一旦新体制建立起来，最近变化的几率就会降低。
         assertThat(probability.getValue(290).doubleValue()).isLessThan(0.5);
     }
 
@@ -160,7 +159,7 @@ public class ChangePointProbabilityIndicatorTest {
             bounded.barBuilder().closePrice(close).add();
             Num expected = onFull.getValue(i);
             assertSameValue(i, expected, onGrowing.getValue(i));
-            // A bounded series that is read on every bar carries the filter forward.
+            // 在每根 K 线上都能读取到的有界序列会传递过滤器效果。
             assertSameValue(i, expected, onBounded.getValue(i));
         }
     }
@@ -197,8 +196,7 @@ public class ChangePointProbabilityIndicatorTest {
     }
 
     /**
-     * Close prices {@code 100 + observation}, so observations can be edited in
-     * place.
+     * 收盘价 {@code 100 + observation}，因此可以就地编辑观测值。
      */
     private static BarSeries closesOf(double[] observations) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance()).build();
@@ -208,7 +206,7 @@ public class ChangePointProbabilityIndicatorTest {
         return series;
     }
 
-    /** Close prices that report a fixed warm-up and record every index read. */
+    /** 则关闭价格必须报告固定的预热期，并记录每个索引的读数。 */
     private static final class WarmUpClose extends ClosePriceIndicator {
 
         private final int unstableBars;
@@ -253,8 +251,7 @@ public class ChangePointProbabilityIndicatorTest {
             probability.getValue(i);
         }
 
-        // Bar 300 lies between the checkpoints at 256 and 512 and was consumed by
-        // both the cursor and the checkpoint at 512.
+        // Bar 300 位于 256 和 512 这两个检查点之间，被 512 的检查点以及光标消耗掉了。
         series.getBar(300).addPrice(series.numFactory().numOf(130));
         series.barBuilder().closePrice(100.5).add();
 
@@ -460,7 +457,7 @@ public class ChangePointProbabilityIndicatorTest {
         assertSameValue(399, fresh.getValue(399), probability.getValue(399));
     }
 
-    /** The {@code dependency} closes, indexed on {@code series}. */
+    /** {@code dependency} 结束，索引在 {@code series} 上。 */
     private static Indicator<Num> closesIndexedOn(BarSeries series, BarSeries dependency) {
         ClosePriceIndicator closes = new ClosePriceIndicator(dependency);
         return new CachedIndicator<>(series, closes) {
@@ -476,7 +473,7 @@ public class ChangePointProbabilityIndicatorTest {
         };
     }
 
-    /** A bar whose close changes without publishing the mutation. */
+    /** 一种收盘价发生变化，但未发布突变信息的 K 线。 */
     private static final class SilentCloseBar extends BaseBar {
 
         private static final long serialVersionUID = 1L;
@@ -495,7 +492,7 @@ public class ChangePointProbabilityIndicatorTest {
         }
     }
 
-    /** A stochastic of {@code dependency} closes, indexed on {@code series}. */
+    /** {@code dependency} 的随机指标结束，以 {@code series} 为索引 */
     private static Indicator<Num> stochasticOf(BarSeries series, BarSeries dependency) {
         StochasticIndicator stochastic = new StochasticIndicator(new ClosePriceIndicator(dependency), 2);
         return new CachedIndicator<>(series, stochastic) {

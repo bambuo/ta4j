@@ -92,7 +92,7 @@ public class NumberOfBreakEvenPositionsCriterionTest extends AbstractCriterionTe
         record.operate(Trade.sellAt(6, series, numFactory.one()));
         record.operate(Trade.buyAt(7, series, numFactory.one()));
         record.operate(Trade.sellAt(9, series, numFactory.one()));
-        // Only the flat positions entered at 3 and 5 belong to the closed population.
+        // 只有在第 3 和第 5 个持仓进入的平位属于已关闭的类别。
         assertNumEquals(2, getCriterion().calculate(series, record));
     }
 

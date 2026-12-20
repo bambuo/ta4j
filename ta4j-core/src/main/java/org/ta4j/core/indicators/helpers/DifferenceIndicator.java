@@ -10,8 +10,7 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Calculates the difference between the current and the previous value of an
- * indicator.
+ * 计算当前指标值与之前指标值之间的差值。
  *
  * <pre>
  * Difference = currentValue - previousValue
@@ -24,9 +23,9 @@ public class DifferenceIndicator extends CachedIndicator<Num> {
     private final Indicator<Num> indicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator to calculate the difference for
+     * @param indicator 用于计算差异的指标
      * @since 0.20
      */
     public DifferenceIndicator(Indicator<Num> indicator) {
@@ -35,25 +34,23 @@ public class DifferenceIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the difference between the current value and the previous value of
-     * the indicator.
+     * 计算当前值与指标之前的值之间的差值。
      *
-     * @param index the index of the current bar
-     * @return the difference between the current and previous values, or NaN if
-     *         index is within the unstable bar period
+     * @param index 当前 K 线索引
+     * @return 当前值与之前的值之间的差值，如果索引处于不稳定区间，则使用 NaN
      */
     @Override
     protected Num calculate(int index) {
         if (index - getBarSeries().getBeginIndex() < getCountOfUnstableBars()) {
             return NaN;
         }
-        // Get the value of the previous bar
+        // 获取前一根 K 线的数值
         Num previousValue = indicator.getValue(index - 1);
 
-        // Get the value of the current bar
+        // 获取当前 K 线的数值
         Num currentValue = indicator.getValue(index);
 
-        // Calculate the difference between the values
+        // 计算数值之间的差值
         return currentValue.minus(previousValue);
     }
 

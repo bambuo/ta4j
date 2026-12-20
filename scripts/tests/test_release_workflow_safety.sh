@@ -492,8 +492,7 @@ def dependencies(block):
 
 def enabled(block, states, inputs=None):
     expression = field(block, "if").removeprefix("${{").removesuffix("}}").strip() or "True"
-    # GitHub supplies success() implicitly unless the job condition explicitly
-    # uses a status function. Exercise that skipped/failed dependency boundary.
+    # GitHub除非作业条件明确使用了状态函数，否则会隐式调用success()。该练习涉及跳过/未通过依赖边界的情况。
     if not re.search(r"\b(always|success|failure|cancelled)\(\)", expression):
         if any(states.get(name, {}).get("result") != "success" for name in dependencies(block)):
             return False
@@ -524,9 +523,8 @@ for name, block in assessment.items():
 assert field(assessment["luna"], "continue-on-error") == "true", "shadow infrastructure failure must stay advisory"
 assert field(assessment["codex"], "continue-on-error") != "true", "authoritative provider failure must not be hidden"
 
-# Executable controllers must come from the pinned called workflow itself.
-# A caller-supplied candidate can be inspected, but cannot select controller code
-# in a job with an API credential or shared Actions artifact/cache scope.
+# 可执行控制器必须来自称为工作流的固定部分。
+# 可以检查 caller-supplied 提供的候选者，但使用 API 凭据或共享的 Actions 工件/缓存范围时，无法选择控制器代码。
 framework_checkouts = candidate_checkouts = 0
 for name, block in assessment.items():
     steps = re.split(r"(?=^      - name:)", block, flags=re.MULTILINE)
@@ -537,8 +535,7 @@ for name, block in assessment.items():
     assert 'exit 1' in identity_guard
     assert 'id: framework' in identity_guard
     assert 'inputs.' not in identity_guard, 'native identity must not accept caller input'
-    # Execute the real guard: missing/malformed metadata must not produce even a
-    # partial checkout identity. A valid native identity is forwarded unchanged.
+    # 执行真正的保护机制：缺失/错误的元数据不得产生任何部分检查身份。有效的原生身份将保持不变地转发。
     script = textwrap.dedent(identity_guard.split('        run: |\n', 1)[1])
     cases = [('ta4j/ta4j', 'a' * 40, True), ('example/framework', 'b' * 40, True),
              ('', '', False), (None, None, False), ('ta4j/ta4j', '', False),
@@ -581,9 +578,8 @@ source = (root / 'reusable-release-assessment.yml').read_text()
 assert 'framework_repository:' not in source and 'framework_sha:' not in source
 
 
-# A successful producer can remain on attempt 1 while a failed consumer is
-# retried on attempt 2. Evaluate the actual YAML artifact expressions with those
-# distinct contexts; the consumer must still select the producer's retained name.
+# 成功的生产者可以在第一次尝试时继续运行，而失败的消费者则会在第二次尝试时重新尝试。请评估实际的YAML工件表达式。
+# 不同的上下文；消费者仍然需要选择生产者保留的名称。
 def lookup(values, reference):
     result = values
     for part in reference.split('.'):
@@ -656,7 +652,7 @@ for workflow_jobs in (scheduler, assessment):
             container[parts[-1]] = ''
             assert not expression_value(condition, consumer), 'empty artifact name must never download every artifact'
             container[parts[-1]] = saved
-# Independent assessor producers may themselves be from different attempts.
+# 独立评估者可能来自不同的尝试。
 consumer['needs']['codex']['outputs']['artifact_name'] = 'assessment-codex-result-777-2'
 provider_steps = [step for step in re.split(r'(?=^      - name:)', assessment['policy'], flags=re.MULTILINE)
                   if 'uses: actions/download-artifact@' in step and re.search(r'needs\.(codex|luna)\.outputs\.artifact_name', step)]

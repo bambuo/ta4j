@@ -10,19 +10,17 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Close Location Value (CLV) indicator.
+ * 关闭位置值（CLV）指标。
  *
  * <p>
- * {@code CLV = ((close - low) - (high - close)) / (high - low)}, from
- * {@code -1} (close at the low) to {@code 1} (close at the high). A bar without
- * range ({@code high == low}) returns {@code 0}: its close sits neither above
- * nor below the midpoint, so the bar adds no money flow to
- * {@link org.ta4j.core.indicators.volume.AccumulationDistributionIndicator} and
- * {@link org.ta4j.core.indicators.volume.ChaikinMoneyFlowIndicator}, as in
- * TA-Lib's {@code AD}. Undefined or infinite prices return {@code NaN}, as does
- * a result that overflows or an intermediate or quotient the active
- * {@code MathContext} cannot represent (e.g. {@code UNLIMITED}, or
- * {@code RoundingMode.UNNECESSARY} where rounding would be needed).
+ * {@code CLV = ((close - low) - (high - close)) / (high - low)}，从
+ * {@code -1}（低开）到 {@code 1}（高开）。 一个没有区间的 K 线（{@code high == low}）会返回
+ * {@code 0}：其收盘价既不在中点以上，也不在中点以下，因此该 K 线不会为
+ * {@link org.ta4j.core.indicators.volume.AccumulationDistributionIndicator} 和
+ * {@link org.ta4j.core.indicators.volume.ChaikinMoneyFlowIndicator} 增加任何资金流量，就像
+ * TA-Lib 的 {@code AD} 模型所描述的那样。 未定义或无限的价格返回 {@code NaN}，同样适用于溢出结果、中间结果或无法由活跃
+ * {@code MathContext} 表示的商（例如： {@code UNLIMITED}，或者
+ * {@code RoundingMode.UNNECESSARY}，在需要四舍五入的情况下。
  *
  * @see <a href="http://www.investopedia.com/terms/c/close_location_value.asp">
  *      http://www.investopedia.com/terms/c/close_location_value.asp</a>
@@ -30,9 +28,9 @@ import org.ta4j.core.num.Num;
 public class CloseLocationValueIndicator extends CachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public CloseLocationValueIndicator(BarSeries series) {
         super(series);
@@ -45,8 +43,7 @@ public class CloseLocationValueIndicator extends CachedIndicator<Num> {
         final Num high = bar.getHighPrice();
         final Num close = bar.getClosePrice();
 
-        // Num.isFinite also catches raw Double NaN / infinity of DoubleNum, whose
-        // isNaN() is false
+        // 数字 isFinite 也捕获了原始的双精度数 NaN，而 DoubleNum 的无穷大值则被 isNaN()标记为错误
         if (!Num.isFinite(high) || !Num.isFinite(low) || !Num.isFinite(close)) {
             return NaN.NaN;
         }
@@ -61,9 +58,7 @@ public class CloseLocationValueIndicator extends CachedIndicator<Num> {
             final Num clv = ((close.minus(low)).minus(high.minus(close))).dividedBy(diffHighLow);
             return Num.isFinite(clv) ? clv : NaN.NaN;
         } catch (ArithmeticException unrepresentable) {
-            // the active MathContext cannot represent an intermediate or the result,
-            // e.g. a non-terminating quotient under UNLIMITED or a rounded difference
-            // under RoundingMode.UNNECESSARY
+            // 活跃的 MathContext 不能表示中间结果或最终结果，例如在 RoundingMode 下为无限循环小数或四舍五入的差值。
             return NaN.NaN;
         }
     }

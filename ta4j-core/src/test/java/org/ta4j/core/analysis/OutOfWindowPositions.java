@@ -19,21 +19,18 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Positions that never reach an analysis window, each priced by a holding-cost
- * model that fails when evaluated, so curves can prove they check the window
- * before pricing a position's carry.
+ * 那些从未达到分析窗口的持仓，每个都由持仓成本模型进行定价，但在评估时该模型会失效，因此曲线可以证明它们在定价持仓的持仓成本之前会先检查窗口。
  */
 final class OutOfWindowPositions {
 
-    /** Last logical index of {@link #series(NumFactory)}. */
+    /** {@link #series(NumFactory)} 的最后一个逻辑索引 */
     static final int SERIES_END_INDEX = 4;
 
     private OutOfWindowPositions() {
     }
 
     /**
-     * @return a series whose logical window is {@code [2, 4]} over raw bars
-     *         {@code [0, 4]}
+     * @return 一个逻辑窗口为 {@code [2, 4]}，基于 {@code [0, 4]} 的原始 K 线
      */
     static BarSeries series(NumFactory numFactory) {
         return ConstrainedSeriesSupport.offsetSeries("out-of-window", numFactory, 2, SERIES_END_INDEX, 0, 10d, 11d, 12d,
@@ -41,7 +38,7 @@ final class OutOfWindowPositions {
     }
 
     /**
-     * @return a record whose only position closed before the window begins
+     * @return 一份仅在前窗口开始之前就平仓的记录
      */
     static TradingRecord closedBeforeTheWindow(NumFactory numFactory) {
         BaseTradingRecord record = new BaseTradingRecord(TradeType.BUY, new ZeroCostModel(), failingHoldingCost());
@@ -51,8 +48,7 @@ final class OutOfWindowPositions {
     }
 
     /**
-     * @return a position closed before the window begins, marked through the window
-     *         end
+     * @return 在窗口开始之前平仓的持仓，通过窗口结束处标记
      */
     private static Position endsBeforeTheWindow(NumFactory numFactory) {
         return new Position(Trade.buyAt(0, numFactory.hundred(), numFactory.one()),
@@ -60,8 +56,7 @@ final class OutOfWindowPositions {
     }
 
     /**
-     * @return a position entering at the window end, marked through an earlier
-     *         final index
+     * @return 在窗口末尾开仓、盯市截止索引早于开仓索引的持仓
      */
     private static Position entersAfterTheFinalIndex(NumFactory numFactory) {
         return new Position(Trade.buyAt(SERIES_END_INDEX, numFactory.hundred(), numFactory.one()), new ZeroCostModel(),
@@ -69,7 +64,7 @@ final class OutOfWindowPositions {
     }
 
     /**
-     * @return a position entering after the captured series end
+     * @return 在已获取的序列末尾之后开仓的持仓
      */
     private static Position entersAfterTheSeriesEnd(NumFactory numFactory) {
         return new Position(Trade.buyAt(SERIES_END_INDEX + 1, numFactory.hundred(), numFactory.one()),
@@ -77,7 +72,7 @@ final class OutOfWindowPositions {
     }
 
     /**
-     * Runs {@code calculatePosition} for every out-of-window position.
+     * 每个窗口外的持仓都会运行 {@code calculatePosition}。
      */
     static void calculateAll(PerformanceIndicator curve) {
         NumFactory numFactory = curve.getBarSeries().numFactory();
@@ -87,7 +82,7 @@ final class OutOfWindowPositions {
     }
 
     /**
-     * @return a curve's values over its window
+     * @return 曲线在其窗口内的值
      */
     static List<Num> values(PerformanceIndicator curve) {
         return IntStream.rangeClosed(curve.getBeginIndex(), curve.getEndIndex()).mapToObj(curve::getValue).toList();

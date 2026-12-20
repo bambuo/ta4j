@@ -30,13 +30,13 @@ public class DayOfWeekRuleTest extends AbstractIndicatorTest<Object, Object> {
     public void isSatisfied() {
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
 
-        series.barBuilder().endTime(Instant.parse("2019-09-16T12:00:00Z")).add(); // Index=0, Mon
-        series.barBuilder().endTime(Instant.parse("2019-09-17T12:00:00Z")).add(); // 1, Tue
-        series.barBuilder().endTime(Instant.parse("2019-09-18T12:00:00Z")).add(); // 2, Wed
-        series.barBuilder().endTime(Instant.parse("2019-09-19T12:00:00Z")).add(); // 3, Thu
-        series.barBuilder().endTime(Instant.parse("2019-09-20T12:00:00Z")).add(); // 4, Fri
-        series.barBuilder().endTime(Instant.parse("2019-09-21T12:00:00Z")).add(); // 5, Sat
-        series.barBuilder().endTime(Instant.parse("2019-09-22T12:00:00Z")).add(); // 6, Sun
+        series.barBuilder().endTime(Instant.parse("2019-09-16T12:00:00Z")).add(); // 指数=0，周一
+        series.barBuilder().endTime(Instant.parse("2019-09-17T12:00:00Z")).add(); // 1, 星期二
+        series.barBuilder().endTime(Instant.parse("2019-09-18T12:00:00Z")).add(); // 2, 星期三
+        series.barBuilder().endTime(Instant.parse("2019-09-19T12:00:00Z")).add(); // 3, 星期四
+        series.barBuilder().endTime(Instant.parse("2019-09-20T12:00:00Z")).add(); // 4, 星期五
+        series.barBuilder().endTime(Instant.parse("2019-09-21T12:00:00Z")).add(); // 5, 星期六
+        series.barBuilder().endTime(Instant.parse("2019-09-22T12:00:00Z")).add(); // 6, 太阳
         var dateTime = new DateTimeIndicator(series, Bar::getEndTime);
         DayOfWeekRule rule = new DayOfWeekRule(dateTime, DayOfWeek.MONDAY, DayOfWeek.TUESDAY, DayOfWeek.WEDNESDAY,
                 DayOfWeek.THURSDAY, DayOfWeek.FRIDAY);

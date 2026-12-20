@@ -13,14 +13,11 @@ import org.ta4j.core.num.Num;
 import static java.util.Objects.requireNonNull;
 
 /**
- * An ATR-based stop-gain rule.
- *
+ * 基于平均真实波幅（ATR）的止盈规则。
  * <p>
- * Satisfied when a reference price (by default the close price) reaches the
- * gain threshold defined by a multiple of the Average True Range (ATR).
- *
+ * 当参考价（默认为收盘价）达到按 ATR 倍数设定的止盈阈值时，规则成立。
  * <p>
- * This rule uses the {@code tradingRecord}.
+ * 此规则使用 {@code tradingRecord}。
  *
  * @since 0.22.3
  */
@@ -31,22 +28,22 @@ public class AverageTrueRangeStopGainRule extends BaseVolatilityStopGainRule {
     private final Number atrCoefficient;
 
     /**
-     * Constructor defaulting the reference price to the close price.
+     * 使用收盘价作为默认参考价。
      *
-     * @param series         the bar series
-     * @param atrBarCount    the number of bars used for ATR calculation
-     * @param atrCoefficient the multiple of ATR to set the gain threshold
+     * @param series         K 线序列
+     * @param atrBarCount    计算 ATR 使用的 K 线数量
+     * @param atrCoefficient 设定止盈阈值的 ATR 倍数
      */
     public AverageTrueRangeStopGainRule(BarSeries series, int atrBarCount, Number atrCoefficient) {
         this(new ClosePriceIndicator(series), new ATRIndicator(series, atrBarCount), atrCoefficient);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series         the bar series
-     * @param atrBarCount    the number of bars used for ATR calculation
-     * @param atrCoefficient the multiple of ATR to set the gain threshold
+     * @param series         K 线序列
+     * @param atrBarCount    计算 ATR 使用的 K 线数量
+     * @param atrCoefficient 设定止盈阈值的 ATR 倍数
      */
     public AverageTrueRangeStopGainRule(final BarSeries series, final Indicator<Num> referencePrice,
             final int atrBarCount, final Number atrCoefficient) {
@@ -54,11 +51,11 @@ public class AverageTrueRangeStopGainRule extends BaseVolatilityStopGainRule {
     }
 
     /**
-     * Constructor with custom reference price and ATR indicator.
+     * 使用自定义参考价和 ATR 指标。
      *
-     * @param referencePrice the reference price indicator
-     * @param atrIndicator   ATR indicator
-     * @param atrCoefficient the multiple of ATR to set the gain threshold
+     * @param referencePrice 参考价指标
+     * @param atrIndicator   ATR 指标
+     * @param atrCoefficient 设定止盈阈值的 ATR 倍数
      * @since 0.22.3
      */
     public AverageTrueRangeStopGainRule(final Indicator<Num> referencePrice, final ATRIndicator atrIndicator,

@@ -10,24 +10,18 @@ import org.ta4j.core.indicators.elliott.ElliottDegree;
 import org.ta4j.core.indicators.elliott.ElliottSwing;
 
 /**
- * Captures detected swing pivots and swings for a given index.
+ * 捕获检测到的波浪转折点以及特定指数的波浪走势。
  *
  * <p>
- * Use this record to return both pivot-level and swing-level views from a
- * {@link SwingDetector}. It is especially handy when downstream consumers need
- * pivot diagnostics or to reconstitute swings.
+ * 使用此记录可以从 {@link SwingDetector} 中返回枢轴级别和波段级别的数据。当下游用户需要枢轴诊断或重新分析波动时，这一点非常有用。
  *
  * <p>
- * Pivots and swings are mutually consistent views of the same zigzag: the
- * swings must form a contiguous chain in which every swing starts at the
- * preceding swing's exact destination, and when both are non-empty, the
- * supplied pivots must equal the pivot chain derivable from the supplied swings
- * (the derivation used by {@link #fromSwings} and the inverse of
- * {@link #fromPivots}). A disconnected chain or mismatched pair is rejected
- * with an {@link IllegalArgumentException}.
+ * 转折和波动是同一曲折走势的相互一致的表现：波动必须形成一个连续的链条，其中每个波动都从前一个波动的确切位置开始，而当两者都不为空时，所提供的转折点必须等于从所提供的波动中推导出的转折链（{@link #fromSwings}
+ * 所使用的推导方法以及 {@link #fromPivots} 的逆运算）。 如果链断开或配对错误，将会被拒绝，并标记为
+ * {@link IllegalArgumentException}。
  *
- * @param pivots ordered list of detected pivots
- * @param swings ordered list of swings derived from pivots
+ * @param pivots 检测到的枢轴点的有序列表
+ * @param swings 由支撑点产生的波段列表
  * @since 0.22.2
  */
 public record SwingDetectorResult(List<SwingPivot> pivots, List<ElliottSwing> swings) {
@@ -35,9 +29,8 @@ public record SwingDetectorResult(List<SwingPivot> pivots, List<ElliottSwing> sw
     public SwingDetectorResult {
         pivots = pivots == null ? List.of() : List.copyOf(pivots);
         swings = swings == null ? List.of() : List.copyOf(swings);
-        // The pivot-chain derivation only inspects the first swing's origin and
-        // each swing's destination, so reject disconnected chains explicitly:
-        // every swing must start at the preceding swing's exact destination.
+        // 枢轴链推导仅检查第一个波段的起点和每个波段的终点，因此会明确排除那些不连续的链：
+        // 每次波动必须从前一次波动的确切位置开始。
         for (int i = 1; i < swings.size(); i++) {
             final ElliottSwing previous = swings.get(i - 1);
             final ElliottSwing current = swings.get(i);
@@ -56,8 +49,7 @@ public record SwingDetectorResult(List<SwingPivot> pivots, List<ElliottSwing> sw
     }
 
     /**
-     * Names the first mismatching pivot instead of both full chains, so the message
-     * stays small however many pivots the caller supplied.
+     * 将第一个不匹配的枢轴点命名为“第一个枢轴点”，而不是两个完整的枢轴点链，这样消息就会保持简洁，无论调用者提供了多少个枢轴点。
      */
     private static String describePivotMismatch(final List<SwingPivot> derived, final List<SwingPivot> supplied) {
         int mismatch = 0;
@@ -73,10 +65,10 @@ public record SwingDetectorResult(List<SwingPivot> pivots, List<ElliottSwing> sw
     }
 
     /**
-     * Creates a result from a swing list by deriving pivot data.
+     * 通过派生枢轴数据，从波段列表中创建结果。
      *
-     * @param swings detected swings
-     * @return detection result including derived pivots
+     * @param swings 检测到的波动
+     * @return 包含衍生枢轴点的检测结果
      * @since 0.22.2
      */
     public static SwingDetectorResult fromSwings(final List<ElliottSwing> swings) {
@@ -86,11 +78,11 @@ public record SwingDetectorResult(List<SwingPivot> pivots, List<ElliottSwing> sw
     }
 
     /**
-     * Creates a result from pivots by deriving swings.
+     * 通过推导波动来创建从 pivots 得到的结果。
      *
-     * @param pivots detected pivots
-     * @param degree Elliott degree metadata
-     * @return detection result including derived swings
+     * @param pivots 检测到的转折点
+     * @param degree Elliott 度元数据
+     * @return 包含衍生波动的检测结果
      * @since 0.22.2
      */
     public static SwingDetectorResult fromPivots(final List<SwingPivot> pivots, final ElliottDegree degree) {
@@ -101,7 +93,7 @@ public record SwingDetectorResult(List<SwingPivot> pivots, List<ElliottSwing> sw
     }
 
     /**
-     * @return {@code true} when no swings were detected
+     * @return {@code true} 当未检测到波动时
      * @since 0.22.2
      */
     public boolean isEmpty() {

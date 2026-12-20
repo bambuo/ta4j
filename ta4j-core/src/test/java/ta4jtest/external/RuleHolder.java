@@ -7,13 +7,13 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.TradingRecord;
 import org.ta4j.core.rules.named.NamedRule;
 
-/** Holds a nested {@link NamedRule} outside ta4j; tests register it. */
+/** 在 ta4j 之外保留了一个嵌套的 {@link NamedRule}；测试其注册情况。 */
 public final class RuleHolder {
 
     private RuleHolder() {
     }
 
-    /** Satisfied on even indices. */
+    /** 在偶数索引上满意 */
     public static final class RegisteredRule extends NamedRule {
 
         RegisteredRule() {
@@ -34,7 +34,7 @@ public final class RuleHolder {
         }
     }
 
-    /** Declared with a literal '$', so its binary name is ambiguous. */
+    /** 用字面量'$'表示，因此其二进制名称具有歧义。 */
     public static final class Dollar$Rule extends NamedRule {
 
         Dollar$Rule() {

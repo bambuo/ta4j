@@ -19,14 +19,14 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Synthetic price paths with known behavior for the regime-end hazard tests.
+ * 具有已知行为的合成价格路径，适用于风险测试。
  */
 final class RegimeTestSeries {
 
     private RegimeTestSeries() {
     }
 
-    /** Close prices {@code exp(logPrices[i])}. */
+    /** 收盘价 {@code exp(logPrices[i])}. */
     static BarSeries fromLogPrices(NumFactory numFactory, double[] logPrices) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (double logPrice : logPrices) {
@@ -36,7 +36,7 @@ final class RegimeTestSeries {
     }
 
     /**
-     * Close prices as given; a {@code Double.NaN} entry becomes an undefined close.
+     * 给出的收盘价；{@code Double.NaN} 的开仓价格变为未定义的收盘价。
      */
     static BarSeries fromCloses(NumFactory numFactory, double[] closes) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
@@ -46,7 +46,7 @@ final class RegimeTestSeries {
         return series;
     }
 
-    /** Log prices built from per-bar log returns, starting at {@code ln(100)}. */
+    /** 对数价格基于每根 K 线后的对数收益率值计算，起始值为 {@code ln(100)}。 */
     static double[] cumulate(double[] returns) {
         double[] logPrices = new double[returns.length + 1];
         logPrices[0] = Math.log(100);
@@ -56,7 +56,7 @@ final class RegimeTestSeries {
         return logPrices;
     }
 
-    /** Seeded Gaussian returns with a volatility of {@code sigma} per bar. */
+    /** 以 {@code sigma} 的波动率为基础，生成高斯分布的收益率，每根 K 线对应一个收益率值。 */
     static double[] gaussianReturns(long seed, int count, double sigma) {
         Random random = new Random(seed);
         double[] returns = new double[count];
@@ -66,7 +66,7 @@ final class RegimeTestSeries {
         return returns;
     }
 
-    /** Returns that alternate between {@code +magnitude} and {@code -magnitude}. */
+    /** 在 {@code +magnitude} 和 {@code -magnitude} 之间交替出现的收益率。 */
     static double[] alternatingReturns(int count, double magnitude) {
         double[] returns = new double[count];
         for (int i = 0; i < count; i++) {
@@ -101,9 +101,7 @@ final class RegimeTestSeries {
     }
 
     /**
-     * Asserts that appending future bars never changes a past value: an indicator
-     * read bar by bar while bars are appended matches one built on the full
-     * history, and one built on a prefix matches both on that prefix.
+     * 断言在追加未来 K 线后，过去的值永远不会改变：当 K 线被逐个读取时，基于完整历史数据的指标与基于前缀的历史数据的指标在匹配性上是一致的。
      */
     static void assertNoLookAhead(double[] logPrices, int prefixLength, Function<BarSeries, Indicator<Num>> factory) {
         NumFactory numFactory = DoubleNumFactory.getInstance();

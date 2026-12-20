@@ -84,13 +84,12 @@ public class ChaikinOscillatorIndicatorTest extends AbstractIndicatorTest<Indica
 
         var co = new ChaikinOscillatorIndicator(series);
 
-        // Chaikin Oscillator uses two EMA indicators (short=3, long=10)
-        // The long EMA defines the unstable period (10 bars)
+        // Chaikin Oscillator 使用两个 EMA 指标（短周期=3，长周期=10）。长 EMA 指标代表了不稳定期（10 个周期）。
         for (int i = 0; i < 10; i++) {
             assertThat(Num.isNaNOrNull(co.getValue(i))).isTrue();
         }
 
-        // After the unstable period, values should be defined (non-NaN)
+        // 在不稳定期之后，数值应该得到明确的定义（非 NaN）
         for (int i = 10; i < series.getBarCount(); i++) {
             assertThat(Num.isNaNOrNull(co.getValue(i))).isFalse();
         }

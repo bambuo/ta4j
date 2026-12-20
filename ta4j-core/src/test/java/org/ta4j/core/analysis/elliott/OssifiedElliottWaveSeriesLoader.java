@@ -22,8 +22,7 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.BaseBarSeriesBuilder;
 
 /**
- * Loads the frozen study's classpath JSON candles without depending on the
- * examples module's datasource layer.
+ * 加载冻结研究类的路径 JSONK 线图，而不依赖于示例模块的数据源层。
  */
 final class OssifiedElliottWaveSeriesLoader {
 
@@ -58,16 +57,14 @@ final class OssifiedElliottWaveSeriesLoader {
     }
 
     /**
-     * Parses the bundled candle JSON layout ({@code {"candles":[{start, open, high,
-     * low, close, volume}]}}, {@code start} in epoch seconds) into daily bars.
-     * Missing days are allowed, but starts must be distinct and separated by whole
-     * multiples of one day. A consistent non-midnight daily offset is preserved.
+     * 将内置 JSON 行情数据（{@code {"candles":[{start, open, high, low, close,
+     * volume}]}}，{@code start} 为自 Unix 纪元起的秒数）解析为日 K 线。
+     * 允许有缺失的日子，但开始日期必须明确，并且以一天的整数倍间隔分开。会保留一致的、非午夜的每日偏移量。
      *
-     * @param bytes      UTF-8 candle JSON
-     * @param seriesName name of the created series
-     * @return series ordered by candle start
-     * @throws IllegalArgumentException when candle starts are incompatible with
-     *                                  daily bars
+     * @param bytes      UTF-8 K 线图 JSON
+     * @param seriesName 创建系列的名称
+     * @return 按 K 线开始顺序排序的系列
+     * @throws IllegalArgumentException 当 K 线开始时的形态与日线图上的形态不相符
      * @since 0.25.1
      */
     static BarSeries parseCandles(final byte[] bytes, final String seriesName) {

@@ -28,9 +28,8 @@ import org.ta4j.core.rules.UnderIndicatorRule;
 import ta4jexamples.datasources.CsvFileBarSeriesDataSource;
 
 /**
- * Demonstrates {@link EvaluatedRule}: the same rules run in a backtest and are
- * then evaluated directly to inspect their snapshots. The RSI-based score is a
- * heuristic, not a calibrated probability.
+ * 演示 {@link EvaluatedRule}：相同的规则在回测中运行，然后直接进行评估以检查其快照。基于 RSI
+ * 的评分是一种启发式方法，而非校准后的概率。
  */
 public class EvaluatedRuleExample {
 
@@ -41,12 +40,12 @@ public class EvaluatedRuleExample {
     }
 
     /**
-     * Immutable confidence snapshot.
+     * 不可变的置信度快照
      *
-     * @param index     evaluated bar index
-     * @param score     score at {@code index}; {@link NaN#NaN} when unavailable
-     * @param threshold inclusive threshold configured on the rule
-     * @param kind      score interpretation
+     * @param index     评估的 K 线索引
+     * @param score     在 {@code index} 处得分；在 {@link NaN#NaN} 处无法获得分数
+     * @param threshold 在规则中配置的包含阈值
+     * @param kind      评分解释
      */
     public record ConfidenceEvaluation(int index, Num score, Num threshold, ScoreKind kind) {
 
@@ -62,7 +61,7 @@ public class EvaluatedRuleExample {
     }
 
     /**
-     * Satisfied when an available score is at least the threshold.
+     * 当可用得分至少达到阈值时，视为满足要求。
      */
     public static final class ConfidenceGateRule extends AbstractEvaluatedRule<ConfidenceEvaluation> {
 
@@ -71,8 +70,7 @@ public class EvaluatedRuleExample {
         private final ScoreKind kind;
 
         /**
-         * @throws IllegalArgumentException if the threshold is not finite, or outside
-         *                                  {@code [0, 1]} for a calibrated probability
+         * @throws IllegalArgumentException 如果阈值不是有限的，或者超出了 {@code [0, 1]} 的校准概率范围
          */
         public ConfidenceGateRule(Indicator<Num> score, Number threshold, ScoreKind kind) {
             this.score = Objects.requireNonNull(score, "score");
@@ -91,7 +89,7 @@ public class EvaluatedRuleExample {
         @Override
         public ConfidenceEvaluation evaluate(int index, TradingRecord tradingRecord) {
             BarSeries series = score.getBarSeries();
-            // long arithmetic: begin index + unstable bars can exceed Integer.MAX_VALUE.
+            // 长期算术：起始索引+不稳定的 K 线可能会超过 Integer.MAX_VALUE。
             boolean warmingUp = index < (long) series.getBeginIndex() + score.getCountOfUnstableBars();
             Num value = warmingUp ? NaN.NaN : score.getValue(index);
             return new ConfidenceEvaluation(index, value, threshold, kind);
@@ -104,29 +102,28 @@ public class EvaluatedRuleExample {
     }
 
     /**
-     * Immutable trading-record snapshot.
+     * 不可更改的交易记录快照。
      *
-     * @param index           evaluated bar index
-     * @param flat            {@code true} when no position was open
-     * @param closedPositions closed positions observed at evaluation time
-     * @param maxPositions    configured position budget
+     * @param index           评估的 K 线索引
+     * @param flat            {@code true} 当没有持仓时
+     * @param closedPositions 评估时观察到的已平仓头寸
+     * @param maxPositions    已配置的位置预算
      */
     public record ExposureEvaluation(int index, boolean flat, int closedPositions, int maxPositions) {
     }
 
     /**
-     * Caller-defined payload joining two different evaluation types.
+     * 调用方定义的负载，用于连接两种不同的评估类型。
      *
-     * @param confidence the captured score observations
-     * @param exposure   the captured trading-record observations
+     * @param confidence 已捕获的得分观察结果
+     * @param exposure   捕获的交易记录数据。
      * @since 0.30.2
      */
     public record EntryContext(ConfidenceEvaluation confidence, ExposureEvaluation exposure) {
     }
 
     /**
-     * Satisfied while flat and fewer than {@code maxPositions} positions have been
-     * closed.
+     * 如果市场保持平稳且已平仓的仓位少于 {@code maxPositions} 个，则视为满意。
      */
     public static final class FlatWithTradeBudgetRule extends AbstractEvaluatedRule<ExposureEvaluation> {
 

@@ -33,8 +33,7 @@ import org.ta4j.core.rules.OverIndicatorRule;
 import org.ta4j.core.rules.UnderIndicatorRule;
 
 /**
- * Evaluates a rule on captured L2 order-book observations. The backtest fills
- * at next-open bars, not at the captured quotes.
+ * 对捕获到的L2 订单簿观测数据中的规则进行回测。回测是在下一个开盘价时成交，而不是在捕获的报价时成交。
  *
  * @since 0.30.2
  */
@@ -48,7 +47,7 @@ public final class OrderBookEvaluatedExample {
             Num maximumSpread, Num minimumImbalance) {
     }
 
-    /** Missing, stale, crossed or incomplete books project to false. */
+    /** 缺失、陈旧、交叉或不完整的书籍项目会导致错误。 */
     static final class OrderBookLiquidityRule extends AbstractEvaluatedRule<LiquidityEvaluation> {
         private final Indicator<Optional<OrderBook>> source;
         private final int levels;
@@ -106,9 +105,9 @@ public final class OrderBookEvaluatedExample {
     }
 
     /**
-     * Runs an offline captured-result inspection and ordinary strategy backtest.
+     * 执行离线捕获结果检查以及常规策略回测。
      *
-     * @param args unused
+     * @param args 未使用
      * @since 0.30.2
      */
     public static void main(String[] args) {

@@ -17,8 +17,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Momentum disagreement: how strongly fast momentum runs against the slow
- * trend, after Goulding, Harvey and Mazzoleni ("Momentum Turning Points").
+ * 动量分歧：快速动量在慢速趋势中表现出的强烈对立，这一结论源自 Goulding、Harvey 和 Mazzoleni 在《动量转折点》中的研究。
  *
  * <pre>
  * SLOW[i] = sign(ln(price[i] / price[i - slowBarCount]))
@@ -28,34 +27,28 @@ import org.ta4j.core.num.NumFactory;
  * </pre>
  *
  * <p>
- * {@code RV_fast} is the {@link RealizedVolatilityIndicator} over the fast
- * window, so {@code FAST} is a scale-free, volatility-normalized fast return
- * with {@code |FAST| <= sqrt(fastBarCount)}. The direction {@code d} is
- * {@code +1} for a long position and {@code -1} for a short one. The default
- * constructors follow the slow trend ({@code d = SLOW}); the {@link TradeType}
- * overloads fix {@code d} to an open position, so the value is zero while the
- * slow trend disagrees with that position. Positive values mean a "correction"
- * state: the slow trend still agrees with the position, but the fast move
- * opposes it.
+ * {@code RV_fast} 是快速窗口中的 {@link RealizedVolatilityIndicator}，因此 {@code FAST}
+ * 是一个无尺度、经过波动率标准化的快速收益率，由 {@code |FAST| <= sqrt(fastBarCount)} 构成。 方向 {@code d}
+ * 表示多头持仓时的值为 {@code +1}，而空头持仓时的值为 {@code -1}。
+ * 默认构造方法遵循缓慢的趋势（{@code d = SLOW}）；{@link TradeType} 的重载版本将 {@code d}
+ * 固定为持仓，因此当缓慢趋势与该持仓不一致时，该值为零。 正值表示“修正”状态：慢速趋势仍然与持仓方向一致，但快速移动则与持仓方向相反。
  *
  * <p>
- * The defaults are 252 and 21 bars (daily equities). Scale them to the bar
- * size: for continuously traded 1h crypto bars, a 365-day slow and a 21-day
- * fast lookback are 8,760 and 504 bars. Values are {@code NaN} during warm-up
- * ({@code slowBarCount} bars) and when a return or the volatility is undefined
- * or zero. Each bar costs O(1) for sequential reads.
+ * 默认值为 252 和 21 根 K 线（代表每日股票数据）。将其按 K 线大小进行缩放：对于持续交易的 1 小时加密货币 K 线，365 天的慢速回顾和
+ * 21 天的快速回顾分别对应 8,760 条和 504 根 K 线。在预热期（{@code slowBarCount} 根 K
+ * 线）以及收益率或波动率无法定义或为零时，这些数值为 {@code NaN}。每次连续读取这些 K 线需要O(1)的成本。
  *
  * @see <a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3489539">
- *      Goulding, Harvey and Mazzoleni, Momentum Turning Points</a>
+ *      Goulding, Harvey 和 Mazzoleni, Momentum 转折点</a>
  * @since 0.30.2
  */
 @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Fail-fast parameter validation is a documented constructor contract; subclassing remains supported.")
 public class MomentumDisagreementIndicator extends CachedIndicator<Num> {
 
-    /** Default slow momentum lookback (one year of daily equity bars). */
+    /** 默认慢速动量回测（为期一年的日度股票 K 线图）。 */
     public static final int DEFAULT_SLOW_BAR_COUNT = 252;
 
-    /** Default fast momentum lookback (one month of daily equity bars). */
+    /** 默认快速动量回测（一个月的每日股票 K 线数据）。 */
     public static final int DEFAULT_FAST_BAR_COUNT = 21;
 
     private final Indicator<Num> priceIndicator;
@@ -67,10 +60,9 @@ public class MomentumDisagreementIndicator extends CachedIndicator<Num> {
     private final transient RealizedVolatilityIndicator fastVolatility;
 
     /**
-     * Creates trend-following momentum disagreement of close prices with 252- and
-     * 21-bar lookbacks.
+     * 产生与 252 天和 21 天周期相比的趋势跟随动量差异，表现为 K 线形态。
      *
-     * @param series bar series
+     * @param series K 线序列
      * @since 0.30.2
      */
     public MomentumDisagreementIndicator(BarSeries series) {
@@ -78,12 +70,11 @@ public class MomentumDisagreementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates trend-following momentum disagreement: the direction is the sign of
-     * the slow return.
+     * 产生趋势跟随动量不一致：方向是慢回归的符号。
      *
-     * @param priceIndicator positive price source
-     * @param slowBarCount   slow lookback (greater than {@code fastBarCount})
-     * @param fastBarCount   fast lookback (at least 2)
+     * @param priceIndicator 正向价格来源
+     * @param slowBarCount   慢速回顾（大于 {@code fastBarCount}）
+     * @param fastBarCount   快速回抽（至少 2 次）
      * @since 0.30.2
      */
     public MomentumDisagreementIndicator(Indicator<Num> priceIndicator, int slowBarCount, int fastBarCount) {
@@ -91,14 +82,13 @@ public class MomentumDisagreementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates momentum disagreement for a fixed position direction.
+     * 为固定持仓方向创建动量不一致性
      *
-     * @param priceIndicator positive price source
-     * @param slowBarCount   slow lookback (greater than {@code fastBarCount})
-     * @param fastBarCount   fast lookback (at least 2)
-     * @param positionType   {@link TradeType#BUY} for a long position,
-     *                       {@link TradeType#SELL} for a short one, or {@code null}
-     *                       to follow the slow trend
+     * @param priceIndicator 正向价格来源
+     * @param slowBarCount   慢速回顾（大于 {@code fastBarCount}）
+     * @param fastBarCount   快速回抽（至少 2 次）
+     * @param positionType   {@link TradeType#BUY} 表示多头持仓，{@link TradeType#SELL}
+     *                       表示空头持仓，{@code null} 则用于跟随慢速趋势。
      * @since 0.30.2
      */
     public MomentumDisagreementIndicator(Indicator<Num> priceIndicator, int slowBarCount, int fastBarCount,
@@ -140,11 +130,10 @@ public class MomentumDisagreementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the volatility-normalized fast momentum {@code FAST} at an index.
+     * 返回某一指数下，经过标准化后的快速动量 {@code FAST} 值。
      *
-     * @param index bar index
-     * @return fast return divided by {@code RV_fast * sqrt(fastBarCount)}, or
-     *         {@code NaN} when undefined
+     * @param index K 线索引
+     * @return 快速收益率除以 {@code RV_fast * sqrt(fastBarCount)}，或在未定义时除以 {@code NaN}
      * @since 0.30.2
      */
     public Num fastMomentum(int index) {
@@ -172,7 +161,7 @@ public class MomentumDisagreementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the price source
+     * @return 价格来源
      * @since 0.30.2
      */
     public Indicator<Num> getPriceIndicator() {
@@ -180,7 +169,7 @@ public class MomentumDisagreementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the slow lookback
+     * @return 慢速回顾
      * @since 0.30.2
      */
     public int getSlowBarCount() {
@@ -188,7 +177,7 @@ public class MomentumDisagreementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the fast lookback
+     * @return 快速回顾
      * @since 0.30.2
      */
     public int getFastBarCount() {
@@ -196,8 +185,7 @@ public class MomentumDisagreementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the fixed position direction, or {@code null} when the indicator
-     *         follows the slow trend
+     * @return 固定位置方向，或者当指标遵循缓慢趋势时，{@code null}
      * @since 0.30.2
      */
     public TradeType getPositionType() {

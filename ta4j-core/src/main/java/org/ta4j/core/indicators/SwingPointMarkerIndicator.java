@@ -14,16 +14,12 @@ import java.util.Set;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Indicator that returns price values only at swing point indexes, and NaN
- * elsewhere. This allows swing points to be displayed as markers on charts.
+ * 一种仅在波段拐点索引处返回价格值的指标，其他情况下为 NaN。这使得波段拐点可以在图表上以标记的形式显示出来。
  * <p>
- * The indicator identifies swing points by iterating through the bar series and
- * collecting all confirmed swing point indexes from the provided swing
- * indicator. At each bar index, it returns the price value if that index is a
- * swing point, otherwise it returns NaN.
+ * 该指标通过遍历 K 线序列，并从提供的波段指标中收集所有已确认的波段拐点索引，来识别波段拐点。在每根 K
+ * 线索引处，如果該索引是波段拐点，则返回其价格值；否则返回 NaN。
  * <p>
- * This is useful for visualization purposes where you want to highlight swing
- * points on a chart without drawing connecting lines between them.
+ * 这对于可视化目的非常有用，您可以在图表上突出显示波段拐点，而无需在它们之间绘制连接线。
  *
  * @see RecentSwingIndicator
  * @see <a href=
@@ -41,22 +37,15 @@ public class SwingPointMarkerIndicator extends CachedIndicator<Num> {
     private final int unstableBars;
 
     /**
-     * Constructs a SwingPointMarkerIndicator from a swing indicator.
+     * 构建一个 SwingPointMarkerIndicator，基于波段指标。
      * <p>
-     * The indicator dynamically queries the swing indicator to determine if each
-     * index is a swing point, returning price values only at those indexes. The
-     * price indicator is automatically derived from the swing indicator to ensure
-     * consistency.
+     * 该指标会动态查询波段指标，以确定每个索引是否为波段拐点，并仅在这些索引处返回价格值。价格指标是从波段指标自动推导出来的，以确保一致性。
      * <p>
-     * This indicator will automatically detect new swing points as they are
-     * confirmed when new bars are added to the series.
+     * 该指标会在新 K 线被添加到序列时，自动检测新的波段拐点。
      *
-     * @param series         the bar series (must match the series used by the swing
-     *                       indicator)
-     * @param swingIndicator the swing indicator to use for identifying swing points
-     *                       (can be a swing high or swing low indicator)
-     * @throws IllegalArgumentException if the series does not match the swing
-     *                                  indicator's series
+     * @param series         K 线序列（必须与 Swing Indicator 使用的系列匹配）
+     * @param swingIndicator 用于识别波段拐点的波段指标（可以是波段高或波段低指标）
+     * @throws IllegalArgumentException 如果序列与波动指标的序列不匹配
      * @since 0.20
      */
     public SwingPointMarkerIndicator(BarSeries series, RecentSwingIndicator swingIndicator) {
@@ -85,9 +74,8 @@ public class SwingPointMarkerIndicator extends CachedIndicator<Num> {
 
     @Override
     protected Num calculate(int index) {
-        // Check if the current index is a swing point confirmed by index.
-        // getLatestSwingIndex(index) is not enough: it returns the most recent swing
-        // point at or before the index, not whether the index itself is a swing point.
+        // 检查当前索引是否由索引确认为一个 Swing 点。
+        // getLatestSwingIndex（索引）是不够的：它返回的是索引位置或之前的最新波段拐点，而不是判断索引本身是否是一个波段拐点。
         final List<Integer> swingPointIndexes = swingIndicator.getSwingPointIndexesBetween(index, index);
         if (swingPointIndexes.contains(index)) {
             return priceIndicator.getValue(index);
@@ -101,12 +89,11 @@ public class SwingPointMarkerIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the set of swing point indexes identified by this indicator.
+     * 返回由该指标确定的波段拐点索引集合。
      * <p>
-     * This method dynamically queries the swing indicator to get all currently
-     * confirmed swing points up to the end of the series.
+     * 该方法动态查询波段指标，以获取截至序列结束的所有当前已确认的波段拐点。
      *
-     * @return an unmodifiable set containing the swing point indexes
+     * @return 包含波段拐点指数的不可修改集合
      * @since 0.20
      */
     public Set<Integer> getSwingPointIndexes() {
@@ -114,9 +101,9 @@ public class SwingPointMarkerIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the swing indicator that supplies the swing point indexes.
+     * 返回提供波段拐点索引的 Swing Indicator。
      *
-     * @return the underlying swing indicator
+     * @return 基础振幅指标
      * @since 0.20
      */
     public RecentSwingIndicator getSwingIndicator() {
@@ -124,9 +111,9 @@ public class SwingPointMarkerIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the price indicator used to fetch values at swing point indexes.
+     * 返回用于获取波段拐点索引处数值的价格指标。
      *
-     * @return the price indicator associated with the swing indicator
+     * @return 与波段指标相关的价格指标
      * @since 0.20
      */
     public Indicator<Num> getPriceIndicator() {

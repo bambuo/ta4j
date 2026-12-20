@@ -11,7 +11,7 @@ import org.ta4j.core.Indicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Factory for the hard classical relationship rules.
+ * 工厂用于硬式经典关系规则。
  */
 final class ClassicalRelationshipRules {
 
@@ -23,11 +23,10 @@ final class ClassicalRelationshipRules {
     }
 
     /**
-     * The full "classical-all" preset: the three hard rules plus the momentum-soft
-     * wave-5 divergence rule built on the supplied indicator.
+     * 完整的“经典-全模式”预设：三个硬性规则，加上基于所提供的指标构建的动量-软波-5 divergence 规则。
      *
-     * @param momentum momentum indicator over the studied series
-     * @return immutable list of all four classical rules
+     * @param momentum 研究系列中的动量指标
+     * @return 所有四个经典规则的不变列表
      */
     static List<RelationshipRule> classicalRelationships(final Indicator<Num> momentum) {
         return List.of(new Wave2OriginRule(), new Wave3NotShortestRule(), new Wave4NonOverlapRule(),
@@ -35,13 +34,10 @@ final class ClassicalRelationshipRules {
     }
 
     /**
-     * The "classical-all" preset with per-series momentum binding: the wave-5
-     * divergence rule builds one indicator per evaluated series via the supplied
-     * factory, so a single runner instance can study several series without
-     * cross-series indicator reads.
+     * 带有每系列动量绑定的“经典-全部”预设：通过提供的工厂方法，每个评估的系列都会生成一个指标，因此单个运行实例可以研究多个序列，而无需交叉读取其他系列的指标。
      *
-     * @param momentumFactory factory creating the momentum indicator for a series
-     * @return immutable list of all four classical rules
+     * @param momentumFactory 为一系列产品创建动量指标的工厂
+     * @return 所有四个经典规则的不变列表
      */
     static List<RelationshipRule> classicalRelationships(final Function<BarSeries, Indicator<Num>> momentumFactory) {
         return List.of(new Wave2OriginRule(), new Wave3NotShortestRule(), new Wave4NonOverlapRule(),

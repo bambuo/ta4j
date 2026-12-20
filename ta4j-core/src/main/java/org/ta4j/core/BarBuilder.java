@@ -9,167 +9,162 @@ import java.time.Instant;
 import org.ta4j.core.num.Num;
 
 /**
- * Builder for one OHLCV bar.
+ * 用于绘制单个 OHLCV K 线的工具
  *
  * <p>
- * Typical usage in backtests is to set period/time plus OHLCV fields and call
- * {@link #add()}. For real-time trade ingestion, prefer series-level ingestion
- * APIs such as
- * {@link ConcurrentBarSeries#ingestTrade(java.time.Instant, Number, Number)} so
- * rollover logic stays consistent.
+ * 在回测中，典型的用法是设置周期/时间以及 OHLCV 字段，并调用 {@link #add()}。对于实时交易数据摄取，建议使用系列级摄取 API，如
+ * {@link ConcurrentBarSeries#ingestTrade(java.time.Instant, Number, Number)}，以确保滚动逻辑的一致性。
  * </p>
  */
 public interface BarBuilder {
     /**
-     * @param timePeriod the time period (optional if {@link #beginTime(Instant)}
-     *                   and {@link #endTime(Instant)} are given)
+     * @param timePeriod 时间段（如果已给出 {@link #beginTime(Instant)} 和
+     *                   {@link #endTime(Instant)} 则可选）
      * @return {@code this}
      */
     BarBuilder timePeriod(Duration timePeriod);
 
     /**
-     * @param beginTime the begin time of the bar period (optional if
-     *                  {@link #endTime(Instant)} is given)
+     * @param beginTime K 线周期的开始时间（如果指定了 {@link #endTime(Instant)}，则此为可选参数）
      * @return {@code this}
      */
     BarBuilder beginTime(Instant beginTime);
 
     /**
-     * @param endTime the end time of the bar period (optional if
-     *                {@link #beginTime(Instant)} is given)
+     * @param endTime K 线周期结束时间（如果指定了 {@link #beginTime(Instant)}，则可选）
      * @return {@code this}
      */
     BarBuilder endTime(Instant endTime);
 
     /**
-     * @param openPrice the open price of the bar period
+     * @param openPrice 该周期的开盘价
      * @return {@code this}
      */
     BarBuilder openPrice(Num openPrice);
 
     /**
-     * @param openPrice the open price of the bar period
+     * @param openPrice 该周期的开盘价
      * @return {@code this}
      */
     BarBuilder openPrice(Number openPrice);
 
     /**
-     * @param openPrice the open price of the bar period
+     * @param openPrice 该周期的开盘价
      * @return {@code this}
      */
     BarBuilder openPrice(String openPrice);
 
     /**
-     * @param highPrice the highest price of the bar period
+     * @param highPrice 该 K 线周期的最高价
      * @return {@code this}
      */
     BarBuilder highPrice(Number highPrice);
 
     /**
-     * @param highPrice the highest price of the bar period
+     * @param highPrice 该 K 线周期的最高价
      * @return {@code this}
      */
     BarBuilder highPrice(String highPrice);
 
     /**
-     * @param highPrice the highest price of the bar period
+     * @param highPrice 该 K 线周期的最高价
      * @return {@code this}
      */
     BarBuilder highPrice(Num highPrice);
 
     /**
-     * @param lowPrice the lowest price of the bar period
+     * @param lowPrice 该 K 线周期的最低价
      * @return {@code this}
      */
     BarBuilder lowPrice(Num lowPrice);
 
     /**
-     * @param lowPrice the lowest price of the bar period
+     * @param lowPrice 该 K 线周期的最低价
      * @return {@code this}
      */
     BarBuilder lowPrice(Number lowPrice);
 
     /**
-     * @param lowPrice the lowest price of the bar period
+     * @param lowPrice 该 K 线周期的最低价
      * @return {@code this}
      */
     BarBuilder lowPrice(String lowPrice);
 
     /**
-     * @param closePrice the close price of the bar period
+     * @param closePrice 该周期的收盘价
      * @return {@code this}
      */
     BarBuilder closePrice(Num closePrice);
 
     /**
-     * @param closePrice the close price of the bar period
+     * @param closePrice 该周期的收盘价
      * @return {@code this}
      */
     BarBuilder closePrice(Number closePrice);
 
     /**
-     * @param closePrice the close price of the bar period
+     * @param closePrice 该周期的收盘价
      * @return {@code this}
      */
     BarBuilder closePrice(String closePrice);
 
     /**
-     * @param volume the total traded volume of the bar period
+     * @param volume 该周期的总成交量
      * @return {@code this}
      */
     BarBuilder volume(Num volume);
 
     /**
-     * @param volume the total traded volume of the bar period
+     * @param volume 该周期的总成交量
      * @return {@code this}
      */
     BarBuilder volume(Number volume);
 
     /**
-     * @param volume the total traded volume of the bar period
+     * @param volume 该周期的总成交量
      * @return {@code this}
      */
     BarBuilder volume(String volume);
 
     /**
-     * @param amount the total traded amount of the bar period (if {@code null},
-     *               then it is calculated by {@code closePrice * volume})
+     * @param amount K 线期间的总交易金额（如果为 {@code null}，则通过 {@code closePrice * volume}
+     *               计算）
      * @return {@code this}
      */
     BarBuilder amount(Num amount);
 
     /**
-     * @param amount the total traded amount of the bar period (if {@code null},
-     *               then it is calculated by {@code closePrice * volume})
+     * @param amount K 线期间的总交易金额（如果为 {@code null}，则通过 {@code closePrice * volume}
+     *               计算）
      * @return {@code this}
      */
     BarBuilder amount(Number amount);
 
     /**
-     * @param amount the total traded amount of the bar period (if {@code null},
-     *               then it is calculated by {@code closePrice * volume})
+     * @param amount K 线期间的总交易金额（如果为 {@code null}，则通过 {@code closePrice * volume}
+     *               计算）
      * @return {@code this}
      */
     BarBuilder amount(String amount);
 
     /**
-     * @param trades the number of trades of the bar period
+     * @param trades 该周期的成交笔数
      * @return {@code this}
      */
     BarBuilder trades(long trades);
 
     /**
-     * @param trades the number of trades of the bar period
+     * @param trades 该周期的成交笔数
      * @return {@code this}
      */
     BarBuilder trades(String trades);
 
     /**
-     * Updates the builder with a trade event and adds or updates bars as needed.
+     * 通过交易事件更新构建器，并根据需要添加或更新 K 线、指标、索引和持仓信息。
      *
-     * @param time        the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
+     * @param time        交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
      *
      * @since 0.22.2
      */
@@ -178,13 +173,13 @@ public interface BarBuilder {
     }
 
     /**
-     * Updates the builder with a trade event and adds or updates bars as needed.
+     * 通过交易事件更新构建器，并根据需要添加或更新 K 线、指标、索引和持仓信息。
      *
-     * @param time        the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
-     * @param side        aggressor side (optional)
-     * @param liquidity   liquidity classification (optional)
+     * @param time        交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
+     * @param side        攻击方侧（可选）
+     * @param liquidity   流动性分类（可选）
      *
      * @since 0.22.2
      */
@@ -194,18 +189,18 @@ public interface BarBuilder {
     }
 
     /**
-     * @param barSeries the series used for bar addition
+     * @param barSeries 用于添加 K 线的数据序列
      * @return {@code this}
      */
     BarBuilder bindTo(BarSeries barSeries);
 
     /**
-     * @return bar created from obtained data
+     * @return 由获取的数据生成的 K 线
      */
     Bar build();
 
     /**
-     * Builds bar with {@link #build()} and adds it to series
+     * 构建具有 {@link #build()} 的 K 线，并将其添加到序列中
      */
     void add();
 }

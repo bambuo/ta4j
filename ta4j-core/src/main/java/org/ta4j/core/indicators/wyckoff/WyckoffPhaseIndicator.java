@@ -14,14 +14,12 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Indicator that infers Wyckoff phases by composing structural and volume
- * detectors.
+ * 一种通过组合结构和量度检测器来推断 Wyckoff 阶段的指标。
  *
  * <p>
- * Most users should start with {@link WyckoffCycleFacade} for indicator-style
- * access or {@link WyckoffCycleAnalysisRunner} for one-shot analysis snapshots.
- * This indicator is the underlying building block used by the facade and
- * remains available for advanced customization.
+ * 大多数用户应该先使用 {@link WyckoffCycleFacade} 来进行类似指标的访问，或者使用
+ * {@link WyckoffCycleAnalysisRunner} 来进行一次性分析快照。
+ * 该指标是前端界面所使用的底层基础模块，并可用于高级自定义功能。
  *
  * @since 0.22.3
  */
@@ -43,16 +41,15 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
 
     private final transient Map<Integer, WyckoffStructureTracker.StructureSnapshot> structureSnapshots;
     /**
-     * Last phase transition index per computed bar. Like the cached phases it
-     * describes, an entry survives head advances while its bar is retained.
+     * 每计算一根 K 线时，最后一个阶段转换的索引。就像缓存中的阶段所描述的那样，如果一个条目在头部更新后仍然保留，那么该条目就会持续存在。
      */
     private final transient Map<Integer, Integer> lastTransitionIndices;
     private final transient RevisionBoundCache revisionBoundCache;
 
     /**
-     * Creates a Wyckoff phase indicator with default configuration.
+     * 创建具有默认配置的 Wyckoff 阶段指标。
      *
-     * @param series underlying bar series
+     * @param series 基础 K 线序列
      * @since 0.22.3
      */
     public WyckoffPhaseIndicator(BarSeries series) {
@@ -61,18 +58,18 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
     }
 
     /**
-     * Creates a Wyckoff phase indicator with full configuration.
+     * 创建一个具有完整配置的 Wyckoff 阶段指标。
      *
-     * @param series                underlying bar series
-     * @param precedingSwingBars    bars preceding a swing point
-     * @param followingSwingBars    bars following a swing point
-     * @param allowedEqualSwingBars number of equal bars allowed in swing detection
-     * @param volumeShortWindow     short volume SMA window
-     * @param volumeLongWindow      long volume SMA window
-     * @param breakoutTolerance     breakout tolerance applied to range bounds
-     * @param retestTolerance       retest tolerance applied to range bounds
-     * @param climaxThreshold       ratio above which volume is a climax
-     * @param dryUpThreshold        ratio below which volume is drying up
+     * @param series                基础 K 线序列
+     * @param precedingSwingBars    Swing 点之前的 K 线
+     * @param followingSwingBars    Swing 点之后的 K 线
+     * @param allowedEqualSwingBars 在波段检测中允许存在的相等 K 线的数量
+     * @param volumeShortWindow     短期成交量 SMA 窗口
+     * @param volumeLongWindow      长期成交量 SMA 窗口
+     * @param breakoutTolerance     应用于区间边界的突破容忍度。
+     * @param retestTolerance       应用于区间边界的重新测试容忍度
+     * @param climaxThreshold       成交量达到的临界比率
+     * @param dryUpThreshold        成交量减少的比例
      * @since 0.22.3
      */
     public WyckoffPhaseIndicator(BarSeries series, int precedingSwingBars, int followingSwingBars,
@@ -112,10 +109,10 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
     }
 
     /**
-     * Creates a builder for the indicator.
+     * 为该指标创建构建器。
      *
-     * @param series underlying bar series
-     * @return configured builder
+     * @param series 基础 K 线序列
+     * @return 配置构建器。
      * @since 0.22.3
      */
     public static Builder builder(BarSeries series) {
@@ -123,7 +120,7 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
     }
 
     /**
-     * Calculates the indicator value at the requested index.
+     * 在请求的索引处计算指标值。
      */
     @Override
     protected WyckoffPhase calculate(int index) {
@@ -150,14 +147,14 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
     }
 
     /**
-     * Returns whether it has phase changed.
+     * 返回其是否发生了相位变化
      */
     private boolean hasPhaseChanged(WyckoffPhase previous, WyckoffPhase next) {
         return previous.cycleType() != next.cycleType() || previous.phaseType() != next.phaseType();
     }
 
     /**
-     * Implements transition.
+     * 实现过渡。
      */
     private WyckoffPhase transition(WyckoffPhase previous, EnumSet<WyckoffEvent> events) {
         WyckoffCycleType cycle = previous.cycleType();
@@ -232,7 +229,7 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
     }
 
     /**
-     * Returns the number of unstable bars required before values become reliable.
+     * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -240,10 +237,10 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
     }
 
     /**
-     * Returns the current trading-range high for {@code index}.
+     * 返回 {@code index} 的当前交易范围最高价。
      *
-     * @param index bar index
-     * @return trading-range high or {@code NaN}
+     * @param index K 线索引
+     * @return 交易区间最高价或 {@code NaN}
      * @since 0.22.3
      */
     public Num getTradingRangeHigh(int index) {
@@ -251,10 +248,10 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
     }
 
     /**
-     * Returns the current trading-range low for {@code index}.
+     * 返回 {@code index} 的当前交易区间低点。
      *
-     * @param index bar index
-     * @return trading-range low or {@code NaN}
+     * @param index K 线索引
+     * @return 交易区间较低或 {@code NaN}
      * @since 0.22.3
      */
     public Num getTradingRangeLow(int index) {
@@ -262,11 +259,10 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
     }
 
     /**
-     * Returns the index of the last phase transition observed up to {@code index}.
+     * 返回截至 {@code index} 为止观察到的最后一个阶段转变的索引。
      *
-     * @param index bar index
-     * @return index of the last phase transition or {@code -1} if none were
-     *         recorded yet
+     * @param index K 线索引
+     * @return 最后一个阶段转变的索引，或者如果尚未记录，则为 {@code -1}
      * @since 0.22.3
      */
     public int getLastPhaseTransitionIndex(int index) {
@@ -286,7 +282,7 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
     }
 
     /**
-     * Ensures structure snapshot.
+     * 确保结构快照的准确性。
      */
     private WyckoffStructureTracker.StructureSnapshot ensureStructureSnapshot(int index) {
         revisionBoundCache.reconcileRetaining(lastTransitionIndices, structureSnapshots);
@@ -299,7 +295,7 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
     }
 
     /**
-     * Validates and returns at least.
+     * 进行验证并至少返回结果
      */
     private static int requireAtLeast(String parameterName, int value, int minimum) {
         if (value < minimum) {
@@ -309,7 +305,7 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
     }
 
     /**
-     * Validates and returns non negative finite.
+     * 验证并返回非负有限的数值。
      */
     private static Num requireNonNegativeFinite(String parameterName, Num value) {
         Num safeValue = Objects.requireNonNull(value, parameterName);
@@ -320,14 +316,14 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
     }
 
     /**
-     * Computes unstable bars.
+     * 计算不稳定的 K 线。
      */
     private static int computeUnstableBars(int precedingSwingBars, int followingSwingBars, int volumeLongWindow) {
         return Math.max(precedingSwingBars + followingSwingBars, Math.max(0, volumeLongWindow - 1));
     }
 
     /**
-     * Fluent builder for {@link WyckoffPhaseIndicator}.
+     * {@link WyckoffPhaseIndicator} 的流利构建器。
      *
      * @since 0.22.3
      */
@@ -346,7 +342,7 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
         private Num dryUpThreshold;
 
         /**
-         * Implements builder.
+         * 实现了构建器。
          */
         private Builder(BarSeries series) {
             this.series = Objects.requireNonNull(series, "series");
@@ -358,12 +354,12 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
         }
 
         /**
-         * Sets swing-point configuration.
+         * 设置波段拐点配置。
          *
-         * @param precedingSwingBars bars preceding a swing point
-         * @param followingSwingBars bars following a swing point
-         * @param allowedEqualBars   number of equal bars allowed in swing detection
-         * @return builder
+         * @param precedingSwingBars Swing 点之前的 K 线
+         * @param followingSwingBars Swing 点之后的 K 线
+         * @param allowedEqualBars   在波段检测中允许存在的相等 K 线的数量
+         * @return 构建器
          * @since 0.22.3
          */
         public Builder withSwingConfiguration(int precedingSwingBars, int followingSwingBars, int allowedEqualBars) {
@@ -383,11 +379,11 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
         }
 
         /**
-         * Sets volume window lengths.
+         * 设置成交量窗口长度
          *
-         * @param shortWindow short volume SMA window
-         * @param longWindow  long volume SMA window
-         * @return builder
+         * @param shortWindow 短期成交量 SMA 窗口
+         * @param longWindow  长期成交量 SMA 窗口
+         * @return 构建器
          * @since 0.22.3
          */
         public Builder withVolumeWindows(int shortWindow, int longWindow) {
@@ -403,11 +399,11 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
         }
 
         /**
-         * Sets breakout and retest tolerances.
+         * 设置突破和重新测试的容忍度
          *
-         * @param breakoutTolerance breakout tolerance applied to range bounds
-         * @param retestTolerance   retest tolerance applied to range bounds
-         * @return builder
+         * @param breakoutTolerance 应用于区间边界的突破容忍度。
+         * @param retestTolerance   应用于区间边界的重新测试容忍度
+         * @return 构建器
          * @since 0.22.3
          */
         public Builder withTolerances(Num breakoutTolerance, Num retestTolerance) {
@@ -425,11 +421,11 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
         }
 
         /**
-         * Sets volume climax and dry-up thresholds.
+         * 设置成交量高潮点和干涸阈值。
          *
-         * @param climaxThreshold ratio above which volume is treated as a climax
-         * @param dryUpThreshold  ratio below which volume is treated as drying up
-         * @return builder
+         * @param climaxThreshold 超过该比例的数据量被视为高潮期
+         * @param dryUpThreshold  将低于此比例的成交量视为正在减少
+         * @return 构建器
          * @since 0.22.3
          */
         public Builder withVolumeThresholds(Num climaxThreshold, Num dryUpThreshold) {
@@ -447,9 +443,9 @@ public final class WyckoffPhaseIndicator extends RecursiveCachedIndicator<Wyckof
         }
 
         /**
-         * Builds the configured indicator.
+         * 构建已配置的指标。
          *
-         * @return WyckoffPhaseIndicator instance
+         * @return WyckoffPhaseIndicator 实例
          * @since 0.22.3
          */
         public WyckoffPhaseIndicator build() {

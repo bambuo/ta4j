@@ -13,7 +13,7 @@ import org.ta4j.core.indicators.helpers.LowestValueIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * An abstract class for Ichimoku clouds indicators.
+ * 伊吉莫克云指标的抽象类。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:ichimoku_cloud">
@@ -21,20 +21,20 @@ import org.ta4j.core.num.Num;
  */
 public class IchimokuLineIndicator extends CachedIndicator<Num> {
 
-    /** The period high. */
+    /** 历史最高价。 */
     private final transient Indicator<Num> periodHigh;
 
-    /** The period low. */
+    /** 周期低点 */
     private final transient Indicator<Num> periodLow;
 
-    /** The time frame. */
+    /** 时间周期 */
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public IchimokuLineIndicator(BarSeries series, int barCount) {
         super(series);

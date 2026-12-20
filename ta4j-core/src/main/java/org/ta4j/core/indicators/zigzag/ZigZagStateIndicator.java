@@ -15,35 +15,27 @@ import org.ta4j.core.indicators.helpers.LowPriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * ZigZag State Indicator.
+ * ZigZag 状态指标。
  * <p>
- * The ZigZag indicator filters out price movements below a specified threshold
- * to identify significant price reversals and swing points. This indicator
- * tracks the state of the ZigZag pattern at each bar, including confirmed swing
- * highs and lows, the current trend direction, and the current extreme point
- * being tracked.
+ * ZigZag 指标会过滤掉低于特定阈值的价格波动，以识别重要的价格反转点和波段拐点。该指标会跟踪每根 K 线中的 ZigZag
+ * 模式状态，包括确认的波段高点与低点、当前趋势方向，以及当前被追踪的极端点。
  * <p>
- * The algorithm works by:
+ * 该算法通过以下方式工作：
  * <ul>
- * <li>Tracking the current trend direction (up or down)</li>
- * <li>Maintaining the current extreme point (highest in up-trend, lowest in
- * down-trend)</li>
- * <li>Confirming a swing point when price reverses by at least the reversal
- * threshold</li>
- * <li>Starting a new trend leg from the reversal point</li>
+ * <li>追踪当前趋势方向（上涨或下跌）。</li>
+ * <li>保持当前的极端点（上升趋势中的最高点，下降趋势中的最低点）</li>
+ * <li>当价格至少反转到反转阈值时，确认波段拐点</li>
+ * <li>从反转点开始新的趋势走势</li>
  * </ul>
  * <p>
- * Unlike window-based swing indicators that require a fixed number of
- * surrounding bars, the ZigZag uses a percentage or absolute price threshold to
- * determine significant reversals. This makes it adaptive to different market
- * conditions and timeframes.
+ * 与需要固定数量的周围 K 线柱的基于窗口的波段指标不同，ZigZag
+ * 使用百分比或绝对价格阈值来确定重要的反转点。这使得它能够适应不同的市场条件和时间周期。
  * <p>
- * The reversal threshold can be provided as a fixed value or as a dynamic
- * indicator (e.g., based on ATR for adaptive thresholds).
+ * 反转阈值可以作为一个固定值，也可以作为一个动态指标（例如，基于 ATR 来设定自适应阈值）。
  *
  * @see <a href=
  *      "https://www.investopedia.com/terms/z/zigzagindicator.asp">Investopedia:
- *      ZigZag Indicator</a>
+ *      ZigZag 指标</a>
  * @see ZigZagPivotHighIndicator
  * @see ZigZagPivotLowIndicator
  * @see RecentZigZagSwingHighIndicator
@@ -55,31 +47,28 @@ public class ZigZagStateIndicator extends RecursiveCachedIndicator<ZigZagState> 
     private final Indicator<Num> highPrice;
     private final Indicator<Num> lowPrice;
     private final Indicator<Num> confirmationPrice;
-    private final Indicator<Num> reversalAmount; // threshold in price units
+    private final Indicator<Num> reversalAmount; // 价格单位中的阈值
 
     /**
-     * Constructs a ZigZagStateIndicator.
+     * 用于构建 ZigZagStateIndicator。
      *
-     * @param price          the price indicator to analyze (typically
-     *                       {@code HighPriceIndicator}, {@code LowPriceIndicator},
-     *                       or {@code ClosePriceIndicator})
-     * @param reversalAmount the reversal threshold indicator. A swing point is
-     *                       confirmed when price reverses by at least this amount.
-     *                       Can be a fixed value (e.g., using
-     *                       {@code ConstantIndicator}) or dynamic (e.g., based on
-     *                       ATR). The threshold is in the same units as the price
-     *                       indicator.
+     * @param price          要分析的价格指标（通常为
+     *                       {@code HighPriceIndicator}、{@code LowPriceIndicator} 或
+     *                       {@code ClosePriceIndicator}）
+     * @param reversalAmount 反转阈值指标。当价格至少反转到这个数值时，确认出现 Swing 点。 可以是固定值（例如，使用
+     *                       {@code ConstantIndicator}），也可以是动态值（例如，基于
+     *                       ATR）。阈值与价格指标的计量单位相同。
      */
     public ZigZagStateIndicator(Indicator<Num> price, Indicator<Num> reversalAmount) {
         this(price, price, price, reversalAmount);
     }
 
     /**
-     * Constructs an OHLC-aware ZigZag state indicator.
+     * 构建一种具有 OHLC 意识的 ZigZag 状态指标。
      *
-     * @param highPrice      source used to locate and extend swing-high candidates
-     * @param lowPrice       source used to locate and extend swing-low candidates
-     * @param reversalAmount positive reversal threshold in price units
+     * @param highPrice      用于定位并扩展波段高点的来源；
+     * @param lowPrice       源用于定位并扩展低点候选位置。
+     * @param reversalAmount 价格单位中的正向反转阈值
      * @since 0.22.9
      */
     public ZigZagStateIndicator(Indicator<Num> highPrice, Indicator<Num> lowPrice, Indicator<Num> reversalAmount) {
@@ -87,13 +76,12 @@ public class ZigZagStateIndicator extends RecursiveCachedIndicator<ZigZagState> 
     }
 
     /**
-     * Constructs a ZigZag with dedicated extreme and confirmation sources.
+     * 构建一个具有专用极端和确认源的 ZigZag。
      *
-     * @param highPrice         source used to locate swing highs
-     * @param lowPrice          source used to locate swing lows
-     * @param confirmationPrice source used to confirm movement away from an
-     *                          extreme, commonly the close
-     * @param reversalAmount    positive reversal threshold in price units
+     * @param highPrice         用于定位波段高点的来源
+     * @param lowPrice          用于定位支撑位
+     * @param confirmationPrice 该指标用于确认市场是否正在远离某个极端位置，通常使用的是收盘价作为参考。
+     * @param reversalAmount    价格单位中的正向反转阈值
      * @since 0.22.9
      */
     public ZigZagStateIndicator(Indicator<Num> highPrice, Indicator<Num> lowPrice, Indicator<Num> confirmationPrice,
@@ -109,11 +97,11 @@ public class ZigZagStateIndicator extends RecursiveCachedIndicator<ZigZagState> 
     }
 
     /**
-     * Constructs an OHLC-aware ZigZag with a constant reversal threshold.
+     * 构建一个具有恒定反转阈值的 OHLC 感知 ZigZag。
      *
-     * @param highPrice      source used to locate swing highs
-     * @param lowPrice       source used to locate swing lows
-     * @param reversalAmount positive reversal threshold in price units
+     * @param highPrice      用于定位波段高点的来源
+     * @param lowPrice       用于定位支撑位
+     * @param reversalAmount 价格单位中的正向反转阈值
      * @since 0.22.9
      */
     public ZigZagStateIndicator(Indicator<Num> highPrice, Indicator<Num> lowPrice, Number reversalAmount) {
@@ -249,8 +237,8 @@ public class ZigZagStateIndicator extends RecursiveCachedIndicator<ZigZagState> 
                     && confirmation.minus(initialLowPrice).isGreaterThanOrEqual(initialLowReversalAmount);
             final boolean confirmsDown = !extendsHigh && isFinitePositive(initialHighReversalAmount)
                     && initialHighPrice.minus(confirmation).isGreaterThanOrEqual(initialHighReversalAmount);
-            // A bar that confirms both directions has no observable intrabar ordering.
-            // Wait for an unambiguous confirmation instead of inventing a direction.
+            // 同时确认两个方向的 K 线则没有可观察到的 K 线内部排序。
+            // 等待一个明确的确认，而不是编造一个方向。
             if (confirmsUp && !confirmsDown) {
                 lastLowIndex = initialLowIndex;
                 lastLowPrice = initialLowPrice;
@@ -332,15 +320,12 @@ public class ZigZagStateIndicator extends RecursiveCachedIndicator<ZigZagState> 
     }
 
     /**
-     * Returns the number of unstable bars.
+     * 返回不稳定 K 线的数量。
      * <p>
-     * The ZigZag indicator has no fixed lookahead window since reversals can take
-     * arbitrarily long to confirm. Each value only uses data up to the current
-     * index. The unstable-bar count is the maximum required by the underlying high,
-     * low, confirmation, and reversal sources.
+     * ZigZag 指标没有固定的预览窗口，因为反转确认可能需要任意长的时间。每个值仅使用截至当前索引的数据。不稳定的 K
+     * 线计数是由基础数据中的高、低、确认和反转源所要求的最大数量。
      *
-     * @return maximum warm-up required by the high, low, confirmation, and reversal
-     *         sources
+     * @return 高点、低点、确认点和反转点所需的最大升温
      */
     @Override
     public int getCountOfUnstableBars() {

@@ -21,20 +21,17 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Estimates log-return moments, roughness, log-volatility variability, and a
- * cumulative fractional horizon variance term structure.
+ * 估计对数收益率的矩、粗糙度、对数波动率变化性，以及累积分数水平方差的时变结构。
  *
  * <p>
- * The shortest operator path uses a 60-observation EWMA summary, 120-bar
- * roughness window, 60-bar vol-of-vol window, and five forecast horizons:
+ * 最短的操作路径使用了 60 个观测点的 EWMA 汇总、120 根 K 线的粗糙度窗口、60 根 K 线的成交量记录窗口，以及五个预测周期：
  *
  * <pre>{@code
  * RoughVolatilityForecastStateIndicator states = new RoughVolatilityForecastStateIndicator(logReturns);
  * }</pre>
  *
  * <p>
- * Advanced construction changes explicit model assumptions without repeating
- * the semantic return source:
+ * 高级构建方式改变了模型的假设，但并未重复原有的语义返回源。
  *
  * <pre>{@code
  * RoughVolatilityForecastStateIndicator states = RoughVolatilityForecastStateIndicator.builder(logReturns)
@@ -47,15 +44,10 @@ import org.ta4j.core.num.NumFactory;
  * }</pre>
  *
  * <p>
- * Roughness is estimated by regressing log variograms of
- * {@code log(abs(return) + 1e-8)} over lags one through ten. The bounded Hurst
- * estimate produces cumulative horizon variance
- * {@code currentVariance * horizon^(2 * H)}. Primitive conversion is confined
- * to the regression and fractional-exponent boundaries. State remains unstable
- * until every configured window is complete and finite. A non-finite return
- * makes each affected rolling window unavailable; later clean windows recover
- * automatically. The emitted horizon variance term structure is bounded at
- * 100,000 steps per state.
+ * 对 {@code log(abs(return) + 1e-8)} 在滞后 1 至 10 期时的对数变异函数值做回归，估算粗糙度。 有界 Hurst
+ * 估计会产生累积时间范围方差 {@code currentVariance * horizon^(2 * H)}。 原始转换仅限于回归和分数指数边界。
+ * 在所有配置好的窗口完成且有限之前，该状态将保持不稳定。 非有限收益率会导致每个受影响的滚动窗口无法使用；后续的干净窗口会自动恢复。
+ * 输出的时间差结构在每个状态上限制为 100,000 个步骤。
  *
  * @since 0.23.1
  */
@@ -66,9 +58,7 @@ public final class RoughVolatilityForecastStateIndicator extends CachedIndicator
     private static final double MIN_HURST = 0.01d;
     private static final double MAX_HURST = 0.49d;
     /**
-     * Memory-aware bound for the per-state horizon variance term structure. Every
-     * entry is a heap-allocated Num, so an unbounded horizon would allocate one
-     * entry per step before any projection work validation can run.
+     * 针对每个状态的时间序列方差结构，设置了内存感知的边界。每个条目都是堆分配的数值类型，因此，如果边界没有限制，那么在任何预测工作验证运行之前，每个步骤将分配一个条目。
      */
     static final int MAX_HORIZON_VARIANCE_STEPS = 100_000;
 
@@ -85,9 +75,9 @@ public final class RoughVolatilityForecastStateIndicator extends CachedIndicator
     private final transient VarianceIndicator proxyVarianceIndicator;
 
     /**
-     * Creates rough-volatility state with operator defaults.
+     * 使用默认操作符创建粗略的波动率状态。
      *
-     * @param returnIndicator log-return source
+     * @param returnIndicator 对数收益率数据源
      * @since 0.23.1
      */
     public RoughVolatilityForecastStateIndicator(ReturnIndicator returnIndicator) {
@@ -122,10 +112,10 @@ public final class RoughVolatilityForecastStateIndicator extends CachedIndicator
     }
 
     /**
-     * Starts an advanced rough-volatility builder.
+     * 启动高级波动预测工具。
      *
-     * @param returnIndicator log-return source
-     * @return builder with operator defaults
+     * @param returnIndicator 对数收益率数据源
+     * @return 具有操作符默认值的构建器
      * @since 0.23.1
      */
     public static Builder builder(ReturnIndicator returnIndicator) {
@@ -260,7 +250,7 @@ public final class RoughVolatilityForecastStateIndicator extends CachedIndicator
     }
 
     /**
-     * Builder for advanced rough-volatility settings.
+     * 高级波动率设置构建器。
      *
      * @since 0.23.1
      */
@@ -279,10 +269,10 @@ public final class RoughVolatilityForecastStateIndicator extends CachedIndicator
         }
 
         /**
-         * Sets the EWMA initialization observation count.
+         * 设置 EWMA 初始化观察计数。
          *
-         * @param value positive initialization count
-         * @return this builder
+         * @param value 正向初始化计数
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder initializationBarCount(int value) {
@@ -291,10 +281,10 @@ public final class RoughVolatilityForecastStateIndicator extends CachedIndicator
         }
 
         /**
-         * Sets the EWMA decay factor.
+         * 设置 EWMA 衰减因子
          *
-         * @param value factor in {@code (0, 1)}
-         * @return this builder
+         * @param value 因素 {@code (0, 1)}
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder decayFactor(double value) {
@@ -303,10 +293,10 @@ public final class RoughVolatilityForecastStateIndicator extends CachedIndicator
         }
 
         /**
-         * Sets the forward drift assumption exposed through common moments.
+         * 通过常见矩揭示了前向漂移假设。
          *
-         * @param value existing EWMA drift mode
-         * @return this builder
+         * @param value 现有的 EWMA 漂移模式
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder driftMode(EwmaReturnForecastStateIndicator.DriftMode value) {
@@ -315,10 +305,10 @@ public final class RoughVolatilityForecastStateIndicator extends CachedIndicator
         }
 
         /**
-         * Sets the rolling log-variogram window.
+         * 设置滚动对数变异函数窗口。
          *
-         * @param value window of at least three observations
-         * @return this builder
+         * @param value 至少包含三个观测值的窗口。
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder roughnessWindow(int value) {
@@ -327,10 +317,10 @@ public final class RoughVolatilityForecastStateIndicator extends CachedIndicator
         }
 
         /**
-         * Sets the population vol-of-vol window.
+         * 设置总体波动率窗口。
          *
-         * @param value window of at least two observations
-         * @return this builder
+         * @param value 至少包含两个观测值的窗口
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder volOfVolWindow(int value) {
@@ -339,10 +329,10 @@ public final class RoughVolatilityForecastStateIndicator extends CachedIndicator
         }
 
         /**
-         * Sets the number of cumulative variance horizons emitted by each state.
+         * 设置每个状态发出的累积方差范围的数量。
          *
-         * @param value positive horizon count of at most 100,000
-         * @return this builder
+         * @param value 最多为 100,000 的正向视野计数
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder horizon(int value) {
@@ -351,9 +341,9 @@ public final class RoughVolatilityForecastStateIndicator extends CachedIndicator
         }
 
         /**
-         * Builds the validated state estimator.
+         * 构建已验证的状态估计器。
          *
-         * @return configured rough-volatility estimator
+         * @return 配置了粗略波动率估计器。
          * @since 0.23.1
          */
         public RoughVolatilityForecastStateIndicator build() {

@@ -17,10 +17,9 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Indicator-Pearson-Correlation
+ * 皮尔森相关系数
  *
- * Sequential requests reuse rolling sums when both inputs share a series and
- * the state and numeric precision permit; other requests scan the window.
+ * 当两个输入具有相同的序列，且状态和数字精度允许时，连续请求会重复使用滚动总和；其他请求则扫描窗口。
  *
  * @see <a href=
  *      "http://www.statisticshowto.com/probability-and-statistics/correlation-coefficient-formula/">
@@ -47,11 +46,11 @@ public class PearsonCorrelationIndicator extends RecursiveCachedIndicator<Num> {
     private transient Num rollingExactIntegerMagnitude;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator1 the first indicator
-     * @param indicator2 the second indicator
-     * @param barCount   the time frame
+     * @param indicator1 第一个指标
+     * @param indicator2 第二个指标
+     * @param barCount   计算周期
      */
     public PearsonCorrelationIndicator(Indicator<Num> indicator1, Indicator<Num> indicator2, int barCount) {
         super(indicator1.getBarSeries(), indicator1, indicator2);
@@ -61,9 +60,8 @@ public class PearsonCorrelationIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * The correlation over a fixed window reads only retained bars, so every cached
-     * value stays recomputable from the retained window after a head advance: the
-     * unstable-range floor applies instead of keeping every cached value.
+     * 在固定的时间窗口内，相关性仅保留已平仓的 K
+     * 线，因此每次缓存值在价格出现波动后都可以从已缓存的窗口重新计算：此时会应用不稳定区间的底部，而不是保留每个缓存值。
      */
     @Override
     protected boolean hasRecursiveDependencies() {
@@ -77,10 +75,8 @@ public class PearsonCorrelationIndicator extends RecursiveCachedIndicator<Num> {
         final var numFactory = getBarSeries().numFactory();
         final int beginIndex = Math.max(0, getBarSeries().getBeginIndex());
         final int start = Math.max(beginIndex, index - barCount + 1);
-        // Once bar eviction has advanced the begin index, the retained window may be
-        // smaller than the requested barCount; normalize by the number of values
-        // actually iterated. The warm-up phase keeps the historical barCount
-        // normalization for backward compatibility.
+        // 一旦 K 线清除后开始索引，保留的窗口可以是
+        // 小于请求的 barCount 值；根据实际迭代的次数进行归一化。预热期会保留历史 barCount 归一化值，以实现向后兼容性。
         final int normalizationCount = beginIndex > 0 ? index - start + 1 : barCount;
         boolean supported = barCount > 1
                 && IndicatorUtils.isSameSeries(indicator2.getBarSeries(), indicator1.getBarSeries())
@@ -158,7 +154,7 @@ public class PearsonCorrelationIndicator extends RecursiveCachedIndicator<Num> {
                 .multipliedBy(n.multipliedBy(Syy).minus(Sy.multipliedBy(Sy)));
 
         if (toSqrt.isGreaterThan(numFactory.zero())) {
-            // pearson = (n * Sxy - Sx * Sy) / sqrt((n * Sxx - Sx * Sx) * (n * Syy - Sy *
+            // 皮尔森 = (n * Sxy - Sx * Sy) / sqrt((n * Sxx - Sx * Sx) * (n * Syy - Sy *
             // Sy))
             return (n.multipliedBy(Sxy).minus(Sx.multipliedBy(Sy))).dividedBy(toSqrt.sqrt());
         }
@@ -199,7 +195,7 @@ public class PearsonCorrelationIndicator extends RecursiveCachedIndicator<Num> {
                 Num remainingXX = sxx.minus(oldXX);
                 Num remainingYY = syy.minus(oldYY);
                 Num remainingXY = sxy.minus(oldXY);
-                // Check before adding the new value: it can hide a lost residual.
+                // 在添加新值之前进行检查：它可以隐藏丢失的残留数据。
                 if (exactIntegerMagnitude == null && (losesSignificance(sx, oldX, remainingX, threshold, true)
                         || losesSignificance(sy, oldY, remainingY, threshold, true)
                         || losesSignificance(sxx, oldXX, remainingXX, threshold, true)
@@ -282,7 +278,7 @@ public class PearsonCorrelationIndicator extends RecursiveCachedIndicator<Num> {
                 || !isExactInteger(x, xMagnitude, factory.one()) || !isExactInteger(y, yMagnitude, factory.one())) {
             return null;
         }
-        // Bound every integer product and its accumulated sum, including an update.
+        // 每个整数乘积及其累加和，包括更新。
         Num bound = nextMaximum.multipliedBy(nextMaximum).multipliedBy(factory.numOf((long) barCount + 1));
         return bound.isLessThanOrEqual(factory.numOf(EXACT_INTEGER_BOUND)) ? nextMaximum : null;
     }

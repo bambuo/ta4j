@@ -38,9 +38,7 @@ class RuleEvidenceTest {
 
     @Test
     void clampsScoreJustBelowZeroOntoTheBoundary() {
-        // Within the epsilon tolerance arithmetic noise is accepted, but it
-        // must never be stored outside [0, 1] or report metrics would reject
-        // the aggregated evidence later.
+        // 在 epsilon 容差算术噪声被接受的情况下，但绝不能将其存储于[0, 1]之外，否则报告指标会在后续拒绝聚合的证据。
         final RuleEvidence evidence = RuleEvidence.scored("wave5-divergence", -5e-10, List.of(), "explanation");
 
         assertThat(evidence.score()).contains(0.0d);

@@ -33,8 +33,7 @@ import org.ta4j.core.portfolio.PortfolioCorrelations.CorrelationHierarchy;
 import org.ta4j.core.portfolio.PortfolioCorrelations.CorrelationMatrix;
 
 /**
- * Creates annotated heatmaps and headless-safe dendrograms for portfolio
- * correlation results.
+ * 创建带有注释的热图和无头安全树状图，用于展示投资组合相关性结果。
  *
  * @since 0.25.1
  */
@@ -46,11 +45,11 @@ public final class PortfolioCorrelationChartFactory {
     private static final Font ANNOTATION_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 11);
 
     /**
-     * Creates an annotated correlation heatmap.
+     * 创建带有注释的相关性热图。
      *
-     * @param title  chart title
-     * @param matrix finite correlation matrix
-     * @return heatmap chart
+     * @param title  图表标题
+     * @param matrix 有限的相关矩阵
+     * @return 热图图表
      */
     public JFreeChart createHeatmap(String title, CorrelationMatrix matrix) {
         Objects.requireNonNull(title, "title");
@@ -110,11 +109,11 @@ public final class PortfolioCorrelationChartFactory {
     }
 
     /**
-     * Creates a complete-linkage dendrogram.
+     * 创建完整的关联树形图。
      *
-     * @param title     chart title
-     * @param hierarchy complete-linkage hierarchy
-     * @return dendrogram chart
+     * @param title     图表标题
+     * @param hierarchy 完全链接层次结构
+     * @return 树状图图表
      */
     public JFreeChart createDendrogram(String title, CorrelationHierarchy hierarchy) {
         Objects.requireNonNull(title, "title");

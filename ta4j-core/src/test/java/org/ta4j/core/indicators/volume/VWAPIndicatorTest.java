@@ -29,14 +29,14 @@ public class VWAPIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
     protected BarSeries data;
 
     /**
-     * Creates a new VWAPIndicatorTest instance.
+     * 创建一个新的 VWAPIndicatorTest 实例。
      */
     public VWAPIndicatorTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -64,7 +64,7 @@ public class VWAPIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
     }
 
     /**
-     * Implements vwap.
+     * 实施虚拟平均定价策略。
      */
     @Test
     public void vwap() {
@@ -89,7 +89,7 @@ public class VWAPIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
     }
 
     /**
-     * Verifies support for custom price and volume indicators.
+     * 验证自定义价格和成交量指标的支持点。
      */
     @Test
     public void supportsCustomPriceAndVolumeIndicators() {
@@ -102,7 +102,7 @@ public class VWAPIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
     }
 
     /**
-     * Verifies that it returns nan when encountering invalid data.
+     * 验证在遇到无效数据时，该序列返回 nan 值。
      */
     @Test
     public void returnsNanWhenEncounteringInvalidData() {
@@ -119,7 +119,7 @@ public class VWAPIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
     }
 
     /**
-     * Verifies that unstable bars include input warmup and window length.
+     * 验证不稳定的 K 线包含输入的预热阶段和窗口长度。
      */
     @Test
     public void unstableBarsIncludeInputWarmupAndWindowLength() {

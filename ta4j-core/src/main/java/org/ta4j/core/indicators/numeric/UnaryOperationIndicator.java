@@ -11,58 +11,58 @@ import java.util.List;
 import java.util.function.UnaryOperator;
 
 /**
- * Objects of this class defer the evaluation of a unary operator, like sqrt().
+ * 此类对象会推迟对一元运算符的评估，例如 sqrt()。
  * <p>
- * There may be other unary operations on Num that could be added here.
+ * 在 Num 上可能还有其他一元操作可以添加到此处。
  */
 public class UnaryOperationIndicator implements Indicator<Num> {
 
     /**
-     * Enumeration of supported unary operations.
+     * 支持的一元运算的枚举。
      */
     public enum Operation {
         ABS, SQRT, LOG, POW, SUBSTITUTE
     }
 
-    @SuppressWarnings("unused") // Used by serialization via reflection
+    @SuppressWarnings("unused") // 通过反射进行序列化
     private final Operation operation;
     private final UnaryOperator<Num> operator;
     private final Indicator<Num> operand;
-    @SuppressWarnings("unused") // Used by serialization via reflection
-    private final Num exponent; // For POW operation
-    @SuppressWarnings("unused") // Used by serialization via reflection
-    private final Num valueToReplace; // For SUBSTITUTE operation
-    @SuppressWarnings("unused") // Used by serialization via reflection
-    private final Num replacementValue; // For SUBSTITUTE operation
+    @SuppressWarnings("unused") // 通过反射进行序列化
+    private final Num exponent; // 对于 POW 操作：
+    @SuppressWarnings("unused") // 通过反射进行序列化
+    private final Num valueToReplace; // 用于替代操作
+    @SuppressWarnings("unused") // 通过反射进行序列化
+    private final Num replacementValue; // 用于替代操作
 
     /**
-     * Constructor for serialization support.
+     * 用于序列化的构造方法。
      *
-     * @param operation the operation type
-     * @param operand   the operand indicator
+     * @param operation 操作类型
+     * @param operand   操作数指标
      */
     public UnaryOperationIndicator(final Operation operation, final Indicator<Num> operand) {
         this(validatedConfig(operation, operand, null, null, null));
     }
 
     /**
-     * Constructor for POW operation with exponent.
+     * 幂运算的构造方法，带有指数。
      *
-     * @param operation the operation type (must be POW)
-     * @param operand   the operand indicator
-     * @param exponent  the exponent for POW operation
+     * @param operation 操作类型（必须为 POW）
+     * @param operand   操作数指标
+     * @param exponent  POW 运算的指数
      */
     public UnaryOperationIndicator(final Operation operation, final Indicator<Num> operand, final Number exponent) {
         this(validatedPowConfig(operation, operand, exponent));
     }
 
     /**
-     * Constructor for SUBSTITUTE operation with replacement values.
+     * 用于 SUBSTITUTE 操作的构造方法，带有替换值。
      *
-     * @param operation        the operation type (must be SUBSTITUTE)
-     * @param operand          the operand indicator
-     * @param valueToReplace   the value to replace
-     * @param replacementValue the replacement value
+     * @param operation        操作类型（必须是替代操作）
+     * @param operand          操作数指标
+     * @param valueToReplace   要替换的值
+     * @param replacementValue 替换价值
      */
     public UnaryOperationIndicator(final Operation operation, final Indicator<Num> operand, final Num valueToReplace,
             final Num replacementValue) {
@@ -127,9 +127,9 @@ public class UnaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns an {@code Indicator} whose value is {@code √(operand)}.
+     * 返回一个 {@code Indicator}，其值为 {@code √(operand)}。
      *
-     * @param operand the operand indicator
+     * @param operand 操作数指标
      * @return {@code √(operand)}
      * @see Num#sqrt
      */
@@ -138,10 +138,9 @@ public class UnaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns an {@code Indicator} whose value is the absolute value of
-     * {@code operand}.
+     * 返回一个 {@code Indicator}，其值为 {@code operand} 的绝对值。
      *
-     * @param operand the operand indicator
+     * @param operand 操作数指标
      * @return {@code abs(operand)}
      * @see Num#abs
      */
@@ -150,10 +149,10 @@ public class UnaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns an {@code Indicator} whose value is {@code operand^exponent}.
+     * 返回一个 {@code Indicator}，其值为 {@code operand^exponent}。
      *
-     * @param operand  the operand indicator
-     * @param exponent the power exponent
+     * @param operand  操作数指标
+     * @param exponent 功率指数
      * @return {@code operand^exponent}
      * @see Num#pow
      */
@@ -162,9 +161,9 @@ public class UnaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns an {@code Indicator} whose value is {@code log(operand)}.
+     * 返回一个 {@code Indicator}，其值为 {@code log(operand)}。
      *
-     * @param operand the operand indicator
+     * @param operand 操作数指标
      * @return {@code log(operand)}
      */
     public static UnaryOperationIndicator log(Indicator<Num> operand) {
@@ -172,17 +171,12 @@ public class UnaryOperationIndicator implements Indicator<Num> {
     }
 
     /**
-     * Returns an {@code Indicator} that replaces a given operand value with a
-     * substitute.
+     * 返回一个 {@code Indicator}，用替代值替换给定的操作数值。
      *
-     * @param operand          the indicator supplying the original values to
-     *                         inspect
-     * @param valueToReplace   the value that, when matched exactly, triggers
-     *                         substitution
-     * @param replacementValue the value that replaces {@code valueToReplace} in the
-     *                         resulting indicator
-     * @return a unary operation indicator reflecting the original values with any
-     *         exact matches substituted
+     * @param operand          该指标提供原始数值以供检查
+     * @param valueToReplace   当该值与当前值完全匹配时，触发替换操作
+     * @param replacementValue 在生成的指标中替代 {@code valueToReplace} 的值
+     * @return a 一元操作指标，反映原始数值，并替换任何精确匹配的值
      */
     public static UnaryOperationIndicator substitute(final Indicator<Num> operand, final Num valueToReplace,
             final Num replacementValue) {

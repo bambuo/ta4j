@@ -24,7 +24,7 @@ import ta4jexamples.charting.workflow.ChartWorkflow;
 import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 
 /**
- * CCI Correction Strategy
+ * CCI 修正策略
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:trading_strategies:cci_correction">
@@ -35,8 +35,8 @@ public class CCICorrectionStrategy {
     private static final Logger LOG = LogManager.getLogger(CCICorrectionStrategy.class);
 
     /**
-     * @param series a bar series
-     * @return a CCI correction strategy
+     * @param series K 线序列
+     * @return 一种 CCI 修正策略
      */
     public static Strategy buildStrategy(BarSeries series) {
         if (series == null) {
@@ -48,11 +48,11 @@ public class CCICorrectionStrategy {
         Num plus100 = series.numFactory().hundred();
         Num minus100 = series.numFactory().numOf(-100);
 
-        Rule entryRule = new OverIndicatorRule(longCci, plus100) // Bull trend
-                .and(new UnderIndicatorRule(shortCci, minus100)); // Signal
+        Rule entryRule = new OverIndicatorRule(longCci, plus100) // 牛市趋势
+                .and(new UnderIndicatorRule(shortCci, minus100)); // 信号
 
-        Rule exitRule = new UnderIndicatorRule(longCci, minus100) // Bear trend
-                .and(new OverIndicatorRule(shortCci, plus100)); // Signal
+        Rule exitRule = new UnderIndicatorRule(longCci, minus100) // 熊市趋势
+                .and(new OverIndicatorRule(shortCci, plus100)); // 信号
 
         String strategyName = "CCICorrectionStrategy";
         Strategy strategy = new BaseStrategy(strategyName, entryRule, exitRule);
@@ -62,26 +62,26 @@ public class CCICorrectionStrategy {
 
     public static void main(String[] args) {
 
-        // Getting the bar series
+        // 获取 K 线序列
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
 
-        // Building the trading strategy
+        // 构建交易策略
         Strategy strategy = buildStrategy(series);
 
-        // Running the strategy
+        // 运行策略
         BarSeriesManager seriesManager = new BarSeriesManager(series);
         TradingRecord tradingRecord = seriesManager.run(strategy);
         LOG.debug(() -> strategy.toJson());
         LOG.debug("{}'s number of positions: {}", strategy.getName(), tradingRecord.getPositionCount());
 
-        // Analysis
+        // 分析
         var grossReturn = new GrossReturnCriterion().calculate(series, tradingRecord);
         LOG.debug("{}'s gross return: {}", strategy.getName(), grossReturn);
 
         CCIIndicator longCci = new CCIIndicator(series, 200);
         CCIIndicator shortCci = new CCIIndicator(series, 5);
 
-        // Charting
+        // 图表绘制
         ChartWorkflow chartWorkflow = new ChartWorkflow();
         JFreeChart chart = chartWorkflow.builder()
                 .withSeries(series)

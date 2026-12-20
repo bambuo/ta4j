@@ -4,23 +4,19 @@
 package org.ta4j.core.analysis.event;
 
 /**
- * Predictor discretization strategy for
- * {@link EventMutualInformationEvaluator}.
+ * {@link EventMutualInformationEvaluator} 的预测离散化策略。
  *
  * @since 0.24.2
  */
 public enum BinningStrategy {
 
     /**
-     * Divide the predictor range into bins of equal width, matching the binning of
-     * {@code MutualInformationIndicator}. Simple, but skewed distributions can
-     * crowd most samples into a few bins.
+     * 将预测范围划分为等宽的区间，与 {@code MutualInformationIndicator}
+     * 的分箱方式相匹配。虽然简单，但分布不均的情况会导致大多数样本被集中分配在少数几个区间中。
      */
     EQUAL_WIDTH,
     /**
-     * Divide the sorted predictor samples into bins of approximately equal count.
-     * Identical predictor values are never split across bins, so the effective bin
-     * count may be smaller than requested; it is reported in the result.
+     * 将排序后的预测样本划分为数量大致相等的几个区间。 相同的预测值永远不会被分配到不同的区间中，因此实际的区间数量可能比要求的要少；这一点在结果中有所报告。
      */
     EQUAL_FREQUENCY
 }

@@ -28,19 +28,15 @@ import org.ta4j.core.indicators.zigzag.ZigZagStateIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Factory and paired view for recent swing-high and swing-low indicators.
+ * 针对最近的波段高点和波段低点指标，提供工厂视图和配对视图。
  *
  * <p>
- * This type wires first-class {@code *Indicator} implementations and exposes
- * their paired high/low view; it is not itself an {@link Indicator}
- * implementation.
+ * 这种类型连接了一流的 {@code *Indicator} 实现，并提供了它们配对的高/低视图；它本身并不是一种 {@link Indicator}
+ * 实现。
  *
  * <p>
- * {@link #defaultFor(BarSeries)} is the canonical general-purpose choice. It
- * uses intrabar highs/lows, close-price confirmation, and an ATR(14) ZigZag
- * reversal distance. Named factories preserve each methodology explicitly so
- * domain-specific consumers can continue to choose fractal, prominence,
- * slope-change, adaptive ZigZag, or consensus semantics.
+ * {@link #defaultFor(BarSeries)} 是标准的通用选择。它使用柱内高低点、收盘价确认以及 ATR(14)的 ZigZag
+ * 反转距离。命名的工厂明确保留了每种方法，因此特定领域的用户可以继续选择分形、显著性、斜率变化、自适应 ZigZag 或共识语义。
  *
  * @since 0.23.1
  */
@@ -55,10 +51,10 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Builds the canonical general-purpose recent swing pair.
+     * 构建标准的通用近期波段对。
      *
-     * @param series source bar series
-     * @return ATR-scaled ZigZag high/low pair
+     * @param series 源 K 线序列
+     * @return ATR 缩放的 ZigZag 高/低对
      * @since 0.23.1
      */
     public static Pair defaultFor(final BarSeries series) {
@@ -66,11 +62,10 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Builds the default seven-bar fractal pair: three preceding bars, the pivot
-     * bar, and three following bars.
+     * 构建默认的七条柱状 fractal 结构：前三根 K 线、一个枢轴点 K 线，以及后三根 K 线。
      *
-     * @param series source bar series
-     * @return fractal high/low pair
+     * @param series 源 K 线序列
+     * @return 分形高低点组合
      * @since 0.23.1
      */
     public static Pair fractal(final BarSeries series) {
@@ -78,13 +73,13 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Builds a configured fractal pair.
+     * 构建配置好的分形组合。
      *
-     * @param series           source bar series
-     * @param precedingBars    bars required before a pivot
-     * @param followingBars    bars required after a pivot
-     * @param allowedEqualBars maximum additional equal bars in a plateau
-     * @return fractal high/low pair
+     * @param series           源 K 线序列
+     * @param precedingBars    在转折点之前需要显示 K 线
+     * @param followingBars    在转折点之后所需的 K 线数量
+     * @param allowedEqualBars 高原区的最大额外 K 线
+     * @return 分形高低点组合
      * @since 0.23.1
      */
     public static Pair fractal(final BarSeries series, final int precedingBars, final int followingBars,
@@ -98,10 +93,10 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Builds an OHLC-aware ATR(14) ZigZag pair with shared state.
+     * 构建一个具有 OHLC 感知的 ATR(14) ZigZag 组合，并采用共享状态。
      *
-     * @param series source bar series
-     * @return ZigZag high/low pair
+     * @param series 源 K 线序列
+     * @return ZigZag 高低双线
      * @since 0.23.1
      */
     public static Pair zigZag(final BarSeries series) {
@@ -111,11 +106,10 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Builds an adaptive ATR ZigZag pair with
-     * {@link AdaptiveZigZagConfig#defaults()}.
+     * 构建一种自适应 ATR ZigZag 组合，其中 {@link AdaptiveZigZagConfig#defaults()} 为辅助指标。
      *
-     * @param series source bar series
-     * @return adaptive ZigZag high/low pair
+     * @param series 源 K 线序列
+     * @return 自适应 ZigZag 高/低组合
      * @since 0.23.1
      */
     public static Pair adaptiveZigZag(final BarSeries series) {
@@ -123,11 +117,11 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Builds an adaptive ATR ZigZag pair.
+     * 构建自适应 ATR ZigZag 组合。
      *
-     * @param series source bar series
-     * @param config adaptive ZigZag configuration
-     * @return adaptive ZigZag high/low pair
+     * @param series 源 K 线序列
+     * @param config 自适应 ZigZag 配置
+     * @return 自适应 ZigZag 高/低组合
      * @since 0.23.1
      */
     public static Pair adaptiveZigZag(final BarSeries series, final AdaptiveZigZagConfig config) {
@@ -136,10 +130,10 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Builds a slope-change pair with balanced defaults.
+     * 构建具有平衡默认值的斜率变化对。
      *
-     * @param series source bar series
-     * @return slope-change high/low pair
+     * @param series 源 K 线序列
+     * @return 斜率变化高/低组合
      * @since 0.23.1
      */
     public static Pair slopeChange(final BarSeries series) {
@@ -147,11 +141,11 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Builds a configured slope-change pair.
+     * 构建了一个配置好的斜率变化对
      *
-     * @param series source bar series
-     * @param config slope-change configuration
-     * @return slope-change high/low pair
+     * @param series 源 K 线序列
+     * @param config 斜率变化配置
+     * @return 斜率变化高/低组合
      * @since 0.23.1
      */
     public static Pair slopeChange(final BarSeries series, final SlopeChangeConfig config) {
@@ -160,10 +154,10 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Builds a price-prominence pair with balanced defaults.
+     * 构建具有平衡默认设置的价格优势对。
      *
-     * @param series source bar series
-     * @return prominence high/low pair
+     * @param series 源 K 线序列
+     * @return 高/低值对的出现频率
      * @since 0.23.1
      */
     public static Pair prominence(final BarSeries series) {
@@ -171,11 +165,11 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Builds a configured price-prominence pair.
+     * 构建配置好的价格-突出度对。
      *
-     * @param series source bar series
-     * @param config prominence configuration
-     * @return prominence high/low pair
+     * @param series 源 K 线序列
+     * @param config 突出度配置
+     * @return 高/低值对的出现频率
      * @since 0.23.1
      */
     public static Pair prominence(final BarSeries series, final ProminenceSwingConfig config) {
@@ -186,12 +180,11 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Builds the standard two-of-three consensus: seven-bar fractal (three
-     * preceding bars, pivot bar, three following bars), adaptive ZigZag, and
-     * five-bar slope change, clustered within two bars.
+     * 构建标准的二对三共识：七根 K 线分形（前三根 K 线、枢轴点 K 线、后三根 K 线），自适应 ZigZag，以及五根 K
+     * 线斜率变化，这些特征都集中在两根 K 线内。
      *
-     * @param series source bar series
-     * @return consensus high/low pair
+     * @param series 源 K 线序列
+     * @return 共识高低点对
      * @since 0.23.1
      */
     public static Pair consensus(final BarSeries series) {
@@ -204,12 +197,11 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Adapts any swing detector, including composite/consensus detectors, into
-     * paired recent high/low indicators.
+     * 将任何波段检测器，包括复合/共识检测器，转换为成对的近期高值/低值指标。
      *
-     * @param series   source bar series
-     * @param detector swing detector
-     * @return detector-backed high/low pair
+     * @param series   源 K 线序列
+     * @param detector 波段检测器
+     * @return 检测器支持的高低位组合
      * @since 0.23.1
      */
     public static Pair fromDetector(final BarSeries series, final SwingDetector detector) {
@@ -222,19 +214,16 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Adapts a swing detector using custom high/low price sources.
+     * 使用自定义的高价/低价来源来适配 Swing 检测器。
      * <p>
-     * Detector-backed indicators return detector-supplied
-     * {@link SwingPivot#price()} values for pivots detected through the current
-     * series end. The custom price sources define the shared bar series and remain
-     * the fallback values for bars that are not known detector pivots. Revisionless
-     * price reads clear registered fallback caches before evaluation so retained
-     * in-place edits are visible even without a recent-swing query.
+     * 基于检测器的指标会返回检测器提供的 {@link SwingPivot#price()} 值，用于反映通过当前序列结束时间检测到的 pivots 情况。
+     * 自定义价格来源定义了共享的 K 线序列，并作为那些未知的 K 线数据的默认取值。 在评估之前，Revisionless
+     * 价格会读取清晰注册的后备缓存，因此即使没有最近的波段查询，保留在位的编辑内容仍然可见。
      *
-     * @param highPrice swing-high price source
-     * @param lowPrice  swing-low price source
-     * @param detector  swing detector
-     * @return detector-backed high/low pair
+     * @param highPrice 波段高点作为价格来源
+     * @param lowPrice  波段低点的价格来源
+     * @param detector  波段检测器
+     * @return 检测器支持的高低位组合
      * @since 0.23.1
      */
     public static Pair fromDetector(final Indicator<Num> highPrice, final Indicator<Num> lowPrice,
@@ -257,7 +246,7 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Swing methodology used by a paired factory result.
+     * 配对工厂所使用的摆动方法。
      *
      * @since 0.23.1
      */
@@ -266,7 +255,7 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Confirmation state for a status-aware swing point.
+     * 针对状态感知的波段拐点的确认状态。
      *
      * @since 0.23.1
      */
@@ -275,16 +264,14 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * A confirmed or developing swing point.
+     * 一个已确认或正在发展的波段拐点
      *
-     * @param pivotIndex        bar containing the extreme
-     * @param confirmationIndex bar that confirmed the pivot, {@code -1} while
-     *                          provisional, or the evaluation index as a synthetic
-     *                          fallback when adapting an indicator that cannot
-     *                          expose causal confirmation timing
-     * @param price             extreme price
-     * @param type              high or low
-     * @param confirmation      confirmation state
+     * @param pivotIndex        包含极值的 K 线
+     * @param confirmationIndex 确认了转折点 olan bar，{@code -1}
+     *                          虽然只是临时性的，或者作为评估指标的合成替代方案，在调整无法揭示因果确认时的时间点时使用
+     * @param price             极端价格
+     * @param type              高或低
+     * @param confirmation      确认状态
      * @since 0.23.1
      */
     public record SwingPoint(int pivotIndex, int confirmationIndex, Num price, SwingPivotType type,
@@ -307,13 +294,11 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Paired recent swing-high and swing-low indicators with a separate
-     * status-aware view of the current developing terminal extreme.
+     * 成对的最新波段高点和波段低点指标，同时具有对当前发展中的终端极端情况的独立状态感知视图。
      *
      * <p>
-     * The underlying indicators remain confirmed-only and non-repainting.
-     * {@link #formingPoint(int)} scans the leg after the latest confirmed pivot and
-     * labels its most extreme point {@link Confirmation#PROVISIONAL}.
+     * 基础指标仍然被确认有效，且不会重新绘制。 {@link #formingPoint(int)} 在最新的确认转折点之后扫描了该交易段，并标记其最极端的点为
+     * {@link Confirmation#PROVISIONAL}。
      *
      * @since 0.23.1
      */
@@ -325,10 +310,10 @@ public final class RecentSwingIndicators {
         private final Method method;
 
         /**
-         * Creates a paired view from confirmed swing indicators.
+         * 从确认的波段指标中创建一对视图。
          *
-         * @param highs confirmed swing-high indicator
-         * @param lows  confirmed swing-low indicator
+         * @param highs 确认的振幅高值指标
+         * @param lows  已确认的振荡低点指标
          * @since 0.23.1
          */
         public Pair(final RecentSwingIndicator highs, final RecentSwingIndicator lows) {
@@ -346,7 +331,7 @@ public final class RecentSwingIndicators {
         }
 
         /**
-         * @return swing methodology or {@link Method#CUSTOM}
+         * @return 波段方法或 {@link Method#CUSTOM}
          * @since 0.23.1
          */
         public Method method() {
@@ -354,7 +339,7 @@ public final class RecentSwingIndicators {
         }
 
         /**
-         * @return confirmed swing-high indicator
+         * @return 确认的振幅高值指标
          * @since 0.23.1
          */
         public RecentSwingIndicator highs() {
@@ -362,7 +347,7 @@ public final class RecentSwingIndicators {
         }
 
         /**
-         * @return confirmed swing-low indicator
+         * @return 已确认的振荡低点指标
          * @since 0.23.1
          */
         public RecentSwingIndicator lows() {
@@ -370,11 +355,10 @@ public final class RecentSwingIndicators {
         }
 
         /**
-         * Returns the latest high, preferring the developing terminal high when the
-         * active leg is rising.
+         * 在活跃期上升时，返回最新的最高价，优先选择正在形成的终端最高价。
          *
-         * @param index evaluation index
-         * @return latest confirmed or provisional high
+         * @param index 评估指标
+         * @return 最新确认的或临时性的高点
          * @since 0.23.1
          */
         public Optional<SwingPoint> latestHigh(final int index) {
@@ -384,11 +368,10 @@ public final class RecentSwingIndicators {
         }
 
         /**
-         * Returns the latest low, preferring the developing terminal low when the
-         * active leg is falling.
+         * 返回最新的低点，当当前趋势处于下跌时，会优先选择正在形成的终端低点。
          *
-         * @param index evaluation index
-         * @return latest confirmed or provisional low
+         * @param index 评估指标
+         * @return 最新确认的或临时性的低点
          * @since 0.23.1
          */
         public Optional<SwingPoint> latestLow(final int index) {
@@ -398,12 +381,10 @@ public final class RecentSwingIndicators {
         }
 
         /**
-         * Returns the active leg's unconfirmed extreme after the latest confirmed
-         * pivot.
+         * 返回最近一次确认枢轴点之后，当前波段中未确认的极端值。
          *
-         * @param index evaluation index
-         * @return provisional terminal extreme, or empty before a direction is
-         *         established
+         * @param index 评估指标
+         * @return 在方向确定之前，临时终端处于极端状态，或者处于空白状态
          * @since 0.23.1
          */
         public Optional<SwingPoint> formingPoint(final int index) {
@@ -523,8 +504,8 @@ public final class RecentSwingIndicators {
         @Override
         public Num getValue(final int index) {
             if (getBarSeries().getBarHistoryRevision() < 0L) {
-                // Exposed non-pivot reads can bypass the recent-swing tracker.
-                // Refresh cached fallback sources as well as validating the detector.
+                // 暴露的非枢轴读数可以绕过最近的趋势跟踪器。
+                // 刷新缓存的备用来源，同时验证检测器。
                 invalidateCacheIncludingDependencies();
                 return calculate(index);
             }
@@ -540,7 +521,7 @@ public final class RecentSwingIndicators {
                 try {
                     detected = readNonTransient(pivots::getValue, series.getEndIndex());
                 } catch (TransientValueException unavailable) {
-                    // Without the pivots this may or may not be a swing price.
+                    // 没有 pivots 的情况下，这可能是一个波段价格，也可能不是。
                     markResultTransient();
                     return NaN;
                 }
@@ -578,13 +559,10 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Detector pivots for one queried index.
+     * 检测器针对某个查询的索引进行枢轴移动
      * <p>
-     * Each result lists every pivot up to its index, so caching one per index (as
-     * {@link CachedIndicator} would) holds quadratic memory once the recent-swing
-     * tracker has scanned a long series. Only two results are kept: the latest
-     * scanned index, which the tracker queries in order, and the series end, which
-     * every swing-price read asks for.
+     * 每个结果都列出了每个枢轴点及其索引，因此将每个索引分别缓存一次（如 {@link CachedIndicator}
+     * 所示）会在最近趋势追踪器扫描到大量数据时占用二次方级别的内存。只保留两个结果：最近扫描的索引，该索引由追踪器依次查询；以及序列的结束点，这是每次查看波段价格时都会请求的信息。
      */
     private static final class DetectorPivotIndicator extends CachedIndicator<List<SwingPivot>> {
 
@@ -618,9 +596,7 @@ public final class RecentSwingIndicators {
             if (current != null && current.matches(series, clampedIndex)) {
                 result = current.pivots();
             } else {
-                // Tag the memo with the history observed before detection and publish
-                // it only if that history is still current, so a concurrent update
-                // cannot label stale pivots with the new revision.
+                // 在备忘录中标记检测前观察到的历史信息，并且只有在该历史信息仍然有效时才会发布，这样就不会出现同时更新导致旧版本的信息被错误地标记为新版本的情况。
                 final PivotMemo computed = new PivotMemo(clampedIndex, series.getBarHistoryRevision(),
                         series.getBeginIndex(), series.getEndIndex(), TerminalBar.capture(series), null);
                 final TransientScope scope = enterTransientScope();
@@ -659,7 +635,7 @@ public final class RecentSwingIndicators {
             try {
                 return List.copyOf(detector.detectPivots(series, clampedIndex));
             } catch (ConcurrentModificationException exhausted) {
-                // Detectors give up on history that keeps changing; a later read may succeed.
+                // 检测器放弃了对不断变化的历史的依赖；稍后的读取可能会成功。
                 markResultTransient();
                 return List.of();
             }
@@ -697,9 +673,7 @@ public final class RecentSwingIndicators {
     }
 
     /**
-     * Detector result plus the history it was computed from. The terminal bar's
-     * values are part of that history because a bar that cannot publish its own
-     * mutations can change without moving the series revision.
+     * 检测器结果加上其计算所依据的历史数据。终端栏的数值也是该历史数据的一部分，因为无法发布自身突变的栏位可以发生变化，而无需移动序列的修订点。
      */
     private record PivotMemo(int index, long revision, int beginIndex, int endIndex, TerminalBar terminalBar,
             List<SwingPivot> pivots) {

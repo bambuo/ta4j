@@ -17,9 +17,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Close-price source that appends bars to its bounded series the first time a
- * chosen index is read, so the series head advances in the middle of a
- * dependent recursive average's computation.
+ * 在选定的索引首次被读取时，关闭价格源会将其有界序列中的 K 线追加到序列中，因此，在依赖递归平均值的计算过程中，序列的头部会向前移动。
  */
 final class HeadAdvancingSource extends AbstractIndicator<Num> {
 
@@ -54,14 +52,12 @@ final class HeadAdvancingSource extends AbstractIndicator<Num> {
     }
 
     /**
-     * Reads an average over a five-bar window holding bars 6 to 10 while its source
-     * appends three bars when bar 8 is read, moving the head to bar 9 mid-read. Bar
-     * 8 is removed before its value is computed, so no continuation through it
-     * exists: the read and every retained value must match a fresh average seeded
-     * at the new head, with no value derived from a removed bar.
+     * 读取一个五根柱子窗口内的平均值，该窗口包含第 6 到第 10 根柱子。当读取第 8 根柱子时，其来源部分会多出三根柱子，并在读取过程中将指针移动到第 9
+     * 根柱子。在计算第 8
+     * 根柱子的数值之前，该柱子会被移除，因此没有后续数据可以延续到该柱子。读取的数据以及所有保留的数值必须与新的平均值保持一致，而来自已移除柱子的任何数值都不应被计算在内。
      *
-     * @param numFactory the number factory
-     * @param average    creates the average under test from its source
+     * @param numFactory 数值工厂
+     * @param average    从其来源创建平均数值
      */
     static void assertReadRecomputesAfterMidReadHeadAdvance(NumFactory numFactory,
             Function<Indicator<Num>, Indicator<Num>> average) {

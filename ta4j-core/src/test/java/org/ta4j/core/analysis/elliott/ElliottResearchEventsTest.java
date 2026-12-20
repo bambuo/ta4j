@@ -28,8 +28,7 @@ import org.ta4j.core.analysis.elliott.swing.SwingPivotType;
 import org.ta4j.core.num.DecimalNum;
 
 /**
- * Tests for the {@link ElliottResearchEvents} recorder: enrollment, stream
- * identity, horizon tracking, and tape addressing.
+ * 测试 {@link ElliottResearchEvents} 记录器的功能：注册、流身份识别、地平线跟踪以及磁带地址分配。
  */
 final class ElliottResearchEventsTest {
 
@@ -38,7 +37,7 @@ final class ElliottResearchEventsTest {
     @Test
     void tapeOffsetAddressesBarsInSourceCoordinates() {
         final BarSeries shifted = ElliottResearchOutcomesTest.series(i -> i < 4 ? 100 : 110, 1, 1);
-        // Source index 10 is member index 0; the first member bar closes 100.
+        // 源索引 10 是成员索引 0；第一个成员 K 线关闭率为 100%。
         final Tape tape = new Tape(shifted, 10);
         assertEquals(10, tape.first());
         assertEquals(10 + shifted.getEndIndex(), tape.last());
@@ -132,7 +131,7 @@ final class ElliottResearchEventsTest {
                 public void alternative(final Scope scope, final String partition, final int recordedIndex,
                         final Instant asOfEnd, final List<ConfirmedPivot> visiblePivots, final String outcome,
                         final Set<String> labels) {
-                    // topology counting is sufficient for the tee contract
+                    // 拓扑计数对 Tee 合约来说已经足够。
                 }
             };
         }
@@ -222,7 +221,7 @@ final class ElliottResearchEventsTest {
     }
 
     /**
-     * Nine bullish pivots at bars 4..12: a motive followed by a corrective block.
+     * 第 4 至 12 根 K 线上的九个看涨枢轴点，先构成推动浪，再构成调整浪。
      */
     private static List<ConfirmedPivot> bullishCyclePivots() {
         final double[] prices = { 100, 120, 110, 140, 130, 160, 145, 155, 135 };

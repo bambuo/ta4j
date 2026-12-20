@@ -7,25 +7,19 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Immutable result of one as-of topology evaluation.
+ * 一个拓扑评估的不可更改结果。
  *
- * @param status               explicit outcome; never a forced count
- * @param direction            the sole candidate's direction for
- *                             {@link TopologyStatus#COMPLETE}, the forming
- *                             suffix's direction for
- *                             {@link TopologyStatus#FORMING}, otherwise
- *                             {@code null}
- * @param candidates           bounded candidate list; non-empty only for
- *                             {@link TopologyStatus#COMPLETE} and
- *                             {@link TopologyStatus#AMBIGUOUS}
- * @param explanation          deterministic human-readable reason describing
- *                             why the state was reached
- * @param formingStartBarIndex first pivot bar in the reported forming suffix,
- *                             or {@code -1} when the result is not
- *                             {@link TopologyStatus#FORMING}
- * @param formingEndBarIndex   last pivot bar in the reported forming suffix, or
- *                             {@code -1} when the result is not
- *                             {@link TopologyStatus#FORMING}
+ * @param status               明确的结果；并非强制性的计数
+ * @param direction            {@link TopologyStatus#COMPLETE}
+ *                             的唯一候选项的方向，{@link TopologyStatus#FORMING}
+ *                             的构成后缀的方向，其他情况为 {@code null}
+ * @param candidates           有界候选列表；仅适用于 {@link TopologyStatus#COMPLETE} 和
+ *                             {@link TopologyStatus#AMBIGUOUS} 时为空。
+ * @param explanation          描述为何达到该状态的确定性人类可读原因。
+ * @param formingStartBarIndex 在已报告的构成后缀中出现的第一个转向 K 线，或者当结果不是
+ *                             {@link TopologyStatus#FORMING} 时，为 {@code -1}
+ * @param formingEndBarIndex   在已报告的构成后缀中的最后一个转向 K 线，或者当结果不是
+ *                             {@link TopologyStatus#FORMING} 时，为 {@code -1}
  */
 record TopologyAnalysis(TopologyStatus status, WaveDirection direction, List<TopologyCandidate> candidates,
         String explanation, int formingStartBarIndex, int formingEndBarIndex) {

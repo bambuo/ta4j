@@ -13,11 +13,9 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.num.Num;
 
 /**
- * Immutable bar-only history observation shared by the detector owners. Capture
- * and verification run in the series read scope; this helper never evaluates an
- * indicator or controls a detector's graph. Supported revisions retain only
- * constant-size metadata, while revisionless series retain consumed H/L/C
- * values.
+ * 由检测器所有者共同拥有的不可更改的仅 K
+ * 线历史观测数据。捕获和验证在系列读取范围内进行；此辅助工具从不评估指标或控制检测器的图表。支持的修订版本仅保留固定大小的元数据，而无修订版本的系列则保留已使用的H/L/C
+ * 值。
  */
 record SwingHistorySnapshot(long revision, int beginIndex, int endIndex, Bar firstBar, Bar lastBar,
         List<BarState> bars) {
@@ -27,19 +25,17 @@ record SwingHistorySnapshot(long revision, int beginIndex, int endIndex, Bar fir
     }
 
     /**
-     * Detection attempts a query makes before giving up on a series whose history
-     * keeps changing while the detector evaluates it. A feed that mutates the
-     * series continuously would otherwise keep the query retrying forever.
+     * 在检测器评估之前，Detection 尝试进行查询，而该系列的历史记录不断变化。如果数据来源不断改变该系列，那么查询将不断重试。
      */
     static final int MAX_DETECTION_ATTEMPTS = 8;
 
     /**
-     * Fails a query whose history changed during the last allowed attempt.
+     * 在最后一次允许的尝试中，查询的历史记录发生了变化，导致查询失败。
      *
-     * @param attempt one-based attempt that just observed a history change
-     * @param cause   evaluation failure seen during that attempt, or {@code null}
-     * @throws ConcurrentModificationException once {@code attempt} reaches
-     *                                         {@link #MAX_DETECTION_ATTEMPTS}
+     * @param attempt 基于一个的尝试，仅观察到历史变化
+     * @param cause   在那次尝试中出现的评估失败，或 {@code null}
+     * @throws ConcurrentModificationException 当 {@code attempt} 达到
+     *                                         {@link #MAX_DETECTION_ATTEMPTS} 时
      */
     static void requireAnotherAttempt(final int attempt, final RuntimeException cause) {
         if (attempt >= MAX_DETECTION_ATTEMPTS) {
@@ -58,7 +54,7 @@ record SwingHistorySnapshot(long revision, int beginIndex, int endIndex, Bar fir
         final Bar first = series.getBar(begin);
         final Bar last = series.getBar(end);
         if (revision >= 0L) {
-            // No retained-window scan or retained-value snapshot allocation.
+            // 没有保留窗口扫描或保留值快照分配。
             return new SwingHistorySnapshot(revision, begin, end, first, last, List.of());
         }
         final List<BarState> bars = new ArrayList<>(end - begin + 1);
@@ -89,8 +85,7 @@ record SwingHistorySnapshot(long revision, int beginIndex, int endIndex, Bar fir
             if (currentBegin != beginIndex) {
                 return true;
             }
-            // Check the observed prefix after an append, too: identity cannot
-            // detect an in-place edit to a retained, already-consumed bar.
+            // 同时检查追加操作后的前缀：身份无法检测到对已被保留且已消耗的 K 线的就地编辑。
             for (int offset = 0; offset < bars.size(); offset++) {
                 if (!bars.get(offset).matches(series.getBar(beginIndex + offset))) {
                     return true;
@@ -100,7 +95,7 @@ record SwingHistorySnapshot(long revision, int beginIndex, int endIndex, Bar fir
         return false;
     }
 
-    /** Price extrema and ATR consume H/L/C; Num values are immutable. */
+    /** 价格极值和平均交易频率消耗资金；数值是不可改变的。 */
     private record BarState(Bar identity, Num high, Num low, Num close) {
 
         private boolean matches(final Bar bar) {

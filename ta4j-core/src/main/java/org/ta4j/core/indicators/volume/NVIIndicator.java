@@ -9,7 +9,7 @@ import org.ta4j.core.indicators.RecursiveCachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Negative Volume Index (NVI) indicator.
+ * 负量指标（NVI）
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:negative_volume_inde">
@@ -23,9 +23,9 @@ import org.ta4j.core.num.Num;
 public class NVIIndicator extends RecursiveCachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public NVIIndicator(BarSeries series) {
         super(series);

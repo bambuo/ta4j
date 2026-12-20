@@ -111,7 +111,7 @@ public class ChaikinMoneyFlowIndicatorTest {
         var cmf = new ChaikinMoneyFlowIndicator(series, 2);
 
         assertNumEquals(1, cmf.getValue(0));
-        assertSame(NaN.NaN, cmf.getValue(1)); // 1e308 / (1e308 + 1e308 = Infinity) would be 0
+        assertSame(NaN.NaN, cmf.getValue(1)); // 1e308 / (1e308 + 1e308 = 无穷大) 结果为 0
 
         BarSeries normal = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance()).build();
         normal.barBuilder().openPrice(2).lowPrice(1).highPrice(3).closePrice(3).volume(100).add();
@@ -123,10 +123,9 @@ public class ChaikinMoneyFlowIndicatorTest {
     @Test
     public void unrepresentableIntermediateWithoutRoundingReturnsNaNInsteadOfThrowing() {
         NumFactory strict = DecimalNumFactory.getInstance(new MathContext(1, RoundingMode.UNNECESSARY));
-        // amount(0): otherwise the bar builder derives close * volume, which also
-        // needs rounding at precision 1
+        // amount(0): 否则 K 线构建器会计算出接近*的成交量，这也需要在 1 位精度下进行四舍五入处理
 
-        // CLV 0.5 is exact, but 0.5 * 3 = 1.5 needs rounding at precision 1
+        // CLV 0.5 是精确的，但 0.5 * 3 = 1.5 需要以 1 位精度进行四舍五入。
         BarSeries product = new MockBarSeriesBuilder().withNumFactory(strict).build();
         product.barBuilder().openPrice(2).lowPrice(1).highPrice(5).closePrice(4).volume(3).amount(0).add();
         assertSame(NaN.NaN, new ChaikinMoneyFlowIndicator(product, 1).getValue(0));
@@ -136,7 +135,7 @@ public class ChaikinMoneyFlowIndicatorTest {
         assertThat(new ChaikinMoneyFlowIndicator(productControl, 1).getValue(0).bigDecimalValue())
                 .isEqualByComparingTo("0.5");
 
-        // CLV 0, but the volume sum 9 + 2 = 11 needs rounding at precision 1
+        // CLV 0，但成交量总和 9 + 2 = 11 需要四舍五入到小数点后 1 位
         BarSeries volumeSum = new MockBarSeriesBuilder().withNumFactory(strict).build();
         volumeSum.barBuilder().openPrice(2).lowPrice(1).highPrice(3).closePrice(2).volume(9).amount(0).add();
         volumeSum.barBuilder().openPrice(2).lowPrice(1).highPrice(3).closePrice(2).volume(2).amount(0).add();
@@ -161,7 +160,7 @@ public class ChaikinMoneyFlowIndicatorTest {
 
             assertEquals(3, series.getBeginIndex());
             for (int i = 3; i <= 5; i++) {
-                // evicted indices read the first retained bar: counting them would give 3, 1.5
+                // 被移除的指标会读取第一个保留的 K 线：统计这些 K 线数量，结果为 3, 1.5
                 assertNumEquals(1, cmf.getValue(i));
             }
         }
@@ -173,7 +172,7 @@ public class ChaikinMoneyFlowIndicatorTest {
                 DecimalNumFactory.getInstance() }) {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(factory).build();
             for (int i = 0; i < 6; i++) {
-                // CLV 0 for the bars that will be evicted, CLV 1 for the retained ones
+                // CLV 0 表示将被腾空的那些 K 线，CLV 1 表示被保留的 K 线。
                 series.barBuilder().openPrice(2).lowPrice(1).highPrice(3).closePrice(i < 3 ? 2 : 3).volume(10).add();
             }
             var cmf = new ChaikinMoneyFlowIndicator(series, 3);
@@ -185,7 +184,7 @@ public class ChaikinMoneyFlowIndicatorTest {
 
             assertEquals(3, series.getBeginIndex());
             for (int i = 3; i <= 5; i++) {
-                // only retained bars count now; the warmed values 1/3 and 2/3 are stale
+                // 现在只保留 K 线数据；已加热的 1/3 和 2/3 部分数据已失效。
                 assertNumEquals(1, cmf.getValue(i));
             }
         }
@@ -204,7 +203,7 @@ public class ChaikinMoneyFlowIndicatorTest {
         BarSeries series = new MockBarSeriesBuilder().build();
         series.barBuilder().closePrice(10d).highPrice(12d).lowPrice(8d).volume(200d).add();
         series.barBuilder().closePrice(8d).highPrice(10d).lowPrice(7d).volume(100d).add(); // -100 / 3
-        series.barBuilder().openPrice(9d).closePrice(9d).highPrice(9d).lowPrice(9d).volume(500d).add(); // no range
+        series.barBuilder().openPrice(9d).closePrice(9d).highPrice(9d).lowPrice(9d).volume(500d).add(); // 无范围
         series.barBuilder().closePrice(30d).highPrice(30d).lowPrice(3d).volume(600d).add(); // +600
 
         var cmf = new ChaikinMoneyFlowIndicator(series, 2);

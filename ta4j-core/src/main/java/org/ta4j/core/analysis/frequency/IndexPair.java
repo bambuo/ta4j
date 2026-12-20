@@ -4,10 +4,10 @@
 package org.ta4j.core.analysis.frequency;
 
 /**
- * Pair of indices describing a sampled interval.
+ * 描述采样间隔的索引对。
  *
- * @param previousIndex the interval start index
- * @param currentIndex  the interval end index
+ * @param previousIndex 区间起始索引
+ * @param currentIndex  区间结束索引
  * @since 0.22.2
  */
 public record IndexPair(int previousIndex, int currentIndex) {

@@ -12,28 +12,25 @@ import java.util.Objects;
 import org.ta4j.core.Bar;
 
 /**
- * Aggregates a list of {@link Bar bars} into another one.
+ * 将 {@link Bar bars} 列表合并到另一个列表中。
  */
 public interface BarAggregator {
 
     /**
-     * Aggregates the {@code bars} into another one.
+     * 将 {@code bars} 中的内容汇总到另一个条目中。
      *
-     * @param bars the bars to be aggregated
-     * @return aggregated bars
+     * @param bars 需要聚合的 K 线
+     * @return 汇总 K 线
      */
     List<Bar> aggregate(List<Bar> bars);
 
     /**
-     * Validates that source bars are contiguous and have a consistent positive
-     * interval.
+     * 验证源 K 线是连续的，并且具有一致的正值区间。
      *
-     * @param bars source bars in chronological order
-     * @return the common source interval
-     * @throws NullPointerException     if {@code bars} is {@code null}
-     * @throws IllegalArgumentException if any bar is null, has an invalid period, a
-     *                                  measured-period mismatch, an uneven
-     *                                  interval, or a gap between intervals
+     * @param bars 按时间顺序排列的源 K 线
+     * @return 常见的源时间间隔
+     * @throws NullPointerException     如果 {@code bars} 等于 {@code null}
+     * @throws IllegalArgumentException 如果任何 K 线为空、期限无效、测量周期不一致、间隔不均匀，或者间隔之间存在间隙
      *
      * @since 0.22.4
      */
@@ -68,16 +65,13 @@ public interface BarAggregator {
     }
 
     /**
-     * Validates that a numeric threshold/configuration value is finite and strictly
-     * positive.
+     * 验证数值阈值/配置值是否为有限且严格大于零的值。
      *
-     * @param value         the candidate numeric value
-     * @param parameterName the constructor/argument name
-     * @return {@code value} when validation succeeds
-     * @throws NullPointerException     if {@code value} is {@code null}
-     * @throws IllegalArgumentException if {@code value} is non-finite, not
-     *                                  decimal-representable, or not greater than
-     *                                  zero
+     * @param value         候选数值
+     * @param parameterName 构造方法/参数名称
+     * @return {@code value} 验证成功时
+     * @throws NullPointerException     如果 {@code value} 等于 {@code null}
+     * @throws IllegalArgumentException 如果 {@code value} 是非有限值、不可转换为小数或者不大于零
      *
      * @since 0.22.4
      */

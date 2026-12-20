@@ -8,7 +8,7 @@ import org.ta4j.core.BarSeries;
 import ta4jexamples.charting.builder.ChartBuilder.ChartDefinitionMetadata;
 
 /**
- * Immutable plan describing a chart composition along with shared metadata.
+ * 不可更改的计划，描述了图表结构以及共享的元数据。
  */
 public final class ChartPlan {
 
@@ -23,9 +23,9 @@ public final class ChartPlan {
     }
 
     /**
-     * Returns the metadata for this chart plan.
+     * 返回此图表计划的元数据。
      *
-     * @return the chart metadata
+     * @return 图表元数据
      * @since 0.22.2
      */
     public ChartDefinitionMetadata metadata() {
@@ -33,9 +33,9 @@ public final class ChartPlan {
     }
 
     /**
-     * Returns the chart context containing definition and metadata.
+     * 返回包含定义和元数据的图表上下文。
      *
-     * @return the chart context
+     * @return 图表上下文
      * @since 0.22.2
      */
     public ChartContext context() {
@@ -43,9 +43,9 @@ public final class ChartPlan {
     }
 
     /**
-     * Returns the primary domain series for this chart plan.
+     * 返回此图表计划的主要领域系列。
      *
-     * @return the primary series
+     * @return 主要系列
      */
     public BarSeries primarySeries() {
         return context.domainSeries();

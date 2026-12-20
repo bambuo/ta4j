@@ -11,12 +11,11 @@ import org.ta4j.core.indicators.elliott.ElliottConfidenceScorer;
 import org.ta4j.core.num.Num;
 
 /**
- * Scores wave 2/4 alternation with time diagnostics.
+ * 比分波 2/4 交替进行，并附有时间诊断。
  *
  * <p>
- * Use this factor to emphasize alternation quality between corrective waves. It
- * leverages alternation diagnostics from {@link ElliottConfidenceScorer} and
- * returns detailed timing notes in the diagnostics map.
+ * 利用这一因素来强调修正波之间的交替特性。它借鉴了 {@link ElliottConfidenceScorer}
+ * 中的交替诊断功能，并在诊断图中提供详细的时序说明。
  *
  * @since 0.22.2
  */
@@ -25,7 +24,7 @@ public final class TimeAlternationFactor implements ConfidenceFactor {
     private final ElliottConfidenceScorer scorer;
 
     /**
-     * @param scorer confidence scorer
+     * @param scorer 置信度评分器
      * @since 0.22.2
      */
     public TimeAlternationFactor(final ElliottConfidenceScorer scorer) {

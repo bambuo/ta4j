@@ -9,13 +9,10 @@ import org.apache.commons.math3.special.Gamma;
 import org.ta4j.core.num.Num;
 
 /**
- * Constant-hazard Bayesian online change-point recursion (Adams and MacKay)
- * with a Normal-Inverse-Gamma conjugate model and Student-t predictive
- * densities, shared by the online change-point indicators of this package.
+ * 恒定风险贝叶斯在线变点递归算法（Adams 和 MacKay），采用正态-逆伽马共轭模型，并结合学生t 分布预测密度，该算法被该包中的在线变点指标所共享。
  *
  * <p>
- * Instances are immutable; {@link Frame} holds one step's posterior over run
- * lengths in log space.
+ * 实例是不可改变的；{@link Frame} 在对数空间中存储了一步后验运行长度。
  */
 final class ChangePointPosterior {
 
@@ -39,17 +36,17 @@ final class ChangePointPosterior {
         this.priorScale = priorScale;
     }
 
-    /** @return the prior frame: run length zero with probability one */
+    /** @return 之前的帧：以概率一运行长度为零 */
     Frame initial() {
         return Frame.initial(priorMean, priorMeanPrecision, priorShape, priorScale);
     }
 
     /**
-     * Advances the posterior by one observation.
+     * 将后验值向前推进一个观测值
      *
-     * @param previous    available posterior before the observation
-     * @param observation finite observation
-     * @return updated posterior, or an unavailable frame on numeric failure
+     * @param previous    在观测值之前有可用的后验值
+     * @param observation 有限观察
+     * @return 更新后的后验值，或在数字失败时的不可用帧。
      */
     Frame advance(Frame previous, double observation) {
         int resultSize = previous.size() > maximumRunLength ? previous.size() : previous.size() + 1;

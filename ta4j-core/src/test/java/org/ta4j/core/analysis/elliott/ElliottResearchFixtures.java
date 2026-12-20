@@ -26,15 +26,14 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * Shared launcher fixtures for the Elliott research tests: running the launcher
- * in process, building recipes and candles, and rewriting published artifacts.
+ * 用于 Elliott 研究测试的共享启动器配置：在进程中运行启动器，构建配方和 K 线图，以及重写已发布的成果。
  */
 final class ElliottResearchFixtures {
 
     private ElliottResearchFixtures() {
     }
 
-    /** Captured result of one launcher invocation. */
+    /** 启动器调用的捕获结果。 */
     record Result(int code, String out, String err) {
     }
 
@@ -123,8 +122,7 @@ final class ElliottResearchFixtures {
     }
 
     /**
-     * A copy of {@code source} in which {@code artifact} is rewritten by
-     * {@code edit}.
+     * {@code source} 的副本，其中 {@code artifact} 由 {@code edit} 替换。
      */
     static Path editedCopy(final Path work, final Path source, final String name, final String artifact,
             final UnaryOperator<String> edit) throws IOException {
@@ -140,7 +138,7 @@ final class ElliottResearchFixtures {
         return summarizeExpectingNoSummary(editedCopy(work, source, name, artifact, edit));
     }
 
-    /** Summarizes a run that must be refused, after dropping its stale summary. */
+    /** 总结一个必须被拒绝的循环，在放弃其旧的摘要后。 */
     static Result summarizeExpectingNoSummary(final Path copy) throws IOException {
         Files.delete(copy.resolve("summary.md"));
         final Result result = launch("summarize", copy.toString());

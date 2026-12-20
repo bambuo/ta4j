@@ -26,8 +26,7 @@ import org.ta4j.core.serialization.DurationTypeAdapter;
 import java.util.*;
 
 /**
- * Wraps the outcome of a {@link BacktestExecutor} run including runtime
- * metrics.
+ * 封装了 {@link BacktestExecutor} 运行的结果，包括运行时间指标。
  *
  * @since 0.19
  */
@@ -36,13 +35,12 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
         List<StrategyFailure> strategyFailures) implements TradingStatementExecutionResult<BacktestRuntimeReport> {
 
     /**
-     * Ensures properties are non-null and snapshots mutable input collections.
+     * 确保属性不为空，并且快照可以修改输入集合。
      *
-     * @param barSeries         the bar series used for backtesting
-     * @param tradingStatements successful trading statements in the order of the
-     *                          supplied strategies
-     * @param runtimeReport     runtime statistics for the execution
-     * @param strategyFailures  strategies skipped because execution failed
+     * @param barSeries         用于回测的 K 线序列。
+     * @param tradingStatements 按传入的策略顺序排列的成功交易报告
+     * @param runtimeReport     执行的运行时间统计
+     * @param strategyFailures  由于执行失败而跳过的策略。
      */
     public BacktestExecutionResult {
         barSeries = snapshotSeries(Objects.requireNonNull(barSeries, "barSeries must not be null"));
@@ -53,21 +51,17 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
     }
 
     /**
-     * Captures an immutable, index-preserving copy of the source's current window
-     * under one read scope. Executions run against the source bounded to this
-     * window and report it as their result series.
+     * 在单个读取范围内，捕获源当前窗口的不可变、保持索引的副本。执行操作针对此窗口内的源数据，并将其作为结果序列进行报告。
      */
     static BarSeries snapshot(BarSeries source) {
         return snapshotSeries(Objects.requireNonNull(source, "source must not be null"));
     }
 
     /**
-     * Fails when the source changed inside the baseline window after the baseline
-     * was captured. Bars appended beyond the window are allowed; replaced, updated
-     * or evicted bars inside it are not, because strategies that ran before and
-     * after the change observed different data than the baseline reports.
+     * 当在基线捕获之后，源数据在基线窗口内发生变化时，该过程会失败。允许在窗口之外追加的 K 线；但在窗口内被替换、更新或移除的 K
+     * 线则不允许追加，因为之前和之后运行的策略所观察到的数据与基线数据存在差异。
      *
-     * @throws ConcurrentModificationException if the window changed
+     * @throws ConcurrentModificationException 如果窗口发生变化
      */
     static void verifyUnchanged(BarSeries source, BarSeries baseline) {
         if (!(baseline instanceof FrozenBarSeries frozenBaseline)) {
@@ -85,7 +79,7 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
     }
 
     /**
-     * Verifies the baseline window and builds the result on it.
+     * 验证基线窗口，并在此基础上构建结果。
      */
     static BacktestExecutionResult capture(BarSeries source, List<TradingStatement> tradingStatements,
             BacktestRuntimeReport runtimeReport, List<StrategyFailure> strategyFailures, BarSeries baseline) {
@@ -143,20 +137,15 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
         }
 
         /**
-         * Describes the first change the source made to this window since the copy was
-         * taken, or returns {@code null} when the window is unchanged. Every bar is
-         * compared by value: series that do not track revisions, custom bar classes,
-         * and a tracked bar whose fields change before its mutation is published all
-         * change values without moving the revision.
+         * 描述了自复制以来源方对此窗口所做的第一次更改，或者当窗口未发生变化时返回 {@code null}。每根 K 线都按值进行比较：未跟踪修订的系列、自定义
+         * K 线类，以及在其变更字段在发布前发生变化的被跟踪 K 线，所有这些都会改变其值，而不会改变修订。
          */
         private String changeSince(BarSeries source) {
-            // Runs never read outside the logical window, so raw bars retained
-            // after its end may change freely; a tracked change before its begin
-            // is rejected below because it can mask a change inside it.
+            // 运行结果从未超出逻辑窗口范围，因此原始数据仍然被保留
+            // 在其结束之后可以自由更改；在更改开始之前进行跟踪更改会被拒绝，因为它可能会掩盖其中的更改。
             int firstIndex = Math.max(beginIndex, removedBarsCount);
             if (bars.isEmpty() || endIndex < firstIndex) {
-                // Nothing inside the window was captured, so appends (which also
-                // move an empty series' begin from -1) cannot invalidate the result.
+                // 窗口内的内容没有被捕获，因此追加操作（这也会使一个空序列的起始值从-1 变为其他值）并不会使结果无效。
                 return null;
             }
             if (source.getRemovedBarsCount() > firstIndex) {
@@ -172,9 +161,7 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
             }
             long sourceRevision = source.getBarHistoryRevision();
             if (revision >= 0L && sourceRevision >= 0L && sourceRevision != revision) {
-                // The snapshot reports only the earliest change: a change before
-                // the window can hide a later one inside it that was reverted by
-                // now, so only changes wholly after the window are conclusive.
+                // 快照报告仅显示最早的变化：即窗口内较后的变化在窗口关闭前已被撤销，因此只有窗口之后发生的变更才具有决定性意义。
                 int changedIndex = source.getBarSeriesChangeSnapshot(revision).earliestChangedIndex();
                 if (changedIndex >= firstIndex && changedIndex <= endIndex) {
                     return "bar " + changedIndex + " was replaced or updated";
@@ -189,7 +176,7 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
             if ((long) sourceRemoved + sourceBars.size() - 1L < endIndex) {
                 return "bars after index " + (sourceRemoved + sourceBars.size() - 1) + " were removed";
             }
-            // A long cursor: the window may end at Integer.MAX_VALUE.
+            // 长光标：窗口可能在 Integer.MAX_VALUE 处结束。
             for (long index = firstIndex; index <= endIndex; index++) {
                 if (!sameBar(bars.get((int) (index - removedBarsCount)),
                         sourceBars.get((int) (index - sourceRemoved)))) {
@@ -401,11 +388,11 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
     }
 
     /**
-     * Creates a result with no recorded strategy failures.
+     * 创建无记录策略失败的结果
      *
-     * @param barSeries         the bar series used for backtesting
-     * @param tradingStatements successful trading statements
-     * @param runtimeReport     runtime statistics for the execution
+     * @param barSeries         用于回测的 K 线序列。
+     * @param tradingStatements 成功生成的交易报告
+     * @param runtimeReport     执行的运行时间统计
      */
     public BacktestExecutionResult(BarSeries barSeries, List<TradingStatement> tradingStatements,
             BacktestRuntimeReport runtimeReport) {
@@ -413,19 +400,19 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
     }
 
     /**
-     * Describes a strategy that was skipped because its execution failed.
+     * 描述了一种因执行失败而被跳过策略。
      *
-     * @param strategy the strategy that failed
-     * @param cause    the exception thrown while evaluating the strategy
+     * @param strategy 失败的策略
+     * @param cause    在评估策略时抛出异常。
      * @since 0.24.2
      */
     public record StrategyFailure(Strategy strategy, RuntimeException cause) {
 
         /**
-         * Ensures the failure description is complete.
+         * 确保故障描述完整。
          *
-         * @param strategy the strategy that failed
-         * @param cause    the exception thrown while evaluating the strategy
+         * @param strategy 失败的策略
+         * @param cause    在评估策略时抛出异常。
          * @since 0.24.2
          */
         @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "StrategyFailure intentionally captures the "
@@ -437,7 +424,7 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
         }
 
         /**
-         * @return the strategy that failed
+         * @return 失败的策略
          * @since 0.24.2
          */
         @Override
@@ -448,7 +435,7 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
         }
 
         /**
-         * @return the exception thrown while evaluating the strategy
+         * @return 在评估策略时抛出异常。
          * @since 0.24.2
          */
         @Override
@@ -460,8 +447,7 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
     }
 
     /**
-     * Returns the immutable bar series snapshot captured for this result. Each call
-     * returns the same read-only series view.
+     * 返回为此次结果捕获的不变 K 线序列快照。每次调用都会返回相同的只读系列视图。
      */
     @Override
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Returns the immutable result snapshot series captured for this execution.")
@@ -475,22 +461,18 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
     }
 
     /**
-     * Returns the top strategies sorted by the provided analysis criteria in order
-     * of importance.
+     * 根据提供的分析指标，按重要性顺序返回排名靠前的策略。
      * <p>
-     * This method preserves the legacy lexicographic behavior where the first
-     * criterion is primary and later criteria are tie-breakers. For weighted and
-     * normalized ranking, use
-     * {@link #getTopStrategiesWeighted(int, RankingProfile)} or
-     * {@link #getTopStrategiesWeighted(int, TradingStatementExecutionResult.WeightedCriterion...)}.
+     * 该方法保留了传统的词典排序方式，即先按照首要分析指标进行排序，之后按照其他分析指标进行平衡。对于加权及标准化排序，请使用
+     * {@link #getTopStrategiesWeighted(int, RankingProfile)} 或
+     * {@link #getTopStrategiesWeighted(int, TradingStatementExecutionResult.WeightedCriterion...)}。
      * </p>
      *
-     * @param limit    the maximum number of strategies to return
-     * @param criteria the analysis criteria to sort by, in order of importance
-     *                 (first criterion is primary, second breaks ties, etc.)
-     * @return a list of the top trading statements sorted by the criteria
-     * @throws NullPointerException     if criteria is null
-     * @throws IllegalArgumentException if criteria is empty or limit is negative
+     * @param limit    返回的最大策略数量
+     * @param criteria 用于排序的分析指标，按重要性顺序排列（第一个分析指标是主要的，第二个分析指标在相等的情况下优先处理，等等）
+     * @return 按分析指标排序的顶级交易语句列表
+     * @throws NullPointerException     如果分析指标为空
+     * @throws IllegalArgumentException 当分析指标集合为空或数量上限为负时抛出
      * @since 0.19
      */
     public List<TradingStatement> getTopStrategies(int limit, AnalysisCriterion... criteria) {
@@ -506,28 +488,22 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
     }
 
     /**
-     * Returns the top strategies sorted by the provided analysis criteria in order
-     * of importance.
+     * 根据提供的分析指标，按重要性顺序返回排名靠前的策略。
      * <p>
-     * This method preserves the legacy lexicographic behavior where the first
-     * criterion is primary and later criteria are tie-breakers. For weighted and
-     * normalized ranking, use
-     * {@link #getTopStrategiesWeighted(int, RankingProfile)} or
-     * {@link #getTopStrategiesWeighted(int, TradingStatementExecutionResult.WeightedCriterion...)}.
+     * 该方法保留了传统的词典排序方式，即先按照首要分析指标进行排序，之后按照其他分析指标进行平衡。对于加权及标准化排序，请使用
+     * {@link #getTopStrategiesWeighted(int, RankingProfile)} 或
+     * {@link #getTopStrategiesWeighted(int, TradingStatementExecutionResult.WeightedCriterion...)}。
      * </p>
      * <p>
-     * Performance: Uses a hybrid approach that selects the optimal algorithm based
-     * on the limit size relative to the total number of strategies. For small
-     * limits ({@literal <} 25% of total), uses a heap-based partial sort O(n log
-     * k). For larger limits, uses a full sort O(n log n) which is more
-     * cache-friendly.
+     * 性能：采用混合方法，根据限价大小与策略总数的比例来选择最优算法。对于较小的限价（{@literal <} 总金额的
+     * 25%），采用基于堆的排序算法，时间复杂度为O(n log k)。对于较大的限价，采用完全排序算法，时间复杂度为O(n log
+     * n)，这种排序方式更适合缓存使用。
      *
-     * @param limit    the maximum number of strategies to return
-     * @param criteria the analysis criteria to sort by, in order of importance
-     *                 (first criterion is primary, second breaks ties, etc.)
-     * @return a list of the top trading statements sorted by the criteria
-     * @throws NullPointerException     if criteria is null
-     * @throws IllegalArgumentException if criteria is empty or limit is negative
+     * @param limit    返回的最大策略数量
+     * @param criteria 用于排序的分析指标，按重要性顺序排列（第一个分析指标是主要的，第二个分析指标在相等的情况下优先处理，等等）
+     * @return 按分析指标排序的顶级交易语句列表
+     * @throws NullPointerException     如果分析指标为空
+     * @throws IllegalArgumentException 当分析指标集合为空或数量上限为负时抛出
      * @since 0.19
      */
     public List<TradingStatement> getTopStrategies(int limit, List<AnalysisCriterion> criteria) {
@@ -539,15 +515,14 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
             throw new IllegalArgumentException("limit must not be negative");
         }
 
-        // Early returns for edge cases
+        // 边缘案例的早期收益率
         if (limit == 0 || tradingStatements.isEmpty()) {
             return Collections.emptyList();
         }
 
         int effectiveLimit = Math.min(limit, tradingStatements.size());
 
-        // Pre-calculate criterion values for all statements using IdentityHashMap
-        // (faster than HashMap for object identity)
+        // 使用 IdentityHashMap 预计算所有语句的分析指标值（比使用 HashMap 针对对象身份的计算速度更快）
         Map<TradingStatement, List<Num>> criterionValuesMap = new IdentityHashMap<>(tradingStatements.size());
         Map<TradingStatement, Map<AnalysisCriterion, Num>> criterionScoresMap = new IdentityHashMap<>(
                 tradingStatements.size());
@@ -565,8 +540,7 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
 
         Comparator<TradingStatement> comparator = createComparator(criteria, criterionValuesMap);
 
-        // Use heap-based partial sort for small limits (more efficient O(n log k))
-        // Use full sort for large limits (more cache-friendly)
+        // 对于较小的数据量，使用基于堆的部分排序（更高效，时间复杂度为 O(n log k））；对于较大的数据量，使用全排序（更适合缓存处理）
         List<TradingStatement> topStatements;
         if (effectiveLimit < tradingStatements.size() / 4) {
             topStatements = selectTopKWithHeap(tradingStatements, effectiveLimit, comparator);
@@ -574,23 +548,22 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
             topStatements = selectTopKWithSort(tradingStatements, effectiveLimit, comparator);
         }
 
-        // Attach criterion scores to the returned statements
+        // 为返回的数据附加分析指标评分。
         return attachCriterionScores(topStatements, criterionScoresMap);
     }
 
     /**
-     * Returns the top strategies using weighted, normalized criterion ranking.
+     * 返回采用加权、标准化分析指标排名的顶级策略。
      * <p>
-     * Multipliers are normalized internally so any positive scale is accepted (for
-     * example {@code 1.5/1.1/0.8} and {@code 15/11/8} produce equivalent weight
-     * proportions).
+     * 乘数在内部进行了标准化处理，因此任何正数比例都是被接受的（例如，{@code 1.5/1.1/0.8} 和 {@code 15/11/8}
+     * 产生的权重比例是相同的）。
      * </p>
      *
-     * @param limit   the maximum number of strategies to return
-     * @param profile weighted ranking profile
-     * @return the top trading statements ordered by composite weighted score
-     * @throws NullPointerException     if profile is null
-     * @throws IllegalArgumentException if limit is negative
+     * @param limit   返回的最大策略数量
+     * @param profile 加权排名曲线
+     * @return 按综合加权得分排序的前几份交易报告
+     * @throws NullPointerException     如果 profile 为 null
+     * @throws IllegalArgumentException 如果限制值为负数
      * @since 0.22.4
      */
     public List<TradingStatement> getTopStrategiesWeighted(int limit, RankingProfile profile) {
@@ -606,19 +579,17 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
     }
 
     /**
-     * Returns the top strategies using weighted, normalized criterion ranking with
-     * the default normalizer and missing-value policy.
+     * 根据默认的归一化器和缺失值策略，使用加权、标准化的分析指标对顶级策略进行排序。
      *
      * <p>
-     * This overload is the shortest path for weighted ranking when callers already
-     * know their criteria and relative weights.
+     * 当调用者已经知道他们的分析指标和相对权重时，这种重载是进行加权排名的最短路径。
      * </p>
      *
-     * @param limit    the maximum number of strategies to return
-     * @param criteria weighted criteria to normalize and combine
-     * @return the top trading statements ordered by composite weighted score
-     * @throws NullPointerException     if criteria is null
-     * @throws IllegalArgumentException if limit is negative
+     * @param limit    返回的最大策略数量
+     * @param criteria 用于规范和合并的加权分析指标
+     * @return 按综合加权得分排序的前几份交易报告
+     * @throws NullPointerException     如果分析指标为空
+     * @throws IllegalArgumentException 如果限制值为负数
      * @since 0.22.4
      */
     public List<TradingStatement> getTopStrategiesWeighted(int limit,
@@ -627,12 +598,11 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
     }
 
     /**
-     * Attaches criterion scores to trading statements by creating new
-     * BaseTradingStatement instances with the scores included.
+     * 通过创建包含评分的新 BaseTradingStatement 实例，将评分附加到交易报告中。
      *
-     * @param statements         the trading statements to attach scores to
-     * @param criterionScoresMap map of statement to criterion scores
-     * @return list of trading statements with criterion scores attached
+     * @param statements         待添加评分的交易报告
+     * @param criterionScoresMap 将语句映射到分析指标分数
+     * @return 附有分析指标评分的交易记录列表
      */
     private List<TradingStatement> attachCriterionScores(List<TradingStatement> statements,
             Map<TradingStatement, Map<AnalysisCriterion, Num>> criterionScoresMap) {
@@ -665,12 +635,11 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
     }
 
     /**
-     * Creates a comparator that sorts trading statements by multiple criteria in
-     * order of importance.
+     * 创建比较器，按重要性顺序依次使用多个分析指标对交易报告排序。
      *
-     * @param criteria           the analysis criteria to sort by
-     * @param criterionValuesMap pre-calculated criterion values for each statement
-     * @return a comparator for trading statements
+     * @param criteria           可用于排序的分析指标
+     * @param criterionValuesMap 为每个语句预先计算好的指标值
+     * @return 用于比较交易语句的参数
      */
     private Comparator<TradingStatement> createComparator(List<AnalysisCriterion> criteria,
             Map<TradingStatement, List<Num>> criterionValuesMap) {
@@ -683,53 +652,51 @@ public record BacktestExecutionResult(BarSeries barSeries, List<TradingStatement
                 Num value1 = values1.get(i);
                 Num value2 = values2.get(i);
 
-                // Use criterion's betterThan method to determine order
+                // 使用分析指标 betterThan 方法来确定订单
                 if (criterion.betterThan(value1, value2)) {
-                    return -1; // statement1 is better, should come first
+                    return -1; // statement1 更优，应优先显示
                 } else if (criterion.betterThan(value2, value1)) {
-                    return 1; // statement2 is better, should come first
+                    return 1; // statement2 更优，应优先显示
                 }
-                // If equal, continue to next criterion
+                // 如果相等，则继续下一个分析指标
             }
-            return 0; // All criteria equal
+            return 0; // 所有条件均满足
         };
     }
 
     /**
-     * Selects top k strategies using a min-heap (priority queue). Efficient for
-     * small k relative to n: O(n log k).
+     * 使用最小堆（优先队列）选择排名前k 的策略。对于较小的k 值相对于n 来说，这种算法效率较高：O(n log k)。
      *
-     * @param statements the trading statements to select from
-     * @param k          the number of top strategies to return
-     * @param comparator the comparator to determine ranking
-     * @return a list of the top k trading statements
+     * @param statements 待筛选的交易报告
+     * @param k          返回的最高策略数量
+     * @param comparator 用于确定排名的比较器。
+     * @return 前k 条交易语句的列表
      */
     private List<TradingStatement> selectTopKWithHeap(List<TradingStatement> statements, int k,
             Comparator<TradingStatement> comparator) {
-        // Use a min-heap with reversed comparator (so worst of the top-k is at root)
+        // 使用具有反转比较器的最小堆（即排名最靠后的前K 个元素位于堆顶）
         PriorityQueue<TradingStatement> heap = new PriorityQueue<>(k + 1, comparator.reversed());
 
         for (TradingStatement statement : statements) {
             heap.offer(statement);
             if (heap.size() > k) {
-                heap.poll(); // Remove the worst element from top-k
+                heap.poll(); // 从 top-k 元素中移除最差元素
             }
         }
 
-        // Extract results and sort them in correct order (best-first)
+        // 提取结果并正确排序（最佳优先）
         List<TradingStatement> result = new ArrayList<>(heap);
         result.sort(comparator);
         return result;
     }
 
     /**
-     * Selects top k strategies using full sort. Efficient for large k relative to
-     * n: O(n log n).
+     * 通过全排序选择排名前k 的策略。对于较大的k 与n 来说，这种算法非常高效：O(n log n)。
      *
-     * @param statements the trading statements to select from
-     * @param k          the number of top strategies to return
-     * @param comparator the comparator to determine ranking
-     * @return a list of the top k trading statements
+     * @param statements 待筛选的交易报告
+     * @param k          返回的最高策略数量
+     * @param comparator 用于确定排名的比较器。
+     * @return 前k 条交易语句的列表
      */
     private List<TradingStatement> selectTopKWithSort(List<TradingStatement> statements, int k,
             Comparator<TradingStatement> comparator) {

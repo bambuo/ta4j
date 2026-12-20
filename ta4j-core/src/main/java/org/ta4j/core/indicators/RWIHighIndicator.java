@@ -11,19 +11,16 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * The RandomWalkIndexHighIndicator.
+ * RandomWalkIndexHighIndicator.
  *
  * @see <a href=
- *      "http://https://rtmath.net/helpFinAnalysis/html/934563a8-9171-42d2-8444-486691234b1d.html">Source
- *      of formular</a>
+ *      "http://https://rtmath.net/helpFinAnalysis/html/934563a8-9171-42d2-8444-486691234b1d.html">公式来源</a>
  */
 public class RWIHighIndicator extends CachedIndicator<Num> {
 
     /**
-     * Largest accepted {@code barCount}. The indicator keeps one cached ATR per
-     * look-back length, so its memory and per-bar work grow linearly with
-     * {@code barCount}; the cap keeps descriptor-supplied values from allocating
-     * millions of helper indicators.
+     * 最大的可接受 {@code barCount}。该指标会为每个回顾长度缓存一个 ATR 值，因此其内存和每 K 线的工作量与
+     * {@code barCount} 呈线性增长；上限值可以防止描述符提供的值分配出数百万个辅助指标。
      */
     static final int MAX_BAR_COUNT = 1_000;
 
@@ -32,11 +29,11 @@ public class RWIHighIndicator extends CachedIndicator<Num> {
     private final transient Num[] sqrtValues;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame, at most 1,000
-     * @throws IllegalArgumentException if {@code barCount} exceeds 1,000
+     * @param series   K 线序列
+     * @param barCount 时间周期，最多为 1,000
+     * @throws IllegalArgumentException 如果 {@code barCount} 超过 1,000
      */
     public RWIHighIndicator(BarSeries series, int barCount) {
         int helperCount = helperCount(barCount);

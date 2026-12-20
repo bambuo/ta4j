@@ -71,7 +71,7 @@ public class ZLEMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
         }
         StochasticIndicator stochastic = new StochasticIndicator(new ClosePriceIndicator(series), 3);
         ZLEMAIndicator zlema = new ZLEMAIndicator(stochastic, 2);
-        zlema.getValue(7); // NaN chain before the advance
+        zlema.getValue(7); // 前进前的 NaN 链
 
         series.setMaximumBarCount(5);
 

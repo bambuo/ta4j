@@ -22,20 +22,15 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Projects constant-velocity Kalman state into an N-bar price distribution.
+ * 将恒定速度卡尔曼状态转换为N 条柱状价格分布。
  *
  * <p>
- * Each instance has one fixed positive horizon, matching
- * {@link ForecastProjectionIndicator#getHorizon()}. Multiple horizons can share
- * one cached {@link KinematicKalmanForecastStateIndicator}. The projection
- * reads no future source values: process and measurement noise observed at the
- * decision index are held constant through the configured horizon.
+ * 每个实例都有一个固定的正视野，与 {@link ForecastProjectionIndicator#getHorizon()}
+ * 相匹配。多个视野可以共享一个缓存的
+ * {@link KinematicKalmanForecastStateIndicator}。该投影不显示任何未来的源值：在决策索引处观察到的处理和测量噪声在配置的视野范围内保持不变。
  *
  * <p>
- * The returned analytic Gaussian distribution describes the future observed
- * value. Its variance includes propagated corrected-state covariance,
- * accumulated diagonal process noise, and one measurement-noise term at
- * maturity.
+ * 返回的解析高斯分布描述了未来观测到的数值。其方差包括传播后的修正状态协方差、累积的对角过程噪声，以及到期时的一个测量噪声项。
  *
  * @since 0.23.1
  */
@@ -51,9 +46,9 @@ public final class KinematicKalmanPriceForecastIndicator extends CachedIndicator
     private final int horizon;
 
     /**
-     * Creates a one-bar price forecast.
+     * 创建单根 K 线的价格预测
      *
-     * @param stateIndicator kinematic state source
+     * @param stateIndicator 动态状态源
      * @since 0.23.1
      */
     public KinematicKalmanPriceForecastIndicator(ForecastStateIndicator<KinematicKalmanForecastState> stateIndicator) {
@@ -61,10 +56,10 @@ public final class KinematicKalmanPriceForecastIndicator extends CachedIndicator
     }
 
     /**
-     * Creates an N-bar price forecast.
+     * 创建N 型 K 线价格预测。
      *
-     * @param stateIndicator kinematic state source
-     * @param horizon        positive horizon in bars
+     * @param stateIndicator 动态状态源
+     * @param horizon        K 线中的正值范围
      * @since 0.23.1
      */
     public KinematicKalmanPriceForecastIndicator(ForecastStateIndicator<KinematicKalmanForecastState> stateIndicator,
@@ -78,9 +73,8 @@ public final class KinematicKalmanPriceForecastIndicator extends CachedIndicator
     }
 
     /**
-     * Generic erasure lets descriptor reconstruction pass any forecast-state
-     * indicator here; reject one whose declared state type is not kinematic instead
-     * of failing later with a {@link ClassCastException}.
+     * 通用擦除功能允许描述符重建通过任何预测状态指标；拒绝那些声明状态类型不是运动学类型的指标，而不是在之后以
+     * {@link ClassCastException} 失败。
      */
     private static ForecastStateIndicator<KinematicKalmanForecastState> requireKinematicStates(
             ForecastStateIndicator<KinematicKalmanForecastState> stateIndicator) {
@@ -94,9 +88,8 @@ public final class KinematicKalmanPriceForecastIndicator extends CachedIndicator
     }
 
     /**
-     * @return the concrete state class a type binds to
-     *         {@link ForecastStateIndicator}'s type parameter, or {@code null} when
-     *         it is not bound to a concrete class
+     * @return 具体状态类类型与 {@link ForecastStateIndicator} 的类型参数绑定，或者当它未绑定到具体类时，则与
+     *         {@code null} 绑定。
      */
     static Class<?> declaredStateType(Class<?> type) {
         Type stateType = boundStateType(type, Map.of());

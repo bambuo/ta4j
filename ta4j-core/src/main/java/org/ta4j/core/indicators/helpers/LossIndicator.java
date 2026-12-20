@@ -8,21 +8,19 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Loss indicator.
+ * 损失指标
  *
  * <p>
- * Returns the difference of the indicator value of a bar and its previous bar
- * if the indicator value of the current bar is less than the indicator value of
- * the previous bar (otherwise, {@code Num.zero()} is returned).
+ * 如果当前 K 线的指标值小于前一期 K 线的指标值，则返回当前 K 线与前一期 K 线指标值的差值（否则返回 {@code Num.zero()}）。
  */
 public class LossIndicator extends CachedIndicator<Num> {
 
     private final Indicator<Num> indicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the {@link Indicator}
+     * @param indicator 输入指标 {@link Indicator}
      */
     public LossIndicator(Indicator<Num> indicator) {
         super(indicator);

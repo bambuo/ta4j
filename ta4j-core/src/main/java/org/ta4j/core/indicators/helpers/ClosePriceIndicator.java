@@ -8,17 +8,17 @@ import org.ta4j.core.indicators.AbstractIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Close price indicator.
+ * 收盘价指标。
  *
  * <p>
- * Returns the close price of a bar.
+ * 返回指定 K 线的收盘价。
  */
 public class ClosePriceIndicator extends AbstractIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public ClosePriceIndicator(BarSeries series) {
         super(series);

@@ -35,17 +35,13 @@ import ta4jexamples.charting.ChannelBoundaryIndicator;
 import ta4jexamples.charting.workflow.ChartWorkflow;
 
 /**
- * Fluent chart builder that mirrors the Java Stream API: users select a base
- * chart, optionally attach overlays/sub-charts, and then invoke a terminal
- * operation ({@link TerminalStage#display()},
- * {@link TerminalStage#save(String)}, {@link TerminalStage#toChart()}).
+ * 一个能够反映 Java 流 API
+ * 的流畅图表构建工具：用户可以选择一个基础图表，可选地附加覆盖图/子图表，然后调用终端操作（{@link TerminalStage#display()}、{@link TerminalStage#save(String)}、{@link TerminalStage#toChart()}）。
  *
  * <p>
- * The fluent chain enforces valid transitions via stage interfaces. Calling
- * {@link #withSeries(BarSeries)} or {@link #withIndicator(Indicator)} creates
- * the base chart. From there the returned {@link ChartStage} allows overlays or
- * nested sub-charts to be added. Terminal methods consume the builder to avoid
- * accidental re-use (matching the Stream contract).
+ * 流畅的链通过阶段接口强制实现有效的转换。调用 {@link #withSeries(BarSeries)} 或
+ * {@link #withIndicator(Indicator)} 可以创建基础图表。之后，返回的 {@link ChartStage}
+ * 允许添加叠加图或嵌套子图表。终端方法通过构建器来避免意外的重复使用（与 Stream 合同相匹配）。
  * </p>
  *
  * @since 0.20
@@ -75,10 +71,10 @@ public final class ChartBuilder {
     }
 
     /**
-     * Sets a custom title before any base chart is configured.
+     * 在配置任何基础图表之前，设置自定义标题。
      *
-     * @param title the desired title
-     * @return this builder
+     * @param title 期望的标题
+     * @return 当前构建器
      */
     public ChartBuilder withTitle(String title) {
         this.customTitle = title;
@@ -86,10 +82,10 @@ public final class ChartBuilder {
     }
 
     /**
-     * Sets the time axis mode for the chart domain axis.
+     * 设置图表域轴的时间轴模式。
      *
-     * @param timeAxisMode the time axis mode to apply
-     * @return this builder
+     * @param timeAxisMode 要应用的时间轴模式
+     * @return 当前构建器
      * @since 0.22.2
      */
     public ChartBuilder withTimeAxisMode(TimeAxisMode timeAxisMode) {
@@ -98,10 +94,10 @@ public final class ChartBuilder {
     }
 
     /**
-     * Starts a candlestick (OHLCV) chart.
+     * 开始绘制 K 线图（OHLCV）
      *
-     * @param series the bar series backing the chart
-     * @return a chart stage that can accept overlays or terminal operations
+     * @param series 图表背后的 K 线序列
+     * @return 一个可以接受叠加层或终端操作的图表阶段
      */
     public ChartStage withSeries(BarSeries series) {
         Objects.requireNonNull(series, "Series cannot be null");
@@ -113,10 +109,10 @@ public final class ChartBuilder {
     }
 
     /**
-     * Starts a line chart using the provided indicator as the base.
+     * 以提供的指标为基础开始绘制折线图。
      *
-     * @param indicator the indicator representing the base line
-     * @return a chart stage that can accept overlays or terminal operations
+     * @param indicator 代表基线的指标
+     * @return 一个可以接受叠加层或终端操作的图表阶段
      */
     public ChartStage withIndicator(Indicator<Num> indicator) {
         Objects.requireNonNull(indicator, "Indicator cannot be null");
@@ -164,8 +160,8 @@ public final class ChartBuilder {
 
     private static BarSeries snapshotSeries(final BarSeries series) {
         BarSeries resolvedSeries = Objects.requireNonNull(series, "Series cannot be null");
-        // Copy the window and its absolute indices together. Build outside the lock:
-        // validation may invoke the numeric factory supplied by the caller.
+        // 复制窗口及其绝对索引。在锁定区域外构建：
+        // 验证过程可能会调用调用者提供的数值生成器。
         BaseBarSeriesBuilder snapshot = resolvedSeries
                 .withReadLock(() -> new BaseBarSeriesBuilder().withName(resolvedSeries.getName())
                         .withNumFactory(resolvedSeries.numFactory())
@@ -278,8 +274,7 @@ public final class ChartBuilder {
         Objects.requireNonNull(tradingRecord, "Trading record cannot be null");
         AxisSlot slot = assignAxis(context, AxisRange.forTradingRecord(tradingRecord), "trading-record", false);
         if (slot == null || slot == AxisSlot.SECONDARY) {
-            // Trading markers should stay on the primary axis. If the range doesn't match
-            // simply skip the overlay.
+            // 交易标记应保留在主要坐标轴上。如果范围不匹配，则直接跳过该标记。
             LOG.warn(
                     "Skipping trading record overlay because its price range does not align with the existing axes on {} chart.",
                     context.type);
@@ -337,8 +332,7 @@ public final class ChartBuilder {
             return null;
         }
         if (assignment == AxisAssignment.SECONDARY && context.type == PlotType.TRADING_RECORD) {
-            // Trading record charts need both price axes available for price overlays to
-            // keep markers meaningful.
+            // 交易记录图表需要具有价格轴，以便价格显示能够清晰地显示标记。
             LOG.warn("Rejecting overlay {} because trading record charts reserve the secondary axis for analysis.",
                     overlayName);
             return null;
@@ -426,287 +420,263 @@ public final class ChartBuilder {
     }
 
     /**
-     * Stage representing the active chart or subplot. Intermediate operations can
-     * add overlays or spawn child charts. Terminal operations consume the builder.
+     * 代表活动图表的阶段或子图。中间操作可以添加叠加层或创建子图表。终端操作会消耗构建器。
      */
     public interface ChartStage extends TerminalStage {
 
         /**
-         * Adds an indicator overlay to the current chart.
+         * 在当前图表上添加了一个指标覆盖层。
          *
-         * @param indicator the indicator to overlay on the chart
-         * @return a styled overlay stage for configuring the overlay appearance
+         * @param indicator 要在图表上叠加的指标
+         * @return 一个用于配置叠加层外观的样式化叠加层阶段
          */
         StyledOverlayStage withIndicatorOverlay(Indicator<Num> indicator);
 
         /**
-         * Adds upper and lower channel boundaries as overlays on the current chart.
+         * 在当前图表上添加上下通道边界作为辅助线；
          *
-         * @param upper the upper boundary indicator
-         * @param lower the lower boundary indicator
-         * @return a styled channel stage for configuring channel appearance
+         * @param upper 上限指标
+         * @param lower 下限指标
+         * @return 用于配置通道外观的样式化通道阶段
          */
         StyledChannelStage withChannelOverlay(Indicator<Num> upper, Indicator<Num> lower);
 
         /**
-         * Adds upper, median, and lower channel boundaries as overlays on the current
-         * chart.
+         * 在当前图表上添加了上、中、下通道边界作为叠加层。
          *
-         * @param upper  the upper boundary indicator
-         * @param median the median boundary indicator
-         * @param lower  the lower boundary indicator
-         * @return a styled channel stage for configuring channel appearance
+         * @param upper  上限指标
+         * @param median 中位数边界指标
+         * @param lower  下限指标
+         * @return 用于配置通道外观的样式化通道阶段
          */
         StyledChannelStage withChannelOverlay(Indicator<Num> upper, Indicator<Num> median, Indicator<Num> lower);
 
         /**
-         * Adds upper, median, and lower channel boundaries by wrapping a channel
-         * indicator.
+         * 通过包装一个通道指标，增加了上通道边界、中位数通道边界以及下通道边界。
          *
-         * @param channelIndicator the indicator providing channel boundary values
-         * @return a styled channel stage for configuring channel appearance
+         * @param channelIndicator 该指标提供了通道边界值
+         * @return 用于配置通道外观的样式化通道阶段
          */
         StyledChannelStage withChannelOverlay(Indicator<? extends PriceChannel> channelIndicator);
 
         /**
-         * Adds a trading record overlay to the current chart, displaying buy/sell
-         * markers.
+         * 在当前图表上添加交易记录覆盖层，显示买入/卖出标记。
          *
-         * @param tradingRecord the trading record containing buy and sell signals
-         * @return this chart stage for further configuration
+         * @param tradingRecord 包含买卖信号的交易记录
+         * @return 此图表阶段用于进一步配置
          */
         ChartStage withTradingRecordOverlay(TradingRecord tradingRecord);
 
         /**
-         * Adds an analysis criterion overlay to the current chart, typically displayed
-         * on a secondary axis.
+         * 在当前图表上添加一个分析指标覆盖层，通常显示在次要轴上。
          *
-         * @param criterion     the analysis criterion to display
-         * @param tradingRecord the trading record to evaluate the criterion against
-         * @return a styled overlay stage for configuring the overlay appearance
+         * @param criterion     要显示的分析指标
+         * @param tradingRecord 用于评估分析指标的交易记录
+         * @return 一个用于配置叠加层外观的样式化叠加层阶段
          */
         StyledOverlayStage withAnalysisCriterionOverlay(AnalysisCriterion criterion, TradingRecord tradingRecord);
 
         /**
-         * Creates a new sub-chart using an indicator as the base.
+         * 使用指标作为基础创建一个新的子图表。
          *
-         * @param indicator the indicator to use as the base for the sub-chart
-         * @return a new chart stage for the sub-chart (the previous stage becomes
-         *         inactive)
+         * @param indicator 用作子图表基础的指标
+         * @return 子图的新图表阶段（之前的阶段将不再有效）
          */
         ChartStage withSubChart(Indicator<Num> indicator);
 
         /**
-         * Creates a new sub-chart displaying a trading record.
+         * 创建一个新的子图表，显示交易记录。
          *
-         * @param tradingRecord the trading record to display in the sub-chart
-         * @return a new chart stage for the sub-chart (the previous stage becomes
-         *         inactive)
+         * @param tradingRecord 在子图表中显示的交易记录
+         * @return 子图的新图表阶段（之前的阶段将不再有效）
          */
         ChartStage withSubChart(TradingRecord tradingRecord);
 
         /**
-         * Creates a new sub-chart displaying an analysis criterion.
+         * 创建一个新的子图表，用于显示分析指标。
          *
-         * @param criterion     the analysis criterion to display
-         * @param tradingRecord the trading record to evaluate the criterion against
-         * @return a new chart stage for the sub-chart (the previous stage becomes
-         *         inactive)
+         * @param criterion     要显示的分析指标
+         * @param tradingRecord 用于评估分析指标的交易记录
+         * @return 子图的新图表阶段（之前的阶段将不再有效）
          */
         ChartStage withSubChart(AnalysisCriterion criterion, TradingRecord tradingRecord);
 
         /**
-         * Sets a custom title for the chart.
+         * 为图表设置自定义标题
          *
-         * @param title the desired chart title
-         * @return this chart stage for further configuration
+         * @param title 所需的图表标题
+         * @return 此图表阶段用于进一步配置
          */
         ChartStage withTitle(String title);
 
         /**
-         * Sets the time axis mode for the chart domain axis.
+         * 设置图表域轴的时间轴模式。
          *
-         * @param timeAxisMode the time axis mode to apply
-         * @return this chart stage for further configuration
+         * @param timeAxisMode 要应用的时间轴模式
+         * @return 此图表阶段用于进一步配置
          * @since 0.22.2
          */
         ChartStage withTimeAxisMode(TimeAxisMode timeAxisMode);
 
         /**
-         * Adds a horizontal marker (reference line) at the specified Y-axis value.
-         * Useful for marking key levels on oscillators (e.g., RSI 50, 30, 70) or zero
-         * lines (e.g., MACD 0).
+         * 在指定的Y 轴值处添加一个水平标记（参考线）。 有助于在振荡器上标记关键水平（例如，RSI 50、30、70）或零线（例如，MACD 0）。
          *
-         * @param yValue the Y-axis value where the marker should be drawn
-         * @return a styled marker stage for configuring the marker appearance
+         * @param yValue Y 轴上标记应绘制的位置值
+         * @return 用于配置标记外观的样式化标记阶段
          */
         StyledMarkerStage withHorizontalMarker(double yValue);
     }
 
     /**
-     * Stage returned immediately after adding an overlay that supports styling
-     * tweaks such as color and line width.
+     * 在添加了支持颜色、线宽等样式调整功能的覆盖层后，阶段立即返回。
      */
     public interface StyledOverlayStage extends ChartStage {
 
         /**
-         * Sets the line color for the overlay.
+         * 设置叠加图的线条颜色。
          *
-         * @param color the color to use for the overlay line
-         * @return this styled overlay stage for method chaining
+         * @param color 用于叠加线的颜色
+         * @return 此样式覆盖阶段用于方法链连接
          */
         StyledOverlayStage withLineColor(Color color);
 
         /**
-         * Sets the line width for the overlay.
+         * 设置叠加图的线宽。
          *
-         * @param width the line width in pixels (must be greater than 0.05)
-         * @return this styled overlay stage for method chaining
-         * @throws IllegalArgumentException if width is less than or equal to 0.05
+         * @param width 像素级的线宽（必须大于 0.05）
+         * @return 此样式覆盖阶段用于方法链连接
+         * @throws IllegalArgumentException 如果宽度小于或等于 0.05
          */
         StyledOverlayStage withLineWidth(float width);
 
         /**
-         * Controls whether the overlay should connect across NaN (missing) values.
+         * 控制叠加图是否应在 NaN（缺失）值之间连接。
          *
-         * @param connectAcrossNaN if true, connects valid values across NaN gaps; if
-         *                         false, splits into separate segments
-         * @return this styled overlay stage for method chaining
+         * @param connectAcrossNaN 如果为 true，则将在 NaN 间隔中连接有效值；如果为 false，则将其分割为独立的段。
+         * @return 此样式覆盖阶段用于方法链连接
          */
         StyledOverlayStage withConnectAcrossNaN(boolean connectAcrossNaN);
 
         /**
-         * Sets a custom label for the overlay, used in the chart legend and axis
-         * labels.
+         * 为叠加图设置一个自定义标签，该标签将用于图表图例和轴标签中。
          *
-         * @param label the custom label text
-         * @return this styled overlay stage for method chaining
+         * @param label 自定义标签文本
+         * @return 此样式覆盖阶段用于方法链连接
          */
         StyledOverlayStage withLabel(String label);
 
         /**
-         * Sets the opacity for the overlay.
+         * 设置覆盖层的不透明度。
          *
-         * @param opacity the opacity value between 0.0 (fully transparent) and 1.0
-         *                (fully opaque)
-         * @return this styled overlay stage for method chaining
-         * @throws IllegalArgumentException if opacity is outside the range [0.0, 1.0]
+         * @param opacity 不透明度值在 0.0（完全透明）到 1.0（完全不透明）之间
+         * @return 此样式覆盖阶段用于方法链连接
+         * @throws IllegalArgumentException 透明度是否在[0.0, 1.0]范围内
          */
         StyledOverlayStage withOpacity(float opacity);
     }
 
     /**
-     * Stage returned immediately after adding a horizontal marker that supports
-     * styling tweaks such as color, line width, and opacity.
+     * 在添加了水平标记后，界面立即返回，该标记支持对样式进行微调，例如颜色、线宽和不透明度等。
      */
     public interface StyledMarkerStage extends ChartStage {
 
         /**
-         * Sets the line color for the marker.
+         * 设置标记的线条颜色
          *
-         * @param color the color to use for the marker line
-         * @return this styled marker stage for method chaining
+         * @param color 用于标记线的颜色。
+         * @return 此方法链使用的标记阶段。
          */
         StyledMarkerStage withLineColor(Color color);
 
         /**
-         * Sets the line width for the marker.
+         * 设置标记的线条宽度
          *
-         * @param width the line width in pixels (must be greater than 0.05)
-         * @return this styled marker stage for method chaining
-         * @throws IllegalArgumentException if width is less than or equal to 0.05
+         * @param width 像素级的线宽（必须大于 0.05）
+         * @return 此方法链使用的标记阶段。
+         * @throws IllegalArgumentException 如果宽度小于或等于 0.05
          */
         StyledMarkerStage withLineWidth(float width);
 
         /**
-         * Sets the opacity for the marker.
+         * 设置标记的不透明度。
          *
-         * @param opacity the opacity value between 0.0 (fully transparent) and 1.0
-         *                (fully opaque)
-         * @return this styled marker stage for method chaining
-         * @throws IllegalArgumentException if opacity is outside the range [0.0, 1.0]
+         * @param opacity 不透明度值在 0.0（完全透明）到 1.0（完全不透明）之间
+         * @return 此方法链使用的标记阶段。
+         * @throws IllegalArgumentException 透明度是否在[0.0, 1.0]范围内
          */
         StyledMarkerStage withOpacity(float opacity);
     }
 
     /**
-     * Terminal operations consume the builder, similar to Java streams. Once a
-     * terminal operation is invoked, the builder cannot be reused.
+     * 终端操作会消耗构建器，类似于 Java 流。一旦调用了终端操作，构建器就不能再次使用。
      */
     public interface TerminalStage {
 
         /**
-         * Displays the chart in a new window using the default title.
+         * 在新窗口中显示图表，使用默认标题。
          */
         void display();
 
         /**
-         * Displays the chart in a new window with a custom title.
+         * 在带有自定义标题的新窗口中显示该图表。
          *
-         * @param windowTitle the title for the chart window
+         * @param windowTitle 图表窗口的标题
          */
         void display(String windowTitle);
 
         /**
-         * Saves the chart to the default location and returns the path to the saved
-         * file.
+         * 将图表保存到默认位置，并返回保存文件的路径。
          *
-         * @return an Optional containing the path to the saved chart file, or empty if
-         *         saving failed
+         * @return 一个可选的参数，包含保存的图表文件的路径，如果保存失败，则为空
          */
         Optional<Path> save();
 
         /**
-         * Saves the chart to the default directory with the specified filename.
+         * 将图表保存到指定文件名的默认目录中。
          *
-         * @param filename the name of the file to save
-         * @return an Optional containing the path to the saved chart file, or empty if
-         *         saving failed
+         * @param filename 要保存的文件的名称
+         * @return 一个可选的参数，包含保存的图表文件的路径，如果保存失败，则为空
          */
         Optional<Path> save(String filename);
 
         /**
-         * Saves the chart to the specified directory with the specified filename.
+         * 将图表保存到指定的目录中，使用指定的文件名。
          *
-         * @param directory the directory where the chart should be saved
-         * @param filename  the name of the file to save
-         * @return an Optional containing the path to the saved chart file, or empty if
-         *         saving failed
+         * @param directory 要保存图表所在的目录
+         * @param filename  要保存的文件的名称
+         * @return 一个可选的参数，包含保存的图表文件的路径，如果保存失败，则为空
          */
         Optional<Path> save(Path directory, String filename);
 
         /**
-         * Saves the chart to the specified directory with the specified filename.
+         * 将图表保存到指定的目录中，使用指定的文件名。
          *
-         * @param directory the directory path where the chart should be saved
-         * @param filename  the name of the file to save
-         * @return an Optional containing the path to the saved chart file, or empty if
-         *         saving failed
+         * @param directory 图表保存的目录路径
+         * @param filename  要保存的文件的名称
+         * @return 一个可选的参数，包含保存的图表文件的路径，如果保存失败，则为空
          */
         Optional<Path> save(String directory, String filename);
 
         /**
-         * Saves the chart to the specified directory with an auto-generated filename.
+         * 将图表保存到指定的目录中，文件名由系统自动生成。
          *
-         * @param directory the directory where the chart should be saved
-         * @return an Optional containing the path to the saved chart file, or empty if
-         *         saving failed
+         * @param directory 要保存图表所在的目录
+         * @return 一个可选的参数，包含保存的图表文件的路径，如果保存失败，则为空
          */
         Optional<Path> save(Path directory);
 
         /**
-         * Builds and returns the JFreeChart instance without displaying or saving it.
+         * 构建并返回 JFreeChart 实例，但不显示或保存它。
          *
-         * @return the constructed JFreeChart
+         * @return 构建的 JFreeChart
          */
         JFreeChart toChart();
 
         /**
-         * Builds and returns the ChartPlan without rendering it. Useful for
-         * programmatic inspection or custom rendering. Use {@link ChartPlan#context()}
-         * or {@link ChartPlan#metadata()} to inspect shared settings.
+         * 构建并返回 ChartPlan，但不进行渲染。适用于程序化检查或自定义渲染。使用 {@link ChartPlan#context()} 或
+         * {@link ChartPlan#metadata()} 来检查共享设置。
          *
-         * @return the constructed ChartPlan
+         * @return 构建的 ChartPlan
          */
         ChartPlan toPlan();
     }
@@ -1053,9 +1023,7 @@ public final class ChartBuilder {
     }
 
     /**
-     * Immutable definition of a complete chart, including the base plot, subplots,
-     * and metadata. This class is used internally to represent the chart structure
-     * before rendering.
+     * 不可变的完整图表定义，包括基础图表、子图表和元数据。此类在内部用于表示渲染前的图表结构。
      */
     public static final class ChartDefinition {
         private final PlotDefinition basePlot;
@@ -1069,27 +1037,27 @@ public final class ChartBuilder {
         }
 
         /**
-         * Returns the base plot definition.
+         * 返回基础图表定义。
          *
-         * @return the base plot definition
+         * @return 基础图表定义
          */
         public PlotDefinition basePlot() {
             return basePlot;
         }
 
         /**
-         * Returns an immutable list of subplot definitions.
+         * 返回不可修改的子图定义列表。
          *
-         * @return the list of subplot definitions
+         * @return 子图定义列表
          */
         public List<PlotDefinition> subplots() {
             return List.copyOf(subplots);
         }
 
         /**
-         * Returns the chart metadata (title, domain series, time axis mode).
+         * 返回图表元数据（标题、领域系列、时间轴模式）。
          *
-         * @return the chart metadata
+         * @return 图表元数据
          * @since 0.22.2
          */
         public ChartDefinitionMetadata metadata() {
@@ -1097,18 +1065,18 @@ public final class ChartBuilder {
         }
 
         /**
-         * Returns the chart title, or null if no custom title was set.
+         * 返回图表标题，如果未设置自定义标题，则返回 null。
          *
-         * @return the chart title, or null
+         * @return 图表标题，或空标题
          */
         public String title() {
             return metadata.title();
         }
 
         /**
-         * Returns the shared domain series for the chart.
+         * 返回图表的共享域序列。
          *
-         * @return the domain series
+         * @return 域名系列
          * @since 0.22.2
          */
         public BarSeries domainSeries() {
@@ -1116,9 +1084,9 @@ public final class ChartBuilder {
         }
 
         /**
-         * Returns the time axis mode for the chart domain axis.
+         * 返回图表域轴的时间轴模式
          *
-         * @return the time axis mode
+         * @return 时间轴模式
          * @since 0.22.2
          */
         public TimeAxisMode timeAxisMode() {
@@ -1127,8 +1095,7 @@ public final class ChartBuilder {
     }
 
     /**
-     * Metadata about a chart definition, including the shared domain series and
-     * time axis configuration.
+     * 关于图表定义的元数据，包括共享的域系列和时间轴配置。
      *
      * @since 0.22.2
      */
@@ -1157,9 +1124,7 @@ public final class ChartBuilder {
     }
 
     /**
-     * Immutable definition of a single plot within a chart, including its type,
-     * data series, base indicator (if applicable), trading record (if applicable),
-     * and overlays.
+     * 图表中单个图面的不可更改定义，包括其类型、数据系列、基础指标（如适用）、交易记录（如适用）以及叠加层。
      */
     public static final class PlotDefinition {
         private final PlotType type;
@@ -1203,29 +1168,28 @@ public final class ChartBuilder {
         }
 
         /**
-         * Returns the type of this plot.
+         * 返回此图表的类型。
          *
-         * @return the plot type
+         * @return 图表类型
          */
         public PlotType type() {
             return type;
         }
 
         /**
-         * Returns the bar series backing this plot.
+         * 返回支持此图表的 K 线序列数据。
          *
-         * @return the bar series
+         * @return K 线序列
          */
         public BarSeries series() {
             return snapshotSeries(series);
         }
 
         /**
-         * Checks whether a series supplies this plot's captured bars. Read-only views
-         * of the same source also match; the live source is not exposed.
+         * 检查是否有一系列数据满足该图表中捕获的 K 线件。相同来源的只读视图也会匹配；实时来源不会暴露出来。
          *
-         * @param candidate the series to compare
-         * @return whether both refer to the same source
+         * @param candidate 要比较的序列
+         * @return 是否两个指标都引用相同的来源
          * @since 0.27.1
          */
         public boolean hasSameSource(BarSeries candidate) {
@@ -1233,10 +1197,10 @@ public final class ChartBuilder {
         }
 
         /**
-         * Checks whether another plot captures bars from the same source.
+         * 检查是否还有其他图表捕获来自同一来源的 K 线。
          *
-         * @param candidate the plot to compare
-         * @return whether both plots refer to the same source
+         * @param candidate 用于比较的图表
+         * @return 两个图表是否指向同一来源
          * @since 0.27.1
          */
         public boolean hasSameSource(PlotDefinition candidate) {
@@ -1244,47 +1208,45 @@ public final class ChartBuilder {
         }
 
         /**
-         * Returns the base indicator for this plot, or null if this is a candlestick or
-         * trading record plot.
+         * 返回此图表的基准指标，如果这是 K 线图或交易记录图表，则返回 null。
          *
-         * @return the base indicator, or null
+         * @return 基础指标，或空值
          */
         public Indicator<Num> baseIndicator() {
             return baseIndicator;
         }
 
         /**
-         * Returns the trading record for this plot, or null if this is not a trading
-         * record plot.
+         * 返回该图表的交易记录，如果这不是一个交易记录图表，则返回空。
          *
-         * @return the trading record, or null
+         * @return 交易记录，或空白记录
          */
         public TradingRecord tradingRecord() {
             return tradingRecord;
         }
 
         /**
-         * Returns an immutable list of overlay definitions for this plot.
+         * 为该图表返回一个不可修改的叠加定义列表。
          *
-         * @return the list of overlay definitions
+         * @return 叠加图定义列表
          */
         public List<OverlayDefinition> overlays() {
             return List.copyOf(overlays);
         }
 
         /**
-         * Returns an immutable list of channel overlay definitions for this plot.
+         * 返回此图对应的不可变通道叠加定义列表。
          *
-         * @return the list of channel overlay definitions
+         * @return 通道叠加定义列表
          */
         public List<ChannelOverlayDefinition> channelOverlays() {
             return List.copyOf(channelOverlays);
         }
 
         /**
-         * Returns an immutable list of horizontal marker definitions for this plot.
+         * 返回一个不可修改的横向标记定义列表，用于此图表。
          *
-         * @return the list of horizontal marker definitions
+         * @return 水平标记定义的列表
          */
         public List<HorizontalMarkerDefinition> horizontalMarkers() {
             return List.copyOf(horizontalMarkers);
@@ -1292,60 +1254,56 @@ public final class ChartBuilder {
     }
 
     /**
-     * Stage returned after adding a channel overlay that supports styling the
-     * channel lines and fill.
+     * 在添加了支持对通道线和成交进行样式化的通道覆盖层之后，阶段返回。
      */
     public interface StyledChannelStage extends ChartStage {
 
         /**
-         * Sets the line color for the channel boundaries.
+         * 设置通道边界的线条颜色。
          *
-         * @param color the color to use for channel lines
-         * @return this styled channel stage for method chaining
+         * @param color 用于通道线的颜色
+         * @return 此样式通道阶段用于方法链连接
          */
         StyledChannelStage withLineColor(Color color);
 
         /**
-         * Sets the line width for the channel boundaries.
+         * 设置通道边界的线条宽度。
          *
-         * @param width the line width in pixels (must be greater than 0.05)
-         * @return this styled channel stage for method chaining
-         * @throws IllegalArgumentException if width is less than or equal to 0.05
+         * @param width 像素级的线宽（必须大于 0.05）
+         * @return 此样式通道阶段用于方法链连接
+         * @throws IllegalArgumentException 如果宽度小于或等于 0.05
          */
         StyledChannelStage withLineWidth(float width);
 
         /**
-         * Sets the opacity for the channel boundary lines.
+         * 设置通道边界线的不透明度。
          *
-         * @param opacity the opacity value between 0.0 (fully transparent) and 1.0
-         *                (fully opaque)
-         * @return this styled channel stage for method chaining
-         * @throws IllegalArgumentException if opacity is outside the range [0.0, 1.0]
+         * @param opacity 不透明度值在 0.0（完全透明）到 1.0（完全不透明）之间
+         * @return 此样式通道阶段用于方法链连接
+         * @throws IllegalArgumentException 透明度是否在[0.0, 1.0]范围内
          */
         StyledChannelStage withOpacity(float opacity);
 
         /**
-         * Sets the fill color for the channel interior.
+         * 为通道内部设置填充颜色。
          *
-         * @param color the color to use for the channel fill
-         * @return this styled channel stage for method chaining
+         * @param color 用于通道填充的颜色
+         * @return 此样式通道阶段用于方法链连接
          */
         StyledChannelStage withFillColor(Color color);
 
         /**
-         * Sets the opacity for the channel fill.
+         * 设置通道成交的不透明度。
          *
-         * @param opacity the opacity value between 0.0 (fully transparent) and 1.0
-         *                (fully opaque)
-         * @return this styled channel stage for method chaining
-         * @throws IllegalArgumentException if opacity is outside the range [0.0, 1.0]
+         * @param opacity 不透明度值在 0.0（完全透明）到 1.0（完全不透明）之间
+         * @return 此样式通道阶段用于方法链连接
+         * @throws IllegalArgumentException 透明度是否在[0.0, 1.0]范围内
          */
         StyledChannelStage withFillOpacity(float opacity);
     }
 
     /**
-     * Immutable definition of a channel overlay fill between upper and lower
-     * boundaries.
+     * 上下边界之间通道覆盖成交的不可变定义。
      */
     public static final class ChannelOverlayDefinition {
         private final Indicator<Num> upper;
@@ -1369,45 +1327,45 @@ public final class ChartBuilder {
         }
 
         /**
-         * Returns the upper boundary indicator.
+         * 返回上边界指标。
          *
-         * @return the upper boundary indicator
+         * @return 上限指标
          */
         public Indicator<Num> upper() {
             return upper;
         }
 
         /**
-         * Returns the lower boundary indicator.
+         * 返回下边界指标。
          *
-         * @return the lower boundary indicator
+         * @return 下限指标
          */
         public Indicator<Num> lower() {
             return lower;
         }
 
         /**
-         * Returns the axis slot where the channel fill is rendered.
+         * 返回通道成交在哪个轴上显示。
          *
-         * @return the axis slot
+         * @return 轴位槽
          */
         public AxisSlot axisSlot() {
             return axisSlot;
         }
 
         /**
-         * Returns the base fill color for the channel interior.
+         * 返回通道内部的基础填充颜色
          *
-         * @return the fill color
+         * @return 填充颜色
          */
         public Color fillColor() {
             return fillColor;
         }
 
         /**
-         * Returns the opacity for the channel fill.
+         * 返回通道成交的不透明度。
          *
-         * @return the fill opacity
+         * @return 填充不透明度
          */
         public float fillOpacity() {
             return fillOpacity;
@@ -1415,8 +1373,7 @@ public final class ChartBuilder {
     }
 
     /**
-     * Immutable definition of an overlay on a plot, including its type, data
-     * source, axis assignment, styling, and label.
+     * 在图表上定义覆盖层时不可更改的要素，包括其类型、数据源、轴分配、样式和标签。
      */
     public static final class OverlayDefinition {
         private final OverlayType type;
@@ -1442,56 +1399,54 @@ public final class ChartBuilder {
         }
 
         /**
-         * Returns the type of this overlay.
+         * 返回此叠加图的类型。
          *
-         * @return the overlay type
+         * @return 覆盖类型
          */
         public OverlayType type() {
             return type;
         }
 
         /**
-         * Returns the indicator for this overlay, or null if this is a trading record
-         * overlay.
+         * 返回此覆盖层的指标，如果这是交易记录覆盖层，则返回空。
          *
-         * @return the indicator, or null
+         * @return 该指标，或空值
          */
         public Indicator<Num> indicator() {
             return indicator;
         }
 
         /**
-         * Returns the trading record for this overlay, or null if this is not a trading
-         * record overlay.
+         * 返回该覆盖层的交易记录，如果这不是一个交易记录覆盖层，则返回空。
          *
-         * @return the trading record, or null
+         * @return 交易记录，或空白记录
          */
         public TradingRecord tradingRecord() {
             return tradingRecord;
         }
 
         /**
-         * Returns the axis slot (primary or secondary) where this overlay is displayed.
+         * 返回该叠加层显示的轴位置（主要或次要）。
          *
-         * @return the axis slot
+         * @return 轴位槽
          */
         public AxisSlot axisSlot() {
             return axisSlot;
         }
 
         /**
-         * Returns the styling information for this overlay.
+         * 返回此覆盖层的样式信息。
          *
-         * @return the overlay style
+         * @return 叠加样式
          */
         public OverlayStyle style() {
             return style == null ? null : style.copy();
         }
 
         /**
-         * Returns the label for this overlay, or null if no custom label was set.
+         * 返回此覆盖层的标签，如果没有设置自定义标签，则返回空。
          *
-         * @return the overlay label, or null
+         * @return 覆盖标签，或空值
          */
         public String label() {
             return label;
@@ -1587,8 +1542,7 @@ public final class ChartBuilder {
     }
 
     /**
-     * Immutable definition of a horizontal marker (reference line) on a plot,
-     * including its Y-axis value and styling.
+     * 图中水平标记（参考线）的不可变定义，包括其Y 轴数值和样式。
      */
     public static final class HorizontalMarkerDefinition {
         private final double yValue;
@@ -1604,18 +1558,18 @@ public final class ChartBuilder {
         }
 
         /**
-         * Returns the Y-axis value where the marker should be drawn.
+         * 返回Y 轴的值，即标记应绘制的位置。
          *
-         * @return the Y-axis value
+         * @return Y 轴数值
          */
         public double yValue() {
             return yValue;
         }
 
         /**
-         * Returns the style configuration for this marker.
+         * 返回此标记的风格配置。
          *
-         * @return the marker style
+         * @return 标记样式
          */
         public OverlayStyle style() {
             return style == null ? null : style.copy();
@@ -1637,36 +1591,36 @@ public final class ChartBuilder {
     }
 
     /**
-     * Type of plot that can be displayed in a chart.
+     * 可以在图表中显示的图表类型。
      */
     public enum PlotType {
-        /** A candlestick (OHLCV) chart displaying price bars. */
+        /** 一个显示价格 K 线的 K 线图（OHLCV 图表） */
         CANDLESTICK,
-        /** A line chart displaying an indicator. */
+        /** 显示指标的折线图。 */
         INDICATOR,
-        /** A chart displaying a trading record with buy/sell markers. */
+        /** 一个显示交易记录的图表，其中包含买入/卖出标记。 */
         TRADING_RECORD
     }
 
     /**
-     * Type of overlay that can be added to a plot.
+     * 可以添加到图表中的叠加层类型
      */
     public enum OverlayType {
-        /** An indicator overlay displayed as a line. */
+        /** 一个以线条形式显示的指标覆盖层。 */
         INDICATOR,
-        /** A trading record overlay displaying buy/sell markers. */
+        /** 显示买卖标记的交易记录叠加层。 */
         TRADING_RECORD,
-        /** An analysis criterion overlay, typically displayed on a secondary axis. */
+        /** 一种分析指标叠加图，通常显示在次要轴上。 */
         ANALYSIS_CRITERION
     }
 
     /**
-     * Axis slot where an overlay can be displayed.
+     * 可以显示叠加层的轴位
      */
     public enum AxisSlot {
-        /** The primary (left) Y-axis. */
+        /** 主要的（左侧）Y 轴 */
         PRIMARY,
-        /** The secondary (right) Y-axis. */
+        /** 次要（右侧）Y 轴。 */
         SECONDARY
     }
 
@@ -1801,8 +1755,7 @@ public final class ChartBuilder {
     }
 
     /**
-     * Mutable style configuration for chart overlays, including color, line width,
-     * gap connection behavior, and opacity.
+     * 图表覆盖层的可变风格配置，包括颜色、线宽、间隙连接行为以及不透明度等参数。
      */
     public static final class OverlayStyle {
         private Color color;
@@ -1824,66 +1777,65 @@ public final class ChartBuilder {
         }
 
         /**
-         * Returns the color for the overlay line.
+         * 返回叠加线的颜色。
          *
-         * @return the line color
+         * @return 线条颜色
          */
         public Color color() {
             return color;
         }
 
         /**
-         * Returns the line width in pixels.
+         * 返回线条的像素宽度。
          *
-         * @return the line width
+         * @return 线条宽度
          */
         public float lineWidth() {
             return lineWidth;
         }
 
         /**
-         * Returns whether the overlay connects across NaN (missing) values.
+         * 返回结果表示叠加图是否能够在 NaN（缺失值）处连接。
          *
-         * @return true if gaps are connected, false if they create separate segments
+         * @return 如果间隔相连，则值为 true；如果间隔形成独立段，则值为 false。
          */
         public boolean connectGaps() {
             return connectGaps;
         }
 
         /**
-         * Returns the opacity value for the overlay.
+         * 返回叠加图的不透明度值
          *
-         * @return the opacity value between 0.0 (fully transparent) and 1.0 (fully
-         *         opaque)
+         * @return 不透明度值在 0.0（完全透明）到 1.0（完全不透明）之间
          */
         public float opacity() {
             return opacity;
         }
 
         /**
-         * Returns the dash pattern for the overlay line, or null for solid lines.
+         * 返回覆盖线的虚线模式，对于实线则返回空值。
          *
-         * @return the dash pattern, or null
+         * @return 虚线模式，或空值
          */
         public float[] dashPattern() {
             return dashPattern == null ? null : dashPattern.clone();
         }
 
         /**
-         * Sets the color for the overlay line.
+         * 设置叠加线的颜色。
          *
-         * @param color the line color (must not be null)
-         * @throws NullPointerException if color is null
+         * @param color 线条颜色（不能为空）
+         * @throws NullPointerException 如果颜色为空
          */
         public void setColor(Color color) {
             this.color = Objects.requireNonNull(color, "Color cannot be null");
         }
 
         /**
-         * Sets the line width in pixels.
+         * 设置线条的像素宽度。
          *
-         * @param width the line width (must be greater than 0.05)
-         * @throws IllegalArgumentException if width is less than or equal to 0.05
+         * @param width 线宽（必须大于 0.05）
+         * @throws IllegalArgumentException 如果宽度小于或等于 0.05
          */
         public void setLineWidth(float width) {
             if (width <= 0.05f) {
@@ -1893,21 +1845,19 @@ public final class ChartBuilder {
         }
 
         /**
-         * Sets whether the overlay should connect across NaN (missing) values.
+         * 设置是否应在 NaN（缺失）值之间连接叠加层。
          *
-         * @param connectGaps if true, connects valid values across NaN gaps; if false,
-         *                    splits into separate segments
+         * @param connectGaps 如果为 true，则将在 NaN 间隔中连接有效值；如果为 false，则将其分割为独立的段。
          */
         public void setConnectGaps(boolean connectGaps) {
             this.connectGaps = connectGaps;
         }
 
         /**
-         * Sets the opacity for the overlay.
+         * 设置覆盖层的不透明度。
          *
-         * @param opacity the opacity value between 0.0 (fully transparent) and 1.0
-         *                (fully opaque)
-         * @throws IllegalArgumentException if opacity is outside the range [0.0, 1.0]
+         * @param opacity 不透明度值在 0.0（完全透明）到 1.0（完全不透明）之间
+         * @throws IllegalArgumentException 透明度是否在[0.0, 1.0]范围内
          */
         public void setOpacity(float opacity) {
             if (opacity < 0.0f || opacity > 1.0f) {
@@ -1917,9 +1867,9 @@ public final class ChartBuilder {
         }
 
         /**
-         * Sets a dash pattern for the overlay line.
+         * 为覆盖层线条设置虚线图案。
          *
-         * @param dashPattern the dash pattern (null for solid lines)
+         * @param dashPattern 虚线模式（实线则使用空值）
          */
         public void setDashPattern(float[] dashPattern) {
             this.dashPattern = dashPattern == null ? null : dashPattern.clone();

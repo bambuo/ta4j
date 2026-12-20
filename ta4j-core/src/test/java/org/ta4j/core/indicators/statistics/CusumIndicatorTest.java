@@ -75,8 +75,8 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void winsorizedRecursionMatchesFormula() {
-        // mu0 = 0, k = 0.005, clipFactor = 3, scaleDecay = 0.5:
-        // S = [0, 0, 0.045] with the -0.100 increment clipped to 3 * 0.015.
+        // mu0 = 0，k = 0.005，clipFactor = 3，scaleDecay = 0.5：
+        // S = [0, 0, 0.045]，以-0.100 为增量，但限制为 3 * 0.015。
         assertNumEquals(0, cusum.getValue(0));
         assertNumEquals(0, cusum.getValue(1));
         assertNumEquals(0.045, cusum.getValue(2));
@@ -87,7 +87,7 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
         MockIndicator gapped = new MockIndicator(data, 0, numOf(0.010), NaN.NaN, numOf(-0.100));
         CusumIndicator gappedCusum = new CusumIndicator(gapped, 0, 0.005);
 
-        // The gap carries the previous CUSUM value and deviation scale forward.
+        // 该间隙携带了之前的 CUSUM 值和偏差比例。
         assertNumEquals(0, gappedCusum.getValue(0));
         assertNumEquals(0, gappedCusum.getValue(1));
         assertNumEquals(0.045, gappedCusum.getValue(2));
@@ -95,9 +95,7 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void firstOutlierAfterOnTargetRunIsFullyDamped() {
-        // All raw increments so far were exactly zero, so the deviation scale is
-        // zero when the first outlier arrives: the winsorization bound is zero
-        // and the outlier is fully damped while bootstrapping the scale.
+        // 到目前为止，所有原始增量都完全为零，因此当第一个异常值出现时，偏差尺度为零：Winsorization 界限为零，而异常值在启动该尺度时会被完全抑制。
         MockIndicator bootstrap = new MockIndicator(data, 0, numOf(0), numOf(-100), numOf(-100));
         CusumIndicator bootstrapCusum = new CusumIndicator(bootstrap, 0, 0, 3.0, 0.5);
 
@@ -129,7 +127,7 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
         Rule killSwitch = NumericIndicator.of(driftCusum).isLessThan(limit);
         TradingRecord record = new BaseTradingRecord();
 
-        // S = [0, 0, 0, 0.02, 0.04, 0.06]: the switch opens only once S >= 0.05.
+        // S = [0, 0, 0, 0.02, 0.04, 0.06]：该开关仅在 S >= 0.05 时开启。
         for (int i = 0; i < 5; i++) {
             assertTrue(killSwitch.isSatisfied(i, record));
         }
@@ -148,11 +146,8 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void scaleDecaySurvivesCoarsePrecisionRounding() {
-        // DecimalNumFactory at precision 1 rounds 0.9999 to 1.0, so the range
-        // check must validate the raw value before conversion instead of
-        // rejecting the rounded boundary; the complement 1 - decay must also
-        // be converted in raw space, or the EWMA scale weight degenerates to
-        // zero and the winsorization scale freezes.
+        // DecimalNumFactory 在精度为 1 的情况下，会将 0.9999 舍为 1.0，因此范围检查必须在转换之前验证原始值，而不是……
+        // 拒绝四舍五入的边界；补数 1 - 衰减也必须在原始空间中进行转换，否则 EWMA 比例权重将变为零，而居倚比例将冻结。
         BarSeries coarseSeries = new MockBarSeriesBuilder().withNumFactory(DecimalNumFactory.getInstance(1))
                 .withData(1, 2, 3)
                 .build();
@@ -161,22 +156,18 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
         CusumIndicator coarseCusum = new CusumIndicator(coarseSource, 0, 0.005, 3.0, 0.9999);
 
-        // Ideal arithmetic: S(2) = 0.045 (same clip bound as the 0.5-decay
-        // recursion); precision-1 rounding of the seed scale shifts the bound
-        // to 0.06, so tolerate the rounding drift.
+        // 理想算术：S(2) = 0.045（与 0.5 衰减的相同剪辑边界）
+        // 递归；精度-1 的舍入操作会将界限调整到 0.06，因此可以容忍这种舍入带来的偏差。
         assertTrue(Num.isFinite(coarseCusum.getValue(2)));
         assertNumEquals(coarseSeries.numFactory().numOf(0.045), coarseCusum.getValue(2), 0.02);
     }
 
     @Test
     public void zeroScaleBootstrapsFromRawIncrementUnderCoarsePrecision() {
-        // When every prior raw increment was exactly zero the deviation scale
-        // is zero and the first non-zero deviation is fully damped; its raw
-        // magnitude must then bootstrap the scale through the separately
-        // converted complement. With scaleDecay 0.9999 on a precision-1
-        // factory the decay rounds to 1, so recomputing the complement as
-        // 1 - roundedDecay collapses to zero and the scale never bootstraps,
-        // suppressing the CUSUM indefinitely.
+        // 当所有之前的原始增量都为零时，偏差刻度会发生变化。
+        // 如果值为零，且第一个非零偏差被完全抑制；其原始幅度必须通过单独转换的补数来引导缩放。在精度为 1 的工厂中，当 scaleDecay 为 0.9999
+        // 时，衰减值四舍五入为 1，因此重新计算补数时，1 - roundedDecay 的结果为零，缩放就不会进行引导。
+        // 无限期地抑制 CUSUM 值。
         BarSeries coarseSeries = new MockBarSeriesBuilder().withNumFactory(DecimalNumFactory.getInstance(1))
                 .withData(1, 2, 3)
                 .build();
@@ -192,11 +183,8 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void acceptsArbitraryPrecisionDecayOutsideDoubleRange() {
-        // BigDecimal decays whose doubleValue() collapses to 0.0 or 1.0 are
-        // still inside (0, 1): the interval must be validated on the raw
-        // value without primitive narrowing, and the complement must survive
-        // so the EWMA scale weight stays meaningful and the CUSUM remains
-        // finite.
+        // 那些在 BigDecimal 衰减中，其 doubleValue()的 collapse 结果为 0.0 或 1.0 的情况仍然属于 (0, 1)
+        // 区间：该区间必须在没有原始值缩小的情况下对原始值进行验证，并且补数必须保持有效，以确保 EWMA 比例权重具有意义，同时 CUSUM 值保持有限。
         NumFactory decimalFactory = DecimalNumFactory.getInstance(10);
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(decimalFactory).withData(1, 2, 3).build();
         MockIndicator decimalSource = new MockIndicator(series, 0, decimalFactory.numOf(0.010),
@@ -215,12 +203,9 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void underflowedComplementStillBootstrapsWinsorizationScale() {
-        // A decay within 1e-308 of one (1 - 1e-400) has an exact complement of
-        // 1e-400, which underflows to zero on the double grid. Narrowing the
-        // complement before weighting the delta would freeze the scale at its
-        // zero seed and suppress the CUSUM indefinitely; recombining with the
-        // raw exact complement bootstraps the bound so the clipped increment
-        // (~3e-92) survives.
+        // 一个衰减量在 1e-308 以内，即 1 - 1e-400，其精确补数等于
+        // 1e-400。在双精度网格上，这种衰减会导致数值趋近于零。在加权δ之前缩小补数范围，可以将该比例固定。
+        // 将零种子设置为零，并无限期抑制 CUSUM；通过原始精确补码引导重新组合，使得被裁剪的增量（约 3e-92）得以保留。
         NumFactory doubleFactory = DoubleNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(doubleFactory).withData(0, -1e308, -1).build();
         MockIndicator doubleSource = new MockIndicator(series, 0, doubleFactory.numOf(0), doubleFactory.numOf(-1e308),
@@ -244,10 +229,8 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
         CusumIndicator cusum = new CusumIndicator(source, 0, 0, new BigDecimal("1e100"),
                 BigDecimal.ONE.subtract(updateWeight));
 
-        // The first persistent deviation updates the exact scale to
-        // Double.MIN_VALUE * 1e-100, which narrows to zero. The next clipping
-        // bound reverses that intermediate underflow by multiplying the retained
-        // exact scale by 1e100, admitting one representable minimum increment.
+        // 第一次持续偏差会更新精确缩放为 DoubleMIN_VALUE *
+        // 1e-100，之后会缩小到零。下一次裁剪边界会将此中间值归零，同时将保留的精确缩放倍数乘以 1e100，从而允许一个可表示的最小增量。
         assertNumEquals(doubleFactory.zero(), cusum.getValue(1));
         assertNumEquals(minimum, cusum.getValue(2));
     }
@@ -264,8 +247,7 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
         series.barBuilder().closePrice(minimum.negate()).add();
         assertNumEquals(minimum, cusum.getValue(2));
 
-        // The rounded scale at index 1 stays zero, but its exact residue must
-        // disappear when that bar changes, rather than clip index 2 with old data.
+        // 索引 1 处的四舍五入刻度保持为零，但当该 K 线发生变化时，其确切的残留值必须消失，而不是用旧数据来裁剪索引 2。
         series.getBar(1).addPrice(factory.zero());
         assertNumEquals(factory.zero(), cusum.getValue(2));
         series.barBuilder().closePrice(NaN.NaN).add();
@@ -284,10 +266,8 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
                 doubleFactory.minusOne());
         CusumIndicator cusum = new CusumIndicator(source, 0, 0, 3.0, Double.MIN_VALUE);
 
-        // Absolute deviations are 1e308, 0, and 1. Although 1 - scaleDecay
-        // rounds to one under DoubleNum, the positive raw decay leaves a scale
-        // of about 4.9e-16 before the third sample. Its non-zero clipping bound
-        // admits that amount instead of suppressing the deviation completely.
+        // 绝对偏差为 1e308、0 和 1。尽管 1 - scaleDecay 在 DoubleNum 下四舍五入为 1，但正的原始衰减在第三个样本之前会留下大约
+        // 4.9e-16 的尺度。其非零裁剪限制意味着可以抑制偏差，而不是完全消除偏差。
         Num expectedScale = doubleFactory.numOf(new BigDecimal(1e308).multiply(BigDecimal.valueOf(Double.MIN_VALUE)));
         assertNumEquals(doubleFactory.zero(), cusum.getValue(1));
         assertNumEquals(expectedScale.multipliedBy(doubleFactory.three()), cusum.getValue(2));
@@ -295,13 +275,11 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void scaleDecayComplementAvoidsDoubleRoundingArtifact() {
-        // The complement must be the exact BigDecimal difference 1 - decay: a
-        // double-computed complement carries the binary rounding artifact
-        // (1d - 0.94 = 0.060000000000000005) into the winsorization bound and
-        // shifts the CUSUM by ~6e-17 in DecimalNum arithmetic. Exact
-        // arithmetic yields S = [1, 4, 7.72]: the increment 5 clips to 3 at
-        // index 1, and the increment 4.5 clips to the exact bound 3.72 at
-        // index 2.
+        // 补数必须是精确的 BigDecimal 减去 1 的衰减值：经过双重计算的补数会带有二进制四舍五入的误差
+        // 将(1d - 0.94 = 0.060000000000000005)纳入舍入范围
+        // 在 DecimalNum 算术中，CUSUM 的变化约为 6e-17。精确值
+        // 算术结果为 S = [1, 4, 7.72]：增量 5 在 3 处截断
+        // 索引值为 1 时，增量为 4.5；在索引值 2 时，增量的范围被限制为确切的边界 3.72。
         NumFactory decimalFactory = DecimalNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(decimalFactory).withData(1, 2, 3).build();
         MockIndicator decimalSource = new MockIndicator(series, 0, decimalFactory.numOf(-1), decimalFactory.numOf(-5),
@@ -315,9 +293,7 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void saturatesOverflowingDeviationAndAccumulator() {
-        // Deviations and accumulations that overflow the numeric representation
-        // (a DoubleNum series jumping between opposite extremes) must saturate
-        // at the largest finite magnitude instead of leaking infinity.
+        // 超出数字表示的偏差和累积（如 DoubleNum 系列在极端值之间跳跃）必须以最大的有限幅度饱和，而不是无限泄露。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(-Double.MAX_VALUE, Double.MAX_VALUE / 2)
                 .build();
@@ -333,11 +309,9 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void exactDeviationKeepsRepresentableCancellation() {
-        // targetMean - current - allowance = 1.7e308 - (-1e308) - 1.7e308 =
-        // 1e308 is representable, but the naive three-term subtraction
-        // overflows its intermediate sum to infinity for DoubleNum. Combining
-        // all operands exactly before the final factory narrowing must publish
-        // the true increment and clipping scale.
+        // targetMean - 当前余额 = 1.7e308 - (-1e308) - 1.7e308 =
+        // 1e308 是可以表示的，但简单的三项减法运算会导致中间结果无限增大，对于 DoubleNum
+        // 来说就是这样。在最终的数据压缩之前，必须准确组合所有操作数，才能呈现真实的增量和裁剪级别。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(-1e308).build();
         CusumIndicator cusum = new CusumIndicator(new MockIndicator(series, 0, numOf(-1e308)), 1.7e308, 1.7e308);
 
@@ -354,9 +328,8 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(0).build();
         CusumIndicator cusum = new CusumIndicator(new ClosePriceIndicator(series), targetMean, allowance);
 
-        // Narrowing each raw parameter first collapses both to the same ceiling
-        // under DoubleNum and incorrectly yields zero. Their exact difference is
-        // representable on both the DoubleNum and DecimalNum test factories.
+        // 将每个原始参数缩放到同一个上限值下，但在 DoubleNum 中会导致结果为零。它们在 DoubleNum 和 DecimalNum
+        // 测试工厂中的差异是可以表示的。
         assertNumEquals(numFactory.numOf(new BigDecimal("1e308")), cusum.getValue(0));
         assertEquals(targetMean.toPlainString(), cusum.toDescriptor().getParameters().get("targetMean").toString());
         assertEquals(allowance.toPlainString(), cusum.toDescriptor().getParameters().get("allowance").toString());
@@ -365,11 +338,8 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void finiteTargetMeanBeyondFactoryRangeSaturatesInsteadOfRejecting() {
-        // targetMean = 1e400 is finite but overflows a primitive-backed
-        // factory; only genuinely non-finite sources should be rejected. The
-        // deviation scales up to and saturates at the representation ceiling,
-        // so the valid extreme target must be accepted and publish a finite
-        // positive CUSUM.
+        // targetMean = 1e400 是有限值，但会超出原语支持的位数
+        // 工厂；只有真正非有限源才应被排除。偏差会增大并达到表示上限，因此必须接受有效的极端目标，并发布一个有限的正数 CUSUM。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2, 3).build();
         MockIndicator drift = new MockIndicator(series, 0, numOf(0.010), numOf(0.010), numOf(0.010));
         CusumIndicator beyondRange = new CusumIndicator(drift, new BigDecimal("1e400"), 0.005);
@@ -382,11 +352,8 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void negativeFiniteTargetMeanBeyondFactoryRangeStaysAtZero() {
-        // targetMean = -1e400 is finite but overflows a primitive-backed
-        // factory; saturation must preserve the raw sign. A negative extreme
-        // target saturates to the negative ceiling, so every deviation is
-        // hugely negative and the CUSUM clamps at zero instead of flipping to
-        // the positive ceiling and reporting a maximum positive shift.
+        // targetMean = -1e400 是一个有限数值，但会超出原语支持的精度范围
+        // 工厂；饱和状态必须保持原始符号。负极端目标会饱和到负上限，因此每一个偏差都呈极度负值，而 CUSUM 则固定在零位，而不是转向正上限并报告最大正值。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2, 3).build();
         MockIndicator drift = new MockIndicator(series, 0, numOf(0.010), numOf(0.010), numOf(0.010));
         CusumIndicator beyondRange = new CusumIndicator(drift, new BigDecimal("-1e400"), 0.005);
@@ -399,9 +366,9 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void negativeFiniteAllowanceBeyondFactoryRangeIsRejected() {
-        // allowance = -1e400 saturates to the negative ceiling, which is still
-        // negative and therefore fails the >= 0 validation instead of flipping
-        // to the positive ceiling and being accepted.
+        // 允许值 = -1e400 饱和度达到负上限，仍然
+        // 结果为负数，因此无法通过 >= 0 的验证，而不是进行翻转
+        // 达到正上限并被接受。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2, 3).build();
         MockIndicator drift = new MockIndicator(series, 0, numOf(0.010), numOf(0.010), numOf(0.010));
 
@@ -413,9 +380,9 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void negativeFiniteOutlierClipFactorBeyondFactoryRangeIsRejected() {
-        // outlierClipFactor = -1e400 remains exactly negative during validation,
-        // so it fails the > 0 contract even when the active factory cannot
-        // represent its magnitude.
+        // outlierClipFactor = -1e400 在验证过程中始终保持为阴性，
+        // 因此，即使当前工厂无法正常工作，它也仍然无法满足> 0 的契约要求。
+        // 表示其幅度。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2, 3).build();
 
         IllegalArgumentException thrown = assertThrows(IllegalArgumentException.class,
@@ -430,9 +397,9 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1e308, -1).build();
         CusumIndicator cusum = new CusumIndicator(series, 0, 0, rawFactor, 0.5);
 
-        // The factor itself underflows to zero under DoubleNum, but the completed
-        // bound 1e308 * 1e-400 = 1e-92 is representable. Decimal-space
-        // multiplication must narrow only that completed bound.
+        // 该因素在 DoubleNum 以下降至零，但已完成的
+        // 界限 1e-308 * 1e-400 = 1e-92 是可表示的。以十进制形式表示。
+        // 乘法必须仅限制已完成的边界。
         assertNumEquals(numFactory.numOf(new BigDecimal("1e-92")), cusum.getValue(1));
         assertEquals(rawFactor.toPlainString(),
                 cusum.toDescriptor().getParameters().get("outlierClipFactor").toString());
@@ -458,9 +425,9 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
                 .build();
         CusumIndicator cusum = new CusumIndicator(series, 0, 0, new BigDecimal("1e400"), 0.5);
 
-        // The factory returns NaN for the raw factor, but the completed bound is
-        // finite: 1e-308 * 1e400 = 1e92. Substituting a saturated factor would
-        // instead produce a bound near one.
+        // 工厂返回了 NaN 作为原始因子，但完成的边界是
+        // 有限：1e-308 * 1e400 = 1e92。如果代入饱和因子，则……
+        // 改为生成一个有限的边界。
         BigDecimal expectedBound = ExactDecimalArithmetic.exactValueOf(series.getBar(0).getClosePrice())
                 .multiply(new BigDecimal("1e400"));
         assertNumEquals(nanOnOverflowFactory.numOf(expectedBound), cusum.getValue(1));
@@ -509,7 +476,7 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
         CusumIndicator pruned = new CusumIndicator(new MockIndicator(series, 0, numOf(1), numOf(1), numOf(1), numOf(1)),
                 2, 0, 3.0, 0.94);
 
-        // S = [1, 2, 3, 4]: the recursion is fully cached across the series.
+        // S = [1, 2, 3, 4]：该递归过程在整个序列中完全被缓存。
         assertNumEquals(4, pruned.getValue(3));
 
         series.setMaximumBarCount(1);
@@ -520,9 +487,7 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void removedIndexReadAnchorsAtRetainedHead() {
-        // Reading a pruned index maps to the synthetic zero evaluation; it must
-        // anchor at the retained head instead of recursing into removed bars
-        // (StackOverflowError before the fix).
+        // 读取一个已修剪的索引会映射到合成的零评估值；它必须固定在保留的头部，而不是重新进入已移除的 K 线（修复前的 StackOverflowError）。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 1, 1, 1).build();
         CusumIndicator pruned = new CusumIndicator(new MockIndicator(series, 0, numOf(1), numOf(1), numOf(1), numOf(1)),
                 2, 0, 3.0, 0.94);
@@ -535,10 +500,9 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void subnormalScaleKeepsConstantSubnormalIncrement() {
-        // A constant Double.MIN_VALUE increment at scaleDecay 0.5 must keep the
-        // winsorization scale at MIN_VALUE: both convex operands round to zero
-        // and the collapsed scale zeroes the clip bound, stalling the CUSUM at
-        // 2 * MIN_VALUE instead of growing by MIN_VALUE per bar.
+        // 在 scaleDecay 0.5 处进行恒定的双倍 MIN_VALUE 增量操作，以确保 MIN_VALUE
+        // 中的舍入比例保持不变：两个凸值运算结果会趋近于零，而折叠后的比例会使截断边界归零，从而使 CUSUM 值在 2 * MIN_VALUE 处停滞，而不是按
+        // MIN_VALUE 每条数据线增长。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(0, 0, 0, 0).build();
         CusumIndicator cusum = new CusumIndicator(new MockIndicator(series, 0, numOf(0), numOf(0), numOf(0), numOf(0)),
                 Double.MIN_VALUE, 0, 3.0, 0.5);
@@ -563,12 +527,10 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void weightedSubnormalScaleDeltaRoundsOnTheFloatGrid() {
-        // scaleDecay 0.99999 makes oneMinusScaleDecay ~1e-5: the raw scale
-        // delta is normal on the float grid while delta * oneMinusScaleDecay
-        // is subnormal. Recovery must key off the weighted delta; the fast
-        // path publishes a one-ulp-low scale (0x01dce616) whose clip bound
-        // shifts the final CUSUM to 0x3782d27, while exact recovery publishes
-        // 0x3782d28.
+        // scaleDecay 0.99999 转换为 oneMinusScaleDecay ~1e-5：浮点数的刻度变化在正常范围内，而变化量乘以
+        // oneMinusScaleDecay
+        // 处于亚正常状态。恢复过程必须依赖于加权差异；快速路径会生成一个低一个 ulp 的等级（0x01dce616），其剪辑限制会使最终的 CUSUM 变为
+        // 0x3782d27，而精确恢复则会产生 0x3782d28。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         Num first = floatFactory.numOf(-Float.intBitsToFloat(0x01dc5cfa));
         Num second = floatFactory.numOf(-Float.intBitsToFloat(0x05d213a5));
@@ -586,22 +548,19 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
         CusumIndicator pruned = new CusumIndicator(
                 new MockIndicator(series, 0, numOf(1), numOf(5), numOf(1), numOf(-20)), 10, 0, 3.0, 0.94);
 
-        // Fill the caches across the whole series.
+        // 在整个序列中成交缓存。
         Num continued = pruned.getValue(3);
 
         series.setMaximumBarCount(2);
 
         assertNumEquals(continued, pruned.getValue(3));
-        // Fresh S(2) = 9 and scale(2) = 9, so S(3) = 9 + min(30, 27).
+        // Fresh S(2) = 9 且 scale(2) = 9，因此S(3) = 9 + min(30, 27)。
         assertNumEquals(36, new CusumIndicator(series, 10, 0, 3.0, 0.94).getValue(3));
     }
 
     @Test
     public void deviationScaleOverflowKeepsWinsorizationBound() {
-        // Opposite extremes overflow the scale increment (DoubleNum): the
-        // scale must saturate instead of going non-finite, or the parent
-        // skips winsorization and a subsequent deviation accumulates far
-        // beyond its intended clip bound.
+        // 相反的极端情况会导致刻度增量超过 DoubleNum：刻度必须饱和，而不是变为非有限值，否则父级将跳过舍入处理，而随后的偏差会远远超过其预定的范围。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(0, 0, -Double.MAX_VALUE, -Double.MAX_VALUE)
                 .build();
@@ -611,19 +570,16 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
         Num value = cusum.getValue(3);
 
-        // With the saturated finite scale the clip bound at index 3 is
-        // 0.1 * 0.75 * MAX and the CUSUM stays far below MAX; with a
-        // non-finite scale the unwinsorized MAX deviation pushes the
-        // accumulator into the MAX saturation.
+        // 在饱和的有限范围内，索引 3 处的剪辑界限为：
+        // 0.1 * 0.75 * 最大值，而 CUSUM 值远低于最大值；在非有限范围内，未校正的最大值偏差会使累加器达到最大值饱和点。
         assertTrue(Num.isFinite(value));
         assertTrue(value.isLessThan(numFactory.numOf(Double.MAX_VALUE)));
     }
 
     @Test
     public void descriptorRoundTripPreservesRawDecayUnderCoarsePrecision() {
-        // A precision-1 factory rounds the valid decay 0.9999 to its boundary
-        // 1: the descriptor must carry the raw decay, otherwise reconstruction
-        // rejects the serialized scaleDecay = 1 as outside (0, 1).
+        // 一个精度为 1 的工厂会将有效衰减值 0.9999 四舍五入到其边界 1：描述符必须包含原始衰减值，否则无法进行重建
+        // 拒绝序列化的 scaleDecay = 1，认为其属于外部范围（0, 1）。
         NumFactory coarseFactory = DecimalNumFactory.getInstance(1);
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(coarseFactory).withData(10, 9, 8, 7).build();
         CusumIndicator coarse = new CusumIndicator(new ClosePriceIndicator(series), 0, 0.005, 3.0, 0.9999);
@@ -635,11 +591,8 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void saturationMagnitudeFallsBackForFloatBackedFactory() {
-        // Double- and decimal-backed factories saturate at the double ceiling;
-        // a factory whose backing primitive overflows that ceiling (a
-        // float-backed delegate converts it to infinity) must fall back to the
-        // float range so the documented finite saturation holds for every
-        // delegate type.
+        // 以双数和小数为基础的工厂在双顶位达到饱和状态；
+        // 一个其后台原语超过该上限的工厂（一个以浮点数作为后台的委托会将其转换为无穷大），必须退回到浮点数范围，以便每种委托类型的文档中规定的有限饱和值仍然成立。
         NumFactory floatBackedFactory = new NumFactory() {
             private final NumFactory delegate = DoubleNumFactory.getInstance();
 
@@ -695,10 +648,8 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void underflowedSubnormalScaleRecoversRepresentableBound() {
-        // A subnormal scale increment followed by a zero increment makes the
-        // published DoubleNum scale zero. Its retained exact half-MIN_VALUE state
-        // still produces a representable bound when multiplied by the clip factor,
-        // so the next minimum deviation is admitted just as it is for DecimalNum.
+        // 一个低于正常水平的刻度增量，随后是一个零增量，会使已发布的 DoubleNum 刻度变为零。其保留的精确半 MIN_VALUE
+        // 状态，在乘以裁剪因子后仍然会产生一个可表示的边界，因此下一个最小偏差就像 DecimalNum 的情况一样被允许。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(0, Double.MIN_VALUE, 0)
                 .build();
@@ -711,14 +662,11 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void stalledSubnormalScaleRoundsOnceBeforeClipping() {
-        // Deviations [MIN_VALUE, 2 * MIN_VALUE, 3 * MIN_VALUE] with clip 2
-        // leave the second value on the initial bound. At index 1, the scale
-        // update has previous MIN_VALUE and increment 2 * MIN_VALUE: its
-        // difference product rounds 0.5 * MIN_VALUE to zero. The former
-        // fallback rounded the convex products separately and retained
-        // MIN_VALUE instead of fl(1.5 * MIN_VALUE) = 2 * MIN_VALUE. The
-        // corrected scale admits the final 3 * MIN_VALUE deviation, producing
-        // a cumulative CUSUM of 6 * MIN_VALUE instead of 5 * MIN_VALUE.
+        // 偏差[MIN_VALUE, 2 * MIN_VALUE, 3 * MIN_VALUE]在采用裁剪 2 的情况下，会使第二个值保持在初始界限上。在索引 1
+        // 处，规模更新有之前的 MIN_VALUE 和增量 2 * MIN_VALUE：它们的差值的乘积四舍五入为 0.5 *
+        // MIN_VALUE，然后为零。之前的备用方案分别对凸积进行了处理，并保留了这些结果。
+        // MIN_VALUE 代替 fl(1.5 * MIN_VALUE) = 2 * MIN_VALUE。
+        // 修正后的比例允许最后的 3 * MIN_VALUE 偏差，使得累积 CUSUM 为 6 * MIN_VALUE，而不是 5 * MIN_VALUE。
         Num minimum = numOf(new BigDecimal(Double.MIN_VALUE));
         Num twiceMinimum = minimum.multipliedBy(numFactory.two());
         Num negativeMinimum = minimum.multipliedBy(numFactory.minusOne());
@@ -739,13 +687,10 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void nonStallingSubnormalScaleRoundsOnceBeforeClipping() {
-        // Deviations [MIN_VALUE, 4 * MIN_VALUE, 9 * MIN_VALUE] with clip 4
-        // make the index-1 scale update non-stalling: the difference form
-        // publishes 3 * MIN_VALUE although the exact combination 2.5 *
-        // MIN_VALUE rounds once to 2 * MIN_VALUE for DoubleNum. The corrected
-        // bound clips the final deviation to 8 * MIN_VALUE, producing 13 *
-        // MIN_VALUE. DecimalNum retains 2.5 * MIN_VALUE, so it admits the
-        // final deviation and has its own exact 16-digit expected sequence.
+        // 偏差[MIN_VALUE, 4 * MIN_VALUE, 9 * MIN_VALUE]在 4 的裁剪下，使得索引-1 的缩放更新不会停滞：差值形式为 3
+        // * MIN_VALUE，尽管确切组合为 2.5 * MIN_VALUE，但在 DoubleNum 的情况下四舍五入为 2 *
+        // MIN_VALUE。修正后的界限将最终偏差控制在 8 * MIN_VALUE 以内，得到 13 *
+        // MIN_VALUE。DecimalNum 保留 2.5 * MIN_VALUE，因此它允许最终的偏差，并且具有自己精确的 16 位数字预期序列。
         Num minimum = numOf(new BigDecimal(Double.MIN_VALUE));
         Num threeMinimum = minimum.multipliedBy(numFactory.three());
         Num eightMinimum = minimum.multipliedBy(numOf(8));
@@ -788,11 +733,9 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void scaleRecoveryDerivesDecayFromAppliedComplement() {
-        // At precision 1, the stored decay is 0.9 while the applied complement
-        // is 0.06. A scale update from 9E-400 to 6E-400 must keep the scale at
-        // 9E-400; separately multiplying stored 0.9 and 0.06 reduces it to
-        // 8E-400, clips the next admission at 7E-399, and leaves 9E-399 rather
-        // than the correct 1E-398 CUSUM.
+        // 在精度为 1 的情况下，存储的衰减值为 0.9，而应用的补充值为 0.06。从 9E-400 到 6E-400 的刻度更新必须保持刻度的准确性。
+        // 9E-400。若将存储的 0.9 和 0.06 单独相乘，结果会降至 8E-400，导致下次计入值被截断为 7E-399，最终 CUSUM 为
+        // 9E-399，正确值应为 1E-398。
         NumFactory precisionOne = DecimalNumFactory.getInstance(1);
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(precisionOne).withData(0, 0, 0).build();
         MockIndicator source = new MockIndicator(series, 0, precisionOne.numOf(new BigDecimal("-9E-400")),
@@ -882,7 +825,7 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
                     "reset reader did not contend with the recursive read");
 
             allowCalculation.countDown();
-            // The first three inputs were consumed before the concurrent append.
+            // 在并发追加之前，前三个输入已经被处理。
             assertNumEquals(30, recursiveRead.get(5, TimeUnit.SECONDS));
             assertNumEquals(35, resetRead.get(5, TimeUnit.SECONDS));
         } finally {
@@ -899,8 +842,7 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
         Indicator<Num> source = new AbstractIndicator<Num>(series) {
             @Override
             public Num getValue(int index) {
-                // The statistic leg reads the terminal once; the scale leg's read then
-                // lands after a terminal edit that leaves the removal count unchanged.
+                // 统计部分会读取一次终端数据；然后，规模部分的读取结果在终端编辑后生效，此时删除计数保持不变。
                 if (index == 3 && armed.get() && terminalReads.incrementAndGet() == 2) {
                     getBarSeries().getLastBar().addPrice(numOf(10));
                 }
@@ -928,14 +870,13 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
 
     @Test
     public void reentrantPruneDuringCalculateDoesNotDoubleCountHeadDeviation() {
-        // The first source read shrinks the window mid-calculation. Retry from the
-        // new retained head without counting a discarded-prefix path a second time.
+        // 第一个源读取在中间计算过程中会缩小窗口。从新保留的头部重新开始，而不再计算已丢弃的前缀路径。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 1, 1, 1).build();
         PruningIndicator source = new PruningIndicator(series, numFactory.one(), 2);
         CusumIndicator cusum = new CusumIndicator(source, 2, 0, 3.0, 0.94);
 
-        // After pruning, index 2 is the head with deviation 2 - 1 - 0 = 1 and a
-        // single count CUSUM of 1. A double-counted bug publishes 2.
+        // 在修剪之后，索引 2 是头部，偏差为 2 - 1 - 0 = 1，并且
+        // 单次计数 CUSUM 为 1。双重计数的错误发布数量为 2。
         assertNumEquals(1, cusum.getValue(2));
     }
 
@@ -999,8 +940,7 @@ public class CusumIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
     }
 
     /**
-     * A source indicator that prunes its series to {@code maximumBarCount} bars on
-     * the first read, simulating a mid-computation window shrink.
+     * 一个源指标，在首次读取时将其序列修剪为 {@code maximumBarCount} 根 K 线，模拟中间计算窗口的缩小。
      */
     private static final class PruningIndicator implements Indicator<Num> {
 

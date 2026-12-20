@@ -15,18 +15,15 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Aggregates source bars into Renko bricks.
+ * 将各个数据条合并成 Renko 砖形图表。
  *
  * <p>
- * Bricks are generated from close-price movement using a configurable
- * {@code boxSize}. Reversals require a move of
- * {@code reversalAmount * boxSize}. Source bars must be contiguous and evenly
- * spaced. When multiple bricks are emitted from a single source bar, aggregated
- * volume/amount/trades are attached to the first emitted brick and set to zero
- * for additional bricks from the same source bar.
+ * 砖块是根据收盘价波动生成的，使用可配置的 {@code boxSize} 来表示。反转趋势需要
+ * {@code reversalAmount * boxSize} 的变化。源 K 线必须连续且间距均匀。当多个砖块来自同一源 K
+ * 线时，会为第一个产生的砖块附上累计的成交量/数量/成交量，并为同一源 K 线下的其他砖块将这些累计值设置为零。
  *
  * <p>
- * Usage:
+ * 使用：
  *
  * <pre>{@code
  * BarAggregator renkoAggregator = new RenkoBarAggregator(2.0, 2);
@@ -45,12 +42,11 @@ public class RenkoBarAggregator implements BarAggregator {
     private final int reversalAmount;
 
     /**
-     * Creates a Renko aggregator with a two-brick reversal.
+     * 创建一个具有双砖反转功能的 Renko 聚合器。
      *
-     * @param boxSize the price movement represented by one brick
-     * @throws NullPointerException     if {@code boxSize} is {@code null}
-     * @throws IllegalArgumentException if {@code boxSize} is not a finite, positive
-     *                                  value
+     * @param boxSize 由一根 K 线所代表的价格变动
+     * @throws NullPointerException     如果 {@code boxSize} 等于 {@code null}
+     * @throws IllegalArgumentException 如果 {@code boxSize} 不是有限的正数
      *
      * @since 0.22.4
      */
@@ -59,13 +55,13 @@ public class RenkoBarAggregator implements BarAggregator {
     }
 
     /**
-     * Creates a Renko aggregator.
+     * 创建 Renko 聚合器。
      *
-     * @param boxSize        the price movement represented by one brick
-     * @param reversalAmount the number of boxes required for reversal
-     * @throws NullPointerException     if {@code boxSize} is {@code null}
-     * @throws IllegalArgumentException if {@code boxSize} is not a finite, positive
-     *                                  value, or if {@code reversalAmount <= 0}
+     * @param boxSize        由一根 K 线所代表的价格变动
+     * @param reversalAmount 反转所需的箱子数量
+     * @throws NullPointerException     如果 {@code boxSize} 等于 {@code null}
+     * @throws IllegalArgumentException 如果 {@code boxSize} 不是有限的正数，或者如果
+     *                                  {@code reversalAmount <= 0}
      *
      * @since 0.22.4
      */
@@ -87,14 +83,12 @@ public class RenkoBarAggregator implements BarAggregator {
     }
 
     /**
-     * Aggregates bars into Renko bricks.
+     * 将 K 线汇总为 Renko 砖块。
      *
-     * @param bars source bars in chronological order
-     * @return Renko bricks
-     * @throws NullPointerException     if {@code bars} is {@code null}
-     * @throws IllegalArgumentException if source intervals are uneven or
-     *                                  non-contiguous, or if any source bar has a
-     *                                  null close price
+     * @param bars 按时间顺序排列的源 K 线
+     * @return 雷肯砖
+     * @throws NullPointerException     如果 {@code bars} 等于 {@code null}
+     * @throws IllegalArgumentException 如果源区间分布不均匀或非连续，或者任何源 K 线具有空收盘价
      */
     @Override
     public List<Bar> aggregate(List<Bar> bars) {

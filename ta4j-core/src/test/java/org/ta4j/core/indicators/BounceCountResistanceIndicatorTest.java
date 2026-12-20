@@ -20,14 +20,14 @@ import org.ta4j.core.num.NumFactory;
 public class BounceCountResistanceIndicatorTest extends AbstractIndicatorTest<BounceCountResistanceIndicator, Num> {
 
     /**
-     * Creates a new BounceCountResistanceIndicatorTest instance.
+     * 创建一个新的 BounceCountResistanceIndicatorTest 实例。
      */
     public BounceCountResistanceIndicatorTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Verifies that prefer higher resistance when bounce counts tie.
+     * 验证在反弹计数相等时，更倾向于选择更高的阻力位。
      */
     @Test
     public void shouldPreferHigherResistanceWhenBounceCountsTie() {
@@ -40,7 +40,7 @@ public class BounceCountResistanceIndicatorTest extends AbstractIndicatorTest<Bo
     }
 
     /**
-     * Verifies that group resistance bounces within bucket size.
+     * 验证该群体的抵抗在桶大小范围内能够反弹。
      */
     @Test
     public void shouldGroupResistanceBouncesWithinBucketSize() {
@@ -53,7 +53,7 @@ public class BounceCountResistanceIndicatorTest extends AbstractIndicatorTest<Bo
     }
 
     /**
-     * Verifies that count bounce when window starts after trend.
+     * 验证在趋势开始后窗口启动时，计数是否会反弹。
      */
     @Test
     public void shouldCountBounceWhenWindowStartsAfterTrend() {
@@ -65,7 +65,7 @@ public class BounceCountResistanceIndicatorTest extends AbstractIndicatorTest<Bo
     }
 
     /**
-     * Verifies that ignore bounces outside window.
+     * 验证是否忽略窗口之外的反弹情况。
      */
     @Test
     public void shouldIgnoreBouncesOutsideWindow() {
@@ -77,7 +77,7 @@ public class BounceCountResistanceIndicatorTest extends AbstractIndicatorTest<Bo
     }
 
     /**
-     * Verifies that return na nwhen no bounce exists.
+     * 验证未出现反弹时返回 NaN。
      */
     @Test
     public void shouldReturnNaNWhenNoBounceExists() {
@@ -89,7 +89,7 @@ public class BounceCountResistanceIndicatorTest extends AbstractIndicatorTest<Bo
     }
 
     /**
-     * Verifies that round trip serialize and deserialize.
+     * 验证往返序列化与反序列化功能是否正常。
      */
     @Test
     public void shouldRoundTripSerializeAndDeserialize() {
@@ -109,7 +109,7 @@ public class BounceCountResistanceIndicatorTest extends AbstractIndicatorTest<Bo
     }
 
     /**
-     * Verifies that unstable bars include input warmup and lookback.
+     * 验证不稳定的 K 线包含输入的预热期和回溯期。
      */
     @Test
     public void unstableBarsIncludeInputWarmupAndLookback() {
@@ -124,7 +124,7 @@ public class BounceCountResistanceIndicatorTest extends AbstractIndicatorTest<Bo
     }
 
     /**
-     * Builds series.
+     * 构建系列。
      */
     private BarSeries buildSeries(double... closes) {
         MockBarSeriesBuilder builder = new MockBarSeriesBuilder().withNumFactory(numFactory);

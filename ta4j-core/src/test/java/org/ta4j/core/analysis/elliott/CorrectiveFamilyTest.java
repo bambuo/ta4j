@@ -58,7 +58,7 @@ class CorrectiveFamilyTest {
         return CorrectiveFamily.Spec.defaults(profile);
     }
 
-    /** Frames of one study run over scripted parent and child tapes. */
+    /** 在脚本化的父母与子女磁带中，对某一研究的数据帧进行多次运行。 */
     private static List<CorrectiveFamilyStudy.Frame> frames(final List<Pt> parent, final int parentLag,
             final List<Pt> child, final int childLag, final ScaleRelation.Policy policy,
             final List<CorrectiveFamily.Spec> specs) {
@@ -78,7 +78,7 @@ class CorrectiveFamilyTest {
                 java.util.Arrays.stream(profiles).map(CorrectiveFamilyTest::spec).toList());
     }
 
-    /** Latest active verdict of each profile after the whole replay. */
+    /** 在整个重放过程中，每个配置文件的最新活跃 verdict。 */
     private static Map<String, CorrectiveFamily.Verdict> finalVerdicts(final List<CorrectiveFamilyStudy.Frame> frames) {
         final Map<String, CorrectiveFamily.Verdict> active = new TreeMap<>();
         for (final CorrectiveFamilyStudy.Frame frame : frames) {
@@ -549,7 +549,7 @@ class CorrectiveFamilyTest {
         return new ScaleRelationExtractor.Parent(candidate, "parent-key", "parent-version");
     }
 
-    /** The same A/B/C mirrored around 200 into a bullish correction. */
+    /** 相同的 A/B/C 在 200 个案例中以看涨的修正形式呈现。 */
     private static ScaleRelationExtractor.Parent bullishAbcParent(final double a0, final double a1, final double b,
             final double c) {
         final TopologyCandidate candidate = new TopologyCandidate(TopologyGrammar.CORRECTIVE_3, WaveDirection.BULLISH,
@@ -559,8 +559,7 @@ class CorrectiveFamilyTest {
     }
 
     /**
-     * Envelope state of {@code id} for an A=200-&gt;150 correction in both
-     * directions.
+     * 两个方向上 A=200-&gt;150 回调时 {@code id} 的包络状态。
      */
     private static void assertBoundary(final CorrectiveFamily.Profile profile, final double b, final double c,
             final String id, final String expected) {
@@ -577,12 +576,12 @@ class CorrectiveFamilyTest {
     @Test
     void regularFlatBandBoundariesAreInclusiveAndExactInBothDirections() {
         final CorrectiveFamily.Profile flat = CorrectiveFamily.Profile.REGULAR_FLAT;
-        // rB = 0.9 (B=195) is the lower edge, rB = 1 (B=200) the upper edge
+        // rB = 0.9（B=195）为下边界，rB = 1（B=200）为上边界
         assertBoundary(flat, 195, 145, "b-retracement", "PASS");
         assertBoundary(flat, 194.5, 145, "b-retracement", "FAIL");
         assertBoundary(flat, 200, 145, "b-retracement", "PASS");
         assertBoundary(flat, 200.5, 145, "b-retracement", "FAIL");
-        // oC = 0.1 (C=145) is the upper edge, oC = 0 (C=150) is excluded
+        // oC = 0.1 (C=145)为上边界，oc = 0 (C=150)被排除在外
         assertBoundary(flat, 196, 145, "c-overshoot", "PASS");
         assertBoundary(flat, 196, 144.5, "c-overshoot", "FAIL");
         assertBoundary(flat, 196, 149.5, "c-overshoot", "PASS");

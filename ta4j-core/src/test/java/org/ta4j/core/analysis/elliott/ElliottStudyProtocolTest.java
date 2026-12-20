@@ -40,9 +40,7 @@ class ElliottStudyProtocolTest {
     private static final String PINNED_PROTOCOL_FINGERPRINT = "320d6be02a7459e93ff91a5c3583f275472c3adbeb340a157754c717c7535deb";
 
     /**
-     * The protocol is immutable and its dataset digests are verified on load; parse
-     * and hash the pinned resources once for the whole class instead of repeating
-     * the heaviest fixture I/O in every test.
+     * 该协议是不可更改的，其数据集的摘要在加载时会被验证；对于整个类来说，只需对固定资源进行一次解析和哈希处理，而不是在每次测试中重复执行最耗时的I/O 操作。
      */
     private static final ElliottStudyProtocol PROTOCOL = ElliottStudyProtocol.load();
     private static final Logger LOG = LogManager.getLogger(ElliottStudyProtocolTest.class);
@@ -404,8 +402,7 @@ class ElliottStudyProtocolTest {
                     super.write(reportFile, contents);
                     return;
                 }
-                // A real truncated file and closed writer make mid-write I/O failure
-                // deterministic without filesystem-permission or disk-space assumptions.
+                // 一个真正被截断的文件和关闭的写入器，使得写入过程中的I/O 失败具有确定性，而不需要依赖文件系统的权限或磁盘空间假设。
                 final BufferedWriter partialWriter = Files.newBufferedWriter(reportFile);
                 try (partialWriter) {
                     partialWriter.write('{');
@@ -541,7 +538,7 @@ class ElliottStudyProtocolTest {
     }
 
     /**
-     * Keeps lifecycle tests on a real in-partition bar, not the exhaustive study.
+     * 在真实的分割条上执行生命周期测试，而不是进行全面的测试。
      */
     private static class SingleBarExecution implements FrozenProtocolStudy.DatasetExecution {
         @Override

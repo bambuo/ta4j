@@ -154,7 +154,7 @@ public class OpenPositionUnrealizedProfitCriterionTest extends AbstractCriterion
                 numFactory.zero(), ExecutionSide.BUY, null, null));
 
         assertEquals(2, record.getOpenPositions().size());
-        // Only the lot entered at 0 exists at the logical end (5, close 120).
+        // 只有 0lot 的订单在逻辑结束时仍然存在（5，收盘 120）。
         assertNumEquals(numFactory.numOf(20), getCriterion().calculate(series, record));
     }
 

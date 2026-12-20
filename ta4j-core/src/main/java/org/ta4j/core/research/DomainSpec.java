@@ -13,23 +13,16 @@ import java.util.List;
 import java.util.RandomAccess;
 
 /**
- * Internal engine-facing view of one {@link ParameterDomain}: an O(1) indexed
- * canonical-value list plus optional continuous projection bounds for numeric
- * dimensions.
+ * 内部面向引擎的视图，一个 {@link ParameterDomain}：一个O(1)索引化的规范值列表，加上用于数字维度的可选连续投影边界。
  *
  * <p>
- * Canonical values are generated with the same rules for every engine, so grid
- * iteration, genetic mutation, and swarm projection produce byte-identical
- * canonical strings for the same logical point.
+ * 规范值对于每个引擎都是按照相同的规则生成的，因此网格迭代、遗传突变和群体投影都会产生相同的逻辑点的完全相同的规范字符串。
  * </p>
  */
 final class DomainSpec {
 
     /**
-     * Upper bound on the number of declared positions that are eagerly enumerated
-     * when a decimal domain's step is below the ULP of the largest magnitude in the
-     * range: beyond this the declared domain is rejected instead of materializing a
-     * huge distinct-value list.
+     * 当 decimal 域的步长低于范围内最大幅度的 ULP 时，预先枚举的声明位置数上限：超过此限制，则声明域将被拒绝，而不是生成一个巨大的不同值列表。
      */
     private static final int COLLAPSE_VERIFICATION_LIMIT = 100_000;
 
@@ -42,8 +35,7 @@ final class DomainSpec {
     private final double step;
 
     /**
-     * Strictly increasing distinct doubles for a consolidated decimal domain,
-     * aligned with {@link #values}; {@code null} for every other domain.
+     * 在统一的十进制领域中，严格增加不同的双倍值，与 {@link #values} 保持一致；对于其他领域，则采用 {@code null}。
      */
     private final double[] distinctGrid;
 
@@ -69,17 +61,13 @@ final class DomainSpec {
             return new DomainSpec(d.name(), values, cardinality, true, d.from(), d.to(), d.step(), null);
         }
         if (domain instanceof ParameterResearch.ParameterDomain.DecimalDomain d) {
-            // Exact decimal-string arithmetic: double division misrounds the
-            // ratio for non-dyadic bounds and can drop or add a declared end
-            // position. BigDecimal.valueOf parses via the canonical decimal
-            // string of the double, so span and step are the exact declared
-            // decimals; the quotient is a dyadic rational, and its exact value
-            // is at least 2^-107, so 50 decimal digits never misround it.
+            // 精确的十进制字符串算术：双精度数的除法会在非二进制范围内导致比例计算不准确，并且可能会增加或减少声明的结束位置。BigDecimal.valueOf
+            // 通过双精度数的标准十进制字符串进行解析，因此跨度和平移就是精确声明的数值。
+            // 小数位数；商是一个二进制有理数，其精确值至少为 2^-107，因此 50 位小数位数绝不会造成舍入误差。
             BigDecimal span = BigDecimal.valueOf(d.to()).subtract(BigDecimal.valueOf(d.from()));
             BigDecimal ratio = span.divide(BigDecimal.valueOf(d.step()), new MathContext(50, RoundingMode.FLOOR));
-            // Floor first: a non-integral ratio may exceed the limit while its
-            // floored position count is still legal (e.g. 0..2147483646.5 step
-            // 1 declares exactly Integer.MAX_VALUE values).
+            // Floor first：非整数比例在持仓数量仍然合法的情况下，可以超过限制（例如，0..2147483646.5，以 1 为步长，正好等于整数
+            // MAX_VALUE 的值）。
             BigDecimal floored = ratio.setScale(0, RoundingMode.FLOOR);
             if (floored.compareTo(BigDecimal.valueOf(Integer.MAX_VALUE - 1L)) > 0) {
                 throw new IllegalArgumentException("Domain '" + d.name() + "' declares more than " + Integer.MAX_VALUE
@@ -87,12 +75,9 @@ final class DomainSpec {
             }
             long count = floored.longValueExact() + 1L;
             int cardinality = checkedCardinality(d.name(), count);
-            // Whenever the step is below the ULP at the range's largest
-            // magnitude, consecutive declared positions can collapse to the
-            // same double (steps between half and one ULP can still merge
-            // pairs of positions). Enumerate the distinct canonical values
-            // eagerly so the reported cardinality matches the values that can
-            // actually be evaluated, keeping search-space exhaustion honest.
+            // 每当该步骤的幅度低于 ULP 时，在范围的最大幅度下，连续申报的持仓可以合并为同一个双数（介于半 ULP 和 1 ULP
+            // 之间的步骤仍然可以合并持仓对）。应仔细枚举不同的规范值，以确保报告的基数与可取值相匹配。
+            // 实际评估时，要确保搜索空间耗尽的情况得到正确处理。
             if (d.step() < Math.ulp(Math.max(Math.abs(d.from()), Math.abs(d.to())))) {
                 if (cardinality > COLLAPSE_VERIFICATION_LIMIT) {
                     throw new IllegalArgumentException("Domain '" + d.name() + "' declares " + cardinality
@@ -100,10 +85,7 @@ final class DomainSpec {
                             + "the declared positions distinctly");
                 }
                 List<String> distinct = new ArrayList<>(cardinality);
-                // The doubles produced below are monotonically non-decreasing
-                // and duplicates collapse together with their canonical
-                // strings, so the retained grid is strictly increasing and
-                // aligned with `distinct`.
+                // 以下生成的重复项会保持单调递增，并且重复项会与其规范字符串合并，因此保留的网格会严格递增，并与`distinct`对齐。
                 double[] grid = new double[cardinality];
                 int gridSize = 0;
                 String previous = null;
@@ -149,83 +131,78 @@ final class DomainSpec {
     }
 
     /**
-     * @return parameter name
+     * @return 参数名
      */
     String name() {
         return name;
     }
 
     /**
-     * @return O(1) indexed canonical value list
+     * @return O(1)索引的规范值列表
      */
     List<String> values() {
         return values;
     }
 
     /**
-     * @return number of canonical values
+     * @return 规范值的数量
      */
     int cardinality() {
         return cardinality;
     }
 
     /**
-     * @param index value index
-     * @return canonical value at the index
+     * @param index 价值索引
+     * @return 索引处的标准值
      */
     String valueAt(int index) {
         return values.get(index);
     }
 
     /**
-     * @return whether this dimension is an ordered integer or decimal domain
+     * @return 这个维度是一个有序的整数域还是小数域
      */
     boolean numeric() {
         return numeric;
     }
 
     /**
-     * @return continuous lower bound, or {@code NaN} when not numeric
+     * @return 连续的下限，或者当不是数字时，表示为 {@code NaN}
      */
     double lowerBound() {
         return lowerBound;
     }
 
     /**
-     * @return continuous upper bound, or {@code NaN} when not numeric
+     * @return 连续的上限，或者当不是数字时表示为 {@code NaN}
      */
     double upperBound() {
         return upperBound;
     }
 
     /**
-     * Returns the continuous grid point for a value index: the consolidated
-     * distinct double when the domain collapses below-ULP positions, otherwise
-     * {@code lowerBound + index * step}.
+     * 返回指定索引值的连续网格点：当域塌陷到 ULP 位置以下时，返回合并后的独立双值；否则返回
+     * {@code lowerBound + index * step}。
      *
-     * @param index value index in {@code [0, cardinality)}
-     * @return continuous position of the grid point
+     * @param index {@code [0, cardinality)} 中的值索引
+     * @return 网格点的连续位置。
      */
     double gridPointAt(int index) {
         return distinctGrid != null ? distinctGrid[index] : lowerBound + index * step;
     }
 
     /**
-     * @return continuous grid step, or {@code NaN} when not numeric
+     * @return 连续的网格步长，或者当不是数字时表示为 {@code NaN}
      */
     double step() {
         return step;
     }
 
     /**
-     * Projects a continuous position onto the discrete grid: the index of the
-     * nearest grid point, clamped to the domain. For decimal domains whose declared
-     * positions consolidate into distinct doubles, the projection follows the
-     * consolidated distinct values instead of the declared step grid, so swarm
-     * coordinates map to the values that are actually evaluated.
+     * 将连续的位置投影到离散的网格上：即最近的网格点的索引，该索引被限制在特定的范围内。对于那些以十进制表示的领域，其声明的位置会整合为不同的双数，因此投影结果遵循这些整合后的双数值，而不是声明的步长网格，这样群体坐标就能映射到实际被评估的数值上。
      *
-     * @param position continuous position
-     * @return grid index in {@code [0, cardinality)}
+     * @param position 连续持仓
+     * @return {@code [0, cardinality)} 中的网格索引
      */
     int projectIndex(double position) {
         if (distinctGrid != null) {
@@ -242,10 +219,8 @@ final class DomainSpec {
             }
             return position - distinctGrid[index - 1] <= distinctGrid[index] - position ? index - 1 : index;
         }
-        // Clamp the offset in double space before narrowing to int: the cast
-        // truncates the low 32 bits of the saturated long produced by
-        // Math.round for extreme magnitudes, which would map an outlier
-        // coordinate to a boundary index of the wrong sign.
+        // 在缩小为整数之前，先将其偏移量缩到双空格大小：这种类型转换会截断由 Math.round 方法生成的饱和长整数的低 32
+        // 位，这对于极端数值来说是必要的，因为这样可以将异常值坐标映射到错误符号的边界索引上。
         double offset = (position - lowerBound) / step;
         if (Double.isNaN(offset) || offset <= 0.0) {
             return 0;
@@ -257,7 +232,7 @@ final class DomainSpec {
     }
 
     /**
-     * O(1) random-access view over computed canonical values.
+     * 对计算出的规范值的O(1)随机访问视图
      */
     private static final class IndexedValues extends AbstractList<String> implements RandomAccess {
 

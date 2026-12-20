@@ -24,14 +24,14 @@ public class VolumeProfileKDEIndicatorTest extends AbstractIndicatorTest<Indicat
     private static final String PI = "3.1415926535897932384626433832795028841971";
 
     /**
-     * Creates a new VolumeProfileKDEIndicatorTest instance.
+     * 创建一个新的 VolumeProfileKDEIndicatorTest 实例。
      */
     public VolumeProfileKDEIndicatorTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Verifies that highlight dominant volume node.
+     * 验证高亮显示主导成交量节点。
      */
     @Test
     public void shouldHighlightDominantVolumeNode() {
@@ -49,7 +49,7 @@ public class VolumeProfileKDEIndicatorTest extends AbstractIndicatorTest<Indicat
     }
 
     /**
-     * Verifies that respect lookback length.
+     * 验证相应的回顾长度。
      */
     @Test
     public void shouldRespectLookbackLength() {
@@ -67,7 +67,7 @@ public class VolumeProfileKDEIndicatorTest extends AbstractIndicatorTest<Indicat
     }
 
     /**
-     * Verifies that sum volumes when bandwidth is zero.
+     * 验证在带宽为零时总成交量的情况。
      */
     @Test
     public void shouldSumVolumesWhenBandwidthIsZero() {
@@ -82,7 +82,7 @@ public class VolumeProfileKDEIndicatorTest extends AbstractIndicatorTest<Indicat
     }
 
     /**
-     * Verifies that compute gaussian density using num math.
+     * 使用数学方法验证高斯密度。
      */
     @Test
     public void shouldComputeGaussianDensityUsingNumMath() {
@@ -105,7 +105,7 @@ public class VolumeProfileKDEIndicatorTest extends AbstractIndicatorTest<Indicat
     }
 
     /**
-     * Verifies that round trip serialize and deserialize.
+     * 验证往返序列化与反序列化功能是否正常。
      */
     @Test
     public void shouldRoundTripSerializeAndDeserialize() {
@@ -128,7 +128,7 @@ public class VolumeProfileKDEIndicatorTest extends AbstractIndicatorTest<Indicat
     }
 
     /**
-     * Verifies that unstable bars include input warmup and lookback.
+     * 验证不稳定的 K 线包含输入的预热期和回溯期。
      */
     @Test
     public void unstableBarsIncludeInputWarmupAndLookback() {
@@ -146,7 +146,7 @@ public class VolumeProfileKDEIndicatorTest extends AbstractIndicatorTest<Indicat
     }
 
     /**
-     * Builds series.
+     * 构建系列。
      */
     private BarSeries buildSeries(double[] closes, double[] volumes) {
         var builder = new MockBarSeriesBuilder().withNumFactory(numFactory);
@@ -164,7 +164,7 @@ public class VolumeProfileKDEIndicatorTest extends AbstractIndicatorTest<Indicat
     }
 
     /**
-     * Implements gaussian density.
+     * 实现高斯密度模型。
      */
     private Num gaussianDensity(NumFactory factory, Num price, List<Num> prices, List<Num> volumes, Num bandwidth) {
         Num twoPi = factory.two().multipliedBy(factory.numOf(PI));

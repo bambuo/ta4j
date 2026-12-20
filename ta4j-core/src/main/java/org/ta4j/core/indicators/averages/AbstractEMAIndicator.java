@@ -10,27 +10,15 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Base class for Exponential Moving Average implementations.
+ * 指数移动平均线各实现共用的基类。
  *
  * <p>
- * Provides robust NaN handling to prevent contamination of future values when
- * invalid data is encountered. When a NaN value is detected, it is returned
- * immediately. If a previous value is NaN, the indicator resets to the current
- * value to allow graceful recovery.
+ * 遇到无效数据时，避免 NaN 影响后续计算。输入为 NaN 时立即返回 NaN。若上一次结果为 NaN，则用当前输入值重新初始化指标，恢复计算。
  *
  * <p>
- * On a bounded (moving) series the recurrence continues across head advances:
- * retained cached values are full-history values, and each appended bar extends
- * the chain from its cached predecessor, so results match an unbounded series
- * at a per-bar cost independent of the maximum bar count. The recursion is
- * re-seeded at the retained head only when no cached predecessor exists (for
- * example a fresh indicator, or a read after the cache was invalidated); in
- * that case the declared unstable bars after that head are warm-up values
- * ({@code NaN}), exactly as on an unbounded series starting there. Warm-up is
- * counted from where the chain was seeded, so a continued chain keeps its
- * full-history warm-up even when the window is shorter than the warm-up. The
- * source is consumed during this warm-up too, so nested recurrences do not lose
- * their initial raw inputs before the average becomes stable.
+ * 对于有容量限制的滚动序列，即使窗口起点前移，递推计算也会继续。 保留的缓存值包含完整历史的影响。每追加一根 K
+ * 线，就从缓存中的前一个值继续递推。因此结果与无界序列一致，且每根 K
+ * 线的计算成本不受容量上限影响。只有前一个值不在缓存中时（例如刚创建指标，或缓存失效后首次读取），才从保留区间的起点重新初始化递推。此时，从该起点算起的不稳定期内返回预热值（{@code NaN}），与从此处开始的无界序列相同。预热期从递推初值所在位置起算，因此只要递推连续，即使窗口长度小于预热期，先前的预热进度也会保留。预热期间同样会读取源指标，以免嵌套递推在均值稳定前丢失最初的原始输入。
  */
 public abstract class AbstractEMAIndicator extends RecursiveCachedIndicator<Num> {
 
@@ -38,20 +26,18 @@ public abstract class AbstractEMAIndicator extends RecursiveCachedIndicator<Num>
     private final int barCount;
     private final transient Num multiplier;
     /**
-     * First index of the live recurrence: the retained head at which the chain was
-     * last seeded because no cached predecessor existed. Warm-up is measured from
-     * here, so a chain continued across head advances keeps full-history warm-up.
+     * 当前递推链的起始索引，即上一次因缺少前一个缓存值而初始化递推时的窗口起点。从该处计算预热期，因此窗口前移后连续递推仍可保留完整历史的预热进度。
      */
     private volatile transient int chainStartIndex = getBarSeries().getBeginIndex();
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator  the {@link Indicator}
-     * @param barCount   the time frame
-     * @param multiplier the multiplier
-     * @throws IllegalArgumentException if {@code barCount < 1} or
-     *                                  {@code multiplier} is not finite
+     * @param indicator  输入指标 {@link Indicator}
+     * @param barCount   计算周期
+     * @param multiplier 乘数
+     * @throws IllegalArgumentException 如果 {@code barCount < 1} 或 {@code multiplier}
+     *                                  不是有限的
      */
     protected AbstractEMAIndicator(Indicator<Num> indicator, int barCount, double multiplier) {
         super(validatedSource(indicator, barCount, multiplier));
@@ -75,16 +61,13 @@ public abstract class AbstractEMAIndicator extends RecursiveCachedIndicator<Num>
             }
             int beginIndex = getBarSeries().getBeginIndex();
             if (beginIndex < 0) {
-                // Empty series: there is no bar to seed from or recurse to.
+                // 空序列：没有可供种子或递归的 K 线。
                 return NaN;
             }
             Num value;
             if (index < beginIndex) {
-                // Preserve an already consumed head, including a terminal value, and a head
-                // that
-                // continues from a retained cached predecessor. Without either, a removed-index
-                // alias must not prefill later bars or move the fresh chain's warm-up anchor
-                // into removed history.
+                // 保留已消耗的头部信息，包括一个终端值，以及从保留的缓存前置头中延续下来的头部信息。如果没有这些，移除的索引别名不得预先填充后续的 K
+                // 线，也不得将新链中的预热锚点移至已移除的历史中。
                 boolean consumedHead = beginIndex == getBarSeries().getEndIndex()
                         || getCachedValueOrNull(beginIndex) != null || getCachedValueOrNull(beginIndex - 1) != null;
                 value = consumedHead ? getValue(beginIndex) : seed(beginIndex);
@@ -95,55 +78,46 @@ public abstract class AbstractEMAIndicator extends RecursiveCachedIndicator<Num>
             if (getBarSeries().getBeginIndex() == beginIndex) {
                 return value;
             }
-            // The head advanced while this value was computed, so its predecessor
-            // or source may have been read from bars that are now removed. Retry
-            // against the new head: the value is then either a continuation or a
-            // re-seed at that head, never a mix of the two.
+            // 在计算该值时，头部已经向前移动，因此其前一个或原始数据可能来自现在已被移除的数据。重新尝试计算新的头部值：该值将是该头部的延续或重新生成的数据，而不是两者的混合。
         }
     }
 
     private Num seed(int index) {
-        // No retained predecessor: the chain is (re)seeded at the retained head.
+        // 没有保留的前身：链在保留的头部处（重新）播种。
         chainStartIndex = index;
         Num current = indicator.getValue(index);
         if (getCountOfUnstableBars() > 0) {
             return NaN;
         }
-        // Seed the recursion through the initialValue extension point instead of
-        // chasing getValue(index - 1) into removed history or self-recursion.
+        // 通过 initialValue 扩展点来启动递归，而不是将 getValue（索引-1）纳入已删除的历史记录或自递归中。
         return Num.isFinite(current) ? initialValue(index, current) : NaN;
     }
 
     private Num continueChain(int index, Num prevValue) {
-        // Consume recursive inputs before their raw bars leave a moving window,
-        // even while this average is still unstable.
+        // 即使在平均值仍然不稳定时，也应在原始数据离开移动窗口之前处理递归输入。
         Num current = indicator.getValue(index);
         if (index < (long) chainStartIndex + getCountOfUnstableBars()) {
-            // Warm-up is counted from where the chain was seeded, not from the
-            // current head: a chain carried across head advances keeps its
-            // full-history warm-up even when the window is shorter than it.
+            // 预热时间是从链的种子位置开始计算的，而不是从当前头部开始计算。即使窗口时间较短，从旧头部延续下来的链仍然会保持其完整的预热时间。
             return NaN;
         }
 
-        // Check for NaN in current value
+        // 检查当前值中是否存在 NaN
         if (!Num.isFinite(current)) {
             return NaN;
         }
 
         if (!Num.isFinite(prevValue)) {
-            // Graceful recovery: reset to current value when previous is NaN
-            // This prevents contamination of future values
+            // 优雅的恢复：当前一个值等于 NaN 时，重置为当前值。这样可以避免对后续的值造成污染。
             return initialValue(index, current);
         }
 
-        // Standard EMA calculation
+        // 标准 EMA 计算
         try {
             Num value = prevValue.plus(current.minus(prevValue).multipliedBy(multiplier));
-            // A NaN result lets the next finite input restart the chain
+            // A NaN 结果允许下一个有限的输入重新开始流程
             return Num.isFinite(value) ? value : NaN;
         } catch (ArithmeticException unrepresentable) {
-            // the active MathContext cannot represent an intermediate or the result,
-            // e.g. a difference that RoundingMode.UNNECESSARY would have to round
+            // 活跃的 MathContext 无法表示中间结果或结果，例如，RoundingMode 表示的差值可能需要四舍五入。
             return NaN;
         }
     }
@@ -158,11 +132,11 @@ public abstract class AbstractEMAIndicator extends RecursiveCachedIndicator<Num>
     }
 
     /**
-     * Returns the first value used after warm-up or after a NaN reset.
+     * 返回预热后或 NaN 重置后首次使用的值。
      *
-     * @param index   current index
-     * @param current current source value
-     * @return initial EMA value
+     * @param index   当前索引
+     * @param current 当前源值
+     * @return 初始 EMA 值
      * @since 0.22.9
      */
     protected Num initialValue(int index, Num current) {

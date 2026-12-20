@@ -25,10 +25,8 @@ import java.util.Set;
 final class NativeLibraryLoader {
 
     /**
-     * Absolute directory under which packaged native libraries are extracted, for
-     * hosts whose home directory is read-only. Defaults to {@code ~/.ta4j/native}.
-     * The directory is created owner-only if missing (its parent must exist) and is
-     * rejected when other users can write to it.
+     * 在绝对目录下，打包的本地库会被提取出来，适用于那些主目录为只读类型的主机。默认值为 {@code ~/.ta4j/native}。
+     * 如果目录不存在，则仅允许所有者创建该目录（其父目录必须存在），并且当其他用户可以向该目录写入时，该目录将被拒绝。
      */
     static final String NATIVE_DIR_PROPERTY = "ta4j.acceleration.nativeDir";
 
@@ -39,8 +37,7 @@ final class NativeLibraryLoader {
     }
 
     /**
-     * Reads a packaged resource by absolute name, or returns {@code null} when it
-     * is absent.
+     * 通过绝对名称读取打包的资源，或者当它不存在时返回 {@code null}。
      */
     @FunctionalInterface
     interface Resources {
@@ -127,10 +124,10 @@ final class NativeLibraryLoader {
                 try {
                     Files.move(temporary, target);
                 } catch (FileAlreadyExistsException concurrentInstall) {
-                    // Another process installed the identical checksum first.
+                    // 另一个流程首先安装了相同的校验和。
                 }
             } catch (FileAlreadyExistsException concurrentInstall) {
-                // Another process installed the identical checksum first.
+                // 另一个流程首先安装了相同的校验和。
             }
             finalizeExtractedLibrary(target, actualSha, backend);
         } finally {
@@ -166,7 +163,7 @@ final class NativeLibraryLoader {
             Files.setPosixFilePermissions(target, EnumSet.of(PosixFilePermission.OWNER_READ,
                     PosixFilePermission.OWNER_WRITE, PosixFilePermission.OWNER_EXECUTE));
         } catch (UnsupportedOperationException ignored) {
-            // Windows filesystems do not expose POSIX permissions.
+            // Windows 文件系统不提供 POSIX 权限。
         }
     }
 

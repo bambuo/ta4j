@@ -8,17 +8,12 @@ import org.ta4j.core.Position;
 import org.ta4j.core.num.Num;
 
 /**
- * Computes an initial stop-loss price for a position.
- *
+ * 计算持仓的初始止损价。
  * <p>
- * Implementations should derive the stop-loss price based on the position's
- * entry context, such as a fixed percentage, an absolute price distance, or
- * indicator-driven thresholds (for example, ATR or trailing stops).
- *
+ * 实现类应根据开仓时的情况确定止损价，可使用固定百分比、绝对价差或由指标确定的阈值（如 ATR 止损或移动止损）。
  * <p>
- * See
- * <a href="https://www.investopedia.com/terms/s/stop-lossorder.asp">Stop-loss
- * orders</a> for background on stop-loss concepts.
+ * 有关止损概念的说明，请参阅<a href=
+ * "https://www.investopedia.com/terms/s/stop-lossorder.asp">止损单</a>。
  *
  * @since 0.22.3
  */
@@ -26,11 +21,11 @@ import org.ta4j.core.num.Num;
 public interface StopLossPriceModel {
 
     /**
-     * Returns the stop-loss price for the supplied position.
+     * 返回指定持仓的止损价。
      *
-     * @param series   the price series
-     * @param position the position being evaluated
-     * @return the stop-loss price, or {@code null} if it cannot be determined
+     * @param series   价格序列
+     * @param position 待评估的持仓
+     * @return 止损价，无法确定时返回 {@code null}
      * @since 0.22.3
      */
     Num stopPrice(BarSeries series, Position position);

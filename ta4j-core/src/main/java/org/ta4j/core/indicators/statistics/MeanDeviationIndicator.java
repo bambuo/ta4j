@@ -9,7 +9,7 @@ import org.ta4j.core.indicators.averages.SMAIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Mean deviation indicator.
+ * 平均偏差指标。
  *
  * @see <a href=
  *      "http://en.wikipedia.org/wiki/Mean_absolute_deviation#Average_absolute_deviation">
@@ -22,10 +22,10 @@ public class MeanDeviationIndicator extends CachedIndicator<Num> {
     private final SMAIndicator sma;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
+     * @param indicator 指标
+     * @param barCount  计算周期
      */
     public MeanDeviationIndicator(Indicator<Num> indicator, int barCount) {
         super(indicator);
@@ -43,7 +43,7 @@ public class MeanDeviationIndicator extends CachedIndicator<Num> {
         final int nbValues = index - startIndex + 1;
 
         for (int i = startIndex; i <= index; i++) {
-            // For each period...
+            // 在每个时期……
             absoluteDeviations = absoluteDeviations.plus(indicator.getValue(i).minus(average).abs());
         }
         return absoluteDeviations.dividedBy(getBarSeries().numFactory().numOf(nbValues));

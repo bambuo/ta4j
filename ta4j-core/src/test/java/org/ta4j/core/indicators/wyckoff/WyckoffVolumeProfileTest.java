@@ -20,14 +20,14 @@ public class WyckoffVolumeProfileTest extends AbstractIndicatorTest<BarSeries, N
     private BarSeries series;
 
     /**
-     * Creates a new WyckoffVolumeProfileTest instance.
+     * 创建一个新的 WyckoffVolumeProfileTest 实例。
      */
     public WyckoffVolumeProfileTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -41,7 +41,7 @@ public class WyckoffVolumeProfileTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that identify climax and dry up conditions.
+     * 验证识别高潮期和干涸条件。
      */
     @Test
     public void shouldIdentifyClimaxAndDryUpConditions() {
@@ -65,7 +65,7 @@ public class WyckoffVolumeProfileTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that return empty snapshot when volume is na n.
+     * 验证成交量为 NaN 时返回空快照。
      */
     @Test
     public void shouldReturnEmptySnapshotWhenVolumeIsNaN() {
@@ -81,7 +81,7 @@ public class WyckoffVolumeProfileTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that require positive short window.
+     * 该公式用于验证需要设置正仓窗口。
      */
     @Test
     public void shouldRequirePositiveShortWindow() {
@@ -90,7 +90,7 @@ public class WyckoffVolumeProfileTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that require long window not shorter than short window.
+     * 验证需要较长的窗口，且长度不小于较短的窗口。
      */
     @Test
     public void shouldRequireLongWindowNotShorterThanShortWindow() {
@@ -99,7 +99,7 @@ public class WyckoffVolumeProfileTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Verifies that handle unavailable averages gracefully.
+     * 验证能够优雅地处理处理不可用的情况
      */
     @Test
     public void shouldHandleUnavailableAveragesGracefully() {
@@ -125,7 +125,7 @@ public class WyckoffVolumeProfileTest extends AbstractIndicatorTest<BarSeries, N
     }
 
     /**
-     * Adds bar.
+     * 添加 K 线。
      */
     private void addBar(BarSeries target, double volume) {
         target.barBuilder().openPrice(1).highPrice(1.1).lowPrice(0.9).closePrice(1.0).volume(volume).add();

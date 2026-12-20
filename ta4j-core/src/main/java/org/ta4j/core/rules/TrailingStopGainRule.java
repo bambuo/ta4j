@@ -12,36 +12,33 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * A trailing stop-gain rule.
- *
+ * 移动止盈规则。
  * <p>
- * This rule trails the most favorable price by a percentage and triggers when
- * price retraces by that amount (a trailing take-profit).
- *
+ * 止盈价按指定百分比跟踪最有利价格，价格回撤达到该百分比时触发止盈。
  * <p>
- * This rule uses the {@code tradingRecord}.
+ * 此规则使用 {@code tradingRecord}。
  *
  * @since 0.22.3
  */
 public class TrailingStopGainRule extends AbstractRule implements StopGainPriceModel {
 
-    /** The price indicator. */
+    /** 价格指标。 */
     private final Indicator<Num> priceIndicator;
 
-    /** The barCount. */
+    /** 回溯的 K 线数量。 */
     private final int barCount;
 
-    /** the gain-distance as percentage. */
+    /** 移动止盈的回撤百分比 */
     private final Num gainPercentage;
 
     private final PositionPriceExtrema extrema;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator      the (close price) indicator
-     * @param gainPercentage the gain percentage
-     * @param barCount       the number of bars to look back for the calculation
+     * @param indicator      收盘价指标
+     * @param gainPercentage 止盈百分比
+     * @param barCount       计算时回溯的 K 线数量
      */
     public TrailingStopGainRule(Indicator<Num> indicator, Num gainPercentage, int barCount) {
         this(validatedConfig(indicator, gainPercentage, barCount));
@@ -66,16 +63,16 @@ public class TrailingStopGainRule extends AbstractRule implements StopGainPriceM
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator      the (close price) indicator
-     * @param gainPercentage the gain percentage
+     * @param indicator      收盘价指标
+     * @param gainPercentage 止盈百分比
      */
     public TrailingStopGainRule(Indicator<Num> indicator, Num gainPercentage) {
         this(validatedConfig(indicator, gainPercentage, Integer.MAX_VALUE));
     }
 
-    /** This rule uses the {@code tradingRecord}. */
+    /** 此规则使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         if (tradingRecord == null) {
@@ -143,11 +140,11 @@ public class TrailingStopGainRule extends AbstractRule implements StopGainPriceM
     }
 
     /**
-     * Returns the stop-gain price for the supplied position entry.
+     * 根据指定的开仓交易返回止盈价。
      *
-     * @param series   the price series
-     * @param position the position being evaluated
-     * @return the stop-gain price, or {@code null} if unavailable
+     * @param series   价格序列
+     * @param position 待评估的持仓
+     * @return 止盈价，不可用时返回 {@code null}
      * @since 0.22.3
      */
     @Override
@@ -155,8 +152,7 @@ public class TrailingStopGainRule extends AbstractRule implements StopGainPriceM
         if (position == null || position.getEntry() == null) {
             return null;
         }
-        // If the entry bar was evicted by max-bar-count retention, fall back to
-        // the first retained bar as the anchor (an approximation of entry-time stop).
+        // 如果进入的 K 线因最大 K 线计数保留规则而被移除，则退回到第一个被保留的 K 线作为锚点（近似于开仓时间止损）。
         int entryIndex = retainedStartIndex(position.getEntry().getIndex());
         if (position.getEntry().isBuy()) {
             Num highestCloseNum = priceIndicator.getValue(entryIndex);

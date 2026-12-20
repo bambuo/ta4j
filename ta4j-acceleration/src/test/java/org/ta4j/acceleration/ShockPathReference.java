@@ -20,14 +20,11 @@ import org.ta4j.core.acceleration.AccelerationRuntime.Provider;
 import org.ta4j.core.indicators.forecast.MonteCarloKernel;
 
 /**
- * Constant-volatility {@code MONTE_CARLO_SHOCK_PATHS_V1} path simulation in
- * double precision (the scalar contract) or emulated single precision (the
- * Metal lane: inputs narrowed to {@code float}, float arithmetic, 53-bit RNG
- * state).
+ * 恒定波动率的 {@code MONTE_CARLO_SHOCK_PATHS_V1}
+ * 路径模拟，采用双精度（标量合约）或模拟的单精度（金属通道：输入范围缩小至 {@code float}，浮点运算，53 位 RNG 状态）。
  *
  * <p>
- * Public only so hardware-tagged tests in other packages can share the lane
- * preconditions.
+ * 仅对公众开放，以便其他包中的硬件标记测试可以共享该通道的前提条件。
  */
 public final class ShockPathReference {
 
@@ -35,9 +32,7 @@ public final class ShockPathReference {
     }
 
     /**
-     * Skips the calling test when no CUDA library override is configured. An
-     * explicit override requests hardware validation: the file must exist and load,
-     * and the native probe, including its self-tests, must succeed.
+     * 当没有配置 CUDA 库覆盖时，跳过调用测试。显式的覆盖请求需要硬件验证：文件必须存在并且可以加载，而且原生探针，包括其自测试，必须成功执行。
      */
     public static void assumeCudaLane() {
         assumeLibraryConfigured(CudaNativeLibrary.LIBRARY_PROPERTY);
@@ -47,7 +42,7 @@ public final class ShockPathReference {
         requireNativeProbe(probe.available(), probe.detail());
     }
 
-    /** OpenCL counterpart of {@link #assumeCudaLane()}. */
+    /** OpenCL 与 {@link #assumeCudaLane()} 的对比。 */
     public static void assumeOpenClLane() {
         assumeLibraryConfigured(OpenClNativeLibrary.LIBRARY_PROPERTY);
         OpenClNativeLibrary.LoadResult loaded = OpenClNativeLibrary.load();
@@ -68,9 +63,9 @@ public final class ShockPathReference {
     }
 
     /**
-     * Returns the cumulative log-return of one path.
+     * 返回一条路径的累计对数收益率。
      *
-     * @param window shock history of this decision row
+     * @param window 此决策行的冲击历史记录
      */
     static double cumulativeLogReturn(boolean singlePrecision, int shockModel, double mean, double drift,
             double variance, double[] window, int horizon, long seed, int decisionIndex, int path) {
@@ -118,10 +113,8 @@ public final class ShockPathReference {
     }
 
     /**
-     * Executes a three-row constant-volatility request per supported shock model on
-     * a native FP64 lane and requires every cumulative log-return to match the
-     * double-precision reference, including the shared returns buffer layout and
-     * the per-row decision index of the path stream.
+     * 根据支持的冲击模型，在一个原生 FP64
+     * 通道上执行三行恒定波动请求，并要求每个累积对数收益率与双精度参考值相匹配，包括共享收益率缓冲布局以及路径流的每行决策索引。
      */
     static void assertFp64LaneMatchesReference(Provider provider, double absoluteTolerance) {
         int decisions = 3;

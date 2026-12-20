@@ -13,19 +13,15 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Positive- or negative-bubble LPPLS Confidence in {@code [0, 1]}: the fraction
- * of scanned windows ending at the bar whose fit qualifies for the requested
- * bubble direction.
+ * 正或负气泡 LPPLS 置信度在 {@code [0, 1]} 中：指扫描窗口中最终位于 K 线位置，且其拟合结果符合所要求的气泡方向的窗口比例。
  *
  * <p>
- * Use {@link LPPLSBubble#POSITIVE} (blow-off top risk) for long positions and
- * {@link LPPLSBubble#NEGATIVE} (capitulation bottom risk) for short positions.
- * Warm-up bars and invalid price windows return
- * {@link org.ta4j.core.num.NaN#NaN}.
+ * 使用 {@link LPPLSBubble#POSITIVE}（顶部风险）表示多头持仓，使用
+ * {@link LPPLSBubble#NEGATIVE}（底部风险）表示空头持仓。 预热 K 线及无效价格窗口返回
+ * {@link org.ta4j.core.num.NaN#NaN}。
  *
  * <p>
- * Build the {@link LPPLSConfidenceScanIndicator} once and pass it to every view
- * so each bar is calibrated only once.
+ * 构建 {@link LPPLSConfidenceScanIndicator} 一次，并传递给每个视图，以确保每根 K 线只被校准一次。
  *
  * @since 0.30.2
  */
@@ -35,8 +31,8 @@ public final class LPPLSConfidenceIndicator extends CachedIndicator<Num> {
     private final LPPLSBubble bubble;
 
     /**
-     * @param scanIndicator shared multi-window scan
-     * @param bubble        bubble direction
+     * @param scanIndicator 共享的多窗口扫描
+     * @param bubble        泡沫趋势
      * @since 0.30.2
      */
     @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "The scan is shared on purpose so every view "
@@ -58,7 +54,7 @@ public final class LPPLSConfidenceIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return shared multi-window scan
+     * @return 共享的多窗口扫描
      * @since 0.30.2
      */
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Returns the shared scan so callers can reuse "
@@ -68,7 +64,7 @@ public final class LPPLSConfidenceIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return bubble direction
+     * @return 泡沫趋势
      * @since 0.30.2
      */
     public LPPLSBubble getBubble() {
@@ -76,7 +72,7 @@ public final class LPPLSConfidenceIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return unstable bars of the scan
+     * @return 扫描中的不稳定 K 线
      * @since 0.30.2
      */
     @Override

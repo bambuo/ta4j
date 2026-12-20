@@ -24,7 +24,7 @@ import org.ta4j.core.num.DoubleNumFactory;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Unit coverage for the pure macro-cycle detector conversion heuristics.
+ * 纯宏观周期检测器转换启发式的单元覆盖情况。
  *
  * @since 0.22.4
  */

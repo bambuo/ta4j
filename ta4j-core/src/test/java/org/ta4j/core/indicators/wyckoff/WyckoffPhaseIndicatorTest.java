@@ -30,14 +30,14 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
     private BarSeries distributionSeries;
 
     /**
-     * Creates a new WyckoffPhaseIndicatorTest instance.
+     * 创建一个新的 WyckoffPhaseIndicatorTest 实例。
      */
     public WyckoffPhaseIndicatorTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -65,7 +65,7 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Verifies that progress through accumulation lifecycle.
+     * 验证了在积累生命周期中的进展。
      */
     @Test
     public void shouldProgressThroughAccumulationLifecycle() {
@@ -92,7 +92,7 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
         assertThat(indicator.getTradingRangeLow(5)).isEqualByComparingTo(numOf(79));
         assertThat(indicator.getTradingRangeHigh(5)).isEqualByComparingTo(numOf(104));
 
-        // The synthetic sequence transitions directly from Phase C to a breakout.
+        // 合成序列直接从C 阶段过渡到突破阶段。
         var phaseE = indicator.getValue(7);
         assertThat(phaseE.phaseType()).isEqualTo(WyckoffPhaseType.PHASE_E);
         assertThat(phaseE.confidence()).isGreaterThanOrEqualTo(0.95);
@@ -100,7 +100,7 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Verifies that progress through distribution lifecycle.
+     * 验证了在分配生命周期中的进展。
      */
     @Test
     public void shouldProgressThroughDistributionLifecycle() {
@@ -131,7 +131,7 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Verifies that expose unstable bar count from configuration.
+     * 验证配置中是否显示不稳定的 K 线数量。
      */
     @Test
     public void shouldExposeUnstableBarCountFromConfiguration() {
@@ -146,7 +146,7 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Verifies that return unknown when no events detected.
+     * 验证在未检测到事件时返回未知值的情况
      */
     @Test
     public void shouldReturnUnknownWhenNoEventsDetected() {
@@ -167,7 +167,7 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Verifies that reject invalid builder configuration.
+     * 验证拒绝无效的构建配置。
      */
     @Test
     public void shouldRejectInvalidBuilderConfiguration() {
@@ -184,7 +184,7 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Verifies that reject invalid constructor configuration.
+     * 验证是否拒绝无效的构造方法配置。
      */
     @Test
     public void shouldRejectInvalidConstructorConfiguration() {
@@ -197,7 +197,7 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Verifies that resolve transition lookup without recursive overflow.
+     * 验证在无需递归溢出的情况下进行解决过渡查找的功能是否正常。
      */
     @Test
     public void shouldResolveTransitionLookupWithoutRecursiveOverflow() {
@@ -211,8 +211,7 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Verifies that a first query far into the series fills the earlier bars
-     * iteratively and gives the phases of a sequential evaluation.
+     * 验证第一个查询在序列的起始位置会迭代成交之前的 K 线，并给出顺序评估的各个阶段。
      */
     @Test
     public void shouldAnswerLateFirstQueryWithoutStackOverflow() throws InterruptedException {
@@ -254,8 +253,7 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Verifies that cached structures and transitions refresh after the forming bar
-     * is replaced.
+     * 验证缓存的结构和转换在替换形成的 K 线后能够刷新。
      */
     @Test
     public void shouldMatchFreshIndicatorAfterFormingBarReplacement() {
@@ -294,8 +292,7 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Verifies that a phase transition index survives the head advance that follows
-     * it on a moving series read every bar, together with the phase it describes.
+     * 验证在每根 K 线中，相位转换指数是否能够在其后的窗口起点前移中存活下来，同时确认其描述的相位是否正确。
      */
     @Test
     public void shouldKeepTransitionIndexAcrossHeadAdvances() {
@@ -334,7 +331,7 @@ public class WyckoffPhaseIndicatorTest extends AbstractIndicatorTest<BarSeries, 
     }
 
     /**
-     * Adds bar.
+     * 添加 K 线。
      */
     private void addBar(BarSeries series, double open, double high, double low, double close, double volume) {
         series.barBuilder().openPrice(open).highPrice(high).lowPrice(low).closePrice(close).volume(volume).add();

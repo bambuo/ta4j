@@ -14,7 +14,7 @@ import org.ta4j.core.analysis.AnalysisContext.MissingHistoryPolicy;
 import org.ta4j.core.analysis.AnalysisContext.PositionInclusionPolicy;
 
 /**
- * Unit tests for {@link AnalysisContext}.
+ * {@link AnalysisContext} 的单元测试
  */
 public class AnalysisContextTest {
 

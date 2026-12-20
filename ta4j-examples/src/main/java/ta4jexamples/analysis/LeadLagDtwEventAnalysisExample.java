@@ -26,28 +26,21 @@ import org.ta4j.core.num.Num;
 import ta4jexamples.datasources.JsonFileBarSeriesDataSource;
 
 /**
- * Demonstrates the three advanced relationship-analysis capabilities on one
- * deterministic dataset: the lead/lag correlation profile (TLCC), bounded
- * dynamic time warping (DTW), and event-aware mutual information.
+ * 演示了在一个确定性的数据集上，三个高级的关系分析功能：领先/滞后相关性分析（TLCC）、有界动态时间弯曲（DTW）以及事件感知的互信息。
  *
  * <p>
- * The fixture is a committed, ossified Coinbase BTC daily dataset loaded from
- * the examples classpath, so the demo is fully reproducible and needs no
- * network access. Net Momentum is the predictor; close price is the comparison
- * series; causal ZigZag swing confirmations are the Boolean event targets.
+ * 该测试夹具是一个经过精心设计的、固化的 Coinbase BTC
+ * 日常数据集，从示例类路径中加载，因此该演示可以完全重现，无需网络访问。网络动量作为预测因子；收盘价作为比较序列；因果性 ZigZag
+ * 波段确认作为布尔事件目标。
  * </p>
  *
  * <p>
- * <strong>Confirmation-time semantics:</strong> the ZigZag Boolean indicators
- * are {@code true} at the bar where a prior pivot becomes confirmed. The MI
- * evaluation targets those confirmation indexes in a current-or-future bar
- * window (offset zero labels the sample's own bar); it never reads a target
- * index outside the supplied analysis partition.
+ * <strong>确认时间语义：</strong>的 ZigZag 布尔指标在确认先前枢轴点后的 K 线处为 {@code true}。MI
+ * 评估针对当前或未来的 K 线窗口中的这些确认索引（偏移量零表示样本自身的 K 线）；它不会读取超出所提供的分析分区之外的目标索引。
  * </p>
  *
  * <p>
- * The demo reports findings without claiming predictive causality: correlation,
- * shape distance, and mutual information describe association, not causation.
+ * 该报告描述了现象，但并未声称具有预测性因果关系：相关性、形状距离和互信息描述的是关联，而非因果关系。
  * </p>
  *
  * @see LeadLagCorrelationIndicator
@@ -58,7 +51,7 @@ public final class LeadLagDtwEventAnalysisExample {
 
     private static final Logger LOG = LogManager.getLogger(LeadLagDtwEventAnalysisExample.class);
 
-    /** Committed daily BTC dataset from the examples classpath. */
+    /** 来自示例类路径的已承诺的每日 BTC 数据集。 */
     private static final String DATASET_RESOURCE = "Coinbase-BTC-USD-PT1D-20230616_20231011.json";
 
     private LeadLagDtwEventAnalysisExample() {
@@ -73,24 +66,21 @@ public final class LeadLagDtwEventAnalysisExample {
     }
 
     /**
-     * Findings of the three demo workflows.
+     * 三个演示工作流的结果。
      *
-     * @param profile     TLCC profile of Net Momentum against close price
-     * @param dtwDistance DTW distance between the Net Momentum and price waves
-     * @param swingHighMi event MI of Net Momentum against current-or-future
-     *                    swing-high confirmations
-     * @param swingLowMi  event MI of Net Momentum against current-or-future
-     *                    swing-low confirmations
+     * @param profile     净动量与收盘价的 TLCC 图表。
+     * @param dtwDistance Net Momentum 与价格波浪之间的 DTW 距离
+     * @param swingHighMi 净动量事件与当前或未来高点的确认情况
+     * @param swingLowMi  净动量事件与当前或未来的低点确认情况
      */
     record DemoResult(Profile profile, Num dtwDistance, EventMutualInformationResult swingHighMi,
             EventMutualInformationResult swingLowMi) {
     }
 
     /**
-     * Runs the demo and returns the three workflow results.
+     * 运行演示并返回三个工作流结果
      *
-     * @return the TLCC profile, DTW distance, and swing-high/swing-low MI
-     *         evaluations
+     * @return TLCC 轮廓、DTW 距离以及振幅高值/低值 MI 评估
      */
     static DemoResult run() {
         BarSeries series = loadDataset();
@@ -103,9 +93,8 @@ public final class LeadLagDtwEventAnalysisExample {
         ZigZagPivotHighIndicator swingHighConfirmation = new ZigZagPivotHighIndicator(zigZagState);
         ZigZagPivotLowIndicator swingLowConfirmation = new ZigZagPivotLowIndicator(zigZagState);
 
-        // Capability A: lead/lag correlation profile over a bounded lag range.
-        // The symmetric convenience constructor searches [-20, 20]; positive
-        // lags mean the first indicator leads the second.
+        // 能力A：在有限的延迟范围内，领先/滞后相关性分析。
+        // 对称便利构造方法搜索区间[-20, 20]；正值滞后意味着第一个指标领先于第二个指标。
         LeadLagCorrelationIndicator leadLag = new LeadLagCorrelationIndicator(momentum, close, 32, 20,
                 LagSelectionPolicy.MAXIMUM_ABSOLUTE_CORRELATION);
         Profile profile = leadLag.getProfile(lastIndex);
@@ -113,16 +102,13 @@ public final class LeadLagDtwEventAnalysisExample {
                 profile.points().stream().filter(point -> point.isDefined()).count(), profile.points().size(),
                 profile.bestLags(), profile.selectedLag(), profile.selectedCorrelation());
 
-        // Capability B: bounded DTW shape distance between the waves, using
-        // the short recommended configuration (z-score normalization, squared
-        // local cost, Sakoe-Chiba radius 5, path-length normalization).
+        // 能力B：波之间的有界 DTW 形状距离，采用推荐的简短配置（z 分数归一化、平方局部成本、Sakoe-Chiba 半径 5、路径长度归一化）。
         DynamicTimeWarpingDistanceIndicator dtw = new DynamicTimeWarpingDistanceIndicator(momentum, close, 32,
                 DynamicTimeWarpingDistanceIndicator.Config.shapeComparison(5));
         Num dtwDistance = dtw.getValue(lastIndex);
         LOG.info("DTW: z-score shape distance (window 32, Sakoe-Chiba radius 5) = {}", dtwDistance);
 
-        // Capability C: event-aware MI of momentum state vs current-or-future
-        // confirmations. The convenience config clamps to the available range.
+        // 能力C：动量状态的事件感知 MI 与当前或未来的确认之间的关系。便捷配置会限制在可用的范围内。
         EventMutualInformationConfig miConfig = new EventMutualInformationConfig(0, 3, 8,
                 BinningStrategy.EQUAL_FREQUENCY);
         EventMutualInformationEvaluator miEvaluator = new EventMutualInformationEvaluator();
@@ -143,9 +129,9 @@ public final class LeadLagDtwEventAnalysisExample {
     }
 
     /**
-     * Runs the example.
+     * 运行示例。
      *
-     * @param args ignored
+     * @param args 忽略
      */
     public static void main(String[] args) {
         run();

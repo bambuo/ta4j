@@ -29,7 +29,7 @@ public class WaitForRuleTest {
 
     @Test
     public void waitForSinceLastBuyRuleIsSatisfied() {
-        // Waits for 3 bars since last buy trade
+        // 由于上一次买入交易，需要等待 3 根 K 线。
         rule = new WaitForRule(Trade.TradeType.BUY, 3);
 
         assertFalse(rule.isSatisfied(0, null));
@@ -55,7 +55,7 @@ public class WaitForRuleTest {
 
     @Test
     public void waitForSinceLastSellRuleIsSatisfied() {
-        // Waits for 2 bars since last sell trade
+        // 自上次卖出交易以来，等待 2 根 K 线的时间
         rule = new WaitForRule(Trade.TradeType.SELL, 2);
 
         assertFalse(rule.isSatisfied(0, null));

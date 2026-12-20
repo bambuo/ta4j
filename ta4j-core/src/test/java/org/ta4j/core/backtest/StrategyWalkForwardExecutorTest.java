@@ -343,9 +343,8 @@ public class StrategyWalkForwardExecutorTest {
                         && "synthetic fold evaluation failure".equals(f.cause().getMessage())));
         assertTrue(result.folds().isEmpty());
         assertNotNull(result.runtimeReport());
-        // Every fold failed, but the run must still report its wall-clock time:
-        // the overall runtime is retained even with zero fold runtimes, and a
-        // fast all-fail run may legitimately measure zero on coarse clocks.
+        // 每次尝试都失败了，但运行仍必须报告其时钟时间：
+        // 即使在没有折运行时间的情况下，整体运行时间仍然会被保留。在快速的所有失败情况下，使用粗略的时钟测量，运行时间可能确实为零。
         assertTrue(result.runtimeReport().foldRuntimes().isEmpty());
         assertNotNull(result.runtimeReport().overallRuntime());
         assertTrue(result.runtimeReport().overallRuntime().compareTo(Duration.ZERO) >= 0);
@@ -367,8 +366,7 @@ public class StrategyWalkForwardExecutorTest {
 
         List<WalkForwardSplit> expectedSplits = new AnchoredExpandingWalkForwardSplitter().split(series, config);
         assertEquals(expectedSplits.size(), result.foldFailures().size());
-        // Progress must report every processed fold so the final callback value
-        // reaches the split total even when folds fail.
+        // 必须报告每个处理过的折情况，以确保最终回调值能够等于分割总数，即使折失败也是如此。
         assertEquals(expectedSplits.size(), progress.size());
         for (int i = 0; i < progress.size(); i++) {
             assertEquals(Integer.valueOf(i + 1), progress.get(i));

@@ -8,7 +8,7 @@ import java.util.List;
 import org.ta4j.core.num.Num;
 
 /**
- * Validates that wave 2 does not retrace through the origin of wave 1.
+ * 验证波 2 不会重新经过波 1 的起始点。
  */
 final class Wave2OriginRule implements RelationshipRule {
 

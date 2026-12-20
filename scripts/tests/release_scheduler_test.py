@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise release policy against isolated Git history; no network or model calls."""
+"""针对隔离的 Git 历史执行发布策略；不调用网络或模型。"""
 import contextlib
 from datetime import date
 import io
@@ -114,7 +114,7 @@ class SchedulerTest(unittest.TestCase):
                 self.assertIn("candidate_ci_not_successful", self.context()["preconditions"]["blockers"])
 
     def test_production_to_test_move_counts_deleted_production_path(self):
-        # Keep the POM identical across the comparison so only the move can satisfy the binary gate.
+        # 要求POM在比较过程中保持一致，以便只有符合条件的变动才能满足二元门限条件。
         self.git("-c", "tag.gpgSign=false", "tag", "-fa", "0.29.0", "-m", "move baseline")
         self.git("config", "diff.renames", "true")
         destination = self.root / "ta4j-core/src/test/java/Source.java"

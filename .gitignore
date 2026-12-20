@@ -16,25 +16,25 @@ bin/
 target/
 out/
 
-# Compiled class file
+# 编译生成的类文件
 *.class
-# Python cache
+# Python 缓存
 __pycache__/
 *.pyc
 
-# Log file
+# 日志文件
 *.log
 
-# Images
+# 图片
 *.jpg
-# Exception: allow documentation images in ta4j-examples
+# 例外：保留 ta4j-examples 中的文档图片
 !ta4j-examples/docs/img/*.jpg
 !ta4j-examples/docs/img/*.png
 
-# BlueJ files
+# BlueJ 文件
 *.ctxt
 
-# Package Files #
+# 打包文件
 *.jar
 *.war
 *.nar
@@ -43,16 +43,16 @@ __pycache__/
 *.tar.gz
 *.rar
 
-# temp files #
+# 临时文件
 temp/
 ta4j-examples/indicators.csv
 
-# local TODO notes (detailed architecture docs live in ta4j-wiki/architecture/)
+# 本地待办记录（详细架构文档见 ta4j-wiki/architecture/）
 todo/
 
-# Mobile Tools for Java (J2ME)
+# Java 移动开发工具（J2ME）
 .mtj.tmp/
 
-# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+# 虚拟机崩溃日志，详见 http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 /html/

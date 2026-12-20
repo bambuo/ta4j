@@ -68,7 +68,7 @@ class ElliottSwingCompressorTest {
         var compressor = new ElliottSwingCompressor();
         var compressed = compressor.compress(swings);
 
-        // Zero-parameter constructor should retain all swings (no filtering)
+        // 零参数构造方法应保留所有波动（无过滤）
         assertThat(compressed).hasSameSizeAs(swings);
         assertThat(compressed).containsExactlyElementsOf(swings);
     }
@@ -104,7 +104,7 @@ class ElliottSwingCompressorTest {
     @Test
     void barSeriesConstructorUsesOnePercentAndTwoBars() {
         var series = new MockBarSeriesBuilder().build();
-        // Create series with price at 100 (1% = 1.0)
+        // 创建价格为 100 的序列（1% = 1.0）
         double[] closes = { 100, 102, 98, 103, 97, 104, 96, 105, 95 };
         for (double close : closes) {
             series.barBuilder().openPrice(close).highPrice(close).lowPrice(close).closePrice(close).volume(0).add();
@@ -113,11 +113,11 @@ class ElliottSwingCompressorTest {
         var indicator = new ElliottSwingIndicator(series, 1, ElliottDegree.MINOR);
         var swings = indicator.getValue(series.getEndIndex());
 
-        // 1% of 95 (end price) = 0.95, minimum 2 bars
+        // 95 的 1% = 0.95，最小 2 根 K 线
         var compressor = new ElliottSwingCompressor(series);
         var compressed = compressor.compress(swings);
 
-        // Should filter out swings with amplitude < 0.95 or length < 2
+        // 应过滤出振幅小于 0.95 或长度小于 2 的波动
         assertThat(compressed).isNotNull();
         assertThat(compressed.size()).isLessThanOrEqualTo(swings.size());
     }
@@ -125,7 +125,7 @@ class ElliottSwingCompressorTest {
     @Test
     void closePriceIndicatorWithCustomPercentageAndMinBarsConstructor() {
         var series = new MockBarSeriesBuilder().build();
-        // Create series with price at 100 (2% = 2.0)
+        // 创建价格为 100 的序列（2% = 2.0）
         double[] closes = { 100, 102, 98, 103, 97, 104, 96, 105, 95 };
         for (double close : closes) {
             series.barBuilder().openPrice(close).highPrice(close).lowPrice(close).closePrice(close).volume(0).add();
@@ -134,12 +134,12 @@ class ElliottSwingCompressorTest {
         var indicator = new ElliottSwingIndicator(series, 1, ElliottDegree.MINOR);
         var swings = indicator.getValue(series.getEndIndex());
 
-        // 2% of 95 (end price) = 1.9, minimum 2 bars
+        // 95 的 2% = 1.9，最小持仓为 2 根 K 线
         var closePrice = new ClosePriceIndicator(series);
         var compressor = new ElliottSwingCompressor(closePrice, 0.02, 2);
         var compressed = compressor.compress(swings);
 
-        // Should filter out swings with amplitude < 1.9 or length < 2
+        // 应过滤掉振幅小于 1.9 或长度小于 2 的波动
         assertThat(compressed).isNotNull();
         assertThat(compressed.size()).isLessThanOrEqualTo(swings.size());
     }
@@ -155,12 +155,12 @@ class ElliottSwingCompressorTest {
         var indicator = new ElliottSwingIndicator(series, 1, ElliottDegree.MINOR);
         var swings = indicator.getValue(series.getEndIndex());
 
-        // 1% of 95 = 0.95, minimum 3 bars
+        // 95 的 1% = 0.95，最小为 3 根 K 线
         var closePrice = new ClosePriceIndicator(series);
         var compressor = new ElliottSwingCompressor(closePrice, 0.01, 3);
         var compressed = compressor.compress(swings);
 
-        // Should filter out swings with amplitude < 0.95 or length < 3
+        // 应过滤出振幅小于 0.95 或长度小于 3 的波动
         assertThat(compressed).isNotNull();
         assertThat(compressed.size()).isLessThanOrEqualTo(swings.size());
     }

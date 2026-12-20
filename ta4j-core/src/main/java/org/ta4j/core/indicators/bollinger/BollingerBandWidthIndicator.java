@@ -7,7 +7,7 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Bollinger BandWidth indicator.
+ * 布林带宽度指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:bollinger_band_width">
@@ -20,12 +20,11 @@ public class BollingerBandWidthIndicator extends CachedIndicator<Num> {
     private final BollingerBandsLowerIndicator bbl;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param bbu the upper band Indicator.
-     * @param bbm the middle band Indicator. Typically an {@code SMAIndicator} is
-     *            used.
-     * @param bbl the lower band Indicator.
+     * @param bbu 上带指标。
+     * @param bbm 中间带指标。通常使用 {@code SMAIndicator} 表示。
+     * @param bbl 下带指标。
      */
     public BollingerBandWidthIndicator(BollingerBandsUpperIndicator bbu, BollingerBandsMiddleIndicator bbm,
             BollingerBandsLowerIndicator bbl) {

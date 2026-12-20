@@ -20,21 +20,14 @@ import java.util.function.Predicate;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Base class for swing-point indicators that exposes both swing values and
- * confirmed swing indexes.
+ * 这是一种波段拐点指标的基类，能够同时显示波段值和已确认的波段索引。
  * <p>
- * Subclasses implement the swing-detection logic via
- * {@link #detectLatestSwingIndex(int)}. This base class handles caching of
- * swing indexes, purges indexes that fall out of the series window, and
- * provides access to swing-point values through the {@link Indicator} API.
- * Revisionless series validate consumed retained bar values before cached
- * queries and after scanning without the series read lock. A mismatch clears
- * the tracker and its cached source graph before replay; revision-aware history
- * checks remain constant-time. Queries retry until the history observations
- * agree; continuous mutation can prevent completion. Each revisionless history
- * comparison is linear in retained bars. A detector-backed first or replayed
- * scan may perform one such comparison per scanned index, giving quadratic
- * validation work in addition to the detector algorithm's cost.
+ * 子类通过 {@link #detectLatestSwingIndex(int)}
+ * 实现波段检测逻辑。这个基类负责缓存波段指数，清除不再属于系列窗口的索引，并通过 {@link Indicator} API 提供对波段拐点值的访问。
+ * 无修订的系列在缓存查询前后以及扫描过程中，不会锁定系列数据，从而能够验证已消耗并保留的 K 线值。
+ * 当数据不匹配时，会清除跟踪器及其缓存的源图表，然后进行重新加载；具有修订意识的历史记录检查则保持恒定。
+ * 查询会不断重试，直到历史数据结果一致；持续的突变可能会阻止完成。 每个无修订的历史数据对比在保留的 K 线上呈线性分布。
+ * 基于检测器的首次扫描或重放扫描可以对每个被扫描的索引进行一次此类比较，这除了增加了检测器算法的成本外，还提供了二次方级的验证工作。
  *
  * @since 0.20
  */
@@ -47,21 +40,21 @@ public abstract class AbstractRecentSwingIndicator extends CachedIndicator<Num> 
     private final transient int unstableBars;
 
     /**
-     * Creates a swing indicator that uses only its price source.
+     * 创建了一个仅使用其价格数据源的波段指标。
      *
-     * @param priceIndicator the price indicator used to fetch swing values
-     * @param unstableBars   number of unstable bars
+     * @param priceIndicator 用于获取波段值的价格指标。
+     * @param unstableBars   不稳定 K 线的数量
      */
     protected AbstractRecentSwingIndicator(Indicator<Num> priceIndicator, int unstableBars) {
         this(priceIndicator, unstableBars, NO_ADDITIONAL_SOURCES);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator   the price indicator used to fetch swing values
-     * @param unstableBars     number of unstable bars
-     * @param sourceIndicators additional direct sources used to identify swings
+     * @param priceIndicator   用于获取波段值的价格指标。
+     * @param unstableBars     不稳定 K 线的数量
+     * @param sourceIndicators 用于识别波动的额外直接来源
      */
     protected AbstractRecentSwingIndicator(Indicator<Num> priceIndicator, int unstableBars,
             Indicator<?>... sourceIndicators) {
@@ -77,8 +70,7 @@ public abstract class AbstractRecentSwingIndicator extends CachedIndicator<Num> 
      * {@inheritDoc}
      *
      * <p>
-     * Validates the tracker even on an outer-cache hit and verifies the consumed
-     * history again after fetching the swing value.
+     * 即使在外部缓存命中的情况下，也能验证跟踪器，并在获取波段值后再次验证已使用的历史数据。
      *
      * @since 0.25.1
      */
@@ -129,9 +121,7 @@ public abstract class AbstractRecentSwingIndicator extends CachedIndicator<Num> 
      * {@inheritDoc}
      *
      * <p>
-     * Copies only the requested swings: the bounds are found by binary search, so
-     * the cost depends on the number of returned swings, not on the length of the
-     * history.
+     * 仅复制请求的波动：边界通过二分搜索法确定，因此成本取决于返回的波动数量，而不是历史数据的长度。
      *
      * @since 0.31.2
      */
@@ -147,12 +137,12 @@ public abstract class AbstractRecentSwingIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Whether the current thread holds the swing-point tracker monitor.
+     * 当前线程是否持有 Swing-point 跟踪器。
      *
      * <p>
-     * Package-private for lock-order regression verification.
+     * 用于锁序回归验证的包级私有数据。
      *
-     * @return {@code true} when the tracker monitor is held by the current thread
+     * @return {@code true} 当跟踪器监控由当前线程持有时
      */
     final boolean holdsSwingPointTrackerMonitor() {
         return Thread.holdsLock(swingPoints);
@@ -188,26 +178,20 @@ public abstract class AbstractRecentSwingIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * Returns the most recent confirmed swing point index that can be evaluated
-     * using data up to the given index.
+     * 返回可以使用截至给定索引的数据进行评估的最新确认的波段拐点索引。
      *
-     * @param index the current evaluation index
-     * @return the latest confirmed swing index (monotonic, never exceeding the
-     *         current {@code index}) or {@code -1} if no swing can be confirmed
-     *         yet. Implementations should not move backwards once a swing is
-     *         confirmed for a given window; use {@link #purgeOnNegativeDetection()}
-     *         when a subclass needs to invalidate stale swings.
+     * @param index 当前评估指数
+     * @return 最新的确认波段指数（单调递增，从不超过当前 {@code index}），或者如果尚未确认波段，则使用
+     *         {@code -1}。一旦在给定窗口内确认了波段，实现不应向后移动；当子类需要使旧的波段无效时，使用
+     *         {@link #purgeOnNegativeDetection()}。
      */
     protected abstract int detectLatestSwingIndex(int index);
 
     /**
-     * Whether a negative swing detection ({@code -1}) should clear previously
-     * confirmed swings. Subclasses that invalidate stale swings (for example, when
-     * a plateau grows beyond an equality allowance) can override to return
-     * {@code true}. Default is {@code false}, so negative detections simply skip
-     * adding a swing.
+     * 是否应该清除之前已确认的波动，以进行负向波动检测（{@code -1}）。那些使旧有的波动无效的小类（例如，当平台超过允许范围时）可以覆盖默认设置，返回
+     * {@code true}。默认值为 {@code false}，因此负向检测会直接跳过添加波动的步骤。
      *
-     * @return {@code true} if negative detections should purge recorded swings
+     * @return 如果检测到负数，则应将已记录的波动清除，{@code true} 表示应清除这些波动。
      */
     protected boolean purgeOnNegativeDetection() {
         return false;
@@ -274,8 +258,7 @@ public abstract class AbstractRecentSwingIndicator extends CachedIndicator<Num> 
         }
 
         /**
-         * Swings are appended in scan order and removed only from either end, so both
-         * their swing indexes and their confirmation indexes ascend.
+         * 摆动指标按扫描顺序逐个添加，并且仅从两端移除，因此它们的摆动索引和确认索引都会上升。
          */
         private List<Integer> swingIndexesBetween(int fromIndex, int index) {
             final int end = firstSwingWhere(swing -> swing.confirmationIndex() > index);
@@ -291,8 +274,7 @@ public abstract class AbstractRecentSwingIndicator extends CachedIndicator<Num> 
         }
 
         /**
-         * Position of the first swing that satisfies a condition which, once true,
-         * stays true for all later swings; the size if no swing satisfies it.
+         * 满足某一条件的第一个波段的位置；一旦该条件成立，该条件将在所有后续波段中持续成立；如果没有波段满足该条件，则为其大小。
          */
         private int firstSwingWhere(Predicate<ConfirmedSwing> condition) {
             int low = 0;
@@ -309,8 +291,7 @@ public abstract class AbstractRecentSwingIndicator extends CachedIndicator<Num> 
         }
 
         /**
-         * A scan that read a transient value before history changed is not retried: a
-         * detector that gave up on changing history would only give up again.
+         * 在历史数据发生变化之前读取的临时值不会被重新尝试：一个放弃改变历史的检测器只会再次放弃。
          */
         private boolean retryScan(int attempt) {
             final boolean transientReset;
@@ -326,10 +307,9 @@ public abstract class AbstractRecentSwingIndicator extends CachedIndicator<Num> 
         }
 
         /**
-         * Invalidates the outer cache only after releasing this tracker monitor. Cache
-         * calculations acquire the outer cache lock before querying this tracker.
+         * 仅在释放此跟踪器监视器后，才会使外部缓存无效。在查询此跟踪器之前，缓存计算会获取外部缓存锁。
          *
-         * @param historyReset whether the tracker was reset for changed history
+         * @param historyReset 是否因历史变更而重置跟踪器
          */
         private void invalidateCacheAfterHistoryReset(boolean historyReset) {
             if (historyReset) {
@@ -374,11 +354,8 @@ public abstract class AbstractRecentSwingIndicator extends CachedIndicator<Num> 
             }
             if (series.getBarHistoryRevision() < 0L && observedHistory != null
                     && targetIndex > observedHistory.endIndex()) {
-                // Public price-source readers may have cached new bars before the
-                // tracker observes them. Clear those sources before consuming the
-                // extension, while preserving confirmed swings from the unchanged
-                // prefix. Pin values first so a mutation during invalidation still
-                // causes the normal full reset on the next iteration.
+                // 公共价格源阅读器可能在追踪器观察到这些新 K 线之前就已经缓存了它们。在消耗扩展功能之前，请清除这些源，同时保留来自未更改前缀的确认过期的 K
+                // 线。请先固定值，这样在无效化过程中的任何更改都将在下一次迭代时引起正常的完全重置。
                 observedHistory = series.withReadLock(() -> HistorySnapshot.capture(series, series.getEndIndex()));
                 sourceInvalidationPending = true;
                 return true;
@@ -483,7 +460,7 @@ public abstract class AbstractRecentSwingIndicator extends CachedIndicator<Num> 
     }
 
     /**
-     * A bar-only observation; revision-aware series never allocate value snapshots.
+     * 仅包含 K 线的观察结果；具有修订意识的序列从不分配价值快照。
      */
     private record HistorySnapshot(long revision, int beginIndex, int endIndex, Bar lastBar, List<BarState> bars) {
         private static HistorySnapshot capture(BarSeries series, int targetIndex) {

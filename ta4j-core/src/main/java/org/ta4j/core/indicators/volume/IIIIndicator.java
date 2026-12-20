@@ -12,7 +12,7 @@ import org.ta4j.core.indicators.helpers.VolumeIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Intraday Intensity Index.
+ * 日内强度指数
  *
  * @see <a href=
  *      "https://www.investopedia.com/terms/i/intradayintensityindex.asp">https://www.investopedia.com/terms/i/intradayintensityindex.asp</a>
@@ -25,9 +25,9 @@ public class IIIIndicator extends CachedIndicator<Num> {
     private final VolumeIndicator volumeIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public IIIIndicator(BarSeries series) {
         super(series);

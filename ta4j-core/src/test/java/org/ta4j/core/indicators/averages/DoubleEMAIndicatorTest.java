@@ -61,7 +61,7 @@ public class DoubleEMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>
                 if (index < 6) {
                     assertThat(actual.isNaN()).isTrue();
                 } else {
-                    // EMA values: 15.125 and 14.4375 after seeding both at 13.
+                    // EMA 值：在初始值设为 13 后，分别为 15.125 和 14.4375。
                     TestUtils.assertNumEquals(15.8125, actual);
                 }
             }

@@ -89,8 +89,7 @@ public class KalmanFilterIndicatorTest extends AbstractIndicatorTest<Indicator<N
             double[] noise = { variance, variance, variance, variance };
             assertJosephReference(measurements, noise, noise);
         }
-        // The gain underflows at index 1; its representable posterior must survive
-        // for the later change in measurement noise.
+        // 在索引 1 处的增益会下降；其可表示的后验分布必须能够承受测量噪声的后续变化。
         assertJosephReference(new double[] { 0, 0, 0, 10 }, new double[] { 1e-200, 1e-200, 1e-200, 1e-200 },
                 new double[] { 1e-200, 1e200, 1e-200, 1e-200 });
     }
@@ -139,8 +138,7 @@ public class KalmanFilterIndicatorTest extends AbstractIndicatorTest<Indicator<N
             unbounded.barBuilder().closePrice(index * 10).add();
             Assertions.assertEquals(reference.getValue(index), subject.getValue(index));
         }
-        // Reconstruction deliberately starts at the retained head, with no hidden
-        // covariance serialized from an earlier evaluation.
+        // 重建工作是从保留的头部开始，不会从之前的评估中隐藏地序列化隐藏的协方差。
         KalmanFilterIndicator fresh = new KalmanFilterIndicator(new ClosePriceIndicator(bounded), 1e-20, 1e-20);
         Indicator<?> descriptorCopy = IndicatorSerialization.fromDescriptor(bounded, subject.toDescriptor());
         Indicator<?> jsonCopy = Indicator.fromJson(bounded, subject.toJson());
@@ -181,7 +179,7 @@ public class KalmanFilterIndicatorTest extends AbstractIndicatorTest<Indicator<N
             BigDecimal predicted = covariance.add(q, context);
             BigDecimal gain = predicted.divide(predicted.add(r, context), context);
             estimate = estimate.add(gain.multiply(measurement.subtract(estimate, context), context), context);
-            // Joseph form is independent of the production min/max expression.
+            // Joseph 的构成方式独立于生产的最小/最大表达式。
             BigDecimal gainError = BigDecimal.ONE.subtract(gain, context);
             covariance = gainError.multiply(gainError, context)
                     .multiply(predicted, context)
@@ -192,8 +190,7 @@ public class KalmanFilterIndicatorTest extends AbstractIndicatorTest<Indicator<N
     }
 
     private static BigDecimal referenceValue(Num value) {
-        // Capture the exact binary input for DoubleNum; DecimalNum already owns
-        // the decimal input and its factory conversion. Neither is the oracle.
+        // 捕获 DoubleNum 的确切二进制输入；DecimalNum 已经拥有十进制输入及其工厂转换结果。这两个都不是 oracle。
         return value instanceof DoubleNum ? new BigDecimal(value.doubleValue()) : value.bigDecimalValue();
     }
 
@@ -341,7 +338,7 @@ public class KalmanFilterIndicatorTest extends AbstractIndicatorTest<Indicator<N
             KalmanFilterIndicator subject = new KalmanFilterIndicator(new ClosePriceIndicator(series), processNoise,
                     measurementNoise);
 
-            // A cold tail read must also initialize from the first usable observation.
+            // 冷尾读取也必须从第一个可用的观测值开始初始化。
             subject.getValue(series.getEndIndex());
             Assertions.assertTrue(subject.getValue(0).isNaN());
             Assertions.assertTrue(subject.getValue(1).isNaN());
@@ -449,7 +446,7 @@ public class KalmanFilterIndicatorTest extends AbstractIndicatorTest<Indicator<N
         Assertions.assertEquals(NaN.NaN, kalmanFilterIndicator.getValue(2));
         Assertions.assertEquals(numOf(50), kalmanFilterIndicator.getValue(3));
 
-        // An unavailable prefix must not alter the valid suffix's initialization.
+        // 不可用的前缀不得改变有效后缀的初始化。
         BarSeries comparisonSeries = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(50, 60, 70, 80, 90, 90, 90)
                 .build();

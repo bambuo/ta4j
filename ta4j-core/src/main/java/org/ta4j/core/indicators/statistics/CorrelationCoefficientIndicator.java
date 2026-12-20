@@ -12,7 +12,7 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Correlation coefficient indicator.
+ * 相关系数指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:correlation_coeffici">
@@ -29,23 +29,23 @@ public class CorrelationCoefficientIndicator extends CachedIndicator<Num> {
     private final transient CovarianceIndicator covariance;
 
     /**
-     * Constructor using {@link SampleType#POPULATION} for backward compatibility.
+     * 构造方法使用 {@link SampleType#POPULATION} 以实现向后兼容性。
      *
-     * @param indicator1 the first indicator
-     * @param indicator2 the second indicator
-     * @param barCount   the time frame
+     * @param indicator1 第一个指标
+     * @param indicator2 第二个指标
+     * @param barCount   计算周期
      */
     public CorrelationCoefficientIndicator(Indicator<Num> indicator1, Indicator<Num> indicator2, int barCount) {
         this(indicator1, indicator2, barCount, SampleType.POPULATION);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator1 the first indicator
-     * @param indicator2 the second indicator
-     * @param barCount   the time frame
-     * @param sampleType sample/population variance selection
+     * @param indicator1 第一个指标
+     * @param indicator2 第二个指标
+     * @param barCount   计算周期
+     * @param sampleType 样本/总体方差选择
      * @since 0.22.4
      */
     public CorrelationCoefficientIndicator(Indicator<Num> indicator1, Indicator<Num> indicator2, int barCount,
@@ -63,12 +63,12 @@ public class CorrelationCoefficientIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates an indicator using sample variance/covariance normalization.
+     * 使用样本方差/协方差归一化创建一个指标。
      *
-     * @param indicator1 the first indicator
-     * @param indicator2 the second indicator
-     * @param barCount   the time frame
-     * @return a sample correlation coefficient indicator
+     * @param indicator1 第一个指标
+     * @param indicator2 第二个指标
+     * @param barCount   计算周期
+     * @return 一个样本相关系数指标
      * @since 0.22.4
      */
     public static CorrelationCoefficientIndicator ofSample(Indicator<Num> indicator1, Indicator<Num> indicator2,
@@ -77,12 +77,12 @@ public class CorrelationCoefficientIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates an indicator using population variance/covariance normalization.
+     * 通过总体方差/协方差归一化来创建指标。
      *
-     * @param indicator1 the first indicator
-     * @param indicator2 the second indicator
-     * @param barCount   the time frame
-     * @return a population correlation coefficient indicator
+     * @param indicator1 第一个指标
+     * @param indicator2 第二个指标
+     * @param barCount   计算周期
+     * @return 用于两个窗口的群体相关系数指标
      * @since 0.22.4
      */
     public static CorrelationCoefficientIndicator ofPopulation(Indicator<Num> indicator1, Indicator<Num> indicator2,
@@ -111,7 +111,7 @@ public class CorrelationCoefficientIndicator extends CachedIndicator<Num> {
 
     private static Num denominator(Num var1, Num var2) {
         Num product = var1.multipliedBy(var2);
-        // Subnormal doubles keep too few bits for an accurate root.
+        // 次正规双倍数由于保留的位太少，无法得到精确的根值。
         if (Num.isFinite(product)
                 && (!(product instanceof DoubleNum) || Math.abs(product.doubleValue()) >= Double.MIN_NORMAL)) {
             return product.sqrt();

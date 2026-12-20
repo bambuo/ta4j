@@ -18,18 +18,15 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Immutable, content-addressed loader for the CF-525 Elliott hypothesis study
- * protocol.
+ * 适用于 CF-525 Elliott 假设研究协议的不可变、内容定位的加载器。
  *
  * <p>
- * The protocol JSON and all referenced dataset resources are loaded from the
- * classpath. Dataset hashes are checked before this object is returned, so a
- * protocol cannot be used with silently changed input data.
+ * 协议 JSON 及所有引用的数据集资源已从类路径中加载。在返回此对象之前会检查数据集的哈希值，因此协议无法用于输入数据已发生变化的场景。
  * </p>
  */
 final class ElliottStudyProtocol {
 
-    /** Classpath location of the frozen protocol document. */
+    /** 冻结协议文档的 Classpath 位置。 */
     static final String RESOURCE = "/org/ta4j/core/analysis/elliott/cf525-study-protocol-v1.json";
 
     private static final Gson GSON = new Gson();
@@ -89,11 +86,10 @@ final class ElliottStudyProtocol {
     }
 
     /**
-     * Loads and verifies the frozen protocol and every dataset referenced by it.
+     * 加载并验证冻结的协议以及其中引用的所有数据集。
      *
-     * @return the verified protocol
-     * @throws IllegalStateException if the protocol, a referenced resource, or a
-     *                               checksum is invalid
+     * @return 已验证的协议
+     * @throws IllegalStateException 如果协议、引用资源或校验和无效
      */
     public static ElliottStudyProtocol load() {
         byte[] protocolBytes;
@@ -126,108 +122,106 @@ final class ElliottStudyProtocol {
         }
     }
 
-    /** @return the JSON schema version */
+    /** @return JSON 模式版本 */
     public int schemaVersion() {
         return schemaVersion;
     }
 
-    /** @return stable protocol identifier */
+    /** @return 稳定协议标识符 */
     public String protocolId() {
         return protocolId;
     }
 
-    /** @return protocol semantic version */
+    /** @return 协议语义版本 */
     public String version() {
         return version;
     }
 
-    /** @return date on which the protocol was frozen */
+    /** @return 协议冻结的日期 */
     public LocalDate frozenAt() {
         return frozenAt;
     }
 
-    /** @return whether this protocol is retrospective and exploratory */
+    /** @return 该协议是否具有回顾性和探索性 */
     String studyDesign() {
         return studyDesign;
     }
 
     /**
-     * Returns the SHA-256 fingerprint of the exact protocol resource bytes.
+     * 返回精确协议资源字节的 SHA-256 指纹。
      *
-     * @return lowercase hexadecimal SHA-256 digest
+     * @return 小写十六进制 SHA-256 摘要
      */
     public String fingerprintSha256() {
         return fingerprintSha256;
     }
 
-    /** @return H1 followed by H2 */
+    /** @return H1 后接 H2 */
     public List<Hypothesis> hypotheses() {
         return hypotheses;
     }
 
-    /** @return the H1 hypothesis */
+    /** @return H1 假设 */
     public Hypothesis h1() {
         return hypotheses.get(0);
     }
 
-    /** @return the H2 hypothesis */
+    /** @return H2 假设 */
     public Hypothesis h2() {
         return hypotheses.get(1);
     }
 
-    /** @return verified dataset specifications */
+    /** @return 已验证的数据集规范 */
     public List<DatasetSpec> datasets() {
         return datasets;
     }
 
-    /** @return calibration, validation, and holdout bounds */
+    /** @return 校准、验证和保留样本边界 */
     public Partitions partitions() {
         return partitions;
     }
 
     /**
-     * Returns whether calibration-dependent work is permitted on a date. The
-     * explicit forbidden start is authoritative even when a date falls in a later
-     * partition.
+     * 返回在某一日期是否允许进行与校准相关的工作。即使日期落在较晚的分区中，明确的禁止开始时间仍然具有权威性。
      *
-     * @param date date to check
-     * @return {@code true} only before the forbidden calibration start
+     * @param date 检查日期
+     * @return {@code true} 仅在禁止校准开始之前出现
      */
     public boolean isCalibrationAllowed(LocalDate date) {
         return partitions.isCalibrationAllowed(date);
     }
 
-    /** @return detector configurations in protocol order */
+    /** @return 按协议顺序排列的检测器配置 */
     public List<DetectorConfiguration> detectorConfigurations() {
         return detectorConfigurations;
     }
 
-    /** @return stationary-block-bootstrap null ensemble specification */
+    /** @return 固定块-引导零整体规范 */
     public NullSpec nullEnsemble() {
         return nullEnsemble;
     }
 
-    /** @return competing grammar identifiers in protocol order */
+    /** @return 按照协议顺序排列的竞争性语法标识符 */
     public List<String> competingGrammars() {
         return competingGrammars;
     }
 
-    /** @return metric identifiers in protocol order */
+    /** @return 按协议顺序的度量标识符 */
     public List<String> metrics() {
         return metrics;
     }
 
-    /** @return ablation labels in protocol order */
+    /** @return 按协议顺序排列的消融标签 */
     public List<String> ablationSet() {
         return ablationSet;
     }
 
-    /** @return frozen wave-5 divergence momentum indicator specification */
+    /** @return 冻结波-5 divergence 动量指标规范 */
     public MomentumSpec momentumIndicator() {
         return momentumIndicator;
     }
 
-    /** @return stable name of the primary detector configuration */
+    /** @return 主检测器配置的稳定名称 */
     public String primaryDetector() {
         return primaryDetector;
     }
@@ -381,7 +375,7 @@ final class ElliottStudyProtocol {
         }
     }
 
-    /** Immutable hypothesis entry. */
+    /** 不可改变的假设条目。 */
     record Hypothesis(String id, String statement, String grammar) {
         Hypothesis {
             id = requireText(id, "hypothesis.id");
@@ -390,7 +384,7 @@ final class ElliottStudyProtocol {
         }
     }
 
-    /** Immutable dataset entry whose bytes are verified by {@link #load()}. */
+    /** 由 {@link #load()} 验证的不可变数据集条目。 */
     record DatasetSpec(String id, String resource, String role, String asset, String barSize, String sha256) {
         DatasetSpec {
             id = requireText(id, "dataset.id");
@@ -402,7 +396,7 @@ final class ElliottStudyProtocol {
         }
     }
 
-    /** Immutable inclusive calendar partition bounds. */
+    /** 不可更改的包容性日历分区边界。 */
     record Partitions(LocalDate calibrationStart, LocalDate calibrationEnd, LocalDate validationStart,
             LocalDate validationEnd, LocalDate holdoutStart, LocalDate holdoutEnd,
             LocalDate forbiddenCalibrationStart) {
@@ -426,11 +420,10 @@ final class ElliottStudyProtocol {
         }
 
         /**
-         * Returns whether calibration is permitted for a date under the protocol's
-         * embargo.
+         * 返回的信息表明，在协议禁售期内，是否允许对特定日期进行校准。
          *
-         * @param date date to check
-         * @return false on or after {@code forbiddenCalibrationStart}
+         * @param date 检查日期
+         * @return 在 {@code forbiddenCalibrationStart} 或之后为 false
          */
         public boolean isCalibrationAllowed(LocalDate date) {
             Objects.requireNonNull(date, "date");
@@ -438,7 +431,7 @@ final class ElliottStudyProtocol {
         }
     }
 
-    /** Immutable detector factory configuration. */
+    /** 不可更改的探测器工厂配置。 */
     record DetectorConfiguration(String name, String factory, List<Integer> params) {
         DetectorConfiguration {
             name = requireText(name, "detectorConfiguration.name");
@@ -448,9 +441,7 @@ final class ElliottStudyProtocol {
     }
 
     /**
-     * Frozen wave-5 divergence momentum indicator. The preregistered definition
-     * participates in the protocol fingerprint, so two executions cannot silently
-     * use different momentum readings while claiming the same protocol.
+     * 冻结波-5 divergence 动量指标。预注册的定义参与了协议指纹识别，因此两次执行操作可能会同时使用不同的动量读数，而声称属于同一协议。
      *
      * @since 0.25.1
      */
@@ -467,7 +458,7 @@ final class ElliottStudyProtocol {
         }
     }
 
-    /** Immutable stationary-block-bootstrap specification. */
+    /** 不可变静态块-引导规范。 */
     record NullSpec(String type, List<Integer> blockLengths, int ensembleSize, long seed) {
         NullSpec {
             type = requireText(type, "nullEnsemble.type");
@@ -484,10 +475,10 @@ final class ElliottStudyProtocol {
         }
 
         /**
-         * Derives a deterministic, index-specific seed for one null ensemble member.
+         * 为某个空集合成员生成一个确定性的、与索引相关的种子。
          *
-         * @param ensembleIndex zero-based ensemble member index
-         * @return deterministic derived seed
+         * @param ensembleIndex 基于零点的集成成员索引
+         * @return 确定性派生种子
          */
         public long seedFor(int ensembleIndex) {
             if (ensembleIndex < 0) {

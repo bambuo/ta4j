@@ -38,7 +38,7 @@ public class HMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
 
     @Test
     public void hmaUsingBarCount9UsingClosePrice() {
-        // Example from
+        // 示例来源
         // http://traders.com/Documentation/FEEDbk_docs/2010/12/TradingIndexesWithHullMA.xls
         var hma = new HMAIndicator(new ClosePriceIndicator(data), 9);
         assertNumEquals(86.3204, hma.getValue(10));

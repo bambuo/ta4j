@@ -16,7 +16,7 @@ import org.ta4j.core.indicators.forecast.state.ReturnForecastStateIndicator;
 import org.ta4j.core.indicators.forecast.state.ReturnMomentState;
 
 /**
- * Monte Carlo cumulative log-return forecast indicator.
+ * 蒙特卡洛累积对数收益率预测指标。
  *
  * @since 0.22.9
  */
@@ -26,9 +26,9 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
     private final MonteCarloSimulation simulation;
 
     /**
-     * Creates a one-bar projection with default settings.
+     * 以默认设置创建一个单 K 线。
      *
-     * @param stateIndicator log-return moment state source
+     * @param stateIndicator 对数收益率统计矩的状态源
      * @since 0.22.9
      */
     public MonteCarloReturnProjectionIndicator(
@@ -37,10 +37,10 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
     }
 
     /**
-     * Creates a projection with default settings for the requested horizon.
+     * 为所要求的期限创建具有默认设置的预测。
      *
-     * @param stateIndicator log-return moment state source
-     * @param horizon        positive forecast horizon in bars
+     * @param stateIndicator 对数收益率统计矩的状态源
+     * @param horizon        在 K 线中的正面预测范围
      * @since 0.22.9
      */
     public MonteCarloReturnProjectionIndicator(ReturnForecastStateIndicator<? extends ReturnMomentState> stateIndicator,
@@ -55,10 +55,10 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
     }
 
     /**
-     * Returns an advanced-settings builder.
+     * 返回一个高级设置构建器。
      *
-     * @param stateIndicator return-moment state source
-     * @return Monte Carlo builder
+     * @param stateIndicator 返回-时刻状态源
+     * @return 蒙特卡洛构建器
      * @since 0.23.1
      */
     public static Builder builder(ReturnForecastStateIndicator<? extends ReturnMomentState> stateIndicator) {
@@ -97,9 +97,7 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
      * {@inheritDoc}
      *
      * <p>
-     * Online change-point states restart their estimation after a head advance, so
-     * every cached forecast must be discarded and recomputed from the restarted
-     * posterior.
+     * 在线变点状态在窗口起点前移后重新开始他们的估计，因此所有缓存的预测都必须被丢弃，并从重新启动的后验中重新计算。
      *
      * @since 0.24.2
      */
@@ -129,41 +127,39 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
     }
 
     /**
-     * Shock source for simulated paths.
+     * 模拟路径的震源。
      *
      * @since 0.22.9
      */
     public enum ShockModel {
-        /** Sample raw historical returns. */
+        /** 采样原始历史收益率数据。 */
         HISTORICAL_BOOTSTRAP,
-        /** Sample standardized empirical residuals. */
+        /** 样本标准化后的经验残差。 */
         STANDARDIZED_EMPIRICAL,
         /**
-         * Sample standardized empirical residuals with additive Gaussian kernel
-         * smoothing (Silverman reference bandwidth), extending sample support beyond
-         * the observed residual extremes.
+         * 使用加性高斯核平滑技术（参考 Silverman 带宽）对样本标准化经验残差进行平滑处理，使样本支持范围超出观测到的残差极端值。
          *
          * @since 0.24.2
          */
         SMOOTHED_EMPIRICAL,
-        /** Sample standard normal shocks. */
+        /** 采样标准正态冲击值。 */
         NORMAL
     }
 
     /**
-     * Volatility behavior inside simulated paths.
+     * 模拟路径中的波动率行为。
      *
      * @since 0.22.9
      */
     public enum VolatilityUpdateMode {
-        /** Keep volatility fixed. */
+        /** 保持波动率固定。 */
         CONSTANT,
-        /** Update variance by EWMA after each simulated step. */
+        /** 在每次模拟步骤后，使用 EWMA 方法更新方差。 */
         EWMA
     }
 
     /**
-     * Builder for advanced Monte Carlo settings.
+     * 用于高级蒙特卡洛设置的构建器
      *
      * @since 0.22.9
      */
@@ -185,10 +181,10 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
         }
 
         /**
-         * Sets the positive forecast horizon in bars.
+         * 在 K 线中设置正向预测范围。
          *
-         * @param value horizon in bars, at most 10,000
-         * @return this builder
+         * @param value K 线中的范围，最多为 10,000
+         * @return 当前构建器
          * @since 0.22.9
          */
         public Builder horizon(int value) {
@@ -197,11 +193,10 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
         }
 
         /**
-         * Sets the positive number of simulated terminal paths.
+         * 设置模拟的终端路径的正数数量。
          *
-         * @param value number of paths, at most 1,000,000 and at most 1,000,000,000
-         *              path steps (horizon times paths)
-         * @return this builder
+         * @param value 路径数量，最多为 1,000,000，且路径步骤数（时间跨度乘以路径数）最多为 1,000,000,000
+         * @return 当前构建器
          * @since 0.22.9
          */
         public Builder iterationCount(int value) {
@@ -210,10 +205,10 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
         }
 
         /**
-         * Sets the positive historical-return lookback.
+         * 设置历史收益率的回溯期，必须为正数。
          *
-         * @param value lookback in bars
-         * @return this builder
+         * @param value K 线中的回溯时间
+         * @return 当前构建器
          * @since 0.22.9
          */
         public Builder lookbackBarCount(int value) {
@@ -222,10 +217,10 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
         }
 
         /**
-         * Sets the deterministic base seed.
+         * 设置确定性的基础种子。
          *
-         * @param value base seed
-         * @return this builder
+         * @param value 基础随机种子
+         * @return 当前构建器
          * @since 0.22.9
          */
         public Builder seed(long value) {
@@ -234,10 +229,10 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
         }
 
         /**
-         * Sets the simulated shock source.
+         * 设置模拟的冲击源。
          *
-         * @param value shock model
-         * @return this builder
+         * @param value 冲击模型
+         * @return 当前构建器
          * @since 0.22.9
          */
         public Builder shockModel(ShockModel value) {
@@ -246,10 +241,10 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
         }
 
         /**
-         * Sets within-path volatility behavior.
+         * 设定在路径中的波动率行为。
          *
-         * @param value volatility update mode
-         * @return this builder
+         * @param value 波动率更新模式
+         * @return 当前构建器
          * @since 0.22.9
          */
         public Builder volatilityUpdateMode(VolatilityUpdateMode value) {
@@ -258,10 +253,10 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
         }
 
         /**
-         * Sets the EWMA decay used by within-path volatility updates.
+         * 设置用于路径内波动率更新的 EWMA 衰减。
          *
-         * @param value decay factor in {@code (0, 1)}
-         * @return this builder
+         * @param value {@code (0, 1)} 中的衰减因子
+         * @return 当前构建器
          * @since 0.22.9
          */
         public Builder volatilityDecayFactor(double value) {
@@ -270,10 +265,10 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
         }
 
         /**
-         * Sets the quantile probabilities summarized from terminal paths.
+         * 设置从终端路径中总结出的分位数概率。
          *
-         * @param probabilities probabilities in {@code [0, 1]}
-         * @return this builder
+         * @param probabilities {@code [0, 1]} 中的概率
+         * @return 当前构建器
          * @since 0.22.9
          */
         public Builder quantiles(double... probabilities) {
@@ -287,11 +282,10 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
         }
 
         /**
-         * Overrides the Monte Carlo technique with a custom implementation, replacing
-         * the configured shock model, volatility update mode, and decay factor.
+         * 用自定义实现替代了蒙特卡洛技术，替换了配置的冲击模型、波动率更新模式和衰减因子。
          *
-         * @param value technique generating terminal samples
-         * @return this builder
+         * @param value 技术生成终端样本
+         * @return 当前构建器
          * @since 0.24.2
          */
         public Builder monteCarloMethod(MonteCarloMethod value) {
@@ -300,9 +294,9 @@ public final class MonteCarloReturnProjectionIndicator extends CachedIndicator<F
         }
 
         /**
-         * Builds the validated projection indicator.
+         * 构建经过验证的预测指标。
          *
-         * @return configured projection
+         * @return 配置好的预测
          * @since 0.22.9
          */
         public MonteCarloReturnProjectionIndicator build() {

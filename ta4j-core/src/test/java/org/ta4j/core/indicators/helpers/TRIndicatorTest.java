@@ -138,14 +138,11 @@ public class TRIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num> 
 
     @Test
     public void firstRetainedValueRecomputedAfterHeadAdvance() {
-        // The true range at the first retained index was computed using the
-        // previous close before the head advanced; that close is gone after
-        // the advance, so the value must be recomputed as high - low only
-        // and match a fresh indicator.
-        // Flat open/close candles with a three-unit lower wick: each true
-        // range is the 10-unit close jump rather than the 3-unit high-low, so
-        // after the head advance the first retained true range must become
-        // high-low = 3 instead of the stale 10.
+        // 第一个保留索引处的真实距离是通过以下方法计算得出的：
+        // 在上涨之前，先查看之前的收盘价；上涨之后，该收盘价已经消失，因此必须重新计算价格，使其只显示高点和低点，并与新的指标相匹配。
+        // 具有三个单位低 K 线的平开/收市形态：每个真实区间是指 10 单位的收市涨幅，而不是 3
+        // 单位的高位与低位的差距，因此在窗口起点前移后，第一个保留的真实区间必须变为
+        // 高差=3，而不是之前的 10。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         series.barBuilder().openPrice(0).closePrice(0).highPrice(0).lowPrice(-3).add();
         series.barBuilder().openPrice(10).closePrice(10).highPrice(10).lowPrice(7).add();

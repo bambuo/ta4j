@@ -2,11 +2,10 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Bar builder factories and bar-shape construction utilities.
+ * K 线构建工具和 K 线形状构建工具。
  *
  * <p>
- * Use this package when configuring series aggregation behavior (time bars, and
- * other factory-driven bar construction patterns).
+ * 在配置序列聚合行为时（如时间 K 线，以及其他由工厂驱动的 K 线构造模式）使用此包。
  * </p>
  */
 package org.ta4j.core.bars;

@@ -16,14 +16,13 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Defines a weighted set of confidence factors.
+ * 定义了一组加权置信度因素。
  *
  * <p>
- * Use this record to assemble custom scoring profiles by combining
- * {@link ConfidenceFactor} instances with explicit weights. Profiles are
- * consumed by {@link ConfidenceModel} implementations.
+ * 使用此记录通过结合 {@link ConfidenceFactor} 实例和明确的权重来构建自定义评分配置文件。这些配置文件被
+ * {@link ConfidenceModel} 实现所使用。
  *
- * @param factors weighted factor list
+ * @param factors 加权因子列表
  * @since 0.22.2
  */
 public record ConfidenceProfile(List<WeightedFactor> factors) {
@@ -33,10 +32,10 @@ public record ConfidenceProfile(List<WeightedFactor> factors) {
     }
 
     /**
-     * Scores all factors for the given context.
+     * 为给定上下文计算所有因素的值。
      *
-     * @param context confidence context
-     * @return aggregated confidence breakdown
+     * @param context 置信度上下文
+     * @return 聚合的置信度分解
      * @since 0.22.2
      */
     public ElliottConfidenceBreakdown score(final ElliottConfidenceContext context) {
@@ -57,7 +56,7 @@ public record ConfidenceProfile(List<WeightedFactor> factors) {
         ConfidenceFactorResult topContributor = null;
         Num topContribution = null;
 
-        // Accumulates weighted factor contributions to overall score
+        // 累计加权因子对总评分的贡献
         for (final WeightedFactor factor : factors) {
             WeightedValue<ConfidenceFactor> weightedFactor = factor.asWeightedValue(numFactory);
             ConfidenceFactorResult rawResult = weightedFactor.value().score(context);
@@ -121,10 +120,10 @@ public record ConfidenceProfile(List<WeightedFactor> factors) {
     }
 
     /**
-     * Weighted factor entry.
+     * 加权因子开仓。
      *
-     * @param factor confidence factor
-     * @param weight weight applied to factor score
+     * @param factor 置信度因素
+     * @param weight 应用于因素得分的权重
      * @since 0.22.2
      */
     public record WeightedFactor(ConfidenceFactor factor, Num weight) {
@@ -137,10 +136,10 @@ public record ConfidenceProfile(List<WeightedFactor> factors) {
         }
 
         /**
-         * Creates a weighted factor from a primitive weight.
+         * 从原始权重中创建一个加权因子。
          *
-         * @param factor confidence factor
-         * @param weight non-negative finite weight
+         * @param factor 置信度因素
+         * @param weight 非负有限权重
          * @since 0.22.4
          */
         public WeightedFactor(ConfidenceFactor factor, double weight) {

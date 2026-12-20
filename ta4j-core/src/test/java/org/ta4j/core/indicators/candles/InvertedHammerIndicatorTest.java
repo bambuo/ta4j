@@ -31,10 +31,10 @@ public class InvertedHammerIndicatorTest extends AbstractIndicatorTest<Indicator
 
     @Test
     public void detectsInvertedHammerWithDefaults() {
-        // Baseline of five body-10/range-10 candles yields a body threshold of
-        // 0.5 * 10 = 5, a shadow threshold of 2.0 * 10 = 20, and a range threshold
-        // of 0.1 * 10 = 1. Body 1, upper shadow 21, lower shadow 0, and an open
-        // strictly below the prior close 10: inverted hammer.
+        // 五个实体 K 线，每根 K 线的 10/范围部分各为 10，这样形成的实体阈值就是
+        // 0.5 * 10 = 5，一个阴影阈值等于 2.0 * 10 = 20，以及一个范围阈值
+        // 0.1 * 10 = 1 体 1，上影 21，下影 0，开盘价
+        // 严格低于前一交易日的收盘价 10: 倒锤形态。
         BarSeries series = invertedHammerSeries(5, 1.0, 21, 0, 9.9);
         InvertedHammerIndicator indicator = new InvertedHammerIndicator(series);
 
@@ -71,14 +71,13 @@ public class InvertedHammerIndicatorTest extends AbstractIndicatorTest<Indicator
 
     @Test
     public void signedZeroOpenAgainstZeroPriorCloseIsNotAGapDown() {
-        // DoubleNum orders -0.0 below 0.0, so a pattern open of -0.0 against a
-        // prior close of +0.0 would misread as a gap down; equal zero prices
-        // must not qualify.
+        // DoubleNum 订单的成交价格为-0.0，低于 0.0，因此开盘价为-0.0，针对的是
+        // 先关闭+0.0 会被误读为下跌的缺口；价格必须保持相等，不能有任何差异。
         BarSeries equalZeros = zeroCloseBaseline();
         equalZeros.barBuilder().openPrice(-0.0).closePrice(1.0).highPrice(22.0).lowPrice(-0.0).add();
         assertFalse(new InvertedHammerIndicator(equalZeros).getValue(5));
 
-        // Control: a genuinely lower open is the required gap down.
+        // 控制：真正的低开是需要的向下突破。
         BarSeries genuineGap = zeroCloseBaseline();
         genuineGap.barBuilder().openPrice(-0.5).closePrice(1.0).highPrice(22.0).lowPrice(-0.5).add();
         assertTrue(new InvertedHammerIndicator(genuineGap).getValue(5));
@@ -121,8 +120,7 @@ public class InvertedHammerIndicatorTest extends AbstractIndicatorTest<Indicator
     @Test
 
     public void contextBeforeBaselineWindowDoesNotChangeResult() {
-        // Pattern candle at index 6 with period 3: the baseline window is [3, 5],
-        // so bars before index 3 must not influence the result.
+        // 在索引 6 出现的 3 周期 K 线形态中，基期窗口为[3, 5]，因此索引 3 之前的 K 线不应影响结果。
         BarSeries control = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 3; i++) {
             addBar(control, 10, 0, 0);
@@ -178,10 +176,8 @@ public class InvertedHammerIndicatorTest extends AbstractIndicatorTest<Indicator
     }
 
     /**
-     * Builds {@code period} body-10/range-10 baseline candles (prior close 10)
-     * followed by one pattern candle with the given body, upper shadow, lower
-     * shadow, and open price (the pattern candle is bullish: close equals open plus
-     * the body).
+     * 构建 {@code period} 实体长度和振幅均为 10 的基线 K 线（之前收盘价为
+     * 10），随后出现一个具有给定实体、上影线、下影线以及开盘价的模式 K 线（该模式 K 线为看涨形态：收盘价等于开盘价加上实体）。
      */
     private BarSeries invertedHammerSeries(int period, double body, double upperShadow, double lowerShadow,
             double open) {
@@ -213,7 +209,7 @@ public class InvertedHammerIndicatorTest extends AbstractIndicatorTest<Indicator
     }
 
     /**
-     * Builds five body-10/range-10 baseline candles closing at +0.0.
+     * 构建五根阳线，每根阳线的长度分别为 10/范围 10，收盘价为+0.0。
      */
     private BarSeries zeroCloseBaseline() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();

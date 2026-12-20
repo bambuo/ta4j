@@ -11,11 +11,11 @@ import org.ta4j.core.indicators.averages.SMAIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Sigma-Indicator (also called, "z-score" or "standard score").
+ * Sigma-指标（也称为“z 分数”或“标准分数”）。
  *
  * @see <a href=
  *      "http://www.statisticshowto.com/probability-and-statistics/z-score/">
- *      Statistics How To: Z-Score</a>
+ *      Statistics How To：标准分数</a>
  */
 public class SigmaIndicator extends CachedIndicator<Num> {
 
@@ -26,21 +26,21 @@ public class SigmaIndicator extends CachedIndicator<Num> {
     private final StandardDeviationIndicator sd;
 
     /**
-     * Constructor using {@link SampleType#POPULATION} for backward compatibility.
+     * 构造方法使用 {@link SampleType#POPULATION} 以实现向后兼容性。
      *
-     * @param ref      the indicator
-     * @param barCount the time frame
+     * @param ref      指标
+     * @param barCount 计算周期
      */
     public SigmaIndicator(Indicator<Num> ref, int barCount) {
         this(ref, barCount, SampleType.POPULATION);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param ref        the indicator
-     * @param barCount   the time frame
-     * @param sampleType sample/population variance selection
+     * @param ref        指标
+     * @param barCount   计算周期
+     * @param sampleType 样本/总体方差选择
      * @since 0.22.4
      */
     public SigmaIndicator(Indicator<Num> ref, int barCount, SampleType sampleType) {
@@ -54,11 +54,11 @@ public class SigmaIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a sigma indicator using sample standard deviation.
+     * 使用样本标准差创建 sigma 指标。
      *
-     * @param ref      the indicator
-     * @param barCount the time frame
-     * @return a sample sigma indicator
+     * @param ref      指标
+     * @param barCount 计算周期
+     * @return 一个样本 sigma 指标
      * @since 0.22.4
      */
     public static SigmaIndicator ofSample(Indicator<Num> ref, int barCount) {
@@ -66,11 +66,11 @@ public class SigmaIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a sigma indicator using population standard deviation.
+     * 使用总体标准差创建西格玛指标。
      *
-     * @param ref      the indicator
-     * @param barCount the time frame
-     * @return a population sigma indicator
+     * @param ref      指标
+     * @param barCount 计算周期
+     * @return 总体标准差指标
      * @since 0.22.4
      */
     public static SigmaIndicator ofPopulation(Indicator<Num> ref, int barCount) {
@@ -79,7 +79,7 @@ public class SigmaIndicator extends CachedIndicator<Num> {
 
     @Override
     protected Num calculate(int index) {
-        // z-score = (ref - mean) / sd
+        // z 分数 = (参考值 - 平均值) / 标准差
         return (ref.getValue(index).minus(mean.getValue(index))).dividedBy(sd.getValue(index));
     }
 

@@ -73,28 +73,20 @@ import com.google.gson.JsonSerializer;
 import ta4jexamples.analysis.elliottwave.support.OssifiedElliottWaveSeriesLoader;
 
 /**
- * Replays the locked Elliott walk-forward baseline around curated BTC anchor
- * windows and emits a deterministic JSON report bundle.
+ * 在选定的 BTC 锚点窗口期间，重新播放已锁定的 Elliott 滚动前推基线，并输出一个确定的 JSON 报告包。
  *
  * <p>
- * The harness keeps the existing core walk-forward engine intact. It reuses the
- * baseline config and calibration metrics already shipped in {@code ta4j-core},
- * then layers anchor-window scoring on top of the captured
- * {@link WalkForwardRunResult} snapshots so BTC tops and bottoms can be judged
- * without introducing a parallel evaluation framework.
+ * 该框架保留了现有的核心滚动前推引擎。它重用在 {@code ta4j-core} 中已提供的基线配置和校准指标，然后在捕获的
+ * {@link WalkForwardRunResult} 快照上叠加锚点窗口评分，这样就能在不引入并行评估框架的情况下判断 BTC 的上下限。
  *
  * <p>
- * Running the example prints a single JSON payload prefixed with
- * {@value #RESULT_PREFIX}. The report includes the BTC anchor registry version,
- * challenger comparisons versus the locked baseline, promotion-gate outcomes,
- * and portability sanity checks on any ossified non-BTC resources that are
- * already large enough for the fixed walk-forward geometry.
+ * 运行该示例会输出一个以 {@value #RESULT_PREFIX} 开头的 JSON 负载。报告中包含了 BTC
+ * 锚点注册版本、与挑战者之间的比较、与锁定基线的对比、推广门的结果，以及对于那些已经足够大的、非 BTC
+ * 资源进行的可移植性检查，这些资源在固定的滚动前推几何结构中得到了处理。
  *
  * <p>
- * <strong>Warning:</strong> complete calibration runs can run for 8+ hours.
- * This class is a dedicated CLI/job entrypoint rather than a unit-test helper;
- * only run it when you really, really want the long-form BTC anchor calibration
- * artifacts and are prepared to wait for them.
+ * <strong>警告：</strong>完全校准过程可能需要 8 小时以上的时间。 此类是一个专用的 CLI/作业入口点，而非单元测试辅助工具；
+ * 只有当你非常需要这种长格式的 BTC 锚点校准结果，并且愿意等待它们时，才运行此程序。
  *
  * @since 0.22.4
  */
@@ -136,15 +128,14 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Runs the BTC anchor-calibration job.
+     * 运行 BTC 锚点校准作业。
      *
      * <p>
-     * <strong>Warning:</strong> this CLI can run for 8+ hours, especially with
-     * {@code --exhaustive}. Use it only when intentionally producing the offline
-     * anchor-calibration artifact bundle.
+     * <strong>警告：</strong>此 CLI 可以运行 8 小时以上，尤其是在使用 {@code --exhaustive}
+     * 的情况下。仅应在有意生成离线锚点校准文件包时使用该工具。
      *
-     * @param args optional calibration depth, one of no args, {@code --routine},
-     *             {@code --targeted}, or {@code --exhaustive}
+     * @param args 可选的校准深度，可以是 no args、{@code --routine}、{@code --targeted} 或
+     *             {@code --exhaustive} 之一
      */
     public static void main(String[] args) {
         Instant startedAt = Instant.now();
@@ -1183,7 +1174,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Versioned BTC anchor registry.
+     * 版本化的 BTC 锚点注册表。
      */
     record AnchorRegistry(String version, String datasetResource, String provenance, List<Anchor> anchors) {
 
@@ -1196,7 +1187,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * One curated BTC anchor window with provenance and tolerance bounds.
+     * 一个经过筛选的 BTC 锚定窗口，具有明确的来源和容忍度限制。
      */
     record Anchor(String id, AnchorType type, Instant at, Duration toleranceBefore, Duration toleranceAfter,
             Set<ElliottPhase> expectedPhases, ElliottWaveAnchorRegistry.AnchorPartition partition, String provenance) {
@@ -1222,7 +1213,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Incremental artifact sink for long-running calibration runs.
+     * 针对长时间运行的校准运行的增量伪影处理
      */
     interface ArtifactSink {
 
@@ -1259,7 +1250,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Filesystem-backed artifact sink for incremental calibration persistence.
+     * 基于文件系统的持久化存储，用于增量校准的持久性。
      */
     record FileArtifactSink(Path outputDirectory) implements ArtifactSink {
 
@@ -1355,7 +1346,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Ordered candidate-search lane within the controlled BTC calibration plan.
+     * 在受控的 BTC 校准计划内，有序的候选搜索路径。
      */
     record CandidateSearchLane(String id, String rationale, List<CandidateProfile> profiles) {
 
@@ -1367,7 +1358,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Deterministic candidate-search plan for BTC calibration.
+     * 用于 BTC 校准的确定性候选搜索计划。
      */
     record CandidateSearchPlan(String id, List<CandidateSearchLane> lanes) {
 
@@ -1386,7 +1377,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Coarse Elliott runner profile used as a tuning candidate.
+     * 作为调整候选的粗 Elliott 跑者轮廓
      */
     record CandidateProfile(String id, ElliottDegree degree, int higherDegrees, int lowerDegrees, int maxScenarios,
             int scenarioSwingWindow, int fractalWindow, boolean baselineCandidate, String rationale,
@@ -1462,7 +1453,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Summarized BTC evaluation for one candidate profile.
+     * 针对一个候选者档案的 BTC 评估摘要。
      */
     record CandidateEvaluation(CandidateProfile profile, WalkForwardExperimentManifest manifest, int primaryHorizonBars,
             Map<Integer, MetricSnapshot> metricsByHorizon, AnchorPartitions anchors, CyclePartitions cycles,
@@ -1496,7 +1487,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Runtime instrumentation summary for one calibration candidate.
+     * 一个校准候选者的运行时间 instrumentation 摘要。
      */
     record RuntimeInstrumentationSummary(Duration overallRuntime, Duration minFoldRuntime, Duration maxFoldRuntime,
             Duration averageFoldRuntime, Duration medianFoldRuntime, List<RuntimeFoldSummary> folds,
@@ -1655,7 +1646,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Fold-level runtime instrumentation summary.
+     * 各折运行时间统计摘要。
      */
     record RuntimeFoldSummary(String foldId, Duration runtime, int snapshotCount, Duration minSnapshotRuntime,
             Duration maxSnapshotRuntime, Duration averageSnapshotRuntime, Duration medianSnapshotRuntime,
@@ -1711,7 +1702,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Slow-snapshot runtime detail surfaced in the candidate report.
+     * 候选报告中揭示了慢速快照运行的详细信息。
      */
     record RuntimeSnapshotSummary(String foldId, int decisionIndex, Duration runtime, int predictionCount,
             int candidateScenarioCountBeforePrune, int retainedScenarioCount, int impulseDecompositionBranchCount,
@@ -1745,7 +1736,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Scenario-search counters observed for one snapshot analysis.
+     * 用于单个快照分析的情景搜索计数器
      */
     record SnapshotAnalysisSummary(int candidateScenarioCountBeforePrune, int retainedScenarioCount,
             int impulseDecompositionBranchCount, int correctiveDecompositionBranchCount,
@@ -1788,7 +1779,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Challenger result plus gate evaluation against the locked baseline.
+     * 与挑战者结果相结合，并对锁定基线进行门限评估。
      */
     record ChallengerAssessment(CandidateEvaluation evaluation, GateEvaluation gates) {
 
@@ -1799,7 +1790,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Acceptance-gate outcome for one challenger.
+     * 一个挑战者的接受门结果。
      */
     record GateEvaluation(double cycleTop3Improvement, double holdoutTop3Improvement, double holdoutTop1Improvement,
             int calibrationImprovedCount, double maximumRelativeCalibrationDegradation,
@@ -1813,7 +1804,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Final promote-or-retain decision for the BTC run.
+     * 针对 BTC 项目的最终推广或保留决策。
      */
     record PromotionDecision(String selectedProfileId, String challengerProfileId, boolean promoteChallenger,
             String rationale, List<String> followOnHypotheses) {
@@ -1869,8 +1860,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Aggregate near-anchor snapshot scoring split into validation and holdout
-     * partitions.
+     * 将聚合的锚点快照评分分为验证部分和保留部分。
      */
     record AnchorPartitions(AnchorAggregate validation, AnchorAggregate holdout,
             double validationToHoldoutTop3Degradation) {
@@ -1882,7 +1872,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Aggregate completed BTC cycle fits split by cycle-completion partition.
+     * 按周期完成情况划分的已完成 BTC 周期分布
      */
     record CyclePartitions(CycleAggregate validation, CycleAggregate holdout,
             double validationToHoldoutTop3Degradation) {
@@ -1894,7 +1884,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Aggregate ordered cycle hit-rates for one partition.
+     * 一个分区中聚合排序周期命中率。
      */
     record CycleAggregate(int cycleCount, int topWindowMatchedCount, int lowWindowMatchedCount,
             double orderedTop1HitRate, double orderedTop3HitRate, List<CycleSummary> cycles) {
@@ -1933,7 +1923,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Per-cycle summary for a completed bottom-top-bottom BTC sequence.
+     * 已完成的底-顶-底形态对应的 BTC 周期总结。
      */
     record CycleSummary(String partition, String cycleId, String startAnchorId, String peakAnchorId, String lowAnchorId,
             String startTimeUtc, String peakTimeUtc, String lowTimeUtc, String provenance, int peakAnchorIndex,
@@ -1987,8 +1977,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Human-oriented historical calibration view over the selected candidate's
-     * completed BTC cycles.
+     * 以人为导向的历史校准视图，展示所选候选项在已完成的 BTC 周期中的表现。
      */
     record HistoricalCalibrationReport(String profileId, int cycleCount, int matchedPeakCount, int matchedLowCount,
             int orderedTop1HitCount, int orderedTop3HitCount, List<HistoricalCycleCalibration> cycles) {
@@ -2072,8 +2061,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * One completed historical BTC cycle expressed as expected versus matched
-     * walk-forward decisions.
+     * 一个完成的历史性 BTC 周期，以预期值与滚动前推的决策进行对比。
      */
     record HistoricalCycleCalibration(String partition, String cycleId, String startAnchorId, String peakAnchorId,
             String lowAnchorId, String expectedPeakTimeUtc, String peakMatchedTimeUtc, int peakBestRank,
@@ -2102,8 +2090,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Completed-cycle comparison between the legacy anchored study and the
-     * canonical historical study.
+     * 传统锚定研究与规范历史研究之间的完整周期对比。
      */
     record HistoricalStudyDiffReport(String truthRegistryVersion, int truthCycleCount, String legacyProfileId,
             boolean legacyHistoricalFitPassed, int legacyAcceptedCycleCount, List<String> legacyAcceptedCycleIds,
@@ -2236,7 +2223,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Completed-cycle legacy-vs-canonical diff for one replay cutoff.
+     * 完成周期的历史数据与标准差异分析，适用于一次重放截止时间。
      */
     record ReplayCutoffDiff(String cutoffTimeUtc, HistoricalStudyDiffReport diff) {
 
@@ -2251,8 +2238,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Data-first replay cutoff sweep used to diagnose canonical completed-cycle
-     * drift on truncated BTC histories.
+     * 数据优先的重放截止扫描，用于诊断截断的 BTC 历史数据中的典型完成周期漂移现象。
      */
     record ReplayCutoffDiffReport(List<ReplayCutoffDiff> cutoffs) {
 
@@ -2269,7 +2255,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Per-profile canonical study summary at one replay cutoff.
+     * 在单次重放截止时间点的每个轮廓的规范研究摘要
      */
     record ReplayCutoffCanonicalProfile(String profileId, String hypothesisId, boolean historicalFitPassed,
             int cycleCount, int acceptedCycles, int acceptedSegments, double aggregateScore, List<String> cycleIds,
@@ -2300,8 +2286,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Per-cutoff canonical profile sweep used to separate comparator issues from
-     * missing completed-cycle candidates.
+     * 用于区分比较对象与缺失的已完成周期候选者的 Per-cutoff 规范轮廓扫描。
      */
     record ReplayCutoffProfileSweep(String cutoffTimeUtc, List<String> truthCycleIds, String legacySelectedProfileId,
             List<String> legacyAcceptedCycleIds, String canonicalSelectedProfileId,
@@ -2346,8 +2331,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Ordered replay-cutoff profile sweeps for diagnosing truncated-history profile
-     * behavior.
+     * 有序的重放截止时间曲线扫描，用于诊断截断历史数据中的行为特征。
      */
     record ReplayCutoffProfileSweepReport(List<ReplayCutoffProfileSweep> cutoffs) {
 
@@ -2364,7 +2348,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Per-cycle completed-history diff between legacy and canonical studies.
+     * 每周期完成的旧版研究与标准研究之间的历史差异。
      */
     record HistoricalStudyCycleDiff(String partition, String cycleId, String startAnchorId, String peakAnchorId,
             String lowAnchorId, String expectedPeakTimeUtc, String expectedLowTimeUtc, boolean legacyPresent,
@@ -2399,7 +2383,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Aggregate snapshot hit rates and rank distribution for one partition.
+     * 一个分区的总快照命中率及排名分布
      */
     record AnchorAggregate(int anchorCount, int sampleCount, double top1HitRate, double top3HitRate,
             Map<String, Integer> bestRankDistribution, List<AnchorWindowSummary> anchorWindows) {
@@ -2448,7 +2432,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Per-anchor window summary for replayed decision snapshots.
+     * 按锚点窗口对重放的决策快照进行总结。
      */
     record AnchorWindowSummary(String anchorId, AnchorType type, String anchorTimeUtc, String provenance,
             int anchorIndex, int windowStartIndex, int windowEndIndex, int sampleCount, double top1HitRate,
@@ -2472,7 +2456,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Holdout/validation metrics for one horizon.
+     * 一个地平线的保留/验证指标。
      */
     record MetricSnapshot(Map<String, Double> global, Map<String, Double> validation, Map<String, Double> holdout) {
 
@@ -2496,7 +2480,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Portability summary for a non-BTC dataset.
+     * 非 BTC 数据集的可移植性摘要
      */
     record PortabilitySummary(String datasetId, String resource, String status, String reason, int seriesBars,
             String baselineProfileId, String selectedProfileId, MetricSnapshot baselinePrimaryMetrics,
@@ -2527,7 +2511,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Locked baseline policy reported alongside the BTC tuning results.
+     * 与 BTC 调整结果一起发布的锁定基线政策。
      */
     record BaselinePolicy(String datasetResource, int primaryHorizonBars, List<Integer> adjacentHorizons,
             String configHash, String baselineProfileId) {
@@ -2541,7 +2525,7 @@ public final class ElliottWaveAnchorCalibrationHarness {
     }
 
     /**
-     * Final deterministic report bundle emitted by the harness.
+     * 由 harness 发出的最终确定性报告包
      */
     record ReportBundle(String reportVersion, String generatedAtUtc, String reportHash, AnchorRegistry anchorRegistry,
             BaselinePolicy baselinePolicy, CandidateEvaluation baselineEvaluation,

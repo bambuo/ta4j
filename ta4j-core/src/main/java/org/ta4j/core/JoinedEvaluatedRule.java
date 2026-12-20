@@ -8,7 +8,7 @@ import java.util.function.BiFunction;
 
 import org.ta4j.core.rules.AbstractEvaluatedRule;
 
-/** Shared implementation of the typed AND and OR overloads. */
+/** 对类型化 AND 和 OR 重载的共享实现。 */
 final class JoinedEvaluatedRule<L, R, T> extends AbstractEvaluatedRule<EvaluatedRule.JoinedResult<T>> {
 
     private final EvaluatedRule<L> left;

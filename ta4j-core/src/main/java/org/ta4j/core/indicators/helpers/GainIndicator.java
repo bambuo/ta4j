@@ -8,21 +8,20 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Gain indicator.
+ * 收益指标
  *
  * <p>
- * Returns the difference of the indicator value of a bar and its previous bar
- * if the indicator value of the current bar is greater than the indicator value
- * of the previous bar (otherwise, {@code Num.zero()} is returned).
+ * 如果当前 K 线的指标值大于前一根 K 线的指标值，则返回当前 K 线的指标值与前一根 K 线的指标值的差值（否则返回
+ * {@code Num.zero()}）。
  */
 public class GainIndicator extends CachedIndicator<Num> {
 
     private final Indicator<Num> indicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the {@link Indicator}
+     * @param indicator 输入指标 {@link Indicator}
      */
     public GainIndicator(Indicator<Num> indicator) {
         super(indicator);

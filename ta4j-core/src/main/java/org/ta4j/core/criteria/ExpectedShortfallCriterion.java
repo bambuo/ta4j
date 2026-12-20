@@ -17,10 +17,10 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Expected Shortfall criterion, honoring the configured return representation.
+ * 预期亏损分析指标，遵循配置的收益表示方式。
  *
  * <p>
- * Measures the expected shortfall of the strategy log-return time-series.
+ * 衡量策略对数收益率时间序列的预期亏损。
  *
  * @see <a href=
  *      "https://en.wikipedia.org/wiki/Expected_shortfall">https://en.wikipedia.org/wiki/Expected_shortfall</a>
@@ -28,25 +28,25 @@ import org.ta4j.core.num.NumFactory;
  */
 public class ExpectedShortfallCriterion extends AbstractAnalysisCriterion {
 
-    /** Confidence level as absolute value (e.g. 0.95). */
+    /** 置信度作为绝对值（例如 0.95） */
     private final double confidence;
 
     private final ReturnRepresentation returnRepresentation;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param confidence the confidence level
+     * @param confidence 置信度水平
      */
     public ExpectedShortfallCriterion(double confidence) {
         this(confidence, ReturnRepresentationPolicy.getDefaultRepresentation());
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param confidence           the confidence level
-     * @param returnRepresentation the representation used for the result
+     * @param confidence           置信度水平
+     * @param returnRepresentation 用于结果的表示方式
      */
     public ExpectedShortfallCriterion(double confidence, ReturnRepresentation returnRepresentation) {
         this.confidence = confidence;
@@ -74,15 +74,15 @@ public class ExpectedShortfallCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Calculates the Expected Shortfall on the return series.
+     * 计算收益序列的预期亏损。
      *
-     * @param returns    the corresponding returns
-     * @param confidence the confidence level
-     * @return the relative Expected Shortfall
+     * @param returns    对应的收益率
+     * @param confidence 置信度水平
+     * @return 相对预期亏损。
      */
     private Num calculateES(Returns returns, double confidence, ReturnRepresentation representation) {
         NumFactory numFactory = returns.getBarSeries().numFactory();
-        // raw return rates excluding the initial placeholder, sorted ascending
+        // 不包括初始占位符的原始收益率，按升序排列
         List<Num> returnRates = RiskTailSupport.sortedRates(returns);
         if (returnRates == null) {
             return NaN.NaN;
@@ -92,26 +92,26 @@ public class ExpectedShortfallCriterion extends AbstractAnalysisCriterion {
         }
         Num zero = numFactory.zero();
         Num expectedShortfall = zero;
-        // F(x_var) >= alpha (=1-confidence)
+        // F(x_var) >= alpha (=1-置信度)
         int nInTail = RiskTailSupport.nInTail(returnRates.size(), confidence);
 
-        // calculate average tail loss
+        // 计算平均尾部损失
         Num sum = zero;
         for (Num tailEvent : returnRates.subList(0, nInTail)) {
             sum = sum.plus(tailEvent);
         }
         expectedShortfall = sum.dividedBy(numFactory.numOf(nInTail));
 
-        // ES is non-positive
+        // ES 不为正值
         if (expectedShortfall.isGreaterThan(zero)) {
             expectedShortfall = zero;
         }
 
-        // Format the final result according to the representation
+        // 根据表示方式对最终结果进行格式化
         return representation.toRepresentationFromLogReturn(expectedShortfall);
     }
 
-    /** The higher the criterion value, the better. */
+    /** 分析指标值越高越好。 */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {
         return criterionValue1.isGreaterThan(criterionValue2);

@@ -17,38 +17,30 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Package-private matching and scoring engine behind
- * {@link EventSynchronizationIndicator}; not part of the public API.
+ * {@link EventSynchronizationIndicator} 背后使用的是包级匹配的评分引擎；不属于公共 API 的一部分。
  *
  * <p>
- * Given an inclusive {@code [startIndex, endIndex]} evaluation range, predicted
- * and reference events are extracted in one pass and matched one-to-one with
- * the lexicographic objective documented on
- * {@link EventSynchronizationIndicator}. The effective range is the
- * intersection of the requested range with the series' available history and
- * both signals' unstable-bar boundaries; an empty intersection repeats the
- * requested bounds as the effective bounds, reports no events and undefined
- * metrics, and sets {@code windowAvailable} to {@code false}. Emptiness is
- * never encoded as an inverted ({@code start == end + 1}) index pair, because
- * that encoding overflows for an end index of {@link Integer#MAX_VALUE}.
+ * 在包含性的 {@code [startIndex, endIndex]} 评估范围内，预测和参考事件一次性提取出来，并与
+ * {@link EventSynchronizationIndicator} 上记录的字典式目标一一匹配。
+ * 有效范围是指请求范围与系列历史数据之间的交集，以及两个信号的不稳定边界。如果某个交集为空，则有效范围将重复请求的范围；如果所有交集都没有事件或度量值未定义，则将
+ * {@code windowAvailable} 设置为 {@code false}。
+ * 空值永远不会被编码为反转的（{@code start == end + 1}）索引对，因为这种编码会导致索引溢出，特别是当索引值为
+ * {@link Integer#MAX_VALUE} 时。
  *
  * <p>
- * The matching cost depends on the number of events, not the number of bars:
- * the baseline matcher runs in {@code O(|P| * |R|)} time and memory for
- * {@code |P|} predicted and {@code |R|} reference events.
+ * 匹配成本取决于事件的数量，而不是 K 线的数量： 基线匹配器在 {@code O(|P| * |R|)} 时间和内存内运行，用于 {@code |P|}
+ * 预测事件和 {@code |R|} 参考事件。
  */
 final class EventSynchronizationSupport {
 
     /**
-     * Upper bound on the sequence-alignment matrix cells to keep the baseline
-     * matcher's memory bounded: 8 million cells at 16 bytes per cell is roughly 128
-     * MB of arrays (~2,800 events per stream). The documented
-     * {@link IllegalArgumentException} therefore always fires before an allocation
-     * that could become an {@link OutOfMemoryError}.
+     * 限制序列对齐矩阵的单元格数以控制基准匹配器的内存占用。800 万个单元格各占 16 字节，数组共约 128 MB（每条流约 2,800
+     * 个事件）。因此文档所述的 {@link IllegalArgumentException} 总会在可能引发
+     * {@link OutOfMemoryError} 的分配之前触发。
      */
     static final long MAX_MATCHING_CELLS = 8_000_000L;
 
-    /** Sentinel for "no matched pair yet" in worst-offset tracking. */
+    /** 在“无匹配对 yet”的最差偏移追踪中使用的 Sentinel。 */
     private static final int NO_WORST_OFFSET = -1;
 
     private static final int[] EMPTY_EVENTS = new int[0];
@@ -57,20 +49,17 @@ final class EventSynchronizationSupport {
     }
 
     /**
-     * Synchronizes two event signals over an inclusive bar-index range.
+     * 在包含性的 K 线索引范围内同步两个事件信号。
      *
-     * @param predicted   the predicted event signal
-     * @param reference   the reference event signal
-     * @param startIndex  the requested inclusive start index
-     * @param endIndex    the requested inclusive end index
-     * @param maxLeadBars maximum bars a prediction may lead its reference
-     * @param maxLagBars  maximum bars a prediction may lag its reference
-     * @return the immutable evaluation result
-     * @throws NullPointerException     if any argument is null
-     * @throws IllegalArgumentException if the signals use different series, the
-     *                                  requested range is inverted, a tolerance is
-     *                                  negative, or the event counts exceed the
-     *                                  baseline matcher capacity
+     * @param predicted   预测的事件信号
+     * @param reference   参考事件信号
+     * @param startIndex  请求的包含起始索引
+     * @param endIndex    请求的包含性结束索引
+     * @param maxLeadBars 预测可能导致的最大 K 线数量
+     * @param maxLagBars  最大 K 线预测可能滞后于参考值
+     * @return 不可修改的评估结果
+     * @throws NullPointerException     如果任何参数为空
+     * @throws IllegalArgumentException 如果信号使用不同的序列，则所需范围会被反转，容忍度为负，或者事件计数超过基线匹配器的容量
      */
     static EventSynchronizationResult synchronize(EventSignal predicted, EventSignal reference, int startIndex,
             int endIndex, int maxLeadBars, int maxLagBars) {
@@ -90,27 +79,21 @@ final class EventSynchronizationSupport {
         int availableEnd = series.getEndIndex();
         if (availableEnd < 0) {
             // Empty series: ta4j reports begin == end == -1 when no bar exists;
-            // no bar may be read and the window resolves unavailable.
+            // 没有 K 线可以读取，窗口已解决，无法使用。
             return new EventSynchronizationResult(startIndex, endIndex, startIndex, endIndex, 0, 0, 0, 0, 0, NaN.NaN,
                     NaN.NaN, NaN.NaN, List.of(), List.of(), List.of(), 0, NaN.NaN, NaN.NaN, NaN.NaN, NaN.NaN, NaN.NaN,
                     false);
         }
-        // Source instability counts from the retained head, not from absolute
-        // zero: on a rolling series the first trustworthy bar sits
-        // beginIndex + unstableBars bars in, and long arithmetic guards the
-        // far-end addition before the int clamp.
+        // 源不稳定性的计算基于保留的头部，而非绝对零点：在滚动序列中，第一个可信的 K 线位于 beginIndex + unstableBars 根 K
+        // 线之后，并且长期的算术值保护着末端在 int 限制之前的加法运算。
         long anchoredStart = (long) availableStart
                 + Math.max(predicted.getCountOfUnstableBars(), reference.getCountOfUnstableBars());
-        // The candidate start stays in long past the far-end addition: clamping
-        // it into the int domain early could turn an out-of-range boundary
-        // (for example an extreme warm-up) back into a readable index.
+        // 候选起始位置应保持在远端添加的结束位置之外：将其尽早纳入整数域，可以将超出范围的边界（例如极端升温情况）重新转换为可识别的索引。
         long candidateStart = Math.max(Math.max(startIndex, availableStart), anchoredStart);
         int effectiveEnd = Math.min(endIndex, availableEnd);
         if (candidateStart > effectiveEnd) {
-            // Canonical empty range: no signal bar is read. Encoding the empty
-            // range as end + 1 would wrap for an end of Integer.MAX_VALUE and
-            // turn it into a full-domain scan, so the unavailable window is
-            // materialized directly instead.
+            // 规范空范围：未读取任何信号条。将空范围编码为“结束+1”，会导致整数 MAX_VALUE
+            // 的结束部分被填满，并将其转换为完整域扫描，因此无法使用的窗口会直接显示出来。
             return new EventSynchronizationResult(startIndex, endIndex, startIndex, endIndex, 0, 0, 0, 0, 0, NaN.NaN,
                     NaN.NaN, NaN.NaN, List.of(), List.of(), List.of(), 0, NaN.NaN, NaN.NaN, NaN.NaN, NaN.NaN, NaN.NaN,
                     false);
@@ -124,21 +107,20 @@ final class EventSynchronizationSupport {
     }
 
     /**
-     * Scores pre-extracted event arrays over an inclusive bar-index range.
+     * 将预提取的事件数组在包含性的 K 线索引范围内进行排序。
      *
-     * @param predictedEvents the ascending predicted event indexes
-     * @param referenceEvents the ascending reference event indexes
-     * @param requestedStart  the requested inclusive start index
-     * @param requestedEnd    the requested inclusive end index
-     * @param effectiveStart  the resolved inclusive start index actually evaluated
-     * @param effectiveEnd    the resolved inclusive end index actually evaluated
-     * @param maxLeadBars     maximum bars a prediction may lead its reference
-     * @param maxLagBars      maximum bars a prediction may lag its reference
-     * @param numFactory      the numeric factory for metric outputs
-     * @return the immutable evaluation result
-     * @throws NullPointerException     if an argument is null
-     * @throws IllegalArgumentException if a tolerance is negative or the event
-     *                                  counts exceed the baseline matcher capacity
+     * @param predictedEvents 上升的预测事件索引
+     * @param referenceEvents 上升参考事件索引
+     * @param requestedStart  请求的包含起始索引
+     * @param requestedEnd    请求的包含性结束索引
+     * @param effectiveStart  已解析的包含性起始索引实际被评估
+     * @param effectiveEnd    实际评估的已解析的包含结束索引
+     * @param maxLeadBars     预测可能导致的最大 K 线数量
+     * @param maxLagBars      最大 K 线预测可能滞后于参考值
+     * @param numFactory      用于度量输出的数值工厂
+     * @return 不可修改的评估结果
+     * @throws NullPointerException     如果参数为空
+     * @throws IllegalArgumentException 如果容差为负，或者事件数量超过基线匹配器的处理能力
      */
     static EventSynchronizationResult synchronize(int[] predictedEvents, int[] referenceEvents, int requestedStart,
             int requestedEnd, int effectiveStart, int effectiveEnd, int maxLeadBars, int maxLagBars,
@@ -147,13 +129,11 @@ final class EventSynchronizationSupport {
         Objects.requireNonNull(referenceEvents, "referenceEvents");
         Objects.requireNonNull(numFactory, "numFactory");
         validateTolerances(maxLeadBars, maxLagBars);
-        // Reject oversized windows before the defensive copies: a constrained
-        // heap must fail with the documented IllegalArgumentException rather
-        // than an OutOfMemoryError while cloning millions of events.
+        // 在防御性复制之前拒绝过大的窗口：一个受限的堆在克隆数百万事件时，必须以 IllegalArgumentException 的形式失败，而不是
+        // OutOfMemoryError。
         validateMatcherCapacity(predictedEvents.length, referenceEvents.length);
-        // Callers own these arrays: copy up front so every downstream view
-        // (including the zero-copy unmatched-index views) wraps buffers that
-        // only this call can mutate, preserving the immutable result contract.
+        // 调用者拥有这些数组：在前面进行复制， sehingga
+        // 每个下游视图（包括那些没有匹配索引的零拷贝视图）都能使用只有当前调用才能修改的缓冲区，从而保持不可变的结果契约。
         predictedEvents = predictedEvents.clone();
         referenceEvents = referenceEvents.clone();
 
@@ -170,8 +150,7 @@ final class EventSynchronizationSupport {
         Num recall;
         Num f1;
         if (predictedCount == 0 && referenceCount == 0) {
-            // Both streams empty: the score is undefined, never a perfect score for
-            // an optimizer that configures a signal that never fires.
+            // 两个流都为空：得分无法确定，对于这样一个配置了永远不会触发信号的优化器来说，这永远不是完美的得分。
             precision = NaN.NaN;
             recall = NaN.NaN;
             f1 = NaN.NaN;
@@ -261,17 +240,15 @@ final class EventSynchronizationSupport {
     }
 
     /**
-     * Verifies that two series are the same underlying bar series.
+     * 验证两个序列是否具有相同的底层 K 线序列。
      *
      * <p>
-     * ta4j indicators expose read-only views over the underlying series; the
-     * identity check unwraps both sides so equal-but-distinct custom series
-     * implementations cannot be mistaken for one series.
+     * ta4j 指标提供了对基础序列的只读视图；身份检查会展开双方，因此相同但不同的自定义序列实现不会被误认为是同一个序列。
      *
-     * @param series      the first series
-     * @param otherSeries the second series
+     * @param series      第一个序列
+     * @param otherSeries 第二个系列
      * @return {@code series}
-     * @throws IllegalArgumentException when the series differ
+     * @throws IllegalArgumentException 当系列存在差异时
      */
     static BarSeries requireSameSeries(BarSeries series, BarSeries otherSeries) {
         if (!IndicatorUtils.isSameSeries(series, otherSeries)) {
@@ -281,33 +258,28 @@ final class EventSynchronizationSupport {
     }
 
     /**
-     * Extracts the event indexes of a signal inside an inclusive range.
+     * 在包含性的索引范围内提取信号中的事件索引。
      *
-     * @param signal     the event signal
-     * @param startIndex the inclusive start index
-     * @param endIndex   the inclusive end index
-     * @return the ascending event indexes; empty when {@code endIndex < startIndex}
-     * @throws IllegalArgumentException when the signal fires more often than the
-     *                                  baseline matcher's capacity allows
+     * @param signal     事件信号
+     * @param startIndex 包含起始索引
+     * @param endIndex   包含性结束索引
+     * @return 上升的事件索引；当 {@code endIndex < startIndex} 时为空
+     * @throws IllegalArgumentException 当信号出现的频率超过基线匹配器的处理能力时，也会生成 Renko 砖块。
      */
     static int[] extractEvents(EventSignal signal, int startIndex, int endIndex) {
         if (endIndex < startIndex) {
             return EMPTY_EVENTS;
         }
-        // Long arithmetic: a rolling series may legally reach
-        // Integer.MAX_VALUE, and the inclusive range length can overflow an int.
+        // 长算术运算：一个滚动序列可以合法地达到整数 MAX_VALUE，并且包含范围的长度可以超过 int 类型的数据长度。
         int initialCapacity = (int) Math.min(16, (long) endIndex - startIndex + 1);
         int[] events = new int[initialCapacity];
         int size = 0;
         for (int i = startIndex;; i++) {
             if (signal.isEvent(i)) {
 
-                // Enforce the reserved-cell budget on every append, not only
-                // when resizing: after the final clamped growth the array still
-                // has room for one more element, which would otherwise slip
-                // past the cap minus one contract. A one-sided alignment needs
-                // count + 1 cells, so a single stream must stay at or below the
-                // cap minus one events.
+                // 在每次追加时执行保留单元格的预算限制，而不仅仅是调整大小时：在最终限制增长之后，数组仍然可以容纳一个额外的元素，否则就会超出限制。单侧对齐需要额外的 1
+                // 个单元格，因此单个流必须保持在或低于该预算。
+                // 减去一个事件后的上限。
                 if ((long) size + 2 > MAX_MATCHING_CELLS) {
                     throw new MatcherCapacityException("event count exceeds the baseline matcher capacity of "
                             + (MAX_MATCHING_CELLS / 1_000_000L) + " million cells (~128 MB of alignment arrays)");
@@ -341,13 +313,11 @@ final class EventSynchronizationSupport {
     }
 
     /**
-     * Enforces the baseline matcher's reserved-cell budget for a window holding
-     * {@code predictedCount} by {@code referenceCount} events.
+     * 执行基线匹配器在 {@code predictedCount} 到 {@code referenceCount} 事件窗口内的保留单元格预算。
      *
-     * @param predictedCount the number of predicted events in the window
-     * @param referenceCount the number of reference events in the window
-     * @throws IllegalArgumentException if the alignment matrix would exceed the
-     *                                  matcher capacity
+     * @param predictedCount 窗口中预测的事件数量
+     * @param referenceCount 窗口中参考事件的数量
+     * @throws IllegalArgumentException 如果对齐矩阵超过匹配器的容量
      */
     static void validateMatcherCapacity(int predictedCount, int referenceCount) {
         long cells = (long) (predictedCount + 1) * (referenceCount + 1);
@@ -362,9 +332,8 @@ final class EventSynchronizationSupport {
             int maxLeadBars, int maxLagBars) {
         int n = predicted.length;
         int m = reference.length;
-        // Validate the documented cell budget before any fast path: even a
-        // one-sided window needs (count + 1) * 1 cells, so an oversized stream
-        // must fail here rather than flow through the empty-side shortcuts.
+        // 在采取任何快速路径之前，必须先验证已记录的单元格预算。即使是一个单边窗口也需要（计数加 1）*1
+        // 个单元格，因此过大的数据流必须在此处失败，而不是通过空侧的快捷方式流动。
         validateMatcherCapacity(n, m);
         long cells = (long) (n + 1) * (m + 1);
         if (n == 0 || m == 0) {
@@ -418,13 +387,8 @@ final class EventSynchronizationSupport {
         List<EventSynchronizationIndicator.Result.Match> matches = new ArrayList<>();
         int i = 0;
         int j = 0;
-        // The lexicographic tie-break compares full sequences, so a continuation
-        // only needs to keep the *global* worst offset optimal: a candidate pair
-        // is admissible when its child can still complete the global optimum, not
-        // merely when it reproduces the target subproblem's minimal worst. An
-        // earlier chosen pair can already reach the global worst, in which case a
-        // lexicographically earlier continuation whose own suffix worst is not
-        // suffix-minimal is still the canonical choice.
+        // 字典序决胜负是针对完整序列进行的，因此后续步骤只需保持*全局*最差最优解：当一个候选对能够继续完成全局最优解时，该候选对是可行的，而不仅仅是在它再现了目标子问题的最小最差解时。较早选定的候选对已经可以达到全局最差解，在这种情况下……
+        // 在词典顺序上更早的延续，其自身的后缀最差但不是后缀最小的，仍然是规范选择。
         int worstBudget = bestWorstAbs[0];
         while (i < n && j < m) {
             int targetCell = i * stride + j;
@@ -453,9 +417,8 @@ final class EventSynchronizationSupport {
                 }
             }
             if (!found) {
-                // The DP invariant guarantees an optimal-feasible first pair
-                // whenever the target has at least one pair; a violation would
-                // silently understate the match counts, so fail loudly.
+                // DP 不变量保证了第一对最优可行的解
+                // 每当目标至少有一个匹配项时；如果违反此规则，就会悄悄降低匹配计数，从而导致失败。
                 throw new MatcherInvariantException("matcher invariant violated: no optimal-feasible pair at (" + i
                         + ", " + j + ") with " + targetPairs + " pairs remaining");
             }
@@ -464,8 +427,7 @@ final class EventSynchronizationSupport {
     }
 
     /**
-     * Lexicographic objective comparison on {@code (pairs, -totalAbs, -worstAbs)}:
-     * {@code true} when the candidate is strictly better than the incumbent.
+     * {@code (pairs, -totalAbs, -worstAbs)} 的词典学目标比较： {@code true} 当候选项明显优于现任者时。
      */
     private static boolean isBetter(int candidatePairs, long candidateTotal, int candidateWorst, int incumbentPairs,
             long incumbentTotal, int incumbentWorst) {
@@ -502,20 +464,15 @@ final class EventSynchronizationSupport {
     }
 
     /**
-     * Immutable {@link RandomAccess} view over one event-index array. Serves large
-     * one-sided windows without eagerly boxing every index: an element materializes
-     * only when a caller actually reads it, and the result record keeps the view by
-     * reference instead of copying it.
+     * Immutable {@link RandomAccess}
+     * 对一个事件索引数组的视图。适用于大型单边窗口，无需急切地复制每个索引：元素仅在调用者实际读取时才显现，结果记录通过引用方式保留视图，而非复制它。
      */
     private static final class UnmatchedIndexesView extends AbstractList<Integer> implements RandomAccess {
 
         private final int[] indexes;
 
         UnmatchedIndexesView(int[] indexes) {
-            // indexes is produced within the same synchronize call (extracted
-            // events or the freshly filtered remainder) and never aliased to
-            // caller state, so wrapping it by reference retains only this
-            // call's own buffer.
+            // 索引是在同一同步调用中生成的（提取的事件或新过滤后的剩余部分），并且永远不会被别名化为调用者状态，因此通过引用进行包装后，仅保留该调用自己的缓冲区。
             this.indexes = indexes;
         }
 
@@ -531,8 +488,7 @@ final class EventSynchronizationSupport {
     }
 
     /**
-     * @return the list unchanged when it is already an immutable primitive-backed
-     *         view; otherwise a defensive immutable copy
+     * @return 当该列表已经是不可修改的基于原生的视图时，则保持不变；否则将创建一个不可修改的防御性副本。
      */
     static List<Integer> immutableUnmatched(List<Integer> unmatched) {
         return unmatched instanceof UnmatchedIndexesView ? unmatched : List.copyOf(unmatched);
@@ -545,17 +501,12 @@ final class EventSynchronizationSupport {
             matched[i] = predictedSide ? matches.get(i).predictedIndex() : matches.get(i).referenceIndex();
         }
         if (matched.length == 0) {
-            // No match consumes an event on either side, so every event of
-            // this stream is unmatched: serve the whole ascending array as a
-            // zero-copy view instead of materializing a second buffer.
+            // 没有匹配项会消耗一侧的所有事件，因此此流中的每个事件都没有匹配项：将整个递增数组以零拷贝视图形式呈现，而不是将第二个缓冲区具体化。
             return new UnmatchedIndexesView(events);
         }
         Arrays.sort(matched);
-        // Even with matches present, serve the unmatched remainder as a
-        // primitive-backed view: a nearly one-sided window can still leave
-        // millions of unmatched events, and boxing each into an ArrayList
-        // (copied again by the record constructor) would multiply heap pressure
-        // on top of the matcher's own alignment cells.
+        // 即使存在匹配项，也可以以原始视图的形式呈现未匹配的剩余数据：几乎一边倒的窗口仍可能包含数百万个未匹配的事件，而将这些事件封装到 ArrayList
+        // 中（由记录构造方法再次复制），将会增加匹配器自身对齐单元上的堆压力。
         int[] unmatched = new int[events.length - matched.length];
         int cursor = 0;
         int matchIndex = 0;
@@ -564,8 +515,7 @@ final class EventSynchronizationSupport {
                 matchIndex++;
             }
             if (matchIndex < matched.length && matched[matchIndex] == event) {
-                // Consume the match exactly once so a repeated equal event
-                // index stays in the unmatched remainder.
+                // 确保匹配操作只执行一次，这样重复的相等事件索引会保留在未匹配的剩余部分中。
                 matchIndex++;
             } else {
                 unmatched[cursor++] = event;

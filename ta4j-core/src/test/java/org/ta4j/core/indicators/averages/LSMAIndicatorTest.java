@@ -36,7 +36,7 @@ public class LSMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
 
         LSMAIndicator lsma = new LSMAIndicator(new ClosePriceIndicator(barSeries), 5);
 
-        // unstable bars skipped, unpredictable results
+        // 不稳定的 K 线被跳过，结果难以预测
         int j = 10;
         assertNumEquals(11.2, lsma.getValue(j++));
         assertNumEquals(11.4, lsma.getValue(j++));

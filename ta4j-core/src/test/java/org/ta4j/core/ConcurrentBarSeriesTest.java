@@ -70,8 +70,7 @@ import org.ta4j.core.rules.FixedRule;
 import org.ta4j.core.utils.BarSeriesUtils;
 
 /**
- * Comprehensive unit tests for {@link ConcurrentBarSeries} focusing on the
- * incremental, new logic that provides thread safety through ReadWriteLock.
+ * 针对 {@link ConcurrentBarSeries} 的综合性单元测试，重点在于通过 ReadWriteLock 提供的增量新逻辑来实现线程安全。
  *
  * @since 0.22.2
  */
@@ -90,7 +89,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         executorService = Executors.newFixedThreadPool(8);
         barBuilderFactory = new MockBarBuilderFactory();
 
-        // Create test bars
+        // 创建测试 K 线
         testBars = new ArrayList<>();
         Instant baseTime = Instant.parse("2024-01-01T00:00:00Z");
 
@@ -177,7 +176,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertTrue(returns.getValue(0).isNaN());
     }
 
-    // ==================== Constructor Tests ====================
+    // ========== 构造方法测试 ==========
 
     @Test
     public void testConvenienceConstructor() {
@@ -254,7 +253,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
                 "Concurrent replacement should validate the new bar while holding the write lock");
     }
 
-    // ==================== getName() and numFactory() Tests ====================
+    // ========== getName() 和 numFactory() 测试 ==========
 
     @Test
     public void testGetName() {
@@ -313,7 +312,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         NumFactory decimalFactory = DecimalNumFactory.getInstance();
         NumFactory doubleFactory = DoubleNumFactory.getInstance();
 
-        // Create test bars compatible with each factory
+        // 创建与每个工厂兼容的测试 K 线
         List<Bar> decimalBars = new ArrayList<>();
         List<Bar> doubleBars = new ArrayList<>();
         Instant baseTime = Instant.parse("2024-01-01T00:00:00Z");
@@ -424,7 +423,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertEquals(readerCount, successCount.get());
     }
 
-    // ==================== Thread Safety Tests for Read Operations
+    // ==================== 读取操作的线程安全测试
     // ====================
 
     @Test
@@ -446,7 +445,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
                 try {
                     startLatch.await();
                     for (int j = 0; j < operationsPerReader; j++) {
-                        // Test various read operations
+                        // 测试各种读取操作
                         series.getName();
                         series.numFactory();
                         series.getBarCount();
@@ -467,7 +466,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
                     }
                     successCount.incrementAndGet();
                 } catch (Exception e) {
-                    // Log the exception but don't fail immediately
+                    // 记录异常情况，但不会导致立即失败
                     LogManager.getLogger(ConcurrentBarSeriesTest.class)
                             .warn("Read operation failed: {}", e.getMessage());
                 } finally {
@@ -489,9 +488,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
                 .withMaxBarCount(1000)
                 .build();
 
-        // Test concurrent write operations with proper synchronization
-        // Since BarSeries requires chronological order, we'll test write operations
-        // that don't conflict with each other by using a single writer approach
+        // 测试具有适当同步的并发写操作。由于 BarSeries 需要按时间顺序执行，我们将使用单一写入器方法来测试不会相互冲突的写操作。
         final int operationsCount = 10;
         final CountDownLatch startLatch = new CountDownLatch(1);
         final CountDownLatch endLatch = new CountDownLatch(1);
@@ -516,10 +513,10 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
 
                     series.addBar(newBar);
 
-                    // Add trades and prices to the last bar
+                    // 将交易和价格添加到最后一根 K 线中
                     series.addTrade(numOf(10), numOf(50));
                     series.addPrice(numOf(75));
-                    series.setMaximumBarCount(1000); // Should not affect anything
+                    series.setMaximumBarCount(1000); // 不应影响任何内容
                 }
                 successCount.incrementAndGet();
             } catch (Exception e) {
@@ -533,7 +530,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertTrue(endLatch.await(10, TimeUnit.SECONDS), "Writer should complete within timeout");
         assertEquals(1, successCount.get());
 
-        // Verify final state is consistent
+        // 验证最终状态是否一致
         assertTrue(series.getBarCount() > 0, "Series should have bars after writes");
     }
 
@@ -552,7 +549,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         final CountDownLatch endLatch = new CountDownLatch(readerCount);
         final AtomicInteger successCount = new AtomicInteger(0);
 
-        // Start readers
+        // 开始阅读
         for (int i = 0; i < readerCount; i++) {
             executorService.submit(() -> {
                 try {
@@ -563,11 +560,11 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
                         if (series.getBarCount() > 0) {
                             series.getBar(series.getEndIndex());
                         }
-                        Thread.sleep(1); // Small delay to allow interleaving
+                        Thread.sleep(1); // 允许小的延迟以进行交错处理
                     }
                     successCount.incrementAndGet();
                 } catch (Exception e) {
-                    // Log the exception but don't fail immediately
+                    // 记录异常情况，但不会导致立即失败
                     LogManager.getLogger(ConcurrentBarSeriesTest.class)
                             .warn("Read operation failed: {}", e.getMessage());
                 } finally {
@@ -581,7 +578,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertEquals(readerCount, successCount.get());
     }
 
-    // ==================== Immutability and Snapshot Tests ====================
+    // ========== 不可变性与快照测试 ==========
 
     @Test
     public void testGetBarDataImmutability() {
@@ -594,10 +591,10 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         List<Bar> snapshot1 = series.getBarData();
         List<Bar> snapshot2 = series.getBarData();
 
-        // Snapshots should be different instances
+        // 快照应该是不同的实例
         assertNotSame(snapshot1, snapshot2);
 
-        // Snapshots should be immutable
+        // 快照应该是不可变的，
         assertThrows(UnsupportedOperationException.class, () -> {
             snapshot1.add(testBars.get(0));
         });
@@ -623,22 +620,22 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         List<Bar> snapshot = series.getBarData();
         int originalSize = snapshot.size();
 
-        // Add a new bar
+        // 添加新的一根 K 线
         Bar newBar = new TimeBarBuilder(numFactory).timePeriod(Duration.ofDays(1))
                 .endTime(Instant.parse("2024-01-06T00:00:00Z"))
                 .closePrice(numOf(10.0))
                 .build();
         series.addBar(newBar);
 
-        // Snapshot should remain unchanged
+        // 快照应保持不变
         assertEquals(originalSize, snapshot.size(), "Snapshot should remain unchanged after mutation");
 
-        // New snapshot should reflect the change
+        // 新的快照应反映变更情况。
         List<Bar> newSnapshot = series.getBarData();
         assertEquals(originalSize + 1, newSnapshot.size());
     }
 
-    // ==================== SubSeries Tests ====================
+    // ========== SubSeries 测试 ==========
 
     @Test
     public void testGetSubSeriesReturnsConcurrentBarSeries() {
@@ -697,7 +694,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         final CountDownLatch endLatch = new CountDownLatch(2);
         final AtomicBoolean success = new AtomicBoolean(true);
 
-        // Thread 1: Create subseries and access it
+        // 线程 1：创建子系列并访问它
         executorService.submit(() -> {
             try {
                 startLatch.await();
@@ -716,7 +713,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
             }
         });
 
-        // Thread 2: Modify parent series
+        // 线程 2：修改父系列
         executorService.submit(() -> {
             try {
                 startLatch.await();
@@ -746,7 +743,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertTrue(success.get(), "All operations should succeed");
     }
 
-    // ==================== Lock Contention and Deadlock Prevention Tests
+    // ==================== 锁竞争与死锁预防测试
     // ====================
 
     @Test
@@ -765,14 +762,14 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         final CountDownLatch endLatch = new CountDownLatch(2);
         final AtomicBoolean success = new AtomicBoolean(true);
 
-        // Thread 1: Lock series1 then series2
+        // 线程 1：锁定 series1，然后锁定 series2
         executorService.submit(() -> {
             try {
                 startLatch.await();
                 for (int i = 0; i < 10; i++) {
-                    series1.getBarData(); // Read lock on series1
+                    series1.getBarData(); // 对系列 1 的读写锁定
                     Thread.sleep(1);
-                    series2.getBarData(); // Read lock on series2
+                    series2.getBarData(); // 系列 2 的读取锁定
                     Thread.sleep(1);
                 }
             } catch (Exception e) {
@@ -782,14 +779,14 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
             }
         });
 
-        // Thread 2: Lock series2 then series1
+        // 线程 2：锁定 series2，然后锁定 series1
         executorService.submit(() -> {
             try {
                 startLatch.await();
                 for (int i = 0; i < 10; i++) {
-                    series2.getBarData(); // Read lock on series2
+                    series2.getBarData(); // 系列 2 的读取锁定
                     Thread.sleep(1);
-                    series1.getBarData(); // Read lock on series1
+                    series1.getBarData(); // 对系列 1 的读写锁定
                     Thread.sleep(1);
                 }
             } catch (Exception e) {
@@ -849,7 +846,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
 
         final Future<?> firstMutation = executorService.submit(() -> first.withWriteLock(() -> {
             CoordinatedMutationLockPhases.await(writeLeases);
-            // Separate series leases do not serialize writes to their shared bar.
+            // 不同的系列租赁不会将写操作序列化到共享的 K 线中。
             synchronized (sharedBar) {
                 sharedBar.addPrice(numOf(20));
             }
@@ -931,9 +928,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         final long firstTrades = firstTerminal.getTrades();
         final long secondTrades = secondTerminal.getTrades();
 
-        // Each direct trade holds its own series' write lock while its price hook
-        // changes the companion retained by the other series: the companion's
-        // publication must wait until the trade has released its lock.
+        // 每个直接交易都拥有自己的系列写锁，而其价格挂钩则会改变其他系列所保留的伴侣：伴侣的发布必须等待该交易释放其锁。
         final Future<?> firstTrade = executorService.submit(() -> firstTerminal.addTrade(numOf(1), numOf(20)));
         final Future<?> secondTrade = executorService.submit(() -> secondTerminal.addTrade(numOf(1), numOf(30)));
         try {
@@ -970,8 +965,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         final ConcurrentBarSeries first = new ConcurrentBarSeries("first-late-owner", List.of(bar), 0, 0, false,
                 numFactory, barBuilderFactory, firstLock);
         final AtomicReference<ConcurrentBarSeries> late = new AtomicReference<>();
-        // The late series starts retaining the bar once the mutation holds the lock
-        // of the only series it knew about, before any field changes.
+        // 在突变保持对该系列唯一的认知之后，该系列会开始保留该 K 线，直到任何字段发生变化。
         firstLock.runAfterNextWriteLock(() -> late.set(new ConcurrentBarSeries("late-owner", List.of(bar), 0, 0, false,
                 numFactory, barBuilderFactory, lateLock)));
         final long revision = first.getBarHistoryRevision();
@@ -1013,8 +1007,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
 
         bar.addTrade(numOf(2), numOf(20));
 
-        // Waiting for the late series' lock while holding the first series' lock
-        // could deadlock with a reader of the late series that reads the first.
+        // 在持有第一系列锁的情况下等待第二系列锁，可能会导致第二系列的程序读取第一系列的程序时出现死锁。
         assertEquals(Boolean.FALSE, firstLockHeldWhenLateSeriesPublished.get());
         assertEquals(revision + 1, first.getBarHistoryRevision());
         assertEquals(revision + 1, late.get().getBarHistoryRevision());
@@ -1387,7 +1380,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         final CountDownLatch endLatch = new CountDownLatch(3);
         final AtomicBoolean success = new AtomicBoolean(true);
 
-        // Thread 1: Multiple read operations
+        // 线程 1：多次读取操作
         executorService.submit(() -> {
             try {
                 startLatch.await();
@@ -1403,7 +1396,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
             }
         });
 
-        // Thread 2: Write operations
+        // 线程 2：写入操作
         executorService.submit(() -> {
             try {
                 startLatch.await();
@@ -1428,7 +1421,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
             }
         });
 
-        // Thread 3: Mixed operations
+        // 线程 3：混合操作
         executorService.submit(() -> {
             try {
                 startLatch.await();
@@ -1436,7 +1429,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
                     if (i % 2 == 0) {
                         series.getBarCount();
                     } else {
-                        // Only add trade if there are bars
+                        // 只有存在 K 线时才添加交易
                         if (series.getBarCount() > 0) {
                             series.addTrade(numOf(10), numOf(50));
                         }
@@ -1538,10 +1531,8 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
                 .build();
         long baselineRevision = series.getBarHistoryRevision();
 
-        // The injected last bar mutates the retained companion at index 1 while
-        // addTrade runs, simulating another thread mutating an earlier retained
-        // bar between this operation's initial epoch reconciliation and its
-        // publication step. That advance must be journaled, not consumed.
+        // 在最后一条注入的 K 线中，会修改索引为 1 的被保留的 K 线，而 addTrade
+        // 则运行，模拟另一个线程在本次操作的最初时期协调与发布步骤之间，对之前被保留的 K 线进行修改。这种进展必须被记录下来，而不是被消耗掉。
         series.addTrade(numOf(1), numOf(100));
 
         BarSeriesChangeSnapshot snapshot = series.getBarSeriesChangeSnapshot(baselineRevision);
@@ -1811,9 +1802,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
                 assertNumEquals(10, bar.getClosePrice());
                 assertEquals(RetainedMutationEvent.WRITE_LOCK_ATTEMPT, firstEvent);
             });
-            // The mutation now holds the write lock with only the price applied. A
-            // reader that arrives at this checkpoint must queue behind it and see the
-            // complete trade under the new revision.
+            // 此次的修改仅保留了写锁，并且只施加了相应的费用。到达此检查点的读者必须排队等待，并查看新修订版本下的完整交易内容。
             assertEquals(RetainedMutationEvent.PRICE_APPLIED, events.poll(10, TimeUnit.SECONDS));
             reader.set(executorService
                     .submit(() -> series.withReadLock(() -> observed.set(new ObservedBar(series.getBarHistoryRevision(),
@@ -1857,9 +1846,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
                 numFactory, barBuilderFactory);
         final ConcurrentBarSeries second = new ConcurrentBarSeries("shared-direct-second", List.of(shared), 0, 0, false,
                 numFactory, barBuilderFactory);
-        // The retaining series are locked in creation order, so contend on each of
-        // them in turn: the mutation must wait for the contended series without
-        // keeping the other one locked.
+        // 保留序列以创建顺序锁定，因此需依次对每一个序列进行竞争：突变必须等待已竞争的序列，同时不能锁定其他序列。
         final List<List<ConcurrentBarSeries>> contentionRounds = List.of(List.of(first, second),
                 List.of(second, first));
         int priorPrice = 10;
@@ -1919,8 +1906,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         final MutationEventReadWriteLock lock = new MutationEventReadWriteLock(events, mutationThread);
         final RetainedMutationEventBar retainedBar = new RetainedMutationEventBar(testBars.get(1), events,
                 mutationThread);
-        // Register the same bar twice. The append below evicts its first alias
-        // while the callback waits, so publication must revalidate the survivor.
+        // 重复注册同一根 K 线。在回调等待期间，下面的追加操作会移除其第一个别名，因此发布操作必须重新验证剩余的别名。
         final List<Bar> bars = new ArrayList<>(List.of(retainedBar, retainedBar));
         final ConcurrentBarSeries series = new ConcurrentBarSeries(
                 "directRetainedMutationWaitsForConcurrentHeadEviction", bars, 0, 1, false, numFactory,
@@ -1992,7 +1978,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertEquals(1, series.getBarCount());
     }
 
-    // ==================== Edge Cases and Error Conditions ====================
+    // ========== 边缘案例与错误条件 ==========
 
     @Test
     public void testConcurrentExceptionHandling() throws Exception {
@@ -2006,7 +1992,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         final CountDownLatch endLatch = new CountDownLatch(2);
         final AtomicInteger exceptionCount = new AtomicInteger(0);
 
-        // Thread 1: Valid operations
+        // 线程 1：有效操作
         executorService.submit(() -> {
             try {
                 startLatch.await();
@@ -2021,23 +2007,23 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
             }
         });
 
-        // Thread 2: Operations that may throw exceptions
+        // 线程 2：可能抛出异常的操作
         executorService.submit(() -> {
             try {
                 startLatch.await();
                 for (int i = 0; i < 10; i++) {
                     try {
-                        // This should throw IndexOutOfBoundsException
+                        // 这应该会触发 IndexOutOfBoundsException
                         series.getBar(1000);
                     } catch (IndexOutOfBoundsException e) {
-                        // Expected exception
+                        // 预期异常
                     }
 
                     try {
-                        // This should throw IllegalArgumentException
+                        // 这应该会触发 IllegalArgumentException
                         series.getSubSeries(-1, 5);
                     } catch (IllegalArgumentException e) {
-                        // Expected exception
+                        // 预期异常
                     }
                 }
             } catch (Exception e) {
@@ -2050,7 +2036,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         startLatch.countDown();
         assertTrue(endLatch.await(5, TimeUnit.SECONDS), "All operations should complete within timeout");
 
-        // Should have no unexpected exceptions
+        // 不应该有意外的异常情况
         assertEquals(0, exceptionCount.get());
     }
 
@@ -2072,7 +2058,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
             executorService.submit(() -> {
                 try {
                     startLatch.await();
-                    // Use a fixed base time plus writer offset to ensure chronological order
+                    // 使用固定的基准时间加上编写者偏移量来确保时间顺序的合理性。
                     Instant baseTime = Instant.parse("2025-01-01T00:00:00Z").plus(Duration.ofMinutes(writerId * 100L));
 
                     for (int j = 0; j < barsPerWriter; j++) {
@@ -2090,7 +2076,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
                         series.addBar(newBar);
                         totalBarsAdded.incrementAndGet();
 
-                        // Verify consistency after each addition
+                        // 每次添加后验证一致性。
                         List<Bar> snapshot = series.getBarData();
                         assertNotNull(snapshot, "Snapshot should not be null");
                         assertTrue(snapshot.size() <= totalBarsAdded.get(), "Snapshot size should be reasonable");
@@ -2106,13 +2092,13 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         startLatch.countDown();
         assertTrue(endLatch.await(20, TimeUnit.SECONDS), "All writers should complete within timeout");
 
-        // Final verification
+        // 最终验证
         assertEquals(totalBarsAdded.get(), series.getBarCount());
         List<Bar> finalSnapshot = series.getBarData();
         assertEquals(totalBarsAdded.get(), finalSnapshot.size());
     }
 
-    // ==================== Performance and Stress Tests ====================
+    // ========== 性能与压力测试 ==========
 
     @Test
     public void testHighFrequencyReadWriteOperations() throws Exception {
@@ -2128,7 +2114,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         final AtomicInteger readCount = new AtomicInteger(0);
         final AtomicInteger writeCount = new AtomicInteger(0);
 
-        // Reader thread
+        // 读者线程
         executorService.submit(() -> {
             try {
                 startLatch.await();
@@ -2144,7 +2130,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
             }
         });
 
-        // Writer thread
+        // 作者线程
         executorService.submit(() -> {
             try {
                 startLatch.await();
@@ -2179,7 +2165,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertEquals(operationCount, series.getBarCount());
     }
 
-    // ==================== Streaming Bar Integration Tests ====================
+    // ========== 流式数据 K 线集成测试 ==========
 
     @Test
     public void ingestStreamingBarAppendsBar() {
@@ -2316,7 +2302,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertThrows(IllegalArgumentException.class, () -> series.ingestStreamingBar(foreignBar));
     }
 
-    // ==================== Streaming Trade Integration Tests ====================
+    // ========== 流式交易集成测试 ==========
 
     @Test
     public void ingestTradeBuildsTimeBarFromTrades() {
@@ -2551,7 +2537,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertThrows(IllegalArgumentException.class, () -> series.ingestTrade(start.minusSeconds(120), 1, 100));
     }
 
-    // ==================== Serialization Tests ====================
+    // ========== 序列化测试 ==========
 
     @Test
     public void serializeAndDeserializeReinitializesLocksAndBuilders() throws Exception {
@@ -2638,9 +2624,8 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         ConcurrentBarSeries restored = serializeRoundTrip(series);
 
         assertEquals(3, restored.getRemovedBarsCount());
-        // Index 1 precedes the removed-bars window, forcing getBar(int) through
-        // the trace-logging branch that dereferenced a null transient logger
-        // before readObject reinitialized it.
+        // 索引 1 在已移除的 K 线窗口之前，迫使 getBar（int）通过追踪日志记录分支，该分支在 readObject
+        // 重新初始化之前，曾引用了一个空临时日志记录器。
         assertEquals(restored.getBar(3).getEndTime(), restored.getBar(1).getEndTime());
     }
 
@@ -2771,7 +2756,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertEquals(readerCount, successCount.get());
     }
 
-    // ==================== getSeriesPeriodDescription() Tests ====================
+    // ========== getSeriesPeriodDescription() 测试 ==========
 
     @Test
     public void testGetSeriesPeriodDescription() {
@@ -2863,7 +2848,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertEquals(readerCount, successCount.get());
     }
 
-    // ==================== addPrice() Tests ====================
+    // ========== addPrice() 测试 ==========
 
     @Test
     public void testAddPrice() {
@@ -2929,7 +2914,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertEquals(writerCount, successCount.get());
     }
 
-    // ==================== addBar() with replace flag Tests ====================
+    // ========== 带替换标志的 addBar()测试 ==========
 
     @Test
     public void testAddBarWithReplace() {
@@ -3010,7 +2995,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertEquals(ConcurrentBarSeries.StreamingBarIngestAction.APPENDED, result.action());
     }
 
-    // ==================== ingestStreamingBars() Edge Cases ====================
+    // ========== ingestStreamingBars() 边缘案例 ==========
 
     @Test
     public void testIngestStreamingBarsWithNullCollection() {
@@ -3056,7 +3041,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertEquals(2, results.size());
     }
 
-    // ==================== getSubSeries() Edge Cases ====================
+    // ========== getSubSeries() 边缘案例 ==========
 
     @Test
     public void testGetSubSeriesWithEmptySeries() {
@@ -3136,7 +3121,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertEquals(5, subSeries.getMaximumBarCount());
     }
 
-    // ==================== tradeBarBuilder() Lazy Initialization Tests
+    // ==================== tradeBarBuilder() 的延迟初始化测试
     // ====================
 
     @Test
@@ -3302,7 +3287,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertEquals(4, snapshot.endIndex());
     }
 
-    // ==================== barBuilder() Concurrent Access ====================
+    // ========== barBuilder() 并发访问 ==========
 
     @Test
     public void testBarBuilderConcurrentAccess() throws Exception {
@@ -3352,7 +3337,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
                 .withMaxBarCount(3)
                 .build();
 
-        // Add more bars to trigger removal
+        // 添加更多 K 线以触发移除操作
         Instant now = Instant.parse("2025-01-01T00:00:00Z");
         for (int i = 0; i < 5; i++) {
             series.barBuilder().endTime(now.plus(Duration.ofDays(i))).closePrice(numOf(i)).add();
@@ -3386,7 +3371,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
         assertEquals(readerCount, successCount.get());
     }
 
-    // ==================== Trade Ingestion Gap Handling Tests ====================
+    // ========== 交易摄入差距处理测试 ==========
 
     @Test
     public void testIngestTradeOmitsGaps() {
@@ -3399,15 +3384,15 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
 
         series.tradeBarBuilder().timePeriod(period);
 
-        // First trade at 00:00:30
+        // 首次交易时间为 00:00:30
         series.ingestTrade(start.plusSeconds(30), 1, 100);
         assertEquals(1, series.getBarCount());
 
-        // Second trade at 00:02:30 (skips 00:01:00 bar)
+        // 第二次交易时间：00:02:30（跳过 00:01:00 的 K 线）
         series.ingestTrade(start.plusSeconds(150), 2, 110);
         assertEquals(2, series.getBarCount());
 
-        // Verify no empty bar was inserted
+        // 验证没有插入空 K 线
         Bar firstBar = series.getBar(0);
         assertEquals(start, firstBar.getBeginTime());
         assertEquals(start.plus(period), firstBar.getEndTime());
@@ -3428,21 +3413,21 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
 
         series.tradeBarBuilder().timePeriod(period);
 
-        // First trade at 00:00:30
+        // 首次交易时间为 00:00:30
         series.ingestTrade(start.plusSeconds(30), 1, 100);
         assertEquals(1, series.getBarCount());
 
-        // Second trade at 00:10:30 (skips 9 bars)
+        // 第二次交易在 00:10:30（跳过 9 根 K 线）
         series.ingestTrade(start.plusSeconds(630), 2, 110);
         assertEquals(2, series.getBarCount());
 
-        // Verify only 2 bars exist, no empty bars inserted
+        // 仅验证存在 2 根 K 线，没有插入空白 K 线。
         assertEquals(2, series.getBarCount());
         Bar secondBar = series.getBar(1);
         assertEquals(start.plus(period.multipliedBy(10)), secondBar.getBeginTime());
     }
 
-    // ==================== Legacy Tests (from original implementation)
+    // ==================== 原有实现的兼容性测试
     // ====================
 
     @Test
@@ -3464,7 +3449,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
             snapshot.add(snapshot.get(0));
             fail("snapshot list must be immutable");
         } catch (UnsupportedOperationException expected) {
-            // expected path
+            // 预期路径
         }
     }
 
@@ -3887,8 +3872,7 @@ public class ConcurrentBarSeriesTest extends AbstractIndicatorTest<BarSeries, Nu
     }
 
     /**
-     * Write lock that runs a hook once, right after its next acquisition, to change
-     * the world while a mutation holds the lock.
+     * 编写一个锁，它在下一次获取后立即运行一个钩子，以在变异持有锁的情况下改变世界。
      */
     private static final class HookedReadWriteLock implements ReadWriteLock {
 

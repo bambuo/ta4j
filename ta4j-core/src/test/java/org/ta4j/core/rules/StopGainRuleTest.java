@@ -75,21 +75,21 @@ public class StopGainRuleTest extends AbstractIndicatorTest<BarSeries, Num> {
         final var tradingRecord = new BaseTradingRecord(Trade.TradeType.BUY);
         final Num tradedAmount = numOf(1);
 
-        // 30% stop-gain
+        // 30%的获利阙值
         var rule = new StopGainRule(closePrice, numOf(30));
 
         assertFalse(rule.isSatisfied(0, null));
         assertFalse(rule.isSatisfied(1, tradingRecord));
 
-        // Enter at 108
+        // 在 108 处进入
         tradingRecord.enter(2, numOf(108), tradedAmount);
         assertFalse(rule.isSatisfied(2, tradingRecord));
         assertFalse(rule.isSatisfied(3, tradingRecord));
         assertTrue(rule.isSatisfied(4, tradingRecord));
-        // Exit
+        // 平仓
         tradingRecord.exit(5);
 
-        // Enter at 118
+        // 在 118 价位进入
         tradingRecord.enter(5, numOf(118), tradedAmount);
         assertFalse(rule.isSatisfied(5, tradingRecord));
         assertTrue(rule.isSatisfied(6, tradingRecord));
@@ -115,21 +115,21 @@ public class StopGainRuleTest extends AbstractIndicatorTest<BarSeries, Num> {
         final TradingRecord tradingRecord = new BaseTradingRecord(Trade.TradeType.SELL);
         final Num tradedAmount = numOf(1);
 
-        // 30% stop-gain
+        // 30%的获利阙值
         var rule = new StopGainRule(closePrice, numOf(10));
 
         assertFalse(rule.isSatisfied(0, null));
         assertFalse(rule.isSatisfied(1, tradingRecord));
 
-        // Enter at 178
+        // 在 178 价位进入
         tradingRecord.enter(7, numOf(178), tradedAmount);
         assertFalse(rule.isSatisfied(7, tradingRecord));
         assertFalse(rule.isSatisfied(8, tradingRecord));
         assertTrue(rule.isSatisfied(9, tradingRecord));
-        // Exit
+        // 平仓
         tradingRecord.exit(10);
 
-        // Enter at 119
+        // 在 119 价位进入
         tradingRecord.enter(3, numOf(119), tradedAmount);
         assertFalse(rule.isSatisfied(3, tradingRecord));
         assertFalse(rule.isSatisfied(2, tradingRecord));

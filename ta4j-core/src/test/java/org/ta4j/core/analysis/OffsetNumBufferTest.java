@@ -13,10 +13,8 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Regression tests for the overflow-safe range arithmetic of
- * {@link OffsetNumBuffer}: terminal-value index arithmetic must never wrap into
- * a spurious in-window position, and ranges disjoint from the window must be
- * ignored.
+ * {@link OffsetNumBuffer}
+ * 的溢出安全范围算术的回归测试要求：终端值索引算术绝不能进入窗口内的虚假位置，且不与窗口相邻的范围必须被忽略。
  */
 public class OffsetNumBufferTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
@@ -35,9 +33,7 @@ public class OffsetNumBufferTest extends AbstractIndicatorTest<Indicator<Num>, N
     public void singleIndexOpsRejectTerminalWrappedPositions() {
         OffsetNumBuffer buffer = newBuffer();
 
-        // MIN_VALUE - START wraps to a positive int under int arithmetic; the
-        // buffer must still treat these as out-of-window instead of touching
-        // wrapped slots.
+        // MIN_VALUE - 在整数运算下，起始值会转换为正整数；缓冲区仍应将这些值视为超出窗口范围，而不是触碰到已超出范围的槽位。
         assertNumEquals(numFactory.zero(), buffer.get(Integer.MIN_VALUE));
         buffer.add(Integer.MIN_VALUE, numFactory.numOf(100));
         buffer.multiply(Integer.MIN_VALUE, numFactory.numOf(2));

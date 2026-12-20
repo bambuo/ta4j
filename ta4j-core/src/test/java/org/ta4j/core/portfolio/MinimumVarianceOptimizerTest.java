@@ -96,7 +96,7 @@ public class MinimumVarianceOptimizerTest {
     public void satisfiesKktConditionsWhenBoundsAndCapBind() {
         for (NumFactory numFactory : List.of(DoubleNumFactory.getInstance(), DecimalNumFactory.getInstance())) {
             PortfolioSeries series = factorSeries(numFactory);
-            // assertKkt checks optimality against the sample covariance.
+            // assertKkt 依据样本协方差检验最优性。
             PortfolioAllocation uncapped = new MinimumVarianceOptimizer(series).withCovarianceEstimator(SAMPLE)
                     .optimize();
             PortfolioAllocation capped = new MinimumVarianceOptimizer(series, 0.3).withCovarianceEstimator(SAMPLE)
@@ -138,13 +138,13 @@ public class MinimumVarianceOptimizerTest {
                 }
             }
 
-            // scipy.optimize SLSQP on the shrunk covariance, uncapped and capped at 35%.
+            // 使用 scipy.optimize 的 SLSQP 算法，针对缩小后的协方差，上限为 35%。
             assertWeights(shrunk.optimize(), 0.203832142, 0.023694976, 0.362084844, 0, 0.410388038);
             assertWeights(new MinimumVarianceOptimizer(series, 0.35).optimize(), 0.296695947, 0.003304053, 0.35, 0,
                     0.35);
-            // The sample estimate concentrates on two assets.
+            // 样本估计集中在两个资产上。
             assertWeights(sample.optimize(), 0, 0, 0.223381106, 0, 0.776618894);
-            // Ledoit-Wolf is the default.
+            // 默认使用 Ledoit-Wolf 方法。
             assertEquals(shrunk.optimize().getTargetWeights(),
                     sample.withCovarianceEstimator(LEDOIT_WOLF).optimize().getTargetWeights());
         }
@@ -178,9 +178,8 @@ public class MinimumVarianceOptimizerTest {
     }
 
     /**
-     * KKT conditions of min w'Cw subject to sum w = 1 and 0 <= w <= cap: with
-     * gradient g = 2Cw there is a multiplier lambda such that g_i = lambda for
-     * interior weights, g_i >= lambda at zero, and g_i <= lambda at the cap.
+     * 在 w = 1 且 0 <= w <= cap 的条件下，min w'Cw 的KKT条件为：当梯度 g = 2Cw 时，存在一个乘数
+     * lambda，使得对于内部权重有 g_i = lambda，在零点处有 g_i >= lambda，在上限处有 g_i <= lambda。
      */
     private static void assertKkt(PortfolioSeries series, PortfolioAllocation allocation, double cap) {
         List<String> assets = series.getAssets();
@@ -242,7 +241,7 @@ public class MinimumVarianceOptimizerTest {
         }
     }
 
-    /** Five assets with six returns each: short enough for shrinkage to matter. */
+    /** 五项资产各有六个收益率样本。样本较少，便于观察收缩估计的影响。 */
     private static PortfolioSeries shortWindowSeries(NumFactory numFactory) {
         return new PortfolioSeries(series("A", numFactory, 100, 101, 99.5, 102, 103, 101.5, 104),
                 series("B", numFactory, 50, 50.8, 49.6, 51.5, 52.3, 51.0, 53.1),
@@ -252,7 +251,7 @@ public class MinimumVarianceOptimizerTest {
     }
 
     /**
-     * Six assets on one market factor with rising betas and idiosyncratic noise.
+     * 一个市场因素涉及六种资产，这些资产的贝塔值上升，同时存在特异性噪声。
      */
     private static PortfolioSeries factorSeries(NumFactory numFactory) {
         Random random = new Random(42);

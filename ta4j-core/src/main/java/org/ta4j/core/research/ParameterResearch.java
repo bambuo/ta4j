@@ -38,61 +38,40 @@ import org.ta4j.core.num.DecimalNum;
 import org.ta4j.core.num.Num;
 
 /**
- * Unified parameter search over a typed parameter space driven by a generic
- * objective function.
+ * 在由通用目标函数驱动的类型化参数空间中进行统一参数搜索。
  *
  * <p>
- * The workflow owns, in order: ordered parameter declaration; candidate
- * construction and validation; objective and direction (maximize or minimize);
- * search plan and exact evaluation budget; training window and optional holdout
- * policy; top-K retention; and a final report. Search engines are deterministic
- * for identical code, data, configuration, and seed: grid search iterates the
- * Cartesian product in declaration order, while the genetic and particle-swarm
- * engines derive all randomness from the run-local seed.
+ * 该工作流包括以下几个步骤：参数声明顺序；候选构建与验证；目标与方向（最大化或最小化）。 搜索计划与精确评估预算；训练窗口与可选的保留策略；前K
+ * 个保留项；以及最终报告。对于相同的代码、数据、配置和种子，搜索引擎是确定性的：网格搜索按声明顺序迭代笛卡尔积，而遗传算法和粒子群算法则将所有随机性从本地运行种子中衍生出来。
  * </p>
  *
  * <p>
- * <b>Leakage boundaries.</b> Every evaluation receives a {@link ResearchWindow}
- * whose {@link ResearchWindow#series()} is a sub-series restricted to exactly
- * the window's bars, so candidate factories and objectives that build and score
- * exclusively from the supplied window cannot read outside it. The workflow
- * cannot enforce this for callbacks that capture the original series and ignore
- * the window argument. Training-window results select the top K; those
- * candidates are then rebuilt from scratch on the holdout window. Normalization
- * and cross-parameter validation happen before any objective invocation and do
- * not consume evaluation budget.
+ * <b>泄漏边界。</b> 每次评估都会得到一个 {@link ResearchWindow}，其
+ * {@link ResearchWindow#series()}
+ * 是一个仅限于该窗口内的子序列，因此仅从提供的窗口中构建和评分的候选工厂和目标无法读取窗口之外的信息。
+ * 该工作流无法强制执行针对捕获原始序列并忽略窗口参数的回调操作。 训练窗口结果会选出排名前K 的候选项；这些候选项将在保留窗口中从零开始重新构建。
+ * 在任何客观调用之前，都会进行归一化和交叉参数验证，这些过程不会消耗评估预算。
  * </p>
  *
  * <p>
- * <b>Budget semantics.</b> {@code maxEvaluations} is the exact budget of unique
- * objective evaluations across training and holdout: cache hits and duplicate
- * proposals never consume it, and the final generation or swarm batch is
- * truncated rather than allowed to exceed it. When a holdout window is
- * configured, {@code topK} evaluations are reserved for the holdout rebuild, so
- * the training search may attempt at most {@code maxEvaluations - topK} unique
- * evaluations and a budget that leaves no training evaluation fails fast with
- * an {@link IllegalArgumentException}. The report separates training attempts
- * from holdout attempts in {@link RunCounts#attempted()} and
- * {@link RunCounts#holdoutAttempted()}. A budget-limited grid run reports
- * {@link TerminationReason#EVALUATION_BUDGET_EXHAUSTED} when it has valid
- * candidates, or {@link TerminationReason#NO_VALID_CANDIDATES} when none are
- * valid, and never claims exhaustive optimality; when fewer than {@code topK}
- * valid training candidates exist, holdout reservation points that can no
- * longer run stay visible as {@link RunCounts#budgetRemaining()}. Objective or
- * candidate-factory failures that occur after an attempted evaluation do
- * consume budget and are ranked below every valid evaluation. The run
- * configuration — including {@code topK} and the search plan — is snapshotted
- * when {@code run()} starts, so callbacks that retain the builder and mutate it
- * during a run never change the running search's budget, holdout reservation,
- * or reported plan.
+ * <b>预算语义。</b> {@code maxEvaluations}
+ * 是训练和保留阶段中唯一目标评估的精确预算：缓存命中次数和重复的提案不会消耗此预算，并且最终生成的批次会被截断，而不是被允许超过此预算。
+ * 当配置了保留窗口时，{@code topK} 次评估将保留用于保留窗口的重建，因此训练搜索最多可以尝试
+ * {@code maxEvaluations - topK} 次独特的评估，并且预算不会使任何训练评估失败，失败的概率为
+ * {@link IllegalArgumentException}。 该报告在 {@link RunCounts#attempted()} 和
+ * {@link RunCounts#holdoutAttempted()} 中区分了训练尝试和保留尝试。 在预算有限的网格运行中，当存在有效候选项时，会报告
+ * {@link TerminationReason#EVALUATION_BUDGET_EXHAUSTED}；当没有有效候选项时，则报告
+ * {@link TerminationReason#NO_VALID_CANDIDATES}，并且不会声称达到最优解；当有效训练候选项少于
+ * {@code topK} 时，无法运行的保留点会显示为 {@link RunCounts#budgetRemaining()}。
+ * 在尝试评估后发生的目标或候选项失败，会消耗预算，并且其排名低于所有有效的评估结果。 在 {@code run()} 启动时，包括 {@code topK}
+ * 和搜索计划在内的运行配置会被快照保存。因此，那些在运行过程中保留构建器并对其进行 mutate
+ * 操作的回调，不会改变正在运行的搜索的预算、保留期或报告计划。
  * </p>
  *
  * <p>
- * <b>Dataset revision contract.</b> The series name, begin index, end index,
- * and bar count are snapshotted when the run starts and verified before every
- * proposal batch and the holdout rebuild. A mismatch fails the run with an
- * {@link IllegalStateException} instead of silently evaluating candidates on
- * mutated data.
+ * <b>数据集修订合同.</b> 系列名称、开始索引、结束索引以及 K
+ * 线数量在运行开始时被快照保存，并在每个提案批次和保留重建之前进行验证。如果出现不匹配，则运行将以
+ * {@link IllegalStateException} 错误告终，而不是在变异数据上默默地评估候选方案。
  * </p>
  *
  * @since 0.24.2
@@ -102,26 +81,18 @@ public final class ParameterResearch {
     private static final int SHORT_HASH_LENGTH = 12;
 
     /**
-     * Maximum number of evaluations a single run retains. Every evaluated candidate
-     * is kept for the report (plus deduplication and cache bookkeeping), so
-     * unbounded budgets would exhaust memory long before a huge space is searched;
-     * budgets above this limit must be split into multiple runs.
+     * 单次运行可保留的最大评估次数。每个被评估的候选方案都会被保留用于报告（加上去重和缓存机制），因此，即使预算无限，在搜索到大量数据之前，内存也会很快被消耗殆尽；
+     * 超过此限制的预算必须分成多个执行阶段。
      */
     static final int MAX_RETAINED_EVALUATIONS = 1_000_000;
 
     /**
-     * Maximum number of proposals a single run processes before terminating.
-     * Rejected proposals never consume the evaluation budget, so a rejection-heavy
-     * normalizer over a large space would otherwise make genetic or particle-swarm
-     * engines propose (and retain proposal ids) without bound. Every proposal event
-     * charges the cap, raw re-proposals of an already-proposed raw id (genetic
-     * elite slots, swarm re-projections) included: re-proposals re-invoke the
-     * normalizer and validator, so counting them keeps that callback work bounded
-     * by {@code MAX_PROPOSALS_PER_RUN} instead of by the evaluation budget. A
-     * normalized alias of a new raw id counts as well — every such proposal runs
-     * the full normalization and validation work, so an aliasing normalizer cannot
-     * hide unbounded work behind cache hits. Non-final so tests can exercise the
-     * bound cheaply.
+     * 单次运行在终止前可以处理的最大提案数量。
+     * 被拒绝的提案永远不会消耗评估预算，因此，在较大空间范围内，高比例的拒绝率会导致遗传算法或粒子群算法不断提出（并保留提案 ID），而这一过程将无限持续。
+     * 每个提案事件都会收取上限费用，同时还会包括那些已经被提出的原始提案的重新提案（如基因精英槽位、群体重新投影）。这些重新提案会重新激活正常化器和验证器，因此计数这些重新提案时，其回调功能会受到
+     * {@code MAX_PROPOSALS_PER_RUN} 的限制，而不是受到评估预算的限制。 一个新的原始 ID
+     * 的规范化别名也是有效的——每一个这样的提案都会经过完整的规范化与验证过程，因此，一个别名规范化器无法隐藏缓存命中背后无限制的工作。
+     * 非最终版本，因此测试可以低成本地执行。
      */
     static int MAX_PROPOSALS_PER_RUN = 1_000_000;
 
@@ -129,15 +100,15 @@ public final class ParameterResearch {
     }
 
     /**
-     * Starts a parameter research workflow for the supplied series.
+     * 开始对提供的序列进行参数研究流程。
      *
-     * @param series dataset to search over
-     * @param <T>    candidate type, inferred from {@link Builder#candidate}
-     * @return workflow builder
-     * @throws NullPointerException     if {@code series} is null
-     * @throws IllegalArgumentException if {@code series} does not report its bar
-     *                                  history revision via
+     * @param series 要搜索的数据集
+     * @param <T>    根据 {@link Builder#candidate} 推断的候选类型
+     * @return 工作流构建器
+     * @throws NullPointerException     如果 {@code series} 为空
+     * @throws IllegalArgumentException 如果 {@code series} 未通过
      *                                  {@link BarSeries#getBarHistoryRevision()}
+     *                                  报告其 K 线历史修订情况
      * @since 0.24.2
      */
     public static <T> Builder<T> builder(BarSeries series) {
@@ -150,21 +121,21 @@ public final class ParameterResearch {
     }
 
     /**
-     * Optimization direction of the objective.
+     * 目标的优化方向。
      *
      * @since 0.24.2
      */
     public enum Direction {
-        /** Higher scores are better. */
+        /** 分数越高越好。 */
         MAXIMIZE,
-        /** Lower scores are better. */
+        /** 评分越低越好。 */
         MINIMIZE
     }
 
     /**
-     * Fluent workflow builder.
+     * 流畅的工作流构建器。
      *
-     * @param <T> candidate type, bound by {@link #candidate}
+     * @param <T> 候选项类型，受 {@link #candidate} 限制
      * @since 0.24.2
      */
     public static final class Builder<T> {
@@ -189,14 +160,13 @@ public final class ParameterResearch {
         }
 
         /**
-         * Declares an ordered integer domain.
+         * 声明一个有序整数域。
          *
-         * @param name parameter name
-         * @param from inclusive lower bound
-         * @param to   inclusive upper bound
-         * @return this builder
-         * @throws IllegalArgumentException if the domain is invalid or the name is
-         *                                  already declared
+         * @param name 参数名
+         * @param from 包含性下限
+         * @param to   包含性上限
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果域名无效或名称已声明
          * @since 0.24.2
          */
         public Builder<T> integer(String name, int from, int to) {
@@ -204,15 +174,14 @@ public final class ParameterResearch {
         }
 
         /**
-         * Declares an ordered integer domain with a positive step.
+         * 声明一个具有正步长的有序整数域。
          *
-         * @param name parameter name
-         * @param from inclusive lower bound
-         * @param to   inclusive upper bound
-         * @param step positive increment
-         * @return this builder
-         * @throws IllegalArgumentException if the domain is invalid or the name is
-         *                                  already declared
+         * @param name 参数名
+         * @param from 包含性下限
+         * @param to   包含性上限
+         * @param step 正增量
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果域名无效或名称已声明
          * @since 0.24.2
          */
         public Builder<T> integer(String name, int from, int to, int step) {
@@ -220,28 +189,22 @@ public final class ParameterResearch {
         }
 
         /**
-         * Declares an ordered decimal domain.
+         * 声明一个有序小数域。
          *
          * <p>
-         * Declared positions are generated from {@code from + index * step} and mapped
-         * to their canonical {@code double} representation. When {@code step} is below
-         * the ULP of the largest magnitude in the range, consecutive positions can
-         * collapse to the same {@code double}; the collapsed positions are consolidated
-         * into the distinct canonical values, and the effective cardinality is reported
-         * as that distinct count. Consolidation begins below one full ULP because steps
-         * between half and one ULP can still merge pairs of positions.
+         * 已申报的持仓是根据 {@code from + index * step} 生成的，并映射到了其规范的 {@code double} 表示形式。 当
+         * {@code step} 低于该范围内最大幅度的 ULP 时，连续持仓可能会合并为同一个
+         * {@code double}；合并后的持仓将被整合到不同的规范值中，而有效的基数则按照该独特计数来报告。 由于半个 ULP 到整个 ULP
+         * 之间的步骤仍然可以合并持仓，因此合并过程从低于整个 ULP 开始。
          * </p>
          *
-         * @param name parameter name
-         * @param from inclusive lower bound
-         * @param to   inclusive upper bound
-         * @param step positive increment
-         * @return this builder
-         * @throws IllegalArgumentException if the domain is invalid, the name is
-         *                                  already declared, or more than
-         *                                  {@code 100_000} positions collapse to fewer
-         *                                  distinct values (verification would be
-         *                                  prohibitively expensive)
+         * @param name 参数名
+         * @param from 包含性下限
+         * @param to   包含性上限
+         * @param step 正增量
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果域名无效，名称已被声明，或者持仓数量超过 {@code 100_000}
+         *                                  时，可区分的值会减少（验证成本将非常高）
          * @since 0.24.2
          */
         public Builder<T> decimal(String name, double from, double to, double step) {
@@ -249,12 +212,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Declares a Boolean domain whose canonical values are {@code "false"} and
-         * {@code "true"}, in that order.
+         * 声明一个布尔域，其规范值为 {@code "false"} 和 {@code "true"}，按此顺序排列。
          *
-         * @param name parameter name
-         * @return this builder
-         * @throws IllegalArgumentException if the name is already declared
+         * @param name 参数名
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果名称已声明
          * @since 0.24.2
          */
         public Builder<T> bool(String name) {
@@ -262,13 +224,12 @@ public final class ParameterResearch {
         }
 
         /**
-         * Declares a categorical domain over ordered literal values.
+         * 对有序的字面值声明一个明确的领域。
          *
-         * @param name   parameter name
-         * @param values ordered categorical values
-         * @return this builder
-         * @throws IllegalArgumentException if the domain is invalid or the name is
-         *                                  already declared
+         * @param name   参数名
+         * @param values 有序分类值
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果域名无效或名称已声明
          * @since 0.24.2
          */
         public Builder<T> categorical(String name, String... values) {
@@ -276,11 +237,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Declares a parameter domain.
+         * 声明一个参数域。
          *
-         * @param domain parameter domain
-         * @return this builder
-         * @throws IllegalArgumentException if the name is already declared
+         * @param domain 参数域
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果名称已声明
          * @since 0.24.2
          */
         public Builder<T> domain(ParameterDomain domain) {
@@ -295,28 +256,22 @@ public final class ParameterResearch {
         }
 
         /**
-         * Binds the candidate factory and returns the candidate stage of the workflow.
+         * 绑定候选工厂，并返回工作流中的候选阶段。
          *
          * <p>
-         * The returned {@link CandidateStage} is the only workflow type that exposes
-         * the objective methods ({@link CandidateStage#maximize},
-         * {@link CandidateStage#minimize}) and {@link CandidateStage#run run()}.
-         * Because a stale pre-binding builder reference no longer offers objective
-         * methods, an objective whose candidate type diverges from the bound factory
-         * cannot be expressed at all: type mismatches fail at configuration time
-         * instead of surfacing as a bridge {@link ClassCastException} deep inside the
-         * run. Exactly one factory can be bound per workflow: a second
-         * {@code candidate(...)} call is rejected so that a retained stage from the
-         * first binding can never mutate the objective fields of a differently typed
-         * workflow and bridge a cast inside {@code run()}.
+         * 返回的 {@link CandidateStage}
+         * 是唯一一种工作流类型，它提供了目标方法（{@link CandidateStage#maximize}、{@link CandidateStage#minimize}）和
+         * {@link CandidateStage#run run()}。
+         * 因为过时的预绑定构建器引用不再提供客观的方法，所以一个候选类型与绑定工厂不相符的对象根本无法被表达：类型不匹配会在配置时失败，而不是在运行过程中以桥接
+         * {@link ClassCastException} 的形式出现。 每个工作流中只能绑定一个工厂：第二个 {@code candidate(...)}
+         * 调用会被拒绝，这样从第一个绑定中保留的阶段就不会改变不同类型工作流的目标字段，并且可以在 {@code run()} 内部实现桥接。
          * </p>
          *
-         * @param factory builds a candidate from a window and a normalized parameter
-         *                set
-         * @param <U>     candidate type
-         * @return the candidate stage with {@code U} as its candidate type
-         * @throws NullPointerException  if {@code factory} is null
-         * @throws IllegalStateException if a candidate factory is already bound
+         * @param factory 从窗口和标准化参数集构建候选项
+         * @param <U>     候选项类型
+         * @return 以 {@code U} 作为候选类型，进入候选阶段。
+         * @throws NullPointerException  如果 {@code factory} 为空
+         * @throws IllegalStateException 如果候选工厂已绑定
          * @since 0.24.2
          */
         @SuppressWarnings("unchecked")
@@ -331,16 +286,14 @@ public final class ParameterResearch {
         }
 
         /**
-         * Stores an objective typed by the candidate stage.
+         * 保存由候选阶段确定参数类型的目标函数。
          *
          * <p>
-         * The cast is erased; the objective is only ever invoked with candidates built
-         * by the factory that produced the stage, so a stage-typed objective always
-         * lines up with the bound factory.
+         * 类型转换在运行时会被擦除。调用目标函数时只传入创建该阶段的工厂所构造的候选项，因此目标函数的参数类型始终与绑定的工厂匹配。
          * </p>
          *
-         * @param objective objective function
-         * @param direction optimization direction
+         * @param objective 目标函数
+         * @param direction 优化方向
          * @since 0.24.2
          */
         @SuppressWarnings("unchecked")
@@ -350,11 +303,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets the search plan (engine kind, exact budget, seed, settings).
+         * 设置搜索计划（引擎类型、精确预算、种子、设置）。
          *
-         * @param plan search plan
-         * @return this builder
-         * @throws NullPointerException if {@code plan} is null
+         * @param plan 搜索计划
+         * @return 当前构建器
+         * @throws NullPointerException 如果 {@code plan} 为空
          * @since 0.24.2
          */
         public Builder<T> search(SearchPlan plan) {
@@ -363,12 +316,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Holds out the given fraction of the final bars for validation.
+         * 保留给定比例的最终 K 线用于验证。
          *
-         * @param fraction holdout fraction in {@code (0, 1)}
-         * @return this builder
-         * @throws IllegalArgumentException if the fraction is out of range or a holdout
-         *                                  bar count was already set
+         * @param fraction {@code (0, 1)} 中的持有比例
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果该分数超出范围，或者已经设置了保留 K 线的数量
          * @since 0.24.2
          */
         public Builder<T> holdoutFraction(double fraction) {
@@ -383,12 +335,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Holds out the given number of final bars for validation.
+         * 保留给定数量的最终 K 线用于验证。
          *
-         * @param barCount number of final bars held out
-         * @return this builder
-         * @throws IllegalArgumentException if the count is not positive or a holdout
-         *                                  fraction was already set
+         * @param barCount 持有的最终 K 线数
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果计数不为正，或者已经设置了保留部分
          * @since 0.24.2
          */
         public Builder<T> holdoutBarCount(int barCount) {
@@ -403,12 +354,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets how many top training candidates are retained and rebuilt on the holdout
-         * window.
+         * 设置保留多少顶级训练候选项，并在保留窗口期间对其进行重新构建。
          *
-         * @param topK number of retained candidates
-         * @return this builder
-         * @throws IllegalArgumentException if {@code topK <= 0}
+         * @param topK 保留的候选条目数
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果 {@code topK <= 0}
          * @since 0.24.2
          */
         public Builder<T> topK(int topK) {
@@ -420,12 +370,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets the cross-parameter validator applied to every normalized proposal
-         * before evaluation.
+         * 设置应用于每个标准化提案的跨参数验证器，在评估之前使用。
          *
-         * @param validator cross-parameter validator
-         * @return this builder
-         * @throws NullPointerException if {@code validator} is null
+         * @param validator 交叉参数验证器
+         * @return 当前构建器
+         * @throws NullPointerException 如果 {@code validator} 为空
          * @since 0.24.2
          */
         public Builder<T> validate(CandidateValidator validator) {
@@ -434,12 +383,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets the optional value normalizer applied to every proposed value before
-         * validation.
+         * 设置在验证之前应用于每个提议值的可选值归一化器。
          *
-         * @param normalizer value normalizer
-         * @return this builder
-         * @throws NullPointerException if {@code normalizer} is null
+         * @param normalizer 数值归一化器
+         * @return 当前构建器
+         * @throws NullPointerException 如果 {@code normalizer} 为空
          * @since 0.24.2
          */
         public Builder<T> normalize(ParameterNormalizer normalizer) {
@@ -448,20 +396,16 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets an optional target score that terminates the run as soon as a valid
-         * evaluation reaches it.
+         * 设置一个可选的目标分数，一旦达到该分数，运行将立即终止。
          *
          * <p>
-         * Comparison is factory-independent and precision-preserving: the target is
-         * compared against each evaluated score with exact decimal semantics, so a tiny
-         * or high-precision target is never rounded through the score's numeric
-         * factory.
+         * 比较操作与工厂无关，并且保持精度不变：目标会与每个评估的得分进行比较，采用精确的十进制语义，因此无论目标多么微小或精度要求多么高，都不会通过得分的数值工厂进行四舍五入。
          * </p>
          *
-         * @param targetScore objective value considered good enough
-         * @return this builder
-         * @throws NullPointerException     if {@code targetScore} is null
-         * @throws IllegalArgumentException if {@code targetScore} is not finite
+         * @param targetScore 被认为足够好的目标值
+         * @return 当前构建器
+         * @throws NullPointerException     如果 {@code targetScore} 为空
+         * @throws IllegalArgumentException 如果 {@code targetScore} 不是有限的
          * @since 0.24.2
          */
         public Builder<T> targetScore(Num targetScore) {
@@ -473,12 +417,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Caps the number of iterations (generations or swarm updates) for iterative
-         * plans.
+         * 限制迭代计划中的迭代次数（生成或群体更新）。
          *
-         * @param iterations maximum iterations
-         * @return this builder
-         * @throws IllegalArgumentException if {@code iterations <= 0}
+         * @param iterations 最大迭代次数
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果 {@code iterations <= 0}
          * @since 0.24.2
          */
         public Builder<T> maxIterations(int iterations) {
@@ -490,12 +433,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Terminates iterative plans when the best score has not improved for the given
-         * number of iterations.
+         * 当最佳得分在给定次数的迭代后仍未改善时，终止迭代计划。
          *
-         * @param iterations stagnation tolerance
-         * @return this builder
-         * @throws IllegalArgumentException if {@code iterations <= 0}
+         * @param iterations 停滞容忍度
+         * @return 当前构建器
+         * @throws IllegalArgumentException 如果 {@code iterations <= 0}
          * @since 0.24.2
          */
         public Builder<T> noImprovementIterations(int iterations) {
@@ -507,17 +449,13 @@ public final class ParameterResearch {
         }
 
         /**
-         * Runs the search and returns the final report.
+         * 执行搜索并返回最终报告。
          *
-         * @return final research report
-         * @throws IllegalStateException           if required configuration is missing
-         *                                         or the series is empty
-         * @throws ConcurrentModificationException if the dataset changed during the run
-         * @throws IllegalArgumentException        if the holdout window leaves no
-         *                                         training bar, the topK holdout
-         *                                         reservation leaves no training
-         *                                         evaluation budget, or the selected
-         *                                         engine rejects a declared domain
+         * @return 最终研究报告
+         * @throws IllegalStateException           如果缺少必要的配置或系列为空
+         * @throws ConcurrentModificationException 如果在运行过程中数据集发生了变化
+         * @throws IllegalArgumentException        当预留窗口未留下任何训练用 K 线、为 topK
+         *                                         预留评估次数后没有剩余训练评估预算，或所选引擎不接受声明的某个参数域时抛出
          * @since 0.24.2
          */
         private ParameterResearchReport runInternal() {
@@ -535,22 +473,16 @@ public final class ParameterResearch {
                 throw new IllegalStateException("series has no bars");
             }
             int holdoutBars = resolveHoldoutBars(snapshot.barCount());
-            // Holdout rebuilds score up to topK retained candidates, so those
-            // evaluations are reserved out of the budget; the training search
-            // never spends them, keeping total objective calls budget-exact.
-            // Validate the reservation before any window copies bars or the
-            // engine materializes, so an invalid plan fails fast instead of
-            // after potentially large allocations.
+            // Holdout 重建功能能够保留得分高达 topK 的候选项，因此那些
+            // 评估项被从预算中预留出来；训练搜索过程不会消耗这些评估项，从而确保总的目标调用预算准确无误。
+            // 在窗口副本或引擎显现之前验证预订，这样无效的计划会立即失败，而不是在可能造成大量分配之后才被发现。
             int budget = searchPlan.maxEvaluations();
             int trainingBudget = holdoutBars > 0 ? budget - topK : budget;
             if (trainingBudget <= 0) {
                 throw new IllegalArgumentException("search budget of " + budget + " evaluations must exceed the topK "
                         + topK + " holdout reservation; raise maxEvaluations or lower topK");
             }
-            // Orchestration timing covers everything the run does outside the
-            // objective callbacks: window construction, domain specs, engine
-            // setup, normalization, validation, integrity checks, and holdout
-            // rebuild bookkeeping.
+            // 编排计时涵盖了运行在目标回调之外的所有工作：窗口构建、领域规范、引擎设置、规范化、验证、完整性检查以及保留测试数据的记录。
             long orchestrationStart = System.nanoTime();
             String datasetId = resolveDatasetId(series);
             ResearchWindow trainingWindow = buildWindow(datasetId, ResearchWindow.WindowPhase.TRAINING,
@@ -572,16 +504,11 @@ public final class ParameterResearch {
             }
             SearchEngine engine = createEngine(specs, ranking, direction);
 
-            // The run configuration is fixed when the run starts: user callbacks
-            // that retain the builder and mutate it must not change the holdout
-            // reservation or the plan reported for the running search.
+            // 在运行开始时，运行配置是固定的：保留构建器的用户回调函数以及修改它的函数不得更改保留的预留或运行搜索时报告的计划。
             SearchPlan executedPlan = searchPlan;
             int reservedTopK = topK;
-            // The same fixity applies to every callback the loop executes: one
-            // evaluation must not swap the objective, candidate factory,
-            // validator, normalizer, target, or direction mid-run, or scores
-            // would mix objectives while ranking, engine direction, and the
-            // objective ID stay derived from the original configuration.
+            // 这种一致性适用于循环执行的每一个回调：一次评估过程中不得交换目标、候选工厂、验证器、归一化器、目标或方向，否则在排序过程中分数会混合目标，而引擎方向和目标
+            // ID 则保持为原始配置。
             ObjectiveFunction<T> runObjective = objective;
             CandidateFactory<T> runCandidateFactory = candidateFactory;
             CandidateValidator runValidator = validator;
@@ -596,13 +523,8 @@ public final class ParameterResearch {
             TerminationReason reason = null;
             boolean targetReached = false;
             Set<String> proposedRawIds = new HashSet<>();
-            // Raw re-proposals (genetic elite slots, swarm re-projections)
-            // re-run the user normalizer and validator on identical raw
-            // values. Neither callback is required to be pure, so each
-            // proposal event re-invokes both callbacks and every raw
-            // re-proposal counts against the run-wide proposal cap, keeping
-            // that callback work bounded even when elite slots dominate the
-            // budget.
+            // 原始重新提案（遗传精英槽位、群体重新投影）在相同的原始值上重新运行用户归一化和验证器。这两个回调不需要是纯净的，因此每个提案事件都会重新调用这两个回调，而每个原始重新提案都会计入整个运行的提案上限，即使在精英槽位占主导地位的情况下，也能限制那个回调的工作量。
+            // 预算。
             while (true) {
                 if (Thread.currentThread().isInterrupted()) {
                     engine.finalizeObserved();
@@ -620,9 +542,7 @@ public final class ParameterResearch {
                 int remaining = trainingBudget - (int) counters.attempted;
                 List<ParameterSet> batch = engine.propose(Math.min(remaining, (int) allowance));
                 if (batch.size() > allowance) {
-                    // Engines honor the request count, but keep the cap
-                    // airtight against batch-size granularity: never process
-                    // or retain proposals beyond the run-wide allowance.
+                    // 引擎会尊重请求数量，但针对批量大小的粒度控制非常严格：绝不会处理或保留超出运行范围内允许范围的提案。
                     batch = batch.subList(0, (int) allowance);
                 }
                 if (batch.isEmpty()) {
@@ -641,12 +561,9 @@ public final class ParameterResearch {
                     }
                     batchProcessed = true;
                     counters.proposed++;
-                    // A re-proposal of an already-proposed raw id (genetic
-                    // elite slots, swarm re-projections) re-invokes the
-                    // normalizer and validator because neither callback is
-                    // required to be pure or idempotent, and counts against
-                    // the proposal cap so its normalization and validation
-                    // work stays bounded by MAX_PROPOSALS_PER_RUN.
+                    // 对已经提出的原始
+                    // ID（遗传精英槽位、群体重新投影）的重新提议会重新调用归一化和验证函数，因为这两个回调函数都不需要是纯函数或幂等函数，并且其数量上限限制了提议的规模，因此其归一化和验证工作始终保持在
+                    // MAX_PROPOSALS_PER_RUN 的范围内。
                     String rawId = proposed.stableId();
                     if (!proposedRawIds.add(rawId)) {
                         counters.rawReproposals++;
@@ -798,15 +715,11 @@ public final class ParameterResearch {
 
         private ResearchWindow buildWindow(String datasetId, ResearchWindow.WindowPhase phase, int start, int end) {
             String windowId = datasetId + "|" + phase.name().toLowerCase(Locale.ROOT) + "|" + start + "|" + end;
-            // Build the owned window directly from the inclusive source range:
-            // getSubSeries needs an exclusive end index, which overflows when
-            // the window legally ends at Integer.MAX_VALUE. Like getSubSeries,
-            // the rebuilt series is re-based to index zero; the original
-            // absolute range stays on the ResearchWindow for reporting. Bars
-            // are frozen copies with their mutators disabled so a mutating
-            // objective cannot corrupt the original data unseen by the
-            // revision checks. The loop breaks once the terminal index is
-            // copied so the increment can never wrap past Integer.MAX_VALUE.
+            // 直接从包含源范围开始构建所拥有的窗口：
+            // getSubSeries 需要一个独占的结束索引，当窗口在整数 MAX_VALUE 处合法结束时，该索引会溢出。类似于 getSubSeries。
+            // 重建的序列重新基于索引零；原始的绝对范围保持在 ResearchWindow 上以供报告。K
+            // 线是冻结的副本，其变异器被禁用，因此任何变异操作都不会破坏通过修订检查无法看到的原始数据。当终端索引被复制后，循环就会中断，这样增量就不会超过整数
+            // MAX_VALUE。
             long windowLength = (long) end - start + 1;
             List<Bar> bars = new ArrayList<>((int) Math.min(windowLength, series.getBarCount()));
             for (int i = start; i <= end; i++) {
@@ -837,9 +750,7 @@ public final class ParameterResearch {
                 } catch (RuntimeException ex) {
                     return null;
                 }
-                // A normalizer must not change parameter names: renaming would
-                // alias or duplicate declared parameters, so it rejects the
-                // proposal like any other normalization failure.
+                // 规范化工具不得更改参数名称：重命名会导致声明的参数被别名化或重复，因此该工具会像其他规范化失败情况一样拒绝这种提议。
                 if (normalized == null || !value.name().equals(normalized.name())) {
                     return null;
                 }
@@ -884,30 +795,18 @@ public final class ParameterResearch {
                         return null;
                     }
                     String canonical = canonicalDecimal(parsed);
-                    // Mirror DomainSpec's declared-position arithmetic: the
-                    // canonical string of the nearest declared indexes must
-                    // equal the parsed value's canonical string. The index
-                    // window absorbs division rounding and below-ULP position
-                    // collapses. The parsed value is converted through
-                    // BigDecimal.valueOf so the subtraction and division
-                    // cannot overflow to infinity on wide domains (for example
-                    // [-Double.MAX_VALUE, Double.MAX_VALUE] stepped by
-                    // Double.MAX_VALUE), where a saturated Long.MAX_VALUE
-                    // index would wrap the +2 window and silently skip every
-                    // declared position, and so every syntax
-                    // Double.parseDouble accepts — hex-float literals, padded
-                    // or exponent forms — canonicalizes onto the same declared
-                    // id as its plain decimal spelling. Indices beyond the
-                    // engine's enumerable range cannot belong to a declared
-                    // position. Declared values match DomainSpec exactly:
-                    // positions run from 0 through lastIndex without any
-                    // clamping to d.to(), so the last declared index is an
-                    // alias of d.to() and any position beyond it is out of
-                    // range. lastIndex is floored division, mirroring
-                    // DomainSpec.of; longValueExact is safe because a domain
-                    // reaching canonicalization has passed DomainSpec.of,
-                    // which rejects cardinalities beyond
-                    // Integer.MAX_VALUE - 1.
+                    // 镜像 DomainSpec 的声明位置算术：最近的声明索引的规范字符串必须等于解析后值的规范字符串。索引窗口会吸收除法中的四舍五入操作，并且 ULP
+                    // 以下的位序会合并。解析后的数值通过 BigDecimal.valueOf 进行转换，从而实现减法和除法运算。
+                    // 在宽领域上不会无限扩展（例如
+                    // [-Double.MAX_VALUE, Double.MAX_VALUE] 以 Double.MAX_VALUE 为步长递增，其中饱和的
+                    // Long.MAX_VALUE 索引会覆盖 +2 窗口，并静默跳过所有声明的持仓。因此，所有语法中接受的 Double.parseDouble —
+                    // 十六进制浮点常量、填充或指数形式 — 都会转换为相同的声明形式。
+                    // 使用其简单的十进制拼写形式表示 id。超出引擎可枚举范围的索引不能属于已声明的持仓。声明的数值与 DomainSpec 完全匹配：
+                    // 位置从 0 开始，一直到
+                    // lastIndex，不会受到d.to()的限制。因此，最后一个声明的索引实际上是d.to()的别名，而之后的任何位置都超出了范围。lastIndex
+                    // 是地板分解法，用于镜像处理。
+                    // DomainSpec.of; longValueExact 是安全的，因为经过规范化的域已经通过了 DomainSpec.of 的验证，而
+                    // DomainSpec.of 会拒绝那些 cardinality 超过 Integer.MAX_VALUE - 1 的情况。
                     long lastIndex = BigDecimal.valueOf(d.to())
                             .subtract(BigDecimal.valueOf(d.from()))
                             .divide(BigDecimal.valueOf(d.step()), 0, RoundingMode.FLOOR)
@@ -951,9 +850,8 @@ public final class ParameterResearch {
             }
             Num score = outcome.score();
             if (!Num.isFinite(score)) {
-                // A non-finite score cannot be ranked, but the metrics the
-                // objective reported for this candidate remain diagnostic:
-                // preserve them exactly like the FAILED path does.
+                // 非有限分数无法进行排序，但该候选项所报告的目标指标仍然具有诊断意义：
+                // 像 FAILED 路径那样保留它们。
                 return EvaluatedCandidate.failed(candidateId, parameters, ordinal, "objective score is not finite",
                         outcome.metrics());
             }
@@ -980,9 +878,7 @@ public final class ParameterResearch {
             if (!Num.isFinite(score)) {
                 return false;
             }
-            // compareScores stays precision-preserving across factories, so a
-            // tiny decimal target is never narrowed to zero (or a large one to
-            // infinity) by a narrower score factory.
+            // compareScores 在各个工厂中保持精度不变，因此微小的小数目标永远不会因为更严格的评分标准而缩小到零（或者放大到无穷大）。
             int comparison = compareScores(score, activeTargetScore);
             return activeDirection == Direction.MAXIMIZE ? comparison >= 0 : comparison <= 0;
         }
@@ -993,10 +889,7 @@ public final class ParameterResearch {
                 List<FailedEvaluation> failures) {
             List<HoldoutEvaluation> holdoutEvaluations = new ArrayList<>(leaderboardSize);
             SeriesSnapshot holdoutSnapshot = new SeriesSnapshot(holdoutWindow.series());
-            // A stateful candidate factory may have captured the training
-            // window's series during the training invocation and can mutate it
-            // during a holdout callback, so the training window is re-checked
-            // around every holdout invocation like the holdout window itself.
+            // 一个具有状态信息的候选生成器可能在训练调用过程中捕获了训练窗口中的序列数据，并可以在保持期回调过程中对其进行修改。因此，在每次保持期调用时，都会重新检查训练窗口，就像保持窗口本身一样。
             SeriesSnapshot trainingSnapshot = new SeriesSnapshot(trainingWindow.series());
 
             Map<String, HoldoutEvaluation> byId = new LinkedHashMap<>();
@@ -1020,9 +913,7 @@ public final class ParameterResearch {
                         holdout = EvaluatedCandidate.failed(training.candidateId(), training.parameters(), i + 1,
                                 "holdout evaluation threw " + ex.getClass().getSimpleName() + message(ex), Map.of());
                     }
-                    // Close the evaluation window before the integrity
-                    // checks: verifyUnchanged time is orchestration, not
-                    // objective-evaluation time.
+                    // 在完整性检查之前关闭评估窗口：verifyUnchanged 时间属于编排时间，而非客观评估时间。
                     evaluationNanos += System.nanoTime() - evaluationStart;
                     verifyUnchanged(holdoutSnapshot, holdoutWindow.series());
                     verifyUnchanged(trainingSnapshot, trainingWindow.series());
@@ -1056,13 +947,10 @@ public final class ParameterResearch {
         }
 
         /**
-         * Computes a deterministic objective fingerprint from the value-based
-         * configuration: declared domains, plan kind, budget, seed, top-K, holdout
-         * size, target score, iteration limits, and engine settings.
+         * 从基于价值的配置中计算出一个确定的目标指纹：声明过的领域、计划类型、预算、种子值、前K 个元素、保留量大小、目标得分、迭代限制以及引擎设置。
          *
          * <p>
-         * Candidate factories, objectives, validators, and normalizers are lambdas
-         * without identity and are intentionally excluded.
+         * 候选工厂、目标、验证者和规范化者都是无标识的 lambdas 函数，并且被有意排除在外。
          * </p>
          */
         private String computeObjectiveId(int holdoutBars) {
@@ -1076,9 +964,8 @@ public final class ParameterResearch {
                     .add(String.valueOf(searchPlan.seed()))
                     .add(String.valueOf(topK))
                     .add(String.valueOf(holdoutBars))
-                    // bigDecimalValue() is exact and factory-independent; the
-                    // stripped string ignores scale, so DoubleNum 1.0 and
-                    // DecimalNum 1 share one fingerprint for one target value.
+                    // bigDecimalValue() 是精确的，并且与工厂无关；去除特定信息的字符串会忽略比例，因此 DoubleNum 1.0 和 DecimalNum
+                    // 1 对于同一个目标值具有相同的指纹。
                     .add(targetScore == null ? "null" : targetScore.bigDecimalValue().stripTrailingZeros().toString())
                     .add(String.valueOf(maxIterations))
                     .add(String.valueOf(noImprovementIterations));
@@ -1092,17 +979,15 @@ public final class ParameterResearch {
     }
 
     /**
-     * Candidate stage of the workflow.
+     * 工作流的候选阶段。
      *
      * <p>
-     * Returned by {@link Builder#candidate}: the stage carries the candidate type
-     * {@code T} bound by the factory and is the only workflow type that exposes the
-     * objective methods ({@link #maximize}, {@link #minimize}) and {@link #run()}.
-     * Domain, plan, holdout, retention, and callback configuration methods delegate
-     * to the underlying builder, so every stage method returns this stage.
+     * 由 {@link Builder#candidate} 返回：该阶段包含候选类型
+     * {@code T}，由工厂定义，是唯一一个提供目标方法（{@link #maximize}、{@link #minimize}）和
+     * {@link #run()} 的工作流类型。 领域、计划、保留、保留期和回调配置方法由底层构建器负责，因此每个阶段的方法都会返回该阶段的信息。
      * </p>
      *
-     * @param <T> candidate type bound by {@link Builder#candidate}
+     * @param <T> 受 {@link Builder#candidate} 限制的候选类型
      * @since 0.24.2
      */
     public static final class CandidateStage<T> {
@@ -1114,11 +999,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets the objective with maximization direction.
+         * 通过最大化方向设置目标。
          *
-         * @param objective objective function
-         * @return this stage
-         * @throws NullPointerException if {@code objective} is null
+         * @param objective 目标函数
+         * @return 当前阶段
+         * @throws NullPointerException 如果 {@code objective} 为空
          * @since 0.24.2
          */
         public CandidateStage<T> maximize(ObjectiveFunction<T> objective) {
@@ -1127,11 +1012,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets the objective with minimization direction.
+         * 通过最小化方向设置目标。
          *
-         * @param objective objective function
-         * @return this stage
-         * @throws NullPointerException if {@code objective} is null
+         * @param objective 目标函数
+         * @return 当前阶段
+         * @throws NullPointerException 如果 {@code objective} 为空
          * @since 0.24.2
          */
         public CandidateStage<T> minimize(ObjectiveFunction<T> objective) {
@@ -1140,10 +1025,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Declares an ordered integer domain; delegates to
-         * {@link Builder#integer(String, int, int)}.
+         * 声明一个有序整数域；委托给 {@link Builder#integer(String, int, int)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> integer(String name, int from, int to) {
@@ -1152,10 +1036,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Declares an ordered integer domain with a custom step; delegates to
-         * {@link Builder#integer(String, int, int, int)}.
+         * 声明一个有序整数域，并指定自定义步长；委托给 {@link Builder#integer(String, int, int, int)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> integer(String name, int from, int to, int step) {
@@ -1164,10 +1047,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Declares an ordered decimal domain; delegates to
-         * {@link Builder#decimal(String, double, double, double)}.
+         * 声明一个有序的十进制域；委托给 {@link Builder#decimal(String, double, double, double)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> decimal(String name, double from, double to, double step) {
@@ -1176,10 +1058,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Declares a two-value boolean domain; delegates to
-         * {@link Builder#bool(String)}.
+         * 声明一个双值布尔域；委托给 {@link Builder#bool(String)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> bool(String name) {
@@ -1188,10 +1069,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Declares a categorical domain; delegates to
-         * {@link Builder#categorical(String, String...)}.
+         * 声明一个明确的领域；委托给 {@link Builder#categorical(String, String...)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> categorical(String name, String... values) {
@@ -1200,10 +1080,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Declares a custom parameter domain; delegates to
-         * {@link Builder#domain(ParameterDomain)}.
+         * 声明一个自定义参数域；委托给 {@link Builder#domain(ParameterDomain)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> domain(ParameterDomain domain) {
@@ -1212,9 +1091,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets the search plan; delegates to {@link Builder#search(SearchPlan)}.
+         * 设定搜索计划；委托给 {@link Builder#search(SearchPlan)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> search(SearchPlan plan) {
@@ -1223,10 +1102,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Holds out the given fraction of the final bars; delegates to
-         * {@link Builder#holdoutFraction(double)}.
+         * 保留最终 K 线中给定的比例；由 {@link Builder#holdoutFraction(double)} 负责处理
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> holdoutFraction(double fraction) {
@@ -1235,10 +1113,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Holds out the given number of final bars; delegates to
-         * {@link Builder#holdoutBarCount(int)}.
+         * 保留给定的最终 K 线数；委托给 {@link Builder#holdoutBarCount(int)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> holdoutBarCount(int barCount) {
@@ -1247,10 +1124,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets how many top training candidates are rebuilt on the holdout window;
-         * delegates to {@link Builder#topK(int)}.
+         * 设置在保留窗口期间，有多少顶级训练候选项将被重新构建； 委托给 {@link Builder#topK(int)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> topK(int topK) {
@@ -1259,10 +1135,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets the cross-parameter validator; delegates to
-         * {@link Builder#validate(CandidateValidator)}.
+         * 设置交叉参数验证器；委托给 {@link Builder#validate(CandidateValidator)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> validate(CandidateValidator validator) {
@@ -1271,10 +1146,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets the optional value normalizer; delegates to
-         * {@link Builder#normalize(ParameterNormalizer)}.
+         * 设置可选的值归一化器；委托给 {@link Builder#normalize(ParameterNormalizer)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> normalize(ParameterNormalizer normalizer) {
@@ -1283,9 +1157,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets an optional target score; delegates to {@link Builder#targetScore(Num)}.
+         * 设置一个可选的目标得分；委托给 {@link Builder#targetScore(Num)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> targetScore(Num targetScore) {
@@ -1294,10 +1168,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Caps the number of iterations; delegates to
-         * {@link Builder#maxIterations(int)}.
+         * 限制迭代次数；委托给 {@link Builder#maxIterations(int)}。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> maxIterations(int iterations) {
@@ -1306,10 +1179,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Sets the stagnation tolerance; delegates to
-         * {@link Builder#noImprovementIterations(int)}.
+         * 设置停滞容忍度；由 {@link Builder#noImprovementIterations(int)} 负责处理。
          *
-         * @return this stage
+         * @return 当前阶段
          * @since 0.24.2
          */
         public CandidateStage<T> noImprovementIterations(int iterations) {
@@ -1318,17 +1190,13 @@ public final class ParameterResearch {
         }
 
         /**
-         * Runs the search and returns the final report.
+         * 执行搜索并返回最终报告。
          *
-         * @return final research report
-         * @throws IllegalStateException           if required configuration is missing
-         *                                         or the series is empty
-         * @throws ConcurrentModificationException if the dataset changed during the run
-         * @throws IllegalArgumentException        if the holdout window leaves no
-         *                                         training bar, the topK holdout
-         *                                         reservation leaves no training
-         *                                         evaluation budget, or the selected
-         *                                         engine rejects a declared domain
+         * @return 最终研究报告
+         * @throws IllegalStateException           如果缺少必要的配置或系列为空
+         * @throws ConcurrentModificationException 如果在运行过程中数据集发生了变化
+         * @throws IllegalArgumentException        当预留窗口未留下任何训练用 K 线、为 topK
+         *                                         预留评估次数后没有剩余训练评估预算，或所选引擎不接受声明的某个参数域时抛出
          * @since 0.24.2
          */
         public ParameterResearchReport run() {
@@ -1337,82 +1205,79 @@ public final class ParameterResearch {
     }
 
     /**
-     * Builds a candidate for one window from a normalized parameter set.
+     * 从标准化的参数集中构建一个候选结果。
      *
-     * @param <T> candidate type
+     * @param <T> 候选项类型
      * @since 0.24.2
      */
     @FunctionalInterface
     public interface CandidateFactory<T> {
 
         /**
-         * Builds a candidate restricted to the supplied window.
+         * 构建一个仅限于所提供的窗口的候选对象。
          *
-         * @param window     evaluation window
-         * @param parameters normalized parameter set
-         * @return candidate to evaluate
+         * @param window     评估窗口
+         * @param parameters 标准化参数集
+         * @return 待评估的候选项
          * @since 0.24.2
          */
         T build(ResearchWindow window, ParameterSet parameters);
     }
 
     /**
-     * Scores one candidate on one window.
+     * 在一个窗口中对一名候选项进行评分。
      *
-     * @param <T> candidate type
+     * @param <T> 候选项类型
      * @since 0.24.2
      */
     @FunctionalInterface
     public interface ObjectiveFunction<T> {
 
         /**
-         * Evaluates a candidate on the supplied window.
+         * 在提供的窗口时间内评估一个候选项。
          *
          * <p>
-         * A {@link RuntimeException} thrown from this method is captured as a failed
-         * evaluation and consumes budget. The same applies to {@link #evaluate}
-         * returning a {@link ObjectiveEvaluation} whose score is NaN or infinite, or
-         * whose status is {@link ObjectiveEvaluation.Status#FAILED}.
+         * 通过此方法产生的 {@link RuntimeException} 被视为评估失败，并消耗预算。同样的情况也适用于返回
+         * {@link ObjectiveEvaluation} 的 {@link #evaluate}，其得分为 NaN 或无限大，或者其状态为
+         * {@link ObjectiveEvaluation.Status#FAILED}。
          * </p>
          *
-         * @param candidate candidate to evaluate
-         * @param window    evaluation window
-         * @return evaluation outcome
+         * @param candidate 待评估的候选项
+         * @param window    评估窗口
+         * @return 评估结果
          * @since 0.24.2
          */
         ObjectiveEvaluation evaluate(T candidate, ResearchWindow window);
     }
 
     /**
-     * One objective evaluation outcome.
+     * 一个客观评估结果
      *
-     * @param score         objective score; required when the status is
-     *                      {@link Status#VALID}
-     * @param metrics       optional auxiliary metrics keyed by name
-     * @param status        validity status
-     * @param failureReason factual failure reason when the status is
-     *                      {@link Status#FAILED}
+     * @param score         目标得分；当状态为 {@link Status#VALID} 时所需
+     * @param metrics       按名称键定的可选辅助指标
+     * @param status        有效性状态
+     * @param failureReason 当状态为 {@link Status#FAILED} 时，实际失败原因
      * @since 0.24.2
      */
     public record ObjectiveEvaluation(Num score, Map<String, Num> metrics, Status status, String failureReason) {
 
         /**
-         * Validity status of an objective evaluation.
+         * 客观评估的有效性状态。
          *
          * @since 0.24.2
          */
         public enum Status {
-            /** Score is usable for ranking. */
+            /** 评分可用于排名。 */
             VALID,
-            /** Evaluation is invalid and ranked below every valid evaluation. */
+            /** 评估无效，排名低于所有有效的评估。 */
             FAILED
         }
 
         /**
-         * Creates a validated evaluation outcome.
+         * 创建经过验证的评估结果。
          *
-         * @throws NullPointerException if {@code status} is null, or the status is
-         *                              {@link Status#VALID} and {@code score} is null
+         * @throws NullPointerException 如果 {@code status} 为 null，或者状态为
+         *                              {@link Status#VALID}，且 {@code score} 为 null
          * @since 0.24.2
          */
         public ObjectiveEvaluation {
@@ -1425,10 +1290,10 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates a valid evaluation with a score only.
+         * 仅使用分数创建有效的评估
          *
-         * @param score objective score
-         * @return valid evaluation
+         * @param score 目标得分
+         * @return 有效的评估
          * @since 0.24.2
          */
         public static ObjectiveEvaluation of(Num score) {
@@ -1436,11 +1301,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates a valid evaluation with auxiliary metrics.
+         * 使用辅助指标创建有效的评估。
          *
-         * @param score   objective score
-         * @param metrics auxiliary metrics
-         * @return valid evaluation
+         * @param score   目标得分
+         * @param metrics 辅助指标
+         * @return 有效的评估
          * @since 0.24.2
          */
         public static ObjectiveEvaluation of(Num score, Map<String, Num> metrics) {
@@ -1448,10 +1313,10 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates a failed evaluation with a factual reason.
+         * 以事实原因说明评估失败的情况。
          *
-         * @param reason failure reason
-         * @return failed evaluation
+         * @param reason 失败原因
+         * @return 失败评估
          * @since 0.24.2
          */
         public static ObjectiveEvaluation failed(String reason) {
@@ -1459,11 +1324,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates a failed evaluation with a factual reason and metrics.
+         * 以“事实原因”和“指标”为理由，创建了一个失败的评估。
          *
-         * @param reason  failure reason
-         * @param metrics auxiliary metrics
-         * @return failed evaluation
+         * @param reason  失败原因
+         * @param metrics 辅助指标
+         * @return 失败评估
          * @since 0.24.2
          */
         public static ObjectiveEvaluation failed(String reason, Map<String, Num> metrics) {
@@ -1472,7 +1337,7 @@ public final class ParameterResearch {
     }
 
     /**
-     * Cross-parameter validation callback.
+     * 交叉参数验证回调。
      *
      * @since 0.24.2
      */
@@ -1480,29 +1345,28 @@ public final class ParameterResearch {
     public interface CandidateValidator {
 
         /**
-         * Accepts or rejects one normalized parameter set by throwing a
-         * {@link RuntimeException} with a factual reason.
+         * 通过抛出一个带有事实原因的 {@link RuntimeException} 来接受或拒绝一个标准化的参数集。
          *
-         * @param parameters normalized parameter set
+         * @param parameters 标准化参数集
          * @since 0.24.2
          */
         void validate(ParameterSet parameters);
 
         /**
-         * Returns a validator that accepts every parameter set.
+         * 返回一个验证器，该验证器接受所有参数设置。
          *
-         * @return no-op validator
+         * @return 无操作验证器
          * @since 0.24.2
          */
         static CandidateValidator acceptAll() {
             return parameters -> {
-                // no-op
+                // 无操作
             };
         }
     }
 
     /**
-     * Normalizes one proposed parameter value.
+     * 规范一个拟议的参数值。
      *
      * @since 0.24.2
      */
@@ -1510,50 +1374,39 @@ public final class ParameterResearch {
     public interface ParameterNormalizer {
 
         /**
-         * Normalizes one proposed value.
+         * 对某个提议值进行标准化处理。
          *
          * <p>
-         * A {@link RuntimeException} thrown from this method rejects the whole proposal
-         * without consuming evaluation budget, as does returning {@code null} or a
-         * {@link ParameterValue} whose {@link ParameterValue#name()} differs from
-         * {@code name}. Returning a {@link ParameterValue} whose
-         * {@link ParameterValue#normalized()} is {@code true} records a repair. Cache
-         * identity and the reported {@link RankedCandidate#candidateId()} are derived
-         * from the normalized values, while {@link RankedCandidate#parameters()}
-         * carries them too; the raw proposal identity is only used internally to attach
-         * the outcome back to the engine that proposed it. Distinct raw proposals that
-         * repair to the same canonical values therefore collapse into a single
-         * candidate: the first evaluation wins and later proposals are served from the
-         * cache. Repaired candidates still rank below unrepaired candidates with equal
-         * scores, and the repair itself is reported through
-         * {@link ParameterValue#normalized()} and {@link ParameterSet#repairs()}.
+         * 使用此方法抛出的 {@link RuntimeException} 会拒绝整个提案，而不会消耗评估预算；返回 {@code null} 或
+         * {@link ParameterValue} 也是如此，因为其 {@link ParameterValue#name()} 与 {@code name}
+         * 不同。 返回一个 {@link ParameterValue}，其 {@link ParameterValue#normalized()} 为
+         * {@code true}，记录了一个修复操作。 缓存标识和报告的 {@link RankedCandidate#candidateId()}
+         * 是从标准化值中得出的，而 {@link RankedCandidate#parameters()}
+         * 也包含它们；原始提案标识仅用于内部将结果链接到提出该提案的引擎。
+         * 与相同规范值相关的不同原始提案最终会合并为同一个候选方案：第一次评估中获胜的提案会被保留，后续的提案则从缓存中提供。
+         * 修复后的候选项仍然排在未修复的、得分相同的候选项之下，而修复过程则通过 {@link ParameterValue#normalized()} 和
+         * {@link ParameterSet#repairs()} 进行报告。
          * </p>
          *
          * <p>
-         * A returned value that parses to a declared position of the parameter's
-         * {@link ParameterDomain} is re-canonicalized onto that position's canonical
-         * string before caching or reporting (for example {@code "05"} becomes
-         * {@code "5"} on an integer domain): the returned value's {@code normalized}
-         * flag is additionally forced to {@code true} and the
-         * {@link ParameterValue#note()} is set to {@code "canonicalized"} when absent.
-         * This keeps equal logical values under one cache identity even when a
-         * normalizer emits a parseable non-canonical form. Values that do not parse to
-         * a declared position (out-of-domain repairs) are kept verbatim; their
-         * raw-string identity cannot collide with any engine proposal.
+         * 将解析到参数 {@link ParameterDomain}
+         * 的声明位置的值重新规范到该位置的规范字符串上，然后再进行缓存或报告（例如，在整数域中，{@code "05"} 变为 {@code "5"}）：返回值的
+         * {@code normalized} 标志被强制设置为 {@code true}，而 {@link ParameterValue#note()}
+         * 在不存在时则被设置为 {@code "canonicalized"}。
+         * 即使规范化器输出可解析的非规范形式，这些保持相等的逻辑值仍被存储在同一缓存标识下。那些无法解析到声明位置的数值（域外修复）则保持原样；它们的原始字符串标识不会与任何引擎提案发生冲突。
          * </p>
          *
-         * @param series dataset being searched, limited to the training window when
-         *               holdout validation is configured
-         * @param name   parameter name
-         * @param value  proposed canonical value
-         * @return normalized value
+         * @param series 搜索的数据集，仅限于配置为 holdout 验证模式时的训练窗口。
+         * @param name   参数名
+         * @param value  提议的规范值
+         * @return 标准化值
          * @since 0.24.2
          */
         ParameterValue normalize(BarSeries series, String name, String value);
     }
 
     /**
-     * Typed parameter domain for candidate-space generation.
+     * 用于生成候选空间的类型化参数域。
      *
      * @since 0.24.2
      */
@@ -1561,19 +1414,19 @@ public final class ParameterResearch {
             ParameterDomain.BooleanDomain, ParameterDomain.CategoricalDomain {
 
         /**
-         * @return parameter name
+         * @return 参数名
          * @since 0.24.2
          */
         String name();
 
         /**
-         * Creates an inclusive integer domain with unit step.
+         * 创建一个包含整数域，并具有固定的步长。
          *
-         * @param name parameter name
-         * @param from inclusive lower bound
-         * @param to   inclusive upper bound
-         * @return integer domain
-         * @throws IllegalArgumentException if the range is invalid
+         * @param name 参数名
+         * @param from 包含性下限
+         * @param to   包含性上限
+         * @return 整数域
+         * @throws IllegalArgumentException 如果区间无效
          * @since 0.24.2
          */
         static IntegerDomain integer(String name, int from, int to) {
@@ -1581,14 +1434,14 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates an inclusive integer domain.
+         * 创建一个包含整数的领域。
          *
-         * @param name parameter name
-         * @param from inclusive lower bound
-         * @param to   inclusive upper bound
-         * @param step positive increment
-         * @return integer domain
-         * @throws IllegalArgumentException if the range is invalid
+         * @param name 参数名
+         * @param from 包含性下限
+         * @param to   包含性上限
+         * @param step 正增量
+         * @return 整数域
+         * @throws IllegalArgumentException 如果区间无效
          * @since 0.24.2
          */
         static IntegerDomain integer(String name, int from, int to, int step) {
@@ -1596,14 +1449,14 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates an inclusive decimal domain.
+         * 创建一个包含小数的领域。
          *
-         * @param name parameter name
-         * @param from inclusive lower bound
-         * @param to   inclusive upper bound
-         * @param step positive increment
-         * @return decimal domain
-         * @throws IllegalArgumentException if the range is invalid
+         * @param name 参数名
+         * @param from 包含性下限
+         * @param to   包含性上限
+         * @param step 正增量
+         * @return 小数域。
+         * @throws IllegalArgumentException 如果区间无效
          * @since 0.24.2
          */
         static DecimalDomain decimal(String name, double from, double to, double step) {
@@ -1611,10 +1464,10 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates a Boolean domain.
+         * 创建布尔域。
          *
-         * @param name parameter name
-         * @return Boolean domain
+         * @param name 参数名
+         * @return 布尔域。
          * @since 0.24.2
          */
         static BooleanDomain bool(String name) {
@@ -1622,12 +1475,12 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates a categorical domain.
+         * 创建分类域。
          *
-         * @param name   parameter name
-         * @param values ordered categorical values
-         * @return categorical domain
-         * @throws IllegalArgumentException if the values are invalid
+         * @param name   参数名
+         * @param values 有序分类值
+         * @return 分类领域
+         * @throws IllegalArgumentException 如果数值无效
          * @since 0.24.2
          */
         static CategoricalDomain categorical(String name, String... values) {
@@ -1635,12 +1488,12 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates a categorical domain.
+         * 创建分类域。
          *
-         * @param name   parameter name
-         * @param values ordered categorical values
-         * @return categorical domain
-         * @throws IllegalArgumentException if the values are invalid
+         * @param name   参数名
+         * @param values 有序分类值
+         * @return 分类领域
+         * @throws IllegalArgumentException 如果数值无效
          * @since 0.24.2
          */
         static CategoricalDomain categorical(String name, List<String> values) {
@@ -1648,21 +1501,20 @@ public final class ParameterResearch {
         }
 
         /**
-         * Ordered inclusive integer domain.
+         * 有序的包含性整数域
          *
-         * @param name parameter name
-         * @param from inclusive lower bound
-         * @param to   inclusive upper bound
-         * @param step positive increment
+         * @param name 参数名
+         * @param from 包含性下限
+         * @param to   包含性上限
+         * @param step 正增量
          * @since 0.24.2
          */
         record IntegerDomain(String name, int from, int to, int step) implements ParameterDomain {
 
             /**
-             * Creates a validated integer domain.
+             * 创建已验证的整数域。
              *
-             * @throws IllegalArgumentException if the name is blank, the step is not
-             *                                  positive, or {@code from > to}
+             * @throws IllegalArgumentException 如果名称为空，则步骤不为正，或 {@code from > to}
              * @since 0.24.2
              */
             public IntegerDomain {
@@ -1679,22 +1531,20 @@ public final class ParameterResearch {
         }
 
         /**
-         * Ordered inclusive decimal domain.
+         * 有序的包含性十进制域
          *
-         * @param name parameter name
-         * @param from inclusive lower bound
-         * @param to   inclusive upper bound
-         * @param step positive increment
+         * @param name 参数名
+         * @param from 包含性下限
+         * @param to   包含性上限
+         * @param step 正增量
          * @since 0.24.2
          */
         record DecimalDomain(String name, double from, double to, double step) implements ParameterDomain {
 
             /**
-             * Creates a validated decimal domain.
+             * 创建已验证的小数域。
              *
-             * @throws IllegalArgumentException if the name is blank, any bound is not
-             *                                  finite, the step is not positive, or
-             *                                  {@code from > to}
+             * @throws IllegalArgumentException 如果名称为空，任何约束都不明确，步长不为正，或者 {@code from > to}
              * @since 0.24.2
              */
             public DecimalDomain {
@@ -1714,17 +1564,17 @@ public final class ParameterResearch {
         }
 
         /**
-         * Boolean domain with canonical values {@code "false"} and {@code "true"}.
+         * 布尔域，规范值为 {@code "false"} 和 {@code "true"}。
          *
-         * @param name parameter name
+         * @param name 参数名
          * @since 0.24.2
          */
         record BooleanDomain(String name) implements ParameterDomain {
 
             /**
-             * Creates a validated Boolean domain.
+             * 创建一个经过验证的布尔域。
              *
-             * @throws IllegalArgumentException if the name is blank
+             * @throws IllegalArgumentException 如果名称为空
              * @since 0.24.2
              */
             public BooleanDomain {
@@ -1735,20 +1585,18 @@ public final class ParameterResearch {
         }
 
         /**
-         * Categorical domain over ordered literal values.
+         * 对有序的常量值进行分类处理。
          *
-         * @param name   parameter name
-         * @param values ordered categorical values
+         * @param name   参数名
+         * @param values 有序分类值
          * @since 0.24.2
          */
         record CategoricalDomain(String name, List<String> values) implements ParameterDomain {
 
             /**
-             * Creates a validated categorical domain.
+             * 创建经过验证的分类领域。
              *
-             * @throws IllegalArgumentException if the name is blank or the values are empty
-             *                                  or contain blank entries or duplicate
-             *                                  literals
+             * @throws IllegalArgumentException 如果名称为空或值为空，或者包含空白项或重复的文字
              * @since 0.24.2
              */
             public CategoricalDomain {
@@ -1772,20 +1620,20 @@ public final class ParameterResearch {
     }
 
     /**
-     * One canonical parameter value.
+     * 一个规范参数值。
      *
-     * @param name       parameter name
-     * @param value      canonical value
-     * @param normalized whether a normalizer repaired the proposed value
-     * @param note       repair note
+     * @param name       参数名
+     * @param value      标准值
+     * @param normalized 归一化器是否修复了提议的值
+     * @param note       修理通知
      * @since 0.24.2
      */
     public record ParameterValue(String name, String value, boolean normalized, String note) {
 
         /**
-         * Creates a validated parameter value.
+         * 创建一个经过验证的参数值。
          *
-         * @throws IllegalArgumentException if the name or value is blank
+         * @throws IllegalArgumentException 如果名称或值为空
          * @since 0.24.2
          */
         public ParameterValue {
@@ -1800,7 +1648,7 @@ public final class ParameterResearch {
     }
 
     /**
-     * Escapes the stable-id separators so canonical tokens are unambiguous.
+     * 请避免使用稳定的-id 分隔符，以确保规范标记具有明确的含义。
      */
     static String escapeToken(String token) {
         StringBuilder builder = new StringBuilder(token.length());
@@ -1817,32 +1665,29 @@ public final class ParameterResearch {
     }
 
     /**
-     * Canonical {@code name=value} token shared by proposal registration
-     * ({@link ParameterSet#stableId()}) and engine lookups
-     * ({@link SearchEngine#canonicalId(int[])}); both formats must stay
-     * byte-identical.
+     * 由提案注册（{@link ParameterSet#stableId()}）和引擎查找（{@link SearchEngine#canonicalId(int[])}）共同使用的标准
+     * {@code name=value} 令牌；两种格式必须保持字节一致。
      *
-     * @param name  escaped parameter name
-     * @param value escaped canonical value
-     * @return escaped name-value token
+     * @param name  逃逸参数名称
+     * @param value 逃逸的规范值
+     * @return 逃逸的 name-value 标记
      */
     static String canonicalToken(String name, String value) {
         return escapeToken(name) + "=" + escapeToken(value);
     }
 
     /**
-     * Ordered normalized parameter set.
+     * 有序的规范化参数集
      *
-     * @param values canonical values in declaration order
+     * @param values 按声明顺序的规范值。
      * @since 0.24.2
      */
     public record ParameterSet(List<ParameterValue> values) {
 
         /**
-         * Creates a validated parameter set.
+         * 创建了一个经过验证的参数集
          *
-         * @throws IllegalArgumentException if the values are empty or contain duplicate
-         *                                  names
+         * @throws IllegalArgumentException 如果值为空或包含重复的名称，则不进行处理。
          * @since 0.24.2
          */
         public ParameterSet {
@@ -1860,11 +1705,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Returns the canonical value of a parameter.
+         * 返回参数的规范值。
          *
-         * @param name parameter name
-         * @return canonical value
-         * @throws IllegalArgumentException if the parameter is unknown
+         * @param name 参数名
+         * @return 标准值
+         * @throws IllegalArgumentException 如果参数未知
          * @since 0.24.2
          */
         public String value(String name) {
@@ -1877,12 +1722,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Returns a parameter value parsed as an integer.
+         * 返回解析为整数的参数值。
          *
-         * @param name parameter name
-         * @return integer value
-         * @throws IllegalArgumentException if the parameter is unknown or not an
-         *                                  integer
+         * @param name 参数名
+         * @return 整数值
+         * @throws IllegalArgumentException 如果参数未知或非整数
          * @since 0.24.2
          */
         public int intValue(String name) {
@@ -1895,11 +1739,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Returns a parameter value parsed as a decimal.
+         * 返回解析为十进制数的参数值。
          *
-         * @param name parameter name
-         * @return decimal value
-         * @throws IllegalArgumentException if the parameter is unknown or not a decimal
+         * @param name 参数名
+         * @return decimals 值
+         * @throws IllegalArgumentException 如果参数未知或不是小数形式
          * @since 0.24.2
          */
         public double decimalValue(String name) {
@@ -1912,12 +1756,12 @@ public final class ParameterResearch {
         }
 
         /**
-         * Returns a parameter value parsed as a Boolean.
+         * 返回解析为布尔值的参数值。
          *
-         * @param name parameter name
-         * @return Boolean value
-         * @throws IllegalArgumentException if the parameter is unknown or neither
-         *                                  {@code "true"} nor {@code "false"}
+         * @param name 参数名
+         * @return 布尔值
+         * @throws IllegalArgumentException 如果参数未知，或者既不是 {@code "true"} 也不是
+         *                                  {@code "false"}
          * @since 0.24.2
          */
         public boolean booleanValue(String name) {
@@ -1932,11 +1776,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Returns a parameter value as its categorical literal.
+         * 将参数值以分类文字的形式返回。
          *
-         * @param name parameter name
-         * @return categorical value
-         * @throws IllegalArgumentException if the parameter is unknown
+         * @param name 参数名
+         * @return 分类值
+         * @throws IllegalArgumentException 如果参数未知
          * @since 0.24.2
          */
         public String categoricalValue(String name) {
@@ -1944,9 +1788,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Returns the number of repaired (normalized) values in this set.
+         * 返回此集合中已修复（标准化）的值的数量。
          *
-         * @return repair count
+         * @return 修复次数
          * @since 0.24.2
          */
         public int repairCount() {
@@ -1960,9 +1804,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Returns the repaired values keyed by name.
+         * 返回按名称键定的修复值。
          *
-         * @return unmodifiable repair map, empty when nothing was repaired
+         * @return 不可修改的修复地图，当没有任何东西被修复时为空
          * @since 0.24.2
          */
         public Map<String, String> repairs() {
@@ -1976,14 +1820,13 @@ public final class ParameterResearch {
         }
 
         /**
-         * Returns a stable candidate identifier based on canonical values.
+         * 根据规范值返回一个稳定的候选标识符。
          *
          * <p>
-         * Name/value tokens are escaped so ids are unambiguous and collision-free even
-         * when values contain the separators ({@code |}, {@code =}).
+         * 名称/值标记需要转义，以确保 ID 具有明确的含义且不会发生冲突，即使值中包含分隔符（{@code |}、{@code =}）也是如此。
          * </p>
          *
-         * @return stable id
+         * @return 稳定 ID
          * @since 0.24.2
          */
         public String stableId() {
@@ -1997,21 +1840,18 @@ public final class ParameterResearch {
     }
 
     /**
-     * Evaluation window over one dataset.
+     * 在一个数据集上的评估窗口。
      *
      * <p>
-     * The window series is a fresh {@link BaseBarSeries} backed by read-only bar
-     * wrappers: objectives receive the same bars across evaluations, and any
-     * attempt to mutate a bar fails the evaluation instead of corrupting the source
-     * series.
+     * 窗口序列是一个新的 {@link BaseBarSeries}，由只读的 K 线包装器支持：目标在多次评估中都会得到相同的 K 线，而任何试图修改 K
+     * 线的尝试都会失败，而不是破坏原始序列。
      * </p>
      *
-     * @param series     series restricted to exactly this window's bars, backed by
-     *                   read-only bar wrappers
-     * @param startIndex inclusive start index on the original series
-     * @param endIndex   inclusive end index on the original series
-     * @param phase      window phase
-     * @param windowId   stable window identifier
+     * @param series     仅限于这个窗口内的 K 线，由只读的 K 线包装器支持。
+     * @param startIndex 原始序列的包含起始索引
+     * @param endIndex   原始序列中的包含性结束索引
+     * @param phase      窗口阶段
+     * @param windowId   稳定的窗口标识符
      * @since 0.24.2
      */
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "the window series is a fresh "
@@ -2019,27 +1859,25 @@ public final class ParameterResearch {
     public record ResearchWindow(BarSeries series, int startIndex, int endIndex, WindowPhase phase, String windowId) {
 
         /**
-         * Window phase.
+         * 窗口阶段。
          *
          * @since 0.24.2
          */
         public enum WindowPhase {
-            /** Candidate selection window. */
+            /** 候选项选拔窗口。 */
             TRAINING,
-            /** Independent validation window. */
+            /** 独立的验证窗口。 */
             HOLDOUT,
-            /** Reserved for walk-forward folds; not produced by the current workflow. */
+            /** 预留用于“滚动前推 folds”操作；当前工作流不会生成此结果。 */
             FOLD
         }
 
         /**
-         * Creates a validated research window.
+         * 创建一个经过验证的研究窗口。
          *
-         * @throws NullPointerException     if {@code series}, {@code phase}, or
-         *                                  {@code windowId} is null
-         * @throws IllegalArgumentException if the indexes are inverted, the windowId is
-         *                                  blank, or the sub-series bar count does not
-         *                                  match the index range
+         * @throws NullPointerException     如果 {@code series}、{@code phase} 或
+         *                                  {@code windowId} 为空
+         * @throws IllegalArgumentException 如果指数出现倒挂，windowId 为空，或者子序列的 K 线数量与指数范围不符
          * @since 0.24.2
          */
         public ResearchWindow {
@@ -2059,7 +1897,7 @@ public final class ParameterResearch {
         }
 
         /**
-         * @return number of bars in the window
+         * @return 窗口中的 K 线数量
          * @since 0.24.2
          */
         public int barCount() {
@@ -2068,48 +1906,39 @@ public final class ParameterResearch {
     }
 
     /**
-     * Search plan: engine kind, exact evaluation budget, seed, and engine settings.
+     * 搜索计划：引擎类型、精确的评估预算、种子以及引擎设置。
      *
-     * @param maxEvaluations  exact budget of unique objective evaluations across
-     *                        training and holdout; must not exceed
-     *                        {@link #MAX_RETAINED_EVALUATIONS} because every
-     *                        evaluation is retained for the report. A configured
-     *                        holdout window reserves {@code topK} of the budget for
-     *                        the holdout rebuild at run time
-     * @param seed            run-local seed for stochastic engines; ignored by grid
-     *                        search
-     * @param geneticSettings genetic algorithm settings; required for
-     *                        {@link Kind#GENETIC}
-     * @param swarmSettings   particle-swarm settings; required for
-     *                        {@link Kind#PARTICLE_SWARM}
+     * @param maxEvaluations  在训练和保留阶段，针对每个独特目标的评估的精确预算；不得超过
+     *                        {@link #MAX_RETAINED_EVALUATIONS}，因为每个评估都会被保留用于报告。配置的保留窗口在运行时为保留重建保留了
+     *                        {@code topK} 的预算。
+     * @param seed            运行本地种子以启动随机性引擎；被网格搜索忽略
+     * @param geneticSettings 遗传算法设置；{@link Kind#GENETIC} 所需
+     * @param swarmSettings   粒子群设置；适用于 {@link Kind#PARTICLE_SWARM}
      * @since 0.24.2
      */
     public record SearchPlan(Kind kind, int maxEvaluations, long seed, GeneticSettings geneticSettings,
             SwarmSettings swarmSettings) {
 
         /**
-         * Engine kind.
+         * 引擎类型
          *
          * @since 0.24.2
          */
         public enum Kind {
-            /** Deterministic Cartesian-product search. */
+            /** 确定性笛卡尔积搜索。 */
             GRID,
-            /** Genetic algorithm search. */
+            /** 遗传算法搜索。 */
             GENETIC,
-            /** Particle-swarm search over bounded numeric dimensions. */
+            /** 在有限的数字维度上进行粒子群搜索。 */
             PARTICLE_SWARM
         }
 
         /**
-         * Creates a validated search plan.
+         * 创建经过验证的搜索计划。
          *
-         * @throws NullPointerException     if {@code kind} is null, or a required
-         *                                  settings record is missing
-         * @throws IllegalArgumentException if {@code maxEvaluations <= 0}, if it
-         *                                  exceeds {@link #MAX_RETAINED_EVALUATIONS},
-         *                                  or if a seed or settings value that the
-         *                                  selected engine never reads is present
+         * @throws NullPointerException     如果 {@code kind} 为 null，或者缺少所需的设置记录
+         * @throws IllegalArgumentException 如果 {@code maxEvaluations <= 0}，如果它超过
+         *                                  {@link #MAX_RETAINED_EVALUATIONS}，或者如果存在所选引擎从未读取的种子或设置值
          * @since 0.24.2
          */
         public SearchPlan {
@@ -2147,10 +1976,10 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates a grid plan.
+         * 创建网格计划
          *
-         * @param maxEvaluations exact evaluation budget
-         * @return grid plan
+         * @param maxEvaluations 精确的评估预算
+         * @return 网格计划
          * @since 0.24.2
          */
         public static SearchPlan grid(int maxEvaluations) {
@@ -2158,11 +1987,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates a genetic plan with default settings.
+         * 使用默认设置创建遗传计划
          *
-         * @param maxEvaluations exact evaluation budget
-         * @param seed           run-local seed
-         * @return genetic plan
+         * @param maxEvaluations 精确的评估预算
+         * @param seed           运行本地种子
+         * @return 遗传计划
          * @since 0.24.2
          */
         public static SearchPlan genetic(int maxEvaluations, long seed) {
@@ -2170,12 +1999,12 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates a genetic plan with explicit settings.
+         * 创建具有明确设置的遗传计划。
          *
-         * @param maxEvaluations exact evaluation budget
-         * @param seed           run-local seed
-         * @param settings       genetic algorithm settings
-         * @return genetic plan
+         * @param maxEvaluations 精确的评估预算
+         * @param seed           运行本地种子
+         * @param settings       遗传算法设置。
+         * @return 遗传计划
          * @since 0.24.2
          */
         public static SearchPlan genetic(int maxEvaluations, long seed, GeneticSettings settings) {
@@ -2183,11 +2012,11 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates a particle-swarm plan with default settings.
+         * 创建具有默认设置的粒子群计划。
          *
-         * @param maxEvaluations exact evaluation budget
-         * @param seed           run-local seed
-         * @return particle-swarm plan
+         * @param maxEvaluations 精确的评估预算
+         * @param seed           运行本地种子
+         * @return 粒子群计划
          * @since 0.24.2
          */
         public static SearchPlan particleSwarm(int maxEvaluations, long seed) {
@@ -2195,12 +2024,12 @@ public final class ParameterResearch {
         }
 
         /**
-         * Creates a particle-swarm plan with explicit settings.
+         * 创建一个具有明确设置的粒子群计划。
          *
-         * @param maxEvaluations exact evaluation budget
-         * @param seed           run-local seed
-         * @param settings       particle-swarm settings
-         * @return particle-swarm plan
+         * @param maxEvaluations 精确的评估预算
+         * @param seed           运行本地种子
+         * @param settings       粒子群设置
+         * @return 粒子群计划
          * @since 0.24.2
          */
         public static SearchPlan particleSwarm(int maxEvaluations, long seed, SwarmSettings settings) {
@@ -2209,25 +2038,22 @@ public final class ParameterResearch {
     }
 
     /**
-     * Genetic algorithm settings.
+     * 遗传算法设置。
      *
-     * @param populationSize number of individuals per generation
-     * @param elitismCount   number of best individuals copied unchanged
-     * @param tournamentSize tournament selection size for parent choice
-     * @param crossoverRate  probability that each dimension is recombined; crossed
-     *                       dimensions take their allele from either parent with
-     *                       equal probability, while uncrossed dimensions inherit
-     *                       the first parent's allele
-     * @param mutationRate   per-dimension mutation probability
+     * @param populationSize 每代个体数量
+     * @param elitismCount   未复制的最佳个体数量
+     * @param tournamentSize 用于选择父代对象的锦标赛选择规模
+     * @param crossoverRate  每个维度重新组合的概率；交叉的维度以相等的概率从任一亲本获取其等位基因，而非交叉的维度则继承第一个亲本的等位基因
+     * @param mutationRate   每个维度的突变概率
      * @since 0.24.2
      */
     public record GeneticSettings(int populationSize, int elitismCount, int tournamentSize, double crossoverRate,
             double mutationRate) {
 
         /**
-         * Creates validated genetic settings.
+         * 创建经过验证的遗传设置。
          *
-         * @throws IllegalArgumentException if any constraint is violated
+         * @throws IllegalArgumentException 如果任何约束被违反
          * @since 0.24.2
          */
         public GeneticSettings {
@@ -2252,10 +2078,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Returns conservative defaults: population 50, elitism 2, tournament 5,
-         * crossover 0.9, mutation 0.1.
+         * 返回保守的默认设置：种群大小 50，精英主义 2，锦标赛 5，交叉点 0.9，变异率 0.1。
          *
-         * @return default settings
+         * @return 默认设置
          * @since 0.24.2
          */
         public static GeneticSettings defaults() {
@@ -2264,23 +2089,22 @@ public final class ParameterResearch {
     }
 
     /**
-     * Particle-swarm settings.
+     * 粒子群设置
      *
-     * @param swarmSize           number of particles
-     * @param inertiaWeight       velocity retention weight
-     * @param cognitiveWeight     personal-best attraction weight
-     * @param socialWeight        global-best attraction weight
-     * @param velocityClampFactor velocity bound as a fraction of the dimension
-     *                            range
+     * @param swarmSize           粒子数量
+     * @param inertiaWeight       速度保留权重
+     * @param cognitiveWeight     个人最佳吸引力权重
+     * @param socialWeight        全球最佳吸引力权重
+     * @param velocityClampFactor 速度以维度范围的小数形式表示
      * @since 0.24.2
      */
     public record SwarmSettings(int swarmSize, double inertiaWeight, double cognitiveWeight, double socialWeight,
             double velocityClampFactor) {
 
         /**
-         * Creates validated swarm settings.
+         * 创建经过验证的群体设置
          *
-         * @throws IllegalArgumentException if any constraint is violated
+         * @throws IllegalArgumentException 如果任何约束被违反
          * @since 0.24.2
          */
         public SwarmSettings {
@@ -2305,10 +2129,9 @@ public final class ParameterResearch {
         }
 
         /**
-         * Returns the classic Clerc-Kennedy defaults: swarm 50, inertia 0.7298,
-         * cognitive and social weights 1.49618, velocity clamp factor 0.2.
+         * 返回经典的 Clerc-Kennedy 默认值：群体规模 50，惯性 0.7298，认知与社会权重 1.49618，速度限制因子 0.2。
          *
-         * @return default settings
+         * @return 默认设置
          * @since 0.24.2
          */
         public static SwarmSettings defaults() {
@@ -2317,80 +2140,68 @@ public final class ParameterResearch {
     }
 
     /**
-     * Reason a search terminated.
+     * 搜索终止的原因。
      *
      * @since 0.24.2
      */
     public enum TerminationReason {
-        /** Grid search iterated the entire declared space. */
+        /** 网格搜索遍历了整个已声明空间。 */
         SEARCH_SPACE_EXHAUSTED,
         /**
-         * The training search consumed its evaluation slice — the exact budget minus
-         * the holdout reservation — before the space was exhausted. With holdout
-         * validation enabled and fewer than {@code topK} valid training candidates,
-         * reserved holdout points that cannot run remain reported in
-         * {@link RunCounts#budgetRemaining()}.
+         * 训练搜索在资源耗尽之前就消耗了它的评估部分——即预算减去保留储备——在启用保留验证且有效训练候选项少于 {@code topK}
+         * 的情况下，无法运行的保留点将反映在 {@link RunCounts#budgetRemaining()} 中。
          */
         EVALUATION_BUDGET_EXHAUSTED,
-        /** The configured iteration limit was reached. */
+        /** 已达到配置的迭代限制 */
         ITERATION_LIMIT,
         /**
-         * The run processed {@code MAX_PROPOSALS_PER_RUN} proposals that could advance
-         * the search — rejected, cache-served aliases of new raw ids, or newly
-         * evaluated, since rejected proposals never consume the evaluation budget —
-         * before the space or budget could end the search. Every proposal event charges
-         * the cap, raw re-proposals of an already-proposed raw id (genetic elite slots,
-         * swarm re-projections) included, because each re-proposal re-invokes the
-         * normalizer and validator and pays for that callback work.
+         * 在搜索空间或预算结束之前，该流程处理了 {@code MAX_PROPOSALS_PER_RUN}
+         * 个提案，这些提案可以推进搜索过程——包括被拒绝的提案、缓存中存储的新原始 ID，以及新评估的提案，因为被拒绝的提案不会消耗评估预算。
+         * 每个提案事件都会收取上限费用，同时还会包括已经提出的原始提案的重新提案（如基因精英槽位、群体重新投影），因为每个重新提案都会重新调用正常化器和验证器，并为此回调工作支付费用。
          */
         PROPOSAL_LIMIT_EXCEEDED,
-        /** A valid evaluation reached the configured target score. */
+        /** 有效的评估达到了配置的目标分数。 */
         TARGET_SCORE_REACHED,
         /**
-         * The best score stagnated for the configured number of iterations, or the
-         * engine could no longer propose a candidate that was not already proposed.
+         * 在设定的迭代次数后，最佳得分停滞不前，或者引擎无法提出新的候选方案，因为之前已经有一些候选方案被提出。
          */
         NO_IMPROVEMENT,
         /**
-         * The running thread was interrupted between proposal batches or candidate
-         * evaluations.
+         * 在提案批次或候选评估之间，这一流程被中断了。
          */
         CANCELED,
-        /** The search completed without a single valid evaluation. */
+        /** 搜索没有找到任何一个有效的评估结果。 */
         NO_VALID_CANDIDATES
     }
 
     /**
-     * Run-level counts.
+     * 运行级别计数。
      *
-     * @param proposed            proposals processed
-     * @param rejected            proposals rejected by the normalizer or validator
-     * @param repaired            proposals with at least one repaired value
-     * @param duplicate           duplicate proposals seen again after evaluation
-     * @param cached              evaluation-side cache hits
-     * @param attempted           unique training-window objective evaluations
-     * @param holdoutAttempted    holdout-window objective evaluations; 0 when no
-     *                            holdout window is configured
-     * @param successful          training evaluations with a valid score; holdout
-     *                            outcomes are excluded and reported via
+     * @param proposed            处理的提案
+     * @param rejected            被规范化器或验证器拒绝的提案。
+     * @param repaired            至少有一个已修复值的提案
+     * @param duplicate           在评估后再次看到重复的提案。
+     * @param cached              评估侧缓存命中次数。
+     * @param attempted           独特的训练窗口目标评估
+     * @param holdoutAttempted    保留窗口目标评估；未配置保留窗口时值为 0。
+     * @param successful          训练评估具有有效分数；保留测试结果，通过
      *                            {@link ParameterResearchReport#holdoutLeaderboard()}
-     * @param failed              training evaluations with an invalid score;
-     *                            holdout failures are excluded and reported via
+     *                            进行报告
+     * @param failed              训练评估中存在无效得分； 排除掉未成功的持有情况，并通过
      *                            {@link ParameterResearchReport#failedEvaluations()}
-     * @param budgetRemaining     unused evaluation budget across training and
-     *                            holdout, including reserved holdout points that
-     *                            could not run when fewer than {@code topK} valid
-     *                            training candidates existed
-     * @param iterationsCompleted completed engine iterations (0 for grid search)
+     *                            进行报告。
+     * @param budgetRemaining     在训练和保留阶段中未使用的评估预算，包括那些在有效训练候选项少于 {@code topK}
+     *                            时无法运行的预留保留点
+     * @param iterationsCompleted 引擎已完成的迭代次数（网格搜索为 0 次）。
      * @since 0.24.2
      */
     public record RunCounts(long proposed, long rejected, long repaired, long duplicate, long cached, long attempted,
             long holdoutAttempted, long successful, long failed, int budgetRemaining, int iterationsCompleted) {
 
         /**
-         * Creates validated run counts.
+         * 创建经过验证的运行计数。
          *
-         * @throws IllegalArgumentException if any count is negative
+         * @throws IllegalArgumentException 如果任何计数为负数
          * @since 0.24.2
          */
         public RunCounts {
@@ -2403,19 +2214,19 @@ public final class ParameterResearch {
     }
 
     /**
-     * One ranked candidate on the training and holdout leaderboards.
+     * 在训练和保留样本排行榜上，有一个排名候选项。
      *
-     * @param candidateId     stable candidate id
-     * @param parameters      normalized parameter set
-     * @param trainingRank    1-based training leaderboard rank
-     * @param holdoutRank     1-based holdout leaderboard rank, or {@code null} when
-     *                        the candidate is not on the holdout leaderboard
-     * @param trainingScore   training objective score
-     * @param holdoutScore    holdout objective score, or {@code null} when absent
-     * @param scoreDelta      {@code holdoutScore - trainingScore}, or {@code null}
-     *                        when absent
-     * @param trainingMetrics training auxiliary metrics
-     * @param holdoutMetrics  holdout auxiliary metrics, empty when absent
+     * @param candidateId     稳定候选 ID
+     * @param parameters      标准化参数集
+     * @param trainingRank    基于 1 的训练排行榜
+     * @param holdoutRank     1-based holdout 排行榜排名，或者当候选项不在 holdout 排行榜上时，使用
+     *                        {@code null}。
+     * @param trainingScore   训练目标得分
+     * @param holdoutScore    保留对象的目标得分，或当不存在时采用 {@code null}
+     * @param scoreDelta      {@code holdoutScore - trainingScore}，或
+     *                        {@code null}（当不存在时）
+     * @param trainingMetrics 训练辅助指标。
+     * @param holdoutMetrics  保留样本辅助指标，缺失时为空
      * @since 0.24.2
      */
     public record RankedCandidate(String candidateId, ParameterSet parameters, int trainingRank, Integer holdoutRank,
@@ -2423,7 +2234,7 @@ public final class ParameterResearch {
             Map<String, Num> holdoutMetrics) {
 
         /**
-         * Creates a validated ranked candidate with defensive metric copies.
+         * 创建一个经过验证的排名候选项，包含防御性指标副本。
          *
          * @since 0.24.2
          */
@@ -2452,20 +2263,19 @@ public final class ParameterResearch {
     }
 
     /**
-     * One invalid evaluation retained in the report diagnostics.
+     * 报告诊断中保留了一个无效的评估
      *
-     * @param candidateId stable candidate id
-     * @param parameters  normalized parameter set
-     * @param reason      factual failure reason
-     * @param metrics     metrics reported by the objective, or empty when none were
-     *                    reported before the failure
+     * @param candidateId 稳定候选 ID
+     * @param parameters  标准化参数集
+     * @param reason      实际失败原因
+     * @param metrics     目标所报告的指标，或者在没有报告任何指标的情况下为空
      * @since 0.24.2
      */
     public record FailedEvaluation(String candidateId, ParameterSet parameters, String reason,
             Map<String, Num> metrics) {
 
         /**
-         * Creates a validated failed-evaluation row with defensive copies.
+         * 创建一个经过验证的失败评估行，并包含防御性副本。
          *
          * @since 0.24.2
          */
@@ -2480,31 +2290,22 @@ public final class ParameterResearch {
     }
 
     /**
-     * Final parameter research report.
+     * 最终参数研究报告。
      *
-     * @param datasetId                 dataset identifier
-     * @param searchPlan                executed search plan
-     * @param objectiveId               deterministic fingerprint of the objective
-     *                                  configuration derived from value-based
-     *                                  settings; lambda-based factories are
-     *                                  excluded
-     * @param trainingWindow            training window
-     * @param holdoutWindow             holdout window, or empty when no holdout was
-     *                                  configured
-     * @param topK                      requested leaderboard size
-     * @param trainingLeaderboard       ranked training candidates, at most
-     *                                  {@code topK}
-     * @param holdoutLeaderboard        independently ranked holdout candidates
-     * @param terminationReason         why the search terminated
-     * @param counts                    run-level counts
-     * @param failedEvaluations         invalid evaluations retained for
-     *                                  diagnostics, including holdout-phase
-     *                                  failures
-     * @param elapsedEvaluationNanos    nanoseconds spent inside candidate factories
-     *                                  and objectives
-     * @param elapsedOrchestrationNanos nanoseconds spent on generation, validation,
-     *                                  ranking, and holdout orchestration
-     * @param warnings                  run warnings
+     * @param datasetId                 数据集标识符
+     * @param searchPlan                已执行的搜索计划
+     * @param objectiveId               基于价值设定目标配置的决定性特征；基于λ的工厂被排除在外
+     * @param trainingWindow            训练窗口
+     * @param holdoutWindow             如果未配置保留期，则保留期为空
+     * @param topK                      请求的排行榜大小。
+     * @param trainingLeaderboard       排名训练候选项，最多 {@code topK} 个
+     * @param holdoutLeaderboard        独立排名的候补候选项
+     * @param terminationReason         为什么搜索终止了
+     * @param counts                    运行级别计数
+     * @param failedEvaluations         保留用于诊断的无效评估，包括保留阶段失败
+     * @param elapsedEvaluationNanos    在候选工厂和目标内花费的纳秒数
+     * @param elapsedOrchestrationNanos 在生成、验证、排名以及保持待处理状态的过程中所花费的纳秒数
+     * @param warnings                  运行警告
      * @since 0.24.2
      */
     public record ParameterResearchReport(String datasetId, SearchPlan searchPlan, String objectiveId,
@@ -2514,7 +2315,7 @@ public final class ParameterResearch {
             long elapsedEvaluationNanos, long elapsedOrchestrationNanos, List<String> warnings) {
 
         /**
-         * Creates a validated report with defensive copies.
+         * 创建具有防御性副本的已验证报告。
          *
          * @since 0.24.2
          */
@@ -2564,7 +2365,7 @@ public final class ParameterResearch {
     }
 
     /**
-     * One evaluated candidate internal to the pipeline.
+     * 在流程内部评估的候选方案。
      */
     record EvaluatedCandidate(String candidateId, ParameterSet parameters, int evaluationOrdinal, Num score,
             Map<String, Num> metrics, boolean valid, String failureReason) {
@@ -2585,30 +2386,27 @@ public final class ParameterResearch {
     }
 
     /**
-     * One holdout evaluation with its source training evaluation, training rank,
-     * and holdout rank.
+     * 一项保留评估，包括其原始训练评估、训练排名和保留排名。
      */
     private record HoldoutEvaluation(EvaluatedCandidate training, EvaluatedCandidate evaluation, int trainingRank,
             int holdoutRank) {
     }
 
     /**
-     * Holdout rebuild outcome.
+     * 保留样本的结果
      */
     private record HoldoutResult(List<RankedCandidate> leaderboard, Map<String, HoldoutEvaluation> byId,
             long evaluationNanos, long attempted) {
     }
 
     /**
-     * Cache entry key. Structured instead of concatenated so candidate IDs and
-     * window IDs cannot alias across the delimiter: training entries use a null
-     * window ID, holdout entries use the window ID.
+     * 缓存条目键。采用结构化存储方式，而非连接式存储，因此候选 ID 和窗口 ID 不能在同一分隔符后出现：训练条目使用空窗口 ID，保留条目则使用窗口 ID。
      */
     private record CacheKey(String candidateId, String windowId) {
     }
 
     /**
-     * Run-local evaluation cache.
+     * 运行本地评估缓存。
      */
     private static final class EvaluationCache {
 
@@ -2624,14 +2422,10 @@ public final class ParameterResearch {
     }
 
     /**
-     * Frozen bar copy whose mutators are disabled. Research windows own one per
-     * source bar, copying the scalar values up front: objectives that mutate
-     * {@code window.series()} bars fail with an
-     * {@link UnsupportedOperationException} (captured as a failed evaluation), and
-     * later mutations of the caller's original series cannot leak into an
-     * already-built window because the shared bar objects are never referenced. The
-     * retained {@link Num} instances are immutable by contract, so sharing them
-     * does not alias the source bar.
+     * 冻结的 K 线副本，其变异器已禁用研究窗口每个源条上都有一个独立的窗口，标量值会提前复制：会变异的 {@code window.series()}
+     * 条条在出现 {@link UnsupportedOperationException}
+     * 错误时失败（被记录为失败评估），而调用者原始系列中的后续变异不会泄漏到已构建的窗口中，因为共享的条对象永远不会被引用。 保留的 {@link Num}
+     * 实例是不可更改的，因此共享它们并不会改变原始 K 线的属性。
      */
     private static final class UnmodifiableBar implements Bar {
 
@@ -2724,7 +2518,7 @@ public final class ParameterResearch {
     }
 
     /**
-     * Dataset revision snapshot verified during the run.
+     * 在运行过程中验证了数据集的修订快照。
      */
     private record SeriesSnapshot(String name, int beginIndex, int endIndex, int barCount, long barHistoryRevision,
             int maxBarCount) {
@@ -2735,7 +2529,7 @@ public final class ParameterResearch {
     }
 
     /**
-     * Mutable run counters.
+     * 可变运行计数器。
      */
     private static final class RunCounters {
         long proposed;
@@ -2747,34 +2541,25 @@ public final class ParameterResearch {
         long holdoutAttempted;
         long successful;
         long failed;
-        // Re-proposals of an already-proposed raw id, charged against the proposal cap
-        // like every proposal event.
+        // 对已经提出的原始编号进行重新提案，如同所有提案事件一样，需遵守提案上限的限制。
         long rawReproposals;
     }
 
     /**
-     * Direction-aware primary-score comparison that tolerates scores produced by
-     * different {@link NumFactory} implementations.
+     * 一种能够容忍不同 {@link NumFactory} 实现产生的得分的、具有方向感知的初级评分比较。
      *
      * <p>
-     * Scores are compared through exact {@link BigDecimal} values from both
-     * {@code bigDecimalValue()} conversions, which stay exact even when a custom
-     * {@code Num}'s delegate does not format as a decimal token. {@code compareTo}
-     * is never invoked: a {@code Num} implementation may reject foreign instances
-     * even within the same class (for example
-     * {@link org.ta4j.core.num.DecimalNum#compareTo} casts to {@code DecimalNum}),
-     * while {@code bigDecimalValue()} conversion preserves decimal precision and
-     * never aborts ranking. The comparison is symmetric and preserves decimal
-     * precision in both operands. Every zero-valued score compares equal to every
-     * other zero-valued score regardless of factory or sign, and NaN scores are
-     * ordered after everything else, so an objective that declares failure for
-     * non-finite scores keeps its ranking behavior.
+     * 通过两个 {@code bigDecimalValue()} 转换中的精确 {@link BigDecimal} 值来比较分数，即使自定义
+     * {@code Num} 的代理没有以十进制令牌格式呈现，这种比较仍然非常精确。 {@code compareTo} 永远不会被调用：{@code Num}
+     * 的实现可能会拒绝外部实例，即使它们属于同一个类（例如 {@link org.ta4j.core.num.DecimalNum#compareTo} 转换为
+     * {@code DecimalNum}），而 {@code bigDecimalValue()} 的转换则保留了小数精度，并且不会中断排名过程。
+     * 该比较是对称的，并且能够保持两个操作数的小数精度。 每个零值得分与所有其他零值得分进行比较，而不考虑工厂或符号，NaN
+     * 得分在所有其他得分之后排序，因此对于非有限得分来说，宣布失败的目标会保持其排名行为。
      * </p>
      *
-     * @param left  first score
-     * @param right second score
-     * @return a negative integer, zero, or a positive integer as {@code left} ranks
-     *         better than, equal to, or worse than {@code right}
+     * @param left  首次得分
+     * @param right 第二得分
+     * @return 一个负整数、零或一个正整数，其排名在 {@code left} 之上、等于或低于 {@code right}
      */
     static int compareScores(Num left, Num right) {
         boolean leftNaN = !Num.isFinite(left);
@@ -2789,32 +2574,29 @@ public final class ParameterResearch {
     }
 
     /**
-     * Subtracts {@code subtrahend} from {@code minuend} as an exact decimal.
+     * 从 {@code minuend} 中减去 {@code subtrahend}，结果保留小数点后一位。
      *
      * <p>
-     * Score deltas always go through {@link BigDecimal} values instead of native
-     * {@link Num} arithmetic: a native same-class fast path could overflow to
-     * infinity, round away the delta, or throw for same-class instances whose
-     * factories reject each other (e.g. {@code DecimalNum.minus} casts its
-     * operand), while {@code bigDecimalValue()} is exact and factory-independent.
+     * 分数差异总是通过 {@link BigDecimal} 值进行计算，而不是使用原生 {@link Num}
+     * 算术方式：原生同级别的快速路径可能会导致溢出、四舍五入或处理无法兼容的同级别实例（例如 {@code DecimalNum.minus}
+     * 会处理其操作数），而 {@code bigDecimalValue()} 则具有精确性和与工厂无关的性。
      * </p>
      *
-     * @param minuend    score to subtract from
-     * @param subtrahend score to subtract
-     * @return {@code minuend - subtrahend} as an exact decimal
+     * @param minuend    需要减去的得分
+     * @param subtrahend 需要减去的得分
+     * @return {@code minuend - subtrahend} 以精确的小数形式表示
      */
     static Num subtractScores(Num minuend, Num subtrahend) {
         return DecimalNum.valueOf(minuend.bigDecimalValue().subtract(subtrahend.bigDecimalValue()));
     }
 
     /**
-     * Reports whether {@code candidate} is a strict improvement over
-     * {@code current} under the given goal direction, by primary score only.
+     * 报告在给定目标方向上，{@code candidate} 是否比 {@code current} 有显著改善，仅以主要得分为准。
      *
-     * @param direction goal direction
-     * @param candidate candidate score
-     * @param current   current best score
-     * @return {@code true} when the candidate score is strictly better
+     * @param direction 目标方向。
+     * @param candidate 候选分数
+     * @param current   当前最佳得分
+     * @return 当候选项的评分明显优于其他者时，输出 {@code true}。
      */
     static boolean scoreIsBetter(Direction direction, Num candidate, Num current) {
         return direction == Direction.MAXIMIZE ? compareScores(candidate, current) > 0
@@ -2822,10 +2604,8 @@ public final class ParameterResearch {
     }
 
     /**
-     * Shared deterministic ranking: better primary score under the goal direction,
-     * then fewer repair notes, then lower evaluation ordinal, then canonical
-     * candidate ID lexicographically. Used by the training leaderboard, the holdout
-     * ranking, and engine-internal ordering.
+     * 共享的确定性排名：在目标方向上，初级评分越高，则修复次数越少，评估顺序越低，然后才是规范候选项的
+     * ID，按字典顺序排列。该排名被用于训练排行榜、保留者排名以及引擎内部的排序。
      */
     private static Comparator<EvaluatedCandidate> rankingComparator(Direction direction) {
         return (a, b) -> {
@@ -2855,9 +2635,7 @@ public final class ParameterResearch {
     }
 
     private static String domainSpec(ParameterDomain domain) {
-        // Length-prefix the name so names containing type labels or separators
-        // cannot alias across fingerprints, e.g. a boolean domain named
-        // "x|bool:y" must not collide with separate domains "x" and "bool:y".
+        // 在名称前添加长度前缀，这样包含类型标签或分隔符的名称就不会在指纹中出现别名冲突。例如，一个名为“x|bool:y”的布尔域不能与“x”和“bool:y”这两个独立域产生冲突。
         String name = domain.name().length() + ":" + domain.name();
         if (domain instanceof ParameterDomain.IntegerDomain d) {
             return "integer:" + name + ":" + d.from() + ":" + d.to() + ":" + d.step();
@@ -2880,8 +2658,7 @@ public final class ParameterResearch {
     }
 
     private static String categoricalValues(List<String> values) {
-        // Length-prefix every literal so values containing separators cannot
-        // collide: ["a,b", "c"] and ["a", "b,c"] must not share a fingerprint.
+        // 为每个字面量添加长度前缀，以防止包含分隔符的值发生冲突：["a,b", "c"] 和 ["a", "b,c"] 不能具有相同的“指纹”。
         StringBuilder builder = new StringBuilder();
         for (String value : values) {
             builder.append(value.length()).append(':').append(value).append(';');

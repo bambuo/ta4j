@@ -9,26 +9,23 @@ import org.ta4j.core.criteria.ReturnRepresentation;
 import org.ta4j.core.num.Num;
 
 /**
- * Gross return criterion.
+ * 投资收益率分析指标
  *
  * <p>
- * Calculates the gross return of positions, where trading costs are not
- * deducted from the calculation. The output format is controlled by the
- * {@link ReturnRepresentation} specified in the constructor or the global
- * default from {@link org.ta4j.core.criteria.ReturnRepresentationPolicy}.
+ * 计算持仓的总收益，其中不包括从计算中扣除的交易成本。输出格式由构造方法中指定的 {@link ReturnRepresentation} 或
+ * {@link org.ta4j.core.criteria.ReturnRepresentationPolicy} 的全局默认值控制。
  *
  * <p>
- * Examples for a +12% return:
+ * 例如，实现+12%的收益率：
  * <ul>
- * <li>MULTIPLICATIVE: 1.12 (includes base, growth factor)
- * <li>DECIMAL: 0.12 (excludes base, decimal fraction)
- * <li>PERCENTAGE: 12.0 (percentage value)
- * <li>LOG: ln(1.12) ≈ 0.113 (logarithmic return)
+ * <li>乘法形式：1.12（包括基数和增长因子）
+ * <li>十进制：0.12（不包括基数和小数部分）
+ * <li>百分比：12.0（百分比值）
+ * <li>LOG：ln(1.12) ≈ 0.113（对数收益率）
  * </ul>
  *
  * <p>
- * The return of the provided {@link Position position(s)} over the provided
- * {@link BarSeries series}.
+ * 提供的 {@link Position position(s)} 在 {@link BarSeries series} 上的收益率。
  *
  * @see ReturnRepresentation
  * @see org.ta4j.core.criteria.ReturnRepresentationPolicy

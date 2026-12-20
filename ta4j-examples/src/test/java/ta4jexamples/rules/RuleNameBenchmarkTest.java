@@ -13,7 +13,7 @@ import org.ta4j.core.rules.AndRule;
 import org.ta4j.core.rules.FixedRule;
 
 /**
- * Regression coverage + opt-in perf harness for {@link RuleNameBenchmark}.
+ * 回归覆盖度 + 选择式性能测试工具，用于 {@link RuleNameBenchmark}。
  */
 class RuleNameBenchmarkTest {
 

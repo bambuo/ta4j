@@ -8,41 +8,39 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * Satisfied when the values of the {@link Indicator indicator} increase within
- * the {@code barCount}.
+ * 当 {@link Indicator indicator} 的值在 {@code barCount} 内增加时感到满意。
  *
  * <p>
- * This rule does not use the {@code tradingRecord}.
+ * 此规则未使用 {@code tradingRecord}。
  */
 public class IsRisingRule extends AbstractRule {
 
-    /** The actual indicator */
+    /** 实际指标 */
     private final Indicator<Num> ref;
 
-    /** The barCount */
+    /** barCount */
     private final int barCount;
 
-    /** The minimum required strength of the rising */
+    /** 上升趋势所需的最小强度 */
     private final double minStrength;
     private final transient TrendStrengthIndicator trend;
 
     /**
-     * Constructor for strict rising.
+     * 严格上升的构造方法。
      *
-     * @param ref      the indicator
-     * @param barCount the time frame
+     * @param ref      指标
+     * @param barCount 计算周期
      */
     public IsRisingRule(Indicator<Num> ref, int barCount) {
         this(ref, barCount, 1);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param ref         the indicator
-     * @param barCount    the time frame
-     * @param minStrenght the minimum required rising strength (between '0' and '1',
-     *                    e.g. '1' for strict rising)
+     * @param ref         指标
+     * @param barCount    计算周期
+     * @param minStrenght 所需的最小上升强度（介于'0'和'1'之间，例如'1'表示严格上升）
      */
     public IsRisingRule(Indicator<Num> ref, int barCount, double minStrenght) {
         this.ref = ref;
@@ -51,7 +49,7 @@ public class IsRisingRule extends AbstractRule {
         this.trend = ref == null || ref.getBarSeries() == null ? null : new TrendStrengthIndicator(ref, barCount, true);
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         var series = ref.getBarSeries();

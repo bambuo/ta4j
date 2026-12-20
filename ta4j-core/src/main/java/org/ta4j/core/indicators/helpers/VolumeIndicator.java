@@ -14,41 +14,38 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Volume indicator.
+ * 成交量指标。
  *
  * <p>
- * Returns the sum of the total traded volumes from the bar series within the
- * bar count.
+ * 返回该 K 线序列中总成交量的总和。
  *
- * <h2>Algorithm and Complexity</h2>
+ * <h2>算法和复杂性</h2>
  * <p>
- * A one-bar window returns the current volume. Longer windows normally update
- * the previous total in O(1) by removing the outgoing volume before adding the
- * current one. When the previous total cannot reliably represent the retained
- * contributions, the indicator sums the retained window again in O(barCount).
- * Unrepresentable window totals return NaN.
+ * 一根 K
+ * 线窗口会显示当前成交量。较长的窗口通常会在O(1)时间内更新之前的总量，方法是先移除已成交的成交量，然后再加上当前的成交量。当之前的总量无法准确反映已保留的成交贡献时，指标会在O(barCount)时间内重新计算保留窗口的成交量。
+ * 无法表示的窗口总数返回 NaN
  */
 public class VolumeIndicator extends RecursiveCachedIndicator<Num> {
 
-    // Bound scale alignment for inputs with extremely distant decimal exponents.
+    // 对于具有非常遥远的十进制指数的输入，边界刻度对齐方式有所不同。
     private static final MathContext EXACT_RESCAN_CONTEXT = new MathContext(100_000, RoundingMode.UNNECESSARY);
 
     private final int barCount;
 
     /**
-     * Constructor with {@code barCount} = 1.
+     * {@code barCount} 为 1 的构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public VolumeIndicator(BarSeries series) {
         this(series, 1);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public VolumeIndicator(BarSeries series, int barCount) {
         super(series);
@@ -56,9 +53,7 @@ public class VolumeIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * The rolling window reads only retained bars, so every cached value stays
-     * recomputable from the retained window after a head advance: the
-     * unstable-range floor applies instead of keeping every cached value.
+     * 滚动窗口仅读取已保留的 K 线，因此每次缓存值在窗口起点前移后都可以从保留的窗口中重新计算：此时采用不稳定区间的底部作为边界，而不是保留每个缓存值。
      */
     @Override
     protected boolean hasRecursiveDependencies() {
@@ -88,7 +83,7 @@ public class VolumeIndicator extends RecursiveCachedIndicator<Num> {
                     Num sum = previous.plus(current);
                     return Num.isFinite(sum) ? sum : NaN.NaN;
                 }
-                // Low precision can round away retained bars even on modest removals.
+                // 低精度可能会导致即使是在较小的移除情况下，保留的 K 线也会被抹去。
                 if (!(previous instanceof DecimalNum decimal) || decimal.getMathContext().getPrecision() == 0
                         || decimal.getMathContext().getPrecision() >= 16) {
                     Num outgoing = series.getBar(dropIndex).getVolume();
@@ -100,7 +95,7 @@ public class VolumeIndicator extends RecursiveCachedIndicator<Num> {
                     }
                 }
             } catch (ArithmeticException ignored) {
-                // The rolling step may require rounding even when the window is representable.
+                // 即使窗口可以表示，滚动步骤仍可能需要进行四舍五入。
             }
         }
 
@@ -124,7 +119,7 @@ public class VolumeIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     private static Num strictWindowTotal(BarSeries series, int start, int end, MathContext context) {
-        // A prefix may need more digits than the complete window, e.g. 9 + 2 + 9.
+        // 前缀可能需要的数字比整个窗口中的数字还要多，例如 9 + 2 + 9。
         try {
             BigDecimal total = BigDecimal.ZERO;
             for (int i = start; i <= end; i++) {

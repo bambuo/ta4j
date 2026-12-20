@@ -1,900 +1,610 @@
 # Doxyfile 1.9.4
 
-# This file describes the settings to be used by the documentation system
-# doxygen (www.doxygen.org) for a project.
+# 此文件描述了文档系统 doxygen（www.doxygen.org）用于项目的设置。
 #
-# All text after a double hash (##) is considered a comment and is placed in
-# front of the TAG it is preceding.
+# 所有以双井号（##）开头的文本都被视为注释，并放在其前面的标签之前。
 #
-# All text after a single hash (#) is considered a comment and will be ignored.
-# The format is:
-# TAG = value [value, ...]
-# For lists, items can also be appended using:
-# TAG += value [value, ...]
-# Values that contain spaces should be placed between quotes (\" \").
+# 单井号之后的所有文本被视为注释，将被忽略。
+# 格式为：
+# 标签 = 值 [值, ...]
+# 对于列表，也可以使用以下方式添加项目：
+# TAG += 值 [值, ...]
+# 包含空格的值应放在引号中（" "）。
 #
-# Note:
+# 注意：
 #
-# Use doxygen to compare the used configuration file with the template
-# configuration file:
-# doxygen -x [configFile]
-# Use doxygen to compare the used configuration file with the template
-# configuration file without replacing the environment variables:
+# 使用doxygen将使用的配置文件与模板配置文件进行比较：
+# doxygen -x [configFile] 使用 doxygen 将使用的配置文件与模板配置文件进行比较，而不替换环境变量：
 # doxygen -x_noenv [configFile]
 
 #---------------------------------------------------------------------------
-# Project related configuration options
+# 与项目相关的配置选项
 #---------------------------------------------------------------------------
 
-# This tag specifies the encoding used for all characters in the configuration
-# file that follow. The default is UTF-8 which is also the encoding used for all
-# text before the first occurrence of this tag. Doxygen uses libiconv (or the
-# iconv built into libc) for the transcoding. See
-# https://www.gnu.org/software/libiconv/ for the list of possible encodings.
-# The default value is: UTF-8.
+# 此标签指定了配置文件中后续所有字符的编码方式。默认编码为UTF-8，这也是该标签出现之前所有文本使用的编码方式。Doxygen使用libiconv（或libc内置的iconv）进行编码转换。详见
+# https://www.gnu.org/software/libiconv/ 列出了可用编码。
+# 默认值为：UTF-8。
 
 DOXYFILE_ENCODING      = UTF-8
 
-# The PROJECT_NAME tag is a single word (or a sequence of words surrounded by
-# double-quotes, unless you are using Doxywizard) that should identify the
-# project for which the documentation is generated. This name is used in the
-# title of most generated pages and in a few other places.
-# The default value is: My Project.
+# PROJECT_NAME标签是一个单词（或由双引号包围的单词序列），除非您使用的是Doxywizard，否则这个标签应用于标识生成文档的项目。这个名称将用于大多数生成页面的标题，以及其他一些地方。
+# 默认值为：我的项目。
 
 PROJECT_NAME           = ta4j
 
-# The PROJECT_NUMBER tag can be used to enter a project or revision number. This
-# could be handy for archiving the generated documentation or if some version
-# control system is used.
+# 可以使用PROJECT_NUMBER标签来输入项目或修订号。这对于归档生成的文档或者在使用某些版本控制系统时非常有用。
 
 PROJECT_NUMBER         =
 
-# Using the PROJECT_BRIEF tag one can provide an optional one line description
-# for a project that appears at the top of each page and should give viewer a
-# quick idea about the purpose of the project. Keep the description short.
+# 使用PROJECT_BRIEF标签可以为项目提供一个可选的一行描述，该描述会出现在每页的顶部，能够给观众快速了解项目的用途。描述应简洁明了。
 
 PROJECT_BRIEF          =
 
-# With the PROJECT_LOGO tag one can specify a logo or an icon that is included
-# in the documentation. The maximum height of the logo should not exceed 55
-# pixels and the maximum width should not exceed 200 pixels. Doxygen will copy
-# the logo to the output directory.
+# 使用PROJECT_LOGO标签可以指定一个会包含在文档中的标志或图标。标志的最大高度不应超过55像素，最大宽度不应超过200像素。Doxygen会将标志复制到输出目录中。
 
 PROJECT_LOGO           =
 
-# The OUTPUT_DIRECTORY tag is used to specify the (relative or absolute) path
-# into which the generated documentation will be written. If a relative path is
-# entered, it will be relative to the location where doxygen was started. If
-# left blank the current directory will be used.
+# OUTPUT_DIRECTORY标签用于指定生成文档的（相对或绝对）路径。如果输入的是相对路径，则该路径将以doxygen启动的位置为基准。如果为空，则使用当前目录。
 
 OUTPUT_DIRECTORY       =
 
-# If the CREATE_SUBDIRS tag is set to YES then doxygen will create up to 4096
-# sub-directories (in 2 levels) under the output directory of each output format
-# and will distribute the generated files over these directories. Enabling this
-# option can be useful when feeding doxygen a huge amount of source files, where
-# putting all generated files in the same directory would otherwise causes
-# performance problems for the file system. Adapt CREATE_SUBDIRS_LEVEL to
-# control the number of sub-directories.
-# The default value is: NO.
+# 如果将CREATE_SUBDIRS标签设置为YES，则Doxygen会在每种输出格式的输出目录下创建最多4096个二级目录，并将生成的文件分布在这些目录中。当向Doxygen提供大量源文件时，启用此选项可能会非常有用。
+# 将所有生成的文件放在同一个目录中会导致文件系统性能问题。请适应CREATE_SUBDIRS_LEVEL以控制子目录的数量。
+# 默认值为：NO。
 
 CREATE_SUBDIRS         = YES
 
-# Controls the number of sub-directories that will be created when
-# CREATE_SUBDIRS tag is set to YES. Level 0 represents 16 directories, and every
-# level increment doubles the number of directories, resulting in 4096
-# directories at level 8 which is the default and also the maximum value. The
-# sub-directories are organized in 2 levels, the first level always has a fixed
-# number of 16 directories.
-# Minimum value: 0, maximum value: 8, default value: 8.
-# This tag requires that the tag CREATE_SUBDIRS is set to YES.
+# 当CREATE_SUBDIRS标签设置为YES时，会创建子目录的数量。级别0表示16个目录，每增加一个级别，目录的数量就会翻倍，因此级别8时会有4096个目录。这些子目录分为两个级别，第一级总是固定数量的目录。
+# 16个目录的数量。
+# 最小值：0，最大值：8，默认值：8。
+# 此标签要求将标签CREATE_SUBDIRS设置为YES。
 
 CREATE_SUBDIRS_LEVEL   = 8
 
-# If the ALLOW_UNICODE_NAMES tag is set to YES, doxygen will allow non-ASCII
-# characters to appear in the names of generated files. If set to NO, non-ASCII
-# characters will be escaped, for example _xE3_x81_x84 will be used for Unicode
-# U+3044.
-# The default value is: NO.
+# 如果将ALLOW_UNICODE_NAMES标签设置为YES，Doxygen允许在生成的文件名称中出现非ASCII字符。如果设置为NO，非ASCII字符将被转义，例如_E3_X81_X84将用于Unicode U+3044。
+# 默认值为：NO。
 
 ALLOW_UNICODE_NAMES    = YES
 
-# The OUTPUT_LANGUAGE tag is used to specify the language in which all
-# documentation generated by doxygen is written. Doxygen will use this
-# information to generate all constant output in the proper language.
-# Possible values are: Afrikaans, Arabic, Armenian, Brazilian, Bulgarian,
-# Catalan, Chinese, Chinese-Traditional, Croatian, Czech, Danish, Dutch, English
-# (United States), Esperanto, Farsi (Persian), Finnish, French, German, Greek,
-# Hindi, Hungarian, Indonesian, Italian, Japanese, Japanese-en (Japanese with
-# English messages), Korean, Korean-en (Korean with English messages), Latvian,
-# Lithuanian, Macedonian, Norwegian, Persian (Farsi), Polish, Portuguese,
-# Romanian, Russian, Serbian, Serbian-Cyrillic, Slovak, Slovene, Spanish,
-# Swedish, Turkish, Ukrainian and Vietnamese.
-# The default value is: English.
+# OUTPUT_LANGUAGE标签用于指定Doxygen生成的所有文档的编写语言。Doxygen将使用此信息来生成所有以正确语言呈现的常量。
+# 可能的值包括：阿非利堪语、阿拉伯语、亚美尼亚语、巴西语、保加利亚语、加泰罗尼亚语、中文、传统中文、克罗地亚语、捷克语、丹麦语、荷兰语、英语（美国）、世界语、波斯语、芬兰语、法语、德语、希腊语、印地语、匈牙利语、印尼语、意大利语、日语、日本语-英语（日语与
+# 英语消息）、韩语、含英语消息的韩语、拉脱维亞语、立陶宛语、马其顿语、挪威语、波斯语（法里语）、波兰语、葡萄牙語、罗马尼亚语、俄罗斯语、塞尔维亚语、塞尔维亚-西里尔语、斯洛伐克语、斯洛维尼亚语、西班牙语、瑞典语、土耳其语、乌克兰语和越南语。
+# 默认值为：英语。
 
 OUTPUT_LANGUAGE        = English
 
-# If the BRIEF_MEMBER_DESC tag is set to YES, doxygen will include brief member
-# descriptions after the members that are listed in the file and class
-# documentation (similar to Javadoc). Set to NO to disable this.
-# The default value is: YES.
+# 如果将BRIEF_MEMBER_DESC标签设置为YES，Doxygen会在文件及类文档中列出的成员后面添加简短的成员描述（类似于Javadoc）。设置为NO则可以禁用此功能。
+# 默认值为：YES。
 
 BRIEF_MEMBER_DESC      = YES
 
-# If the REPEAT_BRIEF tag is set to YES, doxygen will prepend the brief
-# description of a member or function before the detailed description
+# 如果将REPEAT_BRIEF标签设置为YES，Doxygen会在成员或函数的详细描述之前添加其简短描述。
 #
-# Note: If both HIDE_UNDOC_MEMBERS and BRIEF_MEMBER_DESC are set to NO, the
-# brief descriptions will be completely suppressed.
-# The default value is: YES.
+# 注意：如果HIDE_UNDOC_MEMBERS和BRIEF_MEMBER_DESC都设置为NO，则
+# 简要描述将被完全忽略。
+# 默认值为：YES。
 
 REPEAT_BRIEF           = YES
 
-# This tag implements a quasi-intelligent brief description abbreviator that is
-# used to form the text in various listings. Each string in this list, if found
-# as the leading text of the brief description, will be stripped from the text
-# and the result, after processing the whole list, is used as the annotated
-# text. Otherwise, the brief description is used as-is. If left blank, the
-# following values are used ($name is automatically replaced with the name of
-# the entity):The $name class, The $name widget, The $name file, is, provides,
-# specifies, contains, represents, a, an and the.
+# 此标签实现了一个半智能的简短描述生成器，用于在各种列表中的文本中形成简短描述。在列表中，如果某个字符串作为简短描述的开头文本被找到，那么该字符串将从文本中移除。在处理完所有列表后，得到的结果将被用作注释内容。
+# 否则，将使用简短描述。如果为空，则使用以下值（$name会自动替换为实体的名称）：$name类、$name小部件、$name文件，提供、指定、包含、表示、a、an和the。
 
 ABBREVIATE_BRIEF       =
 
-# If the ALWAYS_DETAILED_SEC and REPEAT_BRIEF tags are both set to YES then
-# doxygen will generate a detailed section even if there is only a brief
-# description.
-# The default value is: NO.
+# 如果ALWAYS_DETAILED_SEC和REPEAT_BRIEF标签都设置为YES，那么即使只有简短的描述，doxygen仍会生成详细的章节。
+# 默认值为：NO。
 
 ALWAYS_DETAILED_SEC    = NO
 
-# If the INLINE_INHERITED_MEMB tag is set to YES, doxygen will show all
-# inherited members of a class in the documentation of that class as if those
-# members were ordinary class members. Constructors, destructors and assignment
-# operators of the base classes will not be shown.
-# The default value is: NO.
+# 如果将INLINE_INHERITED_MEMB标签设置为YES，Doxygen会在该类的文档中显示该类的所有继承成员，就像这些成员是普通类成员一样。基类中的构造方法、析构函数和赋值运算符将不会显示。
+# 默认值为：NO。
 
 INLINE_INHERITED_MEMB  = YES
 
-# If the FULL_PATH_NAMES tag is set to YES, doxygen will prepend the full path
-# before files name in the file list and in the header files. If set to NO the
-# shortest path that makes the file name unique will be used
-# The default value is: YES.
+# 如果将FULL_PATH_NAMES标签设置为YES，Doxygen会在文件列表和头文件中在文件名称前添加完整路径。如果设置为NO，则会使用使文件名称唯一的最短路径。默认值为：YES。
 
 FULL_PATH_NAMES        = NO
 
-# The STRIP_FROM_PATH tag can be used to strip a user-defined part of the path.
-# Stripping is only done if one of the specified strings matches the left-hand
-# part of the path. The tag can be used to show relative paths in the file list.
-# If left blank the directory from which doxygen is run is used as the path to
-# strip.
+# STRIP_FROM_PATH标签可用于去除路径中用户自定义的部分。
+# 只有当其中一个指定字符串与路径的左边部分匹配时，才会执行剥离操作。该标签可用于在文件列表中显示相对路径。
+# 如果未指定，则使用运行doxygen的目录作为要删除的文件的路径。
 #
-# Note that you can specify absolute paths here, but also relative paths, which
-# will be relative from the directory where doxygen is started.
-# This tag requires that the tag FULL_PATH_NAMES is set to YES.
+# 请注意，在这里可以指定绝对路径，也可以指定相对路径，后者将相对于启动doxygen的目录而言。
+# 此标签要求将标签FULL_PATH_NAMES设置为YES。
 
 STRIP_FROM_PATH        =
 
-# The STRIP_FROM_INC_PATH tag can be used to strip a user-defined part of the
-# path mentioned in the documentation of a class, which tells the reader which
-# header file to include in order to use a class. If left blank only the name of
-# the header file containing the class definition is used. Otherwise one should
-# specify the list of include paths that are normally passed to the compiler
-# using the -I flag.
+# 可以使用STRIP_FROM_INC_PATH标签来去除文档中某个类路径中的用户自定义部分，这部分内容会告诉读者为了使用某个类需要包含哪个头文件。如果省略此标签，则仅使用包含类定义的头文件的名称。否则，应该……
+# 指定通常通过使用 -I 标志传递给编译器的包含路径列表。
 
 STRIP_FROM_INC_PATH    =
 
-# If the SHORT_NAMES tag is set to YES, doxygen will generate much shorter (but
-# less readable) file names. This can be useful is your file systems doesn't
-# support long names like on DOS, Mac, or CD-ROM.
-# The default value is: NO.
+# 如果将SHORT_NAMES标签设置为YES，Doxygen会生成更短（但可读性降低）的文件名。在文件系统不支持像DOS、Mac或CD-ROM那样支持长文件名的情况下，这可能会很有用。
+# 默认值为：NO。
 
 SHORT_NAMES            = NO
 
-# If the JAVADOC_AUTOBRIEF tag is set to YES then doxygen will interpret the
-# first line (until the first dot) of a Javadoc-style comment as the brief
-# description. If set to NO, the Javadoc-style will behave just like regular Qt-
-# style comments (thus requiring an explicit @brief command for a brief
-# description.)
-# The default value is: NO.
+# 如果将JAVADOC_AUTOBRIEF标签设置为YES，则Doxygen会将Javadoc风格的注释的第一行（直到第一个点）解释为简短描述。如果设置为NO，Javadoc风格的注释将表现得像普通的Qt风格注释一样（因此需要显式的@brief命令来定义简短描述）。
+# 默认值为：NO。
 
 JAVADOC_AUTOBRIEF      = NO
 
-# If the JAVADOC_BANNER tag is set to YES then doxygen will interpret a line
-# such as
-# /***************
-# as being the beginning of a Javadoc-style comment "banner". If set to NO, the
-# Javadoc-style will behave just like regular comments and it will not be
-# interpreted by doxygen.
-# The default value is: NO.
+# 如果将JAVADOC_BANNER标签设置为YES，那么Doxygen会解释如下这样的行：
+# /*************** 作为 Javadoc 风格注释“banner”的开头。如果设置为 NO，则
+# Javadoc风格的注释行为与普通注释相同，不会由 doxygen 进行解释。
+# 默认值为：NO。
 
 JAVADOC_BANNER         = NO
 
-# If the QT_AUTOBRIEF tag is set to YES then doxygen will interpret the first
-# line (until the first dot) of a Qt-style comment as the brief description. If
-# set to NO, the Qt-style will behave just like regular Qt-style comments (thus
-# requiring an explicit \brief command for a brief description.)
-# The default value is: NO.
+# 如果将QT_AUTOBRIEF标签设置为YES，则Doxygen会将Qt风格注释的第一行（直到第一个点）解释为简短描述。如果设置为NO，则Qt风格注释的行为将与普通Qt风格注释相同（因此需要显式使用\brief命令来定义简短描述）。
+# 默认值为：NO。
 
 QT_AUTOBRIEF           = NO
 
-# The MULTILINE_CPP_IS_BRIEF tag can be set to YES to make doxygen treat a
-# multi-line C++ special comment block (i.e. a block of //! or /// comments) as
-# a brief description. This used to be the default behavior. The new default is
-# to treat a multi-line C++ comment block as a detailed description. Set this
-# tag to YES if you prefer the old behavior instead.
+# 可以将MULTILINE_CPP_IS_BRIEF标签设置为YES，以使doxygen将多行C++特殊注释块（即 //!或///注释块）视为简短描述。这过去是默认行为。新的默认行为是将多行C++注释块视为详细描述。请设置此选项。
+# 如果希望使用旧的行为，请将标签设置为 YES。
 #
-# Note that setting this tag to YES also means that rational rose comments are
-# not recognized any more.
-# The default value is: NO.
+# 请注意，将此标签设置为“YES”也意味着不再识别理性的玫瑰式注释。
+# 默认值为：NO。
 
 MULTILINE_CPP_IS_BRIEF = NO
 
-# By default Python docstrings are displayed as preformatted text and doxygen's
-# special commands cannot be used. By setting PYTHON_DOCSTRING to NO the
-# doxygen's special commands can be used and the contents of the docstring
-# documentation blocks is shown as doxygen documentation.
-# The default value is: YES.
+# 默认情况下，Python的文档字符串以预格式文本显示，无法使用doxygen的特殊命令。通过将PYTHON_DOCSTRING设置为“NO”，可以使用doxygen的特殊命令，并且文档字符串中的内容将以doxygen文档的形式显示。
+# 默认值为：YES。
 
 PYTHON_DOCSTRING       = YES
 
-# If the INHERIT_DOCS tag is set to YES then an undocumented member inherits the
-# documentation from any documented member that it re-implements.
-# The default value is: YES.
+# 如果将INHERIT_DOCS标签设置为YES，则未记录的成员会继承其重新实现的任何已记录成员中的文档信息。
+# 默认值为：YES。
 
 INHERIT_DOCS           = YES
 
-# If the SEPARATE_MEMBER_PAGES tag is set to YES then doxygen will produce a new
-# page for each member. If set to NO, the documentation of a member will be part
-# of the file/class/namespace that contains it.
-# The default value is: NO.
+# 如果将SEPARATE_MEMBER_PAGES标签设置为YES，则Doxygen将为每个成员生成新的页面。如果设置为NO，则成员的文档将作为包含它的文件/类/命名空间的一部分。
+# 默认值为：NO。
 
 SEPARATE_MEMBER_PAGES  = NO
 
-# The TAB_SIZE tag can be used to set the number of spaces in a tab. Doxygen
-# uses this value to replace tabs by spaces in code fragments.
-# Minimum value: 1, maximum value: 16, default value: 4.
+# TAB_SIZE标签可用于设置制表符中的空格数。Doxygen会利用此值将代码片段中的制表符替换为空格。
+# 最小值：1，最大值：16，默认值：4。
 
 TAB_SIZE               = 4
 
-# This tag can be used to specify a number of aliases that act as commands in
-# the documentation. An alias has the form:
-# name=value
-# For example adding
-# "sideeffect=@par Side Effects:^^"
-# will allow you to put the command \sideeffect (or @sideeffect) in the
-# documentation, which will result in a user-defined paragraph with heading
-# "Side Effects:". Note that you cannot put \n's in the value part of an alias
-# to insert newlines (in the resulting output). You can put ^^ in the value part
-# of an alias to insert a newline as if a physical newline was in the original
-# file. When you need a literal { or } or , in the value part of an alias you
-# have to escape them by means of a backslash (\), this can lead to conflicts
-# with the commands \{ and \} for these it is advised to use the version @{ and
+# 此标签可用于指定在文档中作为命令的多个别名。别名的形式为：
+# name=value，例如添加
+# "sideeffect=@par 副作用:^^" 允许你将命令 \sideeffect（或@sideeffect）放在其中
+# 文档，将生成一个带有标题“副作用：”的用户自定义段落。注意，在别名的赋值部分不能使用\n。
+# 插入新行（在最终输出中）。你可以在别名的取值部分输入^^，以模拟原始文本中的物理新行。
+# 文件。当您在别名的值部分需要文字的{或}、或，时
+# 必须通过反斜杠（\）来避免它们，这可能会导致冲突
+# 对于命令 \{ 和 \}，建议使用对应的形式 @{ 和
 # @} or use a double escape (\\{ and \\})
 
 ALIASES                =
 
-# Set the OPTIMIZE_OUTPUT_FOR_C tag to YES if your project consists of C sources
-# only. Doxygen will then generate output that is more tailored for C. For
-# instance, some of the names that are used will be different. The list of all
-# members will be omitted, etc.
-# The default value is: NO.
+# 如果您的项目仅包含C语言源代码，请将OPTIMIZE_OUTPUT_FOR_C标签设置为YES。这样，Doxygen将生成更适合C语言的输出。例如，一些使用的名称会有所不同，所有成员的名称列表也会被省略等。
+# 默认值为：NO。
 
 OPTIMIZE_OUTPUT_FOR_C  = NO
 
-# Set the OPTIMIZE_OUTPUT_JAVA tag to YES if your project consists of Java or
-# Python sources only. Doxygen will then generate output that is more tailored
-# for that language. For instance, namespaces will be presented as packages,
-# qualified scopes will look different, etc.
-# The default value is: NO.
+# 如果您的项目仅包含Java或Python源代码，请将OPTIMIZE_OUTPUT_JAVA标签设置为YES。这样，Doxygen会生成更适合该语言的输出。例如，命名空间将以包的形式呈现，限定作用域的形式也会有所不同，等等。
+# 默认值为：NO。
 
 OPTIMIZE_OUTPUT_JAVA   = YES
 
-# Set the OPTIMIZE_FOR_FORTRAN tag to YES if your project consists of Fortran
-# sources. Doxygen will then generate output that is tailored for Fortran.
-# The default value is: NO.
+# 如果您的项目包含Fortran源代码，请将OPTIMIZE_FOR_FORTRAN标签设置为YES。这样，Doxygen将生成适合Fortran的输出。
+# 默认值为：NO。
 
 OPTIMIZE_FOR_FORTRAN   = NO
 
-# Set the OPTIMIZE_OUTPUT_VHDL tag to YES if your project consists of VHDL
-# sources. Doxygen will then generate output that is tailored for VHDL.
-# The default value is: NO.
+# 如果您的项目包含 VHDL 源代码，请将OPTIMIZE_OUTPUT_VHDL标签设置为 YES。这样，Doxygen 就会生成适合 VHDL 的输出。
+# 默认值为：NO。
 
 OPTIMIZE_OUTPUT_VHDL   = NO
 
-# Set the OPTIMIZE_OUTPUT_SLICE tag to YES if your project consists of Slice
-# sources only. Doxygen will then generate output that is more tailored for that
-# language. For instance, namespaces will be presented as modules, types will be
-# separated into more groups, etc.
-# The default value is: NO.
+# 如果您的项目仅包含 Slice 源，请将OPTIMIZE_OUTPUT_SLICE标签设置为 YES。这样，Doxygen 会生成更适合该语言的输出。例如，命名空间将作为模块呈现，类型将被划分为更多组等。
+# 默认值为：NO。
 
 OPTIMIZE_OUTPUT_SLICE  = NO
 
-# Doxygen selects the parser to use depending on the extension of the files it
-# parses. With this tag you can assign which parser to use for a given
-# extension. Doxygen has a built-in mapping, but you can override or extend it
-# using this tag. The format is ext=language, where ext is a file extension, and
-# language is one of the parsers supported by doxygen: IDL, Java, JavaScript,
-# Csharp (C#), C, C++, Lex, D, PHP, md (Markdown), Objective-C, Python, Slice,
-# VHDL, Fortran (fixed format Fortran: FortranFixed, free formatted Fortran:
-# FortranFree, unknown formatted Fortran: Fortran. In the later case the parser
-# tries to guess whether the code is fixed or free formatted code, this is the
-# default for Fortran type files). For instance to make doxygen treat .inc files
-# as Fortran files (default is PHP), and .f files as C (default is Fortran),
-# use: inc=Fortran f=C.
+# Doxygen根据文件扩展名来选择要使用的解析器。通过此标签，可以指定针对特定扩展名使用的解析器。Doxygen提供了内置的映射，但您也可以对其进行覆盖或扩展。
+# 使用此标签。格式为 ext=language，其中 ext 是文件扩展名，language 是 doxygen 支持的解析器之一：IDL、Java、JavaScript、Csharp（C#）、C、C++、Lex、D、PHP、md（Markdown）、Objective-C、Python、Slice、VHDL、Fortran（固定格式的 Fortran：FortranFixed，自由格式化的 Fortran：
+# FortranFree，未知的格式化Fortran代码：在后者的情况下，解析器尝试判断代码是固定格式还是自由格式代码，这是Fortran类型文件的默认设置。例如，让doxygen将.inc文件视为Fortran文件（默认情况下是PHP），而将.f文件视为C语言文件（默认情况下是Fortran）。
+# 使用：inc=Fortran f=C.
 #
-# Note: For files without extension you can use no_extension as a placeholder.
+# 注意：对于没有扩展名的文件，可以使用no_extension作为占位符。
 #
-# Note that for custom extensions you also need to set FILE_PATTERNS otherwise
-# the files are not read by doxygen. When specifying no_extension you should add
-# * to the FILE_PATTERNS.
+# 请注意，对于自定义扩展，您还需要设置FILE_PATTERNS，否则这些文件将无法被 doxygen 读取。在指定no_extension时，您应该添加
+# * 到FILE_PATTERNS。
 #
-# Note see also the list of default file extension mappings.
+# 另请参阅默认文件扩展名映射列表。
 
 EXTENSION_MAPPING      =
 
-# If the MARKDOWN_SUPPORT tag is enabled then doxygen pre-processes all comments
-# according to the Markdown format, which allows for more readable
+# 如果启用了MARKDOWN_SUPPORT标签，则 doxygen 会按照 Markdown 格式预处理所有注释，这样会使代码更易于阅读。
 # documentation. See https://daringfireball.net/projects/markdown/ for details.
-# The output of markdown processing is further processed by doxygen, so you can
-# mix doxygen, HTML, and XML commands with Markdown formatting. Disable only in
-# case of backward compatibilities issues.
-# The default value is: YES.
+# Markdown处理的结果会进一步经过doxygen处理，因此你可以将doxygen、HTML和XML命令与Markdown格式混合使用。仅在需要向后兼容性的情况下才需要禁用此功能。
+# 默认值为：YES。
 
 MARKDOWN_SUPPORT       = YES
 
-# When the TOC_INCLUDE_HEADINGS tag is set to a non-zero value, all headings up
-# to that level are automatically included in the table of contents, even if
-# they do not have an id attribute.
-# Note: This feature currently applies only to Markdown headings.
-# Minimum value: 0, maximum value: 99, default value: 5.
-# This tag requires that the tag MARKDOWN_SUPPORT is set to YES.
+# 当TOC_INCLUDE_HEADINGS标签的值非零时，即使某些标题没有id属性，所有到该级别为止的标题也会自动被包含在目录中。
+# 注意：此功能目前仅适用于Markdown标题。
+# 最小值：0，最大值：99，默认值：5。
+# 此标签要求将标签MARKDOWN_SUPPORT设置为YES。
 
 TOC_INCLUDE_HEADINGS   = 5
 
-# When enabled doxygen tries to link words that correspond to documented
-# classes, or namespaces to their corresponding documentation. Such a link can
-# be prevented in individual cases by putting a % sign in front of the word or
-# globally by setting AUTOLINK_SUPPORT to NO.
-# The default value is: YES.
+# 当启用时，doxygen会尝试将与已记录的类或命名空间相对应的单词链接到相应的文档。在某些情况下，可以通过在单词前加上%符号来防止这种链接，或者通过将AUTOLINK_SUPPORT设置为NO来全局禁用此功能。
+# 默认值为：YES。
 
 AUTOLINK_SUPPORT       = YES
 
-# If you use STL classes (i.e. std::string, std::vector, etc.) but do not want
-# to include (a tag file for) the STL sources as input, then you should set this
-# tag to YES in order to let doxygen match functions declarations and
-# definitions whose arguments contain STL classes (e.g. func(std::string);
-# versus func(std::string) {}). This also make the inheritance and collaboration
-# diagrams that involve STL classes more complete and accurate.
-# The default value is: NO.
+# 如果您使用了 STL 类（例如 std::string、std::vector 等），但不希望将 STL 源代码的标签文件作为输入，那么您应该将此标签设置为 YES，以便 doxygen 能够匹配函数声明。
+# 定义中如果参数包含STL类（例如func(std::string）；
+# 与 func(std::string) {} 相比。这也有助于继承和协作。
+# 涉及STL类的图表更为完整和准确。
+# 默认值为：NO。
 
 BUILTIN_STL_SUPPORT    = NO
 
-# If you use Microsoft's C++/CLI language, you should set this option to YES to
-# enable parsing support.
-# The default value is: NO.
+# 如果您使用微软的C++/CLI语言，应将此选项设置为YES以启用解析支持。
+# 默认值为：NO。
 
 CPP_CLI_SUPPORT        = NO
 
-# Set the SIP_SUPPORT tag to YES if your project consists of sip (see:
+# 如果您的项目包含 sip，请将 SIP_SUPPORT 标签设置为 YES（参见：
 # https://www.riverbankcomputing.com/software/sip/intro) sources only. Doxygen
-# will parse them like normal C++ but will assume all classes use public instead
-# of private inheritance when no explicit protection keyword is present.
-# The default value is: NO.
+# 它会像处理普通的 C++ 代码一样进行解析，但在没有显式使用保护关键字的情况下，会假设所有类都使用公共继承而非私有继承。
+# 默认值为：NO。
 
 SIP_SUPPORT            = NO
 
-# For Microsoft's IDL there are propget and propput attributes to indicate
-# getter and setter methods for a property. Setting this option to YES will make
-# doxygen to replace the get and set methods by a property in the documentation.
-# This will only work if the methods are indeed getting or setting a simple
-# type. If this is not the case, or you want to show the methods anyway, you
-# should set this option to NO.
-# The default value is: YES.
+# 对于 Microsoft 的 IDL 来说，有 propget 和 propput 属性来指示属性的获取方法和设置方法。将此选项设置为 YES 将使得 doxygen 在文档中用属性来替代 get 和 set 方法。
+# 这只有在方法确实在获取或设置简单类型的数据时才有效。如果情况并非如此，或者您仍然希望显示这些方法，应将此选项设置为“NO”。
+# 默认值为：YES。
 
 IDL_PROPERTY_SUPPORT   = YES
 
-# If member grouping is used in the documentation and the DISTRIBUTE_GROUP_DOC
-# tag is set to YES then doxygen will reuse the documentation of the first
-# member in the group (if any) for the other members of the group. By default
-# all members of a group must be documented explicitly.
-# The default value is: NO.
+# 如果在文档中使用了成员分组，并且DISTRIBUTE_GROUP_DOC标签被设置为YES，那么Doxygen将使用该分组中第一个成员（如果有的话）的文档内容来为分组中的其他成员提供文档支持。默认情况下，分组中的所有成员都必须单独进行文档说明。
+# 默认值为：NO。
 
 DISTRIBUTE_GROUP_DOC   = NO
 
-# If one adds a struct or class to a group and this option is enabled, then also
-# any nested class or struct is added to the same group. By default this option
-# is disabled and one has to add nested compounds explicitly via \ingroup.
-# The default value is: NO.
+# 如果在一个组中添加了结构或类，并且此选项被启用，那么任何嵌套类或结构也会被添加到同一个组中。默认情况下，此选项是关闭的，需要通过 \ingroup 显式地添加嵌套结构。
+# 默认值为：NO。
 
 GROUP_NESTED_COMPOUNDS = NO
 
-# Set the SUBGROUPING tag to YES to allow class member groups of the same type
-# (for instance a group of public functions) to be put as a subgroup of that
-# type (e.g. under the Public Functions section). Set it to NO to prevent
-# subgrouping. Alternatively, this can be done per class using the
-# \nosubgrouping command.
-# The default value is: YES.
+# 将 SUBGROUPING 标签设置为 YES，以允许相同类型的类成员组（例如公共函数组）作为该类型的子组呈现（例如，在公共函数部分下）。设置为 NO 则禁止子组划分。或者，也可以按类单独进行设置。
+# 无分组命令。
+# 默认值为：YES。
 
 SUBGROUPING            = YES
 
-# When the INLINE_GROUPED_CLASSES tag is set to YES, classes, structs and unions
-# are shown inside the group in which they are included (e.g. using \ingroup)
-# instead of on a separate page (for HTML and Man pages) or section (for LaTeX
-# and RTF).
+# 当INLINE_GROUPED_CLASSES标签设置为YES时，类、结构体和联合体会显示在包含它们的组中（例如，使用\ingroup）。
+# 而不是在单独的页面上（对于HTML和手册页）或章节中（对于LaTeX和RTF）。
 #
-# Note that this feature does not work in combination with
-# SEPARATE_MEMBER_PAGES.
-# The default value is: NO.
+# 请注意，此功能不能与SEPARATE_MEMBER_PAGES结合使用。
+# 默认值为：NO。
 
 INLINE_GROUPED_CLASSES = NO
 
-# When the INLINE_SIMPLE_STRUCTS tag is set to YES, structs, classes, and unions
-# with only public data fields or simple typedef fields will be shown inline in
-# the documentation of the scope in which they are defined (i.e. file,
-# namespace, or group documentation), provided this scope is documented. If set
-# to NO, structs, classes, and unions are shown on a separate page (for HTML and
-# Man pages) or section (for LaTeX and RTF).
-# The default value is: NO.
+# 当INLINE_SIMPLE_STRUCTS标签设置为YES时，如果结构体、类以及联合体中只有公共数据字段或简单的类型定义字段，这些字段将在定义它们的作用域（即文件、命名空间或组文档）的文档中内联显示，前提是该作用域有相关文档。如果设置
+# 对于NO、结构体、类和联合，会在单独的页面（针对HTML和手册页）或章节（针对LaTeX和RTF）中展示。
+# 默认值为：NO。
 
 INLINE_SIMPLE_STRUCTS  = NO
 
-# When TYPEDEF_HIDES_STRUCT tag is enabled, a typedef of a struct, union, or
-# enum is documented as struct, union, or enum with the name of the typedef. So
-# typedef struct TypeS {} TypeT, will appear in the documentation as a struct
-# with name TypeT. When disabled the typedef will appear as a member of a file,
-# namespace, or class. And the struct will be named TypeS. This can typically be
-# useful for C code in case the coding convention dictates that all compound
-# types are typedef'ed and only the typedef is referenced, never the tag name.
-# The default value is: NO.
+# 当TYPEDEF_HIDES_STRUCT标签被启用时，结构、联合或枚举的typedef会被以typedef的名称来记录，即显示为struct、union或enum。因此
+# typedef struct TypeS {} TypeT，在文档中将以结构体的形式出现
+# 使用名称TypeT。当禁用此选项时，typedef将作为文件、命名空间或类的成员出现。而结构体将被命名为TypeS。这通常对于C语言代码非常有用，因为编码规范要求所有复合类型都需要进行typedef处理，并且只引用typedef本身，而从不引用标签名称。
+# 默认值为：NO。
 
 TYPEDEF_HIDES_STRUCT   = NO
 
-# The size of the symbol lookup cache can be set using LOOKUP_CACHE_SIZE. This
-# cache is used to resolve symbols given their name and scope. Since this can be
-# an expensive process and often the same symbol appears multiple times in the
-# code, doxygen keeps a cache of pre-resolved symbols. If the cache is too small
-# doxygen will become slower. If the cache is too large, memory is wasted. The
-# cache size is given by this formula: 2^(16+LOOKUP_CACHE_SIZE). The valid range
-# is 0..9, the default is 0, corresponding to a cache size of 2^16=65536
-# symbols. At the end of a run doxygen will report the cache usage and suggest
-# the optimal cache size from a speed point of view.
-# Minimum value: 0, maximum value: 9, default value: 0.
+# 可以通过LOOKUP_CACHE_SIZE设置符号查找缓存的大小。该缓存用于根据名称和作用域解析符号。由于这一过程可能比较耗时，而且同一个符号在代码中可能会多次出现，因此 Doxygen 会保留预解析过的符号的缓存。如果缓存太小
+# Doxygen 的运行速度会变慢。如果缓存过大，就会浪费内存。缓存大小由以下公式给出：2^(16+LOOKUP_CACHE_SIZE)。有效范围
+# 取值为0到9，默认值为0，对应的缓存大小是2^16=65536个符号。在运行结束时，Doxygen会报告缓存使用情况，并从速度角度建议最佳的缓存大小。
+# 最小值：0，最大值：9，默认值：0。
 
 LOOKUP_CACHE_SIZE      = 0
 
-# The NUM_PROC_THREADS specifies the number of threads doxygen is allowed to use
-# during processing. When set to 0 doxygen will based this on the number of
-# cores available in the system. You can set it explicitly to a value larger
-# than 0 to get more control over the balance between CPU load and processing
-# speed. At this moment only the input processing can be done using multiple
-# threads. Since this is still an experimental feature the default is set to 1,
-# which effectively disables parallel processing. Please report any issues you
-# encounter. Generating dot graphs in parallel is controlled by the
-# DOT_NUM_THREADS setting.
-# Minimum value: 0, maximum value: 32, default value: 1.
+# NUM_PROC_THREADS指定了doxygen在处理过程中允许使用的线程数量。当设置为0时，doxygen将基于系统中可用的核心数量来分配线程。您可以显式地设置一个大于0的值，以更好地控制CPU负载和处理速度之间的平衡。
+# 速度。目前，只有输入处理可以使用多个线程进行。由于这仍是一个实验性功能，默认设置为1，这实际上禁用了并行处理。如果您遇到任何问题，请报告。并行生成点图的功能由DOT_NUM_THREADS设置控制。
+# 最小值：0，最大值：32，默认值：1。
 
 NUM_PROC_THREADS       = 1
 
 #---------------------------------------------------------------------------
-# Build related configuration options
+# 构建相关配置选项
 #---------------------------------------------------------------------------
 
-# If the EXTRACT_ALL tag is set to YES, doxygen will assume all entities in
-# documentation are documented, even if no documentation was available. Private
-# class members and static file members will be hidden unless the
-# EXTRACT_PRIVATE respectively EXTRACT_STATIC tags are set to YES.
-# Note: This will also disable the warnings about undocumented members that are
-# normally produced when WARNINGS is set to YES.
-# The default value is: NO.
+# 如果将EXTRACT_ALL标签设置为YES，Doxygen会认为文档中的所有实体都已被记录，即使没有可用的文档。私有类成员和静态文件成员将被隐藏，除非将EXTRACT_PRIVATE或EXTRACT_STATIC标签设置为YES。
+# 注意：这也会禁用关于未记录成员的错误提示。
+# 当WARNINGS设置为YES时，通常会生成此数据。
+# 默认值为：NO。
 
 EXTRACT_ALL            = YES
 
-# If the EXTRACT_PRIVATE tag is set to YES, all private members of a class will
-# be included in the documentation.
-# The default value is: NO.
+# 如果将EXTRACT_PRIVATE标签设置为YES，则类的所有私有成员将包含在文档中。
+# 默认值为：NO。
 
 EXTRACT_PRIVATE        = YES
 
-# If the EXTRACT_PRIV_VIRTUAL tag is set to YES, documented private virtual
-# methods of a class will be included in the documentation.
-# The default value is: NO.
+# 如果将EXTRACT_PRIV_VIRTUAL标签设置为YES，则类的文档中的私有虚拟方法将被包含在文档中。
+# 默认值为：NO。
 
 EXTRACT_PRIV_VIRTUAL   = NO
 
-# If the EXTRACT_PACKAGE tag is set to YES, all members with package or internal
-# scope will be included in the documentation.
-# The default value is: NO.
+# 如果将EXTRACT_PACKAGE标签设置为YES，则所有具有包或内部范围的成员都将被包含在文档中。
+# 默认值为：NO。
 
 EXTRACT_PACKAGE        = YES
 
-# If the EXTRACT_STATIC tag is set to YES, all static members of a file will be
-# included in the documentation.
-# The default value is: NO.
+# 如果将EXTRACT_STATIC标签设置为YES，则文件中的所有静态成员都将包含在文档中。
+# 默认值为：NO。
 
 EXTRACT_STATIC         = YES
 
-# If the EXTRACT_LOCAL_CLASSES tag is set to YES, classes (and structs) defined
-# locally in source files will be included in the documentation. If set to NO,
-# only classes defined in header files are included. Does not have any effect
-# for Java sources.
-# The default value is: YES.
+# 如果将EXTRACT_LOCAL_CLASSES标签设置为YES，则在源文件中定义的类（以及结构体）将包含在文档中。如果设置为NO，则只有在头文件中定义的类才会被包含。对于Java源代码，此设置无效。
+# 默认值为：YES。
 
 EXTRACT_LOCAL_CLASSES  = YES
 
-# This flag is only useful for Objective-C code. If set to YES, local methods,
-# which are defined in the implementation section but not in the interface are
-# included in the documentation. If set to NO, only methods in the interface are
-# included.
-# The default value is: NO.
+# 此标志仅对Objective-C代码有用。如果设置为YES，则实现部分中定义但接口中没有的方法也会被包含在文档中。如果设置为NO，则只有接口中的方法才会被包含。
+# 默认值为：NO。
 
 EXTRACT_LOCAL_METHODS  = NO
 
-# If this flag is set to YES, the members of anonymous namespaces will be
-# extracted and appear in the documentation as a namespace called
-# 'anonymous_namespace{file}', where file will be replaced with the base name of
-# the file that contains the anonymous namespace. By default anonymous namespace
-# are hidden.
-# The default value is: NO.
+# 如果将此标志设置为“YES”，则匿名命名空间的成员将被提取出来，并作为名为“namespace”的命名空间出现在文档中。
+# 'anonymous_namespace{file}'，其中 file 将被替换成基础名称
+# 包含匿名命名空间的文件。默认情况下，匿名命名空间是隐藏的。
+# 默认值为：NO。
 
 EXTRACT_ANON_NSPACES   = NO
 
-# If this flag is set to YES, the name of an unnamed parameter in a declaration
-# will be determined by the corresponding definition. By default unnamed
-# parameters remain unnamed in the output.
-# The default value is: YES.
+# 如果此标志设置为“YES”，则声明中未命名的参数的名称将由相应的定义决定。默认情况下，未命名的参数在输出中仍保持未命名状态。
+# 默认值为：YES。
 
 RESOLVE_UNNAMED_PARAMS = YES
 
-# If the HIDE_UNDOC_MEMBERS tag is set to YES, doxygen will hide all
-# undocumented members inside documented classes or files. If set to NO these
-# members will be included in the various overviews, but no documentation
-# section is generated. This option has no effect if EXTRACT_ALL is enabled.
-# The default value is: NO.
+# 如果将HIDE_UNDOC_MEMBERS标签设置为YES，Doxygen会隐藏所有在已记录类或文件中的未记录成员。如果设置为NO，这些成员将包含在各个概述中，但不会生成任何文档部分。如果EXTRACT_ALL已启用，此选项则无效。
+# 默认值为：NO。
 
 HIDE_UNDOC_MEMBERS     = NO
 
-# If the HIDE_UNDOC_CLASSES tag is set to YES, doxygen will hide all
-# undocumented classes that are normally visible in the class hierarchy. If set
-# to NO, these classes will be included in the various overviews. This option
-# has no effect if EXTRACT_ALL is enabled.
-# The default value is: NO.
+# 如果将HIDE_UNDOC_CLASSES标签设置为YES，Doxygen会隐藏在类层次结构中通常可见的所有未记录过的类。如果设置为NO，这些类将包含在各个概述中。如果EXTRACT_ALL被启用，此选项则无效。
+# 默认值为：NO。
 
 HIDE_UNDOC_CLASSES     = NO
 
-# If the HIDE_FRIEND_COMPOUNDS tag is set to YES, doxygen will hide all friend
-# declarations. If set to NO, these declarations will be included in the
-# documentation.
-# The default value is: NO.
+# 如果将HIDE_FRIEND_COMPOUNDS标签设置为YES，Doxygen会隐藏所有友元声明。如果设置为NO，这些声明将包含在文档中。
+# 默认值为：NO。
 
 HIDE_FRIEND_COMPOUNDS  = NO
 
-# If the HIDE_IN_BODY_DOCS tag is set to YES, doxygen will hide any
-# documentation blocks found inside the body of a function. If set to NO, these
-# blocks will be appended to the function's detailed documentation block.
-# The default value is: NO.
+# 如果将HIDE_IN_BODY_DOCS标签设置为YES，Doxygen会隐藏函数体内出现的任何文档块。如果设置为NO，这些文档块将被附加到函数的详细文档块中。
+# 默认值为：NO。
 
 HIDE_IN_BODY_DOCS      = NO
 
-# The INTERNAL_DOCS tag determines if documentation that is typed after a
-# \internal command is included. If the tag is set to NO then the documentation
-# will be excluded. Set it to YES to include the internal documentation.
-# The default value is: NO.
+# INTERNAL_DOCS标签用于确定在标签之后输入的文档是否适用。
+# 包含了内部命令。如果标签设置为NO，则文档内容
+# 将被排除在外。将其设置为YES，以包含内部文档。
+# 默认值为：NO。
 
 INTERNAL_DOCS          = YES
 
-# With the correct setting of option CASE_SENSE_NAMES doxygen will better be
-# able to match the capabilities of the underlying filesystem. In case the
-# filesystem is case sensitive (i.e. it supports files in the same directory
-# whose names only differ in casing), the option must be set to YES to properly
-# deal with such files in case they appear in the input. For filesystems that
-# are not case sensitive the option should be set to NO to properly deal with
-# output files written for symbols that only differ in casing, such as for two
-# classes, one named CLASS and the other named Class, and to also support
-# references to files without having to specify the exact matching casing. On
-# Windows (including Cygwin) and MacOS, users should typically set this option
-# to NO, whereas on Linux or other Unix flavors it should typically be set to
-# YES.
-# The default value is: system dependent.
+# 正确设置选项CASE_SENSE_NAMES后，Doxygen能够更好地匹配底层文件系统的功能。如果文件系统是区分大小写的（即支持名称仅因大小写不同的文件），则必须将该选项设置为YES，以确保正确匹配。
+# 处理这类文件，以防它们在输入中出现。对于不区分大小写的文件系统，应将选项设置为NO，以便正确处理以大小写不同的符号命名的输出文件，例如两个类，一个命名为CLASS，另一个命名为Class，并且还需要支持
+# 对于文件的引用，无需指定完全匹配的格式。在 Windows（包括 Cygwin）和MacOS系统中，通常应将此选项设置为 NO；而在 Linux 或其他 Unix 系统上，则通常应将其设置为 YES。
+# 默认值取决于系统设置。
 
 CASE_SENSE_NAMES       = YES
 
-# If the HIDE_SCOPE_NAMES tag is set to NO then doxygen will show members with
-# their full class and namespace scopes in the documentation. If set to YES, the
-# scope will be hidden.
-# The default value is: NO.
+# 如果将HIDE_SCOPE_NAMES标签设置为NO，则Doxygen会在文档中显示具有完整类名称和命名空间范围的成员。如果设置为YES，则这些范围将被隐藏。
+# 默认值为：NO。
 
 HIDE_SCOPE_NAMES       = NO
 
-# If the HIDE_COMPOUND_REFERENCE tag is set to NO (default) then doxygen will
-# append additional text to a page's title, such as Class Reference. If set to
-# YES the compound reference will be hidden.
-# The default value is: NO.
+# 如果将HIDE_COMPOUND_REFERENCE标签设置为NO（默认设置），则Doxygen会在页面标题后附加额外的文本，例如“类参考”。如果设置为YES，则复合参考将被隐藏。
+# 默认值为：NO。
 
 HIDE_COMPOUND_REFERENCE= NO
 
-# If the SHOW_HEADERFILE tag is set to YES then the documentation for a class
-# will show which file needs to be included to use the class.
-# The default value is: YES.
+# 如果将SHOW_HEADERFILE标签设置为YES，则类的文档将显示需要包含哪个文件才能使用该类。
+# 默认值为：YES。
 
 SHOW_HEADERFILE        = YES
 
-# If the SHOW_INCLUDE_FILES tag is set to YES then doxygen will put a list of
-# the files that are included by a file in the documentation of that file.
-# The default value is: YES.
+# 如果将SHOW_INCLUDE_FILES标签设置为YES，那么Doxygen会在该文件的文档中列出被该文件包含的所有文件。
+# 默认值为：YES。
 
 SHOW_INCLUDE_FILES     = YES
 
-# If the SHOW_GROUPED_MEMB_INC tag is set to YES then Doxygen will add for each
-# grouped member an include statement to the documentation, telling the reader
-# which file to include in order to use the member.
-# The default value is: NO.
+# 如果将SHOW_GROUPED_MEMB_INC标签设置为YES，则Doxygen会在文档中添加每个分组成员的包含语句，告诉读者需要使用哪个文件来使用该成员。
+# 默认值为：NO。
 
 SHOW_GROUPED_MEMB_INC  = YES
 
-# If the FORCE_LOCAL_INCLUDES tag is set to YES then doxygen will list include
-# files with double quotes in the documentation rather than with sharp brackets.
-# The default value is: NO.
+# 如果将FORCE_LOCAL_INCLUDES标签设置为YES，那么Doxygen在文档中会将包含文件用双引号而不是尖括号列出。
+# 默认值为：NO。
 
 FORCE_LOCAL_INCLUDES   = NO
 
-# If the INLINE_INFO tag is set to YES then a tag [inline] is inserted in the
-# documentation for inline members.
-# The default value is: YES.
+# 如果将INLINE_INFO标签设置为YES，则会在文档中为内联成员插入一个[inline]标签。
+# 默认值为：YES。
 
 INLINE_INFO            = YES
 
-# If the SORT_MEMBER_DOCS tag is set to YES then doxygen will sort the
-# (detailed) documentation of file and class members alphabetically by member
-# name. If set to NO, the members will appear in declaration order.
-# The default value is: YES.
+# 如果将SORT_MEMBER_DOCS标签设置为YES，则Doxygen会根据成员名称的字母顺序对文件和类成员的（详细）文档进行排序。如果设置为NO，则成员将按照声明顺序出现。
+# 默认值为：YES。
 
 SORT_MEMBER_DOCS       = YES
 
-# If the SORT_BRIEF_DOCS tag is set to YES then doxygen will sort the brief
-# descriptions of file, namespace and class members alphabetically by member
-# name. If set to NO, the members will appear in declaration order. Note that
-# this will also influence the order of the classes in the class list.
-# The default value is: NO.
+# 如果将SORT_BRIEF_DOCS标签设置为YES，则Doxygen会根据成员名称的字母顺序对文件、命名空间和类成员的简短描述进行排序。如果设置为NO，则成员将按照声明顺序出现。请注意，这也会影响到类列表中的类顺序。
+# 默认值为：NO。
 
 SORT_BRIEF_DOCS        = NO
 
-# If the SORT_MEMBERS_CTORS_1ST tag is set to YES then doxygen will sort the
-# (brief and detailed) documentation of class members so that constructors and
-# destructors are listed first. If set to NO the constructors will appear in the
-# respective orders defined by SORT_BRIEF_DOCS and SORT_MEMBER_DOCS.
-# Note: If SORT_BRIEF_DOCS is set to NO this option is ignored for sorting brief
-# member documentation.
-# Note: If SORT_MEMBER_DOCS is set to NO this option is ignored for sorting
-# detailed member documentation.
-# The default value is: NO.
+# 如果将SORT_MEMBERS_CTORS_1ST标签设置为YES，则Doxygen会对类成员的（简短和详细的）文档进行排序，使得构造方法和析构函数首先被列出。如果设置为NO，则构造方法将按照SORT_BRIEF_DOCS和SORT_MEMBER_DOCS所定义的顺序出现。
+# 注意：如果将SORT_BRIEF_DOCS设置为NO，则此选项在排序时不起作用。
+# 成员文档。
+# 注意：如果将SORT_MEMBER_DOCS设置为NO，则此选项在排序时将被忽略。
+# 详细的成员文档。
+# 默认值为：NO。
 
 SORT_MEMBERS_CTORS_1ST = NO
 
-# If the SORT_GROUP_NAMES tag is set to YES then doxygen will sort the hierarchy
-# of group names into alphabetical order. If set to NO the group names will
-# appear in their defined order.
-# The default value is: NO.
+# 如果将SORT_GROUP_NAMES标签设置为YES，则Doxygen会将组名称的层次结构按字母顺序排序。如果设置为NO，则组名称将按定义的顺序出现。
+# 默认值为：NO。
 
 SORT_GROUP_NAMES       = NO
 
-# If the SORT_BY_SCOPE_NAME tag is set to YES, the class list will be sorted by
-# fully-qualified names, including namespaces. If set to NO, the class list will
-# be sorted only by class name, not including the namespace part.
-# Note: This option is not very useful if HIDE_SCOPE_NAMES is set to YES.
-# Note: This option applies only to the class list, not to the alphabetical
-# list.
-# The default value is: NO.
+# 如果将SORT_BY_SCOPE_NAME标签设置为YES，则类列表将按照全限定名进行排序，包括命名空间。如果设置为NO，则类列表将仅按类名进行排序，不包括命名空间部分。
+# 注意：如果将HIDE_SCOPE_NAMES设置为YES，此选项并不十分实用。
+# 注意：此选项仅适用于类别列表，不适用于字母顺序。
+# 列表。
+# 默认值为：NO。
 
 SORT_BY_SCOPE_NAME     = NO
 
-# If the STRICT_PROTO_MATCHING option is enabled and doxygen fails to do proper
-# type resolution of all parameters of a function it will reject a match between
-# the prototype and the implementation of a member function even if there is
-# only one candidate or it is obvious which candidate to choose by doing a
-# simple string match. By disabling STRICT_PROTO_MATCHING doxygen will still
-# accept a match between prototype and implementation in such cases.
-# The default value is: NO.
+# 如果STRICT_PROTO_MATCHING选项被启用，并且Doxygen无法正确解析函数的所有参数，那么即使只有一个候选选项，或者通过参数类型来明显确定应选择哪个候选选项，Doxygen仍然会拒绝将成员函数的原型与实现进行匹配。
+# 简单的字符串匹配。通过禁用STRICT_PROTO_MATCHING，Doxygen仍然允许在原型与实现之间发生匹配。
+# 默认值为：NO。
 
 STRICT_PROTO_MATCHING  = NO
 
-# The GENERATE_TODOLIST tag can be used to enable (YES) or disable (NO) the todo
-# list. This list is created by putting \todo commands in the documentation.
-# The default value is: YES.
+# GENERATE_TODOLIST标签可用于启用（YES）或禁用（NO）待办事项列表。该列表是通过在文档中使用\todo命令来创建的。
+# 默认值为：YES。
 
 GENERATE_TODOLIST      = YES
 
-# The GENERATE_TESTLIST tag can be used to enable (YES) or disable (NO) the test
-# list. This list is created by putting \test commands in the documentation.
-# The default value is: YES.
+# GENERATE_TESTLIST标签可用于启用（YES）或禁用（NO）测试列表。该列表是通过在文档中添加\test命令来创建的。
+# 默认值为：YES。
 
 GENERATE_TESTLIST      = YES
 
-# The GENERATE_BUGLIST tag can be used to enable (YES) or disable (NO) the bug
-# list. This list is created by putting \bug commands in the documentation.
-# The default value is: YES.
+# GENERATE_BUGLIST标签可用于启用（YES）或禁用（NO）错误列表。该列表是通过在文档中使用\bug命令来创建的。
+# 默认值为：YES。
 
 GENERATE_BUGLIST       = YES
 
-# The GENERATE_DEPRECATEDLIST tag can be used to enable (YES) or disable (NO)
-# the deprecated list. This list is created by putting \deprecated commands in
-# the documentation.
-# The default value is: YES.
+# 可以使用GENERATE_DEPRECATEDLIST标签来启用（YES）或禁用（NO）已弃用的列表。该列表是通过在代码中添加\deprecated命令来创建的。
+# 文档说明。
+# 默认值为：YES。
 
 GENERATE_DEPRECATEDLIST= YES
 
-# The ENABLED_SECTIONS tag can be used to enable conditional documentation
-# sections, marked by \if <section_label> ... \endif and \cond <section_label>
-# ... \endcond blocks.
+# 可以使用ENABLED_SECTIONS标签来启用条件性文档部分，这些部分用 \if <section_label>...\endif 和 \cond <section_label> 标记。
+# ... \endcond 块。
 
 ENABLED_SECTIONS       =
 
-# The MAX_INITIALIZER_LINES tag determines the maximum number of lines that the
-# initial value of a variable or macro / define can have for it to appear in the
-# documentation. If the initializer consists of more lines than specified here
-# it will be hidden. Use a value of 0 to hide initializers completely. The
-# appearance of the value of individual variables and macros / defines can be
-# controlled using \showinitializer or \hideinitializer command in the
-# documentation regardless of this setting.
-# Minimum value: 0, maximum value: 10000, default value: 30.
+# MAX_INITIALIZER_LINES标签决定了变量或宏/定义的初始值在文档中出现的行数上限。如果初始化器包含的行数超过此限制，则这些行将被隐藏。将值设置为0可以完全隐藏初始化器。
+# 可以通过在代码中使用\showinitializer或\hideinitializer命令来控制个体变量和宏的显示/定义。
+# 文档说明与此设置无关。
+# 最小值：0，最大值：10000，默认值：30。
 
 MAX_INITIALIZER_LINES  = 300
 
-# Set the SHOW_USED_FILES tag to NO to disable the list of files generated at
-# the bottom of the documentation of classes and structs. If set to YES, the
-# list will mention the files that were used to generate the documentation.
-# The default value is: YES.
+# 将SHOW_USED_FILES标签设置为NO，以禁用类和方法文档底部生成的文件列表。如果设置为YES，则列表将列出用于生成文档的文件。
+# 默认值为：YES。
 
 SHOW_USED_FILES        = YES
 
-# Set the SHOW_FILES tag to NO to disable the generation of the Files page. This
-# will remove the Files entry from the Quick Index and from the Folder Tree View
-# (if specified).
-# The default value is: YES.
+# 将SHOW_FILES标签设置为NO以禁用文件页面的生成。这将从快速索引和文件夹树视图中移除文件条目（如果已指定该视图）。
+# 默认值为：YES。
 
 SHOW_FILES             = YES
 
-# Set the SHOW_NAMESPACES tag to NO to disable the generation of the Namespaces
-# page. This will remove the Namespaces entry from the Quick Index and from the
-# Folder Tree View (if specified).
-# The default value is: YES.
+# 将SHOW_NAMESPACES标签设置为NO以禁用命名空间页面的生成。这将从快速索引和文件夹树视图中移除命名空间条目（如果已指定该视图）。
+# 默认值为：YES。
 
 SHOW_NAMESPACES        = YES
 
-# The FILE_VERSION_FILTER tag can be used to specify a program or script that
-# doxygen should invoke to get the current version for each file (typically from
-# the version control system). Doxygen will invoke the program by executing (via
-# popen()) the command command input-file, where command is the value of the
-# FILE_VERSION_FILTER tag, and input-file is the name of an input file provided
-# by doxygen. Whatever the program writes to standard output is used as the file
-# version. For an example see the documentation.
+# 可以使用FILE_VERSION_FILTER标签来指定一个程序或脚本，Doxygen会调用该程序或脚本来获取每个文件的当前版本（通常来自版本控制系统）。Doxygen通过执行（通过popen()）命令command input-file来调用该程序，其中command是命令的值。
+# FILE_VERSION_FILTER标签，而输入文件是由doxygen提供的输入文件的名称。程序输出到标准输出内容的格式，将用作文件版本。有关示例，请参考文档。
 
 FILE_VERSION_FILTER    =
 
-# The LAYOUT_FILE tag can be used to specify a layout file which will be parsed
-# by doxygen. The layout file controls the global structure of the generated
-# output files in an output format independent way. To create the layout file
-# that represents doxygen's defaults, run doxygen with the -l option. You can
-# optionally specify a file name after the option, if omitted DoxygenLayout.xml
-# will be used as the name of the layout file. See also section "Changing the
-# layout of pages" for information.
+# 可以使用LAYOUT_FILE标签来指定一个将被Doxygen解析的布局文件。该布局文件以与输出格式无关的方式控制生成输出文件的全局结构。要创建代表Doxygen默认设置的布局文件，请使用-doption运行Doxygen。你可以
+# 在选项后可选指定一个文件名，如果省略，则DoxygenLayout.xml将被用作布局文件的名称。有关信息，请参见“更改页面布局”部分。
 #
-# Note that if you run doxygen from a directory containing a file called
-# DoxygenLayout.xml, doxygen will parse it automatically even if the LAYOUT_FILE
-# tag is left empty.
+# 请注意，如果您从包含名为DoxygenLayout.xml文件的目录中运行doxygen，即使LAYOUT_FILE标签为空，doxygen仍会自动解析该文件。
 
 LAYOUT_FILE            =
 
-# The CITE_BIB_FILES tag can be used to specify one or more bib files containing
-# the reference definitions. This must be a list of .bib files. The .bib
-# extension is automatically appended if omitted. This requires the bibtex tool
-# to be installed. See also https://en.wikipedia.org/wiki/BibTeX for more info.
-# For LaTeX the style of the bibliography can be controlled using
-# LATEX_BIB_STYLE. To use this feature you need bibtex and perl available in the
-# search path. See also \cite for info how to create references.
+# 可以使用CITE_BIB_FILES标签来指定一个或多个包含参考文献定义的bib文件。这必须是一个.bib文件的列表。如果省略了.bib扩展名，系统会自动添加该扩展名。这需要使用bibtex工具。
+# 要安装。另请参阅https://en.wikipedia.org/wiki/BibTeX 以获取更多信息。
+# 对于LaTeX，可以使用LATEX_BIB_STYLE来控制参考文献的格式。要使用此功能，需要在搜索路径中同时具备bibtex和perl。有关如何创建参考文献的信息，请参阅\cite。
 
 CITE_BIB_FILES         =
 
 #---------------------------------------------------------------------------
-# Configuration options related to warning and progress messages
+# 与警告和进度消息相关的配置选项
 #---------------------------------------------------------------------------
 
-# The QUIET tag can be used to turn on/off the messages that are generated to
-# standard output by doxygen. If QUIET is set to YES this implies that the
-# messages are off.
-# The default value is: NO.
+# QUIET标签可用于开启或关闭由Doxygen生成并输出到标准输出的消息。如果将QUIET设置为YES，则表示这些消息将被关闭。
+# 默认值为：NO。
 
 QUIET                  = NO
 
-# The WARNINGS tag can be used to turn on/off the warning messages that are
-# generated to standard error (stderr) by doxygen. If WARNINGS is set to YES
-# this implies that the warnings are on.
+# WARNINGS标签可用于开启或关闭由doxygen生成并输出到标准错误输出（stderr）的警告信息。如果将WARNINGS设置为YES，则表示警告功能处于开启状态。
 #
-# Tip: Turn warnings on while writing the documentation.
-# The default value is: YES.
+# 提示：在编写文档时开启警告功能。
+# 默认值为：YES。
 
 WARNINGS               = YES
 
-# If the WARN_IF_UNDOCUMENTED tag is set to YES then doxygen will generate
-# warnings for undocumented members. If EXTRACT_ALL is set to YES then this flag
-# will automatically be disabled.
-# The default value is: YES.
+# 如果将WARN_IF_UNDOCUMENTED标签设置为YES，则Doxygen会为未记录的成员生成警告。如果EXTRACT_ALL设置为YES，则此功能将自动被禁用。
+# 默认值为：YES。
 
 WARN_IF_UNDOCUMENTED   = YES
 
-# If the WARN_IF_DOC_ERROR tag is set to YES, doxygen will generate warnings for
-# potential errors in the documentation, such as documenting some parameters in
-# a documented function twice, or documenting parameters that don't exist or
-# using markup commands wrongly.
-# The default value is: YES.
+# 如果将WARN_IF_DOC_ERROR标签设置为YES，Doxygen会为文档中的潜在错误生成警告，例如：在已记录的函数中重复记录某些参数，或者错误地记录不存在的参数，或者错误地使用标记命令。
+# 默认值为：YES。
 
 WARN_IF_DOC_ERROR      = YES
 
-# If WARN_IF_INCOMPLETE_DOC is set to YES, doxygen will warn about incomplete
-# function parameter documentation. If set to NO, doxygen will accept that some
-# parameters have no documentation without warning.
-# The default value is: YES.
+# 如果将WARN_IF_INCOMPLETE_DOC设置为YES，doxygen会提示函数参数文档不完整的问题。如果设置为NO，doxygen则不会警告某些参数没有文档的情况。
+# 默认值为：YES。
 
 WARN_IF_INCOMPLETE_DOC = YES
 
-# This WARN_NO_PARAMDOC option can be enabled to get warnings for functions that
-# are documented, but have no documentation for their parameters or return
-# value. If set to NO, doxygen will only warn about wrong parameter
-# documentation, but not about the absence of documentation. If EXTRACT_ALL is
-# set to YES then this flag will automatically be disabled. See also
-# WARN_IF_INCOMPLETE_DOC
-# The default value is: NO.
+# 可以启用此WARN_NO_PARAMDOC选项，以对有文档记录但参数或返回值没有文档说明的函数发出警告。如果设置为NO，Doxygen只会警告参数文档说明错误，而不会警告文档说明的缺失。如果EXTRACT_ALL被设置为YES，则此功能将自动禁用。另请参阅
+# WARN_IF_INCOMPLETE_DOC 默认值为：否。
 
 WARN_NO_PARAMDOC       = NO
 
-# If the WARN_AS_ERROR tag is set to YES then doxygen will immediately stop when
-# a warning is encountered. If the WARN_AS_ERROR tag is set to FAIL_ON_WARNINGS
-# then doxygen will continue running as if WARN_AS_ERROR tag is set to NO, but
-# at the end of the doxygen process doxygen will return with a non-zero status.
-# Possible values are: NO, YES and FAIL_ON_WARNINGS.
-# The default value is: NO.
+# 如果将WARN_AS_ERROR标签设置为YES，那么当遇到警告时，Doxygen会立即停止。如果将WARN_AS_ERROR标签设置为FAIL_ON_WARNINGS，那么Doxygen将继续运行，就像将WARN_AS_ERROR标签设置为NO一样，但在Doxygen处理过程结束时，Doxygen会返回一个非零状态。
+# 可能的值为：NO、YES和FAIL_ON_WARNINGS。
+# 默认值为：NO。
 
 WARN_AS_ERROR          = NO
 
-# The WARN_FORMAT tag determines the format of the warning messages that doxygen
-# can produce. The string should contain the $file, $line, and $text tags, which
-# will be replaced by the file and line number from which the warning originated
-# and the warning text. Optionally the format may contain $version, which will
-# be replaced by the version of the file (if it could be obtained via
-# FILE_VERSION_FILTER)
-# See also: WARN_LINE_FORMAT
-# The default value is: $file:$line: $text.
+# WARN_FORMAT标签用于确定doxygen生成的警告信息的格式。该字符串应包含$file、$line和$text标签，这些标签将被替换为产生警告的文件的文件名、行号以及警告文本。可选地，该格式还可以包含$version，这将……
+# 将被文件的版本替换（如果可以通过FILE_VERSION_FILTER获取该版本）。另请参见：WARN_LINE_FORMAT。默认值为：$file:$line:$text。
 
 WARN_FORMAT            = "$file:$line: $text"
 
-# In the $text part of the WARN_FORMAT command it is possible that a reference
-# to a more specific place is given. To make it easier to jump to this place
-# (outside of doxygen) the user can define a custom "cut" / "paste" string.
-# Example:
+# 在WARN_FORMAT命令的$text部分中，可能会提到一个更具体的位置。为了更方便地跳转到该位置（超出Doxygen的范围），用户可以定义一种自定义的“剪切”/“粘贴”字符串。
+# 示例：
 # WARN_LINE_FORMAT = "'vi $file +$line'"
-# See also: WARN_FORMAT
-# The default value is: at line $line of file $file.
+# 另见：WARN_FORMAT 默认值为：文件第 $line 行。
 
 WARN_LINE_FORMAT       = "at line $line of file $file"
 
-# The WARN_LOGFILE tag can be used to specify a file to which warning and error
-# messages should be written. If left blank the output is written to standard
-# error (stderr). In case the file specified cannot be opened for writing the
-# warning and error messages are written to standard error. When as file - is
-# specified the warning and error messages are written to standard output
-# (stdout).
+# 可以使用WARN_LOGFILE标签来指定一个文件，警告和错误信息将写入该文件。如果为空，则输出将写入标准错误（stderr）。如果指定的文件无法打开进行写入，则警告和错误信息将写入标准错误。当文件-存在时-
+# 指定了警告和错误信息应写入标准输出（stdout）。
 
 WARN_LOGFILE           =
 
 #---------------------------------------------------------------------------
-# Configuration options related to the input files
+# 与输入文件相关的配置选项
 #---------------------------------------------------------------------------
 
-# The INPUT tag is used to specify the files and/or directories that contain
-# documented source files. You may enter file names like myfile.cpp or
-# directories like /usr/src/myproject. Separate the files or directories with
-# spaces. See also FILE_PATTERNS and EXTENSION_MAPPING
-# Note: If this tag is empty the current directory is searched.
+# INPUT标签用于指定包含文档源文件的文件和/或目录。您可以输入像myfile.cpp这样的文件名，或者像/usr/src/myproject这样的目录。用空格分隔文件和目录。另请参见FILE_PATTERNS和EXTENSION_MAPPING。注意：如果此标签为空，则搜索当前目录。
 
 INPUT                  = 
 ta4j-core/src/main/java
@@ -902,1740 +612,1266 @@ ta4j-core/src/test/java
 ta4j-examples/src/main/java
 ta4j-examples/src/test/java
 
-# This tag can be used to specify the character encoding of the source files
-# that doxygen parses. Internally doxygen uses the UTF-8 encoding. Doxygen uses
-# libiconv (or the iconv built into libc) for the transcoding. See the libiconv
-# documentation (see:
-# https://www.gnu.org/software/libiconv/) for the list of possible encodings.
-# The default value is: UTF-8.
+# 此标签可用于指定doxygen解析的源文件的字符编码。doxygen内部使用UTF-8编码。doxygen使用libiconv（或libc内置的iconv）进行字符转换。请参阅libiconv文档。
+# https://www.gnu.org/software/libiconv/) 列出了可用编码。
+# 默认值为：UTF-8。
 
 INPUT_ENCODING         = UTF-8
 
-# If the value of the INPUT tag contains directories, you can use the
-# FILE_PATTERNS tag to specify one or more wildcard patterns (like *.cpp and
-# *.h) to filter out the source-files in the directories.
+# 如果 INPUT 标签中的内容包含目录，可以使用 FILE_PATTERNS 标签指定一个或多个通配模式（如 *.cpp 等）。
+# *.h) 用于筛选目录中的源文件。
 #
-# Note that for custom extensions or not directly supported extensions you also
-# need to set EXTENSION_MAPPING for the extension otherwise the files are not
-# read by doxygen.
+# 请注意，对于自定义扩展或不受直接支持的扩展，您还需要为这些扩展设置EXTENSION_MAPPING，否则Doxygen将无法读取这些文件。
 #
-# Note the list of default checked file patterns might differ from the list of
-# default file extension mappings.
+# 请注意，默认选择的文件模式列表可能与默认文件扩展名映射列表有所不同。
 #
-# If left blank the following patterns are tested:*.c, *.cc, *.cxx, *.cpp,
+# 如果为空，将测试以下模式：*.c、*.cc、*.cxx、*.cpp
 # *.c++, *.java, *.ii, *.ixx, *.ipp, *.i++, *.inl, *.idl, *.ddl, *.odl, *.h,
 # *.hh, *.hxx, *.hpp, *.h++, *.l, *.cs, *.d, *.php, *.php4, *.php5, *.phtml,
-# *.inc, *.m, *.markdown, *.md, *.mm, *.dox (to be provided as doxygen C
-# comment), *.py, *.pyw, *.f90, *.f95, *.f03, *.f08, *.f18, *.f, *.for, *.vhd,
+# *.inc, *.m, *.markdown, *.md, *.mm, *.dox (须以 Doxygen C 注释形式提供), *.py, *.pyw, *.f90, *.f95, *.f03, *.f08, *.f18, *.f, *.for, *.vhd,
 # *.vhdl, *.ucf, *.qsf and *.ice.
 
 FILE_PATTERNS          =
 
-# The RECURSIVE tag can be used to specify whether or not subdirectories should
-# be searched for input files as well.
-# The default value is: NO.
+# 可以使用RECURSIVE标签来指定是否还需要搜索子目录以查找输入文件。
+# 默认值为：NO。
 
 RECURSIVE              = YES
 
-# The EXCLUDE tag can be used to specify files and/or directories that should be
-# excluded from the INPUT source files. This way you can easily exclude a
-# subdirectory from a directory tree whose root is specified with the INPUT tag.
+# 可以使用 EXCLUDE 标签来指定应从 INPUT 源文件中排除的文件和/或目录。这样，您可以轻松地将一个子目录从目录树中排除，而该目录树的根目录是通过 INPUT 标签指定的。
 #
-# Note that relative paths are relative to the directory from which doxygen is
-# run.
+# 请注意，相对路径是相对于运行doxygen的目录而言的。
 
 EXCLUDE                =
 
-# The EXCLUDE_SYMLINKS tag can be used to select whether or not files or
-# directories that are symbolic links (a Unix file system feature) are excluded
-# from the input.
-# The default value is: NO.
+# 可以使用EXCLUDE_SYMLINKS标签来选择是否将符号链接（Unix文件系统的特性）的文件或目录排除在输入之外。
+# 默认值为：NO。
 
 EXCLUDE_SYMLINKS       = NO
 
-# If the value of the INPUT tag contains directories, you can use the
-# EXCLUDE_PATTERNS tag to specify one or more wildcard patterns to exclude
-# certain files from those directories.
+# 如果 INPUT 标签中的值包含目录，可以使用 EXCLUDE_PATTERNS 标签指定一个或多个通配模式，以从这些目录中排除某些文件。
 #
-# Note that the wildcards are matched against the file with absolute path, so to
-# exclude all test directories for example use the pattern */test/*
+# 通配符匹配文件的绝对路径。例如，要排除所有测试目录，请使用模式 */test/*
 
 EXCLUDE_PATTERNS       =
 
-# The EXCLUDE_SYMBOLS tag can be used to specify one or more symbol names
-# (namespaces, classes, functions, etc.) that should be excluded from the
-# output. The symbol name can be a fully qualified name, a word, or if the
-# wildcard * is used, a substring. Examples: ANamespace, AClass,
-# ANamespace::AClass, ANamespace::*Test
+# EXCLUDE_SYMBOLS标签可用于指定一个或多个应从输出结果中排除的标识符名称（如命名空间、类、函数等）。标识符名称可以是完全限定名、单词，或者如果使用通配符*，则可以是其子字符串。示例：ANamespace、AClass、ANamespace::AClass、ANamespace::*Test
 #
-# Note that the wildcards are matched against the file with absolute path, so to
-# exclude all test directories use the pattern */test/*
+# 通配符匹配文件的绝对路径。要排除所有测试目录，请使用模式 */test/*
 
 EXCLUDE_SYMBOLS        =
 
-# The EXAMPLE_PATH tag can be used to specify one or more files or directories
-# that contain example code fragments that are included (see the \include
-# command).
+# 可以使用EXAMPLE_PATH标签来指定一个或多个包含要被包含的代码片段的文件或目录（参见\include）。
+# 命令）。
 
 EXAMPLE_PATH           =
 
-# If the value of the EXAMPLE_PATH tag contains directories, you can use the
-# EXAMPLE_PATTERNS tag to specify one or more wildcard pattern (like *.cpp and
-# *.h) to filter out the source-files in the directories. If left blank all
-# files are included.
+# 如果EXAMPLE_PATH标签的值包含目录，可以使用EXAMPLE_PATTERNS标签指定一个或多个通配符模式（如*.cpp等）。
+# *.h) 用于筛选目录中的源文件。 留空时包含所有文件。
 
 EXAMPLE_PATTERNS       =
 
-# If the EXAMPLE_RECURSIVE tag is set to YES then subdirectories will be
-# searched for input files to be used with the \include or \dontinclude commands
-# irrespective of the value of the RECURSIVE tag.
-# The default value is: NO.
+# 如果将EXAMPLE_RECURSIVE标签设置为YES，则会在子目录中搜索用于\include或\dontinclude命令的输入文件。
+# 与RECURSIVE标签的值无关。
+# 默认值为：NO。
 
 EXAMPLE_RECURSIVE      = NO
 
-# The IMAGE_PATH tag can be used to specify one or more files or directories
-# that contain images that are to be included in the documentation (see the
-# \image command).
+# 可以使用IMAGE_PATH标签来指定一个或多个包含要包含在文档中的图像的文件和目录（请参阅
+# \image 命令)。
 
 IMAGE_PATH             =
 
-# The INPUT_FILTER tag can be used to specify a program that doxygen should
-# invoke to filter for each input file. Doxygen will invoke the filter program
-# by executing (via popen()) the command:
+# 可以使用INPUT_FILTER标签来指定Doxygen应调用的过滤程序，以过滤每个输入文件。Doxygen将通过执行（通过popen()）以下命令来调用过滤程序：
 #
 # <filter> <input-file>
 #
-# where <filter> is the value of the INPUT_FILTER tag, and <input-file> is the
-# name of an input file. Doxygen will then use the output that the filter
-# program writes to standard output. If FILTER_PATTERNS is specified, this tag
-# will be ignored.
+# 其中<filter>是INPUT_FILTER标签的值，而<input-file>是
+# 输入文件的名称。Doxygen将使用过滤程序写入标准输出的结果。如果指定了FILTER_PATTERNS，则忽略此标签。
 #
-# Note that the filter must not add or remove lines; it is applied before the
-# code is scanned, but not when the output code is generated. If lines are added
-# or removed, the anchors will not be placed correctly.
+# 请注意，过滤器不得添加或删除行；它应在代码扫描之前应用，但在生成输出代码时则不需要。如果添加了或删除了行，锚点将无法正确放置。
 #
-# Note that for custom extensions or not directly supported extensions you also
-# need to set EXTENSION_MAPPING for the extension otherwise the files are not
-# properly processed by doxygen.
+# 请注意，对于自定义扩展或不受直接支持的扩展，您还需要为这些扩展设置EXTENSION_MAPPING，否则Doxygen将无法正确处理这些文件。
 
 INPUT_FILTER           =
 
-# The FILTER_PATTERNS tag can be used to specify filters on a per file pattern
-# basis. Doxygen will compare the file name with each pattern and apply the
-# filter if there is a match. The filters are a list of the form: pattern=filter
-# (like *.cpp=my_cpp_filter). See INPUT_FILTER for further information on how
-# filters are used. If the FILTER_PATTERNS tag is empty or if none of the
-# patterns match the file name, INPUT_FILTER is applied.
+# 可以使用FILTER_PATTERNS标签来根据文件模式指定过滤器。Doxygen会将文件名与每个模式进行比较，并应用相应的过滤器。
+# 如果找到匹配项，则进行过滤。过滤器是一个列表，格式如下：pattern=filter
+# （如 *.cpp=my_cpp_filter）。有关过滤器使用的更多信息，请参见INPUT_FILTER。如果FILTER_PATTERNS标签为空，或者没有任何模式与文件名匹配，则应用INPUT_FILTER。
 #
-# Note that for custom extensions or not directly supported extensions you also
-# need to set EXTENSION_MAPPING for the extension otherwise the files are not
-# properly processed by doxygen.
+# 请注意，对于自定义扩展或不受直接支持的扩展，您还需要为这些扩展设置EXTENSION_MAPPING，否则Doxygen将无法正确处理这些文件。
 
 FILTER_PATTERNS        =
 
-# If the FILTER_SOURCE_FILES tag is set to YES, the input filter (if set using
-# INPUT_FILTER) will also be used to filter the input files that are used for
-# producing the source files to browse (i.e. when SOURCE_BROWSER is set to YES).
-# The default value is: NO.
+# 如果将FILTER_SOURCE_FILES标签设置为YES，那么输入过滤器（如果使用INPUT_FILTER进行设置）也将用于过滤用于生成源文件以供浏览的输入文件（即当SOURCE_BROWSER设置为YES时）。
+# 默认值为：NO。
 
 FILTER_SOURCE_FILES    = NO
 
-# The FILTER_SOURCE_PATTERNS tag can be used to specify source filters per file
-# pattern. A pattern will override the setting for FILTER_PATTERN (if any) and
-# it is also possible to disable source filtering for a specific pattern using
-# *.ext= (so without naming a filter).
-# This tag requires that the tag FILTER_SOURCE_FILES is set to YES.
+# 可以使用FILTER_SOURCE_PATTERNS标签来指定每个文件模式的源过滤条件。该模式会覆盖FILTER_PATTERN中的设置（如果有的话），并且还可以使用该标签来禁用特定模式的源过滤功能。
+# *.ext=（即不指定过滤器名称）。
+# 此标签要求将标签FILTER_SOURCE_FILES设置为YES。
 
 FILTER_SOURCE_PATTERNS =
 
-# If the USE_MDFILE_AS_MAINPAGE tag refers to the name of a markdown file that
-# is part of the input, its contents will be placed on the main page
-# (index.html). This can be useful if you have a project on for instance GitHub
-# and want to reuse the introduction page also for the doxygen output.
+# 如果USE_MDFILE_AS_MAINPAGE标签指的是作为输入的一部分的Markdown文件的名称，那么其内容将被放置在主页面（index.html）上。如果你有一个项目，例如GitHub，并且希望将介绍页面也用于Doxygen的输出，这一点就非常有用。
 
 USE_MDFILE_AS_MAINPAGE =
 
 #---------------------------------------------------------------------------
-# Configuration options related to source browsing
+# 与源文件浏览相关的配置选项
 #---------------------------------------------------------------------------
 
-# If the SOURCE_BROWSER tag is set to YES then a list of source files will be
-# generated. Documented entities will be cross-referenced with these sources.
+# 如果将SOURCE_BROWSER标签设置为YES，则会生成一份源文件列表。文档中的实体将与此源文件进行交叉引用。
 #
-# Note: To get rid of all source code in the generated output, make sure that
-# also VERBATIM_HEADERS is set to NO.
-# The default value is: NO.
+# 注意：为了消除生成输出中的所有源代码，请确保
+# 此外，VERBATIM_HEADERS也被设置为NO。
+# 默认值为：NO。
 
 SOURCE_BROWSER         = YES
 
-# Setting the INLINE_SOURCES tag to YES will include the body of functions,
-# classes and enums directly into the documentation.
-# The default value is: NO.
+# 将INLINE_SOURCES标签设置为YES后，函数、类和枚举体将直接包含在文档中。
+# 默认值为：NO。
 
 INLINE_SOURCES         = YES
 
-# Setting the STRIP_CODE_COMMENTS tag to YES will instruct doxygen to hide any
-# special comment blocks from generated source code fragments. Normal C, C++ and
-# Fortran comments will always remain visible.
-# The default value is: YES.
+# 将STRIP_CODE_COMMENTS标签设置为YES后，doxygen会隐藏生成的源代码片段中的任何特殊注释块。普通的C、C++和Fortran注释将始终保持可见。
+# 默认值为：YES。
 
 STRIP_CODE_COMMENTS    = YES
 
-# If the REFERENCED_BY_RELATION tag is set to YES then for each documented
-# entity all documented functions referencing it will be listed.
-# The default value is: NO.
+# 如果将REFERENCED_BY_RELATION标签设置为YES，则对于每个被文档化的实体，所有引用该实体的文档化函数都将列出。
+# 默认值为：NO。
 
 REFERENCED_BY_RELATION = YES
 
-# If the REFERENCES_RELATION tag is set to YES then for each documented function
-# all documented entities called/used by that function will be listed.
-# The default value is: NO.
+# 如果将REFERENCES_RELATION标签设置为YES，则对于每个被记录的函数，所有由该函数调用/使用的记录实体都将列出。
+# 默认值为：NO。
 
 REFERENCES_RELATION    = YES
 
-# If the REFERENCES_LINK_SOURCE tag is set to YES and SOURCE_BROWSER tag is set
-# to YES then the hyperlinks from functions in REFERENCES_RELATION and
-# REFERENCED_BY_RELATION lists will link to the source code. Otherwise they will
-# link to the documentation.
-# The default value is: YES.
+# 如果REFERENCES_LINK_SOURCE标签设置为YES，且SOURCE_BROWSER标签也设置为YES，那么REFERENCES_RELATION和REFERENCED_BY_RELATION列表中函数的超链接将会指向源代码。否则，它们将指向文档。
+# 默认值为：YES。
 
 REFERENCES_LINK_SOURCE = YES
 
-# If SOURCE_TOOLTIPS is enabled (the default) then hovering a hyperlink in the
-# source code will show a tooltip with additional information such as prototype,
-# brief description and links to the definition and documentation. Since this
-# will make the HTML file larger and loading of large files a bit slower, you
-# can opt to disable this feature.
-# The default value is: YES.
-# This tag requires that the tag SOURCE_BROWSER is set to YES.
+# 如果SOURCE_TOOLTIPS被启用（默认情况），那么在源代码中悬停一个超链接时，会弹出一个工具提示，其中包含额外的信息，如原型、简要描述以及指向定义和文档的链接。由于这会使HTML文件体积增大，且大文件的加载速度会稍慢，因此……
+# 可以选择禁用此功能。
+# 默认值为：YES。
+# 此标签要求将标签SOURCE_BROWSER设置为YES。
 
 SOURCE_TOOLTIPS        = YES
 
-# If the USE_HTAGS tag is set to YES then the references to source code will
-# point to the HTML generated by the htags(1) tool instead of doxygen built-in
-# source browser. The htags tool is part of GNU's global source tagging system
-# (see https://www.gnu.org/software/global/global.html). You will need version
-# 4.8.6 or higher.
+# 如果将USE_HTAGS标签设置为YES，那么对源代码的引用将指向由htags(1)工具生成的HTML文件，而不是Doxygen内置的源代码浏览器。htags工具是GNU全局源标签系统的一部分。
+# （参见https://www.gnu.org/software/global/global.html).）您需要版本4.8.6或更高版本。
 #
-# To use it do the following:
-# - Install the latest version of global
-# - Enable SOURCE_BROWSER and USE_HTAGS in the configuration file
-# - Make sure the INPUT points to the root of the source tree
-# - Run doxygen as normal
+# 要使用它，请执行以下操作：
+# - 请安装最新版本的全局软件。
+# - 在配置文件中启用SOURCE_BROWSER和USE_HTAGS
+# - 确保INPUT指向源树的根节点
+# - 正常运行doxygen工具。
 #
-# Doxygen will invoke htags (and that will in turn invoke gtags), so these
-# tools must be available from the command line (i.e. in the search path).
+# Doxygen会调用htags（而htags又会调用gtags），因此这些工具必须从命令行中可用（即位于搜索路径中）。
 #
-# The result: instead of the source browser generated by doxygen, the links to
-# source code will now point to the output of htags.
-# The default value is: NO.
-# This tag requires that the tag SOURCE_BROWSER is set to YES.
+# 结果如下：现在，与 doxygen 生成的源浏览器链接不同，链接到源代码的链接将指向 htags 生成的输出结果。
+# 默认值为：NO。
+# 此标签要求将标签SOURCE_BROWSER设置为YES。
 
 USE_HTAGS              = NO
 
-# If the VERBATIM_HEADERS tag is set the YES then doxygen will generate a
-# verbatim copy of the header file for each class for which an include is
-# specified. Set to NO to disable this.
-# See also: Section \class.
-# The default value is: YES.
+# 如果设置了VERBATIM_HEADERS标签为“YES”，则doxygen将为每个指定了包含语句的类生成头文件的逐字副本。将标签设置为“NO”即可禁用此功能。
+# 另请参阅：章节 \类。
+# 默认值为：YES。
 
 VERBATIM_HEADERS       = YES
 
 #---------------------------------------------------------------------------
-# Configuration options related to the alphabetical class index
+# 与字母顺序类索引相关的配置选项
 #---------------------------------------------------------------------------
 
-# If the ALPHABETICAL_INDEX tag is set to YES, an alphabetical index of all
-# compounds will be generated. Enable this if the project contains a lot of
-# classes, structs, unions or interfaces.
-# The default value is: YES.
+# 如果将ALPHABETICAL_INDEX标签设置为YES，将生成所有化合物的字母索引。如果项目包含大量类、结构体、联合或接口，则启用此功能。
+# 默认值为：YES。
 
 ALPHABETICAL_INDEX     = YES
 
-# In case all classes in a project start with a common prefix, all classes will
-# be put under the same header in the alphabetical index. The IGNORE_PREFIX tag
-# can be used to specify a prefix (or a list of prefixes) that should be ignored
-# while generating the index headers.
-# This tag requires that the tag ALPHABETICAL_INDEX is set to YES.
+# 如果项目中的所有类都以相同的前缀开头，这些类将在索引的字母顺序中放在同一个标题下。可以使用IGNORE_PREFIX标签来指定在生成索引标题时应忽略的前缀（或前缀列表）。
+# 此标签要求将标签ALPHABETICAL_INDEX设置为YES。
 
 IGNORE_PREFIX          =
 
 #---------------------------------------------------------------------------
-# Configuration options related to the HTML output
+# 与HTML输出相关的配置选项
 #---------------------------------------------------------------------------
 
-# If the GENERATE_HTML tag is set to YES, doxygen will generate HTML output
-# The default value is: YES.
+# 如果将GENERATE_HTML标签设置为YES，doxygen将生成HTML输出。默认值为：YES。
 
 GENERATE_HTML          = YES
 
-# The HTML_OUTPUT tag is used to specify where the HTML docs will be put. If a
-# relative path is entered the value of OUTPUT_DIRECTORY will be put in front of
-# it.
-# The default directory is: html.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# HTML_OUTPUT标签用于指定HTML文档的放置位置。如果输入了相对路径，则OUTPUT_DIRECTORY的值将放在其前面。
+# 默认目录为：html。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_OUTPUT            = html
 
-# The HTML_FILE_EXTENSION tag can be used to specify the file extension for each
-# generated HTML page (for example: .htm, .php, .asp).
-# The default value is: .html.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 可以使用HTML_FILE_EXTENSION标签来指定每个生成的HTML页面的文件扩展名（例如：.htm、.php、.asp）。
+# 默认值为：.html。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_FILE_EXTENSION    = .html
 
-# The HTML_HEADER tag can be used to specify a user-defined HTML header file for
-# each generated HTML page. If the tag is left blank doxygen will generate a
-# standard header.
+# 可以使用HTML_HEADER标签来指定每个生成的HTML页面的用户自定义HTML头文件。如果省略此标签，Doxygen将生成标准的头文件。
 #
-# To get valid HTML the header file that includes any scripts and style sheets
-# that doxygen needs, which is dependent on the configuration options used (e.g.
-# the setting GENERATE_TREEVIEW). It is highly recommended to start with a
-# default header using
-# doxygen -w html new_header.html new_footer.html new_stylesheet.css
-# YourConfigFile
-# and then modify the file new_header.html. See also section "Doxygen usage"
-# for information on how to generate the default header that doxygen normally
-# uses.
-# Note: The header is subject to change so you typically have to regenerate the
-# default header when upgrading to a newer version of doxygen. For a description
-# of the possible markers and block names see the documentation.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 要生成有效的HTML，需要包含Doxygen所需的所有脚本和样式表的头文件，这取决于所使用的配置选项（例如：
+# 设置GENERATE_TREEVIEW）。强烈建议使用doxygen生成默认头文件，具体命令为doxygen -w html new_header.html new_footer.html new_stylesheet.css YourConfigFile，然后修改文件new_header.html。有关如何生成doxygen默认头文件的信息，请参见“Doxygen使用”部分。
+# 使用。
+# 注意：表头可能会发生变化，因此通常需要重新生成。
+# 在升级到 Doxygen 的更新版本时，会默认使用此头文件。有关可能的标记和块名称的说明，请参见相关文档。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_HEADER            =
 
-# The HTML_FOOTER tag can be used to specify a user-defined HTML footer for each
-# generated HTML page. If the tag is left blank doxygen will generate a standard
-# footer. See HTML_HEADER for more information on how to generate a default
-# footer and what special commands can be used inside the footer. See also
-# section "Doxygen usage" for information on how to generate the default footer
-# that doxygen normally uses.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# HTML_FOOTER标签可用于为每个生成的HTML页面指定用户自定义的HTML页脚。如果省略此标签，Doxygen将生成标准的页脚。有关如何生成默认页脚以及可以在页脚中使用的特殊命令的更多信息，请参见HTML_HEADER。另请参阅
+# “Doxygen使用”部分用于介绍如何生成Doxygen通常使用的默认页脚。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_FOOTER            =
 
-# The HTML_STYLESHEET tag can be used to specify a user-defined cascading style
-# sheet that is used by each HTML page. It can be used to fine-tune the look of
-# the HTML output. If left blank doxygen will generate a default style sheet.
-# See also section "Doxygen usage" for information on how to generate the style
-# sheet that doxygen normally uses.
-# Note: It is recommended to use HTML_EXTRA_STYLESHEET instead of this tag, as
-# it is more robust and this tag (HTML_STYLESHEET) will in the future become
-# obsolete.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 可以使用HTML_STYLESHEET标签来指定一个用户自定义的级联样式表，该样式表被每个HTML页面使用。它可以用来微调HTML输出的外观。如果省略该标签，doxygen会生成一个默认的样式表。
+# 有关如何生成 doxygen 通常使用的样式表的信息，请参见“Doxygen 使用指南”部分。
+# 注意：建议使用HTML_EXTRA_STYLESHEET代替此标签，因为
+# 它更加健壮，这个标签（HTML_STYLESHEET）在未来将会被淘汰。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_STYLESHEET        =
 
-# The HTML_EXTRA_STYLESHEET tag can be used to specify additional user-defined
-# cascading style sheets that are included after the standard style sheets
-# created by doxygen. Using this option one can overrule certain style aspects.
-# This is preferred over using HTML_STYLESHEET since it does not replace the
-# standard style sheet and is therefore more robust against future updates.
-# Doxygen will copy the style sheet files to the output directory.
-# Note: The order of the extra style sheet files is of importance (e.g. the last
-# style sheet in the list overrules the setting of the previous ones in the
-# list). For an example see the documentation.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 可以使用HTML_EXTRA_STYLESHEET标签来指定额外的用户自定义层叠样式表，这些样式表会在doxygen创建的标准样式表之后被包含。使用此选项可以覆盖某些样式设置。
+# 相比使用HTML_STYLESHEET，选择这种方式更为理想，因为它不会替代标准样式表，因此更能抵御未来的更新。
+# Doxygen会将样式表文件复制到输出目录中。
+# 注意：额外的样式表文件的顺序非常重要（例如，最后一个
+# 列表中的样式表会覆盖列表中之前所有设置的样式。有关示例，请参考文档。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_EXTRA_STYLESHEET  =
 
-# The HTML_EXTRA_FILES tag can be used to specify one or more extra images or
-# other source files which should be copied to the HTML output directory. Note
-# that these files will be copied to the base HTML output directory. Use the
-# $relpath^ marker in the HTML_HEADER and/or HTML_FOOTER files to load these
-# files. In the HTML_STYLESHEET file, use the file name only. Also note that the
-# files will be copied as-is; there are no commands or markers available.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 可以使用HTML_EXTRA_FILES标签来指定一个或多个额外的图片或其他源文件，这些文件将被复制到HTML输出目录中。请注意，这些文件也会被复制到基础HTML输出目录中。使用
+# $relpath^ 标记可用于 HTML_HEADER 或 HTML_FOOTER 文件，以加载这些
+# 文件。在HTML_STYLESHEET文件中，仅使用文件名。另外请注意，
+# 文件将原样复制；没有可用的命令或标记。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_EXTRA_FILES       =
 
-# The HTML_COLORSTYLE_HUE tag controls the color of the HTML output. Doxygen
-# will adjust the colors in the style sheet and background images according to
-# this color. Hue is specified as an angle on a color-wheel, see
-# https://en.wikipedia.org/wiki/Hue for more information. For instance the value
-# 0 represents red, 60 is yellow, 120 is green, 180 is cyan, 240 is blue, 300
-# purple, and 360 is red again.
-# Minimum value: 0, maximum value: 359, default value: 220.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# HTML_COLORSTYLE_HUE标签用于控制HTML输出的颜色。Doxygen会根据此颜色在样式表和背景图像中调整颜色。色调以色轮上的角度为单位进行指定，详见
+# https://en.wikipedia.org/wiki/Hue 了解详情。例如，取值
+# 0代表红色，60代表黄色，120代表绿色，180代表青色，240代表蓝色，300代表紫色，360又代表红色。
+# 最小值：0，最大值：359，默认值：220。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_COLORSTYLE_HUE    = 220
 
-# The HTML_COLORSTYLE_SAT tag controls the purity (or saturation) of the colors
-# in the HTML output. For a value of 0 the output will use gray-scales only. A
-# value of 255 will produce the most vivid colors.
-# Minimum value: 0, maximum value: 255, default value: 100.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# HTML_COLORSTYLE_SAT标签用于控制HTML输出中颜色的纯度（或饱和度）。当值为0时，输出将仅使用灰度。当值为255时，将产生最鲜艳的颜色。
+# 最小值：0，最大值：255，默认值：100。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_COLORSTYLE_SAT    = 100
 
-# The HTML_COLORSTYLE_GAMMA tag controls the gamma correction applied to the
-# luminance component of the colors in the HTML output. Values below 100
-# gradually make the output lighter, whereas values above 100 make the output
-# darker. The value divided by 100 is the actual gamma applied, so 80 represents
-# a gamma of 0.8, The value 220 represents a gamma of 2.2, and 100 does not
-# change the gamma.
-# Minimum value: 40, maximum value: 240, default value: 80.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# HTML_COLORSTYLE_GAMMA标签用于控制HTML输出中颜色的亮度分量的伽马校正。数值低于100时，输出会逐渐变亮；而数值高于100时，输出则会逐渐变暗。该数值除以100即为实际应用的伽马值，因此80表示
+# 伽马值为0.8，数值220对应的伽马值为2.2，而100对伽马值没有影响。
+# 最小值：40，最大值：240，默认值：80。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_COLORSTYLE_GAMMA  = 80
 
-# If the HTML_TIMESTAMP tag is set to YES then the footer of each generated HTML
-# page will contain the date and time when the page was generated. Setting this
-# to YES can help to show when doxygen was last run and thus if the
-# documentation is up to date.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 如果将HTML_TIMESTAMP标签设置为YES，那么每个生成的HTML页面的页脚将包含页面生成的日期和时间。将此设置设置为YES可以帮助显示上次运行doxygen的时间，从而判断文档是否是最新的。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_TIMESTAMP         = NO
 
-# If the HTML_DYNAMIC_MENUS tag is set to YES then the generated HTML
-# documentation will contain a main index with vertical navigation menus that
-# are dynamically created via JavaScript. If disabled, the navigation index will
-# consists of multiple levels of tabs that are statically embedded in every HTML
-# page. Disable this option to support browsers that do not have JavaScript,
-# like the Qt help browser.
-# The default value is: YES.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 如果将HTML_DYNAMIC_MENUS标签设置为YES，则生成的HTML文档将包含一个主索引，该主索引带有通过JavaScript动态创建的垂直导航菜单。如果禁用此功能，则导航索引将由多个静态嵌入到每个HTML文件中的标签页组成。
+# 页面。禁用此选项以支持没有JavaScript的浏览器，例如Qt帮助浏览器。
+# 默认值为：YES。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_DYNAMIC_MENUS     = YES
 
-# If the HTML_DYNAMIC_SECTIONS tag is set to YES then the generated HTML
-# documentation will contain sections that can be hidden and shown after the
-# page has loaded.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 如果将HTML_DYNAMIC_SECTIONS标签设置为YES，那么生成的HTML文档将包含可以在页面加载后隐藏或显示的部分。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_DYNAMIC_SECTIONS  = NO
 
-# With HTML_INDEX_NUM_ENTRIES one can control the preferred number of entries
-# shown in the various tree structured indices initially; the user can expand
-# and collapse entries dynamically later on. Doxygen will expand the tree to
-# such a level that at most the specified number of entries are visible (unless
-# a fully collapsed tree already exceeds this amount). So setting the number of
-# entries 1 will produce a full collapsed tree by default. 0 is a special value
-# representing an infinite number of entries and will result in a full expanded
-# tree by default.
-# Minimum value: 0, maximum value: 9999, default value: 100.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 通过HTML_INDEX_NUM_ENTRIES可以控制首选的进入数量
+# 最初在各种树状索引中显示；用户可以在之后动态展开和折叠条目。Doxygen会将树状结构展开到最多显示指定数量的条目（除非完全折叠的树状结构已经超过了这个数量）。因此，设置显示条目的数量。
+# 默认情况下，1会生成一个完全折叠的树结构。0是一个特殊值，表示有无限多个条目，默认情况下会生成一个完全展开的树结构。
+# 最小值：0，最大值：9999，默认值：100。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_INDEX_NUM_ENTRIES = 100
 
-# If the GENERATE_DOCSET tag is set to YES, additional index files will be
-# generated that can be used as input for Apple's Xcode 3 integrated development
-# environment (see:
-# https://developer.apple.com/xcode/), introduced with OSX 10.5 (Leopard). To
-# create a documentation set, doxygen will generate a Makefile in the HTML
-# output directory. Running make will produce the docset in that directory and
-# running make install will install the docset in
-# ~/Library/Developer/Shared/Documentation/DocSets so that Xcode will find it at
-# startup. See https://developer.apple.com/library/archive/featuredarticles/Doxy
-# genXcode/_index.html for more information.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 如果将GENERATE_DOCSET标签设置为YES，则会生成额外的索引文件，这些文件可以用作Apple的Xcode 3集成开发环境的输入文件（参见：
+# https://developer.apple.com/xcode/), 随 OS X 10.5（Leopard）推出。
+# 创建文档集后，Doxygen会在HTML输出目录中生成Makefile。运行make命令会在该目录中生成docset，而运行make install命令则会将docset安装到……
+# ~/Library/Developer/Shared/Documentation/DocSets，以便Xcode能够找到它。
+# 启动。更多信息请参见https://developer.apple.com/library/archive/featuredarticles/DoxygenXcode/_index.html。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 GENERATE_DOCSET        = NO
 
-# This tag determines the name of the docset feed. A documentation feed provides
-# an umbrella under which multiple documentation sets from a single provider
-# (such as a company or product suite) can be grouped.
-# The default value is: Doxygen generated docs.
-# This tag requires that the tag GENERATE_DOCSET is set to YES.
+# 此标签用于确定文档集的名称。文档集是一个总称，用于将来自同一提供商（如公司或产品套件）的多个文档集归类在一起。
+# 默认值为：Doxygen生成的文档。
+# 此标签要求将标签GENERATE_DOCSET设置为YES。
 
 DOCSET_FEEDNAME        = "Doxygen generated docs"
 
-# This tag determines the URL of the docset feed. A documentation feed provides
-# an umbrella under which multiple documentation sets from a single provider
-# (such as a company or product suite) can be grouped.
-# This tag requires that the tag GENERATE_DOCSET is set to YES.
+# 此标签用于指定文档集的URL。文档集提供了一个框架，可以将来自同一提供商（如公司或产品套件）的多个文档集归类在一起。
+# 此标签要求将标签GENERATE_DOCSET设置为YES。
 
 DOCSET_FEEDURL         =
 
-# This tag specifies a string that should uniquely identify the documentation
-# set bundle. This should be a reverse domain-name style string, e.g.
-# com.mycompany.MyDocSet. Doxygen will append .docset to the name.
-# The default value is: org.doxygen.Project.
-# This tag requires that the tag GENERATE_DOCSET is set to YES.
+# 此标签指定了一个字符串，用于唯一标识该文档集包。这应该是一个反向域名风格的字符串，例如
+# com.mycompany.MyDocSet. Dozens会将“.docset”添加到名称后。
+# 默认值为：org.doxygen.Project。
+# 此标签要求将标签GENERATE_DOCSET设置为YES。
 
 DOCSET_BUNDLE_ID       = org.doxygen.Project
 
-# The DOCSET_PUBLISHER_ID tag specifies a string that should uniquely identify
-# the documentation publisher. This should be a reverse domain-name style
-# string, e.g. com.mycompany.MyDocSet.documentation.
-# The default value is: org.doxygen.Publisher.
-# This tag requires that the tag GENERATE_DOCSET is set to YES.
+# DOCSET_PUBLISHER_ID标签指定了一个字符串，用于唯一标识文档的发布者。这应该是一个反向域名风格的字符串，例如 com.mycompany.MyDocSet.documentation。
+# 默认值为：org.doxygen.Publisher。
+# 此标签要求将标签GENERATE_DOCSET设置为YES。
 
 DOCSET_PUBLISHER_ID    = org.doxygen.Publisher
 
-# The DOCSET_PUBLISHER_NAME tag identifies the documentation publisher.
-# The default value is: Publisher.
-# This tag requires that the tag GENERATE_DOCSET is set to YES.
+# DOCSET_PUBLISHER_NAME标签标识了文档的发布者。
+# 默认值为：Publisher。
+# 此标签要求将标签GENERATE_DOCSET设置为YES。
 
 DOCSET_PUBLISHER_NAME  = Publisher
 
-# If the GENERATE_HTMLHELP tag is set to YES then doxygen generates three
-# additional HTML index files: index.hhp, index.hhc, and index.hhk. The
-# index.hhp is a project file that can be read by Microsoft's HTML Help Workshop
-# on Windows. In the beginning of 2021 Microsoft took the original page, with
-# a.o. the download links, offline the HTML help workshop was already many years
-# in maintenance mode). You can download the HTML help workshop from the web
-# archives at Installation executable (see:
+# 如果将GENERATE_HTMLHELP标签设置为YES，那么Doxygen会生成三个额外的HTML索引文件：index.hhp、index.hhc和index.hhk。index.hhp是一个项目文件，可以由Microsoft的HTML帮助工具在Windows上读取。在2021年初，Microsoft将原始页面以及相关的下载链接下线后，HTML帮助工具便不再被使用，这一情况已经持续了多年。
+# 处于维护模式中）。您可以从此网页档案下载 HTML 帮助工作区，具体位置为 Installation 可执行文件（参见：
 # http://web.archive.org/web/20160201063255/http://download.microsoft.com/downlo
-# ad/0/A/9/0A939EF6-E31C-430F-A3DF-DFAE7960D564/htmlhelp.exe).
+# ad/0/A/9/0A939EF6-E31C-430F-A3DF-DFAE7960D564/htmlhelp.exe)。
 #
-# The HTML Help Workshop contains a compiler that can convert all HTML output
-# generated by doxygen into a single compiled HTML file (.chm). Compiled HTML
-# files are now used as the Windows 98 help format, and will replace the old
-# Windows help format (.hlp) on all Windows platforms in the future. Compressed
-# HTML files also contain an index, a table of contents, and you can search for
-# words in the documentation. The HTML workshop also contains a viewer for
-# compressed HTML files.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# HTML Help Workshop 包含一个编译器，可以将 doxygen 生成的所有 HTML 输出文件转换为一个编译后的 HTML 文件（.chm）。编译后的 HTML 文件现在被用作 Windows 98 的帮助格式，并且将来会取代所有 Windows 平台上的旧版 Windows 帮助格式（.hlp）。已压缩
+# HTML文件还包含索引，即目录结构，并且可以在文档中搜索特定词汇。HTML工作坊还提供了一个用于查看压缩HTML文件的工具。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 GENERATE_HTMLHELP      = NO
 
-# The CHM_FILE tag can be used to specify the file name of the resulting .chm
-# file. You can add a path in front of the file if the result should not be
-# written to the html output directory.
-# This tag requires that the tag GENERATE_HTMLHELP is set to YES.
+# 可以使用CHM_FILE标签来指定生成的.chm文件的文件名。如果结果文件不应写入html输出目录，可以在文件前添加路径。
+# 此标签要求将标签GENERATE_HTMLHELP设置为YES。
 
 CHM_FILE               =
 
-# The HHC_LOCATION tag can be used to specify the location (absolute path
-# including file name) of the HTML help compiler (hhc.exe). If non-empty,
-# doxygen will try to run the HTML help compiler on the generated index.hhp.
-# The file has to be specified with full path.
-# This tag requires that the tag GENERATE_HTMLHELP is set to YES.
+# 可以使用HHC_LOCATION标签来指定HTML帮助编译器（hhc.exe）的位置（包括文件名在内的绝对路径）。如果此参数不为空，Doxygen会尝试在生成的index.hhp文件上运行HTML帮助编译器。
+# 必须使用完整路径指定文件。
+# 此标签要求将标签GENERATE_HTMLHELP设置为YES。
 
 HHC_LOCATION           =
 
-# The GENERATE_CHI flag controls if a separate .chi index file is generated
-# (YES) or that it should be included in the main .chm file (NO).
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTMLHELP is set to YES.
+# GENERATE_CHI标志用于控制是否生成单独的.chi索引文件（YES），还是将其包含在主.chm文件中（NO）。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTMLHELP设置为YES。
 
 GENERATE_CHI           = NO
 
-# The CHM_INDEX_ENCODING is used to encode HtmlHelp index (hhk), content (hhc)
-# and project file content.
-# This tag requires that the tag GENERATE_HTMLHELP is set to YES.
+# CHM_INDEX_ENCODING用于编码HtmlHelp索引（hhk）、内容（hhc）和项目文件内容。
+# 此标签要求将标签GENERATE_HTMLHELP设置为YES。
 
 CHM_INDEX_ENCODING     =
 
-# The BINARY_TOC flag controls whether a binary table of contents is generated
-# (YES) or a normal table of contents (NO) in the .chm file. Furthermore it
-# enables the Previous and Next buttons.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTMLHELP is set to YES.
+# BINARY_TOC标志用于控制在.chm文件中是生成二进制目录结构（YES）还是普通目录结构（NO）。此外，它还使得“上一页”和“下一页”按钮可用。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTMLHELP设置为YES。
 
 BINARY_TOC             = NO
 
-# The TOC_EXPAND flag can be set to YES to add extra items for group members to
-# the table of contents of the HTML help documentation and to the tree view.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTMLHELP is set to YES.
+# 可以将TOC_EXPAND标志设置为YES，以在HTML帮助文档的目录和树状视图中为小组成员添加额外的项。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTMLHELP设置为YES。
 
 TOC_EXPAND             = NO
 
-# If the GENERATE_QHP tag is set to YES and both QHP_NAMESPACE and
-# QHP_VIRTUAL_FOLDER are set, an additional index file will be generated that
-# can be used as input for Qt's qhelpgenerator to generate a Qt Compressed Help
-# (.qch) of the generated HTML documentation.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 如果GENERATE_QHP标签被设置为YES，并且QHP_NAMESPACE和QHP_VIRTUAL_FOLDER都被设置，则会生成一个额外的索引文件，该文件可以用作Qt的qhelpgenerator的输入，以生成HTML文档的Qt压缩帮助文件（.qch）。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 GENERATE_QHP           = NO
 
-# If the QHG_LOCATION tag is specified, the QCH_FILE tag can be used to specify
-# the file name of the resulting .qch file. The path specified is relative to
-# the HTML output folder.
-# This tag requires that the tag GENERATE_QHP is set to YES.
+# 如果指定了QHG_LOCATION标签，可以使用QCH_FILE标签来指定生成的.qch文件的文件名。所指定的路径是相对于HTML输出文件夹的。
+# 此标签要求将标签GENERATE_QHP设置为YES。
 
 QCH_FILE               =
 
-# The QHP_NAMESPACE tag specifies the namespace to use when generating Qt Help
-# Project output. For more information please see Qt Help Project / Namespace
-# (see:
+# QHP_NAMESPACE标签指定了在生成Qt帮助项目输出时使用的命名空间。有关更多信息，请参见Qt帮助项目/命名空间（请参阅：
 # https://doc.qt.io/archives/qt-4.8/qthelpproject.html#namespace).
-# The default value is: org.doxygen.Project.
-# This tag requires that the tag GENERATE_QHP is set to YES.
+# 默认值为：org.doxygen.Project。
+# 此标签要求将标签GENERATE_QHP设置为YES。
 
 QHP_NAMESPACE          = org.doxygen.Project
 
-# The QHP_VIRTUAL_FOLDER tag specifies the namespace to use when generating Qt
-# Help Project output. For more information please see Qt Help Project / Virtual
-# Folders (see:
+# QHP_VIRTUAL_FOLDER标签指定了在生成Qt帮助项目输出时使用的命名空间。有关更多信息，请参见Qt帮助项目/虚拟文件夹（请参阅：
 # https://doc.qt.io/archives/qt-4.8/qthelpproject.html#virtual-folders).
-# The default value is: doc.
-# This tag requires that the tag GENERATE_QHP is set to YES.
+# 默认值为：doc。
+# 此标签要求将标签GENERATE_QHP设置为YES。
 
 QHP_VIRTUAL_FOLDER     = doc
 
-# If the QHP_CUST_FILTER_NAME tag is set, it specifies the name of a custom
-# filter to add. For more information please see Qt Help Project / Custom
-# Filters (see:
+# 如果设置了QHP_CUST_FILTER_NAME标签，它会指定要添加的自定义过滤器的名称。有关更多信息，请参见 Qt 帮助项目 / 自定义过滤器（参见：
 # https://doc.qt.io/archives/qt-4.8/qthelpproject.html#custom-filters).
-# This tag requires that the tag GENERATE_QHP is set to YES.
+# 此标签要求将标签GENERATE_QHP设置为YES。
 
 QHP_CUST_FILTER_NAME   =
 
-# The QHP_CUST_FILTER_ATTRS tag specifies the list of the attributes of the
-# custom filter to add. For more information please see Qt Help Project / Custom
-# Filters (see:
+# QHP_CUST_FILTER_ATTRS标签指定了要添加的自定义过滤器的属性列表。有关更多信息，请参见Qt帮助项目/自定义过滤器（参见：
 # https://doc.qt.io/archives/qt-4.8/qthelpproject.html#custom-filters).
-# This tag requires that the tag GENERATE_QHP is set to YES.
+# 此标签要求将标签GENERATE_QHP设置为YES。
 
 QHP_CUST_FILTER_ATTRS  =
 
-# The QHP_SECT_FILTER_ATTRS tag specifies the list of the attributes this
-# project's filter section matches. Qt Help Project / Filter Attributes (see:
+# QHP_SECT_FILTER_ATTRS标签指定了该项目过滤部分所匹配的属性列表。Qt帮助项目/过滤属性（参见：
 # https://doc.qt.io/archives/qt-4.8/qthelpproject.html#filter-attributes).
-# This tag requires that the tag GENERATE_QHP is set to YES.
+# 此标签要求将标签GENERATE_QHP设置为YES。
 
 QHP_SECT_FILTER_ATTRS  =
 
-# The QHG_LOCATION tag can be used to specify the location (absolute path
-# including file name) of Qt's qhelpgenerator. If non-empty doxygen will try to
-# run qhelpgenerator on the generated .qhp file.
-# This tag requires that the tag GENERATE_QHP is set to YES.
+# 可以使用QHG_LOCATION标签来指定Qt的qhelpgenerator的位置（包括文件名在内的绝对路径）。如果此参数不为空，Doxygen会尝试在生成的.qhp文件中运行qhelpgenerator。
+# 此标签要求将标签GENERATE_QHP设置为YES。
 
 QHG_LOCATION           =
 
-# If the GENERATE_ECLIPSEHELP tag is set to YES, additional index files will be
-# generated, together with the HTML files, they form an Eclipse help plugin. To
-# install this plugin and make it available under the help contents menu in
-# Eclipse, the contents of the directory containing the HTML and XML files needs
-# to be copied into the plugins directory of eclipse. The name of the directory
-# within the plugins directory should be the same as the ECLIPSE_DOC_ID value.
-# After copying Eclipse needs to be restarted before the help appears.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 如果将GENERATE_ECLIPSEHELP标签设置为YES，则会生成额外的索引文件。这些索引文件与HTML文件一起，构成了Eclipse的一个帮助插件。为了安装此插件并在Eclipse的帮助内容菜单中提供此插件，需要将包含HTML和XML文件的目录的内容进行整理。
+# 需要复制到 Eclipse 的 plugins 目录中。plugins 目录内的目录名称应与ECLIPSE_DOC_ID中的值相同。
+# 在复制Eclipse后，需要重新启动Eclipse，这样帮助菜单才会出现。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 GENERATE_ECLIPSEHELP   = NO
 
-# A unique identifier for the Eclipse help plugin. When installing the plugin
-# the directory name containing the HTML and XML files should also have this
-# name. Each documentation set should have its own identifier.
-# The default value is: org.doxygen.Project.
-# This tag requires that the tag GENERATE_ECLIPSEHELP is set to YES.
+# Eclipse帮助插件的唯一标识符。在安装该插件时，包含HTML和XML文件的目录名称也应使用此名称。每个文档集都应具有自己的标识符。
+# 默认值为：org.doxygen.Project。
+# 此标签要求将标签GENERATE_ECLIPSEHELP设置为YES。
 
 ECLIPSE_DOC_ID         = org.doxygen.Project
 
-# If you want full control over the layout of the generated HTML pages it might
-# be necessary to disable the index and replace it with your own. The
-# DISABLE_INDEX tag can be used to turn on/off the condensed index (tabs) at top
-# of each HTML page. A value of NO enables the index and the value YES disables
-# it. Since the tabs in the index contain the same information as the navigation
-# tree, you can set this option to YES if you also set GENERATE_TREEVIEW to YES.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 如果您希望对生成的HTML页面的布局有完全的控制权，可能需要禁用索引，并用自己的索引替代它。可以使用DISABLE_INDEX标签来开启或关闭每个HTML页面顶部的缩略索引。值为“NO”表示启用索引，值为“YES”则表示禁用索引。
+# 因为索引中的标签页包含与导航树相同的信息，因此如果您也将GENERATE_TREEVIEW设置为YES，则可以将该选项设置为YES。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 DISABLE_INDEX          = NO
 
-# The GENERATE_TREEVIEW tag is used to specify whether a tree-like index
-# structure should be generated to display hierarchical information. If the tag
-# value is set to YES, a side panel will be generated containing a tree-like
-# index structure (just like the one that is generated for HTML Help). For this
-# to work a browser that supports JavaScript, DHTML, CSS and frames is required
-# (i.e. any modern browser). Windows users are probably better off using the
-# HTML help feature. Via custom style sheets (see HTML_EXTRA_STYLESHEET) one can
-# further fine tune the look of the index (see "Fine-tuning the output"). As an
-# example, the default style sheet generated by doxygen has an example that
-# shows how to put an image at the root of the tree instead of the PROJECT_NAME.
-# Since the tree basically has the same information as the tab index, you could
-# consider setting DISABLE_INDEX to YES when enabling this option.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# GENERATE_TREEVIEW标签用于指定是否应生成类似树状的索引结构以显示分层信息。如果将该标签的值设置为YES，则会生成一个侧边栏，其中包含类似树状的索引结构（就像为HTML帮助生成的那样）。
+# 需要运行支持JavaScript的浏览器，且支持DHTML、CSS和框架（即任何现代浏览器）。Windows用户可能更适合使用HTML帮助功能。通过自定义样式表（参见HTML_EXTRA_STYLESHEET），可以进一步调整索引的外观（参见“微调输出”）。
+# 例如，Doxygen生成的默认样式表中有一个示例，展示了如何将图像放在树的根位置，而不是PROJECT_NAME处。
+# 由于树的格式与标签索引基本相同，因此可以在启用此选项时将DISABLE_INDEX设置为YES。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 GENERATE_TREEVIEW      = YES
 
-# When both GENERATE_TREEVIEW and DISABLE_INDEX are set to YES, then the
-# FULL_SIDEBAR option determines if the side bar is limited to only the treeview
-# area (value NO) or if it should extend to the full height of the window (value
-# YES). Setting this to YES gives a layout similar to
-# https://docs.readthedocs.io with more room for contents, but less room for the
-# project logo, title, and description. If either GENERATE_TREEVIEW or
-# DISABLE_INDEX is set to NO, this option has no effect.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 当GENERATE_TREEVIEW和DISABLE_INDEX都设置为YES时，FULL_SIDEBAR选项决定了侧边栏是否仅限于树状视图区域（值为NO），还是应该扩展到窗口的全高（值为YES）。将此选项设置为YES时，布局会类似于
+# https://docs.readthedocs.io 为正文提供更多空间，同时压缩
+# 项目标志、标题和描述。如果GENERATE_TREEVIEW或DISABLE_INDEX设置为“NO”，则此选项无效。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 FULL_SIDEBAR           = NO
 
-# The ENUM_VALUES_PER_LINE tag can be used to set the number of enum values that
-# doxygen will group on one line in the generated HTML documentation.
+# ENUM_VALUES_PER_LINE标签可用于设置Doxygen生成的HTML文档中，枚举值应分组的行数。
 #
-# Note that a value of 0 will completely suppress the enum values from appearing
-# in the overview section.
-# Minimum value: 0, maximum value: 20, default value: 4.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 请注意，值为0会完全抑制枚举值在概述部分中的显示。
+# 最小值：0，最大值：20，默认值：4。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 ENUM_VALUES_PER_LINE   = 4
 
-# If the treeview is enabled (see GENERATE_TREEVIEW) then this tag can be used
-# to set the initial width (in pixels) of the frame in which the tree is shown.
-# Minimum value: 0, maximum value: 1500, default value: 250.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 如果启用了树视图（参见GENERATE_TREEVIEW），则可以使用此标签来设置显示树状图的框架的初始宽度（以像素为单位）。
+# 最小值：0，最大值：1500，默认值：250。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 TREEVIEW_WIDTH         = 250
 
-# If the EXT_LINKS_IN_WINDOW option is set to YES, doxygen will open links to
-# external symbols imported via tag files in a separate window.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 如果将EXT_LINKS_IN_WINDOW选项设置为YES，doxygen会将通过标签文件导入的外部符号的链接在单独的窗口中打开。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 EXT_LINKS_IN_WINDOW    = NO
 
-# If the OBFUSCATE_EMAILS tag is set to YES, doxygen will obfuscate email
-# addresses.
-# The default value is: YES.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 如果将OBFUSCATE_EMAILS标签设置为YES，doxygen会将电子邮件地址进行混淆处理。
+# 默认值为：YES。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 OBFUSCATE_EMAILS       = YES
 
-# If the HTML_FORMULA_FORMAT option is set to svg, doxygen will use the pdf2svg
-# tool (see https://github.com/dawbarton/pdf2svg) or inkscape (see
-# https://inkscape.org) to generate formulas as SVG images instead of PNGs for
-# the HTML output. These images will generally look nicer at scaled resolutions.
-# Possible values are: png (the default) and svg (looks nicer but requires the
-# pdf2svg or inkscape tool).
-# The default value is: png.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 如果HTML_FORMULA_FORMAT选项被设置为svg，doxygen将使用pdf2svg。
+# 工具（参见https://github.com/dawbarton/pdf2svg)或Inkscape（参见
+# https://inkscape.org) 将公式生成为 SVG 图像以代替 PNG，用于
+# 这些图像在缩放分辨率下通常看起来会更美观。
+# 可能的值有：png（默认选项）和svg（外观更美观，但需要使用pdf2svg或Inkscape工具）。
+# 默认值为：png。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 HTML_FORMULA_FORMAT    = png
 
-# Use this tag to change the font size of LaTeX formulas included as images in
-# the HTML documentation. When you change the font size after a successful
-# doxygen run you need to manually remove any form_*.png images from the HTML
-# output directory to force them to be regenerated.
-# Minimum value: 8, maximum value: 50, default value: 10.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 使用此标签可以更改HTML文档中作为图像出现的LaTeX公式的字体大小。在Doxygen运行成功后更改字体大小时，需要手动删除HTML输出目录中的form_*.png图像，以强制重新生成这些图像。
+# 最小值：8，最大值：50，默认值：10。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 FORMULA_FONTSIZE       = 10
 
-# Use the FORMULA_TRANSPARENT tag to determine whether or not the images
-# generated for formulas are transparent PNGs. Transparent PNGs are not
-# supported properly for IE 6.0, but are supported on all modern browsers.
+# 使用FORMULA_TRANSPARENT标签来确定为公式生成的图片是否为透明PNG格式。透明PNG在IE 6.0浏览器中无法正确显示，但在所有现代浏览器中均受支持。
 #
-# Note that when changing this option you need to delete any form_*.png files in
-# the HTML output directory before the changes have effect.
-# The default value is: YES.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 请注意，在更改此选项后，需要在更改生效之前删除HTML输出目录中的form_*.png文件。
+# 默认值为：YES。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 FORMULA_TRANSPARENT    = YES
 
-# The FORMULA_MACROFILE can contain LaTeX \newcommand and \renewcommand commands
-# to create new LaTeX commands to be used in formulas as building blocks. See
-# the section "Including formulas" for details.
+# FORMULA_MACROFILE可以包含LaTeX \newcommand和\renewcommand命令
+# 创建新的LaTeX命令，作为公式中的构建模块。有关详细信息，请参见“包含公式”部分。
 
 FORMULA_MACROFILE      =
 
-# Enable the USE_MATHJAX option to render LaTeX formulas using MathJax (see
-# https://www.mathjax.org) which uses client side JavaScript for the rendering
-# instead of using pre-rendered bitmaps. Use this if you do not have LaTeX
-# installed or if you want to formulas look prettier in the HTML output. When
-# enabled you may also need to install MathJax separately and configure the path
-# to it using the MATHJAX_RELPATH option.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 启用USE_MATHJAX选项以使用MathJax渲染LaTeX公式（参见
+# https://www.mathjax.org) 使用客户端 JavaScript 渲染
+# 而不是使用预渲染位图。如果您没有安装LaTeX，或者希望公式在HTML输出中看起来更美观，可以使用此选项。启用此功能时，您还需要单独安装MathJax，并使用MATHJAX_RELPATH选项配置其路径。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 USE_MATHJAX            = NO
 
-# With MATHJAX_VERSION it is possible to specify the MathJax version to be used.
-# Note that the different versions of MathJax have different requirements with
-# regards to the different settings, so it is possible that also other MathJax
-# settings have to be changed when switching between the different MathJax
-# versions.
-# Possible values are: MathJax_2 and MathJax_3.
-# The default value is: MathJax_2.
-# This tag requires that the tag USE_MATHJAX is set to YES.
+# 在MATHJAX_VERSION中，可以指定要使用的MathJax版本。
+# 请注意，不同的MathJax版本在设置方面有不同的要求，因此在不同的MathJax版本之间切换时，可能还需要更改其他MathJax设置。
+# 可能的值为：MathJax_2和MathJax_3。
+# 默认值为：MathJax_2。
+# 此标签要求将标签USE_MATHJAX设置为YES。
 
 MATHJAX_VERSION        = MathJax_2
 
-# When MathJax is enabled you can set the default output format to be used for
-# the MathJax output. For more details about the output format see MathJax
-# version 2 (see:
+# 当MathJax启用时，可以设置MathJax输出的默认格式。有关输出格式的更多详细信息，请参见MathJax版本2（参见：
 # http://docs.mathjax.org/en/v2.7-latest/output.html) and MathJax version 3
-# (see:
+# （参见：
 # http://docs.mathjax.org/en/latest/web/components/output.html).
-# Possible values are: HTML-CSS (which is slower, but has the best
-# compatibility. This is the name for Mathjax version 2, for MathJax version 3
-# this will be translated into chtml), NativeMML (i.e. MathML. Only supported
-# for NathJax 2. For MathJax version 3 chtml will be used instead.), chtml (This
-# is the name for Mathjax version 3, for MathJax version 2 this will be
-# translated into HTML-CSS) and SVG.
-# The default value is: HTML-CSS.
-# This tag requires that the tag USE_MATHJAX is set to YES.
+# 可能的值有：HTML-CSS（虽然速度较慢，但兼容性最好。这是Mathjax 2版本的名称，对于MathJax版本的3则会被转换为chtml），NativeMML（即MathML。仅支持NathJax的2版本。对于MathJax版本的3，则使用chtml），chtml（这是Mathjax 3版本的名称，对于MathJax版本的2则会被……
+# 转换为HTML-CSS和SVG格式。
+# 默认值为：HTML-CSS。
+# 此标签要求将标签USE_MATHJAX设置为YES。
 
 MATHJAX_FORMAT         = HTML-CSS
 
-# When MathJax is enabled you need to specify the location relative to the HTML
-# output directory using the MATHJAX_RELPATH option. The destination directory
-# should contain the MathJax.js script. For instance, if the mathjax directory
-# is located at the same level as the HTML output directory, then
-# MATHJAX_RELPATH should be ../mathjax. The default value points to the MathJax
-# Content Delivery Network so you can quickly see the result without installing
-# MathJax. However, it is strongly recommended to install a local copy of
-# MathJax from https://www.mathjax.org before deployment. The default value is:
-# - in case of MathJax version 2: https://cdn.jsdelivr.net/npm/mathjax@2
-# - in case of MathJax version 3: https://cdn.jsdelivr.net/npm/mathjax@3
-# This tag requires that the tag USE_MATHJAX is set to YES.
+# 当MathJax启用时，需要使用MATHJAX_RELPATH选项指定相对于HTML输出目录的位置。目标目录中应包含MathJax.js脚本。例如，如果mathjax目录与HTML输出目录处于同一级别，则MATHJAX_RELPATH应为../mathjax。默认值指向MathJax。
+# 内容分发网络，这样您无需安装MathJax，即可快速查看结果。不过，强烈建议安装本地版本。
+# 在部署之前，从https://www.mathjax.org 中移除MathJax。默认值为：
+# - 在MathJax版本2的情况下：https://cdn.jsdelivr.net/npm/mathjax@2
+# - 在MathJax版本3的情况下：https://cdn.jsdelivr.net/npm/mathjax@3
+# 此标签要求将标签USE_MATHJAX设置为YES。
 
 MATHJAX_RELPATH        = http://cdn.mathjax.org/mathjax/latest
 
-# The MATHJAX_EXTENSIONS tag can be used to specify one or more MathJax
-# extension names that should be enabled during MathJax rendering. For example
-# for MathJax version 2 (see
+# 可以使用MATHJAX_EXTENSIONS标签来指定一个或多个在MathJax渲染过程中应被启用的MathJax扩展名。例如，对于MathJax版本2（请参见
 # https://docs.mathjax.org/en/v2.7-latest/tex.html#tex-and-latex-extensions):
 # MATHJAX_EXTENSIONS = TeX/AMSmath TeX/AMSsymbols
-# For example for MathJax version 3 (see
+# 例如，对于MathJax版本3（见
 # http://docs.mathjax.org/en/latest/input/tex/extensions/index.html):
 # MATHJAX_EXTENSIONS = ams
-# This tag requires that the tag USE_MATHJAX is set to YES.
+# 此标签要求将标签USE_MATHJAX设置为YES。
 
 MATHJAX_EXTENSIONS     =
 
-# The MATHJAX_CODEFILE tag can be used to specify a file with javascript pieces
-# of code that will be used on startup of the MathJax code. See the MathJax site
-# (see:
-# http://docs.mathjax.org/en/v2.7-latest/output.html) for more details. For an
-# example see the documentation.
-# This tag requires that the tag USE_MATHJAX is set to YES.
+# 可以使用MATHJAX_CODEFILE标签来指定一个包含JavaScript代码的文件，这些代码将在MathJax代码的启动过程中被使用。请参阅MathJax网站上的说明（参见：
+# http://docs.mathjax.org/en/v2.7-latest/output.html) 了解详情。对于
+# 例如，请参考文档。
+# 此标签要求将标签USE_MATHJAX设置为YES。
 
 MATHJAX_CODEFILE       =
 
-# When the SEARCHENGINE tag is enabled doxygen will generate a search box for
-# the HTML output. The underlying search engine uses javascript and DHTML and
-# should work on any modern browser. Note that when using HTML help
-# (GENERATE_HTMLHELP), Qt help (GENERATE_QHP), or docsets (GENERATE_DOCSET)
-# there is already a search function so this one should typically be disabled.
-# For large projects the javascript based search engine can be slow, then
-# enabling SERVER_BASED_SEARCH may provide a better solution. It is possible to
-# search using the keyboard; to jump to the search box use <access key> + S
-# (what the <access key> is depends on the OS and browser, but it is typically
-# <CTRL>, <ALT>/<option>, or both). Inside the search box use the <cursor down
-# key> to jump into the search results window, the results can be navigated
-# using the <cursor keys>. Press <Enter> to select an item or <escape> to cancel
-# the search. The filter options can be selected when the cursor is inside the
-# search box by pressing <Shift>+<cursor down>. Also here use the <cursor keys>
-# to select a filter and <Enter> or <escape> to activate or cancel the filter
-# option.
-# The default value is: YES.
-# This tag requires that the tag GENERATE_HTML is set to YES.
+# 当启用 SEARCHENGINE 标签时，Doxygen 会为 HTML 输出生成搜索框。底层搜索引擎使用 JavaScript 和 DHTML，适用于任何现代浏览器。请注意，当使用 HTML 帮助（GENERATE_HTMLHELP）、Qt 帮助（GENERATE_QHP）或文档集（GENERATE_DOCSET）时，已经具备搜索功能，因此通常应该禁用此功能。
+# 对于大型项目，基于JavaScript的搜索引擎可能会运行缓慢，此时启用SERVER_BASED_SEARCH可能会提供更好的解决方案。这是可能的。
+# 使用键盘进行搜索；要跳转到搜索框，请使用<access key> + S
+# (<access key>的具体含义取决于操作系统和浏览器，但通常为
+# <CTRL>、<ALT>/<option>，或两者都有。在搜索框中点击<cursor down key>，进入搜索结果窗口，可以浏览搜索结果。
+# 使用<cursor keys>。按<Enter>选择项目，或按<escape>取消。
+# 搜索。当光标在搜索框内时，可以通过按<Shift>+<cursor down>来选择过滤选项。此外，还可以使用<cursor keys>来选择过滤器，而<Enter>或<escape>则用于激活或取消过滤器。
+# 期权。
+# 默认值为：YES。
+# 此标签要求将标签GENERATE_HTML设置为YES。
 
 SEARCHENGINE           = YES
 
-# When the SERVER_BASED_SEARCH tag is enabled the search engine will be
-# implemented using a web server instead of a web client using JavaScript. There
-# are two flavors of web server based searching depending on the EXTERNAL_SEARCH
-# setting. When disabled, doxygen will generate a PHP script for searching and
-# an index file used by the script. When EXTERNAL_SEARCH is enabled the indexing
-# and searching needs to be provided by external tools. See the section
-# "External Indexing and Searching" for details.
-# The default value is: NO.
-# This tag requires that the tag SEARCHENGINE is set to YES.
+# 当SERVER_BASED_SEARCH标签被启用时，搜索引擎将使用Web服务器而不是Web客户端来运行，具体取决于JavaScript的设置。根据EXTERNAL_SEARCH的设置，存在两种基于Web服务器的搜索方式。如果禁用此功能，Doxygen将生成用于搜索的PHP脚本。
+# 一个由脚本使用的索引文件。当EXTERNAL_SEARCH被启用时，索引和搜索功能需要由外部工具来提供。详见“外部索引和搜索”部分。
+# 默认值为：NO。
+# 此标签要求将SEARCHENGINE标签设置为YES。
 
 SERVER_BASED_SEARCH    = NO
 
-# When EXTERNAL_SEARCH tag is enabled doxygen will no longer generate the PHP
-# script for searching. Instead the search results are written to an XML file
-# which needs to be processed by an external indexer. Doxygen will invoke an
-# external search engine pointed to by the SEARCHENGINE_URL option to obtain the
-# search results.
+# 当EXTERNAL_SEARCH标签被启用时，Doxygen将不再生成用于搜索的PHP脚本。相反，搜索结果会被写入一个XML文件中，该文件需要由外部索引器进行处理。Doxygen将调用由SEARCHENGINE_URL选项指定的外部搜索引擎来获取搜索结果。
+# 搜索结果）。
 #
-# Doxygen ships with an example indexer (doxyindexer) and search engine
-# (doxysearch.cgi) which are based on the open source search engine library
-# Xapian (see:
+# Doxygen附带了一个索引器示例（doxyindexer）和搜索引擎（doxysearch.cgi），这些工具基于开源的Xapian搜索引擎库（参见：
 # https://xapian.org/).
 #
-# See the section "External Indexing and Searching" for details.
-# The default value is: NO.
-# This tag requires that the tag SEARCHENGINE is set to YES.
+# 有关详细信息，请参见“外部索引和搜索”部分。
+# 默认值为：NO。
+# 此标签要求将SEARCHENGINE标签设置为YES。
 
 EXTERNAL_SEARCH        = NO
 
-# The SEARCHENGINE_URL should point to a search engine hosted by a web server
-# which will return the search results when EXTERNAL_SEARCH is enabled.
+# SEARCHENGINE_URL应指向由Web服务器托管的搜索引擎，当EXTERNAL_SEARCH被启用时，该搜索引擎会返回搜索结果。
 #
-# Doxygen ships with an example indexer (doxyindexer) and search engine
-# (doxysearch.cgi) which are based on the open source search engine library
-# Xapian (see:
-# https://xapian.org/). See the section "External Indexing and Searching" for
-# details.
-# This tag requires that the tag SEARCHENGINE is set to YES.
+# Doxygen附带了一个索引器示例（doxyindexer）和搜索引擎（doxysearch.cgi），这些工具基于开源的Xapian搜索引擎库（参见：
+# https://xapian.org/). 参见“外部索引和搜索”一节，了解
+# 详细信息。
+# 此标签要求将SEARCHENGINE标签设置为YES。
 
 SEARCHENGINE_URL       =
 
-# When SERVER_BASED_SEARCH and EXTERNAL_SEARCH are both enabled the unindexed
-# search data is written to a file for indexing by an external tool. With the
-# SEARCHDATA_FILE tag the name of this file can be specified.
-# The default file is: searchdata.xml.
-# This tag requires that the tag SEARCHENGINE is set to YES.
+# 当SERVER_BASED_SEARCH和EXTERNAL_SEARCH都启用时，未索引的搜索数据会被写入一个文件中，以便由外部工具进行索引处理。使用SEARCHDATA_FILE标签可以指定这个文件的名称。
+# 默认文件为：searchdata.xml。
+# 此标签要求将SEARCHENGINE标签设置为YES。
 
 SEARCHDATA_FILE        = searchdata.xml
 
-# When SERVER_BASED_SEARCH and EXTERNAL_SEARCH are both enabled the
-# EXTERNAL_SEARCH_ID tag can be used as an identifier for the project. This is
-# useful in combination with EXTRA_SEARCH_MAPPINGS to search through multiple
-# projects and redirect the results back to the right project.
-# This tag requires that the tag SEARCHENGINE is set to YES.
+# 当SERVER_BASED_SEARCH和EXTERNAL_SEARCH都启用时，可以使用EXTERNAL_SEARCH_ID标签作为项目的标识符。这与EXTRA_SEARCH_MAPPINGS结合使用非常有用，可以搜索多个项目，并将结果重定向到正确的项目。
+# 此标签要求将SEARCHENGINE标签设置为YES。
 
 EXTERNAL_SEARCH_ID     =
 
-# The EXTRA_SEARCH_MAPPINGS tag can be used to enable searching through doxygen
-# projects other than the one defined by this configuration file, but that are
-# all added to the same external search index. Each project needs to have a
-# unique id set via EXTERNAL_SEARCH_ID. The search mapping then maps the id of
-# to a relative location where the documentation can be found. The format is:
+# 可以使用EXTRA_SEARCH_MAPPINGS标签来启用对除本配置文件所定义的之外的Doxygen项目的搜索，但这些项目都会被添加至同一个外部搜索索引中。每个项目都需要通过EXTERNAL_SEARCH_ID设置一个唯一的ID。然后，搜索映射会将该ID与……进行关联。
+# 定位到可以找到文档的相对位置。格式为：
 # EXTRA_SEARCH_MAPPINGS = tagname1=loc1 tagname2=loc2 ...
-# This tag requires that the tag SEARCHENGINE is set to YES.
+# 此标签要求将SEARCHENGINE标签设置为YES。
 
 EXTRA_SEARCH_MAPPINGS  =
 
 #---------------------------------------------------------------------------
-# Configuration options related to the LaTeX output
+# 与LaTeX输出相关的配置选项
 #---------------------------------------------------------------------------
 
-# If the GENERATE_LATEX tag is set to YES, doxygen will generate LaTeX output.
-# The default value is: YES.
+# 如果将GENERATE_LATEX标签设置为YES，doxygen将生成LaTeX输出。
+# 默认值为：YES。
 
 GENERATE_LATEX         = NO
 
-# The LATEX_OUTPUT tag is used to specify where the LaTeX docs will be put. If a
-# relative path is entered the value of OUTPUT_DIRECTORY will be put in front of
-# it.
-# The default directory is: latex.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# LATEX_OUTPUT标签用于指定LaTeX文档的存放位置。如果输入相对路径，则OUTPUT_DIRECTORY的值将前置于此路径之前。
+# 默认目录为：latex。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 LATEX_OUTPUT           = latex
 
-# The LATEX_CMD_NAME tag can be used to specify the LaTeX command name to be
-# invoked.
+# 可以使用LATEX_CMD_NAME标签来指定要调用的LaTeX命令名称。
 #
-# Note that when not enabling USE_PDFLATEX the default is latex when enabling
-# USE_PDFLATEX the default is pdflatex and when in the later case latex is
-# chosen this is overwritten by pdflatex. For specific output languages the
-# default can have been set differently, this depends on the implementation of
-# the output language.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 请注意，当不启用USE_PDFLATEX时，默认设置为latex；当启用USE_PDFLATEX时，默认设置为pdflatex。在后一种情况下，如果选择latex，则会被pdflatex覆盖。对于特定的输出语言，默认设置可能会有所不同，这取决于该输出语言的实现方式。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 LATEX_CMD_NAME         = latex
 
-# The MAKEINDEX_CMD_NAME tag can be used to specify the command name to generate
-# index for LaTeX.
-# Note: This tag is used in the Makefile / make.bat.
-# See also: LATEX_MAKEINDEX_CMD for the part in the generated output file
-# (.tex).
-# The default file is: makeindex.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 可以使用MAKEINDEX_CMD_NAME标签来指定用于生成LaTeX索引的命令名称。
+# 注意：此标签在Makefile / make.bat中有所使用。
+# 另见：在生成的输出文件（.tex）中，请参考LATEX_MAKEINDEX_CMD部分。
+# 默认文件为：makeindex。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 MAKEINDEX_CMD_NAME     = makeindex
 
-# The LATEX_MAKEINDEX_CMD tag can be used to specify the command name to
-# generate index for LaTeX. In case there is no backslash (\) as first character
-# it will be automatically added in the LaTeX code.
-# Note: This tag is used in the generated output file (.tex).
-# See also: MAKEINDEX_CMD_NAME for the part in the Makefile / make.bat.
-# The default value is: makeindex.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 可以使用LATEX_MAKEINDEX_CMD标签来指定用于生成LaTeX索引的命令名称。如果第一个字符没有反斜杠（\）的话。
+# 它将被自动添加到LaTeX代码中。
+# 注意：此标签用于生成的输出文件（.tex）。
+# 另请参见：MAKEINDEX_CMD_NAME，位于Makefile / make.bat中的部分。
+# 默认值为：makeindex。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 LATEX_MAKEINDEX_CMD    = makeindex
 
-# If the COMPACT_LATEX tag is set to YES, doxygen generates more compact LaTeX
-# documents. This may be useful for small projects and may help to save some
-# trees in general.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 如果将COMPACT_LATEX标签设置为YES，Doxygen会生成更简洁的LaTeX文档。这对小型项目可能很有帮助，并且总体上有助于减少文件大小。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 COMPACT_LATEX          = NO
 
-# The PAPER_TYPE tag can be used to set the paper type that is used by the
-# printer.
-# Possible values are: a4 (210 x 297 mm), letter (8.5 x 11 inches), legal (8.5 x
-# 14 inches) and executive (7.25 x 10.5 inches).
-# The default value is: a4.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# PAPER_TYPE标签可用于设置打印机使用的纸张类型。
+# 可能的值包括：a4（210 x 297毫米）、letter（8.5 x 11英寸）、legal（8.5 x 14英寸）和executive（7.25 x 10.5英寸）。
+# 默认值：a4。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 PAPER_TYPE             = a4
 
-# The EXTRA_PACKAGES tag can be used to specify one or more LaTeX package names
-# that should be included in the LaTeX output. The package can be specified just
-# by its name or with the correct syntax as to be used with the LaTeX
-# \usepackage command. To get the times font for instance you can specify :
+# 可以使用EXTRA_PACKAGES标签来指定一个或多个应包含在LaTeX输出中的LaTeX包名。可以通过包名或遵循与LaTeX相关的正确语法来指定该包。
+# \usepackage command。例如，要获取Times字体，可以指定：
 # EXTRA_PACKAGES=times or EXTRA_PACKAGES={times}
-# To use the option intlimits with the amsmath package you can specify:
+# 要使用amsmath包中的intlimits选项，您可以指定：
 # EXTRA_PACKAGES=[intlimits]{amsmath}
-# If left blank no extra packages will be included.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 如果为空，则不会包含任何额外的包。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 EXTRA_PACKAGES         =
 
-# The LATEX_HEADER tag can be used to specify a user-defined LaTeX header for
-# the generated LaTeX document. The header should contain everything until the
-# first chapter. If it is left blank doxygen will generate a standard header. It
-# is highly recommended to start with a default header using
-# doxygen -w latex new_header.tex new_footer.tex new_stylesheet.sty
-# and then modify the file new_header.tex. See also section "Doxygen usage" for
-# information on how to generate the default header that doxygen normally uses.
+# 可以使用LATEX_HEADER标签来指定生成的LaTeX文档中使用的用户自定义LaTeX头信息。该头信息应包含所有内容，直到第一章为止。如果为空，doxygen将生成标准头信息。强烈建议使用doxygen -w latex new_header.tex new_footer.tex new_stylesheet.sty来开始生成头信息。
+# 然后修改文件new_header.tex。有关如何生成doxygen通常使用的默认头文件的详细信息，请参见“Doxygen使用”部分。
 #
-# Note: Only use a user-defined header if you know what you are doing!
-# Note: The header is subject to change so you typically have to regenerate the
-# default header when upgrading to a newer version of doxygen. The following
-# commands have a special meaning inside the header (and footer): For a
-# description of the possible markers and block names see the documentation.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 注意：如果您知道自己在做什么，请仅使用用户定义的头文件！
+# 注意：表头可能会发生变化，因此通常需要重新生成。
+# 在升级到 Doxygen 的更新版本时，会生成默认头文件。以下命令在头文件（和页脚）中具有特殊含义：有关可能的标记和块名称的说明，请参见文档。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 LATEX_HEADER           =
 
-# The LATEX_FOOTER tag can be used to specify a user-defined LaTeX footer for
-# the generated LaTeX document. The footer should contain everything after the
-# last chapter. If it is left blank doxygen will generate a standard footer. See
-# LATEX_HEADER for more information on how to generate a default footer and what
-# special commands can be used inside the footer. See also section "Doxygen
-# usage" for information on how to generate the default footer that doxygen
-# normally uses. Note: Only use a user-defined footer if you know what you are
-# doing!
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 可以使用LATEX_FOOTER标签来指定用户自定义的LaTeX页脚，用于生成的LaTeX文档。该页脚应在最后一章之后包含所有内容。如果留空，doxygen将生成标准的页脚。有关如何生成默认页脚以及其内容的信息，请参见LATEX_HEADER。
+# 特殊命令可以在页脚中使用。有关如何生成Doxygen通常使用的默认页脚的详细信息，请参见“Doxygen使用”部分。注意：只有当你清楚自己在做什么时，才使用用户自定义的页脚！
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 LATEX_FOOTER           =
 
-# The LATEX_EXTRA_STYLESHEET tag can be used to specify additional user-defined
-# LaTeX style sheets that are included after the standard style sheets created
-# by doxygen. Using this option one can overrule certain style aspects. Doxygen
-# will copy the style sheet files to the output directory.
-# Note: The order of the extra style sheet files is of importance (e.g. the last
-# style sheet in the list overrules the setting of the previous ones in the
-# list).
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 可以使用LATEX_EXTRA_STYLESHEET标签来指定额外的用户自定义LaTeX样式表，这些样式表会包含在doxygen创建的标准样式表之后。使用此选项可以覆盖某些样式设置。doxygen会将样式表文件复制到输出目录中。
+# 注意：额外的样式表文件的顺序非常重要（例如，最后一个
+# 列表中的样式表会覆盖列表中之前所有设置的样式。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 LATEX_EXTRA_STYLESHEET =
 
-# The LATEX_EXTRA_FILES tag can be used to specify one or more extra images or
-# other source files which should be copied to the LATEX_OUTPUT output
-# directory. Note that the files will be copied as-is; there are no commands or
-# markers available.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 可以使用LATEX_EXTRA_FILES标签来指定一个或多个额外的图像或其他源文件，这些文件将被复制到LATEX_OUTPUT输出中。
+# 目录。请注意，文件将原封不动地被复制；没有可用的命令或标记。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 LATEX_EXTRA_FILES      =
 
-# If the PDF_HYPERLINKS tag is set to YES, the LaTeX that is generated is
-# prepared for conversion to PDF (using ps2pdf or pdflatex). The PDF file will
-# contain links (just like the HTML output) instead of page references. This
-# makes the output suitable for online browsing using a PDF viewer.
-# The default value is: YES.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 如果将PDF_HYPERLINKS标签设置为YES，那么生成的LaTeX将被准备用于转换为PDF格式（使用ps2pdf或pdflatex）。PDF文件将包含链接（与HTML输出相同），而不是页面引用。这样，输出结果适合使用PDF查看器进行在线浏览。
+# 默认值为：YES。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 PDF_HYPERLINKS         = YES
 
-# If the USE_PDFLATEX tag is set to YES, doxygen will use the engine as
-# specified with LATEX_CMD_NAME to generate the PDF file directly from the LaTeX
-# files. Set this option to YES, to get a higher quality PDF documentation.
+# 如果将USE_PDFLATEX标签设置为YES，Doxygen将使用LATEX_CMD_NAME中指定的引擎直接从LaTeX文件中生成PDF文件。将此选项设置为YES，可以获得更高质量的PDF文档。
 #
-# See also section LATEX_CMD_NAME for selecting the engine.
-# The default value is: YES.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 另请参见LATEX_CMD_NAME节，了解有关选择引擎的信息。
+# 默认值为：YES。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 USE_PDFLATEX           = YES
 
-# If the LATEX_BATCHMODE tag is set to YES, doxygen will add the \batchmode
-# command to the generated LaTeX files. This will instruct LaTeX to keep running
-# if errors occur, instead of asking the user for help.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 如果LATEX_BATCHMODE标签被设置为YES，doxygen将会添加\batchmode。
+# 对生成的LaTeX文件发出命令。这将指示LaTeX在出现错误时继续运行，而不是向用户寻求帮助。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 LATEX_BATCHMODE        = NO
 
-# If the LATEX_HIDE_INDICES tag is set to YES then doxygen will not include the
-# index chapters (such as File Index, Compound Index, etc.) in the output.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 如果将LATEX_HIDE_INDICES标签设置为YES，则Doxygen不会在输出结果中包含索引章节（如文件索引、复合索引等）。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 LATEX_HIDE_INDICES     = NO
 
-# The LATEX_BIB_STYLE tag can be used to specify the style to use for the
-# bibliography, e.g. plainnat, or ieeetr. See
-# https://en.wikipedia.org/wiki/BibTeX and \cite for more info.
-# The default value is: plain.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 可以使用LATEX_BIB_STYLE标签来指定参考文献的样式，例如 plainnat 或 ieeetr。详见
+# https://en.wikipedia.org/wiki/BibTeX 和 \cite 了解详情。
+# 默认值为：plain。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 LATEX_BIB_STYLE        = plain
 
-# If the LATEX_TIMESTAMP tag is set to YES then the footer of each generated
-# page will contain the date and time when the page was generated. Setting this
-# to NO can help when comparing the output of multiple runs.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# 如果将LATEX_TIMESTAMP标签设置为YES，那么每个生成的页面的页脚将包含页面生成的日期和时间。将此设置改为NO可以在比较多次运行的结果时提供帮助。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 LATEX_TIMESTAMP        = NO
 
-# The LATEX_EMOJI_DIRECTORY tag is used to specify the (relative or absolute)
-# path from which the emoji images will be read. If a relative path is entered,
-# it will be relative to the LATEX_OUTPUT directory. If left blank the
-# LATEX_OUTPUT directory will be used.
-# This tag requires that the tag GENERATE_LATEX is set to YES.
+# LATEX_EMOJI_DIRECTORY标签用于指定读取表情符号图片的（相对或绝对）路径。如果输入的是相对路径，则该路径将以LATEX_OUTPUT目录为基准。如果为空，则使用LATEX_OUTPUT目录。
+# 此标签要求将标签GENERATE_LATEX设置为YES。
 
 LATEX_EMOJI_DIRECTORY  =
 
 #---------------------------------------------------------------------------
-# Configuration options related to the RTF output
+# 与RTF输出相关的配置选项
 #---------------------------------------------------------------------------
 
-# If the GENERATE_RTF tag is set to YES, doxygen will generate RTF output. The
-# RTF output is optimized for Word 97 and may not look too pretty with other RTF
-# readers/editors.
-# The default value is: NO.
+# 如果将GENERATE_RTF标签设置为YES，doxygen将生成RTF格式的输出。RTF格式的输出适用于Word 97，但在其他RTF阅读器和编辑器中可能看起来不太美观。
+# 默认值为：NO。
 
 GENERATE_RTF           = NO
 
-# The RTF_OUTPUT tag is used to specify where the RTF docs will be put. If a
-# relative path is entered the value of OUTPUT_DIRECTORY will be put in front of
-# it.
-# The default directory is: rtf.
-# This tag requires that the tag GENERATE_RTF is set to YES.
+# RTF_OUTPUT标签用于指定RTF文档的存放位置。如果输入的是相对路径，则OUTPUT_DIRECTORY的值将前置于此位置。
+# 默认目录为：rtf。
+# 此标签要求将标签GENERATE_RTF设置为YES。
 
 RTF_OUTPUT             = rtf
 
-# If the COMPACT_RTF tag is set to YES, doxygen generates more compact RTF
-# documents. This may be useful for small projects and may help to save some
-# trees in general.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_RTF is set to YES.
+# 如果将COMPACT_RTF标签设置为YES，Doxygen会生成更简洁的RTF文档。这对小型项目可能很有用，并且总体上有助于节省文件大小。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_RTF设置为YES。
 
 COMPACT_RTF            = NO
 
-# If the RTF_HYPERLINKS tag is set to YES, the RTF that is generated will
-# contain hyperlink fields. The RTF file will contain links (just like the HTML
-# output) instead of page references. This makes the output suitable for online
-# browsing using Word or some other Word compatible readers that support those
-# fields.
+# 如果将RTF_HYPERLINKS标签设置为YES，生成的RTF文件将包含超链接字段。RTF文件将包含链接（与HTML输出相同），而不是页面引用。这样，输出结果适合使用Word或某些支持这些功能的Word兼容阅读器进行在线浏览。
+# 字段。
 #
-# Note: WordPad (write) and others do not support links.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_RTF is set to YES.
+# 注意：WordPad（写入）及其他选项不支持链接功能。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_RTF设置为YES。
 
 RTF_HYPERLINKS         = NO
 
-# Load stylesheet definitions from file. Syntax is similar to doxygen's
-# configuration file, i.e. a series of assignments. You only have to provide
-# replacements, missing definitions are set to their default value.
+# 从文件中加载样式表定义。语法与 doxygen 的配置文件类似，即一系列赋值语句。您只需提供替换值，缺失的定义将采用默认值。
 #
-# See also section "Doxygen usage" for information on how to generate the
-# default style sheet that doxygen normally uses.
-# This tag requires that the tag GENERATE_RTF is set to YES.
+# 有关如何生成 doxygen 通常使用的默认样式表的信息，请参见“Doxygen 使用指南”部分。
+# 此标签要求将标签GENERATE_RTF设置为YES。
 
 RTF_STYLESHEET_FILE    =
 
-# Set optional variables used in the generation of an RTF document. Syntax is
-# similar to doxygen's configuration file. A template extensions file can be
-# generated using doxygen -e rtf extensionFile.
-# This tag requires that the tag GENERATE_RTF is set to YES.
+# 设置用于生成RTF文档的可选变量。语法与doxygen的配置文件类似。可以使用doxygen -e rtf extensionFile生成模板扩展文件。
+# 此标签要求将标签GENERATE_RTF设置为YES。
 
 RTF_EXTENSIONS_FILE    =
 
 #---------------------------------------------------------------------------
-# Configuration options related to the man page output
+# 与手册页输出相关的配置选项
 #---------------------------------------------------------------------------
 
-# If the GENERATE_MAN tag is set to YES, doxygen will generate man pages for
-# classes and files.
-# The default value is: NO.
+# 如果将GENERATE_MAN标签设置为YES，doxygen将生成类和文件的手册页。
+# 默认值为：NO。
 
 GENERATE_MAN           = NO
 
-# The MAN_OUTPUT tag is used to specify where the man pages will be put. If a
-# relative path is entered the value of OUTPUT_DIRECTORY will be put in front of
-# it. A directory man3 will be created inside the directory specified by
-# MAN_OUTPUT.
-# The default directory is: man.
-# This tag requires that the tag GENERATE_MAN is set to YES.
+# MAN_OUTPUT标签用于指定手册页的存放位置。如果输入的是相对路径，则OUTPUT_DIRECTORY的值将前置于此路径之前。一个名为man3的目录将创建在由MAN_OUTPUT指定的目录内。
+# 默认目录为：man。
+# 此标签要求将标签GENERATE_MAN设置为YES。
 
 MAN_OUTPUT             = man
 
-# The MAN_EXTENSION tag determines the extension that is added to the generated
-# man pages. In case the manual section does not start with a number, the number
-# 3 is prepended. The dot (.) at the beginning of the MAN_EXTENSION tag is
-# optional.
-# The default value is: .3.
-# This tag requires that the tag GENERATE_MAN is set to YES.
+# MAN_EXTENSION标签用于确定生成的man页中附加的扩展名。如果手册章节不以数字开头，则会在数字前加上数字3。MAN_EXTENSION标签开头的点（.）是可选的。
+# 默认值：.3。
+# 此标签要求将标签GENERATE_MAN设置为YES。
 
 MAN_EXTENSION          = .3
 
-# The MAN_SUBDIR tag determines the name of the directory created within
-# MAN_OUTPUT in which the man pages are placed. If defaults to man followed by
-# MAN_EXTENSION with the initial . removed.
-# This tag requires that the tag GENERATE_MAN is set to YES.
+# MAN_SUBDIR标签决定了在MAN_OUTPUT中创建的目录的名称，man页面就存放在这个目录里。如果默认情况下，则使用man，后面加上MAN_EXTENSION，初始的.被移除。
+# 此标签要求将标签GENERATE_MAN设置为YES。
 
 MAN_SUBDIR             =
 
-# If the MAN_LINKS tag is set to YES and doxygen generates man output, then it
-# will generate one additional man file for each entity documented in the real
-# man page(s). These additional files only source the real man page, but without
-# them the man command would be unable to find the correct page.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_MAN is set to YES.
+# 如果MAN_LINKS标签设置为YES，并且Doxygen生成手册输出，那么对于实际手册页中记录的每个实体，都会生成一个额外的man文件。这些额外的文件仅包含实际手册页的内容，但没有它们的话，man命令将无法找到正确的页面。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_MAN设置为YES。
 
 MAN_LINKS              = NO
 
 #---------------------------------------------------------------------------
-# Configuration options related to the XML output
+# 与XML输出相关的配置选项
 #---------------------------------------------------------------------------
 
-# If the GENERATE_XML tag is set to YES, doxygen will generate an XML file that
-# captures the structure of the code including all documentation.
-# The default value is: NO.
+# 如果将GENERATE_XML标签设置为YES，Doxygen将生成一个XML文件，该文件包含了代码的结构以及所有的文档信息。
+# 默认值为：NO。
 
 GENERATE_XML           = NO
 
-# The XML_OUTPUT tag is used to specify where the XML pages will be put. If a
-# relative path is entered the value of OUTPUT_DIRECTORY will be put in front of
-# it.
-# The default directory is: xml.
-# This tag requires that the tag GENERATE_XML is set to YES.
+# XML_OUTPUT标签用于指定XML页面的放置位置。如果输入了相对路径，则OUTPUT_DIRECTORY的值将前置于此路径之前。
+# 默认目录为：xml。
+# 此标签要求将标签GENERATE_XML设置为YES。
 
 XML_OUTPUT             = xml
 
-# If the XML_PROGRAMLISTING tag is set to YES, doxygen will dump the program
-# listings (including syntax highlighting and cross-referencing information) to
-# the XML output. Note that enabling this will significantly increase the size
-# of the XML output.
-# The default value is: YES.
-# This tag requires that the tag GENERATE_XML is set to YES.
+# 如果将XML_PROGRAMLISTING标签设置为YES，Doxygen会将程序列表（包括语法高亮和交叉引用信息）输出到XML文件中。请注意，启用此功能会显著增大XML输出的文件大小。
+# 默认值为：YES。
+# 此标签要求将标签GENERATE_XML设置为YES。
 
 XML_PROGRAMLISTING     = YES
 
-# If the XML_NS_MEMB_FILE_SCOPE tag is set to YES, doxygen will include
-# namespace members in file scope as well, matching the HTML output.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_XML is set to YES.
+# 如果将XML_NS_MEMB_FILE_SCOPE标签设置为YES，Doxygen会将文件范围内的命名空间成员也包含在HTML输出中。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_XML设置为YES。
 
 XML_NS_MEMB_FILE_SCOPE = NO
 
 #---------------------------------------------------------------------------
-# Configuration options related to the DOCBOOK output
+# 与DOCBOOK输出相关的配置选项
 #---------------------------------------------------------------------------
 
-# If the GENERATE_DOCBOOK tag is set to YES, doxygen will generate Docbook files
-# that can be used to generate PDF.
-# The default value is: NO.
+# 如果将GENERATE_DOCBOOK标签设置为YES，Doxygen将生成可用于生成PDF的Docbook文件。
+# 默认值为：NO。
 
 GENERATE_DOCBOOK       = NO
 
-# The DOCBOOK_OUTPUT tag is used to specify where the Docbook pages will be put.
-# If a relative path is entered the value of OUTPUT_DIRECTORY will be put in
-# front of it.
-# The default directory is: docbook.
-# This tag requires that the tag GENERATE_DOCBOOK is set to YES.
+# DOCBOOK_OUTPUT标签用于指定Docbook页面的放置位置。
+# 如果输入的是相对路径，则OUTPUT_DIRECTORY的值将放在路径之前。
+# 默认目录为：docbook。
+# 此标签要求将标签GENERATE_DOCBOOK设置为YES。
 
 DOCBOOK_OUTPUT         = docbook
 
 #---------------------------------------------------------------------------
-# Configuration options for the AutoGen Definitions output
+# AutoGen定义输出的配置选项
 #---------------------------------------------------------------------------
 
-# If the GENERATE_AUTOGEN_DEF tag is set to YES, doxygen will generate an
-# AutoGen Definitions (see http://autogen.sourceforge.net/) file that captures
-# the structure of the code including all documentation. Note that this feature
-# is still experimental and incomplete at the moment.
-# The default value is: NO.
+# 如果将GENERATE_AUTOGEN_DEF标签设置为YES，doxygen将生成
+# AutoGen定义（参见http://autogen.sourceforge.net/)文件，其中包含了代码的架构以及所有文档。请注意，此功能目前仍处于试验阶段，且并不完善。）
+# 默认值为：NO。
 
 GENERATE_AUTOGEN_DEF   = NO
 
 #---------------------------------------------------------------------------
-# Configuration options related to the Perl module output
+# 与Perl模块输出相关的配置选项
 #---------------------------------------------------------------------------
 
-# If the GENERATE_PERLMOD tag is set to YES, doxygen will generate a Perl module
-# file that captures the structure of the code including all documentation.
+# 如果将GENERATE_PERLMOD标签设置为YES，Doxygen将生成一个Perl模块文件，该文件包含了代码的结构以及所有的文档信息。
 #
-# Note that this feature is still experimental and incomplete at the moment.
-# The default value is: NO.
+# 请注意，此功能目前仍处于试验阶段，且功能不完整。
+# 默认值为：NO。
 
 GENERATE_PERLMOD       = NO
 
-# If the PERLMOD_LATEX tag is set to YES, doxygen will generate the necessary
-# Makefile rules, Perl scripts and LaTeX code to be able to generate PDF and DVI
-# output from the Perl module output.
-# The default value is: NO.
-# This tag requires that the tag GENERATE_PERLMOD is set to YES.
+# 如果将PERLMOD_LATEX标签设置为YES，doxygen将生成必要的Makefile规则、Perl脚本以及LaTeX代码，以便能够从Perl模块输出中生成PDF和DVI格式的文件。
+# 默认值为：NO。
+# 此标签要求将标签GENERATE_PERLMOD设置为YES。
 
 PERLMOD_LATEX          = NO
 
-# If the PERLMOD_PRETTY tag is set to YES, the Perl module output will be nicely
-# formatted so it can be parsed by a human reader. This is useful if you want to
-# understand what is going on. On the other hand, if this tag is set to NO, the
-# size of the Perl module output will be much smaller and Perl will parse it
-# just the same.
-# The default value is: YES.
-# This tag requires that the tag GENERATE_PERLMOD is set to YES.
+# 如果将PERLMOD_PRETTY标签设置为YES，Perl模块的输出将会被良好地格式化，从而可以被人类阅读器解析。如果你想要了解发生了什么，这非常有用。另一方面，如果将该标签设置为NO，Perl模块输出的大小将会小得多，而Perl将对其进行解析。
+# 就是如此。
+# 默认值为：YES。
+# 此标签要求将标签GENERATE_PERLMOD设置为YES。
 
 PERLMOD_PRETTY         = YES
 
-# The names of the make variables in the generated doxyrules.make file are
-# prefixed with the string contained in PERLMOD_MAKEVAR_PREFIX. This is useful
-# so different doxyrules.make files included by the same Makefile don't
-# overwrite each other's variables.
-# This tag requires that the tag GENERATE_PERLMOD is set to YES.
+# 在生成的 doxyrules.make 文件中，make 变量的名称会以PERLMOD_MAKEVAR_PREFIX中包含的字符串作为前缀。这很有用，因为同一个 Makefile 包含的不同 doxyrules.make 文件不会相互覆盖彼此的变量。
+# 此标签要求将标签GENERATE_PERLMOD设置为YES。
 
 PERLMOD_MAKEVAR_PREFIX =
 
 #---------------------------------------------------------------------------
-# Configuration options related to the preprocessor
+# 与预处理器相关的配置选项
 #---------------------------------------------------------------------------
 
-# If the ENABLE_PREPROCESSING tag is set to YES, doxygen will evaluate all
-# C-preprocessor directives found in the sources and include files.
-# The default value is: YES.
+# 如果将ENABLE_PREPROCESSING标签设置为YES，Doxygen将解析源代码和包含文件中所有的C预处理器指令。
+# 默认值为：YES。
 
 ENABLE_PREPROCESSING   = YES
 
-# If the MACRO_EXPANSION tag is set to YES, doxygen will expand all macro names
-# in the source code. If set to NO, only conditional compilation will be
-# performed. Macro expansion can be done in a controlled way by setting
-# EXPAND_ONLY_PREDEF to YES.
-# The default value is: NO.
-# This tag requires that the tag ENABLE_PREPROCESSING is set to YES.
+# 如果将MACRO_EXPANSION标签设置为YES，Doxygen会展开源代码中所有的宏名称。如果设置为NO，则仅进行条件编译。通过将EXPAND_ONLY_PREDEF设置为YES，可以控制宏的展开方式。
+# 默认值为：NO。
+# 此标签要求将标签ENABLE_PREPROCESSING设置为YES。
 
 MACRO_EXPANSION        = NO
 
-# If the EXPAND_ONLY_PREDEF and MACRO_EXPANSION tags are both set to YES then
-# the macro expansion is limited to the macros specified with the PREDEFINED and
-# EXPAND_AS_DEFINED tags.
-# The default value is: NO.
-# This tag requires that the tag ENABLE_PREPROCESSING is set to YES.
+# 如果EXPAND_ONLY_PREDEF和MACRO_EXPANSION标签都设置为YES，则宏展开仅限于用PREDEFINED和EXPAND_AS_DEFINED标签指定的宏。
+# 默认值为：NO。
+# 此标签要求将标签ENABLE_PREPROCESSING设置为YES。
 
 EXPAND_ONLY_PREDEF     = NO
 
-# If the SEARCH_INCLUDES tag is set to YES, the include files in the
-# INCLUDE_PATH will be searched if a #include is found.
-# The default value is: YES.
-# This tag requires that the tag ENABLE_PREPROCESSING is set to YES.
+# 如果将SEARCH_INCLUDES标签设置为YES，那么在找到#include指令时，将会搜索INCLUDE_PATH中的包含文件。
+# 默认值为：YES。
+# 此标签要求将标签ENABLE_PREPROCESSING设置为YES。
 
 SEARCH_INCLUDES        = YES
 
-# The INCLUDE_PATH tag can be used to specify one or more directories that
-# contain include files that are not input files but should be processed by the
-# preprocessor. Note that the INCLUDE_PATH is not recursive, so the setting of
-# RECURSIVE has no effect here.
-# This tag requires that the tag SEARCH_INCLUDES is set to YES.
+# 可以使用INCLUDE_PATH标签来指定一个或多个包含预处理器文件的目录，这些文件不是输入文件，但应由预处理器处理。请注意，INCLUDE_PATH不是递归的，因此将RECURSIVE选项设置在这里无效。
+# 此标签要求将标签SEARCH_INCLUDES设置为YES。
 
 INCLUDE_PATH           =
 
-# You can use the INCLUDE_FILE_PATTERNS tag to specify one or more wildcard
-# patterns (like *.h and *.hpp) to filter out the header-files in the
-# directories. If left blank, the patterns specified with FILE_PATTERNS will be
-# used.
-# This tag requires that the tag ENABLE_PREPROCESSING is set to YES.
+# 您可以使用INCLUDE_FILE_PATTERNS标签来指定一个或多个通配符模式（如*.h和*.hpp），以过滤目录中的头文件。如果为空，则使用FILE_PATTERNS中指定的模式。
+# 此标签要求将标签ENABLE_PREPROCESSING设置为YES。
 
 INCLUDE_FILE_PATTERNS  =
 
-# The PREDEFINED tag can be used to specify one or more macro names that are
-# defined before the preprocessor is started (similar to the -D option of e.g.
-# gcc). The argument of the tag is a list of macros of the form: name or
-# name=definition (no spaces). If the definition and the "=" are omitted, "=1"
-# is assumed. To prevent a macro definition from being undefined via #undef or
-# recursively expanded use the := operator instead of the = operator.
-# This tag requires that the tag ENABLE_PREPROCESSING is set to YES.
+# PREDEFINED标签可用于指定一个或多个在预处理器启动前就已经定义过的宏名（类似于例如-D选项）。
+# gcc). 标签的参数是一个以“name”或“indicator”为前缀的宏列表。
+# name=definition（无空格）。如果省略了定义和“=”，则假定为“=1”。为了防止通过#undef使宏定义变得未定义，需要避免这种情况。
+# 递归扩展中使用了:=运算符，而不是=运算符。
+# 此标签要求将标签ENABLE_PREPROCESSING设置为YES。
 
 PREDEFINED             =
 
-# If the MACRO_EXPANSION and EXPAND_ONLY_PREDEF tags are set to YES then this
-# tag can be used to specify a list of macro names that should be expanded. The
-# macro definition that is found in the sources will be used. Use the PREDEFINED
-# tag if you want to use a different macro definition that overrules the
-# definition found in the source code.
-# This tag requires that the tag ENABLE_PREPROCESSING is set to YES.
+# 如果将MACRO_EXPANSION和EXPAND_ONLY_PREDEF标签设置为YES，则可以使用此标签来指定应展开的宏名称列表。将使用源代码中找到的宏定义。如果要使用不同的宏定义来覆盖原有的定义，请使用PREDEFINED标签。
+# 定义可在源代码中找到。
+# 此标签要求将标签ENABLE_PREPROCESSING设置为YES。
 
 EXPAND_AS_DEFINED      =
 
-# If the SKIP_FUNCTION_MACROS tag is set to YES then doxygen's preprocessor will
-# remove all references to function-like macros that are alone on a line, have
-# an all uppercase name, and do not end with a semicolon. Such function macros
-# are typically used for boiler-plate code, and will confuse the parser if not
-# removed.
-# The default value is: YES.
-# This tag requires that the tag ENABLE_PREPROCESSING is set to YES.
+# 如果SKIP_FUNCTION_MACROS标签被设置为YES，那么Doxygen的预处理器将会移除所有单独出现在一行中的、名称全部为大写且不以分号结尾的函数式宏的引用。这类函数式宏通常用于编写样板代码，如果不加以处理，可能会导致解析器混淆。
+# 已移除。
+# 默认值为：YES。
+# 此标签要求将标签ENABLE_PREPROCESSING设置为YES。
 
 SKIP_FUNCTION_MACROS   = YES
 
 #---------------------------------------------------------------------------
-# Configuration options related to external references
+# 与外部引用相关的配置选项
 #---------------------------------------------------------------------------
 
-# The TAGFILES tag can be used to specify one or more tag files. For each tag
-# file the location of the external documentation should be added. The format of
-# a tag file without this location is as follows:
-# TAGFILES = file1 file2 ...
-# Adding location for the tag files is done as follows:
+# 可以使用TAGFILES标签来指定一个或多个标签文件。对于每个标签文件，都需要添加外部文档的位置信息。如果没有指定位置信息，标签文件的格式如下：
+# TAGFILES = 文件1 文件2 ...
+# 为标签文件添加位置的操作如下进行：
 # TAGFILES = file1=loc1 "file2 = loc2" ...
-# where loc1 and loc2 can be relative or absolute paths or URLs. See the
-# section "Linking to external documentation" for more information about the use
-# of tag files.
-# Note: Each tag file must have a unique name (where the name does NOT include
-# the path). If a tag file is not located in the directory in which doxygen is
-# run, you must also specify the path to the tagfile here.
+# 其中，loc1和loc2可以是相对路径或绝对路径，也可以是URL。有关标签文件使用的更多信息，请参见“链接到外部文档”部分。
+# 注意：每个标签文件必须有一个唯一的名称（名称中不得包含
+# 如果标签文件不在运行doxygen的目录中，也必须在此处指定标签文件的路径。
 
 TAGFILES               =
 
-# When a file name is specified after GENERATE_TAGFILE, doxygen will create a
-# tag file that is based on the input files it reads. See section "Linking to
-# external documentation" for more information about the usage of tag files.
+# 当在GENERATE_TAGFILE之后指定一个文件名时，Doxygen会基于它读取的输入文件创建一个标签文件。有关标签文件使用的更多信息，请参见“链接到外部文档”部分。
 
 GENERATE_TAGFILE       =
 
-# If the ALLEXTERNALS tag is set to YES, all external class will be listed in
-# the class index. If set to NO, only the inherited external classes will be
-# listed.
-# The default value is: NO.
+# 如果将ALLEXTERNALS标签设置为YES，则所有外部类都将被列在类索引中。如果设置为NO，则只有继承来的外部类会被列出。
+# 默认值为：NO。
 
 ALLEXTERNALS           = NO
 
-# If the EXTERNAL_GROUPS tag is set to YES, all external groups will be listed
-# in the modules index. If set to NO, only the current project's groups will be
-# listed.
-# The default value is: YES.
+# 如果将EXTERNAL_GROUPS标签设置为YES，则所有外部组都将在模块索引中列出。如果设置为NO，则只有当前项目的组才会被列出。
+# 默认值为：YES。
 
 EXTERNAL_GROUPS        = YES
 
-# If the EXTERNAL_PAGES tag is set to YES, all external pages will be listed in
-# the related pages index. If set to NO, only the current project's pages will
-# be listed.
-# The default value is: YES.
+# 如果将EXTERNAL_PAGES标签设置为YES，则所有外部页面都将被列在相关页面索引中。如果设置为NO，则只有当前项目的页面会被列出。
+# 默认值为：YES。
 
 EXTERNAL_PAGES         = YES
 
 #---------------------------------------------------------------------------
-# Configuration options related to the dot tool
+# 与点工具相关的配置选项
 #---------------------------------------------------------------------------
 
-# You can include diagrams made with dia in doxygen documentation. Doxygen will
-# then run dia to produce the diagram and insert it in the documentation. The
-# DIA_PATH tag allows you to specify the directory where the dia binary resides.
-# If left empty dia is assumed to be found in the default search path.
+# 你可以在 Doxygen 文档中包含使用 dia 生成的图表。Doxygen 会运行 dia 来生成图表，并将其插入到文档中。DIA_PATH标签允许你指定 dia 二进制文件的存放目录。
+# 如果为空，则假定“dia”会在默认的搜索路径中找到。
 
 DIA_PATH               =
 
-# If set to YES the inheritance and collaboration graphs will hide inheritance
-# and usage relations if the target is undocumented or is not a class.
-# The default value is: YES.
+# 如果设置为“YES”，则继承和协作图将在目标未被记录或未为类时隐藏继承和使用关系。
+# 默认值为：YES。
 
 HIDE_UNDOC_RELATIONS   = NO
 
-# If you set the HAVE_DOT tag to YES then doxygen will assume the dot tool is
-# available from the path. This tool is part of Graphviz (see:
-# http://www.graphviz.org/), a graph visualization toolkit from AT&T and Lucent
-# Bell Labs. The other options in this section have no effect if this option is
-# set to NO
-# The default value is: NO.
+# 如果您将HAVE_DOT标签设置为YES，doxygen将假设点工具可从该路径中获取。该工具是Graphviz的一部分（参见：
+# http://www.graphviz.org/), 由 AT&T 和 Lucent 开发的图形可视化工具包
+# 贝尔实验室。如果此选项设置为“NO”，则本节中的其他选项无效。默认值为：“NO”。
 
 HAVE_DOT               = YES
 
-# The DOT_NUM_THREADS specifies the number of dot invocations doxygen is allowed
-# to run in parallel. When set to 0 doxygen will base this on the number of
-# processors available in the system. You can set it explicitly to a value
-# larger than 0 to get control over the balance between CPU load and processing
-# speed.
-# Minimum value: 0, maximum value: 32, default value: 0.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# DOT_NUM_THREADS指定了允许并行运行的Doxygen点调用次数。当设置为0时，Doxygen将基于系统中可用的处理器数量来运行。您可以显式设置一个大于0的值，以控制CPU负载和处理之间的平衡。
+# 速度
+# 最小值：0，最大值：32，默认值：0。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 DOT_NUM_THREADS        = 0
 
-# When you want a differently looking font in the dot files that doxygen
-# generates you can specify the font name using DOT_FONTNAME. You need to make
-# sure dot is able to find the font, which can be done by putting it in a
-# standard location or by setting the DOTFONTPATH environment variable or by
-# setting DOT_FONTPATH to the directory containing the font.
-# The default value is: Helvetica.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 当您希望在 doxygen 生成的 dot 文件中使用不同样式的字体时，可以使用DOT_FONTNAME指定字体名称。您需要确保 dot 能够找到该字体，这可以通过将其放在标准位置，或者通过设置 DOTFONTPATH 环境变量，或者将DOT_FONTPATH设置为包含字体的目录来实现。
+# 默认值为：Helvetica。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 DOT_FONTNAME           = Helvetica
 
-# The DOT_FONTSIZE tag can be used to set the size (in points) of the font of
-# dot graphs.
-# Minimum value: 4, maximum value: 24, default value: 10.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# DOT_FONTSIZE标签可用于设置点图字体的大小（以点数为单位）。
+# 最小值：4，最大值：24，默认值：10。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 DOT_FONTSIZE           = 10
 
-# By default doxygen will tell dot to use the default font as specified with
-# DOT_FONTNAME. If you specify a different font using DOT_FONTNAME you can set
-# the path where dot can find it using this tag.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 默认情况下，Doxygen会提示您使用在DOT_FONTNAME中指定的默认字体。如果您使用DOT_FONTNAME指定了不同的字体，可以使用此标签来设置Doxygen查找该字体路径的位置。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 DOT_FONTPATH           =
 
-# If the CLASS_GRAPH tag is set to YES (or GRAPH) then doxygen will generate a
-# graph for each documented class showing the direct and indirect inheritance
-# relations. In case HAVE_DOT is set as well dot will be used to draw the graph,
-# otherwise the built-in generator will be used. If the CLASS_GRAPH tag is set
-# to TEXT the direct and indirect inheritance relations will be shown as texts /
-# links.
-# Possible values are: NO, YES, TEXT and GRAPH.
-# The default value is: YES.
+# 如果CLASS_GRAPH标签被设置为YES（或GRAPH），则Doxygen将为每个被文档化的类生成一张图，显示直接和间接的继承关系。如果HAVE_DOT也被设置，则使用点来绘制图表；否则将使用内置的生成器。如果CLASS_GRAPH标签被设置……
+# 对于直接继承和间接继承关系，将用文本/链接的形式呈现。
+# 可能的值有：NO、YES、TEXT和GRAPH。
+# 默认值为：YES。
 
 CLASS_GRAPH            = YES
 
-# If the COLLABORATION_GRAPH tag is set to YES then doxygen will generate a
-# graph for each documented class showing the direct and indirect implementation
-# dependencies (inheritance, containment, and class references variables) of the
-# class with other documented classes.
-# The default value is: YES.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 如果将COLLABORATION_GRAPH标签设置为YES，则Doxygen将为每个被文档化的类生成一张图表，展示该类与其他被文档化的类之间的直接和间接实现依赖关系（继承、包含关系以及类引用变量）。
+# 默认值为：YES。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 COLLABORATION_GRAPH    = YES
 
-# If the GROUP_GRAPHS tag is set to YES then doxygen will generate a graph for
-# groups, showing the direct groups dependencies. See also the chapter Grouping
-# in the manual.
-# The default value is: YES.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 如果将GROUP_GRAPHS标签设置为YES，则Doxygen会为各个组生成图表，显示这些组之间的直接依赖关系。请参阅手册中的“分组”章节。
+# 默认值为：YES。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 GROUP_GRAPHS           = YES
 
-# If the UML_LOOK tag is set to YES, doxygen will generate inheritance and
-# collaboration diagrams in a style similar to the OMG's Unified Modeling
-# Language.
-# The default value is: NO.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 如果将UML_LOOK标签设置为YES，Doxygen将生成类似于OMG的统一建模语言的继承图和协作图。
+# 默认值为：NO。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 UML_LOOK               = NO
 
-# If the UML_LOOK tag is enabled, the fields and methods are shown inside the
-# class node. If there are many fields or methods and many nodes the graph may
-# become too big to be useful. The UML_LIMIT_NUM_FIELDS threshold limits the
-# number of items for each type to make the size more manageable. Set this to 0
-# for no limit. Note that the threshold may be exceeded by 50% before the limit
-# is enforced. So when you set the threshold to 10, up to 15 fields may appear,
-# but if the number exceeds 15, the total amount of fields shown is limited to
-# 10.
-# Minimum value: 0, maximum value: 100, default value: 10.
-# This tag requires that the tag UML_LOOK is set to YES.
+# 如果启用了UML_LOOK标签，字段和方法将显示在类节点内。如果字段或方法很多，且节点也很多，图表可能会变得过于庞大，无法正常使用。UML_LIMIT_NUM_FIELDS阈值限制了每种类型的项目数量，以便更好地管理图表的大小。将此值设置为0。
+# 没有限制。请注意，在限制生效之前，阈值可能会被超出50%。因此，当您将阈值设置为10时，最多可能出现15个字段，但如果数量超过15个，则显示的字段总数将限制为10个。
+# 最小值：0，最大值：100，默认值：10。
+# 此标签要求将标签UML_LOOK设置为YES。
 
 UML_LIMIT_NUM_FIELDS   = 10
 
-# If the DOT_UML_DETAILS tag is set to NO, doxygen will show attributes and
-# methods without types and arguments in the UML graphs. If the DOT_UML_DETAILS
-# tag is set to YES, doxygen will add type and arguments for attributes and
-# methods in the UML graphs. If the DOT_UML_DETAILS tag is set to NONE, doxygen
-# will not generate fields with class member information in the UML graphs. The
-# class diagrams will look similar to the default class diagrams but using UML
-# notation for the relationships.
-# Possible values are: NO, YES and NONE.
-# The default value is: NO.
-# This tag requires that the tag UML_LOOK is set to YES.
+# 如果将DOT_UML_DETAILS标签设置为NO，Doxygen会在UML图中显示没有类型和参数的属性和方法。如果将DOT_UML_DETAILS标签设置为YES，Doxygen会在UML图中添加属性和方法的类型和参数信息。如果将DOT_UML_DETAILS标签设置为NONE，Doxygen则不会显示这些信息和参数。
+# 在UML图中不会生成包含类成员信息的字段。类图看起来会与默认的类图类似，但关系部分会使用UML符号表示。
+# 可能的值有：NO、YES和NONE。
+# 默认值为：NO。
+# 此标签要求将标签UML_LOOK设置为YES。
 
 DOT_UML_DETAILS        = NO
 
-# The DOT_WRAP_THRESHOLD tag can be used to set the maximum number of characters
-# to display on a single line. If the actual line length exceeds this threshold
-# significantly it will wrapped across multiple lines. Some heuristics are apply
-# to avoid ugly line breaks.
-# Minimum value: 0, maximum value: 1000, default value: 17.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# DOT_WRAP_THRESHOLD标签可用于设置单行显示的最大字符数。如果实际行长度显著超过此阈值，文本将会被换行显示。会采用一些启发式方法来避免难看的换行情况。
+# 最小值：0，最大值：1000，默认值：17。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 DOT_WRAP_THRESHOLD     = 17
 
-# If the TEMPLATE_RELATIONS tag is set to YES then the inheritance and
-# collaboration graphs will show the relations between templates and their
-# instances.
-# The default value is: NO.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 如果将TEMPLATE_RELATIONS标签设置为YES，则继承和协作图将显示模板及其实例之间的关系。
+# 默认值为：NO。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 TEMPLATE_RELATIONS     = NO
 
-# If the INCLUDE_GRAPH, ENABLE_PREPROCESSING and SEARCH_INCLUDES tags are set to
-# YES then doxygen will generate a graph for each documented file showing the
-# direct and indirect include dependencies of the file with other documented
-# files.
-# The default value is: YES.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 如果将INCLUDE_GRAPH、ENABLE_PREPROCESSING和SEARCH_INCLUDES标签设置为YES，doxygen将为每个被文档化的文件生成一张图表，显示该文件与其他被文档化的文件之间的直接和间接包含关系。
+# 默认值为：YES。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 INCLUDE_GRAPH          = YES
 
-# If the INCLUDED_BY_GRAPH, ENABLE_PREPROCESSING and SEARCH_INCLUDES tags are
-# set to YES then doxygen will generate a graph for each documented file showing
-# the direct and indirect include dependencies of the file with other documented
-# files.
-# The default value is: YES.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 如果将INCLUDED_BY_GRAPH、ENABLE_PREPROCESSING和SEARCH_INCLUDES标签设置为YES，doxygen将为每个被文档化的文件生成一张图表，显示该文件与其他被文档化的文件之间的直接和间接包含关系。
+# 默认值为：YES。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 INCLUDED_BY_GRAPH      = YES
 
-# If the CALL_GRAPH tag is set to YES then doxygen will generate a call
-# dependency graph for every global function or class method.
+# 如果将CALL_GRAPH标签设置为YES，则Doxygen将为每个全局函数或类方法生成调用依赖图。
 #
-# Note that enabling this option will significantly increase the time of a run.
-# So in most cases it will be better to enable call graphs for selected
-# functions only using the \callgraph command. Disabling a call graph can be
-# accomplished by means of the command \hidecallgraph.
-# The default value is: NO.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 请注意，启用此选项会显著延长运行时间。
+# 因此，在大多数情况下，使用 \callgraph 命令仅为选定的函数启用调用图会更好。禁用调用图可以
+# 通过命令\hidecallgraph实现
+# 默认值为：NO。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 CALL_GRAPH             = YES
 
-# If the CALLER_GRAPH tag is set to YES then doxygen will generate a caller
-# dependency graph for every global function or class method.
+# 如果将CALLER_GRAPH标签设置为YES，则Doxygen将为每个全局函数或类方法生成调用者依赖图。
 #
-# Note that enabling this option will significantly increase the time of a run.
-# So in most cases it will be better to enable caller graphs for selected
-# functions only using the \callergraph command. Disabling a caller graph can be
-# accomplished by means of the command \hidecallergraph.
-# The default value is: NO.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 请注意，启用此选项会显著延长运行时间。
+# 因此，在大多数情况下，使用 \callergraph 命令仅为选定的函数启用调用者图会更好。禁用调用者图可以
+# 通过命令\hidecallergraph实现。
+# 默认值为：NO。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 CALLER_GRAPH           = YES
 
-# If the GRAPHICAL_HIERARCHY tag is set to YES then doxygen will graphical
-# hierarchy of all classes instead of a textual one.
-# The default value is: YES.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 如果将GRAPHICAL_HIERARCHY标签设置为YES，则Doxygen将显示所有类的图形层次结构，而不是文本层次结构。
+# 默认值为：YES。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 GRAPHICAL_HIERARCHY    = YES
 
-# If the DIRECTORY_GRAPH tag is set to YES then doxygen will show the
-# dependencies a directory has on other directories in a graphical way. The
-# dependency relations are determined by the #include relations between the
-# files in the directories.
-# The default value is: YES.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 如果将DIRECTORY_GRAPH标签设置为YES，则Doxygen将以图形方式显示该目录对其他目录的依赖关系。这些依赖关系由目录中文件之间的#include关系决定。
+# 默认值为：YES。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 DIRECTORY_GRAPH        = YES
 
-# The DIR_GRAPH_MAX_DEPTH tag can be used to limit the maximum number of levels
-# of child directories generated in directory dependency graphs by dot.
-# Minimum value: 1, maximum value: 25, default value: 1.
-# This tag requires that the tag DIRECTORY_GRAPH is set to YES.
+# 可以使用DIR_GRAPH_MAX_DEPTH标签来限制通过点连接目录依赖关系图时生成的子目录的最大层级数量。
+# 最小值：1，最大值：25，默认值：1。
+# 此标签要求将标签DIRECTORY_GRAPH设置为YES。
 
 DIR_GRAPH_MAX_DEPTH    = 1
 
-# The DOT_IMAGE_FORMAT tag can be used to set the image format of the images
-# generated by dot. For an explanation of the image formats see the section
-# output formats in the documentation of the dot tool (Graphviz (see:
+# DOT_IMAGE_FORMAT标签可用于设置由 dot 生成的图像的格式。有关图像格式的说明，请参见 dot 工具（Graphviz）文档中的输出格式部分。
 # http://www.graphviz.org/)).
-# Note: If you choose svg you need to set HTML_FILE_EXTENSION to xhtml in order
-# to make the SVG files visible in IE 9+ (other browsers do not have this
-# requirement).
-# Possible values are: png, jpg, gif, svg, png:gd, png:gd:gd, png:cairo,
-# png:cairo:gd, png:cairo:cairo, png:cairo:gdiplus, png:gdiplus and
-# png:gdiplus:gdiplus.
-# The default value is: png.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 注意：如果您选择SVG格式，需要将HTML_FILE_EXTENSION设置为xhtml。
+# 使SVG文件在IE 9+浏览器中可见（其他浏览器没有这个要求）。
+# 可能的值包括：png、jpg、gif、svg、png:gd、png:gd:gd、png:cairo、png:cairo:gd、png:cairo:cairo、png:cairo:gdiplus、png:gdiplus以及png:gdiplus:gdiplus。
+# 默认值为：png。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 DOT_IMAGE_FORMAT       = svg
 
-# If DOT_IMAGE_FORMAT is set to svg, then this option can be set to YES to
-# enable generation of interactive SVG images that allow zooming and panning.
+# 如果DOT_IMAGE_FORMAT被设置为svg，则可以将该选项设置为YES，以启用生成可缩放和平移的互动SVG图像。
 #
-# Note that this requires a modern browser other than Internet Explorer. Tested
-# and working are Firefox, Chrome, Safari, and Opera.
-# Note: For IE 9+ you need to set HTML_FILE_EXTENSION to xhtml in order to make
-# the SVG files visible. Older versions of IE do not have SVG support.
-# The default value is: NO.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 请注意，这需要使用除 Internet Explorer 之外的现代浏览器。经过测试，Firefox、Chrome、Safari 和 Opera 都运行正常。
+# 注意：在IE 9+浏览器中，需要将HTML_FILE_EXTENSION设置为xhtml，才能正常使用
+# SVG文件可见。旧版本的IE浏览器不支持SVG格式。
+# 默认值为：NO。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 INTERACTIVE_SVG        = YES
 
-# The DOT_PATH tag can be used to specify the path where the dot tool can be
-# found. If left blank, it is assumed the dot tool can be found in the path.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 可以使用DOT_PATH标签来指定点工具所在的路径。如果为空，则假定点工具位于该路径中。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 DOT_PATH               =
 
-# The DOTFILE_DIRS tag can be used to specify one or more directories that
-# contain dot files that are included in the documentation (see the \dotfile
-# command).
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 可以使用DOTFILE_DIRS标签来指定一个或多个包含点文件的目录，这些点文件会被包含在文档中（请参见\dotfile）。
+# 命令）。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 DOTFILE_DIRS           =
 
-# The MSCFILE_DIRS tag can be used to specify one or more directories that
-# contain msc files that are included in the documentation (see the \mscfile
-# command).
+# 可以使用MSCFILE_DIRS标签来指定一个或多个包含文档中引用的 msc 文件的目录（请参见 \mscfile）。
+# 命令）。
 
 MSCFILE_DIRS           =
 
-# The DIAFILE_DIRS tag can be used to specify one or more directories that
-# contain dia files that are included in the documentation (see the \diafile
-# command).
+# 可以使用DIAFILE_DIRS标签来指定一个或多个包含文档中引用的dia文件的目录（请参见\diafile）。
+# 命令）。
 
 DIAFILE_DIRS           =
 
-# When using plantuml, the PLANTUML_JAR_PATH tag should be used to specify the
-# path where java can find the plantuml.jar file or to the filename of jar file
-# to be used. If left blank, it is assumed PlantUML is not used or called during
-# a preprocessing step. Doxygen will generate a warning when it encounters a
-# \startuml command in this case and will not generate output for the diagram.
+# 在使用 PlantUML 时，应使用PLANTUML_JAR_PATH标签来指定 Java 可以找到 PlantUML.jar 文件的路径，或者要使用的 JAR 文件的文件名。如果为空，则假定在预处理步骤中不会使用或调用PlantUML。当 Doxygen 遇到这种情况时，会生成一条警告。
+# \startuml 在这种情况下，命令将不会生成图表的输出。
 
 PLANTUML_JAR_PATH      =
 
-# When using plantuml, the PLANTUML_CFG_FILE tag can be used to specify a
-# configuration file for plantuml.
+# 在使用 PlantUML 时，可以使用PLANTUML_CFG_FILE标签来指定 PlantUML 的配置文件。
 
 PLANTUML_CFG_FILE      =
 
-# When using plantuml, the specified paths are searched for files specified by
-# the !include statement in a plantuml block.
+# 在使用 PlantUML 时，会搜索 PlantUML 块中 !include 语句所指定的文件路径。
 
 PLANTUML_INCLUDE_PATH  =
 
-# The DOT_GRAPH_MAX_NODES tag can be used to set the maximum number of nodes
-# that will be shown in the graph. If the number of nodes in a graph becomes
-# larger than this value, doxygen will truncate the graph, which is visualized
-# by representing a node as a red box. Note that doxygen if the number of direct
-# children of the root node in a graph is already larger than
-# DOT_GRAPH_MAX_NODES then the graph will not be shown at all. Also note that
-# the size of a graph can be further restricted by MAX_DOT_GRAPH_DEPTH.
-# Minimum value: 0, maximum value: 10000, default value: 50.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 可以使用DOT_GRAPH_MAX_NODES标签来设置图中显示的最大节点数。如果图中的节点数量超过此值，Doxygen会将图表截断，此时节点会显示为红色方块。请注意，如果直接
+# 如果图中根节点的子节点数量大于DOT_GRAPH_MAX_NODES，则整个图将不会显示。另外需要注意的是，通过MAX_DOT_GRAPH_DEPTH可以进一步限制图的大小。
+# 最小值：0，最大值：10000，默认值：50。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 DOT_GRAPH_MAX_NODES    = 5000
 
-# The MAX_DOT_GRAPH_DEPTH tag can be used to set the maximum depth of the graphs
-# generated by dot. A depth value of 3 means that only nodes reachable from the
-# root by following a path via at most 3 edges will be shown. Nodes that lay
-# further from the root node will be omitted. Note that setting this option to 1
-# or 2 may greatly reduce the computation time needed for large code bases. Also
-# note that the size of a graph can be further restricted by
-# DOT_GRAPH_MAX_NODES. Using a depth of 0 means no depth restriction.
-# Minimum value: 0, maximum value: 1000, default value: 0.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 可以使用MAX_DOT_GRAPH_DEPTH标签来设置由dot生成的图的最大深度。深度值为3意味着只有那些通过最多3条边从根节点可达的节点才会被显示。距离根节点较远的节点将被省略。请注意，将此选项设置为1
+# 或者，2个可以大大减少大型代码库所需的计算时间。另外需要注意的是，图的大小还可以通过DOT_GRAPH_MAX_NODES进一步限制。使用深度为0意味着没有深度限制。
+# 最小值：0，最大值：1000，默认值：0。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 MAX_DOT_GRAPH_DEPTH    = 0
 
-# Set the DOT_TRANSPARENT tag to YES to generate images with a transparent
-# background. This is disabled by default, because dot on Windows does not seem
-# to support this out of the box.
+# 将DOT_TRANSPARENT标签设置为YES，以生成具有透明背景的图像。默认情况下此功能是禁用的，因为Windows上的点功能似乎不支持此功能。
 #
-# Warning: Depending on the platform used, enabling this option may lead to
-# badly anti-aliased labels on the edges of a graph (i.e. they become hard to
-# read).
-# The default value is: NO.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 警告：根据所使用的平台，启用此选项可能会导致
+# 图边缘的标签反锯齿效果过强（即难以阅读）。
+# 默认值为：NO。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 DOT_TRANSPARENT        = NO
 
-# Set the DOT_MULTI_TARGETS tag to YES to allow dot to generate multiple output
-# files in one run (i.e. multiple -o and -T options on the command line). This
-# makes dot run faster, but since only newer versions of dot (>1.8.10) support
-# this, this feature is disabled by default.
-# The default value is: NO.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 将DOT_MULTI_TARGETS标签设置为YES，以允许dot在一次运行过程中生成多个输出文件（即命令行上使用多个-o和-T选项）。这会使dot运行速度更快，但由于只有较新版本的dot（>1.8.10）支持此功能，因此该功能在默认情况下是禁用的。
+# 默认值为：NO。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 DOT_MULTI_TARGETS      = YES
 
-# If the GENERATE_LEGEND tag is set to YES doxygen will generate a legend page
-# explaining the meaning of the various boxes and arrows in the dot generated
-# graphs.
-# Note: This tag requires that UML_LOOK isn't set, i.e. the doxygen internal
-# graphical representation for inheritance and collaboration diagrams is used.
-# The default value is: YES.
-# This tag requires that the tag HAVE_DOT is set to YES.
+# 如果将GENERATE_LEGEND标签设置为YES，doxygen将生成一个图例页，解释点图中所使用的各种图例和箭头的含义。
+# 注意：此标签要求UML_LOOK未设置，即doxygen内部状态。
+# 使用了用于继承和协作图的图形表示。
+# 默认值为：YES。
+# 此标签要求将标签HAVE_DOT设置为YES。
 
 GENERATE_LEGEND        = YES
 
-# If the DOT_CLEANUP tag is set to YES, doxygen will remove the intermediate
-# files that are used to generate the various graphs.
+# 如果将DOT_CLEANUP标签设置为YES，Doxygen将删除用于生成各种图的中间文件。
 #
-# Note: This setting is not only used for dot files but also for msc temporary
-# files.
-# The default value is: YES.
+# 注意：此设置不仅适用于点文件，也适用于msc临时文件。
+# 文件。
+# 默认值为：YES。
 
 DOT_CLEANUP            = YES

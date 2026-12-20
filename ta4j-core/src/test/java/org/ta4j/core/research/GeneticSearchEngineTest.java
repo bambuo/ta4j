@@ -27,10 +27,7 @@ class GeneticSearchEngineTest {
 
     @Test
     void zeroCapacityProposeDoesNotWipeThePopulation() {
-        // A zero-capacity propose request (the pipeline sends one when the
-        // evaluation budget is exactly exhausted) must not breed a zero-sized
-        // population: a later propose call with capacity again must keep
-        // producing candidates instead of returning an empty batch forever.
+        // 一个零容量的提议请求（在评估预算完全用尽时，管道会发送这样的请求）不应产生零大小的候选项群：之后再次发起的提议调用必须继续生成候选项，而不是永远返回空结果。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 1, 10)),
                 DomainSpec.of(ParameterDomain.integer("b", 1, 10)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> b.score().compareTo(a.score());
@@ -51,8 +48,7 @@ class GeneticSearchEngineTest {
 
     @Test
     void geneticStagnationIgnoresTieBreakerImprovements() {
-        // The no-improvement streak must track primary scores only: repair-count
-        // tie-breakers improving generation over generation must not reset it.
+        // 无改进 streak 必须仅跟踪主要得分：修复次数决胜局使一代比一代更优，不得重置它。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 1, 10)),
                 DomainSpec.of(ParameterDomain.integer("b", 1, 10)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> {
@@ -80,10 +76,8 @@ class GeneticSearchEngineTest {
 
     @Test
     void allInvalidGenerationsDoNotAdvanceTheStagnationStreak() {
-        // A generation whose candidates are all invalid carries no ranking
-        // evidence, so it must not advance the stagnation streak and
-        // terminate the search with NO_IMPROVEMENT while unseen genomes
-        // remain: random exploration continues past invalid generations.
+        // 一个候选项全部无效的世代无法提供排名证据，因此不应推进停滞阶段，并以 NO_IMPROVEMENT
+        // 结束搜索，同时允许未发现的基因组继续存在：随机探索将继续进行，直至遇到无效世代为止。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 1, 100)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> b.score().compareTo(a.score());
         GeneticSearchEngine engine = new GeneticSearchEngine(specs, new GeneticSettings(2, 1, 2, 0.9, 0.1),
@@ -130,11 +124,8 @@ class GeneticSearchEngineTest {
 
     @Test
     void repairedCandidatesObservedUnderRawProposalIdBecomeParents() {
-        // A repaired proposal carries a normalized id that differs from the raw
-        // id the engine proposed it under. Observing it with the raw id must
-        // attach the outcome to the genome; matching on the normalized id would
-        // drop the evaluation, starve the generation, and trigger the
-        // no-improvement termination instead of keeping the elite.
+        // 一个已修复的提案会拥有一个与引擎最初提出的原始 ID 不同的标准化 ID。使用原始 ID 来查看这个修复后的提案是必要的。
+        // 将结果附加到基因组中；在标准化的 ID 上进行匹配会降低评估的精度，使生成过程陷入僵局，并触发“无改进终止”机制，而不是保留精英个体。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 1, 4)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> b.score().compareTo(a.score());
         GeneticSearchEngine engine = new GeneticSearchEngine(specs, new GeneticSettings(2, 1, 2, 0.5, 0.5),
@@ -179,11 +170,9 @@ class GeneticSearchEngineTest {
 
     @Test
     void zeroMutationStallKeepsExploringUntilSpaceIsExhausted() {
-        // mutationRate 0 is legal and leaves breeding unable to reach an unseen
-        // genome: every child equals a parent. The engine must fall back to
-        // random exploration and keep proposing until the declared space is
-        // exhausted instead of terminating with NO_IMPROVEMENT, which is
-        // reserved for the configured no-improvement streak.
+        // mutationRate 0
+        // 是合法的，并且使繁殖无法达到一个未知的基因组：每个孩子都相当于一个父母。引擎必须继续尝试随机探索，直到声明的空间用尽为止，而不是以
+        // NO_IMPROVEMENT 结束，后者是专为配置为不改进的情况保留的。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 1, 5)),
                 DomainSpec.of(ParameterDomain.integer("b", 1, 5)));
         Comparator<EvaluatedCandidate> ranking = (a, b) -> b.score().compareTo(a.score());
@@ -210,11 +199,8 @@ class GeneticSearchEngineTest {
     }
 
     private static String canonicalDistinctFrom(ParameterSet a, ParameterSet b) {
-        // The regression test needs a repair whose canonical value collides
-        // with neither raw candidate, or the normalized id would equal the raw
-        // id and the engine lookup would succeed even without the raw-id fix.
-        // The test domain is integer("a", 1, 4), so a distinct value always
-        // exists for two raw candidates.
+        // 回归测试需要修复，其规范值既不与原始候选值冲突，否则归一化 ID 将等于原始 ID，即使没有对原始 ID 的修复，引擎查找也能成功。
+        // 测试域为 integer("a", 1, 4)，因此两个原始候选值总是存在不同的结果。
         for (int value = 1; value <= 4; value++) {
             String canonical = String.valueOf(value);
             if (!a.values().get(0).value().equals(canonical) && !b.values().get(0).value().equals(canonical)) {

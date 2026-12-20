@@ -51,16 +51,15 @@ import ta4jexamples.charting.storage.ChartStorage;
 import ta4jexamples.charting.storage.FileSystemChartStorage;
 
 /**
- * Integration tests for {@link ChartWorkflow}.
+ * {@link ChartWorkflow} 的集成测试。
  *
  * <p>
- * This test class focuses on testing the integration between ChartWorkflow and
- * its collaborators. Unit tests for specific components are located in:
+ * 这个测试类专注于测试 ChartWorkflow 与其合作方之间的集成。特定组件的单元测试位于：
  * </p>
  * <ul>
- * <li>{@link FileSystemChartStorageTest} - Chart storage functionality</li>
- * <li>{@link SwingChartDisplayerTest} - Chart display functionality</li>
- * <li>{@link TradingChartFactoryTest} - Chart creation functionality</li>
+ * <li>{@link FileSystemChartStorageTest} - 图表存储功能</li>
+ * <li>{@link SwingChartDisplayerTest} - 图表显示功能</li>
+ * <li>{@link TradingChartFactoryTest} - 图表创建功能</li>
  * </ul>
  */
 public class ChartWorkflowTest {
@@ -271,8 +270,7 @@ public class ChartWorkflowTest {
 
     @Test
     public void testDisplayTradingRecordChartWithIndicatorsRejectsNullVarargs() {
-        // Disable chart display to prevent windows from appearing (works in both
-        // headless and non-headless)
+        // 禁用图表显示以防止窗口出现（适用于无头模式和非无头模式）
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         try {
             assertThrows(IllegalArgumentException.class, () -> chartWorkflow.displayTradingRecordChart(barSeries,
@@ -284,8 +282,7 @@ public class ChartWorkflowTest {
 
     @Test
     public void testDisplayTradingRecordChartWithIndicatorsRejectsNullElement() {
-        // Disable chart display to prevent windows from appearing (works in both
-        // headless and non-headless)
+        // 禁用图表显示以防止窗口出现（适用于无头模式和非无头模式）
         System.setProperty(SwingChartDisplayer.DISABLE_DISPLAY_PROPERTY, "true");
         try {
             ClosePriceIndicator closePrice = new ClosePriceIndicator(barSeries);
@@ -426,7 +423,7 @@ public class ChartWorkflowTest {
         assertThrows(IllegalArgumentException.class, () -> chartWorkflow.getChartAsByteArray(chart, 16_000, 16_000));
     }
 
-    // Display scale tests moved to SwingChartDisplayerTest
+    // 显示比例测试已移至 SwingChartDisplayerTest
 
     @Test
     public void testGenerateAndSaveChartImageWithoutSaveDirectory() {
@@ -476,7 +473,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -503,7 +500,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -536,14 +533,14 @@ public class ChartWorkflowTest {
 
     @Test
     public void testGenerateAndDisplayTradingRecordChart() {
-        // Use dependency injection with spy to prevent actual chart display
+        // 使用依赖注入的 spy 功能来防止实际图表显示
         MockChartDisplayer spyDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, spyDisplayer, ChartStorage.noOp());
 
         workflow.displayTradingRecordChart(barSeries, "Test Strategy", tradingRecord);
 
-        // Verify display was called exactly once
+        // 确认显示调用了一次
         assertEquals(1, spyDisplayer.getTotalDisplayCallCount(), "Display should be called exactly once");
         assertEquals(1, spyDisplayer.getDisplayCallCount(), "Display without title should be called once");
         assertNotNull(spyDisplayer.getLastChart(), "Chart should have been passed to displayer");
@@ -553,7 +550,7 @@ public class ChartWorkflowTest {
 
     @Test
     public void testDisplayTradingRecordChartWithIndicators() {
-        // Use dependency injection with spy to prevent actual chart display
+        // 使用依赖注入的 spy 功能来防止实际图表显示
         MockChartDisplayer spyDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, spyDisplayer, ChartStorage.noOp());
@@ -563,7 +560,7 @@ public class ChartWorkflowTest {
 
         workflow.displayTradingRecordChart(barSeries, "Test Strategy", tradingRecord, closePrice, sma);
 
-        // Verify display was called exactly once
+        // 确认显示调用了一次
         assertEquals(1, spyDisplayer.getTotalDisplayCallCount(), "Display should be called exactly once");
         assertEquals(1, spyDisplayer.getDisplayCallCount(), "Display without title should be called once");
         assertNotNull(spyDisplayer.getLastChart(), "Chart should have been passed to displayer");
@@ -618,7 +615,7 @@ public class ChartWorkflowTest {
 
     @Test
     public void testGenerateAndDisplayChartWithIndicators() {
-        // Use dependency injection with spy to prevent actual chart display
+        // 使用依赖注入的 spy 功能来防止实际图表显示
         MockChartDisplayer spyDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, spyDisplayer, ChartStorage.noOp());
@@ -626,28 +623,27 @@ public class ChartWorkflowTest {
         ClosePriceIndicator closePrice = new ClosePriceIndicator(barSeries);
         workflow.displayIndicatorChart(barSeries, closePrice);
 
-        // Verify display was called exactly once
+        // 确认显示调用了一次
         assertEquals(1, spyDisplayer.getTotalDisplayCallCount(), "Display should be called exactly once");
         assertEquals(1, spyDisplayer.getDisplayCallCount(), "Display without title should be called once");
         assertNotNull(spyDisplayer.getLastChart(), "Chart should have been passed to displayer");
     }
 
-    // Chart title, empty record, single bar, time periods, and multiple analysis
-    // tests moved to TradingChartFactoryTest
+    // 图表标题、空记录、单根 K 线、时间区间以及多种分析测试已移动到 TradingChartFactoryTest 中。
 
     @Test
     public void testErrorHandlingWithInvalidData() {
-        // Test with series that might cause issues
+        // 测试可能引发问题的序列
         BarSeries problematicSeries = ChartingTestFixtures.problematicSeries();
         JFreeChart chart = chartWorkflow.createTradingRecordChart(problematicSeries, "Test Strategy", tradingRecord);
 
-        // Should handle gracefully and return a chart (possibly empty)
+        // 应能够优雅地处理这种情况，并返回一个图表（可能为空）。
         assertNotNull(chart, "Chart should not be null even with problematic data");
     }
 
     @Test
     public void testPathSanitizationSimple() {
-        // Test that sanitization doesn't crash the system (without file creation)
+        // 测试：验证消毒操作不会使系统崩溃（无需创建文件）
         BarSeries seriesWithSpecialChars = ChartingTestFixtures.seriesWithSpecialChars();
         JFreeChart chart = chartWorkflow.createTradingRecordChart(seriesWithSpecialChars, "Test Strategy",
                 new BaseTradingRecord());
@@ -655,7 +651,7 @@ public class ChartWorkflowTest {
         assertNotNull(chart, "Chart should not be null even with special chars in series name");
     }
 
-    // ========== Dual-Axis Chart Tests ==========
+    // ========== 双轴图表测试 ==========
 
     @Test
     public void testCreateDualAxisChart() {
@@ -760,7 +756,7 @@ public class ChartWorkflowTest {
 
     @Test
     public void testDisplayDualAxisChart() {
-        // Use dependency injection with spy to prevent actual chart display
+        // 使用依赖注入的 spy 功能来防止实际图表显示
         MockChartDisplayer spyDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, spyDisplayer, ChartStorage.noOp());
@@ -770,7 +766,7 @@ public class ChartWorkflowTest {
 
         workflow.displayDualAxisChart(barSeries, closePrice, "Price (USD)", sma, "SMA");
 
-        // Verify display was called exactly once
+        // 确认显示调用了一次
         assertEquals(1, spyDisplayer.getTotalDisplayCallCount(), "Display should be called exactly once");
         assertEquals(1, spyDisplayer.getDisplayCallCount(), "Display without title should be called once");
         assertNotNull(spyDisplayer.getLastChart(), "Chart should have been passed to displayer");
@@ -778,7 +774,7 @@ public class ChartWorkflowTest {
 
     @Test
     public void testDisplayDualAxisChartWithCustomTitles() {
-        // Use dependency injection with spy to prevent actual chart display
+        // 使用依赖注入的 spy 功能来防止实际图表显示
         MockChartDisplayer spyDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, spyDisplayer, ChartStorage.noOp());
@@ -789,7 +785,7 @@ public class ChartWorkflowTest {
         workflow.displayDualAxisChart(barSeries, closePrice, "Price (USD)", sma, "SMA", "Custom Chart",
                 "Custom Window");
 
-        // Verify display was called exactly once with the custom window title
+        // 确认“显示”功能仅被调用一次，且窗口标题为自定义设置。
         assertEquals(1, spyDisplayer.getTotalDisplayCallCount(), "Display should be called exactly once");
         assertEquals(1, spyDisplayer.getDisplayWithTitleCallCount(), "Display with title should be called once");
         assertEquals("Custom Window", spyDisplayer.getLastWindowTitle(), "Window title should match");
@@ -798,7 +794,7 @@ public class ChartWorkflowTest {
 
     @Test
     public void testDisplayChartWithWindowTitle() {
-        // Use dependency injection with spy to prevent actual chart display
+        // 使用依赖注入的 spy 功能来防止实际图表显示
         MockChartDisplayer spyDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, spyDisplayer, ChartStorage.noOp());
@@ -806,7 +802,7 @@ public class ChartWorkflowTest {
         JFreeChart chart = workflow.createTradingRecordChart(barSeries, "Test Strategy", tradingRecord);
         workflow.displayChart(chart, "Custom Window Title");
 
-        // Verify display was called exactly once with the custom window title
+        // 确认“显示”功能仅被调用一次，且窗口标题为自定义设置。
         assertEquals(1, spyDisplayer.getTotalDisplayCallCount(), "Display should be called exactly once");
         assertEquals(1, spyDisplayer.getDisplayWithTitleCallCount(), "Display with title should be called once");
         assertEquals("Custom Window Title", spyDisplayer.getLastWindowTitle(), "Window title should match");
@@ -815,7 +811,7 @@ public class ChartWorkflowTest {
 
     @Test
     public void testDisplayChartWithNullWindowTitle() {
-        // Use dependency injection with spy to prevent actual chart display
+        // 使用依赖注入的 spy 功能来防止实际图表显示
         MockChartDisplayer spyDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, spyDisplayer, ChartStorage.noOp());
@@ -823,8 +819,7 @@ public class ChartWorkflowTest {
         JFreeChart chart = workflow.createTradingRecordChart(barSeries, "Test Strategy", tradingRecord);
         workflow.displayChart(chart, null);
 
-        // Verify display was called exactly once without title (null title triggers
-        // default behavior)
+        // 验证显示调用次数恰好为一次，且标题为空（空标题会触发默认行为）
         assertEquals(1, spyDisplayer.getTotalDisplayCallCount(), "Display should be called exactly once");
         assertEquals(1, spyDisplayer.getDisplayCallCount(), "Display without title should be called once");
         assertTrue(spyDisplayer.wasDisplayCalledWithoutTitle(), "Display without title should have been called");
@@ -833,7 +828,7 @@ public class ChartWorkflowTest {
 
     @Test
     public void testDisplayChartWithEmptyWindowTitle() {
-        // Use dependency injection with spy to prevent actual chart display
+        // 使用依赖注入的 spy 功能来防止实际图表显示
         MockChartDisplayer spyDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, spyDisplayer, ChartStorage.noOp());
@@ -841,8 +836,7 @@ public class ChartWorkflowTest {
         JFreeChart chart = workflow.createTradingRecordChart(barSeries, "Test Strategy", tradingRecord);
         workflow.displayChart(chart, "");
 
-        // Verify display was called exactly once without title (empty title triggers
-        // default behavior)
+        // 验证显示调用次数恰好为一次，且标题为空（空标题会触发默认行为）
         assertEquals(1, spyDisplayer.getTotalDisplayCallCount(), "Display should be called exactly once");
         assertEquals(1, spyDisplayer.getDisplayCallCount(), "Display without title should be called once");
         assertTrue(spyDisplayer.wasDisplayCalledWithoutTitle(), "Display without title should have been called");
@@ -866,47 +860,47 @@ public class ChartWorkflowTest {
 
     @Test
     public void testChartLegendNotDuplicatedWhenReusingChartWorkflow() {
-        // Use dependency injection with spy to prevent actual chart display
+        // 使用依赖注入的 spy 功能来防止实际图表显示
         MockChartDisplayer spyDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         RecordingChartStorage storage = new RecordingChartStorage();
         ChartWorkflow makerWithSave = new ChartWorkflow(factory, spyDisplayer, storage);
 
-        // Create a chart
+        // 创建图表
         JFreeChart chart = makerWithSave.createTradingRecordChart(barSeries, "Test Strategy", tradingRecord);
 
-        // Count legend items before display
+        // 在显示之前统计图例项数量
         int legendItemCountBefore = countLegendItems(chart);
 
-        // Display the chart (this should not modify it since we're using a spy)
+        // 显示图表（这不应修改原图表，因为我们使用的是监控方式）。
         makerWithSave.displayChart(chart);
 
-        // Verify display was called
+        // 验证显示已调用
         assertEquals(1, spyDisplayer.getTotalDisplayCallCount(), "Display should be called once");
 
-        // Count legend items after display
+        // 显示后统计图例项
         int legendItemCountAfter = countLegendItems(chart);
 
-        // The legend items should not have changed
+        // 图例项不应发生变化
         assertEquals(legendItemCountBefore, legendItemCountAfter,
                 "Legend items should not be duplicated when reusing ChartWorkflow instance");
 
-        // Save the chart image (which uses the same chart instance)
+        // 保存图表图像（使用相同的图表实例）。
         makerWithSave.saveChartImage(chart, barSeries, "Test Chart");
 
-        // Count legend items after save
+        // 保存后统计图例项数量
         int legendItemCountAfterSave = countLegendItems(chart);
 
-        // The legend items should still not have changed
+        // 图例项不应发生变化
         assertEquals(legendItemCountBefore, legendItemCountAfterSave,
                 "Legend items should not be duplicated after save operation");
         assertEquals(1, storage.saveCount, "Save should be routed to storage once");
     }
 
     private int countLegendItems(JFreeChart chart) {
-        // Count subtitles which include legends in JFreeChart
+        // 统计包含图例的副标题在 JFreeChart 中的数量
         int subtitleCount = chart.getSubtitleCount();
-        // Filter to count only LegendTitle instances
+        // 筛选以仅计数 LegendTitle 实例
         int legendCount = 0;
         for (int i = 0; i < subtitleCount; i++) {
             if (chart.getSubtitle(i) instanceof LegendTitle) {
@@ -916,7 +910,7 @@ public class ChartWorkflowTest {
         return legendCount;
     }
 
-    // ========== saveChartImage with custom directory tests ==========
+    // ========== 使用自定义目录测试的 saveChartImage ==========
 
     @Test
     public void testSaveChartImageWithPathDirectory() throws IOException {
@@ -936,7 +930,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -961,7 +955,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -977,7 +971,7 @@ public class ChartWorkflowTest {
             JFreeChart chart = makerWithConstructorDir.createTradingRecordChart(barSeries, "Test Strategy",
                     tradingRecord);
 
-            // Save to custom directory (not constructor directory)
+            // 保存到自定义目录（非构造方法目录）
             Optional<Path> result = makerWithConstructorDir.saveChartImage(chart, barSeries, customDir, 640, 360);
 
             assertTrue(result.isPresent(), "Chart should be saved");
@@ -990,7 +984,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -999,7 +993,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1010,11 +1004,11 @@ public class ChartWorkflowTest {
     public void testSaveChartImageWithPathDirectoryWorksWithoutConstructorDirectory() throws IOException {
         Path customDir = Files.createTempDirectory("ChartWorkflow-custom-dir");
         try {
-            // ChartWorkflow created without save directory
+            // ChartWorkflow 创建时未设置保存目录
             ChartWorkflow makerWithoutDir = new ChartWorkflow();
             JFreeChart chart = makerWithoutDir.createTradingRecordChart(barSeries, "Test Strategy", tradingRecord);
 
-            // Should still work with custom directory parameter
+            // 应该仍然可以通过自定义目录参数来使用。
             Optional<Path> result = makerWithoutDir.saveChartImage(chart, barSeries, customDir, 640, 360);
 
             assertTrue(result.isPresent(),
@@ -1027,7 +1021,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1053,7 +1047,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1073,7 +1067,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1099,7 +1093,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1126,7 +1120,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1142,7 +1136,7 @@ public class ChartWorkflowTest {
             JFreeChart chart = makerWithConstructorDir.createTradingRecordChart(barSeries, "Test Strategy",
                     tradingRecord);
 
-            // Save to custom directory (not constructor directory)
+            // 保存到自定义目录（非构造方法目录）
             Optional<Path> result = makerWithConstructorDir.saveChartImage(chart, barSeries, null, customDir.toString(),
                     640, 360);
 
@@ -1156,7 +1150,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1165,7 +1159,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1176,11 +1170,11 @@ public class ChartWorkflowTest {
     public void testSaveChartImageWithStringDirectoryWorksWithoutConstructorDirectory() throws IOException {
         Path customDir = Files.createTempDirectory("ChartWorkflow-custom-dir");
         try {
-            // ChartWorkflow created without save directory
+            // ChartWorkflow 创建时未设置保存目录
             ChartWorkflow makerWithoutDir = new ChartWorkflow();
             JFreeChart chart = makerWithoutDir.createTradingRecordChart(barSeries, "Test Strategy", tradingRecord);
 
-            // Should still work with custom directory parameter
+            // 应该仍然可以通过自定义目录参数来使用。
             Optional<Path> result = makerWithoutDir.saveChartImage(chart, barSeries, null, customDir.toString(), 640,
                     360);
 
@@ -1194,7 +1188,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1236,7 +1230,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1257,7 +1251,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1274,7 +1268,7 @@ public class ChartWorkflowTest {
 
             assertTrue(result.isPresent(), "Chart should be saved even with null filename");
             assertTrue(Files.exists(result.get()), "Saved chart file should exist");
-            // When filename is null, it should use chart title or series name
+            // 当文件名为空时，应使用图表标题或序列名称
             String fileName = result.get().getFileName().toString();
             assertTrue(fileName.endsWith(".jpg"), "File should have .jpg extension");
             assertFalse(fileName.isEmpty(), "File should have a generated name");
@@ -1284,7 +1278,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1311,7 +1305,7 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
@@ -1333,7 +1327,7 @@ public class ChartWorkflowTest {
             assertTrue(resultString.isPresent(), "String version should save chart");
             assertTrue(Files.exists(resultPath.get()), "Path version file should exist");
             assertTrue(Files.exists(resultString.get()), "String version file should exist");
-            // Both should save to the same directory
+            // 两者都应保存到同一个目录中
             assertEquals(resultPath.get().getParent(), resultString.get().getParent(),
                     "Both methods should save to the same directory");
         } finally {
@@ -1342,30 +1336,30 @@ public class ChartWorkflowTest {
                     try {
                         Files.deleteIfExists(path);
                     } catch (IOException e) {
-                        // Ignore cleanup errors
+                        // 忽略清理错误
                     }
                 });
             }
         }
     }
 
-    // ========== ChartPlan display with title tests ==========
+    // ========== 带标题的 ChartPlan 显示测试 ==========
 
     @Test
     public void testDisplayChartPlanUsesTitleFromPlan() {
-        // Create a mock displayer that records the window title
+        // 创建一个记录窗口标题的模拟显示器
         MockChartDisplayer mockDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, mockDisplayer, ChartStorage.noOp());
 
-        // Create a chart plan with a title
+        // 创建一个带有标题的图表计划
         String expectedTitle = "Test Chart Title";
         ChartPlan plan = workflow.builder().withSeries(barSeries).withTitle(expectedTitle).toPlan();
 
-        // Display the plan
+        // 显示计划
         workflow.display(plan);
 
-        // Verify the window title was passed correctly
+        // 验证窗口标题是否正确传递
         assertEquals(expectedTitle, mockDisplayer.getLastWindowTitle(),
                 "Window title should match the title from ChartPlan");
         assertNotNull(mockDisplayer.getLastChart(), "Chart should have been passed to displayer");
@@ -1373,21 +1367,21 @@ public class ChartWorkflowTest {
 
     @Test
     public void testDisplayChartPlanUsesDefaultWhenTitleIsNull() {
-        // Create a mock displayer that records the window title
+        // 创建一个记录窗口标题的模拟显示器
         MockChartDisplayer mockDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, mockDisplayer, ChartStorage.noOp());
 
-        // Create a chart plan without a title (null)
+        // 创建一个没有标题的图表计划（空）
         ChartPlan plan = workflow.builder()
                 .withSeries(barSeries)
-                // No withTitle() call - title will be null
+                // 不调用 withTitle() - 标题将为空
                 .toPlan();
 
-        // Display the plan
+        // 显示计划
         workflow.display(plan);
 
-        // Verify default behavior (null window title means default is used)
+        // 验证默认行为（无窗口标题表示使用默认设置）
         assertNull(mockDisplayer.getLastWindowTitle(),
                 "Window title should be null when plan title is null, triggering default behavior");
         assertTrue(mockDisplayer.wasDisplayCalledWithoutTitle(),
@@ -1397,18 +1391,18 @@ public class ChartWorkflowTest {
 
     @Test
     public void testDisplayChartPlanUsesDefaultWhenTitleIsEmpty() {
-        // Create a mock displayer that records the window title
+        // 创建一个记录窗口标题的模拟显示器
         MockChartDisplayer mockDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, mockDisplayer, ChartStorage.noOp());
 
-        // Create a chart plan with an empty title
+        // 创建一个带有空标题的图表计划。
         ChartPlan plan = workflow.builder().withSeries(barSeries).withTitle("").toPlan();
 
-        // Display the plan
+        // 显示计划
         workflow.display(plan);
 
-        // Verify default behavior (empty title means default is used)
+        // 验证默认行为（空标题意味着使用默认设置）
         assertNull(mockDisplayer.getLastWindowTitle(),
                 "Window title should be null when plan title is empty, triggering default behavior");
         assertTrue(mockDisplayer.wasDisplayCalledWithoutTitle(),
@@ -1418,18 +1412,18 @@ public class ChartWorkflowTest {
 
     @Test
     public void testDisplayChartPlanUsesDefaultWhenTitleIsBlank() {
-        // Create a mock displayer that records the window title
+        // 创建一个记录窗口标题的模拟显示器
         MockChartDisplayer mockDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, mockDisplayer, ChartStorage.noOp());
 
-        // Create a chart plan with a blank title (whitespace only)
+        // 创建一个图表计划，标题为空（仅包含空白空间）
         ChartPlan plan = workflow.builder().withSeries(barSeries).withTitle("   ").toPlan();
 
-        // Display the plan
+        // 显示计划
         workflow.display(plan);
 
-        // Verify default behavior (blank title means default is used)
+        // 验证默认行为（标题为空表示使用默认设置）
         assertNull(mockDisplayer.getLastWindowTitle(),
                 "Window title should be null when plan title is blank, triggering default behavior");
         assertTrue(mockDisplayer.wasDisplayCalledWithoutTitle(),
@@ -1439,19 +1433,19 @@ public class ChartWorkflowTest {
 
     @Test
     public void testDisplayChartPlanWithExplicitWindowTitleOverridesPlanTitle() {
-        // Create a mock displayer that records the window title
+        // 创建一个记录窗口标题的模拟显示器
         MockChartDisplayer mockDisplayer = new MockChartDisplayer();
         TradingChartFactory factory = new TradingChartFactory();
         ChartWorkflow workflow = new ChartWorkflow(factory, mockDisplayer, ChartStorage.noOp());
 
-        // Create a chart plan with a title
+        // 创建一个带有标题的图表计划
         ChartPlan plan = workflow.builder().withSeries(barSeries).withTitle("Plan Title").toPlan();
 
-        // Display the plan with an explicit window title (should override plan title)
+        // 以明确的窗口标题显示计划（应覆盖计划标题）。
         String explicitTitle = "Explicit Window Title";
         workflow.display(plan, explicitTitle);
 
-        // Verify the explicit window title was used, not the plan title
+        // 请验证使用的是明确的窗口标题，而非计划标题。
         assertEquals(explicitTitle, mockDisplayer.getLastWindowTitle(),
                 "Explicit window title should override plan title");
         assertNotNull(mockDisplayer.getLastChart(), "Chart should have been passed to displayer");
@@ -1526,9 +1520,7 @@ public class ChartWorkflowTest {
     }
 
     /**
-     * Spy implementation of ChartDisplayer that tracks all display calls for
-     * testing purposes. This prevents charts from actually being displayed during
-     * tests while allowing verification of display behavior.
+     * ChartDisplayer 的间谍实现，用于跟踪所有显示调用以进行测试目的。这可以防止在测试过程中实际显示图表，同时允许验证显示行为。
      */
     private static class MockChartDisplayer implements ChartDisplayer {
         private JFreeChart lastChart;
@@ -1540,7 +1532,7 @@ public class ChartWorkflowTest {
         private final java.util.List<DisplayCall> allCalls = new java.util.ArrayList<>();
 
         /**
-         * Represents a single display call for tracking purposes.
+         * 为了跟踪目的，表示一个单独的显示调用
          */
         private static class DisplayCall {
             final JFreeChart chart;
@@ -1610,21 +1602,21 @@ public class ChartWorkflowTest {
         }
 
         /**
-         * Returns the total number of display() calls (without title).
+         * 返回 display()调用总数（不包括标题）。
          */
         int getDisplayCallCount() {
             return displayCallCount;
         }
 
         /**
-         * Returns the total number of display(chart, title) calls (with title).
+         * 返回包含标题的显示调用总数。
          */
         int getDisplayWithTitleCallCount() {
             return displayWithTitleCallCount;
         }
 
         /**
-         * Returns the total number of display calls (both variants).
+         * 返回显示调用的总次数（两种变体）。
          */
         int getTotalDisplayCallCount() {
             return displayCallCount + displayWithTitleCallCount;

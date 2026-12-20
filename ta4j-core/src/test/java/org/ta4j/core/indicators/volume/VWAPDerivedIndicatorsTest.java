@@ -26,14 +26,14 @@ public class VWAPDerivedIndicatorsTest extends AbstractIndicatorTest<Indicator<N
     private VWAPIndicator vwap;
 
     /**
-     * Creates a new VWAPDerivedIndicatorsTest instance.
+     * 创建一个新的 VWAPDerivedIndicatorsTest 实例。
      */
     public VWAPDerivedIndicatorsTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -48,7 +48,7 @@ public class VWAPDerivedIndicatorsTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Implements vwap standard deviation and deviation.
+     * 实现 vwap 标准差和偏差计算。
      */
     @Test
     public void vwapStandardDeviationAndDeviation() {
@@ -69,7 +69,7 @@ public class VWAPDerivedIndicatorsTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Implements vwap zscore.
+     * 实现了 vwap z 分数
      */
     @Test
     public void vwapZScore() {
@@ -95,7 +95,7 @@ public class VWAPDerivedIndicatorsTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Implements vwap bands.
+     * 实现 vwap 带式交易策略。
      */
     @Test
     public void vwapBands() {
@@ -127,7 +127,7 @@ public class VWAPDerivedIndicatorsTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Verifies that round trip serialize and deserialize.
+     * 验证往返序列化与反序列化功能是否正常。
      */
     @Test
     public void shouldRoundTripSerializeAndDeserialize() {
@@ -143,7 +143,7 @@ public class VWAPDerivedIndicatorsTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Implements z score unstable bars track source indicators.
+     * 实现Z 分数不稳定 K 线追踪源指标功能。
      */
     @Test
     public void zScoreUnstableBarsTrackSourceIndicators() {
@@ -155,7 +155,7 @@ public class VWAPDerivedIndicatorsTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Implements assert round trip.
+     * 实现了断言的往返处理。
      */
     @SuppressWarnings("unchecked")
     private void assertRoundTrip(Indicator<Num> indicator, int index) {

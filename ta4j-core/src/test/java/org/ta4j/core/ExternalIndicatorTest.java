@@ -8,20 +8,19 @@ import org.ta4j.core.num.Num;
 public interface ExternalIndicatorTest {
 
     /**
-     * Gets the BarSeries used by an external indicator calculator.
+     * 获取外部指标计算器使用的 BarSeries。
      *
-     * @return BarSeries from the external indicator calculator
-     * @throws Exception if the external calculator throws an Exception
+     * @return 从外部指标计算器中获取 BarSeries
+     * @throws Exception 如果外部计算器抛出异常
      */
     BarSeries getSeries() throws Exception;
 
     /**
-     * Sends indicator parameters to an external indicator calculator and returns
-     * the externally calculated indicator.
+     * 将指标参数发送到外部指标计算器，并返回外部计算出的指标结果。
      *
-     * @param params indicator parameters
-     * @return Indicator<Num> from the external indicator calculator
-     * @throws Exception if the external calculator throws an Exception
+     * @param params 指标参数
+     * @return 从外部指标计算器中获取指标<Num>
+     * @throws Exception 如果外部计算器抛出异常
      */
     Indicator<Num> getIndicator(Object... params) throws Exception;
 

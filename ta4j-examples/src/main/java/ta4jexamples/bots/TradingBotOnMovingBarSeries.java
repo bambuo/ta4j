@@ -28,15 +28,14 @@ import org.ta4j.core.rules.UnderIndicatorRule;
 import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 
 /**
- * Example of a trading bot running on a live, moving {@link BarSeries}.
+ * 在实时、动态变化的 {@link BarSeries} 上运行的交易机器人的示例。
  *
- * This example simulates a real-time trading environment:
+ * 此示例模拟了实时交易环境：
  * <ul>
- * <li>A strategy is evaluated on the latest bar on each tick/iteration.</li>
- * <li>The bot maintains a {@link BaseTradingRecord} and updates it using
- * {@link Trade.TradeType} entry/exit signals.</li>
- * <li>The series is continuously fed with new simulated ticks, mimicking a live
- * feed.</li>
+ * <li>该策略会针对每个 Tick/迭代的最新一根 K 线进行评估。</li>
+ * <li>该机器人保持一个 {@link BaseTradingRecord}，并使用 {@link Trade.TradeType}
+ * 的进入/平仓信号进行更新。</li>
+ * <li>该系列数据不断被新模拟的刻痕所填充，模拟了实时数据流动。</li>
  * </ul>
  */
 public class TradingBotOnMovingBarSeries {
@@ -44,23 +43,23 @@ public class TradingBotOnMovingBarSeries {
     private static final Logger LOG = LogManager.getLogger(TradingBotOnMovingBarSeries.class);
 
     /**
-     * Close price of the last bar
+     * 最后一根 K 线的收盘价
      */
     private static Num LAST_BAR_CLOSE_PRICE;
     /**
-     * End time of the last generated bar.
+     * 最后一个生成的 K 线的结束时间
      */
     private static Instant LAST_BAR_END_TIME;
 
     /**
-     * Builds a moving bar series (i.e. keeping only the maxBarCount last bars)
+     * 构建移动 K 线序列（即仅保留第 maxBarCount 条最后的 K 线）
      *
-     * @param maxBarCount the number of bars to keep in the bar series (at maximum)
-     * @return a moving bar series
+     * @param maxBarCount K 线序列中最多保留的 K 线数量
+     * @return 一个移动 K 线序列
      */
     private static BarSeries initMovingBarSeries(int maxBarCount) {
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
-        // Limitating the number of bars to maxBarCount
+        // 将 K 线数量限制为 maxBarCount
         series.setMaximumBarCount(maxBarCount);
         LAST_BAR_CLOSE_PRICE = series.getBar(series.getEndIndex()).getClosePrice();
         LAST_BAR_END_TIME = series.getBar(series.getEndIndex()).getEndTime();
@@ -70,8 +69,8 @@ public class TradingBotOnMovingBarSeries {
     }
 
     /**
-     * @param series a bar series
-     * @return a dummy strategy
+     * @param series K 线序列
+     * @return 虚拟策略
      */
     private static Strategy buildStrategy(BarSeries series) {
         if (series == null) {
@@ -81,20 +80,18 @@ public class TradingBotOnMovingBarSeries {
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
         SMAIndicator sma = new SMAIndicator(closePrice, 12);
 
-        // Signals
-        // Buy when SMA goes over close price
-        // Sell when close price goes over SMA
+        // 信号：当收盘价超过短期支撑线时买入；当收盘价超过短期支撑线时卖出。
         Strategy buySellSignals = new BaseStrategy(new OverIndicatorRule(sma, closePrice),
                 new UnderIndicatorRule(sma, closePrice));
         return buySellSignals;
     }
 
     /**
-     * Generates a random decimal number between min and max.
+     * 在最小值和最大值之间生成一个随机小数。
      *
-     * @param min the minimum bound
-     * @param max the maximum bound
-     * @return a random decimal number between min and max
+     * @param min 最低界限
+     * @param max 最高界限
+     * @return 一个介于最小值和最大值之间的随机小数
      */
     private static Num randDecimal(Num min, Num max) {
         Num randomDecimal = null;
@@ -107,21 +104,19 @@ public class TradingBotOnMovingBarSeries {
     }
 
     /**
-     * Generates a random bar using the system clock.
+     * 使用系统时钟生成随机 K 线
      *
-     * @return a random bar
+     * @return 一个随机 K 线
      */
     private static Bar generateRandomBar() {
         return generateRandomBar(Instant::now);
     }
 
     /**
-     * Generates a random bar using a supplied clock. Repeated or stale clock values
-     * are advanced by one nanosecond so each generated bar remains appendable to
-     * the series.
+     * 根据提供的时钟值生成随机的 K 线。重复或过期的时钟值会每次递增一个纳秒，因此每个生成的 K 线都可以继续添加到系列中。
      *
-     * @param timestampSource source of candidate bar end times
-     * @return a random bar
+     * @param timestampSource 候选 K 线的来源结束时间
+     * @return 一个随机 K 线
      */
     static Bar generateRandomBar(final Supplier<Instant> timestampSource) {
         final Num maxRange = DecimalNum.valueOf("0.03"); // 3.0%
@@ -165,25 +160,25 @@ public class TradingBotOnMovingBarSeries {
         }
 
         LOG.debug("********************** Initialization **********************");
-        // Getting the bar series
+        // 获取 K 线序列
         BarSeries series = seriesSupplier.get();
         Bar lastBar = series.getBar(series.getEndIndex());
         LAST_BAR_CLOSE_PRICE = lastBar.getClosePrice();
         LAST_BAR_END_TIME = lastBar.getEndTime();
 
-        // Building the trading strategy
+        // 构建交易策略
         Strategy strategy = buildStrategy(series);
 
-        // Initializing the trading history
+        // 初始化交易历史记录
         TradingRecord tradingRecord = new BaseTradingRecord();
         LOG.debug("************************************************************");
 
         /*
-         * We run the strategy for the configured next bars.
+         * 在配置指定的下一根 K 线上运行策略。
          */
         for (int i = 0; i < iterationCount; i++) {
 
-            // New bar
+            // 新的一根 K 线
             if (!tickDelay.isZero()) {
                 Thread.sleep(tickDelay.toMillis());
             }
@@ -194,7 +189,7 @@ public class TradingBotOnMovingBarSeries {
 
             int endIndex = series.getEndIndex();
             if (strategy.shouldEnter(endIndex)) {
-                // Our strategy should enter
+                // 我们的策略应该进入
                 LOG.debug("Strategy should ENTER on {}", endIndex);
                 boolean entered = tradingRecord.enter(endIndex, newBar.getClosePrice(), DecimalNum.valueOf(10));
                 if (entered) {
@@ -203,7 +198,7 @@ public class TradingBotOnMovingBarSeries {
                             entry.getNetPrice().doubleValue(), entry.getAmount().doubleValue());
                 }
             } else if (strategy.shouldExit(endIndex)) {
-                // Our strategy should exit
+                // 我们的策略应该进行平仓操作
                 LOG.debug("Strategy should EXIT on {}", endIndex);
                 boolean exited = tradingRecord.exit(endIndex, newBar.getClosePrice(), DecimalNum.valueOf(10));
                 if (exited) {

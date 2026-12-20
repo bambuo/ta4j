@@ -10,30 +10,25 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Candle body height indicator.
+ * K 线体高度指标
  *
  * <p>
- * Provides the absolute difference between the open price and the close price
- * of a bar, i.e. {@code |close - open|}. The value is the magnitude of the real
- * body and is always non-negative for well-formed OHLC bars. Bars whose open or
- * close price is missing or non-finite report {@link NaN#NaN}; a subtraction
- * that overflows finite operands reports the non-finite overflow magnitude
- * instead, keeping an overflowed body distinguishable from an unavailable one.
+ * 提供一根 K 线中开盘价与收盘价之间的绝对差值，即 {@code |close - open|}. 该数值代表 K 线体的高度，对于结构良好的 OHLCK
+ * 线来说，这一数值始终为非负值。 开盘价或收盘价缺失或非有限值的 K 线
+ * {@link NaN#NaN}；对溢出有限操作数的减法运算会报告非有限溢出值，同时保留溢出的部分，使其与缺失的部分能够区分开来。
  *
  * <p>
- * Unlike the deprecated {@link RealBodyIndicator}, which reports the signed
- * close-to-open change, this indicator reports the body magnitude. Directional
- * checks should use {@link Bar#isBullish()} or {@link Bar#isBearish()} instead
- * of the sign of the real body.
+ * 与已弃用的 {@link RealBodyIndicator} 不同，后者报告的是收盘价与开盘价的差值，该指标则报告的是实体的幅度。方向性检查应使用
+ * {@link Bar#isBullish()} 或 {@link Bar#isBearish()}，而不是实线的符号。
  *
  * @since 0.24.2
  */
 public class CandleBodyIndicator extends CachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public CandleBodyIndicator(BarSeries series) {
         super(series);
@@ -47,11 +42,8 @@ public class CandleBodyIndicator extends CachedIndicator<Num> {
         if (!Num.isFinite(open) || !Num.isFinite(close)) {
             return NaN.NaN;
         }
-        // A body whose finite operands overflow the numeric type (|close -
-        // open| beyond the representable range) stays a non-finite magnitude
-        // instead of being clamped to NaN, so consumers can distinguish an
-        // overflowed body from a body missing because its inputs are genuinely
-        // unavailable.
+        // 如果一个对象的有限操作数超出数值类型的表示范围（|关闭 - 打开|超出可表示的范围），则该对象将保持非有限大小，而不是被限制为
+        // NaN。这样，用户可以区分出溢出的对象和因输入真正不可用而缺失的对象。
         return close.minus(open).abs();
     }
 

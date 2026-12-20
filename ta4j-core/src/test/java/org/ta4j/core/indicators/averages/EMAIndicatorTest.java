@@ -111,8 +111,7 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         }
 
         assertEquals(6, moving.getBeginIndex());
-        // The removed read maps to the retained head, which continues from the cached
-        // predecessor and must not restart the live chain's warm-up.
+        // 被移除的读取操作指向了保留的头部，该头部继续来自缓存的前一个元素，并且不得重新启动实时链的预热过程。
         assertNumEquals(expected.getValue(6), actual.getValue(0));
         assertNumEquals(expected.getValue(7), actual.getValue(7));
         moving.barBuilder().closePrice(17).add();
@@ -123,15 +122,14 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
     @Test
     public void firstValueShouldBeNaNDuringUnstablePeriod() {
         Indicator<Num> indicator = getIndicator(new ClosePriceIndicator(data), 1);
-        // With barCount=1, unstable period is 1, so index 0 should return NaN
+        // 当 barCount=1 时，不稳定期为 1，因此索引 0 应返回 NaN。
         assertThat(Double.isNaN(indicator.getValue(0).doubleValue())).isTrue();
     }
 
     @Test
     public void movingSeriesContinuesRecurrenceAcrossHeadAdvances() {
-        // #1666: a moving series drops a bar on every append. Each appended bar
-        // must extend the cached recurrence, so live and historical reads match
-        // an unbounded series instead of a chain rebuilt from the retained head.
+        // #1666：一个动态序列在每次追加时都会添加一根 K 线。每个添加的 K
+        // 线必须延续缓存中的重复周期，因此实时数据和历史数据显示的是一个无限制的序列，而不是从保留的头部重建的链条。
         double[] closes = { 10, 13, 9, 15, 11, 17, 12, 19, 14, 21, 13, 18 };
         BarSeries moving = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         moving.setMaximumBarCount(4);
@@ -148,8 +146,7 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
             assertNumEquals(reference.getValue(i), ema.getValue(i));
         }
 
-        // Without cached predecessors the chain re-seeds at the retained head
-        // and warms up from there.
+        // 如果没有缓存的前代数据，链会在保留的头部重新启动，并从那里开始预热。
         EMAIndicator fresh = new EMAIndicator(new ClosePriceIndicator(moving), 3);
         assertTrue(fresh.getValue(10).isNaN());
         assertNumEquals(18, fresh.getValue(11));
@@ -175,10 +172,8 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         TraceTestLogger capture = new TraceTestLogger();
         capture.open();
         try {
-            // With two retained bars the predecessor of each appended bar was the
-            // terminal bar on the previous read. Its value must survive the append, or
-            // the chain would have to recompute it after its own predecessor left the
-            // window and re-seed on every bar.
+            // 在有两个保留的 K 线的情况下，每个附加 K 线的前身是前一个终止 K 线。其数值必须在附加过程中保持不变，否则在之前的 K
+            // 线离开窗口后，链条将不得不重新计算该 K 线的数值，并在每根 K 线上重新生成。
             BarSeries moving = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
             moving.setMaximumBarCount(2);
             BarSeries unbounded = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
@@ -381,7 +376,7 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         assertTrue(new EMAIndicator(new ClosePriceIndicator(series), 3).getValue(0).isNaN());
         assertTrue(ema.getValue(0).isNaN());
 
-        // The empty-series read must not leave a value that later appends reuse.
+        // 空系列读取操作不得留下后续会再次使用的数值。
         EMAIndicator reference = new EMAIndicator(new ClosePriceIndicator(unbounded), 1);
         for (int i = 0; i < 4; i++) {
             series.barBuilder().closePrice(10 + i).add();
@@ -394,9 +389,8 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
 
     @Test
     public void removedIndexReadServesRetainedFirstAvailableValue() {
-        // A removed index maps to the first available bar. Once the chain has
-        // continued past warm-up, that bar holds a retained full-history value, and
-        // both requests must agree instead of the removed read re-seeding.
+        // 一个已移除的索引映射到了第一个可用的 K 线。一旦链条在预热期之后继续运行，该 K
+        // 线将保留完整的历史数据，并且两个请求必须达成一致，而不是采用已移除的读取重新播种方式。
         BarSeries moving = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         moving.setMaximumBarCount(3);
         EMAIndicator ema = new EMAIndicator(new ClosePriceIndicator(moving), 2);
@@ -421,10 +415,8 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         TraceTestLogger capture = new TraceTestLogger();
         capture.open();
         try {
-            // The window (3 bars) is shorter than the warm-up (5 bars). Warm-up is
-            // counted from where the chain was seeded, so the continued chain still
-            // turns stable at index 5 like an unbounded series; a read of a pruned
-            // index must not re-seed the live chain.
+            // 窗口（3 根 K 线）比预热期（5 根 K 线）短。预热期是从链种子位置开始计算的，因此连续的链仍然……
+            // 在索引 5 处稳定，就像一个无界序列一样；对修剪后的索引的读取不应重新生成活跃链。
             BarSeries moving = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
             moving.setMaximumBarCount(3);
             BarSeries unbounded = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
@@ -570,13 +562,12 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
     @Test
     public void usingBarCount10UsingClosePrice() {
         Indicator<Num> indicator = getIndicator(new ClosePriceIndicator(data), 10);
-        // Index 9 is in unstable period (barCount=10, so indices 0-9 are unstable)
+        // 指数 9 处于不稳定期（barCount=10，因此指数 0-9 均不稳定）
         assertThat(Double.isNaN(indicator.getValue(9).doubleValue())).isTrue();
-        // Index 10 is first valid value after unstable period - initializes to current
-        // value
-        assertNumEquals(61.33, indicator.getValue(10)); // First value after unstable period = current value
-        // Index 11 is first calculated EMA value (from index 10)
-        // With barCount=10, multiplier = 2/(10+1) = 2/11 ≈ 0.1818
+        // 索引 10 是不稳定期后的第一个有效值——初始值设为当前值
+        assertNumEquals(61.33, indicator.getValue(10)); // 不稳定期后的第一个数值 = 当前数值
+        // 索引 11 是第一个计算得到的 EMA 值（来自索引 10）。
+        // 当 barCount=10 时，乘数=2/(10+1)=2/11≈0.1818
         // EMA(11) = 61.33 + (61.51 - 61.33) * 0.1818 ≈ 61.33 + 0.18 * 0.1818 ≈ 61.33 +
         // 0.0327 ≈ 61.3627
         Num value11 = indicator.getValue(11);
@@ -591,8 +582,7 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
             bigSeries.barBuilder().closePrice(i).add();
         }
         Indicator<Num> indicator = getIndicator(new ClosePriceIndicator(bigSeries), 10);
-        // if a StackOverflowError is thrown here, then the RecursiveCachedIndicator
-        // does not work as intended.
+        // 如果在这里使用了 StackOverflowError，那么 RecursiveCachedIndicator 就无法按预期正常工作。
         assertNumEquals(9994.5, indicator.getValue(9999));
     }
 
@@ -603,23 +593,18 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         Indicator<Num> indicator;
 
         indicator = getIndicator(closePrice, 1);
-        // With barCount=1, unstable period is 1, so index 0 returns NaN
-        // Values after unstable period will differ initially but should converge. Only
-        // check end value.
+        // 当 barCount=1 时，不稳定期为 1，因此索引 0 返回的是 NaN
+        // 的值。不稳定期之后的数值最初会有所不同，但最终应该会趋于一致。只需检查最终值即可。
         assertEquals(329.0, indicator.getValue(indicator.getBarSeries().getEndIndex()).doubleValue(),
                 TestUtils.GENERAL_OFFSET);
 
         indicator = getIndicator(closePrice, 3);
-        // With barCount=3, unstable period is 3, so indices 0-2 return NaN
-        // Values after unstable period will differ initially but should converge. Only
-        // check end value.
+        // 当 barCount=3 时，不稳定期为 3，因此索引 0-2 在不稳定期后的返回值最初会有所不同，但最终应趋于一致。只需检查结束值即可。
         assertEquals(327.7748, indicator.getValue(indicator.getBarSeries().getEndIndex()).doubleValue(),
                 TestUtils.GENERAL_OFFSET);
 
         indicator = getIndicator(closePrice, 13);
-        // With barCount=13, unstable period is 13, so indices 0-12 return NaN
-        // Values after unstable period will differ initially but should converge. Only
-        // check end value.
+        // 当 barCount=13 时，不稳定期为 13，因此索引 0-12 在不稳定期后的返回值最初会有所不同，但最终应趋于一致。只需检查结束值即可。
         assertEquals(327.4076, indicator.getValue(indicator.getBarSeries().getEndIndex()).doubleValue(),
                 TestUtils.GENERAL_OFFSET);
     }
@@ -632,11 +617,11 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         MockIndicator mockIndicator = new MockIndicator(series, values);
         EMAIndicator ema = new EMAIndicator(mockIndicator, 3);
 
-        // Index 0, 1, 2 are in unstable period (barCount=3)
+        // 索引 0、1、2 处于不稳定期（barCount=3）
         assertThat(Double.isNaN(ema.getValue(0).doubleValue())).isTrue();
         assertThat(Double.isNaN(ema.getValue(1).doubleValue())).isTrue();
         assertThat(Double.isNaN(ema.getValue(2).doubleValue())).isTrue();
-        // Index 3: current value is NaN, should return NaN
+        // 索引 3：当前值为 NaN，应返回 NaN
         assertThat(Double.isNaN(ema.getValue(3).doubleValue())).isTrue();
     }
 
@@ -648,15 +633,15 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         MockIndicator mockIndicator = new MockIndicator(series, values);
         EMAIndicator ema = new EMAIndicator(mockIndicator, 3);
 
-        // Index 0, 1, 2 are in unstable period (barCount=3)
+        // 索引 0、1、2 处于不稳定期（barCount=3）
         assertThat(Double.isNaN(ema.getValue(0).doubleValue())).isTrue();
         assertThat(Double.isNaN(ema.getValue(1).doubleValue())).isTrue();
         assertThat(Double.isNaN(ema.getValue(2).doubleValue())).isTrue();
 
-        // Index 3: current value is NaN, should return NaN
+        // 索引 3：当前值为 NaN，应返回 NaN
         assertThat(Double.isNaN(ema.getValue(3).doubleValue())).isTrue();
 
-        // Index 4 should recover - reset to current value (14.0) when previous is NaN
+        // 索引 4 应该恢复——当前一个值为 NaN 时，重置为当前值（14.0）
         Num value4 = ema.getValue(4);
         assertThat(value4).isEqualByComparingTo(numFactory.numOf(14.0));
     }
@@ -668,12 +653,11 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         MockIndicator mockIndicator = new MockIndicator(series, values);
         EMAIndicator ema = new EMAIndicator(mockIndicator, 3);
 
-        // Index 0, 1, 2 are in unstable period (barCount=3)
+        // 索引 0、1、2 处于不稳定期（barCount=3）
         assertThat(Double.isNaN(ema.getValue(0).doubleValue())).isTrue();
         assertThat(Double.isNaN(ema.getValue(1).doubleValue())).isTrue();
         assertThat(Double.isNaN(ema.getValue(2).doubleValue())).isTrue();
-        // Index 3: first valid value after unstable period, but previous was NaN, so
-        // should return current value
+        // 索引 3：在不稳定期之后的第一个有效值，但之前的值为 NaN，因此应返回当前值。
         Num value3 = ema.getValue(3);
         assertThat(value3).isEqualByComparingTo(numFactory.numOf(13.0));
     }
@@ -688,11 +672,11 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
 
         int beginIndex = series.getBeginIndex();
         int unstableBars = ema.getCountOfUnstableBars();
-        // During unstable period, should return NaN
+        // 在不稳定时期，应返回 NaN
         for (int i = beginIndex; i < beginIndex + unstableBars; i++) {
             assertThat(Double.isNaN(ema.getValue(i).doubleValue())).isTrue();
         }
-        // After unstable period, should return valid values
+        // 在不稳定期过后，应返回有效值
         Num valueAfterUnstable = ema.getValue(beginIndex + unstableBars);
         assertThat(Double.isNaN(valueAfterUnstable.doubleValue())).isFalse();
     }
@@ -704,11 +688,11 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         MockIndicator mockIndicator = new MockIndicator(series, values);
         EMAIndicator ema = new EMAIndicator(mockIndicator, 3);
 
-        // Index 0, 1, 2 are in unstable period (barCount=3)
+        // 索引 0、1、2 处于不稳定期（barCount=3）
         assertThat(Double.isNaN(ema.getValue(0).doubleValue())).isTrue();
         assertThat(Double.isNaN(ema.getValue(1).doubleValue())).isTrue();
         assertThat(Double.isNaN(ema.getValue(2).doubleValue())).isTrue();
-        // Index 3: current value is NaN, should return NaN
+        // 索引 3：当前值为 NaN，应返回 NaN
         assertThat(Double.isNaN(ema.getValue(3).doubleValue())).isTrue();
     }
 
@@ -722,23 +706,23 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         MockIndicator mockIndicator = new MockIndicator(series, values);
         EMAIndicator ema = new EMAIndicator(mockIndicator, 3);
 
-        // Index 0, 1, 2 are in unstable period (barCount=3)
+        // 索引 0、1、2 处于不稳定期（barCount=3）
         assertThat(Double.isNaN(ema.getValue(0).doubleValue())).isTrue();
         assertThat(Double.isNaN(ema.getValue(1).doubleValue())).isTrue();
         assertThat(Double.isNaN(ema.getValue(2).doubleValue())).isTrue();
 
-        // Index 3: current value is NaN, should return NaN
+        // 索引 3：当前值为 NaN，应返回 NaN
         assertThat(Double.isNaN(ema.getValue(3).doubleValue())).isTrue();
 
-        // Index 4 should recover (reset to current value 14.0)
+        // 索引 4 应该恢复（重置为当前值 14.0）。
         Num value4 = ema.getValue(4);
         assertThat(value4).isEqualByComparingTo(numFactory.numOf(14.0));
 
-        // Index 5 should continue normal EMA calculation (not contaminated)
+        // 索引 5 应继续正常的 EMA 计算（未受污染）
         Num value5 = ema.getValue(5);
         assertThat(value5).isNotNull();
         assertThat(Double.isNaN(value5.doubleValue())).isFalse();
-        // Should be a valid EMA calculation from 14.0
+        // 应该是从 14.0 开始的有效 EMA 计算
         assertThat(value5.doubleValue()).isGreaterThan(14.0);
     }
 
@@ -749,22 +733,21 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         RSIIndicator rsi = new RSIIndicator(closePrice, 3);
         EMAIndicator emaOnRsi = new EMAIndicator(rsi, 2);
 
-        // EMA unstable period is shorter than RSI, so NaN should propagate through the
-        // RSI unstable window
+        // EMA 不稳定期比 RSI 短，因此 NaN 应该能够延续到 RSI 不稳定窗口期间。
         assertThat(Num.isNaNOrNull(emaOnRsi.getValue(0))).isTrue();
         assertThat(Num.isNaNOrNull(emaOnRsi.getValue(1))).isTrue();
         assertThat(Num.isNaNOrNull(emaOnRsi.getValue(2))).isTrue();
 
         Num firstRsiValue = rsi.getValue(3);
         assertThat(firstRsiValue).isEqualByComparingTo(numFactory.hundred());
-        // Recovery: EMA resets to the first stable RSI value instead of remaining NaN
+        // 恢复：EMA 重新设定为第一个稳定的 RSI 值，而不是保持为 NaN
         assertThat(emaOnRsi.getValue(3)).isEqualByComparingTo(firstRsiValue);
 
-        // Independently computed reference values: Wilder RSI(3) on the closes
-        // [1,2,3,4,3,4,5] gives RSI(4) = 100 - 100/(1 + (2/3)/(1/3)) = 66.666..., so
-        // EMA(4) = 100 + (66.666... - 100) * 2/3 = 77.777...; RSI(5) equals 77.777...,
-        // so the recurrence leaves EMA(5) = EMA(4) = 77.777... (agreed by both Num
-        // factories within GENERAL_OFFSET).
+        // 独立计算的参考值：Wilder RSI(3)基于收盘价
+        // [1,2,3,4,3,4,5] 表示 RSI(4) = 100 - 100/(1 + (2/3)/(1/3)) = 66.666...，因此
+        // EMA(4) = 100 + (66.666... - 100) * 2/3 = 77.777...; RSI(5) 等于 77.777...，
+        // 因此，递归运算会导致 EMA(5) = EMA(4) = 77.777...（双方都同意）。
+        // GENERAL_OFFSET 内的工厂)。
         assertNumEquals(77.7778, emaOnRsi.getValue(4));
         assertNumEquals(77.7778, emaOnRsi.getValue(5));
     }
@@ -784,7 +767,7 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         assertThat(reconstructed).isInstanceOf(EMAIndicator.class);
         assertThat(reconstructed.toDescriptor()).isEqualTo(original.toDescriptor());
 
-        // Compare values after unstable period
+        // 在不稳定时期后比较数值
         int unstableBars = original.getCountOfUnstableBars();
         for (int i = series.getBeginIndex() + unstableBars; i <= series.getEndIndex(); i++) {
             Num expected = original.getValue(i);
@@ -803,8 +786,7 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         BarSeries source = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(1, 2, 3, 4, 5).build();
         java.util.concurrent.atomic.AtomicInteger reads = new java.util.concurrent.atomic.AtomicInteger();
         AtomicBoolean churn = new AtomicBoolean(true);
-        // Simulates a writer that prunes between every pair of reads: the begin
-        // index alternates, so no computation ever sees a stable head.
+        // 模拟一个在每对读取之间执行剪枝操作的写入器：开始索引会交替变化，因此没有任何计算过程中会看到稳定的头部数据。
         BarSeries churning = (BarSeries) java.lang.reflect.Proxy.newProxyInstance(BarSeries.class.getClassLoader(),
                 new Class<?>[] { BarSeries.class }, (proxy, method, arguments) -> {
                     if (churn.get() && method.getName().equals("getBeginIndex")) {
@@ -834,7 +816,7 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         var ema = new EMAIndicator(new ClosePriceIndicator(series), 3);
 
         assertNumEquals(9, ema.getValue(3));
-        // -9 - 9 = -18 needs two significant digits
+        // -9 - 9 = -18，需要两个有效数字
         assertSame(NaN, ema.getValue(4));
         assertNumEquals(9, ema.getValue(5));
     }
@@ -847,7 +829,7 @@ public class EMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
         var ema = new EMAIndicator(new ClosePriceIndicator(series), 3);
 
         assertNumEquals(1e308, ema.getValue(3));
-        // -1e308 - 1e308 overflows to negative infinity
+        // -1e308 - 1e308 溢出到负无穷
         assertSame(NaN, ema.getValue(4));
         assertNumEquals(9, ema.getValue(5));
     }

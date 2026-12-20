@@ -11,8 +11,7 @@ import org.ta4j.core.indicators.numeric.NumericIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Moving average convergence divergence (MACDIndicator) indicator (also called
- * "MACD Absolute Price Oscillator (APO)").
+ * 指数平滑异同移动平均线（MACDIndicator）指标，也称 MACD 绝对价格振荡器（APO）。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:moving_average_convergence_divergence_macd">
@@ -27,25 +26,25 @@ public class MACDIndicator extends CachedIndicator<Num> {
     private final int longBarCount;
 
     /**
-     * Constructor with:
+     * 使用以下默认参数构造指标：
      *
      * <ul>
      * <li>{@code shortBarCount} = 12
      * <li>{@code longBarCount} = 26
      * </ul>
      *
-     * @param indicator the {@link Indicator}
+     * @param indicator 输入指标 {@link Indicator}
      */
     public MACDIndicator(Indicator<Num> indicator) {
         this(validatedConfig(indicator, 12, 26));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator     the {@link Indicator}
-     * @param shortBarCount the short time frame (normally 12)
-     * @param longBarCount  the long time frame (normally 26)
+     * @param indicator     输入指标 {@link Indicator}
+     * @param shortBarCount 短期计算周期（通常为 12）
+     * @param longBarCount  长期计算周期（通常为 26）
      */
     public MACDIndicator(Indicator<Num> indicator, int shortBarCount, int longBarCount) {
         this(validatedConfig(indicator, shortBarCount, longBarCount));
@@ -71,30 +70,30 @@ public class MACDIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the Short term EMA indicator
+     * @return 短期 EMA 指标
      */
     public EMAIndicator getShortTermEma() {
         return new EMAIndicator(indicator, shortBarCount);
     }
 
     /**
-     * @return the Long term EMA indicator
+     * @return 长期 EMA 指标
      */
     public EMAIndicator getLongTermEma() {
         return new EMAIndicator(indicator, longBarCount);
     }
 
     /**
-     * @param barCount of signal line
-     * @return signal line for this MACD indicator
+     * @param barCount 信号线周期
+     * @return 当前 MACD 指标的信号线
      */
     public EMAIndicator getSignalLine(int barCount) {
         return new EMAIndicator(this, barCount);
     }
 
     /**
-     * @param barCount of signal line
-     * @return histogram of this MACD indicator
+     * @param barCount 信号线周期
+     * @return 当前 MACD 指标的柱状图
      */
     public NumericIndicator getHistogram(int barCount) {
         return NumericIndicator.of(this).minus(getSignalLine(barCount));

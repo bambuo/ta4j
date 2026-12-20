@@ -13,19 +13,16 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * LPPLS critical-time proximity in {@code [0, 1]}:
- * {@code 1 - clip(median((tc - t2) / dt), 0, 1)} over the windows whose fit
- * qualifies for the requested bubble direction.
+ * LPPLS 在 {@code [0, 1]} 中的临界时间邻近性：
+ * 在那些适合请求的气泡方向的窗口上，{@code 1 - clip(median((tc - t2) / dt), 0, 1)} 的值会超过其他值。
  *
  * <p>
- * Values near {@code 1} mean the qualified fits place the singularity at or
- * just after the current bar. {@code tc} is poorly identified, so use this only
- * as a proximity feature, never as a date. Bars with no qualified fit, warm-up
- * bars and invalid price windows return {@link org.ta4j.core.num.NaN#NaN}.
+ * 位于 {@code 1} 附近的值表示符合条件的拟合结果将奇点定位在当前 K 线或之后的位置。{@code tc}
+ * 的识别效果不佳，因此仅将其作为近似特征使用，切勿将其作为日期。没有符合条件的拟合结果、预热 K 线以及无效价格窗口的 K 线将返回
+ * {@link org.ta4j.core.num.NaN#NaN}。
  *
  * <p>
- * Build the {@link LPPLSConfidenceScanIndicator} once and pass it to every view
- * so each bar is calibrated only once.
+ * 构建 {@link LPPLSConfidenceScanIndicator} 一次，并传递给每个视图，以确保每根 K 线只被校准一次。
  *
  * @since 0.30.2
  */
@@ -35,8 +32,8 @@ public final class LPPLSCriticalTimeProximityIndicator extends CachedIndicator<N
     private final LPPLSBubble bubble;
 
     /**
-     * @param scanIndicator shared multi-window scan
-     * @param bubble        bubble direction
+     * @param scanIndicator 共享的多窗口扫描
+     * @param bubble        泡沫趋势
      * @since 0.30.2
      */
     @SuppressFBWarnings(value = "EI_EXPOSE_REP2", justification = "The scan is shared on purpose so every view "
@@ -58,7 +55,7 @@ public final class LPPLSCriticalTimeProximityIndicator extends CachedIndicator<N
     }
 
     /**
-     * @return shared multi-window scan
+     * @return 共享的多窗口扫描
      * @since 0.30.2
      */
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "Returns the shared scan so callers can reuse "
@@ -68,7 +65,7 @@ public final class LPPLSCriticalTimeProximityIndicator extends CachedIndicator<N
     }
 
     /**
-     * @return bubble direction
+     * @return 泡沫趋势
      * @since 0.30.2
      */
     public LPPLSBubble getBubble() {
@@ -76,7 +73,7 @@ public final class LPPLSCriticalTimeProximityIndicator extends CachedIndicator<N
     }
 
     /**
-     * @return unstable bars of the scan
+     * @return 扫描中的不稳定 K 线
      * @since 0.30.2
      */
     @Override

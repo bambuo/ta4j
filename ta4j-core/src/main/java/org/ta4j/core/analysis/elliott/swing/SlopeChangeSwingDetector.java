@@ -18,15 +18,12 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Detects confirmed swing pivots from sustained changes in rolling regression
- * slope.
+ * 从滚动回归斜率的持续变化中，检测出已确认的波段枢轴点。
  *
  * <p>
- * Unlike reversal-distance ZigZag and fixed-window fractals, this detector is
- * designed for rounded turns. It compares adjacent least-squares slopes, waits
- * for the new direction to persist, then assigns the pivot to the most extreme
- * high or low in the transition interval. Detection is causal: evaluation at an
- * index never reads a later bar.
+ * 与反转距离 ZigZag
+ * 和固定窗口分形不同，该检测器适用于圆滑的转折。它比较相邻的最小二乘斜率，等待新的方向持续存在，然后将转折点标记在过渡区间中最极端的高点或低点。检测是因果性的：在某一索引处的评估不会读取之后的
+ * K 线。
  *
  * @since 0.22.9
  */
@@ -35,11 +32,10 @@ public final class SlopeChangeSwingDetector implements SwingDetector {
     private final SlopeChangeConfig config;
 
     /**
-     * Creates a slope-change detector with the minimum required scale parameter.
-     * The detector uses {@link SlopeChangeConfig#defaults(int)} for balanced
-     * persistence and magnitude filtering.
+     * 使用最小所需的刻度参数创建了一个斜率变化检测器。 检测器使用 {@link SlopeChangeConfig#defaults(int)}
+     * 进行平衡性持久性和幅度过滤。
      *
-     * @param window bars in each regression window
+     * @param window 每个回归窗口中的 K 线。
      * @since 0.22.9
      */
     public SlopeChangeSwingDetector(final int window) {
@@ -47,9 +43,9 @@ public final class SlopeChangeSwingDetector implements SwingDetector {
     }
 
     /**
-     * Creates a detector using the supplied configuration.
+     * 使用提供的配置创建一个检测器。
      *
-     * @param config detector configuration
+     * @param config 检测器配置
      * @since 0.22.9
      */
     public SlopeChangeSwingDetector(final SlopeChangeConfig config) {
@@ -113,7 +109,7 @@ public final class SlopeChangeSwingDetector implements SwingDetector {
     }
 
     /**
-     * @return detector configuration
+     * @return 检测器配置
      */
     public SlopeChangeConfig getConfig() {
         return config;

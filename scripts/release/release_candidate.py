@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Branch-first release invariants. No Maven or publication credentials required."""
+"""分支优先发布不变量。无需Maven或发布凭证。"""
 import argparse
 import hashlib
 import json
@@ -33,7 +33,7 @@ def digest(path):
 
 
 def identity():
-    """Bind candidate evidence to this repository, controller, run and exact B/R/S."""
+    """将候选版本的证据绑定到本仓库、控制器、本次运行及确切的 B/R/S 提交。"""
     names = ('BASE_SHA', 'RELEASE_SHA', 'SNAPSHOT_SHA', 'RELEASE_VERSION',
              'NEXT_VERSION', 'CANDIDATE_BRANCH', 'GITHUB_REPOSITORY',
              'GITHUB_WORKFLOW_REF', 'GITHUB_WORKFLOW_SHA', 'GITHUB_RUN_ID',
@@ -54,7 +54,7 @@ def refs():
 
 
 def create_refs(*refspecs, deletes=None):
-    """A successful no-op push is not a create-only claim, even with a lease."""
+    """即使有租赁协议，成功的无操作推送也不属于仅创建类型的声明。"""
     deletes = deletes or {}
     targets = {refspec.split(':', 1)[1] for refspec in refspecs}
     report = git('push', '--atomic', '--porcelain',
@@ -78,7 +78,7 @@ def pom_version(sha, path='pom.xml'):
 
 
 def candidate(data):
-    """Require the two-commit B → R → S chain and matching reactor versions."""
+    """要求 B → R → S 形成两次提交的链条，且 Maven 反应器中的版本一致。"""
     base, release, snapshot = (data[name] for name in ('BASE_SHA', 'RELEASE_SHA', 'SNAPSHOT_SHA'))
     require(git('rev-list', '--parents', '-n', '1', release).split() == [release, base], 'R must have only parent B')
     require(git('rev-list', '--parents', '-n', '1', snapshot).split() == [snapshot, release], 'S must have only parent R')
@@ -94,7 +94,7 @@ def clean():
 
 
 def pending_guard():
-    """Prevent another preparation until every previous automatic release is complete."""
+    """在之前的所有自动版本发布完成之前，不要进行其他准备工作。"""
     remote = refs()
     for ref, snapshot in remote.items():
         if not ref.startswith('refs/heads/release-pending/'):
@@ -110,7 +110,7 @@ FREEZE_PREFIX = 'refs/heads/release-freeze/'
 
 
 def freeze_assert():
-    """Require the owned freeze and master to retain their captured identities."""
+    """要求被冻结的实体和主体保留其捕获的身份信息。"""
     remote = refs()
     require(remote.get(os.environ['FREEZE_REF']) == os.environ['FREEZE_SHA'], 'Release freeze was removed or mutated')
     require(remote.get(f"refs/heads/{os.environ['DEFAULT_BRANCH']}") == os.environ['FROZEN_MASTER'],
@@ -118,8 +118,8 @@ def freeze_assert():
 
 
 def publication_identity():
-    """Resolve preliminary version/R without replacing the publisher ancestry checks."""
-    # Preliminary resolution only; publisher still enforces its full PR/ancestry checks.
+    """解决初步版本/R，无需更换出版商祖先检查。"""
+    # 仅初步决议；发布方仍会执行其全面的PR/谱系检查。
     event = json.loads(Path(os.environ.get('GITHUB_EVENT_PATH', '/dev/null')).read_text() or '{}')
     inputs = event.get('inputs', {})
     body = event.get('pull_request', {}).get('body') or ''
@@ -134,8 +134,8 @@ def publication_identity():
         require(re.fullmatch(r'[0-9a-fA-F]{7,40}', release), 'Invalid release SHA for freeze')
         if subprocess.run(['git', 'cat-file', '-e', f'{release}^{{commit}}'],
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
-            # Recovery may name an unreachable full SHA, just as the publisher can.
-            # Fetching it supplies identity only; approval/ancestry remain mandatory.
+            # 复苏可能永远无法达到完美的状态，就像出版商所期望的那样。
+            # 获取它只能提供身份信息；批准/祖先信息仍然是必需的。
             git('fetch', '--no-tags', 'origin', release)
         release = git('rev-parse', f'{release}^{{commit}}')
     else:
@@ -147,7 +147,7 @@ def publication_identity():
 
 
 def freeze_command(command):
-    """Acquire, transfer, recover or consume only the exact release freeze journal."""
+    """仅获取、转移、恢复或消耗与冻结日志中完全相同的版本。"""
     remote = refs()
     active = {ref: sha for ref, sha in remote.items() if ref.startswith(FREEZE_PREFIX)}
     default = f"refs/heads/{os.environ['DEFAULT_BRANCH']}"
@@ -196,7 +196,7 @@ def freeze_command(command):
     elif command == 'freeze-assert':
         freeze_assert()
     elif command == 'freeze-abort':
-        # Only a proven pre-promotion failure may unfreeze automatically.
+        # 只有经过验证的预推广失败才可能导致自动解冻。
         require(os.environ.get('PROMOTION_RESULT') == 'skipped', 'Promotion attempted or unknown; retain freeze')
         require(remote.get(default) == os.environ['BASE_SHA'], 'Promotion outcome changed/uncertain; retain freeze')
         deletes = {}
@@ -223,7 +223,7 @@ def freeze_command(command):
 
 
 def manifest(version, path):
-    """Supplement the existing strict artifact inventory with hashes and Maven metadata."""
+    """为现有的严格工件清单补充哈希值和Maven元数据。"""
     entries = []
     ns = {'m': 'http://maven.apache.org/POM/4.0.0'}
     for module in ('.', 'ta4j-core', 'ta4j-examples'):
@@ -257,7 +257,7 @@ def manifest(version, path):
 
 
 def main():
-    """Dispatch a guarded release transition or write bound validation evidence."""
+    """发送受保护的发布转换或写入绑定验证证据。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['pending', 'stage', 'receipt', 'promote', 'manifest',
                                            'publication-status', 'publication-start', 'publication-complete',
@@ -282,7 +282,7 @@ def main():
             require(remote.get(ref) in (None, release), f'Publication checkpoint conflicts with R: {ref}')
         require(not remote.get(completed) or remote.get(started), 'Completed checkpoint has no start checkpoint')
         if args.command == 'publication-status':
-            # An incomplete attempt is ambiguous even if Central is eventually consistent.
+            # 即使 Central 最终保持一致，不完整的尝试仍然具有歧义。
             require(not remote.get(started) or remote.get(completed),
                     'Maven publication may have partially succeeded. Reconcile Central; refusing blind redeploy')
             output('skip_deploy', 'true' if remote.get(completed) else 'false')
@@ -335,8 +335,8 @@ def main():
             require(remote.get(branch) == data['SNAPSHOT_SHA'], 'Candidate branch moved after verification')
             require(remote.get(pending) == data['SNAPSHOT_SHA'], 'Pending candidate changed')
             require(remote.get(master) == data['BASE_SHA'], 'Master advanced after preparation; revalidation required')
-            # Deleting the consumed candidate makes its expected-S lease a real update.
-            # A no-op S:S push would NOT check that ref atomically with master.
+            # 删除已消耗的候选记录后，其预期S租约将得到实际更新。
+            # 一个无操作的S:S推送不会与master原子地检查该引用。
             git('push', '--atomic', f"--force-with-lease={master}:{data['BASE_SHA']}",
                 f"--force-with-lease={branch}:{data['SNAPSHOT_SHA']}", 'origin',
                 f"{data['SNAPSHOT_SHA']}:{master}", f':{branch}')

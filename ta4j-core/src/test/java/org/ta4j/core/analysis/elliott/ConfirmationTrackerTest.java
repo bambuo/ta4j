@@ -59,7 +59,7 @@ class ConfirmationTrackerTest {
         script.put(1, List.of());
         script.put(2, List.of(pivot(0, 10)));
         script.put(3, List.of(pivot(0, 10)));
-        // Trailing pivot at index 3 appears at 13 then is revised to 11.5.
+        // 在指数 3 处的追踪枢轴点在 13 处出现，随后被修正为 11.5。
         script.put(4, List.of(pivot(0, 10), pivot(3, 13)));
         script.put(5, List.of(pivot(0, 10), pivot(3, 11.5)));
         final BarSeries series = seriesWithBars(6);
@@ -79,9 +79,8 @@ class ConfirmationTrackerTest {
         final Map<Integer, List<SwingPivot>> script = new HashMap<>();
         script.put(0, List.of(low0));
         script.put(1, List.of(low0, high1));
-        // HIGH@1 is retractable, but LOW@0 is already frozen by its successor.
-        // A repriced predecessor must not become silently retractable after the
-        // trailing withdrawal.
+        // HIGH@1 是可恢复的，但 LOW@0 已经被其继任者冻结了。
+        // 在后续撤回之后，已重新定价的先决条件不得被悄无声息地撤销。
         script.put(2, List.of(new SwingPivot(0, DoubleNum.valueOf(11), SwingPivotType.LOW)));
 
         final IllegalStateException exception = assertThrows(IllegalStateException.class,
@@ -135,7 +134,7 @@ class ConfirmationTrackerTest {
         final Map<Integer, List<SwingPivot>> script = new HashMap<>();
         script.put(0, List.of());
         script.put(1, List.of(pivot(0, 10)));
-        // Detector withdraws its provisional trailing pivot entirely.
+        // 检测器完全撤回其临时跟踪枢轴点。
         script.put(2, List.of());
         for (int asOf = 3; asOf <= 4; asOf++) {
             script.put(asOf, List.of(pivot(1, 15)));
@@ -155,7 +154,7 @@ class ConfirmationTrackerTest {
         for (int asOf = 0; asOf <= 3; asOf++) {
             script.put(asOf, asOf < 3 ? List.of() : List.of(pivot(0, 10), pivot(3, 14)));
         }
-        // Non-trailing pivot 0 revised after a successor exists: contradiction.
+        // 非 trailing 枢轴点 0 在存在后续值后进行了修改：矛盾。
         script.put(4, List.of(pivot(0, 9.5), pivot(3, 14)));
         final BarSeries series = seriesWithBars(5);
 
@@ -170,8 +169,7 @@ class ConfirmationTrackerTest {
         repriced.put(0, List.of());
         repriced.put(1, List.of());
         repriced.put(2, List.of(pivot(1, 20)));
-        // One update reports pivot 1 twice with conflicting prices; the
-        // tracker must fail closed instead of admitting the first entry.
+        // 有一份更新报告称， pivot 1 出现了两次价格冲突的情况；因此，追踪工具应该关闭而不是继续接受第一个输入。
         repriced.put(3, List.of(pivot(1, 20), pivot(1, 22)));
 
         final ConfirmationTracker repricedTracker = new ConfirmationTracker(rawDetector(repriced));
@@ -190,8 +188,7 @@ class ConfirmationTrackerTest {
                 () -> retypedTracker.observeReplay(seriesWithBars(4)));
         assertThat(retypedFailure).hasMessageContaining("contradictory pivots at index 1");
 
-        // No partial history leaked past the rejected update: replaying only
-        // the bars before it keeps the cleanly confirmed pivot alone.
+        // 未被拒绝的更新不会泄露部分历史数据：仅重放之前的 K 线，就能保持已明确确认的转折点。
         final ConfirmationTracker.CausalReplay before = repricedTracker.observeReplay(seriesWithBars(4), 2);
         assertThat(before.history().pivots()).extracting(ConfirmedPivot::pivotIndex).containsExactly(1);
         assertThat(before.history().pivots().get(0).confirmationIndex()).isEqualTo(2);
@@ -211,7 +208,7 @@ class ConfirmationTrackerTest {
 
         assertThat(replay.history().pivots()).extracting(ConfirmedPivot::pivotIndex).containsExactly(1);
         assertThat(replay.history().pivots().get(0).confirmationIndex()).isEqualTo(2);
-        // Identical restatements cause no per-bar churn.
+        // 相同的表述不会导致每 K 线数据的变化。
         assertEquals(1, replay.versionAsOf().length);
     }
 
@@ -221,8 +218,7 @@ class ConfirmationTrackerTest {
         for (int asOf = 0; asOf <= 3; asOf++) {
             script.put(asOf, asOf < 3 ? List.of() : List.of(pivot(0, 10), pivot(3, 14)));
         }
-        // Interior pivot 0 vanishes entirely once pivot 3 exists: withdrawal,
-        // not contradiction. Strict causality must fail closed.
+        // 当存在枢轴点 3 时，内部枢轴点 0 会完全消失：撤回，而非矛盾。严格的因果关系必须无效。
         script.put(4, List.of(pivot(3, 14)));
         final BarSeries series = seriesWithBars(5);
 
@@ -238,11 +234,10 @@ class ConfirmationTrackerTest {
         final SwingPivot high2 = new SwingPivot(2, DoubleNum.valueOf(20), SwingPivotType.HIGH);
         final Map<Integer, List<SwingPivot>> script = new HashMap<>();
         script.put(0, List.of(low0));
-        // LOW@1 collapses LOW@0, then HIGH@2 freezes LOW@1 as the interior pivot.
+        // LOW@1 崩溃，LOW@0 随后崩溃，而 HIGH@2 则冻结了 LOW@1，作为内部枢轴点。
         script.put(1, List.of(low0, low1));
         script.put(2, List.of(low0, low1, high2));
-        // LOW@0 becomes newly dominant while both its former dominator and its
-        // successor remain reported. Re-admission must not rewrite LOW@1.
+        // 当它的前任主导者和继任者都仍然被报告时，LOW@0 将重新成为主导。重新接纳操作不得修改 LOW@1 的值。
         script.put(3, List.of(new SwingPivot(0, DoubleNum.valueOf(8), SwingPivotType.LOW), low1, high2));
 
         final IllegalStateException exception = assertThrows(IllegalStateException.class,
@@ -266,10 +261,9 @@ class ConfirmationTrackerTest {
         final ConfirmationTracker.CausalReplay replay = new ConfirmationTracker(scripted(script))
                 .observeReplay(seriesWithBars(7));
 
-        // asOf=5 collapses the dominated HIGH at index 3 into the more extreme
-        // HIGH at index 5. The detector keeps reporting it cumulatively; the
-        // collapsed pivot must never re-enter the tracked order (which would
-        // append an older index behind a newer one and break PivotHistory).
+        // asOf=5 将受支配的高点在索引 3 处合并到更极端的位置
+        // 索引 5 处为“HIGH”。检测器持续报告这一状态；折叠后的枢轴绝不能重新进入被跟踪的序列中（否则会在一个较旧的索引后面添加一个新的索引，从而破坏
+        // PivotHistory）。
         assertThat(replay.at(4)).extracting(ConfirmedPivot::pivotIndex).containsExactly(1, 3);
         assertThat(replay.at(5)).extracting(ConfirmedPivot::pivotIndex).containsExactly(1, 5);
         assertThat(replay.at(6)).extracting(ConfirmedPivot::pivotIndex).containsExactly(1, 5);
@@ -286,8 +280,8 @@ class ConfirmationTrackerTest {
         script.put(3, List.of(low1, high3));
         script.put(5, List.of(low1, high3, high5));
         script.put(6, List.of(low1, high3, high5));
-        // Winner 5 withdrawn while its dominated pivot 3 keeps being reported:
-        // the history must reconsider 3 instead of staying empty forever.
+        // 赢家 5 号在主导的枢轴点 3 持续被报告期间撤出：
+        // 历史记录必须重新考虑 3 这个数字，而不是永远保持空白。
         script.put(7, List.of(low1, high3));
 
         final ConfirmationTracker.CausalReplay replay = new ConfirmationTracker(scripted(script))
@@ -305,13 +299,11 @@ class ConfirmationTrackerTest {
         final Map<Integer, List<SwingPivot>> script = new HashMap<>();
         script.put(0, List.of());
         script.put(1, List.of());
-        // Consecutive same-type highs collapse to the more extreme later one.
+        // 连续同类型高点逐渐下降至更极端的高点。
         script.put(2, List.of(high0, high2));
         script.put(3, List.of(high0, high2));
-        // A late report inserts the missing LOW between the two highs: they
-        // are no longer an uninterrupted same-type run, so snapshot
-        // normalization would keep both and the suppressed HIGH@0 must be
-        // restored ahead of LOW@1 instead of staying invisible forever.
+        // 最后的报告中插入了缺失的 LOW，将其插入两个高电平之间：它们不再是一个连续的高电平段，因此快照标准化会保留这两个电平，而被抑制的 HIGH@0 必须在
+        // LOW@1 之前恢复，而不是永远消失。
         script.put(4, List.of(high0, low1, high2));
 
         final ConfirmationTracker.CausalReplay replay = new ConfirmationTracker(scripted(script))
@@ -324,10 +316,8 @@ class ConfirmationTrackerTest {
 
     @Test
     void revisedDominatorHandsDominanceBackToCollapsedPivot() {
-        // HIGH@1=10 collapses behind HIGH@3=12; the detector then revises the
-        // still-trailing pivot 3 down to 9 while continuing to report pivot 1.
-        // Suppression must be judged against today's prices: pivot 1 is the
-        // more extreme high again and re-enters the history.
+        // HIGH@1=10 在 HIGH@3=12 之后被折叠；然后，检测器将仍然保留的枢轴 3 降低至 9，同时继续报告枢轴 1 的状态。
+        // 压制措施必须根据当前价格进行判断：枢轴点 1 再次达到极端高点，并重新进入历史记录。
         final Map<Integer, List<SwingPivot>> script = new HashMap<>();
         script.put(0, List.of());
         script.put(1, List.of(new SwingPivot(1, DoubleNum.valueOf(10), SwingPivotType.HIGH)));
@@ -353,8 +343,8 @@ class ConfirmationTrackerTest {
         script.put(1, List.of(low1));
         script.put(3, List.of(low1, high3));
         script.put(5, List.of(low1, high3, low5));
-        // Withdrawing both trailing pivots in one update rewrites history
-        // frozen by pivot 5's confirmation; only pivot 5 itself is retractable.
+        // 在一次更新中撤出两个 trailing pivots，会改写历史记录
+        // 被枢轴点 5 确认冻结；只有枢轴点 5 本身是可以回缩的。
         script.put(6, List.of(low1));
 
         final ConfirmationTracker tracker = new ConfirmationTracker(scripted(script));
@@ -374,8 +364,7 @@ class ConfirmationTrackerTest {
         script.put(0, List.of(low0));
         script.put(1, List.of(low0, high1));
         script.put(2, List.of(low0, high1, low2));
-        // LOW@2 was the retractable tail; replacing it with HIGH@3 would
-        // otherwise normalize away the frozen HIGH@1 predecessor.
+        // LOW@2 是可伸缩的尾部；用 HIGH@3 替换它后，原本冻结的 HIGH@1 前驱状态就会恢复正常。
         script.put(3, List.of(low0, high1, high3));
 
         final IllegalStateException exception = assertThrows(IllegalStateException.class,
@@ -393,13 +382,9 @@ class ConfirmationTrackerTest {
         for (int asOf = 3; asOf <= 4; asOf++) {
             script.put(asOf, List.of(pivot(0, 10), pivot(3, 20)));
         }
-        // Two consecutive same-type highs appear at once: snapshot
-        // normalization keeps only the more extreme high, so the dominated
-        // pivot at index 3 is never visible in any emitted version.
+        // 连续出现两个相同类型的峰值时，快照标准化只会保留更极端的峰值，因此位于索引 3 处的主导枢轴在任何输出版本中都不会被显示出来。
         script.put(5, List.of(pivot(0, 10), pivot(3, 20), pivot(5, 25)));
-        // The detector withdraws the dominated interior high while keeping its
-        // normalized winner: every emitted view stays [L0, H25] and no frozen
-        // history violation may fire.
+        // 检测器在保持其归一化获胜者的同时，撤回被支配的内部高点：每个发出的视图都保持在[L0, H25]范围内，且不会触发任何冻结历史违规。
         script.put(6, List.of(pivot(0, 10), pivot(5, 25)));
         final BarSeries series = seriesWithBars(7);
 
@@ -417,8 +402,7 @@ class ConfirmationTrackerTest {
         for (int asOf = 0; asOf <= 4; asOf++) {
             script.put(asOf, asOf < 3 ? List.of() : List.of(pivot(1, 20), pivot(2, 12)));
         }
-        // Trailing revision at asOf=4 moves pivot 2's price; earlier views
-        // must keep showing the pre-revision state.
+        // 在 asOf=4 的后续修订中，枢轴点 2 的价格会发生变化；之前的视图仍必须显示修订前的状态。
         script.put(4, List.of(pivot(1, 20), pivot(2, 13)));
         final BarSeries series = seriesWithBars(5);
 
@@ -426,7 +410,7 @@ class ConfirmationTrackerTest {
 
         assertThat(replay.at(2)).isEmpty();
         assertThat(replay.at(3).stream().map(ConfirmedPivot::pivotIndex).toList()).containsExactly(1, 2);
-        // The final history reflects the last reconciled state (revised price).
+        // 最终的历史记录反映了最后一次对账后的状态（修正后的价格）。
         assertThat(replay.history().pivots().get(1).price().doubleValue()).isEqualTo(13.0d);
         assertThat(replay.versionAsOf()).isSortedAccordingTo(Integer::compareTo);
     }
@@ -462,8 +446,7 @@ class ConfirmationTrackerTest {
                 assertThat(pivot.type()).isNotEqualTo(history.pivots().get(i - 1).type());
             }
         }
-        // No state appears before confirmation: one bar before the newest
-        // pivot's confirmation, that pivot is still absent from the view.
+        // 在确认之前没有状态显示：在最新的转折点确认之前有一根 K 线，但那个转折点在视图中仍然不存在。
         final ConfirmedPivot newest = history.pivots().get(history.pivots().size() - 1);
         if (newest.pivotIndex() < newest.confirmationIndex()) {
             assertThat(history.asOf(newest.confirmationIndex() - 1)
@@ -477,8 +460,7 @@ class ConfirmationTrackerTest {
     }
 
     /**
-     * Detector whose {@code detect} replays a fixed per-bar pivot list verbatim,
-     * including updates that repeat an index -- no normalization in between.
+     * 检测器，其 {@code detect} 部分逐条重复固定的每 K 线枢轴列表，包括重复某个索引的更新内容——在两者之间没有归一化处理。
      */
     private static SwingDetector rawDetector(final Map<Integer, List<SwingPivot>> script) {
         return (series, index, degree) -> new SwingDetectorResult(script.get(index), List.of());
@@ -490,9 +472,7 @@ class ConfirmationTrackerTest {
     }
 
     /**
-     * Builds bars whose high/low straddle the close so fractal detection sees the
-     * zigzag on both price channels (close-only mocks give every bar an identical
-     * zero low).
+     * 构建那些高低点都位于收盘价附近的 K 线，因此分形检测能够在两个价格通道中都发现锯齿形走势（仅收盘价数据的模拟器会为每根 K 线赋予相同的零起点）。
      */
     private static BarSeries ohlcSeriesAround(final double[] closes) {
         final BarSeries series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance()).build();
@@ -557,8 +537,7 @@ class ConfirmationTrackerTest {
         final Map<Integer, List<SwingPivot>> script = new HashMap<>();
         script.put(0, List.of());
         script.put(1, List.of(high1));
-        // Cumulative detector keeps reporting both equal highs; normalization
-        // retains the later one, which now also dominates the older equal one.
+        // 累积检测器持续显示两个相等的高值；归一化处理后，较晚的那个高值仍然被保留，现在它也开始主导较早的相等值。
         for (int bar = 3; bar <= 6; bar++) {
             script.put(bar, List.of(high1, high3));
         }
@@ -568,9 +547,9 @@ class ConfirmationTrackerTest {
 
         assertThat(replay.at(3)).extracting(ConfirmedPivot::pivotIndex).containsExactly(3);
         assertThat(replay.at(6)).extracting(ConfirmedPivot::pivotIndex).containsExactly(3);
-        // Exactly two changes (confirmation at 1, collapse at 3); no per-bar churn.
+        // 恰好有两个变化（在 1 处确认，在 3 处合并）；无每根 K 线的变动。
         assertEquals(2, replay.versionAsOf().length);
-        // Accessor returns a copy; mutating it cannot corrupt later lookups.
+        // 访问器返回一个副本；修改它后，后续的查找操作不会受到影响。
         replay.versionAsOf()[0] = Integer.MAX_VALUE;
         assertThat(replay.at(6)).extracting(ConfirmedPivot::pivotIndex).containsExactly(3);
     }

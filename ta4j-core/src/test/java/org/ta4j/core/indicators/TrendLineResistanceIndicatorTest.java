@@ -373,9 +373,9 @@ public class TrendLineResistanceIndicatorTest extends AbstractIndicatorTest<Indi
         final var series = builder.build();
 
         addBar(series, "2025-01-01T00:00:00Z", 18d); // 0
-        addBar(series, "2025-01-02T00:00:00Z", 20d); // 1 swing
+        addBar(series, "2025-01-02T00:00:00Z", 20d); // 1 波段。
         addBar(series, "2025-01-03T00:00:00Z", 19d); // 2
-        addBar(series, "2025-01-04T00:00:00Z", 21d); // 3 swing
+        addBar(series, "2025-01-04T00:00:00Z", 21d); // 3 波段。
         addBar(series, "2025-01-05T00:00:00Z", 19d); // 4
 
         final var highIndicator = new HighPriceIndicator(series);
@@ -396,7 +396,7 @@ public class TrendLineResistanceIndicatorTest extends AbstractIndicatorTest<Indi
         assertThat(initialSegment.secondIndex).isEqualTo(3);
         assertThat(initialValue).isEqualByComparingTo(expectedInitial);
 
-        addBar(series, "2025-01-06T00:00:00Z", 22d); // 5 new swing
+        addBar(series, "2025-01-06T00:00:00Z", 22d); // 5 新波动
         swingIndicator.addSwing(5);
 
         final int updatedEnd = series.getEndIndex();
@@ -427,7 +427,7 @@ public class TrendLineResistanceIndicatorTest extends AbstractIndicatorTest<Indi
             live.barBuilder().openPrice(high).closePrice(high).highPrice(high).lowPrice(Math.max(0d, high - 2d)).add();
             final int end = live.getEndIndex();
             liveValues.add(causalLive.getValue(end));
-            // At the last bar both modes fit the same window.
+            // 在最后一根 K 线中，两种模式都适用于相同的窗口
             assertSameValue(end, liveValues.get(end), endAnchoredLive.getValue(end));
         }
 
@@ -457,13 +457,12 @@ public class TrendLineResistanceIndicatorTest extends AbstractIndicatorTest<Indi
         series.setMaximumBarCount(10);
         final TrendLineResistanceIndicator cached = TrendLineResistanceIndicator
                 .causal(new RecentFractalSwingHighIndicator(new HighPriceIndicator(series), 1, 1, 0), 8);
-        // Index 0 confirms the swing high at 1, so swings 1 and 3 give a line at 8.
+        // 索引 0 确认了 1 点的 Swing High，因此 1 点和 3 点的波动在 8 点处形成一条趋势线。
         assertThat(cached.getValue(8).isNaN()).isFalse();
 
         series.barBuilder().openPrice(1).closePrice(1).highPrice(1).lowPrice(0).add();
 
-        // Without index 0 the swing high at 1 is unconfirmed. Every retained value
-        // must equal a fresh indicator's, whether or not it was read before.
+        // 如果没有索引 0，那么位于 1 的波段高点就是未经确认的。每个保留的值必须等于一个新的指标的值，无论该指标之前是否被读取过。
         assertThat(series.getBeginIndex()).isEqualTo(1);
         final TrendLineResistanceIndicator fresh = TrendLineResistanceIndicator
                 .causal(new RecentFractalSwingHighIndicator(new HighPriceIndicator(series), 1, 1, 0), 8);
@@ -471,7 +470,7 @@ public class TrendLineResistanceIndicatorTest extends AbstractIndicatorTest<Indi
             assertSameValue(i, cached.getValue(i), fresh.getValue(i));
         }
         assertThat(cached.getValue(8).isNaN()).isTrue();
-        // The causal window counts as unstable: 2 swing bars plus 7 more.
+        // 因果窗口被判定为不稳定：2 个波段加上另外 7 个。
         assertThat(cached.getCountOfUnstableBars()).isEqualTo(9);
     }
 

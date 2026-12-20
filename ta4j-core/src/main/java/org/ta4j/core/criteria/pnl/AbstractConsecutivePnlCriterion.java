@@ -10,35 +10,31 @@ import org.ta4j.core.criteria.AbstractAnalysisCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Base class for consecutive PnL criteria.
+ * 连续 PnL 分析指标的基类。
  * <p>
- * It computes the best cumulative streak over a {@link TradingRecord}:
- * subclasses define what counts as a contributing position (via
- * {@link #accepts(Num)}) and how to choose the preferred streak value (via
- * {@link #preferForStreak(Num, Num)}).
+ * 它计算 {@link TradingRecord} 时间范围内的最佳累计收益： 子类定义了何为贡献性持仓（通过
+ * {@link #accepts(Num)}），以及如何选择首选持续期值（通过 {@link #preferForStreak(Num, Num)}）。
  *
  * @since 0.19
  */
 public abstract class AbstractConsecutivePnlCriterion extends AbstractAnalysisCriterion {
 
     /**
-     * Positive for profit-streaks, negative for loss-streaks.
+     * 盈利趋势为阳性，亏损趋势为阴性。
      */
     protected abstract boolean accepts(Num profit);
 
     /**
-     * For profit-streaks choose greater, for loss-streaks choose smaller (more
-     * severe).
+     * 盈利趋势选择较大的，亏损趋势选择较小的（更严重的）。
      */
     protected abstract boolean preferForStreak(Num candidate, Num best);
 
     /**
-     * Returns the profit or loss of the position.
+     * 返回该持仓的盈利或亏损。
      *
-     * @param series   the bar series used for number creation
-     * @param position the evaluated position
-     * @return the profit or loss of the position, or zero when it is not a profit
-     *         or a loss
+     * @param series   用于数字生成的 K 线序列
+     * @param position 评估后的持仓
+     * @return 该持仓的盈利或亏损，如果无盈利或亏损则为零。
      */
     @Override
     public Num calculate(BarSeries series, Position position) {
@@ -51,13 +47,11 @@ public abstract class AbstractConsecutivePnlCriterion extends AbstractAnalysisCr
     }
 
     /**
-     * Determines the biggest cumulative profit or loss across consecutive winning
-     * or losing positions in the trading record.
+     * 确定交易记录中连续盈利或亏损持仓的最大累计盈亏。
      *
-     * @param series        the bar series used for number creation
-     * @param tradingRecord the trading record containing the positions to scan
-     * @return the best or worst consecutive profit or loss or zero when there are
-     *         no wins or losses
+     * @param series        用于数字生成的 K 线序列
+     * @param tradingRecord 包含要扫描的持仓的交易记录。
+     * @return 如果没有盈利或亏损，则连续盈利或亏损的最佳或最差情况为零
      */
     @Override
     public Num calculate(BarSeries series, TradingRecord tradingRecord) {

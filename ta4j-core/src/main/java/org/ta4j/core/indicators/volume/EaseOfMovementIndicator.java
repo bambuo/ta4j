@@ -19,11 +19,10 @@ import org.ta4j.core.num.DecimalNum;
 import org.ta4j.core.num.Num;
 
 /**
- * Ease of Movement (EMV) indicator.
+ * 移动性易感性（EMV）指标
  *
  * <p>
- * This implementation computes one-period EMV and smooths it with a simple
- * moving average:
+ * 该实现计算了一周期内的 EMV，并用简单的移动平均线对其进行平滑处理：
  *
  * <pre>
  * distanceMoved(i) = ((high(i) + low(i)) / 2) - ((high(i-1) + low(i-1)) / 2)
@@ -33,23 +32,22 @@ import org.ta4j.core.num.Num;
  * </pre>
  *
  * <p>
- * Higher positive values indicate easier upward movement, while lower negative
- * values indicate easier downward movement.
+ * 较高的正值表示向上的移动较为容易，而较低的负值则表示向下的移动较为容易。
  *
  * @see <a href=
  *      "https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays/technical-indicators/ease-of-movement-emv">StockCharts:
- *      Ease of Movement</a>
+ *      移动性易用性</a>
  * @see <a href=
  *      "https://www.investopedia.com/terms/e/easeofmovement.asp">Investopedia:
- *      Ease of Movement</a>
+ *      移动性易用性</a>
  * @since 0.22.4
  */
 public class EaseOfMovementIndicator extends CachedIndicator<Num> {
 
-    /** Default smoothing period. */
+    /** 默认平滑周期 */
     public static final int DEFAULT_BAR_COUNT = 14;
 
-    /** Default volume divisor used by common charting packages. */
+    /** 常用图表软件使用的默认成交量除数 */
     public static final long DEFAULT_VOLUME_DIVISOR = 100_000_000L;
 
     private final int barCount;
@@ -68,10 +66,9 @@ public class EaseOfMovementIndicator extends CachedIndicator<Num> {
     private final transient RunningTotalIndicator total;
 
     /**
-     * Constructor using canonical settings (14-period SMA, volume divisor
-     * 100,000,000).
+     * 使用规范设置进行构造方法操作（14 期简单移动平均线，成交量除数 100,000,000）。
      *
-     * @param series the bar series
+     * @param series K 线序列
      * @since 0.22.4
      */
     public EaseOfMovementIndicator(final BarSeries series) {
@@ -79,10 +76,10 @@ public class EaseOfMovementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor using the default volume divisor (100,000,000).
+     * 构造方法使用默认的成交量除数（100,000,000）。
      *
-     * @param series   the bar series
-     * @param barCount smoothing period (must be greater than 0)
+     * @param series   K 线序列
+     * @param barCount 平滑期（必须大于 0）
      * @since 0.22.4
      */
     public EaseOfMovementIndicator(final BarSeries series, final int barCount) {
@@ -90,12 +87,11 @@ public class EaseOfMovementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series        the bar series
-     * @param barCount      smoothing period (must be greater than 0)
-     * @param volumeDivisor scaling divisor used in the box-ratio term (must be
-     *                      finite and greater than 0)
+     * @param series        K 线序列
+     * @param barCount      平滑期（必须大于 0）
+     * @param volumeDivisor 在 box-ratio 项中使用的缩放比例因子（必须是有限的且大于 0）。
      * @since 0.22.4
      */
     public EaseOfMovementIndicator(final BarSeries series, final int barCount, final Number volumeDivisor) {
@@ -103,12 +99,11 @@ public class EaseOfMovementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor using canonical settings (14-period SMA, volume divisor
-     * 100,000,000).
+     * 使用规范设置进行构造方法操作（14 期简单移动平均线，成交量除数 100,000,000）。
      *
-     * @param highPriceIndicator high-price indicator
-     * @param lowPriceIndicator  low-price indicator
-     * @param volumeIndicator    volume indicator
+     * @param highPriceIndicator 高价指标
+     * @param lowPriceIndicator  低价格指标
+     * @param volumeIndicator    成交量指标
      * @since 0.22.4
      */
     public EaseOfMovementIndicator(final Indicator<Num> highPriceIndicator, final Indicator<Num> lowPriceIndicator,
@@ -118,12 +113,12 @@ public class EaseOfMovementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor using the default volume divisor (100,000,000).
+     * 构造方法使用默认的成交量除数（100,000,000）。
      *
-     * @param highPriceIndicator high-price indicator
-     * @param lowPriceIndicator  low-price indicator
-     * @param volumeIndicator    volume indicator
-     * @param barCount           smoothing period (must be greater than 0)
+     * @param highPriceIndicator 高价指标
+     * @param lowPriceIndicator  低价格指标
+     * @param volumeIndicator    成交量指标
+     * @param barCount           平滑期（必须大于 0）
      * @since 0.22.4
      */
     public EaseOfMovementIndicator(final Indicator<Num> highPriceIndicator, final Indicator<Num> lowPriceIndicator,
@@ -132,14 +127,13 @@ public class EaseOfMovementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param highPriceIndicator high-price indicator
-     * @param lowPriceIndicator  low-price indicator
-     * @param volumeIndicator    volume indicator
-     * @param barCount           smoothing period (must be greater than 0)
-     * @param volumeDivisor      scaling divisor used in the box-ratio term (must be
-     *                           finite and greater than 0)
+     * @param highPriceIndicator 高价指标
+     * @param lowPriceIndicator  低价格指标
+     * @param volumeIndicator    成交量指标
+     * @param barCount           平滑期（必须大于 0）
+     * @param volumeDivisor      在 box-ratio 项中使用的缩放比例因子（必须是有限的且大于 0）。
      * @since 0.22.4
      */
     public EaseOfMovementIndicator(final Indicator<Num> highPriceIndicator, final Indicator<Num> lowPriceIndicator,
@@ -208,9 +202,9 @@ public class EaseOfMovementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the first stable index for smoothed EMV values.
+     * 返回平滑 EMV 值的第一个稳定索引。
      *
-     * @return unstable bar count
+     * @return 不稳定期的 K 线数量
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -218,9 +212,9 @@ public class EaseOfMovementIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the indicator label including configured smoothing settings.
+     * 返回包含已配置平滑设置指标的标签。
      *
-     * @return string representation
+     * @return 字符串表示
      */
     @Override
     public String toString() {
@@ -268,8 +262,7 @@ public class EaseOfMovementIndicator extends CachedIndicator<Num> {
         protected Num calculate(final int index) {
             final int beginIndex = getBarSeries().getBeginIndex();
             if (beginIndex < 0 || index <= beginIndex) {
-                // Keep the seed deterministic so windowed smoothing can warm up
-                // without NaN contamination from the first bar.
+                // 保持种子的确定性，以便窗口平滑处理能够在不受到第一根 K 线数据 NaN 污染的情况下进行预热。
                 return getBarSeries().numFactory().zero();
             }
 
@@ -304,9 +297,9 @@ public class EaseOfMovementIndicator extends CachedIndicator<Num> {
         }
 
         /**
-         * Returns the first stable index for one-period EMV values.
+         * 返回一周期 EMV 值的第一稳定指数。
          *
-         * @return unstable bar count
+         * @return 不稳定期的 K 线数量
          */
         @Override
         public int getCountOfUnstableBars() {

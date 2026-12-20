@@ -4,57 +4,44 @@
 package org.ta4j.core.bars;
 
 /**
- * Policy for handling side/liquidity data when a volume or amount bar carries a
- * remainder into the next bar.
+ * 在处理成交量或金额 K 线包含剩余数据时，如何将其延续到下一根 K 线中的政策。
  *
  * <p>
- * Trade remainders occur when a single trade pushes the bar past its volume or
- * amount threshold. The bar is capped and the remainder is rolled into the next
- * bar. This policy controls whether side/liquidity breakdowns follow that
- * remainder.
+ * 当单笔交易将 K 线推过其成交量或金额阈值时，就会出现剩余交易。剩余部分会被滚入下一根 K 线中。这一政策决定了剩余部分是否会导致侧边/流动性断裂。
  *
  * <p>
- * In practice:
+ * 实际使用中：
  * <ul>
- * <li>{@link #NONE} keeps side/liquidity data attached to the trade that caused
- * the rollover. This preserves trade fidelity (no synthetic splits) but can
- * make side/liquidity totals diverge from the capped volume/amount.</li>
- * <li>{@link #PROPORTIONAL} splits the trade's side/liquidity volumes and
- * amounts proportionally between the capped bar and the remainder. This keeps
- * side/liquidity totals aligned with volume/amount but injects an assumption
- * about how to attribute partial trades.</li>
- * <li>{@link #PROPORTIONAL_WITH_TRADE_COUNT} applies the proportional split and
- * assigns the trade count to the bar that receives the larger portion of the
- * final trade (rounded: the remainder receives the count if its share is at
- * least 50%). This preserves integer trade counts while keeping them aligned
- * with the majority of the trade volume.</li>
+ * <li>{@link #NONE}
+ * 保留了导致滚动操作的交易相关的侧边/流动性数据。这保持了交易的真实性（没有合成分割），但可能会使侧边/流动性总额与限制后的成交量/金额存在差异。</li>
+ * <li>{@link #PROPORTIONAL} 将交易的侧边/流动性数量在限定的 K
+ * 线和剩余部分之间按比例分配。这样可以将侧边/流动性总额与成交量/数量保持一致，同时引入了一个关于如何分配部分交易的假设。</li>
+ * <li>{@link #PROPORTIONAL_WITH_TRADE_COUNT} 采用比例分配方法，将交易计数分配给那些获得最终交易较大部分的 K
+ * 线。如果某部分的份额至少为 50%，则剩余部分将分配给该 K 线。这种方法能够保持整数交易计数，同时使这些计数与大部分成交量保持一致。</li>
  * </ul>
  *
  * <p>
- * Trade counts are not split by this policy unless
- * {@link #PROPORTIONAL_WITH_TRADE_COUNT} is selected; they remain whole-trade
- * counts.
+ * 除非选择 {@link #PROPORTIONAL_WITH_TRADE_COUNT}，否则交易计数不会进行拆分；它们仍然保持为整笔交易的计数。
  *
  * @since 0.22.2
  */
 public enum RemainderCarryOverPolicy {
 
     /**
-     * Do not carry side/liquidity data with the remainder.
+     * 不要将侧链/流动性数据与其他数据一起保留。
      *
      * @since 0.22.2
      */
     NONE,
 
     /**
-     * Split side/liquidity volumes and amounts proportionally with the remainder.
+     * 将侧边/流动性数量与剩余部分按比例分配。
      *
      * @since 0.22.2
      */
     PROPORTIONAL,
     /**
-     * Split side/liquidity volumes and amounts proportionally and allocate the
-     * trade count to the remainder if its share is at least 50%.
+     * 将流动性数量和金额进行拆分，并按比例分配交易数量给剩余部分，如果其份额至少达到 50%的话。
      *
      * @since 0.22.2
      */

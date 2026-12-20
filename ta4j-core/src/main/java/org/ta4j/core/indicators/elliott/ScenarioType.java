@@ -4,51 +4,47 @@
 package org.ta4j.core.indicators.elliott;
 
 /**
- * Categorizes Elliott wave structure patterns.
+ * 对艾略特波浪结构模式进行分类
  *
  * <p>
- * Use this enum to filter or constrain scenario generation ({@link PatternSet})
- * and to interpret results from {@link ElliottScenarioGenerator}.
+ * 使用此枚举来过滤或限制场景生成（{@link PatternSet}），并解释 {@link ElliottScenarioGenerator} 的结果。
  *
  * @since 0.22.0
  */
 public enum ScenarioType {
 
     /**
-     * Standard five-wave motive structure (waves 1-2-3-4-5).
+     * 标准五波动力结构（1-2-3-4-5 波）。
      */
     IMPULSE,
 
     /**
-     * Three-wave corrective pattern with sharp moves (A-B-C where C exceeds A).
+     * 三波修正模式，伴有剧烈的波动（A-B-C，其中C 超过A）。
      */
     CORRECTIVE_ZIGZAG,
 
     /**
-     * Three-wave corrective pattern where waves A and C are approximately equal and
-     * wave B retraces most of wave A.
+     * 三波修正模式，其中A 波和C 波的大小大致相等，而B 波的大部分内容都反映了A 波的形态。
      */
     CORRECTIVE_FLAT,
 
     /**
-     * Five-wave corrective pattern forming a contracting or expanding triangle
-     * (A-B-C-D-E).
+     * 五波修正形态，形成收敛或扩张的三角形（A-B-C-D-E）。
      */
     CORRECTIVE_TRIANGLE,
 
     /**
-     * Combination of multiple corrective patterns (double/triple zigzag, double
-     * three, etc.).
+     * 多个修正模式的组合（双/三重之字形、双三等）。
      */
     CORRECTIVE_COMPLEX,
 
     /**
-     * Pattern type could not be determined.
+     * 模式类型无法确定。
      */
     UNKNOWN;
 
     /**
-     * @return {@code true} if this is a motive (impulse) pattern
+     * @return 如果这是一个推动浪/脉冲模式，则为 {@code true}
      * @since 0.22.0
      */
     public boolean isImpulse() {
@@ -56,7 +52,7 @@ public enum ScenarioType {
     }
 
     /**
-     * @return {@code true} if this is any corrective pattern type
+     * @return {@code true} 如果这是任何修正模式类型
      * @since 0.22.0
      */
     public boolean isCorrective() {
@@ -65,8 +61,7 @@ public enum ScenarioType {
     }
 
     /**
-     * @return expected wave count for this pattern type (5 for impulse, 3 for
-     *         zigzag/flat, 5 for triangle, 0 for unknown/complex)
+     * @return 该模式类型的预期波数（5 代表冲力型，3 代表之字形/平稳型，5 代表三角形型，0 代表未知/复杂型）
      * @since 0.22.0
      */
     public int expectedWaveCount() {

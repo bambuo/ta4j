@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic release eligibility, version planning and bounded run reporting."""
+"""确定性发布资格、版本规划以及有限运行报告。"""
 import argparse
 from datetime import date, datetime, timezone
 import json
@@ -108,7 +108,7 @@ def context(directory, event, dry_run, mode, run_date):
         if not complete:
             blockers.append("previous_release_incomplete")
             break
-    # Count both sides of a move so a production deletion cannot disappear behind its test destination.
+    # 在移动的两端进行计数，以防止删除操作无法到达其测试目标位置。
     paths = git("diff", "--no-renames", "--name-only", "-z", last_tag + "..HEAD").split("\0") if last_tag != "none" else []
     paths = [path for path in paths if path]
     binary_count = sum(bool(re.search(r"(^|/)pom\.xml$|(^|/)src/main/", path)) for path in paths)
@@ -133,7 +133,7 @@ def context(directory, event, dry_run, mode, run_date):
     assessment.write(root / "context.json", value)
     output(eligible=not blockers, source_sha=source, last_tag=last_tag, pom_version=current_version,
            dry_run=schedule["dryRun"], due=schedule["due"])
-    # Counts and fixed reason codes explain the gate without printing repository/model content.
+    # 计数和固定的原因代码用于解释门限，但不显示仓库/模型内容。
     print(f"audit:eligibility eligible={str(not blockers).lower()} binary_files={binary_count} blockers={','.join(blockers) or 'none'}")
 
 
@@ -196,7 +196,7 @@ def summarize(directory, stages):
     status = "failed" if any(stage.get("result") in ("failure", "cancelled") for stage in stages.values()) else recommendation
     context_file = root / "context.json"
     blockers = assessment.read(context_file)["preconditions"]["blockers"] if context_file.exists() else []
-    # Producer-owned names identify the actual retained files even after a partial rerun.
+    # 生产者拥有的名称可以标识实际保留的文件，即使在部分重新运行后也是如此。
     artifacts = {}
     for name, stage in stages.items():
         artifact = stage.get("outputs", {}).get("artifact_name", "")
@@ -244,5 +244,5 @@ if __name__ == "__main__":
     except ValueError as error:
         raise SystemExit(f"Release scheduler validation failed: {error}")
     except (OSError, KeyError, TypeError, subprocess.CalledProcessError):
-        # Avoid echoing command output, model text or API response bodies.
+        # 避免输出命令输出、模型文本或API响应体。
         raise SystemExit("Release scheduler input/state validation failed; inspect the named stage and structured artifacts.")

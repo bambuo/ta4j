@@ -23,7 +23,7 @@ import org.ta4j.core.rules.FixedRule;
 import org.ta4j.core.rules.NotRule;
 import org.ta4j.core.rules.OverIndicatorRule;
 
-/** Loads real component classes while withholding their optional dependency. */
+/** 在保留其可选依赖性的同时，加载真实组件类。 */
 final class MissingDependencyFixture implements AutoCloseable {
 
     private final URLClassLoader loader;

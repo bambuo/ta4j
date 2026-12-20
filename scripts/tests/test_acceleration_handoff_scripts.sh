@@ -16,7 +16,7 @@ HANDOFF_ROOT="$TMP/root with spaces and 'quotes'"
 mkdir -p "$HANDOFF_ROOT/ta4j-acceleration"
 BASH_ENV=/dev/null bash "$ROOT/scripts/acceleration/linux-cuda-handoff.sh" "$HANDOFF_ROOT" >"$TMP/quoted-output"
 cd_command="$(sed -n '/^  cd /p' "$TMP/quoted-output")"
-# TMPDIR can introduce redundant separators; require the same directory, not spelling.
+# TMPDIR可能会引入多余的分隔符；需要相同的目录，而不是拼写错误。
 if [[ -z "$cd_command" ]] || ! BASH_ENV=/dev/null bash -c "$cd_command"$'\n''[[ "$PWD" -ef "$1" ]]' -- "$HANDOFF_ROOT"; then
   echo "CUDA handoff must enter its repository before relative commands" >&2
   exit 1
@@ -58,8 +58,8 @@ if [[ "$opencl_status" -ne 2 ]] || ! grep -q "^usage: validate-opencl-linux.sh" 
   exit 1
 fi
 
-# A multi-device clinfo dump must not SIGPIPE grep before Maven is reached.
-# Its matching output exceeds pipe buffers; all expensive/native tools are fakes.
+# 在多设备环境下，clinfo转储操作在到达Maven之前不得产生SIGPIPE错误。
+# 其匹配输出超过管道缓冲区限制；所有昂贵的/原生的工具都是假的。
 OPENCL_ROOT="$TMP/opencl-large-output"
 mkdir -p "$OPENCL_ROOT/ta4j-acceleration"
 cat >"$TMP/fake-bin/clinfo" <<'FAKE_CLINFO'
@@ -97,7 +97,7 @@ if [[ "$(grep -c '^Device Name fixture-device-' "$TMP/opencl-large-output.log")"
 fi
 grep -q "OpenCL validation PASSED on linux-x86_64" "$TMP/opencl-large-output.log"
 
-# Exercise the documented Docker commands with a fake, never a daemon/build.
+# 执行已记录的Docker命令，但使用的是假的，而不是守护进程/构建工具。
 while IFS= read -r line; do
   case "$line" in
     '#   docker '*|'#     scripts/acceleration/validate-opencl-linux.sh '*)
@@ -123,8 +123,7 @@ for pair in 'linux/arm64 aarch64' 'linux/amd64 x86_64'; do
   grep -Fxq -- "run --rm --platform $platform --user $(id -u):$(id -g) -e HOME=/tmp -v $PWD:/workspace -w /workspace ta4j-opencl-validate:$arch scripts/acceleration/validate-opencl-linux.sh /workspace $arch$benchmark" "$TMP/docker-log"
 done
 
-# Static PowerShell command contracts only: do not bypass the Windows guard or
-# launch another shell. Native-tool failure execution still needs Windows.
+# 静态PowerShell命令合约仅适用：不得绕过Windows防护机制，也不得启动其他shell。原生工具故障执行仍需要Windows的支持。
 windows_source="$(cat "$ROOT/scripts/acceleration/windows-cuda-handoff.ps1")"
 assert_preflight_exit_check() {
   local expected
@@ -145,8 +144,7 @@ grep -Fq '[System.Environment]::OSVersion.Platform -ne [System.PlatformID]::Win3
 grep -Fq 'throw "The cuda-windows-x86_64 profile requires Windows"' \
     "$ROOT/scripts/acceleration/windows-cuda-handoff.ps1"
 
-# Source contract only, not a Metal hardware/numeric proof. The former nil
-# options/default-fast-math compilation fails this deterministic regression.
+# 仅提供源合同，而非金属硬件/数值验证。前者在nil选项/默认优先数学编译时会出现此确定性回归问题。
 metal_source="$ROOT/ta4j-acceleration/src/main/native/metal/ta4j_metal_jni.m"
 grep -Fq 'MTLCompileOptions *options = [[MTLCompileOptions alloc] init];' "$metal_source"
 grep -Fq '@available(macOS 15.0, *)' "$metal_source"

@@ -422,7 +422,7 @@ public class RecordedTradeCostModelTest {
         TradeType exitType = entryType.complementType();
         Trade entry = Trade.fromFills(entryType, List.of(fill(factory, entryType, 2, factory.two(), factory.one())),
                 RecordedTradeCostModel.INSTANCE);
-        // Fill indices determine visibility even when the supplied list is not sorted.
+        // 即使提供的列表没有排序，填充索引也能确定可见性。
         Trade exit = Trade.fromFills(exitType, List.of(fill(factory, exitType, 12, factory.one(), futureFee),
                 fill(factory, exitType, 8, factory.one(), factory.one())), RecordedTradeCostModel.INSTANCE);
         return new Position(entry, exit, RecordedTradeCostModel.INSTANCE, new ZeroCostModel());

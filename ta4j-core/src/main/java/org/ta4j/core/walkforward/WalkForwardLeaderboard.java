@@ -10,28 +10,26 @@ import java.util.Objects;
 import org.ta4j.core.num.Num;
 
 /**
- * Candidate ranking output from walk-forward tuning.
+ * 从滚动前推中得到的候选者排名结果。
  *
- * @param <C>                candidate context type
- * @param entries            ranked entries (best first)
- * @param evaluatedCount     total candidates evaluated successfully
- * @param keptCount          number of entries retained in ranking output
- * @param primaryHorizonBars optimization horizon used for ranking
- * @param failedCount        number of candidates whose evaluation failed, in
- *                           whole or in any fold, and were excluded from the
- *                           ranking
+ * @param <C>                候选上下文类型
+ * @param entries            排名顺序（从最好到最差）
+ * @param evaluatedCount     成功评估的总候选者数量。
+ * @param keptCount          排名输出中保留的条目数量
+ * @param primaryHorizonBars 用于排名的优化范围
+ * @param failedCount        在全部或任何一次评估中，未能通过评估的候选项数量，这些候选项被排除在排名之外
  * @since 0.22.4
  */
 public record WalkForwardLeaderboard<C>(List<Entry<C>> entries, int evaluatedCount, int keptCount,
         int primaryHorizonBars, int failedCount) {
 
     /**
-     * Creates a validated leaderboard with no failed candidates.
+     * 创建一个无失败候选项的有效排行榜。
      *
-     * @param entries            ranked entries
-     * @param evaluatedCount     total candidates evaluated
-     * @param keptCount          number of entries retained in ranking output
-     * @param primaryHorizonBars optimization horizon used for ranking
+     * @param entries            排名条目
+     * @param evaluatedCount     已评估的候选总数
+     * @param keptCount          排名输出中保留的条目数量
+     * @param primaryHorizonBars 用于排名的优化范围
      * @since 0.22.4
      */
     public WalkForwardLeaderboard(List<Entry<C>> entries, int evaluatedCount, int keptCount, int primaryHorizonBars) {
@@ -39,7 +37,7 @@ public record WalkForwardLeaderboard<C>(List<Entry<C>> entries, int evaluatedCou
     }
 
     /**
-     * Creates a validated leaderboard.
+     * 创建已验证的排行榜。
      */
     public WalkForwardLeaderboard {
         entries = entries == null ? List.of() : List.copyOf(entries);
@@ -58,14 +56,14 @@ public record WalkForwardLeaderboard<C>(List<Entry<C>> entries, int evaluatedCou
     }
 
     /**
-     * Ranked leaderboard entry.
+     * 排名榜位条目。
      *
-     * @param <C>                  candidate context type
-     * @param candidate            candidate descriptor
-     * @param objectiveScore       objective score output
-     * @param globalMetrics        primary-horizon global metrics used for scoring
-     * @param calibrationSelection calibration selection summary
-     * @param runResult            full run result
+     * @param <C>                  候选上下文类型
+     * @param candidate            候选项描述符
+     * @param objectiveScore       目标得分输出
+     * @param globalMetrics        用于评分的主要前景全球指标
+     * @param calibrationSelection 校准选择摘要。
+     * @param runResult            完整运行结果
      * @since 0.22.4
      */
     public record Entry<C>(WalkForwardCandidate<C> candidate, WalkForwardObjective.Score objectiveScore,
@@ -73,7 +71,7 @@ public record WalkForwardLeaderboard<C>(List<Entry<C>> entries, int evaluatedCou
             WalkForwardRunResult<?, ?> runResult) {
 
         /**
-         * Creates a validated leaderboard entry.
+         * 创建一个已验证的排行榜条目。
          */
         public Entry {
             Objects.requireNonNull(candidate, "candidate");

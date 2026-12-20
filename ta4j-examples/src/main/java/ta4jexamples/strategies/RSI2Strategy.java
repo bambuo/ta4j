@@ -24,7 +24,7 @@ import ta4jexamples.charting.workflow.ChartWorkflow;
 import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 
 /**
- * 2-Period RSI Strategy
+ * 2 周期 RSI 策略
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:trading_strategies:rsi2">
@@ -35,8 +35,8 @@ public class RSI2Strategy {
     private static final Logger LOG = LogManager.getLogger(RSI2Strategy.class);
 
     /**
-     * @param series a bar series
-     * @return a 2-period RSI strategy
+     * @param series K 线序列
+     * @return 2 周期 RSI 策略
      */
     public static Strategy buildStrategy(BarSeries series) {
         if (series == null) {
@@ -47,21 +47,18 @@ public class RSI2Strategy {
         SMAIndicator shortSma = new SMAIndicator(closePrice, 5);
         SMAIndicator longSma = new SMAIndicator(closePrice, 200);
 
-        // We use a 2-period RSI indicator to identify buying
-        // or selling opportunities within the bigger trend.
+        // 我们使用 2 周期 RSI 指标来识别在更大趋势中的买入或卖出机会。
         RSIIndicator rsi = new RSIIndicator(closePrice, 2);
 
-        // Entry rule
-        // The long-term trend is up when a security is above its 200-period SMA.
-        Rule entryRule = new OverIndicatorRule(shortSma, longSma) // Trend
-                .and(new CrossedDownIndicatorRule(rsi, 5)) // Signal 1
-                .and(new OverIndicatorRule(shortSma, closePrice)); // Signal 2
+        // 开仓规则：当证券的价格高于其 200 周期移动平均线时，长期趋势为上涨。
+        Rule entryRule = new OverIndicatorRule(shortSma, longSma) // 趋势
+                .and(new CrossedDownIndicatorRule(rsi, 5)) // 信号 1
+                .and(new OverIndicatorRule(shortSma, closePrice)); // 信号 2
 
-        // Exit rule
-        // The long-term trend is down when a security is below its 200-period SMA.
-        Rule exitRule = new UnderIndicatorRule(shortSma, longSma) // Trend
-                .and(new CrossedUpIndicatorRule(rsi, 95)) // Signal 1
-                .and(new UnderIndicatorRule(shortSma, closePrice)); // Signal 2
+        // 平仓规则：当证券的价格低于其 200 周期移动平均线时，长期趋势为下跌。
+        Rule exitRule = new UnderIndicatorRule(shortSma, longSma) // 趋势
+                .and(new CrossedUpIndicatorRule(rsi, 95)) // 信号 1
+                .and(new UnderIndicatorRule(shortSma, closePrice)); // 信号 2
 
         String strategyName = "RSI2Strategy";
         return new BaseStrategy(strategyName, entryRule, exitRule);
@@ -69,19 +66,19 @@ public class RSI2Strategy {
 
     public static void main(String[] args) {
 
-        // Getting the bar series
+        // 获取 K 线序列
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
 
-        // Building the trading strategy
+        // 构建交易策略
         Strategy strategy = buildStrategy(series);
 
-        // Running the strategy
+        // 运行策略
         BarSeriesManager seriesManager = new BarSeriesManager(series);
         TradingRecord tradingRecord = seriesManager.run(strategy);
         LOG.debug(() -> strategy.toJson());
         LOG.debug("{}'s number of positions: {}", strategy.getName(), tradingRecord.getPositionCount());
 
-        // Analysis
+        // 分析
         var grossReturn = new GrossReturnCriterion().calculate(series, tradingRecord);
         LOG.debug("{}'s gross return: {}", strategy.getName(), grossReturn);
 
@@ -90,7 +87,7 @@ public class RSI2Strategy {
         SMAIndicator longSma = new SMAIndicator(closePrice, 200);
         RSIIndicator rsiOverlay = new RSIIndicator(closePrice, 2);
 
-        // Charting
+        // 图表绘制
         ChartWorkflow chartWorkflow = new ChartWorkflow();
         JFreeChart chart = chartWorkflow.builder()
                 .withSeries(series)

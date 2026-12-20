@@ -14,7 +14,7 @@ import org.ta4j.core.num.DoubleNumFactory;
 import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
-/** Daily flat-OHLC bar series shared by the portfolio tests. */
+/** 投资组合测试共享的每日水平 OHLCK 线序列。 */
 final class PortfolioFixtures {
 
     static final Instant START = Instant.parse("2026-01-01T00:00:00Z");
@@ -35,7 +35,7 @@ final class PortfolioFixtures {
     }
 
     /**
-     * Builds consecutive daily bars ending at {@code START + firstDay + i} days.
+     * 构建连续的日 K 线，各根 K 线的结束日期为 {@code START + firstDay + i} 天。
      */
     static BarSeries series(String name, NumFactory numFactory, int firstDay, String... closes) {
         BarSeries series = new BaseBarSeriesBuilder().withName(name).withNumFactory(numFactory).build();

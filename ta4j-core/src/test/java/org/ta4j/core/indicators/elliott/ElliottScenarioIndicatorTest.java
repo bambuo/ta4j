@@ -33,10 +33,10 @@ class ElliottScenarioIndicatorTest {
 
         var primary = indicator.primaryScenario(series.getEndIndex());
 
-        // Method returns an Optional that should never be null
+        // 该方法返回一个不应为空的可选对象。
         assertThat(primary).isNotNull();
 
-        // When scenarios exist, primary should be present with highest confidence
+        // 当存在多种情景时，主要情景应以最高置信度出现
         if (primary.isPresent()) {
             ElliottScenario scenario = primary.get();
             assertThat(scenario.confidenceScore()).isNotNull();
@@ -46,7 +46,7 @@ class ElliottScenarioIndicatorTest {
 
     @Test
     void primaryScenarioEmptyWhenNoScenarios() {
-        // Single bar series produces no swings, hence no scenarios
+        // 单根 K 线序列不会产生波动，因此没有检测到的场景
         BarSeries series = new MockBarSeriesBuilder().build();
         series.barBuilder().openPrice(100).highPrice(100).lowPrice(100).closePrice(100).volume(0).add();
 
@@ -78,24 +78,23 @@ class ElliottScenarioIndicatorTest {
         ElliottPhase consensus = indicator.consensus(series.getEndIndex());
         ElliottScenarioSet scenarioSet = indicator.getValue(series.getEndIndex());
 
-        // Consensus should never be null - returns NONE when no agreement
+        // 共识绝不能为零——当没有达成一致意见时，返回 NONE。
         assertThat(consensus).isNotNull();
 
-        // Verify consensus logic: if high-confidence scenarios exist and agree,
-        // consensus should match their phase; otherwise NONE
+        // 验证共识逻辑：如果存在高置信度的情景并且它们一致，
+        // 共识应与他们的阶段一致；否则则无
         int highConfidenceCount = scenarioSet.highConfidenceCount();
         if (highConfidenceCount == 0) {
             assertThat(consensus).isEqualTo(ElliottPhase.NONE);
         } else {
-            // Either all high-confidence scenarios agree (returns their phase)
-            // or they disagree (returns NONE) - both are valid enum values
+            // 所有高置信度场景都一致（返回其阶段值）或者它们不一致（返回 NONE）——这两种情况都是有效的枚举值。
             assertThat(consensus).isNotNull();
         }
     }
 
     @Test
     void consensusReturnsNoneWhenNoHighConfidenceScenarios() {
-        // Single bar series produces no scenarios
+        // 单根 K 线序列不会产生任何情景
         BarSeries series = new MockBarSeriesBuilder().build();
         series.barBuilder().openPrice(100).highPrice(100).lowPrice(100).closePrice(100).volume(0).add();
 
@@ -181,7 +180,7 @@ class ElliottScenarioIndicatorTest {
 
     @Test
     void singleBarSeriesReturnsEmptyScenarioSet() {
-        // A single bar cannot produce swings, so no scenarios are generated
+        // 单根 K 线无法产生波动，因此不会生成任何情景
         BarSeries series = new MockBarSeriesBuilder().build();
         series.barBuilder().openPrice(100).highPrice(100).lowPrice(100).closePrice(100).volume(0).add();
 
@@ -197,7 +196,7 @@ class ElliottScenarioIndicatorTest {
         MockBarSeriesBuilder builder = new MockBarSeriesBuilder();
         BarSeries series = builder.build();
 
-        // Create alternating price pattern to generate swings
+        // 创建交替的价格模式以产生波动
         double[] prices = { 100, 110, 105, 120, 108, 130, 115, 140, 125, 150 };
         for (double price : prices) {
             series.barBuilder()

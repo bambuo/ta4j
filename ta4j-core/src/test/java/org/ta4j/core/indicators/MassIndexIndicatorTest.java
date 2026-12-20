@@ -62,24 +62,19 @@ public class MassIndexIndicatorTest extends AbstractIndicatorTest<Indicator<Num>
         var massIndex = new MassIndexIndicator(data, 3, 8);
         assertThat(massIndex.getCountOfUnstableBars()).isEqualTo(13);
 
-        // MassIndexIndicator uses EMAIndicator with emaBarCount=3, so EMA has unstable
-        // period of 3
-        // The doubleEma (EMA of singleEma) also has unstable period of 3
-        // So indices 0-2 will have NaN from EMAs, causing MassIndex to return NaN or
-        // invalid values
-        // MassIndexIndicator.getCountOfUnstableBars() reflects the combined EMA
-        // warmup plus the summation window.
+        // MassIndexIndicator 使用 EMA 指标，参数为 emaBarCount=3，因此 EMA 的不稳定周期为 3。doubleEma（即
+        // singleEma 的 EMA）的不稳定周期也为 3。因此，索引 0-2 将包含来自 EMA 的 NaN，导致 MassIndex 返回 NaN
+        // 或无效值。MassIndexIndicator.getCountOfUnstableBars()反映了合并后的 EMA。
+        // 升温期加上求和窗口。
         for (int i = 0; i < 3; i++) {
-            // Values during EMA unstable period may be NaN or invalid
+            // 在 EMA 不稳定期间的数值可能为 NaN 或无效。
             Num value = massIndex.getValue(i);
-            // Just verify it doesn't crash - value may be NaN or a calculated value
+            // 只需确保它不会崩溃——该值可能是 NaN，也可能是计算得出的数值。
             assertThat(value != null).isTrue();
         }
 
-        // Values after EMA unstable period should be valid (not NaN)
-        // Note: Values will differ from expected because first EMA value after unstable
-        // period
-        // is now initialized to current value, not calculated from previous values
+        // 不稳定期后的 EMA 值应仍然有效（不 NaN）。注意：由于不稳定期后的第一个 EMA
+        // 值现在初始化为当前值，而非从前一个值计算而来，因此该值会与预期值有所不同。
         assertThat(Double.isNaN(massIndex.getValue(14).doubleValue())).isFalse();
         assertThat(Double.isNaN(massIndex.getValue(15).doubleValue())).isFalse();
         assertThat(Double.isNaN(massIndex.getValue(16).doubleValue())).isFalse();

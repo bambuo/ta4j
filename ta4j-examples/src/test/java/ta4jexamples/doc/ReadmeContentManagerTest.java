@@ -21,11 +21,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Regression tests for {@link ReadmeContentManager} line-ending behavior.
+ * 对 {@link ReadmeContentManager} 行尾结束行为的回归测试。
  *
  * <p>
- * The README updater should preserve the dominant line separator already used
- * in the target README file, regardless of source snippet line endings.
+ * README 更新程序应保留目标 README 文件中已使用的主导行分隔符，无论源代码片段的行结束符如何。
  * </p>
  */
 public class ReadmeContentManagerTest {

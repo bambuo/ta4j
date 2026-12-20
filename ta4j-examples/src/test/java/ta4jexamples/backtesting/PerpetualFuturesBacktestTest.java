@@ -28,7 +28,7 @@ class PerpetualFuturesBacktestTest {
         Position position = funded.getPositions().getFirst();
         double amount = position.getEntry().getAmount().doubleValue();
         assertEquals(299.85, amount, 1e-8);
-        // Settlements at 08:00 and 16:00; the entry settlement is excluded.
+        // 在 08:00 和 16:00 进行结算；排除进入结算的时间。
         double funding = amount * 0.0001 * (98 + 107);
         double fees = amount * 0.0005 * (100 + 115);
         double expectedProfit = amount * (115 - 100) - fees - funding;
@@ -42,7 +42,7 @@ class PerpetualFuturesBacktestTest {
                 new ReturnOnCapitalCriterion(10_000, ReturnRepresentation.PERCENTAGE).calculate(series, funded)
                         .doubleValue(),
                 1e-8);
-        // Drawdown follows the interim fall from 104 to 98, including its funding.
+        // Drawdown 的估值从 104 下降到了 98，其中包括其资金状况。
         Num drawdown = new MaximumAbsoluteDrawdownCriterion().calculate(series, funded);
         assertTrue(Num.isFinite(drawdown));
         assertEquals(1802.03853, drawdown.doubleValue(), 1e-8);

@@ -20,26 +20,16 @@ import org.ta4j.core.indicators.statistics.EwmaVarianceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Builds reusable log-return forecast state from EWMA mean and variance
- * indicators.
+ * 构建可从 EWMA 均值和方差指标中得到的可重复使用的对数收益率预测状态。
  *
  * <p>
- * The published mean and the variance are computed around one shared EWMA mean
- * estimator owned by the {@link EwmaVarianceIndicator}: when the backing series
- * prunes its retained head, a live instance continues its moments and
- * observation count from their cached predecessors. A fresh or invalidated
- * chain seeds only from retained history and excludes a synthetic head return
- * from its count. A return stream whose lookback no longer fits the retained
- * window remains unstable with no synthetic head observations. Reads bracket
- * the removal count and bar-history revision and repeat until both are stable,
- * so a state never mixes moments from different bar revisions. Series without
- * bar-history revisions validate all retained bar values before and after each
- * read, rebuilding the owner-local recursive estimators and cached return
- * dependencies when overlapping values change. Before accepting an appended
- * range, cached return dependencies are cleared while preserving moments and
- * counts from the unchanged prefix. This fallback costs O(retained bars) per
- * read; revision-aware normal continuation is independent of retention
- * capacity.
+ * 公布的均值和方差是通过 {@link EwmaVarianceIndicator} 所拥有的一个共享的 EWMA
+ * 均值估计器来计算的：当基础序列删除了其保留的部分后，实时实例将继续从其缓存的前一个实例中继承其矩和观测次数。
+ * 新的或无效的链种子仅来自保留的历史数据，并排除合成头部回弹后的数据。 如果回波时间超过保留窗口的时间，则预测结果不稳定，且不会出现合成头部观察值。
+ * 读取括号中的移除次数和 K 线历史数据，并重复这一过程，直到两者都稳定下来，因此状态永远不会混合来自不同 K 线修订时的数据。
+ * 在没有任何历史数据修正的系列中，每次读取之前都会验证所有保留的 K 线数据，当重叠的数据发生变化时，会重新构建本地递归估计器以及缓存的返回依赖关系。
+ * 在接收附加范围之前，会清除缓存的返回依赖项，同时保留未更改前缀中的时刻和计数。 这种替代方案每次读取的成本为O(保留的 K
+ * 线)；具有修订意识的正常延续与保留能力无关。
  *
  * @since 0.22.9
  */
@@ -54,9 +44,9 @@ public final class EwmaReturnForecastStateIndicator extends CachedIndicator<Retu
     private final DriftMode driftMode;
 
     /**
-     * Constructor using default EWMA settings and zero drift.
+     * 构造方法使用默认的 EWMA 设置和零漂置。
      *
-     * @param returnIndicator log-return source
+     * @param returnIndicator 对数收益率数据源
      * @since 0.22.9
      */
     public EwmaReturnForecastStateIndicator(ReturnIndicator returnIndicator) {
@@ -64,12 +54,11 @@ public final class EwmaReturnForecastStateIndicator extends CachedIndicator<Retu
     }
 
     /**
-     * Constructor using EWMA mean and variance with zero drift.
+     * 构造方法采用 EWMA 均值和方差方法，并带有零漂移特性。
      *
-     * @param returnIndicator        log-return source
-     * @param initializationBarCount observations required before the state is
-     *                               stable
-     * @param decayFactor            EWMA decay factor in {@code (0, 1)}
+     * @param returnIndicator        对数收益率数据源
+     * @param initializationBarCount 在状态稳定之前需要观察
+     * @param decayFactor            {@code (0, 1)} 中的 EWMA 衰减因子
      * @since 0.22.9
      */
     public EwmaReturnForecastStateIndicator(ReturnIndicator returnIndicator, int initializationBarCount,
@@ -78,13 +67,12 @@ public final class EwmaReturnForecastStateIndicator extends CachedIndicator<Retu
     }
 
     /**
-     * Constructor using EWMA mean and variance.
+     * 构造方法使用 EWMA 均值和方差。
      *
-     * @param returnIndicator        log-return source
-     * @param initializationBarCount observations required before the state is
-     *                               stable
-     * @param decayFactor            EWMA decay factor in {@code (0, 1)}
-     * @param driftMode              drift assumption
+     * @param returnIndicator        对数收益率数据源
+     * @param initializationBarCount 在状态稳定之前需要观察
+     * @param decayFactor            {@code (0, 1)} 中的 EWMA 衰减因子
+     * @param driftMode              趋势假设
      * @since 0.22.9
      */
     public EwmaReturnForecastStateIndicator(ReturnIndicator returnIndicator, int initializationBarCount,
@@ -122,9 +110,7 @@ public final class EwmaReturnForecastStateIndicator extends CachedIndicator<Retu
                     && (observedRetainedValues == null || !observedRetainedValues.matchesPrefixOf(retainedValues))) {
                 resetForChangedValues();
             } else if (retainedValues != null && retainedValues.endIndex() > observedRetainedValues.endIndex()) {
-                // Shared return readers may have cached appended bars before this
-                // owner observed them. Clear those sources before accepting the
-                // extension, preserving moments and counts from the unchanged prefix.
+                // 在所有者观察到这些 K 线之前，共享返回的读取器可能已经缓存了相关的 K 线。在接受扩展之前，请清除这些缓存，保留未更改的前缀中的时刻和计数。
                 invalidateCacheIncludingDependencies();
             }
             ReturnForecastState value = super.getValue(index);
@@ -136,22 +122,20 @@ public final class EwmaReturnForecastStateIndicator extends CachedIndicator<Retu
                 }
                 RetainedValues afterRead = series.withReadLock(() -> RetainedValues.capture(series));
                 if (retainedValues.matchesPrefixOf(afterRead)) {
-                    // Appends raced during this read have not passed the source
-                    // reset boundary yet; keep them outside the accepted baseline.
+                    // 在此阅读过程中，追加的变量尚未通过源数据验证。
+                    // 重置边界尚未确定；将其保持在接受的基础线之外。
                     observedRetainedValues = retainedValues;
                     return value;
                 }
             }
             if (retainedValues != null) {
-                // The source graph may have cached one side of a raced mutation.
-                // Clear it outside the series read scope before rebuilding the
-                // owner-local mean, variance, count, and enclosing state.
+                // 源图表可能缓存了突变的一侧。
+                // 在重建所有者本地均值、方差、计数和封装状态之前，清除系列读取范围之外的内容。
                 resetForChangedValues();
                 observedRetainedValues = null;
             }
-            // Retry until the tuple belongs to one stable head and revision.
-            // Revision journals invalidate changed suffixes; pure eviction
-            // preserves the already consumed moments and observation count.
+            // 重试直到该元组属于一个稳定的头部和修订。
+            // 修订日志会使已更改的后缀失效；纯驱逐操作会保留已消耗的时刻和观察次数。
         }
     }
 
@@ -221,31 +205,29 @@ public final class EwmaReturnForecastStateIndicator extends CachedIndicator<Retu
     }
 
     /**
-     * Drift assumption used when converting return state to forecast paths.
+     * 在将收益率状态转换为预测路径时，使用漂移假设。
      *
      * @since 0.22.9
      */
     public enum DriftMode {
 
         /**
-         * Use zero drift.
+         * 使用零漂法。
          *
          * @since 0.22.9
          */
         ZERO,
 
         /**
-         * Use the rolling mean as drift.
+         * 使用滚动均值作为漂移因子。
          *
          * @since 0.22.9
          */
         ROLLING_MEAN
     }
 
-    // A ReturnIndicator may read any bar field. Capture bar data only while in
-    // the source read scope; evaluating its graph there would invert cache/series
-    // lock order. Appends preserve owner-local moments and counts, but source
-    // caches must be cleared before accepting a previously unobserved extension.
+    // ReturnIndicator 可以读取任何 K 线字段。仅在有效期内捕获 K 线数据
+    // 源读取范围；在评估其图时，会反转缓存/系列锁定顺序。追加操作会保留所有者本地的时间和计数，但在接受之前未观察到的扩展之前，必须清除源缓存。
     private record RetainedValues(int beginIndex, int endIndex, BarValues[] bars) {
 
         private static RetainedValues capture(BarSeries series) {

@@ -161,18 +161,18 @@ public class UnaryOperationIndicatorTest extends AbstractIndicatorTest<UnaryOper
 
         final var result = UnaryOperationIndicator.log(indicator);
 
-        // log(0) mathematically should be -Infinity, but implementation may return NaN
+        // 在数学上，log(0)应该为-Infinity，但实现中可能会返回 NaN
         final Num logZero = result.getValue(0);
         if (logZero.isNaN()) {
-            // Implementation returns NaN for log(0)
+            // 实现返回 NaN，用于计算 log(0)
             assertTrue(logZero.isNaN(), "log(0) should be NaN or -Infinity");
         } else {
-            // If implementation returns -Infinity, verify it
+            // 如果执行返回-Infinity，请进行验证
             assertTrue(Double.isInfinite(logZero.doubleValue()) && logZero.doubleValue() == Double.NEGATIVE_INFINITY,
                     "log(0) should be -Infinity");
         }
 
-        // log(negative) should always be NaN
+        // 对数（负数）应始终为 NaN
         assertTrue(result.getValue(1).isNaN(), "log(-1) should be NaN");
         assertTrue(result.getValue(2).isNaN(), "log(-5) should be NaN");
         assertTrue(result.getValue(3).isNaN(), "log(-10) should be NaN");
@@ -183,11 +183,8 @@ public class UnaryOperationIndicatorTest extends AbstractIndicatorTest<UnaryOper
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(-4, -9, -16, -25).build();
         final var indicator = new ClosePriceIndicator(series);
 
-        // Test with fractional exponents (non-integer)
-        // pow(negative, fractional) should be NaN for non-integer exponents
-        // Note: DecimalNum implementation throws NumberFormatException when Math.pow
-        // returns NaN/Infinity
-        // DoubleNum should return NaN
+        // 当指数为分数时，即非整数指数时，应将其设置为 NaN。注意：在 DecimalNum 实现中，当 Math.pow 返回 NaN/Infinity
+        // 时，会抛出 NumberFormatException 错误；而 DoubleNum 则应该返回 NaN。
         final var resultHalf = UnaryOperationIndicator.pow(indicator, 0.5);
         final var resultThird = UnaryOperationIndicator.pow(indicator, 1.0 / 3.0);
         final var resultTwoThirds = UnaryOperationIndicator.pow(indicator, 2.0 / 3.0);
@@ -198,10 +195,9 @@ public class UnaryOperationIndicatorTest extends AbstractIndicatorTest<UnaryOper
                 final Num thirdResult = resultThird.getValue(i);
                 final Num twoThirdsResult = resultTwoThirds.getValue(i);
 
-                // For DoubleNum, Math.pow(-4, 0.5) returns Double.NaN, which is wrapped in
-                // DoubleNum
-                // DoubleNum doesn't override isNaN(), so we check the underlying double value
-                // For DecimalNum, this should throw NumberFormatException (caught below)
+                // 对于 DoubleNum，Math.pow(-4, 0.5)返回的是 Double 类型。对于 NaN，它被封装在 DoubleNumDoubleNum
+                // 中，但不覆盖 isNaN()方法，因此我们检查底层的基本 double 值。对于 DecimalNum，应该会抛出
+                // NumberFormatException（在下面处理）。
                 assertTrue(Num.isNaNOrNull(halfResult),
                         "pow(" + series.getBar(i).getClosePrice() + ", 0.5) should be NaN, but got: " + halfResult);
                 assertTrue(Num.isNaNOrNull(thirdResult),
@@ -209,11 +205,9 @@ public class UnaryOperationIndicatorTest extends AbstractIndicatorTest<UnaryOper
                 assertTrue(Num.isNaNOrNull(twoThirdsResult), "pow(" + series.getBar(i).getClosePrice()
                         + ", 2/3) should be NaN, but got: " + twoThirdsResult);
             } catch (NumberFormatException e) {
-                // DecimalNum throws NumberFormatException when Math.pow returns NaN/Infinity
-                // This is also an edge case behavior that should be documented
-                // The exception message may vary depending on the BigDecimal implementation,
-                // so we only verify that an exception is thrown, not the specific message
-                // Expected for DecimalNum when pow(negative, fractional) results in NaN
+                // 当 Math.pow 返回 NaN 或 Infinity 时，DecimalNum 会抛出 NumberFormatException
+                // 异常。这也是一个边缘情况，应该记录下来。异常消息可能会因 BigDecimal 的实现方式而有所不同，因此我们只验证是否发生了异常，而不是具体的信息。当
+                // pow(负数, 小数) 的结果为 NaN 时，应该处理 DecimalNum 的情况。
             }
         }
     }

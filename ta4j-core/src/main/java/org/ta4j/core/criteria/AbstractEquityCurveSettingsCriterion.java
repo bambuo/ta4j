@@ -8,14 +8,12 @@ import org.ta4j.core.analysis.EquityCurveMode;
 import org.ta4j.core.analysis.OpenPositionHandling;
 
 /**
- * Shared base for criteria that require {@link EquityCurveMode} and
- * {@link OpenPositionHandling} configuration.
+ * 需要 {@link EquityCurveMode} 和 {@link OpenPositionHandling} 配置的分析指标的共享基础。
  *
  * <p>
- * Note that {@link EquityCurveMode#REALIZED} ignores open positions regardless
- * of the requested {@link OpenPositionHandling}. Use
- * {@link EquityCurveMode#MARK_TO_MARKET} when you want
- * {@link OpenPositionHandling#MARK_TO_MARKET} to reflect open trades.
+ * 请注意，{@link EquityCurveMode#REALIZED} 会忽略未平仓头寸，无论是否要求实现
+ * {@link OpenPositionHandling}。当您希望 {@link OpenPositionHandling#MARK_TO_MARKET}
+ * 能够反映未平仓头寸时，请使用 {@link EquityCurveMode#MARK_TO_MARKET}。
  *
  * @since 0.22.2
  */

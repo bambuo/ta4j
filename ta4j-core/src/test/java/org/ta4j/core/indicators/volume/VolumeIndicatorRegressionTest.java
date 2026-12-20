@@ -14,8 +14,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Regression tests for VolumeIndicator partial-sums optimization. Verifies
- * correct output when used with large windows and in composite scenarios.
+ * 对 VolumeIndicator 部分和优化的回归测试。验证在大型窗口和复合场景中使用时输出的正确性。
  */
 public class VolumeIndicatorRegressionTest extends AbstractIndicatorTest<org.ta4j.core.Indicator<Num>, Num> {
 
@@ -24,8 +23,8 @@ public class VolumeIndicatorRegressionTest extends AbstractIndicatorTest<org.ta4
     }
 
     /**
-     * Regression: VolumeIndicator with barCount 20 produces correct rolling sum
-     * when used by ChaikinMoneyFlowIndicator (integration scenario).
+     * 回归分析：当 VolumeIndicator 与 barCount 的权重为 20 时，在 ChaikinMoneyFlowIndicator
+     * 的积分场景中能够产生正确的滚动总和。
      */
     @Test
     public void volumeIndicatorWithLargeWindowInChaikinMoneyFlow() {

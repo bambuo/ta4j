@@ -18,27 +18,25 @@ import ta4jexamples.charting.replay.ReplayChartModel.Layer;
 import ta4jexamples.charting.workflow.ChartWorkflow;
 
 /**
- * Draws a {@link ReplayChartModel} through the existing {@link ChartWorkflow}
- * so the replay looks like every other ta4j example chart, and encodes its
- * export image with the JPEG writer the workflow's chart storage uses.
+ * 在现有的 {@link ChartWorkflow} 处绘制一个 {@link ReplayChartModel}，使得重放看起来像其他 ta4j
+ * 示例图表一样，并使用 JPEG 格式 writer 将导出图像编码，该工作流的图表存储方式就是如此。
  */
 final class ReplayFrameRenderer {
 
-    /** Default export width in pixels. */
+    /** 默认的导出宽度以像素为单位。 */
     static final int EXPORT_WIDTH = 1600;
-    /** Default export height in pixels. */
+    /** 默认的导出高度，以像素为单位。 */
     static final int EXPORT_HEIGHT = 900;
 
     private ReplayFrameRenderer() {
     }
 
     /**
-     * Builds the chart; the price axis is fixed to the bounds computed from the
-     * visible window so equal frames render equal axes.
+     * 构建图表；价格轴被固定在由可见窗口计算出的边界上，因此相同的时间周期会显示相同的轴。
      *
-     * @param workflow the chart workflow
-     * @param model    the model
-     * @return the chart
+     * @param workflow 图表工作流
+     * @param model    模型
+     * @return 图表
      */
     static JFreeChart chart(final ChartWorkflow workflow, final ReplayChartModel model) {
         ChartStage stage = workflow.builder().withTitle(model.title()).withSeries(model.series());
@@ -72,11 +70,11 @@ final class ReplayFrameRenderer {
     }
 
     /**
-     * Encodes the chart directly into an exclusively opened export stream.
+     * 将图表直接编码为仅开放的导出流。
      *
-     * @param chart  the chart
-     * @param output the destination stream
-     * @throws IOException if the chart cannot be encoded
+     * @param chart  图表
+     * @param output 目标流
+     * @throws IOException 如果图表无法编码
      */
     static void jpeg(final JFreeChart chart, final OutputStream output) throws IOException {
         ChartUtils.writeChartAsJPEG(output, chart, EXPORT_WIDTH, EXPORT_HEIGHT);

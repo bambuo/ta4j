@@ -15,34 +15,33 @@ import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 import ta4jexamples.strategies.MovingMomentumStrategy;
 
 /**
- * This class builds a graphical chart showing the cash flow of a strategy.
+ * 此类别会生成一个图形图表，显示策略的现金流情况。
  *
  * <p>
- * This example demonstrates the use of the dual-axis chart functionality in
- * {@link ChartWorkflow} to display both the close price and cash flow of a
- * trading strategy on the same chart with separate Y-axes.
+ * 这个例子展示了在 {@link ChartWorkflow} 中使用双轴图表功能，在同一图表上同时显示交易策略的收盘价和现金流，并分别使用不同的Y
+ * 轴进行展示。
  * </p>
  */
 public class CashFlowToChart {
 
     public static void main(String[] args) {
-        // Getting the bar series
+        // 获取 K 线序列
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
 
-        // Building the trading strategy
+        // 构建交易策略
         Strategy strategy = MovingMomentumStrategy.buildStrategy(series);
 
-        // Running the strategy
+        // 运行策略
         BarSeriesManager seriesManager = new BarSeriesManager(series);
         TradingRecord tradingRecord = seriesManager.run(strategy);
 
-        // Getting the cash flow of the resulting positions
+        // 获取相关持仓的现金流。
         CashFlow cashFlow = new CashFlow(series, tradingRecord);
 
-        // Creating indicators for the dual-axis chart
+        // 为双轴图表创建指标
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
 
-        // Building and displaying the dual-axis chart using ChartWorkflow
+        // 使用 ChartWorkflow 构建并显示双轴图表
         ChartWorkflow chartWorkflow = new ChartWorkflow();
         chartWorkflow.displayDualAxisChart(series, closePrice, "Price (USD)", cashFlow, "Cash Flow Ratio",
                 "Bitstamp BTC", "Ta4j example - Cash flow to chart");

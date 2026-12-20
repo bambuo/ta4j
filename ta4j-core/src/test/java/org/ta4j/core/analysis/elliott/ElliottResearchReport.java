@@ -26,15 +26,12 @@ import java.util.stream.Collectors;
 import org.ta4j.core.analysis.elliott.StudyReport.PartitionMetrics;
 
 /**
- * Compact comparison rows, null reference summaries, CSV and Markdown output
- * for one Elliott research run.
+ * 在 Elliott 研究过程中，采用紧凑的比较行、空引用摘要、CSV 格式和 Markdown 格式输出结果。
  *
  * <p>
- * Every row compares one observed {@link StudyReport} metric of one partition
- * with the member-level values of the matching null ensemble of the same
- * partition. Null summaries are a non-inferential reference band and never a
- * confidence interval for the observed effect; the reported rank is an
- * empirical reference rank and never an exact bootstrap p-value.
+ * 每一行都会将一个分区的某个观测 {@link StudyReport}
+ * 指标与同一分区的匹配空集成在成员级数值进行比较。空摘要是一种非推断性参考区间，而非观测效应的置信区间；所报告的排名是一种经验性参考排名，而非精确的引导法p
+ * 值。
  * </p>
  *
  * @since 0.25.1
@@ -66,8 +63,7 @@ final class ElliottResearchReport {
     }
 
     /**
-     * Report metrics that become comparison rows; {@code matchRate} is
-     * intentionally absent because the study reports occupancy, not matches.
+     * 报告用于比较的度量指标；{@code matchRate} 因研究关注的是占用率而非匹配情况，故未列出。
      */
     enum Metric {
         COMPLETE_OCCUPANCY("completeOccupancyRate", false, PartitionMetrics::completeOccupancyRate,
@@ -106,21 +102,21 @@ final class ElliottResearchReport {
             return value.apply(metrics);
         }
 
-        /** @return numerator support, or {@code null} when the report has none */
+        /** @return 分子支持，或者当报告为空时，为 {@code null} */
         Long numerator(final PartitionMetrics metrics) {
             return numerator == null ? null : numerator.apply(metrics);
         }
 
-        /** @return denominator support, or {@code null} when the report has none */
+        /** @return 分母支持，或者当报告中没有分母时使用的 {@code null} */
         Long denominator(final PartitionMetrics metrics) {
             return denominator == null ? null : denominator.apply(metrics);
         }
     }
 
     /**
-     * Parsed stable comparison key.
+     * 解析稳定比较键
      *
-     * @param nullBlockLength null block length, or {@code -1} when not applicable
+     * @param nullBlockLength 空块长度，或当不适用时为 {@code -1}
      */
     record Key(String dataset, String section, String mode, String detector, String partition, String metric,
             int nullBlockLength) {
@@ -145,10 +141,10 @@ final class ElliottResearchReport {
     }
 
     /**
-     * One compact comparison of an observed metric against its null reference.
+     * 将观测到的度量值与其零参考值进行简洁的比较。
      *
-     * @param numerator   observed numerator, or {@code null} when not reported
-     * @param denominator observed support, or {@code null} when not reported
+     * @param numerator   观察到的分子，或未报告时记为 {@code null}
+     * @param denominator 已记录的支撑点，或当未报告时记为 {@code null}
      */
     record Row(String dataset, String asset, String section, String mode, String grammar, List<String> activeRules,
             String detector, String policy, String partition, String metric, int nullBlockLength, double observed,
@@ -196,20 +192,20 @@ final class ElliottResearchReport {
             }
         }
 
-        /** @return stable inspection key of this row */
+        /** @return 此行的稳定检查键 */
         String key() {
             return new Key(dataset, section, mode, detector, partition, metric, nullBlockLength).toString();
         }
     }
 
     /**
-     * Dataset coverage entry.
+     * 数据集覆盖条目
      *
-     * @param requestedFrom ISO-8601 requested start, blank when unknown
-     * @param requestedTo   ISO-8601 requested end, blank when unknown
-     * @param effectiveFrom ISO-8601 effective start, blank when unknown
-     * @param effectiveTo   ISO-8601 effective end, blank when unknown
-     * @param status        {@code complete}, {@code partial} or {@code failed}
+     * @param requestedFrom ISO-8601 要求的起始时间，未知时为空
+     * @param requestedTo   要求的 ISO-8601 格式结束时间，未知时留空
+     * @param effectiveFrom ISO-8601 生效的起始时间，未知时为空
+     * @param effectiveTo   有效的 ISO-8601 格式结束时间，未知时留空
+     * @param status        {@code complete}、{@code partial} 或 {@code failed}
      */
     record CoverageRow(String dataset, String asset, String requestedFrom, String requestedTo, String effectiveFrom,
             String effectiveTo, int bars, String status, String message) {
@@ -232,14 +228,14 @@ final class ElliottResearchReport {
     }
 
     /**
-     * Member-level null reference summary.
+     * 会员级别的空引用摘要。
      *
-     * @param requested   configured ensemble size B
-     * @param valid       members with a finite value
-     * @param unavailable requested members without a finite value
-     * @param median      nearest-rank median, NaN when {@code valid == 0}
-     * @param low         nearest-rank 2.5% quantile, NaN when {@code valid == 0}
-     * @param high        nearest-rank 97.5% quantile, NaN when {@code valid == 0}
+     * @param requested   配置的集成大小B
+     * @param valid       具有有限值的成员
+     * @param unavailable 请求的成员中没有有限值
+     * @param median      最近邻中位数，当 {@code valid == 0} 时，NaN
+     * @param low         最近排名 2.5%的分位数，当 {@code valid == 0} 时，NaN
+     * @param high        最近等级 97.5%分位数，当 {@code valid == 0} 时取 NaN
      */
     record NullReference(int requested, int valid, int unavailable, double median, double low, double high) {
 
@@ -321,11 +317,11 @@ final class ElliottResearchReport {
     }
 
     /**
-     * Difference of two modes for one generated null member.
+     * 两个模式导致一个生成的空成员出现差异。
      *
-     * @param partition   partition both members belong to
-     * @param memberIndex generated member index within that partition
-     * @param difference  minuend minus subtrahend, NaN when either is undefined
+     * @param partition   划分出两个成员类别
+     * @param memberIndex 该分区内生成的成员索引
+     * @param difference  被减数减去减数，当两者都不明确时，结果为 NaN
      */
     record PairedDifference(String partition, int memberIndex, double difference) {
     }
@@ -334,11 +330,11 @@ final class ElliottResearchReport {
     }
 
     /**
-     * Parses a comparison key produced by {@link Row#key()}.
+     * 解析由 {@link Row#key()} 生成的比较键。
      *
-     * @param text key text
-     * @return the seven key parts
-     * @throws IllegalArgumentException with the expected format when malformed
+     * @param text 关键文本
+     * @return 七个关键部分
+     * @throws IllegalArgumentException 在格式错误时保持预期格式
      */
     static Key parseKey(final String text) {
         final String expected = "expected dataset|section|mode|detector|partition|metric|b<blockLength> "
@@ -366,8 +362,7 @@ final class ElliottResearchReport {
     }
 
     /**
-     * @return the positive block length of a {@code b<n>} token, or 0 when
-     *         malformed or out of int range
+     * @return {@code b<n>} 标记的正数块长度，或在格式错误或超出整数范围时为 0。
      */
     private static int blockLength(final String block) {
         if (!block.matches("b[1-9][0-9]*")) {
@@ -381,11 +376,11 @@ final class ElliottResearchReport {
     }
 
     /**
-     * Builds the comparison rows of one dataset report.
+     * 构建一个数据集报告的比较行。
      *
-     * @param datasetId dataset identifier used in keys and file names
-     * @param report    study report
-     * @return rows with unique keys in report order
+     * @param datasetId 在键和文件名中使用的数据集标识符。
+     * @param report    研究报告
+     * @return 按报告顺序排列的具有唯一键的行
      */
     static List<Row> comparisons(final String datasetId, final StudyReport report) {
         Objects.requireNonNull(report, "report");
@@ -492,14 +487,12 @@ final class ElliottResearchReport {
     }
 
     /**
-     * Summarizes member-level null values with equal weight per finite member.
-     * Quantiles are nearest rank {@code x[ceil(q * B) - 1]} over the sorted finite
-     * values, where B is the finite member count; no existing project helper uses
-     * that convention.
+     * 对有限成员中的成员级空值进行汇总，每个成员具有相同的权重。 分位数是指排序后的有限值中的最近等级
+     * {@code x[ceil(q * B) - 1]}，其中B 是有限成员计数；目前没有现有的项目辅助工具采用这种惯例。
      *
-     * @param memberValues one value per generated member; non-finite is undefined
-     * @param requested    configured ensemble size
-     * @return counts plus median and 2.5%/97.5% reference quantiles
+     * @param memberValues 每个生成的成员对应一个值；非有限值被定义为未定义。
+     * @param requested    配置好的集成规模
+     * @return 计数加上中位数以及 2.5%/97.5%的参考分位数
      */
     static NullReference summarize(final double[] memberValues, final int requested) {
         final double[] finite = Arrays.stream(memberValues).filter(Double::isFinite).sorted().toArray();
@@ -516,12 +509,12 @@ final class ElliottResearchReport {
     }
 
     /**
-     * Upper-tail empirical reference rank {@code (1 + count(null >= observed)) /
-     * (B + 1)} over finite members; not an exact bootstrap p-value.
+     * 上尾经验参考等级 {@code (1 + count(null >= observed)) / (B + 1)} 在有限成员上；并非精确的引导随机化p
+     * 值。
      *
-     * @param observed     observed value
-     * @param memberValues one value per generated member; non-finite is ignored
-     * @return rank, or NaN when the observed value or every member is undefined
+     * @param observed     观测值
+     * @param memberValues 每个生成的成员有一个值；非有限值被忽略
+     * @return 排名，或者当观测值或每个成员都未定义时的 NaN
      */
     static double referenceRank(final double observed, final double[] memberValues) {
         if (!Double.isFinite(observed)) {
@@ -550,16 +543,14 @@ final class ElliottResearchReport {
     }
 
     /**
-     * Pairs two null-mode member lists per generated member and partition. A member
-     * is only paired with the member of the same index in the same partition;
-     * matching member numbers of different partition tapes are never a pair.
+     * 将每个生成的成员列表中的空模式成员列表进行配对和分区处理。一个成员只能与同一索引中同一分区内的其他成员进行配对；
+     * 不同分区磁带中的匹配成员数量永远不会成对出现。
      *
-     * @param minuend    members of the first mode
-     * @param subtrahend members of the second mode
-     * @param metric     metric to difference
-     * @return one difference per pair in minuend order
-     * @throws IllegalArgumentException when a member has no same-partition
-     *                                  counterpart or a list repeats a member
+     * @param minuend    第一模式成员
+     * @param subtrahend 第二模式的成员
+     * @param metric     差异度量
+     * @return 每个减数对有一个差异，按顺序排序。
+     * @throws IllegalArgumentException 当某个成员没有相同的分区对应项，或者列表重复某个成员时
      */
     static List<PairedDifference> pairedDifferences(final List<StudyReport.NullMemberMetrics> minuend,
             final List<StudyReport.NullMemberMetrics> subtrahend, final Metric metric) {
@@ -594,11 +585,10 @@ final class ElliottResearchReport {
     }
 
     /**
-     * Writes comparison rows as RFC 4180 CSV. Numbers are plain decimal text;
-     * undefined values and inapplicable block lengths are empty cells.
+     * 以 RFC 4180 CSV 格式写入比较行。数字为纯十进制文本； 未定义的值和不适用的块长度是指空单元格。
      *
-     * @param path destination file; parent directories are created
-     * @param rows rows to write
+     * @param path 目标文件；会创建父目录
+     * @param rows 要写入的行
      */
     static void writeCsv(final Path path, final List<Row> rows) {
         final List<List<String>> table = new ArrayList<>(rows.size());
@@ -618,11 +608,11 @@ final class ElliottResearchReport {
     }
 
     /**
-     * Reads rows written by {@link #writeCsv(Path, List)}.
+     * 阅读由 {@link #writeCsv(Path, List)} 编写的行。
      *
-     * @param path CSV file
-     * @return rows equal to the written rows
-     * @throws IllegalArgumentException naming file and line when malformed
+     * @param path CSV 文件
+     * @return 行与写入的行相等
+     * @throws IllegalArgumentException 当格式错误时，命名文件和行
      */
     static List<Row> readCsv(final Path path) {
         try {
@@ -674,10 +664,10 @@ final class ElliottResearchReport {
     }
 
     /**
-     * Writes the dataset coverage table as RFC 4180 CSV.
+     * 将数据集覆盖表按照 RFC 4180 CSV 格式编写。
      *
-     * @param path     destination file; parent directories are created
-     * @param coverage coverage entries
+     * @param path     目标文件；会创建父目录
+     * @param coverage 覆盖条目
      */
     static void writeCoverage(final Path path, final List<CoverageRow> coverage) {
         final List<List<String>> table = new ArrayList<>(coverage.size());
@@ -689,17 +679,15 @@ final class ElliottResearchReport {
     }
 
     /**
-     * Renders the compact run summary.
+     * 显示简洁的运行摘要
      *
-     * @param title            document title
-     * @param coverage         dataset coverage entries
-     * @param rows             comparison rows of all datasets
-     * @param tracedDatasets   datasets whose observation trace was captured and
-     *                         verified; rows of other datasets report evidence as
-     *                         not captured
-     * @param recaptureCommand exact command that captures the trace; required when
-     *                         any row's dataset is not in {@code tracedDatasets}
-     * @return Markdown text
+     * @param title            文档标题
+     * @param coverage         数据集覆盖项
+     * @param rows             所有数据集中的比较行
+     * @param tracedDatasets   那些已捕获并验证了观测数据集；其他数据集的行则未捕获到相关证据。
+     * @param recaptureCommand 用于捕捉 trace 的 exact 命令；当任何行的数据集不在
+     *                         {@code tracedDatasets} 中时，此命令是必需的。
+     * @return Markdown 文本
      */
     static String summaryMarkdown(final String title, final List<CoverageRow> coverage, final List<Row> rows,
             final Set<String> tracedDatasets, final String recaptureCommand) {
@@ -930,7 +918,7 @@ final class ElliottResearchReport {
         return table;
     }
 
-    /** Rejects a blank comparison-key component or one holding the separator. */
+    /** 拒绝空白的比较关键组件或持有分隔符的组件。 */
     static void requireKeyPart(final String value, final String name) {
         requireText(value, name);
         if (value.indexOf('|') >= 0) {

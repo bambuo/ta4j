@@ -10,7 +10,7 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * Shared stop-loss logic for volatility-based stop rules.
+ * 基于波动率的止损规则共用的计算逻辑。
  *
  * @since 0.22.3
  */
@@ -20,10 +20,10 @@ abstract class BaseVolatilityStopLossRule extends AbstractRule implements StopLo
     private final Indicator<Num> stopLossThreshold;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param referencePrice    reference price indicator
-     * @param stopLossThreshold volatility-scaled stop-loss threshold indicator
+     * @param referencePrice    参考价指标
+     * @param stopLossThreshold 按波动率调整的止损阈值指标
      */
     protected BaseVolatilityStopLossRule(Indicator<Num> referencePrice, Indicator<Num> stopLossThreshold) {
         this(validatedConfig(referencePrice, stopLossThreshold));
@@ -45,12 +45,11 @@ abstract class BaseVolatilityStopLossRule extends AbstractRule implements StopLo
     }
 
     /**
-     * Evaluates whether the stop-loss condition is satisfied for the current open
-     * position.
+     * 判断当前未平仓头寸是否满足止损条件。
      *
-     * @param index         current bar index
-     * @param tradingRecord trading record containing the open position
-     * @return {@code true} when stop-loss condition is satisfied
+     * @param index         当前 K 线索引
+     * @param tradingRecord 包含未平仓头寸的交易记录
+     * @return 满足止损条件时返回 {@code true}
      */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
@@ -88,11 +87,11 @@ abstract class BaseVolatilityStopLossRule extends AbstractRule implements StopLo
     }
 
     /**
-     * Returns the initial stop-loss price at position entry.
+     * 返回开仓时的初始止损价。
      *
-     * @param series   the bar series
-     * @param position the position being evaluated
-     * @return stop-loss price at entry, or {@code null} if unavailable
+     * @param series   K 线序列
+     * @param position 待评估的持仓
+     * @return 开仓时的止损价，不可用时返回 {@code null}
      */
     @Override
     public Num stopPrice(BarSeries series, Position position) {
@@ -107,8 +106,7 @@ abstract class BaseVolatilityStopLossRule extends AbstractRule implements StopLo
         if (Num.isNaNOrNull(threshold) || threshold.isNegative()) {
             return null;
         }
-        // stopPrice models the initial stop at entry time, so threshold is read at
-        // the entry index rather than the current evaluation index.
+        // stopPrice 模型在进入时采用初始停止策略，因此阈值是在开仓索引处读取，而不是在当前评估索引处读取。
         return StopLossRule.stopLossPriceFromDistance(entryPrice, threshold, position.getEntry().isBuy());
     }
 

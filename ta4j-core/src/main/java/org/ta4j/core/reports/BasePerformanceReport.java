@@ -8,32 +8,31 @@ import java.util.Objects;
 import org.ta4j.core.num.Num;
 
 /**
- * Base implementation of {@link PerformanceReport} containing profit/loss
- * statistics.
+ * {@link PerformanceReport} 的基本实现包含利润/损失统计信息。
  *
  * @since 0.19
  */
 public class BasePerformanceReport implements PerformanceReport {
 
-    /** The total PnL. */
+    /** 总 PnL。 */
     public final Num totalProfitLoss;
 
-    /** The total PnL in percent. */
+    /** 总 PnL 的百分比。 */
     public final Num totalProfitLossPercentage;
 
-    /** The total profit. */
+    /** 总利润。 */
     public final Num totalProfit;
 
-    /** The total loss. */
+    /** 总损失。 */
     public final Num totalLoss;
 
     /**
-     * Constructs a new performance report with the specified profit/loss metrics.
+     * 使用指定的损益指标构建新的业绩报告。
      *
-     * @param totalProfitLoss           the total profit/loss
-     * @param totalProfitLossPercentage the total profit/loss as a percentage
-     * @param totalProfit               the total profit
-     * @param totalLoss                 the total loss
+     * @param totalProfitLoss           总利润/总亏损
+     * @param totalProfitLossPercentage 总利润/总损失百分比
+     * @param totalProfit               总收益
+     * @param totalLoss                 总损失。
      */
     public BasePerformanceReport(Num totalProfitLoss, Num totalProfitLossPercentage, Num totalProfit, Num totalLoss) {
         this.totalProfitLoss = totalProfitLoss;
@@ -72,14 +71,11 @@ public class BasePerformanceReport implements PerformanceReport {
     }
 
     /**
-     * Compares this report to another based first on total profit/loss, then the
-     * remaining profit/loss metrics as deterministic tie breakers.
+     * 首先根据总盈亏来比较这份报告与另一份报告，然后在其他盈亏指标方面进行比较，以作为确定性的区分标准。
      *
-     * @param o the other performance report to compare
-     * @return a negative integer, zero, or a positive integer as this report's
-     *         total profit/loss is less than, equal to, or greater than the other
-     * @throws ClassCastException if the other report is not a
-     *                            {@code BasePerformanceReport}
+     * @param o 用于比较的其他业绩报告
+     * @return 一个负整数、零或一个正整数，因为本报告的盈亏总额小于或等于该数值时，该数值即为持仓量
+     * @throws ClassCastException 如果另一份报告不是 {@code BasePerformanceReport} 格式
      */
     @Override
     public int compareTo(PerformanceReport o) {

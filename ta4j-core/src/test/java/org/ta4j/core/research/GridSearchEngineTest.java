@@ -23,8 +23,7 @@ class GridSearchEngineTest {
 
     @Test
     void gridSearchProposesSmallDisjointBatches() {
-        // Exercise iteration order and batch independence without materializing
-        // tens of thousands of parameter sets for a single assertion.
+        // 在迭代顺序和批量处理方面实现独立性，无需为单个断言实现数万种参数集。
         List<DomainSpec> specs = List.of(DomainSpec.of(ParameterDomain.integer("a", 0, 7)));
         GridSearchEngine engine = new GridSearchEngine(specs);
 

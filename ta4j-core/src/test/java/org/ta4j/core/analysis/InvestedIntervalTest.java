@@ -51,8 +51,7 @@ public class InvestedIntervalTest extends AbstractIndicatorTest<Indicator<Boolea
         ConcurrentBarSeries series = ConstrainedSeriesSupport.seriesWithReadWriteLock(source, lock);
         AtomicBoolean readWhileLocked = new AtomicBoolean();
         AtomicBoolean traversed = new AtomicBoolean();
-        // A record guarded by its own lock must never be traversed while the series
-        // lock is held, or record and series locks could be taken in both orders.
+        // 在系列锁被持有期间，绝不要遍历由自身锁保护的记录，否则可能会以两种顺序同时获取记录系列锁。
         BaseTradingRecord record = new BaseTradingRecord() {
             private void probe() {
                 traversed.set(true);
@@ -241,9 +240,8 @@ public class InvestedIntervalTest extends AbstractIndicatorTest<Indicator<Boolea
 
     @Test
     public void intervalsStayAnchoredAfterWindowAdvances() {
-        // investedIntervals is materialized against the construction-time
-        // window; a later rolling advance of the borrowed series must not
-        // rebase the lookup or inherit flags onto never-calculated bars.
+        // investedIntervals 是针对构建时间实现的
+        // 窗口；借入序列的后续滚动推进不应重新设置查找参数，也不应将继承标志应用到从未计算过的 K 线上。
         BarSeries rolling = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         rolling.setMaximumBarCount(2);
         rolling.barBuilder().closePrice(30d).add();
@@ -326,8 +324,7 @@ public class InvestedIntervalTest extends AbstractIndicatorTest<Indicator<Boolea
 
         InvestedInterval marked = new InvestedInterval(series, record, OpenPositionHandling.MARK_TO_MARKET);
 
-        // Retained window [3, 5]: the first position closed before it, the second spans
-        // it
+        // 保留窗口[3, 5]：第一个持仓在它之前关闭，第二个持仓跨越它
         boolean[] expected = { false, true, false };
         for (int index = 0; index < expected.length; index++) {
             assertThat(marked.getValue(3 + index)).as("interval %d", 3 + index).isEqualTo(expected[index]);

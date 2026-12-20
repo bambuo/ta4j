@@ -27,13 +27,13 @@ public class VolumeBarBuilderTest {
         final var now = Instant.now();
         final var oneDay = Duration.ofDays(1);
 
-        // add bar 1: aggregated volume = 1
+        // 添加第 1 根 K 线：累计成交量 = 1
         series.barBuilder().timePeriod(oneDay).endTime(now).closePrice(1).volume(1).trades(3).add();
 
-        // add bar 2: aggregated volume = 1 + 1 = 2
+        // 添加 K 线 2：累计成交量 = 1 + 1 = 2
         series.barBuilder().timePeriod(oneDay).endTime(now.plus(Duration.ofDays(1))).closePrice(2).volume(1).add();
 
-        // add bar 3: aggregated volume = 1 + 1 + 1 = 3
+        // 添加第 3 根 K 线：累计成交量 = 1 + 1 + 1 = 3
         series.barBuilder()
                 .timePeriod(oneDay)
                 .endTime(now.plus(Duration.ofDays(2)))
@@ -42,12 +42,12 @@ public class VolumeBarBuilderTest {
                 .trades(7)
                 .add();
 
-        // add bar 4: aggregated volume = 1 + 1 + 1 + 2= 5
+        // 添加 K 线 4：累计成交量 = 1 + 1 + 1 + 2 = 5
         series.barBuilder()
                 .timePeriod(oneDay)
                 .endTime(now.plus(Duration.ofDays(3)))
                 .closePrice(4)
-                .volume(2) // sum is 5 and 1 moved to next bar (= remainder)
+                .volume(2) // 总和是 5 和 1，移动到下一根 K 线（即余数）
                 .add();
 
         assertEquals(1, series.getBarCount());
@@ -66,7 +66,7 @@ public class VolumeBarBuilderTest {
         assertEquals(numFactory.numOf(16), bar1.getAmount()); // 1 * 1 + 1 * 2 + 1 * 5 + 2 * 4 = 16
         assertEquals(10, bar1.getTrades());
 
-        // add bar 5: aggregated volume = 1 + 1= 2
+        // 添加第 5 根 K 线：累计成交量 = 1 + 1 = 2
         series.barBuilder()
                 .timePeriod(oneDay)
                 .endTime(now.plus(Duration.ofDays(4)))
@@ -75,7 +75,7 @@ public class VolumeBarBuilderTest {
                 .amount(12)
                 .add();
 
-        // add bar 6: aggregated volume = 1 + 1 + 1= 3
+        // 添加第 6 根 K 线：累计成交量 = 1 + 1 + 1 = 3
         series.barBuilder()
                 .timePeriod(oneDay)
                 .endTime(now.plus(Duration.ofDays(5)))
@@ -84,7 +84,7 @@ public class VolumeBarBuilderTest {
                 .trades(5)
                 .add();
 
-        // add bar 7: aggregated volume = 1 + 1 + 1+ 1 = 4
+        // 添加 K 线 7：累计成交量 = 1 + 1 + 1 + 1 = 4
         series.barBuilder().timePeriod(oneDay).endTime(now.plus(Duration.ofDays(6))).closePrice(6).volume(1).add();
 
         assertEquals(2, series.getBarCount());

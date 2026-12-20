@@ -11,28 +11,27 @@ import org.ta4j.core.Trade.TradeType;
 import org.ta4j.core.TradingRecord;
 
 /**
- * A rule that waits for a number of {@link Bar bars} after a trade of a
- * specified type.
+ * 一条规则，在指定类型的交易之后，等待 {@link Bar bars} 个周期。
  *
  * <p>
- * Satisfied after a fixed number of bars have passed since the last trade.
+ * 在自上一次交易以来经过固定数量的 K 线后感到满意。
  *
  * <p>
- * This rule uses the {@code tradingRecord}.
+ * 此规则使用 {@code tradingRecord}。
  */
 public class WaitForRule extends AbstractRule {
 
-    /** The trade type to wait for. */
+    /** 等待的交易类型。 */
     private final TradeType tradeType;
 
-    /** The number of bars to wait for. */
+    /** 需要等待的 K 线数量 */
     private final int numberOfBars;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param tradeType    the trade type to wait for
-     * @param numberOfBars the number of bars to wait for
+     * @param tradeType    等待的交易类型
+     * @param numberOfBars 需要等待的 K 线数量
      */
     public WaitForRule(TradeType tradeType, int numberOfBars) {
         this(validatedConfig(tradeType, numberOfBars));
@@ -50,11 +49,11 @@ public class WaitForRule extends AbstractRule {
         return new Config(Objects.requireNonNull(tradeType, "tradeType"), numberOfBars);
     }
 
-    /** This rule uses the {@code tradingRecord}. */
+    /** 此规则使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         boolean satisfied = false;
-        // No trading history, no need to wait
+        // 没有交易记录，无需等待
         if (tradingRecord != null) {
             Trade lastTrade = tradingRecord.getLastTrade(tradeType);
             if (lastTrade != null) {

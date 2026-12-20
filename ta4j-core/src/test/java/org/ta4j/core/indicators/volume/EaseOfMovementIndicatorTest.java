@@ -24,7 +24,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Regression tests for {@link EaseOfMovementIndicator}.
+ * {@link EaseOfMovementIndicator} 的回归测试。
  */
 public class EaseOfMovementIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> {
 
@@ -60,9 +60,9 @@ public class EaseOfMovementIndicatorTest extends AbstractIndicatorTest<BarSeries
 
     @Test
     public void matchesSpreadsheetReferenceValuesAcrossBullishBearishAndSidewaysScenarios() {
-        // Spreadsheet references were generated with:
-        // emv1(i) = distanceMoved(i) / boxRatio(i), EMV(i) = SMA(emv1, 3)
-        // using volumeDivisor = 1000.
+        // 电子表格引用已生成：
+        // emv1(i) = distanceMoved(i) / boxRatio(i)，EMV(i) = SMA(emv1, 3)
+        // 使用 volumeDivisor = 1000。
         assertScenarioMatches(bullish(numFactory), BULLISH_EXPECTED);
         assertScenarioMatches(bearish(numFactory), BEARISH_EXPECTED);
         assertScenarioMatches(sideways(numFactory), SIDEWAYS_EXPECTED);

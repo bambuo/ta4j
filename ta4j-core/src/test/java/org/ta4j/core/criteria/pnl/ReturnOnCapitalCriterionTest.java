@@ -73,7 +73,7 @@ class ReturnOnCapitalCriterionTest {
         record.enter(2, factory.numOf(100), factory.two());
 
         ReturnOnCapitalCriterion criterion = new ReturnOnCapitalCriterion(100, ReturnRepresentation.DECIMAL);
-        // Gross profit 20, entry and exit fees 10, funding 2.2: net profit 7.8.
+        // 毛利润 20，开仓和平仓费用 10，融资费用 2.2：净利润 7.8。
         assertNumEquals(0.078, criterion.calculate(series, record));
         assertNumEquals(0.078, criterion.calculate(series, record.getPositions().getFirst()));
         assertNumEquals(0, criterion.calculate(series, record.getCurrentPosition()));

@@ -45,8 +45,7 @@ public class OmegaRatioCriterionTest extends AbstractCriterionTest {
 
         Num ratio = new OmegaRatioCriterion(0d).calculate(series, record);
 
-        // The entry at 90 is marked at the bar's 100 close: a gain with no
-        // shortfall (NaN). Skipping the bar would leave no observation (zero).
+        // 在 90 的位置进行开仓，收盘时标记为 100K 线：盈利且无亏损（NaN）。如果跳过这一根 K 线，则不会有任何记录（零）。
         assertTrue(ratio.isNaN());
     }
 
@@ -62,8 +61,7 @@ public class OmegaRatioCriterionTest extends AbstractCriterionTest {
 
         Num actual = new OmegaRatioCriterion(0.05).calculate(series, record);
 
-        // Returns -10% then +34.4%; the flat bars after the record end would
-        // otherwise add 3 x 0.05 of shortfall below the threshold.
+        // 返回值为-10%，然后为+34.4%；如果正常，记录结束后的横条会额外增加 3 x 0.05 的亏损，低于阈值。
         double expected = (121d / 90d - 1d - 0.05d) / (0.10d + 0.05d);
         assertNumEquals(numFactory.numOf(expected), actual, 1e-12);
     }
@@ -210,12 +208,11 @@ public class OmegaRatioCriterionTest extends AbstractCriterionTest {
 
         OmegaRatioCriterion criterion = (OmegaRatioCriterion) getCriterion(0d);
 
-        // The entry is valued at the only retained close (110): exiting there
-        // earns the window nothing (the 100 -> 110 move predates it), so there
-        // is no upside or shortfall.
+        // 该头寸的估值基于唯一的保留收盘价（110）：在此处退出时，该窗口无利可图（100 到 110 的变动早于此情况），因此
+        // 没有上升或下降的迹象。
         assertNumEquals(numFactory.zero(), criterion.calculate(rolling, atClose));
-        // Exiting at 121 is a +10% return on the only retained bar: upside with
-        // no shortfall (NaN); dropping it would leave no observations (zero).
+        // 在 121 点平仓时，仅保留的 K 线能带来+10%的收益率：上涨趋势
+        // 不会造成任何不足（NaN）；放弃它不会留下任何观察结果（零）。
         assertTrue(criterion.calculate(rolling, aboveClose).isNaN());
         assertNumEquals(numFactory.zero(), ((OmegaRatioCriterion) getCriterion(0.15d)).calculate(rolling, aboveClose));
     }
@@ -232,11 +229,10 @@ public class OmegaRatioCriterionTest extends AbstractCriterionTest {
 
         Num actual = new OmegaRatioCriterion().calculate(rolling, record);
 
-        // Retention evicts the entry bar right after the window capture, so the
-        // returns re-capture [1, 3] and the criterion takes its bounds from that
-        // window rather than the record's start 0. The entry is valued at the
-        // 120 close: index 1 is the placeholder, then 90/120 - 1 = -25% and
-        // 99/90 - 1 = +10%, an Omega of 0.1 / 0.25.
+        // Retention 在窗口捕捉后立即移除开仓信号，因此收益率会重新捕捉到[1, 3]区间，而分析指标则取该窗口的范围，而非记录开始的 0
+        // 点。该开仓信号的价值为……
+        // 120 收盘：索引 1 是占位符，那么 90/120 - 1 = -25%
+        // 99/90 - 1 = +10%，Ω值为 0.1 / 0.25。
         assertNumEquals(numFactory.numOf(0.4d), actual, 1e-12);
         assertEquals(1, rolling.getBeginIndex());
     }
@@ -365,15 +361,14 @@ public class OmegaRatioCriterionTest extends AbstractCriterionTest {
         Num ratio = new OmegaRatioCriterion(ReturnRepresentation.DECIMAL, OpenPositionHandling.MARK_TO_MARKET)
                 .calculate(terminal, record);
 
-        // Returns +20% then -1/12 around the terminal index: 0.2 / (1/12).
+        // 在终端指数附近，当收益率超过+20%时，则减少 1/12：0.2 / (1/12)。
         assertNumEquals(numFactory.numOf(2.4), ratio, 1e-12);
     }
 
     @Test
     public void indexesReturnsFromRetainedWindowOffsets() {
         BarSeries full = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10d, 12d, 11d).build();
-        // Retained window starting one bar later: return slots must map against
-        // getBeginIndex(), not absolute indexes.
+        // 保留窗口起始位置比原位置多一个栏：返回的槽必须映射到 getBeginIndex()，而不是绝对索引。
         BarSeries live = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withBars(full.getBarData().subList(1, 3))
                 .withBeginIndex(1)
@@ -383,8 +378,7 @@ public class OmegaRatioCriterionTest extends AbstractCriterionTest {
         Num ratio = new OmegaRatioCriterion(ReturnRepresentation.DECIMAL, OpenPositionHandling.MARK_TO_MARKET)
                 .calculate(live, record);
 
-        // The single retained return (11 / 12 - 1) is negative, so there is
-        // no weighted upside and the ratio collapses to zero.
+        // 单个保留的收益率（11 / 12 - 1）是负数，因此没有加权收益，比率降为零。
         assertNumEquals(0, ratio);
     }
 
@@ -399,18 +393,16 @@ public class OmegaRatioCriterionTest extends AbstractCriterionTest {
 
         Num ratio = criterion.calculate(series, record);
 
-        // Only the +10% window return counts: shortfall 0.05 below the 15%
-        // threshold and no upside. The later -50% exit return is unseen.
+        // 只有+10%的窗口收益率才计入统计：低于 15%的亏损阈值时，亏损为 0.05，且不会出现上涨。而后期的-50%退出收益率则无法看到。
         assertNumEquals(numFactory.zero(), ratio);
         assertNumEquals(criterion.calculate(truncated, openAtWindowEnd), ratio);
     }
 
     @Test
     public void omegaIncludesFirstRetainedExitReturn() {
-        // The entry predates the retained window and exits on its first bar at
-        // 25, half the 50 close it is valued at: that -50% loss is a real
-        // downside observation even though it lands in the first slot. A
-        // re-entry at 50 then earns 120 / 50 - 1 = +140%.
+        // 该交易点发生在保留窗口之前，并在第 1 根 K 线时即于 25 处平仓，其收盘价的
+        // 50%即-50%的亏损是一个真实的负面观察结果，尽管它落在了第一个交易时段。
+        // 在 50 的位置重新进入，收益为 120 / 50 - 1 = +140%。
         BarSeries rolling = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         rolling.setMaximumBarCount(2);
         rolling.barBuilder().closePrice(100d).add();
@@ -423,7 +415,7 @@ public class OmegaRatioCriterionTest extends AbstractCriterionTest {
         Num ratio = new OmegaRatioCriterion(ReturnRepresentation.DECIMAL, OpenPositionHandling.MARK_TO_MARKET)
                 .calculate(rolling, record);
 
-        // Upside excess 1.4 over downside shortfall 0.5.
+        // 上升幅度超过 1.4，而下降幅度为 0.5。
         assertNumEquals(numFactory.numOf(2.8d), ratio);
     }
 

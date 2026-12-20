@@ -9,24 +9,21 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * One Bayesian online change-point run-length hypothesis.
+ * 一项贝叶斯在线变点长度假设。
  *
  * <p>
- * The probability belongs to the complete run-length posterior; a list of top
- * hypotheses is therefore not renormalized to sum to one. Mean and variance are
- * the posterior expected observation moments for this component and use the
- * same numeric factory.
+ * 概率属于完整的运行长度后验分布；因此，顶级假设的列表不会被重新归一化，使其总和等于一。均值和方差是该成分的后验预期观测矩，并使用相同的数值生成器。
  *
- * @param runLength   observations since the hypothesized most recent change
- * @param probability probability of this run length in the complete posterior
- * @param mean        posterior expected observation mean
- * @param variance    posterior expected observation variance
+ * @param runLength   自假设的最近一次变化以来的观察结果。
+ * @param probability 在完整后验中，这种运行长度的概率
+ * @param mean        后验期望观测值均值
+ * @param variance    后验预期观测方差
  * @since 0.23.1
  */
 public record RunLengthPosterior(int runLength, Num probability, Num mean, Num variance) {
 
     /**
-     * Creates a validated, factory-coherent posterior summary.
+     * 创建了一个经过验证的、具有一致性后的验后总结。
      *
      * @since 0.23.1
      */

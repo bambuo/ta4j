@@ -22,16 +22,14 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Generic candidate tuner built on top of {@link WalkForwardEngine}.
+ * 基于 {@link WalkForwardEngine} 构建的通用候选调谐器。
  *
  * <p>
- * The tuner evaluates candidates in batches, applies optional probability
- * calibration, scores each candidate using a pluggable objective, and keeps
- * only the top-k entries.
+ * 该评估工具会分批评估候选方案，应用可选的概率校准，使用可插件的目标对每个候选方案进行评分，并仅保留排名最高的k 个条目。
  *
- * @param <C> candidate context type
- * @param <P> prediction payload type
- * @param <O> realized outcome type
+ * @param <C> 候选上下文类型
+ * @param <P> 预测结果载荷类型
+ * @param <O> 实现的结果类型
  * @since 0.22.4
  */
 public final class WalkForwardTuner<C, P, O> {
@@ -48,12 +46,12 @@ public final class WalkForwardTuner<C, P, O> {
     private final Function<O, Num> observedProbabilityExtractor;
 
     /**
-     * Creates a tuner with calibration disabled.
+     * 创建一个未启用校准的调谐器。
      *
-     * @param engine    walk-forward engine
-     * @param objective objective scorer
-     * @param keepTopK  number of top entries to retain
-     * @param batchSize candidate batch size
+     * @param engine    滚动前推引擎
+     * @param objective 目标评分器
+     * @param keepTopK  要保留的最高条目数量
+     * @param batchSize 候选批量大小
      * @since 0.22.4
      */
     public WalkForwardTuner(WalkForwardEngine<C, P, O> engine, WalkForwardObjective objective, int keepTopK,
@@ -63,17 +61,16 @@ public final class WalkForwardTuner<C, P, O> {
     }
 
     /**
-     * Creates a fully configured tuner.
+     * 创建完全配置好的调谐器
      *
-     * @param engine                       walk-forward engine
-     * @param objective                    objective scorer
-     * @param keepTopK                     number of top entries to retain
-     * @param batchSize                    candidate batch size
-     * @param calibrationMode              calibration strategy
-     * @param calibrationGate              isotonic challenger gate
-     * @param calibrationRank              prediction rank used for calibration
-     * @param observedProbabilityExtractor outcome-to-probability extractor in
-     *                                     {@code [0,1]}
+     * @param engine                       滚动前推引擎
+     * @param objective                    目标评分器
+     * @param keepTopK                     要保留的最高条目数量
+     * @param batchSize                    候选批量大小
+     * @param calibrationMode              校准策略
+     * @param calibrationGate              等渗挑战者门
+     * @param calibrationRank              用于校准的预测等级
+     * @param observedProbabilityExtractor {@code [0,1]} 中的结果-概率提取器
      * @since 0.22.4
      */
     public WalkForwardTuner(WalkForwardEngine<C, P, O> engine, WalkForwardObjective objective, int keepTopK,
@@ -100,12 +97,12 @@ public final class WalkForwardTuner<C, P, O> {
     }
 
     /**
-     * Tunes and ranks candidates.
+     * 对候选项进行筛选和排序。
      *
-     * @param series     input series
-     * @param candidates candidate list
-     * @param config     run configuration
-     * @return ranked leaderboard
+     * @param series     输入序列
+     * @param candidates 候选列表
+     * @param config     运行配置
+     * @return 排名靠前的排行榜
      * @since 0.22.4
      */
     public WalkForwardLeaderboard<C> tune(BarSeries series, List<WalkForwardCandidate<C>> candidates,
@@ -135,9 +132,7 @@ public final class WalkForwardTuner<C, P, O> {
                             candidate.id(), Map.of("batchIndex", String.valueOf(batchStart / batchSize)));
 
                     if (!runResult.foldFailures().isEmpty()) {
-                        // Scoring only the folds that survived would rank the
-                        // candidate on a favorable subset of the history, so a
-                        // candidate with any failed fold is excluded instead.
+                        // 仅对存活下来的部分进行评分，这样就能根据历史数据的一个有利子集来评价候选项表现，因此任何失败的部分都会被排除在外。
                         log.warn("Candidate {} failed during walk-forward tuning: {} of {} folds failed",
                                 candidate.id(), runResult.foldFailures().size(), runResult.splits().size());
                         failed++;
@@ -160,9 +155,7 @@ public final class WalkForwardTuner<C, P, O> {
                     evaluated++;
                 } catch (RuntimeException e) {
                     if (WalkForwardEngine.isProgressCallbackFailure(e)) {
-                        // Progress callback failures belong to the caller: rethrow
-                        // instead of classifying them as candidate failures, which
-                        // would silently truncate the leaderboard.
+                        // 进度回调失败由调用方负责处理：直接重新抛出异常，而不是将其归类为潜在失败，因为后者会导致排行榜数据被静默截断。
                         throw e;
                     }
                     log.warn("Candidate {} failed during walk-forward tuning: {}", candidate.id(), e.toString());
@@ -397,33 +390,31 @@ public final class WalkForwardTuner<C, P, O> {
     }
 
     /**
-     * Calibration modes for tuner evaluation.
+     * 用于调优评估的校准模式
      *
      * @since 0.22.4
      */
     public enum CalibrationMode {
-        /** No probability calibration in tuning. */
+        /** 在调优过程中不进行概率校准。 */
         NONE,
-        /** Fit and apply Platt calibration only. */
+        /** 仅进行 Platt 校准的拟合与应用。 */
         PLATT,
-        /** Fit Platt and evaluate isotonic as a gated challenger. */
+        /** 拟合 Platt 并评估等渗性，作为一种门控挑战者方法。 */
         PLATT_WITH_ISOTONIC_CHALLENGER
     }
 
     /**
-     * Gating thresholds for selecting isotonic calibration over Platt calibration.
+     * 在 Platt 校准基础上，选择等渗校准的门限阈值。
      *
-     * @param minimumSamples          minimum samples required to evaluate isotonic
-     * @param minimumEceImprovement   minimum ECE improvement required to switch to
-     *                                isotonic
-     * @param maximumVarianceIncrease maximum allowed fold-variance increase versus
-     *                                Platt
+     * @param minimumSamples          评估等渗性所需的最小样本数
+     * @param minimumEceImprovement   转换为等渗状态所需的最低 ECE 改进程度
+     * @param maximumVarianceIncrease 最大允许的折中方差增长与 Platt 的关系
      * @since 0.22.4
      */
     public record CalibrationGate(int minimumSamples, Num minimumEceImprovement, Num maximumVarianceIncrease) {
 
         /**
-         * Creates a validated calibration gate.
+         * 创建经过验证的校准门控。
          */
         public CalibrationGate {
             if (minimumSamples <= 0) {
@@ -440,7 +431,7 @@ public final class WalkForwardTuner<C, P, O> {
         }
 
         /**
-         * @return default gate values
+         * @return 默认门值
          * @since 0.22.4
          */
         public static CalibrationGate defaultGate() {
@@ -450,22 +441,21 @@ public final class WalkForwardTuner<C, P, O> {
     }
 
     /**
-     * Calibration selection summary for one candidate evaluation.
+     * 对一个候选评估的校准选择摘要。
      *
-     * @param selected    selected calibrator id ({@code none}, {@code platt},
-     *                    {@code isotonic})
-     * @param sampleCount number of samples used to fit/evaluate calibration
-     * @param rawEce      raw expected calibration error
-     * @param plattEce    Platt-calibrated expected calibration error
-     * @param isotonicEce isotonic-calibrated expected calibration error
-     * @param reason      selection rationale
+     * @param selected    选定的校准器 ID（{@code none}、{@code platt}、{@code isotonic}）
+     * @param sampleCount 用于拟合/评估校准的样本数量
+     * @param rawEce      原始预期校准误差
+     * @param plattEce    经过 Platt 校准的预期校准误差
+     * @param isotonicEce 等渗校准后的预期校准误差
+     * @param reason      选择理由
      * @since 0.22.4
      */
     public record CalibrationSelection(String selected, int sampleCount, Num rawEce, Num plattEce, Num isotonicEce,
             String reason) {
 
         /**
-         * Creates a validated calibration selection.
+         * 创建一个经过验证的校准选项。
          */
         public CalibrationSelection {
             Objects.requireNonNull(selected, "selected");
@@ -476,7 +466,7 @@ public final class WalkForwardTuner<C, P, O> {
         }
 
         /**
-         * @return selection for no-calibration mode
+         * @return 选择无校准模式
          * @since 0.22.4
          */
         public static CalibrationSelection none() {

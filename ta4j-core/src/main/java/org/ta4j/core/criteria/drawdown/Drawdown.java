@@ -12,12 +12,10 @@ import org.ta4j.core.analysis.CumulativePnL;
 import org.ta4j.core.num.Num;
 
 /**
- * Utility for scanning drawdowns on an equity curve.
+ * 用于在权益曲线上扫描降额的功能。
  * <p>
- * The supplied curve is typically a {@link CashFlow} or {@link CumulativePnL}.
- * The scan walks through the curve, tracking peak values and the maximum
- * decline that follows. Optionally the drawdown can be expressed relative to
- * the peak or in absolute terms.
+ * 提供的曲线通常属于 {@link CashFlow} 或 {@link CumulativePnL} 级别。
+ * 扫描过程会沿着曲线进行，追踪峰值以及随后出现的最大回撤。可选地，损失程度可以用峰值作为参考来表示，或者以绝对值的形式呈现。
  *
  * @since 0.19
  */
@@ -27,13 +25,12 @@ public final class Drawdown {
     }
 
     /**
-     * Returns the maximum <i>relative</i> drawdown amount for the given equity
-     * curve.
+     * 返回给定权益曲线的最大<i>相对</i>亏损金额。
      *
-     * @param series        the bar series
-     * @param tradingRecord the trading record (optional, may be {@code null})
-     * @param curve         the equity curve to scan
-     * @return the maximum drawdown amount relative to the peak
+     * @param series        K 线序列
+     * @param tradingRecord 交易记录（可选，可能为 {@code null}）
+     * @param curve         要扫描的权益曲线
+     * @return 相对于峰值的最大回撤金额
      *
      * @since 0.19
      */
@@ -42,13 +39,12 @@ public final class Drawdown {
     }
 
     /**
-     * Returns the bar length between the peak and trough where the maximum
-     * <i>relative</i> drawdown occurred.
+     * 返回从峰值到谷底之间的 K 线长度，即出现最大<i>相对</i>回撤的这段距离。
      *
-     * @param series        the bar series
-     * @param tradingRecord the trading record (optional, may be {@code null})
-     * @param curve         the equity curve to scan
-     * @return the number of bars of the maximum drawdown
+     * @param series        K 线序列
+     * @param tradingRecord 交易记录（可选，可能为 {@code null}）
+     * @param curve         要扫描的权益曲线
+     * @return 最大回撤对应的 K 线数量
      *
      * @since 0.19
      */
@@ -57,14 +53,13 @@ public final class Drawdown {
     }
 
     /**
-     * Returns the maximum drawdown amount for the given equity curve.
+     * 返回给定权益曲线的最大回撤金额；
      *
-     * @param series        the bar series
-     * @param tradingRecord the trading record (optional, may be {@code null})
-     * @param curve         the equity curve to scan
-     * @param relative      {@code true} to express drawdown relative to the peak,
-     *                      {@code false} for absolute terms
-     * @return the maximum drawdown amount
+     * @param series        K 线序列
+     * @param tradingRecord 交易记录（可选，可能为 {@code null}）
+     * @param curve         要扫描的权益曲线
+     * @param relative      {@code true} 表示与峰值相关的回撤水平，{@code false} 则表示绝对数值。
+     * @return 最大回撤金额
      *
      * @since 0.19
      */
@@ -73,15 +68,13 @@ public final class Drawdown {
     }
 
     /**
-     * Returns the bar length between the peak and trough where the maximum drawdown
-     * occurred.
+     * 返回峰值与谷值之间、即最大回撤发生的那段 K 线长度。
      *
-     * @param series        the bar series
-     * @param tradingRecord the trading record (optional, may be {@code null})
-     * @param curve         the equity curve to scan
-     * @param relative      {@code true} to express drawdown relative to the peak,
-     *                      {@code false} for absolute terms
-     * @return the number of bars of the maximum drawdown
+     * @param series        K 线序列
+     * @param tradingRecord 交易记录（可选，可能为 {@code null}）
+     * @param curve         要扫描的权益曲线
+     * @param relative      {@code true} 表示与峰值相关的回撤水平，{@code false} 则表示绝对数值。
+     * @return 最大回撤对应的 K 线数量
      *
      * @since 0.19
      */
@@ -104,9 +97,7 @@ public final class Drawdown {
         int begin;
         int end;
         if (curve instanceof PerformanceIndicator performanceCurve) {
-            // A performance curve's captured window is authoritative: an
-            // explicitly bounded curve must not be widened from the live series
-            // or record bounds, but an explicitly bounded record narrows it.
+            // 性能曲线的捕获窗口具有权威性：一个明确限定的曲线不得超出实时序列或记录范围，但明确限定的记录范围会缩小该范围。
             begin = performanceCurve.getBeginIndex();
             end = performanceCurve.getEndIndex();
             if (tradingRecord != null) {
@@ -124,16 +115,12 @@ public final class Drawdown {
             end = tradingRecord == null ? series.getEndIndex() : tradingRecord.getEndIndex(series);
         }
 
-        // Lengths are measured from the scanned window's start, never from a
-        // live series begin that may have moved since the curve was captured.
+        // 长度是从扫描窗口的起始点开始测量的，而不是从曲线被捕获时可能已经移动的实时起始点开始测量的。
         int peakIndex = begin;
-        // An empty series reports [-1, -1]; never read a curve at a negative index.
+        // 如果为空，则报告[-1, -1]；从不读取负指数的曲线。
         if (begin >= 0 && begin <= end && (curve instanceof PerformanceIndicator || !series.isEmpty())) {
             if (curve instanceof PerformanceIndicator performanceCurve) {
-                // The equity entering the window is the first peak: a result realized in
-                // the first slot (a trade closed on the window's first bar) is a move
-                // away from it, not a new starting level. A record narrowing the window
-                // starts from the slot before it.
+                // 进入窗口的股价是第一个峰值：在窗口的第一根 K 线位置完成的交易，其后的股价会远离该峰值，而不是形成新的起始水平。缩小窗口的纪录则从之前的交易时段开始。
                 peak = begin == performanceCurve.getBeginIndex() ? performanceCurve.getBaselineValue()
                         : curve.getValue(begin - 1);
                 peakIndex = begin - 1;
@@ -141,7 +128,7 @@ public final class Drawdown {
             for (long i = begin; i <= end; i++) {
                 int index = (int) i;
                 Num value = curve.getValue(index);
-                // A first slot level with the baseline is the peak itself: no move preceded it.
+                // 与基线相连接的第一个时间档就是峰值本身：在它之前没有移动。
                 if (value.isGreaterThan(peak) || (index == begin && value.isEqual(peak))) {
                     peak = value;
                     peakIndex = index;

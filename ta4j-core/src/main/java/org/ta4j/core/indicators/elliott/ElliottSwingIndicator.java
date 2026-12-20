@@ -28,38 +28,28 @@ import org.ta4j.core.num.DecimalNum;
 import org.ta4j.core.num.Num;
 
 /**
- * Detects Elliott swings (alternating pivots) based on confirmed swing highs
- * and lows.
+ * 根据确认的交易高点和低点，识别艾略特波浪理论中的交替转折点。
  *
  * <p>
- * This indicator composes two {@link RecentSwingIndicator} instances: one that
- * reports swing highs and one that reports swing lows. Their confirmed swing
- * point indexes are merged into a single alternating pivot sequence, while
- * consecutive pivots of the same type are compressed by retaining the most
- * extreme pivot (higher highs, lower lows).
+ * 该指标由两个 {@link RecentSwingIndicator}
+ * 实例组成：一个用于报告波段高点，另一个用于报告波段低点。它们各自的确认波段拐点索引被合并成一个交替的枢轴点序列，而同一类型的连续枢轴点则通过保留最极端的枢轴点（即更高的最高点与更低的最低点）来压缩。
  *
  * <p>
- * Each result is a complete immutable historical snapshot. Unchanged swings and
- * their backing storage are shared between snapshots; reading later bars never
- * changes an earlier result.
+ * 每个结果都是完整且不可更改的历史快照。未改变的波动及其背后的存储会在不同的快照之间共享；后续读取的 K 线永远不会改变之前的结果。
  *
  * <p>
- * For classic window-based swings use the fractal constructors (backed by
- * {@link RecentFractalSwingHighIndicator} and
- * {@link RecentFractalSwingLowIndicator}). For ZigZag-style swings share a
- * single {@link ZigZagStateIndicator} between high/low swing indicators or use
- * the {@link #zigZag(BarSeries, ElliottDegree)} helpers to avoid mismatched
- * swing state.
+ * 对于传统的基于窗口的波动，使用分形构造方法（由 {@link RecentFractalSwingHighIndicator} 和
+ * {@link RecentFractalSwingLowIndicator} 支持）。对于 ZigZag 风格的波动，在高低波动指标之间共享一个
+ * {@link ZigZagStateIndicator}，或者使用 {@link #zigZag(BarSeries, ElliottDegree)}
+ * 辅助工具来避免不一致的波动状态。
  *
  * <p>
- * Swing points are confirmed using lookforward bars, so results are delayed by
- * the chosen lookforward window. Account for this inherent confirmation delay
- * when using the swings in live or latency-sensitive workflows.
+ * 通过展望条来确认波段点，因此结果会延迟到所选的展望窗口时间。在使用实时或延迟敏感的工作流时，需要注意这种固有的确认延迟。
  *
  * <p>
- * Use this indicator as the canonical swing source for Elliott Wave analysis.
- * It powers {@link ElliottWaveFacade}, {@link ElliottPhaseIndicator}, and
- * {@link ElliottScenarioIndicator}.
+ * 将这一指标作为艾略特波浪分析的规范波段源。 该规则支持
+ * {@link ElliottWaveFacade}、{@link ElliottPhaseIndicator} 和
+ * {@link ElliottScenarioIndicator}。
  *
  * @since 0.22.0
  */
@@ -71,12 +61,12 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     private transient SwingHistory previousSwings = SwingHistory.EMPTY;
 
     /**
-     * Builds a new indicator with identical lookback/forward lengths using
-     * {@link HighPriceIndicator}/{@link LowPriceIndicator}.
+     * 构建一个新的指标，其回溯期和预测期长度相同，使用 {@link HighPriceIndicator}/{@link LowPriceIndicator}
+     * 作为参数。
      *
-     * @param series source bar series
-     * @param window number of bars to inspect before and after a pivot
-     * @param degree swing degree metadata
+     * @param series 源 K 线序列
+     * @param window 在枢轴点前后要检查的 K 线数量
+     * @param degree 波段级别元数据
      * @since 0.22.0
      */
     public ElliottSwingIndicator(final BarSeries series, final int window, final ElliottDegree degree) {
@@ -85,13 +75,12 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Builds a new indicator using dedicated lookback/forward lengths using
-     * {@link HighPriceIndicator}/{@link LowPriceIndicator}.
+     * 使用 {@link HighPriceIndicator}/{@link LowPriceIndicator} 的专用回顾/前进长度构建新的指标。
      *
-     * @param series            source bar series
-     * @param lookbackLength    bars inspected before a pivot candidate
-     * @param lookforwardLength bars inspected after a pivot candidate
-     * @param degree            swing degree metadata
+     * @param series            源 K 线序列
+     * @param lookbackLength    在候选点之前检查了 K 线
+     * @param lookforwardLength 在候选枢轴点之后检查的 K 线
+     * @param degree            波段级别元数据
      * @since 0.22.0
      */
     public ElliottSwingIndicator(final BarSeries series, final int lookbackLength, final int lookforwardLength,
@@ -103,15 +92,13 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Builds a new indicator using dedicated lookback/forward lengths using
-     * {@link HighPriceIndicator}/{@link LowPriceIndicator}.
+     * 使用 {@link HighPriceIndicator}/{@link LowPriceIndicator} 的专用回顾/前进长度构建新的指标。
      *
-     * @param series            source bar series
-     * @param lookbackLength    bars inspected before a pivot candidate
-     * @param lookforwardLength bars inspected after a pivot candidate
-     * @param allowedEqualBars  maximum additional equal-value bars in a flat
-     *                          top/bottom plateau
-     * @param degree            swing degree metadata
+     * @param series            源 K 线序列
+     * @param lookbackLength    在候选点之前检查了 K 线
+     * @param lookforwardLength 在候选枢轴点之后检查的 K 线
+     * @param allowedEqualBars  在平坦的顶端/底部高原中，具有最大数量的等价值 K 线
+     * @param degree            波段级别元数据
      * @since 0.22.0
      */
     public ElliottSwingIndicator(final BarSeries series, final int lookbackLength, final int lookforwardLength,
@@ -121,12 +108,11 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Builds a new indicator with identical lookback/forward lengths using the
-     * provided value source.
+     * 使用提供的数值来源，构建一个具有相同回溯期/预测期长度的新指标。
      *
-     * @param indicator indicator providing the values to analyse
-     * @param window    number of bars to inspect before and after a pivot
-     * @param degree    swing degree metadata
+     * @param indicator 提供用于分析的指标的数值。
+     * @param window    在枢轴点前后要检查的 K 线数量
+     * @param degree    波段级别元数据
      * @since 0.22.0
      */
     public ElliottSwingIndicator(final Indicator<Num> indicator, final int window, final ElliottDegree degree) {
@@ -135,13 +121,12 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Builds a new indicator using dedicated lookback/forward lengths and a custom
-     * value source.
+     * 使用特定的回顾/前进长度以及自定义值源来构建新的指标。
      *
-     * @param indicator         indicator providing the values to analyse
-     * @param lookbackLength    bars inspected before a pivot candidate
-     * @param lookforwardLength bars inspected after a pivot candidate
-     * @param degree            swing degree metadata
+     * @param indicator         提供用于分析的指标的数值。
+     * @param lookbackLength    在候选点之前检查了 K 线
+     * @param lookforwardLength 在候选枢轴点之后检查的 K 线
+     * @param degree            波段级别元数据
      * @since 0.22.0
      */
     public ElliottSwingIndicator(final Indicator<Num> indicator, final int lookbackLength, final int lookforwardLength,
@@ -153,15 +138,13 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Builds a new indicator using dedicated lookback/forward lengths and a custom
-     * value source.
+     * 使用特定的回顾/前进长度以及自定义值源来构建新的指标。
      *
-     * @param indicator         indicator providing the values to analyse
-     * @param lookbackLength    bars inspected before a pivot candidate
-     * @param lookforwardLength bars inspected after a pivot candidate
-     * @param allowedEqualBars  maximum additional equal-value bars in a flat
-     *                          top/bottom plateau
-     * @param degree            swing degree metadata
+     * @param indicator         提供用于分析的指标的数值。
+     * @param lookbackLength    在候选点之前检查了 K 线
+     * @param lookforwardLength 在候选枢轴点之后检查的 K 线
+     * @param allowedEqualBars  在平坦的顶端/底部高原中，具有最大数量的等价值 K 线
+     * @param degree            波段级别元数据
      * @since 0.22.0
      */
     public ElliottSwingIndicator(final Indicator<Num> indicator, final int lookbackLength, final int lookforwardLength,
@@ -171,11 +154,11 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Builds a new indicator from supplied swing high/low detectors.
+     * 根据提供的波动高/低检测器构建一个新的指标。
      *
-     * @param swingHighIndicator confirmed swing high detector
-     * @param swingLowIndicator  confirmed swing low detector
-     * @param degree             swing degree metadata
+     * @param swingHighIndicator 已确认的波段高点检测器
+     * @param swingLowIndicator  确认的振荡低点检测器
+     * @param degree             波段级别元数据
      * @since 0.22.0
      */
     public ElliottSwingIndicator(final RecentSwingIndicator swingHighIndicator,
@@ -201,15 +184,12 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Convenience factory for ZigZag-driven Elliott swings using a shared state
-     * indicator.
+     * 使用共享状态指标，为 ZigZag 驱动的艾略特波浪提供便捷工厂。
      *
-     * @param stateIndicator ZigZag state indicator providing swing indexes
-     * @param price          price indicator used for retrieving swing values
-     *                       (should typically match the price indicator used inside
-     *                       {@code stateIndicator})
-     * @param degree         swing degree metadata
-     * @return Elliott swing indicator backed by ZigZag swings
+     * @param stateIndicator ZigZag 状态指标，提供波动指数
+     * @param price          用于检索波动值的价格指标（通常应与 {@code stateIndicator} 中使用的价格指标相匹配）
+     * @param degree         波段级别元数据
+     * @return 由 ZigZag 支撑的 Elliott 波段指标
      * @since 0.22.0
      */
     public static ElliottSwingIndicator zigZag(final ZigZagStateIndicator stateIndicator, final Indicator<Num> price,
@@ -221,11 +201,11 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Builds OHLC-aware ZigZag swings from the state's own high/low sources.
+     * 构建具有 OHLC 意识的 ZigZag 走势，源自状态自身的高点/低点。
      *
-     * @param stateIndicator shared ZigZag state and price sources
-     * @param degree         swing degree metadata
-     * @return OHLC-aware Elliott swing indicator
+     * @param stateIndicator 共享的 ZigZag 状态与价格来源
+     * @param degree         波段级别元数据
+     * @return OHLC 感知的艾略特波段指标
      * @since 0.22.9
      */
     public static ElliottSwingIndicator zigZag(final ZigZagStateIndicator stateIndicator, final ElliottDegree degree) {
@@ -235,13 +215,13 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Builds ZigZag-driven Elliott swings with dedicated high/low price sources.
+     * 构建以 ZigZag 为驱动力的艾略特波浪形态，并配备专门的高价/低价数据源。
      *
-     * @param stateIndicator shared ZigZag state
-     * @param highPrice      source used to price swing highs
-     * @param lowPrice       source used to price swing lows
-     * @param degree         swing degree metadata
-     * @return OHLC-aware Elliott swing indicator
+     * @param stateIndicator 共享的 ZigZag 状态
+     * @param highPrice      用于计算波段高点的来源
+     * @param lowPrice       用于确定支撑位的来源
+     * @param degree         波段级别元数据
+     * @return OHLC 感知的艾略特波段指标
      * @since 0.22.9
      */
     public static ElliottSwingIndicator zigZag(final ZigZagStateIndicator stateIndicator,
@@ -254,12 +234,11 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Convenience factory for ZigZag-driven Elliott swings using close prices and
-     * an ATR(14) reversal threshold.
+     * 该平台利用收盘价和 ATR(14)反转阈值，进行 ZigZag 驱动的艾略特波浪分析。
      *
-     * @param series source bar series
-     * @param degree swing degree metadata
-     * @return Elliott swing indicator backed by ZigZag swings
+     * @param series 源 K 线序列
+     * @param degree 波段级别元数据
+     * @return 由 ZigZag 支撑的 Elliott 波段指标
      * @since 0.22.0
      */
     public static ElliottSwingIndicator zigZag(final BarSeries series, final ElliottDegree degree) {
@@ -276,8 +255,7 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Each value is the complete pivot list up to its index, and that list changes
-     * when the swing trackers drop retained history after a head advance.
+     * 每个值都是直到其索引的完整枢轴列表，而当波段追踪器在窗口起点前移后保留历史数据时，该列表会发生变化。
      *
      * @return {@code true}
      */
@@ -324,7 +302,7 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Numeric equality alone does not include a decimal price's arithmetic context.
+     * 仅数值相等性并不包含小数价格的算术上下文。
      */
     private static boolean samePrice(final Num previous, final Num current) {
         return previous == current || previous.equals(current)
@@ -333,11 +311,10 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Returns the alternating pivot indexes used to build the swing list at the
-     * requested index.
+     * 返回用于构建波段列表的交替枢轴索引，该索引位于请求的索引位置。
      *
-     * @param index bar index
-     * @return immutable pivot index list (alternating highs and lows)
+     * @param index K 线索引
+     * @return 不可更改的枢轴索引列表（交替的高点和低点）
      * @since 0.22.0
      */
     public List<Integer> getPivotIndexes(final int index) {
@@ -353,7 +330,7 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * @return swing high detector used for pivot collection
+     * @return 用于收集支撑点的波段高检测器
      * @since 0.22.0
      */
     public RecentSwingIndicator getSwingHighIndicator() {
@@ -361,7 +338,7 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * @return swing low detector used for pivot collection
+     * @return 用于枢轴收市的波段低点检测器
      * @since 0.22.0
      */
     public RecentSwingIndicator getSwingLowIndicator() {
@@ -369,7 +346,7 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * @return degree metadata applied to generated swings
+     * @return 应用于生成波动的等级元数据
      * @since 0.22.0
      */
     public ElliottDegree getDegree() {
@@ -508,9 +485,7 @@ public class ElliottSwingIndicator extends CachedIndicator<List<ElliottSwing>> {
     }
 
     /**
-     * Persistent radix tree: each changed swing copies only its path, not the
-     * complete history. Prefixes prune their discarded suffix so out-of-order reads
-     * and corrections do not retain obsolete future swings.
+     * 持久性基数树：每个变化的波段副本仅保留其路径，而不保留完整的历史记录。前缀会修剪掉被丢弃的后缀，以避免无序的读取和修正导致无法识别的未来的波段。
      */
     private static final class SwingHistory extends AbstractList<ElliottSwing> implements RandomAccess {
 

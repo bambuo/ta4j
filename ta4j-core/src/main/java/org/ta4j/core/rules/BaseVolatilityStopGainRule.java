@@ -10,7 +10,7 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * Shared stop-gain logic for volatility-based stop rules.
+ * 基于波动率的止盈规则共用的计算逻辑。
  *
  * @since 0.22.3
  */

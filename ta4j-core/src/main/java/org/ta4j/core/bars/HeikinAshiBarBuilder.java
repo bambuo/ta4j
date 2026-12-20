@@ -9,7 +9,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /*
- * Heikin-Ashi bar builder
+ * Heikin-Ashi K 线绘制工具
  * @see <a href="https://www.investopedia.com/trading/heikin-ashi-better-candlestick/">Heikin-Ashi</a>
  */
 public class HeikinAshiBarBuilder extends TimeBarBuilder {

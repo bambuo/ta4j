@@ -12,15 +12,14 @@ import org.ta4j.core.indicators.helpers.FixedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Deterministic return and moment-state sources shared by the Monte Carlo
- * forecast tests.
+ * 蒙特卡洛预测测试所共享的确定性返回和时刻状态来源。
  */
 final class MonteCarloTestFixtures {
 
     private MonteCarloTestFixtures() {
     }
 
-    /** Fixed log or decimal returns with a configurable unstable prefix. */
+    /** 固定的对数收益率或小数形式的收益率，开头的不稳定期长度可配置。 */
     static final class FixedReturnIndicator extends FixedIndicator<Num> implements ReturnIndicator {
 
         private final ReturnRepresentation representation;
@@ -47,7 +46,7 @@ final class MonteCarloTestFixtures {
         }
     }
 
-    /** Always-stable zero-moment state over a return source. */
+    /** 始终稳定的零时刻状态源自一个返回源。 */
     static final class FixedReturnStateIndicator implements ReturnForecastStateIndicator<ReturnForecastState> {
 
         private final ReturnIndicator returns;

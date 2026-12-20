@@ -4,25 +4,24 @@
 package org.ta4j.core.named;
 
 /**
- * Describes the ta4j component family that owns a named shorthand alias.
+ * 描述了拥有特定简称的 ta4j 组件系列。
  * <p>
- * Alias namespaces are intentionally kind-specific. For example, {@code SMA(7)}
- * can name a single indicator while {@code SMA(7,21)} can name a strategy macro
- * without forcing indicators to support multi-output values.
+ * 别名命名空间是专门为 Kind 特定的。例如，{@code SMA(7)} 可以命名一个单一指标，而 {@code SMA(7,21)}
+ * 可以命名一个策略宏，而不会强制指标支持多输出值。
  *
  * @since 0.23.1
  */
 public enum NamedAssetKind {
 
-    /** Indicator shorthand, such as {@code SMA(7)}. */
+    /** 简写指标，例如 {@code SMA(7)}。 */
     INDICATOR,
 
-    /** Rule shorthand, such as {@code CrossedUp(SMA(7),SMA(21))}. */
+    /** 规则简写，例如 {@code CrossedUp(SMA(7),SMA(21))}。 */
     RULE,
 
-    /** Strategy shorthand, such as {@code SMA(7,21)}. */
+    /** 策略简写，例如 {@code SMA(7,21)}。 */
     STRATEGY,
 
-    /** Analysis criterion shorthand, such as {@code NetProfit}. */
+    /** 分析指标的简写形式，例如 {@code NetProfit}。 */
     ANALYSIS_CRITERION
 }

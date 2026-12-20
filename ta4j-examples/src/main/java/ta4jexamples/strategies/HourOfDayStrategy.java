@@ -14,23 +14,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A trading strategy that enters and exits positions based on specific hours of
- * the day.
+ * 一种根据一天中的特定时间进平仓的交易策略。
  *
  * <p>
- * This strategy uses {@link HourOfDayRule} to determine entry and exit signals
- * based on the hour of the day (0-23) of each bar in the series. The strategy
- * will enter a position when the bar's hour of the day matches the specified
- * entry hour, and exit when it matches the specified exit hour.
+ * 该策略使用 {@link HourOfDayRule} 来根据序列中每根 K 线在一天中的小时（0-23）来确定进入和平仓信号。当 K
+ * 线在一天中的小时与指定的进入小时匹配时，策略将进入头寸；当 K 线在一天中的小时与指定的平仓小时匹配时，策略将平仓头寸。
  *
  * <p>
- * The strategy name is automatically generated as
- * {@code "HourOfDayStrategy_<entryHour>_<exitHour>"} (e.g.,
- * "HourOfDayStrategy_9_17").
+ * 该策略名称会自动生成为
+ * {@code "HourOfDayStrategy_<entryHour>_<exitHour>"}（例如：“HourOfDayStrategy_9_17”）。
  *
  * <p>
- * This strategy is useful for testing intraday trading patterns, such as market
- * open/close effects or specific trading hours in different time zones.
+ * 该策略适用于测试日内交易模式，例如市场开盘/收盘效应或不同时区的特定交易时段。
  *
  * @since 0.19
  */
@@ -41,14 +36,13 @@ public final class HourOfDayStrategy extends NamedStrategy {
     }
 
     /**
-     * Constructs a new HourOfDayStrategy with the specified entry and exit hours.
+     * 构造一个新的 HourOfDayStrategy，并指定进入和平仓时间。
      *
-     * @param series    the bar series to analyze
-     * @param entryHour the hour of the day (0-23) to enter positions
-     * @param exitHour  the hour of the day (0-23) to exit positions
-     * @throws IllegalArgumentException if series is null, if entryHour or exitHour
-     *                                  is not in range 0-23, or if entryHour equals
-     *                                  exitHour
+     * @param series    要分析的 K 线序列
+     * @param entryHour 进入持仓的日期时间（0-23）
+     * @param exitHour  在一天中的特定时间（0-23）平仓
+     * @throws IllegalArgumentException 如果系列值为空，或者 entryHour 或 exitHour 的值不在 0-23
+     *                                  的范围内，或者 entryHour 等于 exitHour
      */
     public HourOfDayStrategy(BarSeries series, int entryHour, int exitHour) {
         super(NamedStrategy.buildLabel(HourOfDayStrategy.class, String.valueOf(entryHour), String.valueOf(exitHour)),
@@ -61,34 +55,28 @@ public final class HourOfDayStrategy extends NamedStrategy {
     }
 
     /**
-     * Constructs a new HourOfDayStrategy from string parameters.
+     * 根据字符串参数构建一个新的 HourOfDayStrategy。
      *
      * <p>
-     * The parameters should be two strings representing the entry and exit hours of
-     * the day. Valid values are integers in the range 0-23 (inclusive).
+     * 两个字符串参数分别指定每天开仓和平仓的小时数，取值为 0 至 23 的整数（含两端）。
      *
-     * @param series the bar series to analyze
-     * @param params array containing [entryHour, exitHour] as strings
-     * @throws IllegalArgumentException if params is null, has fewer than 2
-     *                                  elements, contains invalid hour values, or
-     *                                  if entryHour equals exitHour
+     * @param series 要分析的 K 线序列
+     * @param params 数组包含[entryHour, exitHour]作为字符串
+     * @throws IllegalArgumentException 如果参数 is 为 null，元素数量少于 2 个，小时值无效，或者 entryHour
+     *                                  等于 exitHour。
      */
     public HourOfDayStrategy(BarSeries series, String... params) {
         this(series, parseEntryHour(params), parseExitHour(params));
     }
 
     /**
-     * Builds all possible strategy permutations for all combinations of entry and
-     * exit hours.
+     * 针对所有进入和平仓时间组合，构建所有可能的策略排列。
      *
      * <p>
-     * This method generates strategies for all pairs of different hours of the day
-     * (24 * 23 = 552 total strategies). Strategies where the entry hour equals the
-     * exit hour are excluded. If any strategy construction fails, a warning is
-     * logged and that strategy is skipped.
+     * 为一天中所有不同的小时对生成策略（24 × 23 = 552 个策略），排除开仓和平仓小时相同的组合。若某个策略构建失败，则记录警告并跳过该策略。
      *
-     * @param series the bar series to analyze
-     * @return a list of all valid HourOfDayStrategy permutations
+     * @param series 要分析的 K 线序列
+     * @return 所有有效 HourOfDayStrategy 排列的列表
      */
     public static List<Strategy> buildAllStrategyPermutations(BarSeries series) {
         List<String[]> permutations = new ArrayList<>();

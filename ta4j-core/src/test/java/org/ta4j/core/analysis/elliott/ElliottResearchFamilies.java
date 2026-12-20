@@ -28,25 +28,18 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 
 /**
- * Research-run artifact for optional corrective-family experiments.
+ * 用于可选纠正性家族实验的研究运行产物。
  *
  * <p>
- * A run whose recipe declares {@code families} (which requires a
- * {@code hierarchy}) writes one sidecar file per dataset,
- * {@code families/<dataset>.jsonl}: a header that declares every profile with
- * its identity and bands, one {@code frame} line per observation that changed a
- * verdict or an extraction's bookkeeping, and a footer. Each verdict is the
- * {@link CorrectiveFamily} judgement of one parent candidate: envelope
- * predicates with actual values, per-leg subdivision evidence that points at
- * the causal child relation edges, and a bounded list of compositions. Frames
- * are immutable lifecycle events; the active verdict set at any as-of index is
- * recovered by replaying frames up to that index.
+ * 一个运行流程的配方声明了 {@code families}（需要
+ * {@code hierarchy}），每个数据集对应一个侧边文件，{@code families/<dataset>.jsonl}：一个头文件，用于声明每个配置文件的身份和范围，每个观测值对应一条
+ * {@code frame} 行，用于记录改变裁决或提取的日志记录，以及一个页脚。 每个裁决都是 {@link CorrectiveFamily}
+ * 对一位父候选项的评判：信封以实际数值为基准，每一条腿的细分证据指向因果子关系边缘，以及一组有界的组合列表。
+ * 帧是不可更改的生命周期事件；在任意索引点所确定的活跃 verdict 可以通过重放直到该索引的帧来恢复。
  *
  * <p>
- * The file is a research artifact, not a released API. It never feeds the base
- * grammar, the observation trace, the comparison rows or the reports, and a
- * {@code verified} verdict is structural evidence under one declared profile,
- * not a forecast or a measure of predictive efficacy.
+ * 该文件是一个研究成果，并非已发布的 API。它不会用于基础语法、观察记录、比较行或报告，{@code verified}
+ * 的裁决是基于一个已声明的数据概要，而非预测或预测效果的测量。
  */
 final class ElliottResearchFamilies {
 
@@ -54,8 +47,7 @@ final class ElliottResearchFamilies {
     static final String FAMILIES_DIR = "families";
 
     /**
-     * Comparison status written to every file: verdicts are observed on the real
-     * series only, so no matched real/null comparison rows exist.
+     * 每个文件中的比较状态：仅对真实序列进行了验证，因此不存在匹配的“真实/空”比较行。
      */
     static final String COMPARISON_STATUS = "descriptive";
     private static final String COMPARISON_REASON = "verdicts are observed on the real series under the relation"
@@ -73,10 +65,10 @@ final class ElliottResearchFamilies {
     }
 
     /**
-     * The experimental profiles a recipe selected.
+     * 实验性分析所选的配方。
      *
-     * @param maxCompositions most compositions one verdict lists
-     * @param specs           selected profiles, each at most once
+     * @param maxCompositions 大多数组合都有一个评分列表。
+     * @param specs           所选配置文件，每个最多出现一次
      */
     record Families(int maxCompositions, List<CorrectiveFamily.Spec> specs) {
         Families {
@@ -88,7 +80,7 @@ final class ElliottResearchFamilies {
             CorrectiveFamilyStudy.groupSpecs(specs);
         }
 
-        /** The declared experiment as it appears under {@code recipe.families}. */
+        /** 在 {@code recipe.families} 下显示的已宣布实验。 */
         JsonObject toJson() {
             final JsonObject json = new JsonObject();
             json.add("profiles", profilesJson());
@@ -119,7 +111,7 @@ final class ElliottResearchFamilies {
         }
     }
 
-    /** Exact totals of one written family file. */
+    /** 一个精确的总数，属于一个家庭文件。 */
     record Totals(long frames, long events, long truncatedFrames, long incompleteFrames, int peakRetainedEdges,
             long truncatedCompositions) {
     }
@@ -127,11 +119,10 @@ final class ElliottResearchFamilies {
     // ---------------------------------------------------------------- write
 
     /**
-     * Replays the declared scales over {@code [start, end]} and writes the family
-     * file.
+     * 在 {@code [start, end]} 期间重复声明过的规模，并写入相关文件。
      *
-     * @return exact totals, also recorded in the footer
-     * @throws IOException on filesystem failure
+     * @return 确切的总数，也记录在页脚中
+     * @throws IOException 在文件系统失败情况下
      */
     static Totals write(final Path file, final String datasetId, final String revision, final String fingerprint,
             final String sourceSha256, final ElliottResearchRelations.Hierarchy hierarchy, final Families families,
@@ -148,7 +139,7 @@ final class ElliottResearchFamilies {
             Files.createDirectories(parent);
         }
         final long[] counts = new long[4];
-        // Revisions re-emit a verdict key; the artifact counts verdicts, not events.
+        // Revisions 会发出一个裁决键；该产物统计的是裁决次数，而非事件数量。
         final Set<String> truncatedVerdicts = new HashSet<>();
         final int[] peak = new int[1];
         try (BufferedWriter writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
@@ -313,11 +304,9 @@ final class ElliottResearchFamilies {
     // ----------------------------------------------------------------- read
 
     /**
-     * Streams a family file, validating every line and handing each frame to
-     * {@code sink}; memory is bounded by what the sink retains.
+     * 流式传输一个家庭文件，验证每一行数据，并将每一帧数据传递给 {@code sink}；内存大小由接收端所保留的数据量决定。
      *
-     * @throws IllegalArgumentException naming file and line when the schema is
-     *                                  unsupported or a line is corrupt
+     * @throws IllegalArgumentException 当模式不受支持或某行损坏时，需指定命名文件和行号
      */
     static ElliottResearchRelations.Meta read(final Path path, final Consumer<JsonObject> sink) throws IOException {
         final ElliottResearchRelations.Meta meta = ElliottResearchRelations.read(path, SCHEMA,
@@ -403,12 +392,10 @@ final class ElliottResearchFamilies {
     // --------------------------------------------------------------- replay
 
     /**
-     * Active verdicts at one as-of index and the evidence behind them.
+     * 在某一索引点处的活跃裁决以及其背后的证据。
      *
-     * @param everVerified verdicts per profile that were {@code verified} at some
-     *                     frame up to the cursor
-     * @param latestStatus latest status per profile of every verdict observed up to
-     *                     the cursor, keyed {@code profile/status}
+     * @param everVerified 在光标所在帧中，每个配置文件的判断结果为 {@code verified}
+     * @param latestStatus 截至光标位置为止，每个判决结果的最新状态，以 {@code profile/status} 为键。
      */
     record Replay(Integer cursor, String cursorTime, JsonArray coverage, Map<String, JsonObject> active,
             Map<String, Integer> everVerified, Map<String, Integer> latestStatus, Map<String, Integer> endedByReason,
@@ -416,12 +403,10 @@ final class ElliottResearchFamilies {
     }
 
     /**
-     * Replays frames up to and including {@code asOf}.
+     * 重播帧数包括 {@code asOf}
      *
-     * @param asOf       last as-of index to include, or {@code null} for the whole
-     *                   file
-     * @param verdictKey verdict whose events are collected into
-     *                   {@link Replay#history()}, or {@code null}
+     * @param asOf       最后的指数应包含在内，或者整个文件的 {@code null}
+     * @param verdictKey 将事件收集到 {@link Replay#history()} 或 {@code null} 中的裁决
      */
     static Replay replay(final Path path, final Integer asOf, final String verdictKey) throws IOException {
         final Map<String, JsonObject> active = new TreeMap<>();
@@ -482,15 +467,14 @@ final class ElliottResearchFamilies {
     // --------------------------------------------------------------- render
 
     /**
-     * Prints the verdict set at an as-of index.
+     * 在索引状态下显示判决结果。
      *
-     * @param out        destination
-     * @param path       family file
-     * @param asOf       as-of index, or {@code null} for the last recorded frame
-     * @param limit      most verdicts printed
-     * @param verdictKey verdict whose full event history is also printed, or
-     *                   {@code null}
-     * @return {@code false} when the file is incomplete
+     * @param out        目的地
+     * @param path       家庭文件
+     * @param asOf       截至指数，或 {@code null} 为最后记录帧
+     * @param limit      最权威的裁决结果
+     * @param verdictKey 附有完整事件历史的判决结果，或者 {@code null}
+     * @return {@code false} 当文件不完整时
      */
     static boolean print(final PrintStream out, final Path path, final Integer asOf, final int limit,
             final String verdictKey) throws IOException {
@@ -607,8 +591,7 @@ final class ElliottResearchFamilies {
     }
 
     /**
-     * Evidence lines of one stored verdict version: the declared profile, every
-     * envelope predicate, then each parent leg with the child relations behind it.
+     * 存储的判决版本的证据线：声明的配置文件，每个信封谓词，然后是每个带有子关系在内的父级。
      */
     private static List<String> evidence(final JsonObject verdict, final String indent) {
         final List<String> lines = new ArrayList<>();
@@ -662,8 +645,7 @@ final class ElliottResearchFamilies {
     }
 
     /**
-     * Child pivot sequence of one stored relation edge with each pivot's
-     * confirmation bar, plus a note when the stored sequence is truncated.
+     * 每个枢轴点的确认 K 线所存储的关联边序列，以及当存储序列被截断时出现的注释。
      */
     private static List<String> childPivotLines(final JsonObject edge, final String indent) {
         final List<String> lines = new ArrayList<>();
@@ -702,10 +684,9 @@ final class ElliottResearchFamilies {
     }
 
     /**
-     * Markdown lines summarising one dataset's family file for {@code summary.md}.
-     * The file is cross-checked against the run before any claim is made.
+     * Markdown 行总结了 {@code summary.md} 数据集中“家庭文件”的内容。 在提出任何主张之前，会先对文件进行交叉检查。
      *
-     * @param expectedHeader header fields the file must carry to belong to the run
+     * @param expectedHeader 文件必须携带的头部字段应属于该运行范围
      */
     static List<String> summaryLines(final Path path, final String datasetId, final JsonObject expectedHeader) {
         final List<String> lines = new ArrayList<>();

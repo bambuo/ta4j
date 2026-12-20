@@ -8,7 +8,7 @@ import org.ta4j.core.indicators.RecursiveCachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * On-balance volume indicator.
+ * 平衡量指标。
  *
  * @see <a href="https://www.investopedia.com/terms/o/onbalancevolume.asp">
  *      https://www.investopedia.com/terms/o/onbalancevolume.asp</a>
@@ -16,9 +16,9 @@ import org.ta4j.core.num.Num;
 public class OnBalanceVolumeIndicator extends RecursiveCachedIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public OnBalanceVolumeIndicator(BarSeries series) {
         super(series);

@@ -14,17 +14,15 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.indicators.helpers.DateTimeIndicator;
 
 /**
- * Satisfied when the "minute of the hour" value of the
- * {@link DateTimeIndicator} matches the specified set of minutes (0-59).
+ * 当 {@link DateTimeIndicator} 的“小时分钟”值与指定的分钟范围（0-59）匹配时，视为满足条件。
  *
  * <p>
- * The {@link java.time.Instant UTC} represents a point in time on the
- * time-line, typically measured in milliseconds. It is independent of time
- * zones, days of the week, or months. However, this rule converts a UTC to a
- * ZonedDateTime with UTC to get the minute of the hour in that time zone.
+ * {@link java.time.Instant
+ * UTC}代表时间轴上的一个时间点，通常以毫秒为单位进行测量。它不依赖于时区、星期几或月份。然而，这一规则会将 UTC 转换为
+ * ZonedDateTime，以便在该时区内得到小时的分钟数。
  *
  * <p>
- * This rule does not use the {@code tradingRecord}.
+ * 此规则未使用 {@code tradingRecord}。
  *
  * @since 0.19
  */
@@ -35,11 +33,11 @@ public class MinuteOfHourRule extends AbstractRule {
     private final DateTimeIndicator timeIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param timeIndicator the {@link DateTimeIndicator}
-     * @param minutesOfHour the minutes of the hour (0-59)
-     * @throws IllegalArgumentException if any minute is not in the range 0-59
+     * @param timeIndicator {@link DateTimeIndicator}
+     * @param minutesOfHour 小时分钟数（0-59）
+     * @throws IllegalArgumentException 如果任何分钟不在 0-59 范围内
      */
     public MinuteOfHourRule(DateTimeIndicator timeIndicator, int... minutesOfHour) {
         this(validatedConfig(timeIndicator, minutesOfHour));
@@ -65,7 +63,7 @@ public class MinuteOfHourRule extends AbstractRule {
         return new Config(validatedTimeIndicator, copiedMinutes, copiedMinuteSet);
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         Instant dateTime = timeIndicator.getValue(index);

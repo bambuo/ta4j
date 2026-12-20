@@ -33,7 +33,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Structural deserialization invariants are independent of numeric precision.
+ * 结构化的反序列化不依赖于数值精度。
  */
 class BaseBarSeriesSerializationTest {
 
@@ -256,8 +256,7 @@ class BaseBarSeriesSerializationTest {
     }
 
     /**
-     * Writes legacy series state without mutating private production fields. Its
-     * fields match the serialized BaseBarSeries schema, not its runtime helpers.
+     * 在不改变私有生产字段的情况下，编写遗留系列状态。其字段与序列化的 BaseBarSeries 模式相匹配，而不是与其运行时辅助工具相匹配。
      */
     private static final class SerializedSeriesState implements Serializable {
         @Serial

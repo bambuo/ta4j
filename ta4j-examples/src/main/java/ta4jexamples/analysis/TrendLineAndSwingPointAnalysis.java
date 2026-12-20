@@ -42,26 +42,19 @@ import ta4jexamples.datasources.CsvFileBarSeriesDataSource;
 import ta4jexamples.datasources.JsonFileBarSeriesDataSource;
 
 /**
- * Combined regression + visualization harness for trendline and swing point
- * indicators.
+ * 结合回归分析与可视化技术，用于构建趋势线和 Swing 点指标。
  *
  * <p>
- * This runner performs three kinds of verification:
+ * 此运行器执行三种类型的验证：
  * <ul>
- * <li>Capacity headroom checks across bundled example datasets (fractal +
- * ZigZag, highs + lows) to ensure default caps remain comfortably above
- * real-world usage.</li>
- * <li>Recent Coinbase ETH/USD comparison across five-minute, fifteen-minute,
- * hourly, four-hour, and daily bars for every paired swing methodology.</li>
- * <li>Chart generation that overlays trendline indicators and swing point
- * markers on a representative dataset, enabling quick visual inspection after
- * large changes.</li>
+ * <li>对捆绑的示例数据集（分形 + ZigZag，最高价 + 最低价）进行容量裕度检查，以确保默认上限始终远高于实际使用情况。</li>
+ * <li>最近对 Coinbase 的 ETH/USD 进行的时间跨度为五分钟、十五分钟、一小时、四小时以及每日的 K
+ * 线对比，涵盖了所有配对的波段分析方法。</li>
+ * <li>在代表性数据集中叠加趋势线指标和波段拐点标记，以便在重大变化后快速进行视觉检查。</li>
  * </ul>
  *
  * <p>
- * The companion unit test asserts the regression invariants programmatically
- * and validates that rendered overlays contain data without requiring GUI
- * display.
+ * 配套单元测试以编程方式验证回归不变性，并验证渲染的界面中包含数据，而无需通过图形用户界面进行显示。
  *
  * @see org.ta4j.core.indicators.supportresistance.AbstractTrendLineIndicator
  * @see org.ta4j.core.indicators.RecentFractalSwingHighIndicator
@@ -92,7 +85,7 @@ public class TrendLineAndSwingPointAnalysis {
     private static final Logger LOG = LogManager.getLogger(TrendLineAndSwingPointAnalysis.class);
 
     /**
-     * Represents a dataset with its name and bar series.
+     * 表示包含名称和 K 线序列的数据集。
      */
     record Dataset(String name, BarSeries series) {
     }
@@ -101,12 +94,10 @@ public class TrendLineAndSwingPointAnalysis {
     }
 
     /**
-     * Statistics about swing points observed in a dataset.
+     * 在数据集中观察到的波段拐点的统计数据
      *
-     * @param maxSwings the maximum number of swing points found in any lookback
-     *                  window
-     * @param maxPairs  the maximum number of candidate pairs (n*(n-1)/2 for n
-     *                  swings)
+     * @param maxSwings 在任何回溯窗口中检测到的最大波段拐点数数量
+     * @param maxPairs  候选对的最大数量 = n*(n-1)/2，其中n 为波动次数。
      */
     private record SwingStats(int maxSwings, int maxPairs) {
     }
@@ -116,8 +107,7 @@ public class TrendLineAndSwingPointAnalysis {
     }
 
     /**
-     * Indicates whether we're analyzing support (lows) or resistance (highs)
-     * trendlines.
+     * 表示我们正在分析支撑位（低点）还是阻力位（高点）的趋势线。
      */
     private enum PriceSide {
         SUPPORT, RESISTANCE
@@ -147,12 +137,10 @@ public class TrendLineAndSwingPointAnalysis {
     }
 
     /**
-     * Analyzes the supplied ETH fixtures with every concrete swing method.
-     * Package-private so regression tests can bound immutable fixture windows
-     * without changing the example's default full-data flow.
+     * 使用每一种具体的分析方法来解析所提供的 ETH 数据。 将包级私有的代码用于回归测试，可以在不更改示例默认全数据流的情况下限制不可变固定窗口的使用。
      *
-     * @param seriesByDuration ETH bar series grouped by duration
-     * @return one observation for every supplied duration and swing method
+     * @param seriesByDuration 按持续时间分组整理的 ETHK 线序列数据
+     * @return 每个提供的观察周期和波段方法对应一个观察结果
      */
     List<SwingObservation> analyzeRecentEthSwings(List<RecentEthSeries> seriesByDuration) {
         final List<SwingObservation> observations = new ArrayList<>();

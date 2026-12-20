@@ -10,13 +10,13 @@ import org.ta4j.core.Rule;
 import org.ta4j.core.TradingRecord;
 
 /**
- * An OR combination of two {@link Rule rules}.
+ * 两个 {@link Rule rules} 的 OR 组合。
  *
  * <p>
- * Satisfied when at least one rule is satisfied.
+ * 当至少有一条规则得到满足时，结果为“Satisfied”
  *
  * <p>
- * <b>Warning:</b> The second rule is not tested if the first rule is satisfied.
+ * <b>警告：</b> 如果满足第一条规则，则不会测试第二条规则。
  *
  * @since 0.22.2
  */
@@ -26,21 +26,19 @@ public class OrWithThresholdRule extends AbstractRule {
     private final Rule rule2;
 
     /**
-     * The number of bars in which the rule must be satisfied. The current index is
-     * included.
+     * 满足规则所需的 K 线数量。当前索引已包含在内。
      */
     private final int threshold;
 
-    /** The backing series, or {@code null} when neither rule exposes one. */
+    /** 支持系列，或者 {@code null}，当没有规则能够揭示这一点时。 */
     private final BarSeries series;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param rule1     a trading rule
-     * @param rule2     another trading rule
-     * @param threshold the number of bars in which at least one rule must be
-     *                  satisfied. The current index is included.
+     * @param rule1     一个交易规则
+     * @param rule2     另一条交易规则
+     * @param threshold 至少一条规则必须成立的 K 线数量，包含当前索引
      */
     public OrWithThresholdRule(Rule rule1, Rule rule2, int threshold) {
         this(validatedConfig(rule1, rule2, threshold));
@@ -98,12 +96,12 @@ public class OrWithThresholdRule extends AbstractRule {
         return satisfied;
     }
 
-    /** @return the first rule */
+    /** @return 第一条规则 */
     public Rule getRule1() {
         return RuleCopies.copy(rule1);
     }
 
-    /** @return the second rule */
+    /** @return 第二条规则 */
     public Rule getRule2() {
         return RuleCopies.copy(rule2);
     }

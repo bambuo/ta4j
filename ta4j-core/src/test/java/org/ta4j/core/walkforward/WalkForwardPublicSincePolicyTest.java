@@ -23,7 +23,7 @@ class WalkForwardPublicSincePolicyTest {
         assertThat(javadocBefore(source, "public FoldFailure {")).contains(EXPECTED_SINCE);
         assertThat(javadocBefore(source, "public Throwable cause()")).contains(EXPECTED_SINCE);
 
-        // Existing API metadata remains on its original release boundary.
+        // 现有的 API 元数据仍保留在其原始发布边界上。
         assertThat(javadocBefore(source, "public Map<String, Num> globalMetricsForHorizon(int horizonBars)"))
                 .contains("@since 0.22.4")
                 .doesNotContain(EXPECTED_SINCE);

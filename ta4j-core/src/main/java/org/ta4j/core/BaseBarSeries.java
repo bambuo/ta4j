@@ -24,12 +24,10 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Base implementation of a {@link BarSeries}.
+ * {@link BarSeries} 的基础实现。
  *
  * <p>
- * This is the default choice for single-threaded backtests and deterministic
- * replay workflows. If your pipeline ingests bars/trades concurrently with
- * strategy evaluation, prefer {@link ConcurrentBarSeries}.
+ * 单线程回测和确定性回放默认使用此实现。如果接收 K 线或逐笔成交的同时还要并发评估策略，建议使用 {@link ConcurrentBarSeries}。
  * </p>
  */
 public class BaseBarSeries implements BarSeries {
@@ -39,41 +37,40 @@ public class BaseBarSeries implements BarSeries {
     private static final int BAR_HISTORY_CHANGE_CAPACITY = 64;
 
     /**
-     * The logger.
+     * 日志记录器。
      */
     private transient Logger log = LoggerFactory.getLogger(getClass());
 
     /**
-     * The name of the bar series.
+     * K 线序列名称。
      */
     private final String name;
 
     /**
-     * The list of bars of the bar series.
+     * 序列中的 K 线列表。
      */
     private List<Bar> bars;
     private final BarBuilderFactory barBuilderFactory;
 
     private final NumFactory numFactory;
     /**
-     * True if the current bar series is constrained (i.e. its indexes cannot
-     * change), false otherwise.
+     * 若当前 K 线序列的索引范围固定则为 true，否则为 false。
      */
     private final boolean constrained;
     /**
-     * The begin index of the bar series
+     * K 线序列的起始索引
      */
     private int seriesBeginIndex = -1;
     /**
-     * The end index of the bar series.
+     * K 线序列的结束索引。
      */
     private int seriesEndIndex = -1;
     /**
-     * The maximum number of bars for the bar series.
+     * 序列最多保留的 K 线数量。
      */
     private int maximumBarCount = Integer.MAX_VALUE;
     /**
-     * The number of removed bars.
+     * 已移除的 K 线数量。
      */
     private int removedBarsCount = 0;
     private long barHistoryRevision;
@@ -82,8 +79,7 @@ public class BaseBarSeries implements BarSeries {
     @Serial
     private void readObject(final ObjectInputStream inputStream) throws IOException, ClassNotFoundException {
         inputStream.defaultReadObject();
-        // Transient fields are null after deserialization; restore the logger
-        // before any retained-bar access can reach the trace-logging branch.
+        // 反序列化后，瞬变字段为空；在任何保留的 K 线数据能够访问到跟踪日志记录分支之前，必须恢复日志记录功能。
         this.log = LoggerFactory.getLogger(getClass());
         validateDeserializedState();
         this.bars = new ArrayList<>(this.bars);
@@ -138,28 +134,25 @@ public class BaseBarSeries implements BarSeries {
     }
 
     /**
-     * Convenience constructor for BaseBarSeries minimizing upfront parameter
-     * setting. Defaults to Time-based bars, and DecimalNum values
+     * 用于最小化 BaseBarSeries 前期参数设置的便捷构造方法。默认为基于时间的 K 线，以及 DecimalNum 值。
      *
-     * @param name the name of the bar series
-     * @param bars the list of bars of the bar series
+     * @param name K 线序列名称
+     * @param bars 序列中的 K 线列表
      */
     public BaseBarSeries(final String name, final List<Bar> bars) {
         this(defaultConfig(name, bars));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param name              the name of the bar series
-     * @param bars              the list of bars of the bar series
-     * @param seriesBeginIndex  the begin index (inclusive) of the bar series
-     * @param seriesEndIndex    the end index (inclusive) of the bar series
-     * @param constrained       true to constrain the bar series (i.e. indexes
-     *                          cannot change), false otherwise
-     * @param numFactory        the factory of numbers used in series {@link Num Num
-     *                          implementation}
-     * @param barBuilderFactory factory for creating bars of this series
+     * @param name              K 线序列名称
+     * @param bars              序列中的 K 线列表
+     * @param seriesBeginIndex  K 线序列的起始索引（包括起始索引）
+     * @param seriesEndIndex    K 线序列的结束索引（包括该索引）
+     * @param constrained       true 表示限制 K 线序列的更新（即索引不可更改），false 则不然
+     * @param numFactory        用于序列 {@link Num Num implementation} 中的数值工厂
+     * @param barBuilderFactory 创建该系列 K 线的工厂
      */
     BaseBarSeries(final String name, final List<Bar> bars, final int seriesBeginIndex, final int seriesEndIndex,
             final boolean constrained, final NumFactory numFactory, final BarBuilderFactory barBuilderFactory) {
@@ -211,10 +204,7 @@ public class BaseBarSeries implements BarSeries {
     }
 
     /**
-     * Records a direct mutation for this retained bar at its registered absolute
-     * index. A captured index can become stale while a concurrent callback waits
-     * for the series write lock, so the current retained alias is checked before
-     * discarding the notification.
+     * 记录该保留 K 线在其注册的绝对索引处的直接突变。捕获的索引在同时进行的回调等待系列写锁时可能会变得过时，因此在丢弃通知之前会检查当前保留的别名。
      */
     void retainedBarMutated(final BaseBar bar, final int index) {
         synchronized (this) {
@@ -244,10 +234,10 @@ public class BaseBarSeries implements BarSeries {
         List<Bar> copiedBars = new ArrayList<>(Objects.requireNonNull(bars, "bars"));
         BarBuilderFactory validatedBarBuilderFactory = Objects.requireNonNull(barBuilderFactory);
         if (copiedBars.isEmpty()) {
-            // Bar list empty
+            // K 线列表为空
             return new Config(name, copiedBars, -1, -1, 0, false, numFactory, validatedBarBuilderFactory);
         }
-        // Bar list not empty: checking indexes
+        // K 线列表不为空：检查索引
         if (seriesEndIndex < seriesBeginIndex - 1) {
             throw new IllegalArgumentException("End index must be >= to begin index - 1");
         }
@@ -262,18 +252,16 @@ public class BaseBarSeries implements BarSeries {
     }
 
     /**
-     * Cuts a list of bars into a new list of bars that is a subset of it.
+     * 将一列表格中的 K 线切割成一个新的列表格，这个新列表格是原列表格的一个子集。
      *
-     * @param bars       the list of {@link Bar bars}
-     * @param startIndex start index of the subset
-     * @param endIndex   end index of the subset
-     * @return a new list of bars with tick from startIndex (inclusive) to endIndex
-     *         (exclusive)
+     * @param bars       {@link Bar bars} 列表
+     * @param startIndex 子集的起始索引
+     * @param endIndex   子集的结束索引
+     * @return 从 startIndex（包括）到 endIndex（不包括）之间的新 K 线列表
      */
     /**
-     * Exclusive end offset into the retained bar list for a subseries request,
-     * computed in {@code long} so a series ending at {@link Integer#MAX_VALUE} does
-     * not wrap {@code endIndex + 1} negative.
+     * 为子系列请求，在保留的 K 线列表中计算独有的结束偏移量，该偏移量在 {@code long} 中计算，以确保以
+     * {@link Integer#MAX_VALUE} 结束的系列不会将 {@code endIndex + 1} 负数化。
      */
     static int retainedEndOffset(final int startOffset, final int endIndex, final int removedBarsCount,
             final int seriesEndIndex, final int retainedSize) {
@@ -288,9 +276,9 @@ public class BaseBarSeries implements BarSeries {
     }
 
     /**
-     * @param series a bar series
-     * @param index  an out-of-bounds bar index
-     * @return a message for an OutOfBoundsException
+     * @param series K 线序列
+     * @param index  超出范围的 K 线指标
+     * @return 针对 OutOfBoundsException 的消息
      */
     private static String buildOutOfBoundsMessage(final BaseBarSeries series, final int index) {
         return String.format("Size of series: %s bars, %s bars removed, index = %s", series.bars.size(),
@@ -351,7 +339,7 @@ public class BaseBarSeries implements BarSeries {
         int innerIndex = i - this.removedBarsCount;
         if (innerIndex < 0) {
             if (i < 0) {
-                // Cannot return the i-th bar if i < 0
+                // 如果i 小于 0，则无法返回第i 根 K 线。
                 throw new IndexOutOfBoundsException(buildOutOfBoundsMessage(this, i));
             }
             if (this.log.isTraceEnabled()) {
@@ -363,7 +351,7 @@ public class BaseBarSeries implements BarSeries {
             }
             innerIndex = 0;
         } else if (innerIndex >= this.bars.size()) {
-            // Cannot return the n-th bar if n >= bars.size()
+            // 如果 n 大于等于 bars.size()，则无法返回第 n 条 K 线。
             throw new IndexOutOfBoundsException(buildOutOfBoundsMessage(this, i));
         }
         return this.bars.get(innerIndex);
@@ -462,9 +450,8 @@ public class BaseBarSeries implements BarSeries {
     }
 
     /**
-     * @throws NullPointerException if {@code bar} is {@code null}
-     * @throws ArithmeticException  if appending would advance a retained or logical
-     *                              absolute index beyond {@link Integer#MAX_VALUE}
+     * @throws NullPointerException 如果 {@code bar} 等于 {@code null}
+     * @throws ArithmeticException  如果追加操作会使保留或逻辑绝对索引超过 {@link Integer#MAX_VALUE}
      */
     @Override
     @SuppressFBWarnings(value = "AT_STALE_THREAD_WRITE_OF_PRIMITIVE", justification = "BaseBarSeries structural indexes are intentionally single-threaded; concurrent callers must use ConcurrentBarSeries.")
@@ -498,7 +485,7 @@ public class BaseBarSeries implements BarSeries {
         final int newBarIndex = Math.addExact(this.removedBarsCount, this.bars.size());
         this.bars.add(bar);
         if (this.seriesBeginIndex == -1) {
-            // The begin index is set to 0 if not already initialized:
+            // 如果尚未初始化，begin 索引将被设置为 0：
             this.seriesBeginIndex = 0;
         }
         this.seriesEndIndex = newBarIndex;
@@ -507,17 +494,14 @@ public class BaseBarSeries implements BarSeries {
     }
 
     /**
-     * Replaces a bar at the provided series index without changing bar count or
-     * indices.
+     * 在提供的序列索引处替换一根 K 线，而不改变 K 线数量或索引。
      *
-     * @param index the series index to replace
-     * @param bar   the replacement bar
+     * @param index 要替换的系列索引
+     * @param bar   替代 K 线
      *
-     * @throws NullPointerException      if {@code bar} is {@code null}
-     * @throws IllegalArgumentException  if the bar does not match the series
-     *                                   numFactory
-     * @throws IndexOutOfBoundsException if the index is outside the current series
-     *                                   window
+     * @throws NullPointerException      如果 {@code bar} 等于 {@code null}
+     * @throws IllegalArgumentException  如果该 K 线与系列 numFactory 不匹配
+     * @throws IndexOutOfBoundsException 如果索引不在当前序列窗口内
      * @since 0.22.9
      */
     public void replaceBar(final int index, final Bar bar) {
@@ -625,13 +609,13 @@ public class BaseBarSeries implements BarSeries {
     }
 
     /**
-     * Removes the first N bars that exceed the {@link #maximumBarCount}.
+     * 移除前N 个超过 {@link #maximumBarCount} 的 K 线。
      */
     @SuppressFBWarnings(value = "AT_NONATOMIC_OPERATIONS_ON_SHARED_VARIABLE", justification = "BaseBarSeries structural indexes are intentionally single-threaded; concurrent callers must use ConcurrentBarSeries.")
     protected void removeExceedingBars() {
         final int barCount = this.bars.size();
         if (barCount > this.maximumBarCount) {
-            // Removing old bars
+            // 删除旧的 K 线
             final int nbBarsToRemove = barCount - this.maximumBarCount;
             for (int index = 0; index < nbBarsToRemove; index++) {
                 detachBarMutationTracking(this.bars.get(index), this.removedBarsCount + index);
@@ -641,7 +625,7 @@ public class BaseBarSeries implements BarSeries {
             } else {
                 this.bars.subList(0, nbBarsToRemove).clear();
             }
-            // Updating removed bars count
+            // 更新已移除的 K 线数量
             this.removedBarsCount += nbBarsToRemove;
             this.seriesBeginIndex = Math.max(this.seriesBeginIndex, this.removedBarsCount);
         }

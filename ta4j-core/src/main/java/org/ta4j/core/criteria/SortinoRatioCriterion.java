@@ -23,81 +23,61 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Computes the Sortino Ratio.
+ * 计算 Sortino 比率
  *
  * <p>
- * <b>Definition.</b> The Sortino Ratio is defined as {@code SR = mu / sigma_d},
- * where {@code mu} is the expected value of excess returns and {@code sigma_d}
- * is the downside deviation of excess returns.
+ * <b>定义：</b> 的 Sortino 比率定义为 {@code SR = mu / sigma_d}，其中 {@code mu}
+ * 是超额收益率的期望值，{@code sigma_d} 是超额收益率的下行偏差。
  *
  * <p>
- * <b>What this criterion measures.</b> This implementation builds a time series
- * of <em>excess returns</em> from the {@link CashFlow} equity curve. For each
- * sampled pair {@code (previousIndex, currentIndex)}, it compounds per-bar
- * excess growth factors between the two indices (so mixed in/out-of-market bars
- * are handled correctly) and converts the compounded growth into an excess
- * return. It then returns {@code mean(excessReturn) / downsideDeviation}, where
- * {@code downsideDeviation} is the root-mean-square of the negative excess
- * returns (values above zero contribute as zero), using the full sample count
- * {@code N} rather than {@code N - 1}.
+ * <b>这个分析指标所衡量的内容。</b> 该实现构建了一个由 {@link CashFlow} 权益曲线产生的<em>超额收益率的时间序列。</em>
+ * 对于每一对采样数据
+ * {@code (previousIndex, currentIndex)}，它会计算两个指数之间的每单位时间超额增长因子（因此，混合了市外交易的数据也能得到正确的处理），并将计算出的超额增长转化为超额收益率。
+ * 然后返回 {@code mean(excessReturn) / downsideDeviation}，其中
+ * {@code downsideDeviation} 是负超额收益率的均方根（数值高于零时视为零），使用完整的样本数量 {@code N} 而不是
+ * {@code N - 1}。
  *
  * <p>
- * <b>Sampling (aggregation) of returns.</b> The {@link SamplingFrequency}
- * parameter controls how the return series is formed:
+ * <b>收益的采样（聚合）。</b>{@link SamplingFrequency} 参数控制收益序列的构成方式：
  * <ul>
- * <li>{@link SamplingFrequency#BAR}: one return per bar, using consecutive bar
- * indices.</li>
+ * <li>{@link SamplingFrequency#BAR}：每根 K 线对应一个收益率，使用连续的 K 线索引。</li>
  * <li>{@link SamplingFrequency#SECOND}/{@link SamplingFrequency#MINUTE}/{@link SamplingFrequency#HOUR}/{@link SamplingFrequency#DAY}/{@link SamplingFrequency#WEEK}/{@link SamplingFrequency#MONTH}:
- * returns are computed between period endpoints detected from bar
- * {@code endTime} after converting it to {@link #groupingZoneId}. Period
- * boundaries follow ISO week semantics for {@code WEEK}.</li>
- * <li>{@link SamplingFrequency#TRADE}: one return per included position
- * interval. Open positions are included only when
- * {@link OpenPositionHandling#MARK_TO_MARKET} is effective; the
- * {@link #groupingZoneId} is not used because entry and exit indices define the
- * sample boundaries.</li>
+ * 在将 K 线 {@code endTime} 转换为 {@link #groupingZoneId} 后，计算两个时期端点之间的收益率值。时期边界遵循
+ * {@code WEEK} 中规定的 ISO 周语义。</li>
+ * <li>{@link SamplingFrequency#TRADE}：每个持仓间隔有一个收益率。仅当
+ * {@link OpenPositionHandling#MARK_TO_MARKET} 生效时才会计入持仓；由于进入和平仓指标定义了样本边界，因此不使用
+ * {@link #groupingZoneId}。</li>
  * </ul>
- * For time-based sampling, the first sampled return is anchored at the series
- * begin index, even when evaluating a single {@link Position}, so the first
- * period return spans from the series start to the first period end. Trade
- * sampling uses each included position interval directly. Pre-entry intervals
- * are handled by {@link CashReturnPolicy}:
- * {@link CashReturnPolicy#CASH_EARNS_RISK_FREE} keeps flat pre-entry equity
- * neutral, while {@link CashReturnPolicy#CASH_EARNS_ZERO} treats flat pre-entry
- * equity as underperforming cash.
+ * 对于基于时间的采样，第一个被采样的收益率会固定在序列开始的索引处，即使是在评估单个 {@link Position}
+ * 时也是如此，因此第一个时期的收益率会从序列开始到第一个时期结束。交易采样则直接使用每个包含的持仓间隔。进入前的间隔则由
+ * {@link CashReturnPolicy} 来处理。 {@link CashReturnPolicy#CASH_EARNS_RISK_FREE}
+ * 在开仓前的股票持仓保持持平，而 {@link CashReturnPolicy#CASH_EARNS_ZERO} 则将开仓前的股票持仓视为表现不佳的现金。
  *
  * <p>
- * <b>Risk-free rate.</b> {@link #annualRiskFreeRate} is interpreted as an
- * annualized rate (e.g., 0.05 = 5% per year) and converted into a per-bar
- * compounded growth factor using the elapsed time between bar end times. If
- * {@code annualRiskFreeRate} is {@code null}, it is treated as zero.
+ * <b>无风险利率。</b>和 {@link #annualRiskFreeRate} 被解释为年化利率（例如，0.05 表示每年 5%），并根据 K
+ * 线结束时间之间的时间差转换为每 K 线复合增长率。如果 {@code annualRiskFreeRate} 等于
+ * {@code null}，则将其视为零。
  *
  * <p>
- * <b>Cash return policy.</b> {@link CashReturnPolicy#CASH_EARNS_RISK_FREE}
- * makes flat equity intervals benchmark-neutral (approx. zero excess), while
- * {@link CashReturnPolicy#CASH_EARNS_ZERO} treats flat equity as
- * underperforming cash and contributes negative excess returns.
+ * <b>现金收益率政策。</b>和 {@link CashReturnPolicy#CASH_EARNS_RISK_FREE}
+ * 将权益不变的区间设定为基准中性（约零超额），而 {@link CashReturnPolicy#CASH_EARNS_ZERO}
+ * 则将权益不变视为表现不佳的现金，并导致负超额收益率。
  *
  * <p>
- * <b>Annualization.</b> When {@link Annualization#PERIOD}, the returned Sortino
- * is per sampling period (no scaling). When {@link Annualization#ANNUALIZED},
- * the per-period Sortino is multiplied by {@code sqrt(periodsPerYear)} where
- * {@code periodsPerYear} is estimated from observed time deltas (count of
- * positive deltas divided by the sum of deltas in years).
+ * <b>Annualization.</b> 当 {@link Annualization#PERIOD} 时，返回的 Sortino
+ * 是每采样周期的（无缩放）。当 {@link Annualization#ANNUALIZED} 时，每周期的 Sortino 乘以
+ * {@code sqrt(periodsPerYear)}，其中 {@code periodsPerYear}
+ * 是根据观察到的时间差（正差的数量除以年内的差的总和）来估计的。
  *
  * <p>
- * <b>Trading record vs. position.</b> Sortino ratio requires a distribution of
- * returns across periods. A single {@link Position} can still provide multiple
- * sampled excess returns when the series spans multiple bars, so
- * {@link #calculate(BarSeries, Position)} now evaluates the position using the
- * same sampling logic as a trading record.
+ * <b>交易记录与持仓数据。</b> 的排序比率要求将收益在多个时期之间进行分配。当数据序列跨越多根 K 线时，单个 {@link Position}
+ * 仍然可以带来多个样本化的超额收益，因此 {@link #calculate(BarSeries, Position)}
+ * 现在使用与交易记录相同的采样逻辑来评估持仓数据。
  *
  * <p>
- * <b>Open positions.</b> When {@link #openPositionHandling} is
- * {@link OpenPositionHandling#MARK_TO_MARKET}, the current open position (if
- * any) contributes to both invested intervals and cash-flow accrual. When
- * {@link OpenPositionHandling#IGNORE}, only closed positions are considered for
- * the return series and position count.
+ * <b>未平仓头寸。</b> 当 {@link #openPositionHandling} 等于
+ * {@link OpenPositionHandling#MARK_TO_MARKET} 时，当前未平仓头寸（如果有的话）会计入投资区间和现金流累积。当
+ * {@link OpenPositionHandling#IGNORE} 时，仅考虑已平仓头寸对收益序列和持仓数量的贡献。
  *
  * @since 0.22.2
  *
@@ -112,9 +92,8 @@ public class SortinoRatioCriterion extends AbstractAnalysisCriterion {
     private final OpenPositionHandling openPositionHandling;
 
     /**
-     * Creates a Sortino ratio criterion using a zero risk-free rate, per-bar
-     * sampling, annualized scaling, UTC grouping, and
-     * {@link CashReturnPolicy#CASH_EARNS_RISK_FREE}.
+     * 使用零无风险利率、每根 K 线采样、年度化缩放、UTC 分组以及
+     * {@link CashReturnPolicy#CASH_EARNS_RISK_FREE}，创建一个 Sortino 比率分析指标。
      *
      * @since 0.22.2
      */
@@ -124,11 +103,10 @@ public class SortinoRatioCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Creates a Sortino ratio criterion with a custom annual risk-free rate,
-     * per-bar sampling, annualized scaling, UTC grouping, and
-     * {@link CashReturnPolicy#CASH_EARNS_RISK_FREE}.
+     * 创建一个 Sortino 比率分析指标，该分析指标具有自定义的年度无风险利率、每根 K 线的采样、年度化缩放、UTC 分组，以及
+     * {@link CashReturnPolicy#CASH_EARNS_RISK_FREE}。
      *
-     * @param annualRiskFreeRate the annual risk-free rate (e.g. 0.05 for 5%)
+     * @param annualRiskFreeRate 年度无风险利率（例如，5%对应的无风险利率为 0.05%）
      * @since 0.22.2
      */
     public SortinoRatioCriterion(double annualRiskFreeRate) {
@@ -137,13 +115,12 @@ public class SortinoRatioCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Creates a Sortino ratio criterion with explicit sampling, annualization, and
-     * grouping timezone.
+     * 创建一个 Sortino 比率分析指标，包括明确的采样、年度化处理以及按时区进行分组。
      *
-     * @param annualRiskFreeRate the annual risk-free rate (e.g. 0.05 for 5%)
-     * @param samplingFrequency  the sampling granularity
-     * @param annualization      the annualization mode
-     * @param groupingZoneId     the time zone used to interpret bar end times
+     * @param annualRiskFreeRate 年度无风险利率（例如，5%对应的无风险利率为 0.05%）
+     * @param samplingFrequency  采样粒度
+     * @param annualization      年度化模式
+     * @param groupingZoneId     用于解释 K 线结束时间的时间区
      * @since 0.22.2
      */
     public SortinoRatioCriterion(double annualRiskFreeRate, SamplingFrequency samplingFrequency,
@@ -153,13 +130,13 @@ public class SortinoRatioCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Creates a Sortino ratio criterion with explicit cash return handling.
+     * 创建具有明确现金收益率处理的 Sortino 比率分析指标。
      *
-     * @param annualRiskFreeRate the annual risk-free rate (e.g. 0.05 for 5%)
-     * @param samplingFrequency  the sampling granularity
-     * @param annualization      the annualization mode
-     * @param groupingZoneId     the time zone used to interpret bar end times
-     * @param cashReturnPolicy   the policy for flat equity intervals
+     * @param annualRiskFreeRate 年度无风险利率（例如，5%对应的无风险利率为 0.05%）
+     * @param samplingFrequency  采样粒度
+     * @param annualization      年度化模式
+     * @param groupingZoneId     用于解释 K 线结束时间的时间区
+     * @param cashReturnPolicy   关于平股间隔的政策
      * @since 0.22.2
      */
     public SortinoRatioCriterion(double annualRiskFreeRate, SamplingFrequency samplingFrequency,
@@ -169,14 +146,14 @@ public class SortinoRatioCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Creates a Sortino ratio criterion with explicit cash return handling.
+     * 创建具有明确现金收益率处理的 Sortino 比率分析指标。
      *
-     * @param annualRiskFreeRate   the annual risk-free rate (e.g. 0.05 for 5%)
-     * @param samplingFrequency    the sampling granularity
-     * @param annualization        the annualization mode
-     * @param groupingZoneId       the time zone used to interpret bar end times
-     * @param cashReturnPolicy     the policy for flat equity intervals
-     * @param openPositionHandling how open positions should be handled
+     * @param annualRiskFreeRate   年度无风险利率（例如，5%对应的无风险利率为 0.05%）
+     * @param samplingFrequency    采样粒度
+     * @param annualization        年度化模式
+     * @param groupingZoneId       用于解释 K 线结束时间的时间区
+     * @param cashReturnPolicy     关于平股间隔的政策
+     * @param openPositionHandling 如何处理未平仓头寸
      * @since 0.22.2
      */
     public SortinoRatioCriterion(double annualRiskFreeRate, SamplingFrequency samplingFrequency,
@@ -241,8 +218,8 @@ public class SortinoRatioCriterion extends AbstractAnalysisCriterion {
         }
 
         if (downsideSumSquares.isZero()) {
-            // If there is no downside risk (downside deviation == 0), Sortino ratio is
-            // undefined (division by zero); return NaN to signal this
+            // 如果没有下行风险（下行偏差=0），则 Sortino 比率是
+            // 未定义（除以零）；返回 NaN 以表示这一点
             return NaN.NaN;
         }
 

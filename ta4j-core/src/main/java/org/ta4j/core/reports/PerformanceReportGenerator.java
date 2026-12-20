@@ -13,8 +13,7 @@ import org.ta4j.core.criteria.pnl.NetProfitLossPercentageCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Generates a {@link BasePerformanceReport} based on the provided trading
- * record and bar series.
+ * 根据提供的交易记录和 K 线序列，生成一份 {@link BasePerformanceReport} 格式的数据。
  */
 public class PerformanceReportGenerator implements ReportGenerator<BasePerformanceReport> {
 

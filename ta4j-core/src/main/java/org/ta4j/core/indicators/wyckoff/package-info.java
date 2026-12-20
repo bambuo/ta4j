@@ -2,27 +2,24 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Wyckoff cycle analysis indicators.
+ * Wyckoff 周期分析指标。
  *
  * <p>
- * The Wyckoff method is a technical analysis approach that interprets price,
- * volume, and structure to classify market phases into accumulation and
- * distribution cycles (commonly labeled phases A through E).
+ * Wyckoff 方法是一种技术分析方法，通过解读价格、成交量和结构来将市场阶段划分为积累和分配周期（通常标记为A 至E 阶段）。
  *
  * <p>
- * <b>Entry points</b>:
+ * <b>进入点</b>:
  * <ul>
  * <li>{@link org.ta4j.core.indicators.wyckoff.WyckoffCycleFacade}:
- * indicator-style, per-bar access for strategy composition.</li>
+ * 采用指标式呈现，针对策略组合提供每根 K 线的数据访问权限。</li>
  * <li>{@link org.ta4j.core.indicators.wyckoff.WyckoffCycleAnalysisRunner}:
- * one-shot analysis that returns a
- * {@link org.ta4j.core.indicators.wyckoff.WyckoffCycleAnalysisResult} snapshot,
- * optionally across multiple degrees/configurations.</li>
+ * 一次性分析，返回 {@link org.ta4j.core.indicators.wyckoff.WyckoffCycleAnalysisResult}
+ * 快照，可以选择在多个程度/配置下进行。</li>
  * </ul>
  *
  * @see <a href=
  *      "https://www.investopedia.com/terms/w/wyckoff-method.asp">Investopedia:
- *      Wyckoff Method</a>
+ *      怀科夫方法</a>
  * @since 0.22.3
  */
 package org.ta4j.core.indicators.wyckoff;

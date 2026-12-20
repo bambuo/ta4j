@@ -31,9 +31,9 @@ public class BearishKickerIndicatorTest extends AbstractIndicatorTest<Indicator<
         series.barBuilder().openPrice(open).closePrice(close).highPrice(high).lowPrice(low).add();
     }
 
-    // 5 baseline bars of body 10 / range 10 (open 0, close 10), then a bullish
-    // marubozu at 5 (body 20, no shadows) and a bearish marubozu at 6 (body 14,
-    // shadows 0.5) gapping strictly below it; first stable index is 6.
+    // 5 个基准 K 线，主体长度为 10，范围也为 10（开盘价 0，收盘价 10）。接着是 5 位置的看涨阳线形态（主体长度为 20，无影线），以及 6
+    // 位置的看跌阳线形态（主体长度为 14，
+    // 阴影为 0.5 时，缺口严格低于该值；第一个稳定指数为 6。
     private BarSeries kickerSeries(double prevOpen, double prevClose, double prevHigh, double prevLow, double currOpen,
             double currClose, double currHigh, double currLow) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
@@ -74,7 +74,7 @@ public class BearishKickerIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void shouldNotDetectPatternWhenPreviousBodyIsNotLong() {
-        // previous body exactly at the prior-average body (10): strict > required
+        // 前实体与之前的平均实体完全一致（10）：严格大于要求
         BearishKickerIndicator indicator = new BearishKickerIndicator(kickerSeries(5, 15, 15, 5, 0, -14, 0.5, -14.5));
         assertThat(indicator.getValue(6)).isFalse();
     }
@@ -99,7 +99,7 @@ public class BearishKickerIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void shouldNotDetectPatternWhenCurrentBodyIsNotLong() {
-        // current body exactly at the prior-average body (12): strict > required
+        // 当前实体正好位于之前的平均实体位置（12）：严格大于要求
         BearishKickerIndicator indicator = new BearishKickerIndicator(kickerSeries(5, 25, 25, 5, 0, -12, 0.5, -12.5));
         assertThat(indicator.getValue(6)).isFalse();
     }
@@ -112,15 +112,14 @@ public class BearishKickerIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void shouldNotDetectPatternWhenBodyGapIsNotStrict() {
-        // second bodyTop (5) equals the first bodyBottom (5): strict < required
+        // 第二个 bodyTop (5) 等于第一个 bodyBottom (5)：严格限制
         BearishKickerIndicator indicator = new BearishKickerIndicator(kickerSeries(5, 25, 25, 5, 5, -9, 5.5, -9.5));
         assertThat(indicator.getValue(6)).isFalse();
     }
 
     @Test
     public void shouldNotDetectPatternWhenZeroEndpointsDifferOnlyInSign() {
-        // DoubleNum orders -0.0 below +0.0; two numerically zero body
-        // endpoints must not register a strict gap.
+        // DoubleNum 订单 -0.0 以下 +0.0；两个数值为零的体端点不得出现明显的间隙。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
             addBar(series, 0, 5, 5, 0);
@@ -133,8 +132,7 @@ public class BearishKickerIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void shouldDetectPatternWhenOnlyOneEndpointIsZero() {
-        // The zero guard must not reject genuine gaps where only one endpoint
-        // is numerically zero.
+        // 零保护不得拒绝那些仅有一个端点的数值为零的真实间隙。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
             addBar(series, 0, 5, 5, 0);
@@ -161,8 +159,8 @@ public class BearishKickerIndicatorTest extends AbstractIndicatorTest<Indicator<
         addBar(downtrend, 0, -14, 0.5, -14.5);
         addBar(uptrend, 5, 25, 25, 5);
         addBar(uptrend, 0, -14, 0.5, -14.5);
-        // bars 0..5 lie outside the pattern window (11, 12) and the threshold
-        // baseline windows [6..10] and [7..11]; varying them must not matter.
+        // 第 0 至 5 根 K 线位于模式窗口之外（11, 12），并且处于阈值位置。
+        // 基线窗口[6..10]和[7..11]；调整这些参数并不重要。
         assertThat(new BearishKickerIndicator(downtrend).getValue(12)).isTrue();
         assertThat(new BearishKickerIndicator(uptrend).getValue(12)).isTrue();
     }
@@ -174,14 +172,14 @@ public class BearishKickerIndicatorTest extends AbstractIndicatorTest<Indicator<
             addBar(series, 0, 10, 10, 0);
         }
         for (int i = 0; i < 5; i++) {
-            addBar(series, 0, 10, 10, 0); // baseline at 10..14
+            addBar(series, 0, 10, 10, 0); // 基线在 10..14
         }
-        addBar(series, 5, 25, 25, 5); // previous at index 15
-        addBar(series, 0, -14, 0.5, -14.5); // current at index 16
+        addBar(series, 5, 25, 25, 5); // 之前的指数值为 15
+        addBar(series, 0, -14, 0.5, -14.5); // 当前索引位置 16
         for (int i = 0; i < 7; i++) {
             addBar(series, 0, 10, 10, 0);
         }
-        series.setMaximumBarCount(14); // beginIndex advances to 10
+        series.setMaximumBarCount(14); // beginIndex 上升至 10
         BearishKickerIndicator indicator = new BearishKickerIndicator(series);
         assertThat(indicator.getValue(15)).isFalse();
         assertThat(indicator.getValue(16)).isTrue();
@@ -193,8 +191,8 @@ public class BearishKickerIndicatorTest extends AbstractIndicatorTest<Indicator<
         addBar(series, 0, 10, 10, 0);
         addBar(series, 0, 10, 10, 0);
         addBar(series, 0, 10, 10, 0);
-        addBar(series, 5, 25, 25, 5); // previous at index 3
-        addBar(series, 0, -14, 0.5, -14.5); // current at index 4
+        addBar(series, 5, 25, 25, 5); // 之前的指数位置 3
+        addBar(series, 0, -14, 0.5, -14.5); // 当前索引为 4
         BearishKickerIndicator indicator = new BearishKickerIndicator(series, 3);
         assertThat(indicator.getCountOfUnstableBars()).isEqualTo(4);
         assertThat(indicator.getValue(3)).isFalse();
@@ -210,14 +208,13 @@ public class BearishKickerIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void nonFiniteShadowsAreNotAKicker() {
-        // a NaN shadow must never read as negligible: the marubozu confirmation
-        // fails before any gap comparison
+        // NaN 影线绝不能被视为可以忽略的：在进行任何间隙比较之前，必须完成曲面确认。
         DoubleNumFactory doubleFactory = DoubleNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(doubleFactory).build();
         for (int i = 0; i < 5; i++) {
             addBar(series, 0, 10, 10, 0);
         }
-        addBar(series, 5, 25, 25, 5); // bullish marubozu at 5
+        addBar(series, 5, 25, 25, 5); // 5 处的看涨阳线
         series.addBar(new NonFiniteBar(series.getBar(series.getEndIndex()).getEndTime().minus(Duration.ofHours(12)),
                 doubleFactory.numOf(0), doubleFactory.numOf(0.5), doubleFactory.numOf(Double.NaN),
                 doubleFactory.numOf(-14)));
@@ -227,8 +224,7 @@ public class BearishKickerIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void nullLowBarIsNotAKickerRatherThanThrowing() {
-        // A bar without a low price has no lower-shadow geometry; the shadow
-        // indicators would dereference the null price.
+        // 一个没有低价的 K 线就没有下影几何形状；下影指标会引用空值。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 7; i++) {
             addBar(series, 0, 10, 10, 0);
@@ -241,9 +237,7 @@ public class BearishKickerIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void nullOpenOnPreviousBarIsNotAKickerRatherThanThrowing() {
-        // A bar without an open price has no body geometry; the shadow
-        // indicators would dereference the null endpoint before the non-finite
-        // guard.
+        // 一个没有开盘价的 K 线没有具体的几何形状；影线指标会在非有限区间之前引用空端点的数值。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 7; i++) {
             addBar(series, 0, 10, 10, 0);
@@ -256,9 +250,7 @@ public class BearishKickerIndicatorTest extends AbstractIndicatorTest<Indicator<
 
     @Test
     public void nullCloseOnCurrentBarIsNotAKickerRatherThanThrowing() {
-        // A bar without a close price has no body geometry; the shadow
-        // indicators would dereference the null endpoint before the non-finite
-        // guard.
+        // 一个没有收盘价的 K 线没有具体的几何形状；影线指标会在非有限区间之前引用空端点的数值。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 7; i++) {
             addBar(series, 0, 10, 10, 0);

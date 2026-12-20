@@ -11,27 +11,20 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * Execution model that closes any position still open when a run ends, at the
- * close of the run's last bar, and otherwise executes like the model it wraps.
+ * 执行模型在运行结束时，会在该运行的最后一根 K 线结束时关闭任何仍然开放的持仓，否则则按照其后续模型进行执行。
  *
  * <p>
- * By default a run leaves a position open at its window end, and criteria mark
- * it to market or ignore it through their
- * {@link org.ta4j.core.analysis.OpenPositionHandling}. Marking values the
- * position at the last close but charges no exit cost, and a walk-forward fold
- * or any run whose records are chained with the next window's then drops the
- * position without ever paying to leave it. Wrapping the execution model in
- * this class ends every run flat instead: the exit is a regular trade on the
- * last bar, priced at its close like {@link TradeOnCurrentCloseModel} fills and
- * charged by the record's transaction cost model, so every criterion sees a
- * closed position. The exit never uses a bar after the run.
+ * 默认情况下，一个交易运行会在其窗口结束处留下一个持仓，并且可以通过
+ * {@link org.ta4j.core.analysis.OpenPositionHandling} 将之标记为市场待处理或忽略。
+ * 标记在最后成交价时持仓，但不收取平仓费用；如果滚动前推过程中出现亏损或任何未平仓头寸，则在不支付任何费用的情况下平仓平仓。
+ * 将执行模型封装在这个类中，每次运行结束时都会以平稳的方式结束：平仓操作是在最后一根 K 线上进行的常规交易，其价格与
+ * {@link TradeOnCurrentCloseModel}
+ * 的结算价格相同，并通过记录的交易成本模型进行计费，因此每个分析指标都会看到一个已关闭的仓位。 平仓操作在运行结束后不会再次使用 K 线。
  * </p>
  *
  * <p>
- * {@link StrategyWalkForwardExecutor} applies this model to every fold, so
- * walk-forward folds always end flat. Wrap the model passed to
- * {@link BarSeriesManager} or {@link BacktestExecutor} to end their runs flat
- * too:
+ * {@link StrategyWalkForwardExecutor} 将此模型应用于每个折层，因此滚动前推的折层始终以平铺状态结束。将传递给
+ * {@link BarSeriesManager} 或 {@link BacktestExecutor} 的模型也以平铺状态结束。
  * </p>
  *
  * <pre>{@code
@@ -46,7 +39,7 @@ public final class ExitOnRunEndModel implements TradeExecutionModel {
     private final TradeExecutionModel delegate;
 
     /**
-     * @param delegate the model executing every trade before the run ends
+     * @param delegate 模型在运行结束前执行每笔交易
      * @since 0.25.1
      */
     public ExitOnRunEndModel(TradeExecutionModel delegate) {
@@ -69,8 +62,7 @@ public final class ExitOnRunEndModel implements TradeExecutionModel {
     }
 
     /**
-     * Lets the wrapped model finalize without the run's series; no position is
-     * closed, because no closing price is available.
+     * 让包装模型在没有运行序列的情况下完成最终处理；因为没有可用的收盘价，因此没有持仓被关闭。
      */
     @Override
     public void onRunEnd(int lastProcessedIndex, TradingRecord tradingRecord) {
@@ -78,9 +70,8 @@ public final class ExitOnRunEndModel implements TradeExecutionModel {
     }
 
     /**
-     * Lets the wrapped model finalize first (for example expiring pending orders,
-     * which may commit a partial fill), then closes the position still open at the
-     * close of {@code lastProcessedIndex}.
+     * 让包装模型先完成最终处理（例如关闭即将到期的待处理订单，这些订单可能会导致部分成交），然后在 {@code lastProcessedIndex}
+     * 结束时关闭仍然开放的仓位。
      */
     @Override
     public void onRunEnd(int lastProcessedIndex, TradingRecord tradingRecord, BarSeries barSeries) {

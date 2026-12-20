@@ -15,32 +15,32 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Value at Risk criterion, honoring the configured return representation.
+ * 风险价值分析指标，遵循配置的收益率表示方式。
  *
  * @see <a href=
  *      "https://en.wikipedia.org/wiki/Value_at_risk">https://en.wikipedia.org/wiki/Value_at_risk</a>
  */
 public class ValueAtRiskCriterion extends AbstractAnalysisCriterion {
 
-    /** Confidence level as absolute value (e.g. 0.95). */
+    /** 置信度作为绝对值（例如 0.95） */
     private final Double confidence;
 
     private final ReturnRepresentation returnRepresentation;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param confidence the confidence level
+     * @param confidence 置信度水平
      */
     public ValueAtRiskCriterion(Double confidence) {
         this(confidence, ReturnRepresentationPolicy.getDefaultRepresentation());
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param confidence           the confidence level
-     * @param returnRepresentation the representation used for the result
+     * @param confidence           置信度水平
+     * @param returnRepresentation 用于结果的表示方式
      */
     public ValueAtRiskCriterion(Double confidence, ReturnRepresentation returnRepresentation) {
         this.confidence = confidence;
@@ -68,15 +68,15 @@ public class ValueAtRiskCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Calculates the VaR on the return series.
+     * 计算返回序列上的 VaR。
      *
-     * @param returns    the corresponding returns
-     * @param confidence the confidence level
-     * @return the relative Value at Risk
+     * @param returns    对应的收益率
+     * @param confidence 置信度水平
+     * @return 相对风险值
      */
     private Num calculateVaR(Returns returns, double confidence, ReturnRepresentation representation) {
         NumFactory numFactory = returns.getBarSeries().numFactory();
-        // raw return rates excluding the initial placeholder, sorted ascending
+        // 不包括初始占位符的原始收益率，按升序排列
         List<Num> returnRates = RiskTailSupport.sortedRates(returns);
         if (returnRates == null) {
             return NaN.NaN;
@@ -87,23 +87,23 @@ public class ValueAtRiskCriterion extends AbstractAnalysisCriterion {
 
         Num zero = numFactory.zero();
         Num valueAtRisk = zero;
-        // F(x_var) >= alpha (=1-confidence)
+        // F(x_var) >= alpha (=1-置信度)
         int nInTail = RiskTailSupport.nInTail(returnRates.size(), confidence);
 
-        // The series is not empty, nInTail > 0
+        // 这个序列并不为空，nInTail > 0
         valueAtRisk = returnRates.get(nInTail - 1);
 
-        // VaR is non-positive
+        // VaR 为非正值
         if (valueAtRisk.isGreaterThan(zero)) {
             valueAtRisk = zero;
         }
-        // Format the final result according to the representation
+        // 根据表示方式对最终结果进行格式化
         return representation.toRepresentationFromLogReturn(valueAtRisk);
     }
 
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {
-        // because it represents a loss, VaR is non-positive
+        // 因为代表了亏损，VaR 是非正的
         return criterionValue1.isGreaterThan(criterionValue2);
     }
 }

@@ -16,13 +16,12 @@ import org.ta4j.core.indicators.elliott.ScenarioType;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Confidence model that selects profiles by {@link ScenarioType}.
+ * 通过 {@link ScenarioType} 选择轮廓的置信度模型。
  *
  * <p>
- * Use this model when different pattern types (impulse vs corrective) should be
- * scored with different factor weights. It is the default model used by
- * {@link org.ta4j.core.indicators.elliott.ElliottWaveAnalysisRunner} and
- * {@link org.ta4j.core.indicators.elliott.ElliottScenarioGenerator} helpers.
+ * 当需要用不同的权重系数来评分不同的模式类型（冲动型与修正型）时，可以使用此模型。这是
+ * {@link org.ta4j.core.indicators.elliott.ElliottWaveAnalysisRunner} 和
+ * {@link org.ta4j.core.indicators.elliott.ElliottScenarioGenerator} 辅助工具默认的模型。
  *
  * @since 0.22.2
  */
@@ -54,10 +53,10 @@ public final class ScenarioTypeConfidenceModel implements ConfidenceModel {
     }
 
     /**
-     * Creates a builder for a scenario-type aware model.
+     * 为一种具有场景类型意识的模型创建构建器。
      *
-     * @param numFactory numeric factory
-     * @return builder
+     * @param numFactory 数值工厂
+     * @return 构建器
      * @since 0.22.2
      */
     public static Builder builder(final NumFactory numFactory) {
@@ -65,7 +64,7 @@ public final class ScenarioTypeConfidenceModel implements ConfidenceModel {
     }
 
     /**
-     * Builder for {@link ScenarioTypeConfidenceModel}.
+     * {@link ScenarioTypeConfidenceModel} 的构建器
      *
      * @since 0.22.2
      */
@@ -80,10 +79,10 @@ public final class ScenarioTypeConfidenceModel implements ConfidenceModel {
         }
 
         /**
-         * Sets the default profile.
+         * 设置默认配置文件。
          *
-         * @param profile default profile
-         * @return builder
+         * @param profile 默认配置文件
+         * @return 构建器
          * @since 0.22.2
          */
         public Builder defaultProfile(final ConfidenceProfile profile) {
@@ -92,11 +91,11 @@ public final class ScenarioTypeConfidenceModel implements ConfidenceModel {
         }
 
         /**
-         * Overrides a profile for a scenario type.
+         * 针对特定场景类型覆盖档案
          *
-         * @param type    scenario type
-         * @param profile profile override
-         * @return builder
+         * @param type    情景类型
+         * @param profile 配置文件覆盖
+         * @return 构建器
          * @since 0.22.2
          */
         public Builder overrideProfile(final ScenarioType type, final ConfidenceProfile profile) {
@@ -107,9 +106,9 @@ public final class ScenarioTypeConfidenceModel implements ConfidenceModel {
         }
 
         /**
-         * Builds the model.
+         * 构建模型
          *
-         * @return confidence model
+         * @return 置信度模型
          * @since 0.22.2
          */
         public ScenarioTypeConfidenceModel build() {

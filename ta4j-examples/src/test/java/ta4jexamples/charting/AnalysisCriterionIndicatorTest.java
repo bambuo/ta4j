@@ -17,7 +17,7 @@ import org.ta4j.core.num.Num;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for {@link AnalysisCriterionIndicator}.
+ * {@link AnalysisCriterionIndicator} 的单元测试
  */
 class AnalysisCriterionIndicatorTest {
 
@@ -60,45 +60,45 @@ class AnalysisCriterionIndicatorTest {
 
     @Test
     void testNumberOfPositionsCriterionCalculation() {
-        // Create a trading record with multiple completed positions
+        // 创建包含多个已完成持仓的交易记录。
         TradingRecord record = new BaseTradingRecord();
-        // First position: buy at index 1, sell at index 3
+        // 第一个位置：在索引 1 买入，在索引 3 卖出
         record.enter(1, barSeries.getBar(1).getClosePrice(), barSeries.numFactory().numOf(1));
         record.exit(3, barSeries.getBar(3).getClosePrice(), barSeries.numFactory().numOf(1));
-        // Second position: buy at index 5, sell at index 7
+        // 第二位置：在指数 5 时买入，在指数 7 时卖出
         record.enter(5, barSeries.getBar(5).getClosePrice(), barSeries.numFactory().numOf(1));
         record.exit(7, barSeries.getBar(7).getClosePrice(), barSeries.numFactory().numOf(1));
 
         AnalysisCriterion criterion = new NumberOfPositionsCriterion();
         AnalysisCriterionIndicator indicator = new AnalysisCriterionIndicator(barSeries, criterion, record);
 
-        // Before any trades
+        // 任何交易之前
         assertEquals(barSeries.numFactory().numOf(0), indicator.getValue(0), "Should be 0 positions before any trades");
 
-        // After first buy (position opened but not closed)
+        // 首次买入后（持仓已打开但未平仓）
         assertEquals(barSeries.numFactory().numOf(0), indicator.getValue(1),
                 "Should be 0 positions (position not yet closed)");
 
-        // After first position closed
+        // 在第一个持仓关闭后
         assertEquals(barSeries.numFactory().numOf(1), indicator.getValue(3),
                 "Should be 1 position after first position closed");
 
-        // After second buy
+        // 第二次买入后
         assertEquals(barSeries.numFactory().numOf(1), indicator.getValue(5),
                 "Should still be 1 position (second position not yet closed)");
 
-        // After second position closed
+        // 第二持仓之后关闭
         assertEquals(barSeries.numFactory().numOf(2), indicator.getValue(7),
                 "Should be 2 positions after second position closed");
 
-        // At end
+        // 最后
         assertEquals(barSeries.numFactory().numOf(2), indicator.getValue(barSeries.getEndIndex()),
                 "Should be 2 positions at end");
     }
 
     @Test
     void testPartialTradingRecordFiltering() {
-        // Create a trading record with trades at different indices
+        // 创建包含不同指数交易的交易记录
         TradingRecord record = new BaseTradingRecord();
         record.enter(1, barSeries.getBar(1).getClosePrice(), barSeries.numFactory().numOf(1));
         record.exit(3, barSeries.getBar(3).getClosePrice(), barSeries.numFactory().numOf(1));
@@ -108,15 +108,15 @@ class AnalysisCriterionIndicatorTest {
         AnalysisCriterion criterion = new NumberOfPositionsCriterion();
         AnalysisCriterionIndicator indicator = new AnalysisCriterionIndicator(barSeries, criterion, record);
 
-        // At index 2, only the first buy should be included (no sell yet)
+        // 在索引 2 处，应仅包含第一个买入指令（尚未卖出）
         Num valueAt2 = indicator.getValue(2);
-        // Create a partial record manually to verify
+        // 手动创建部分记录以进行验证
         TradingRecord partialAt2 = new BaseTradingRecord();
         partialAt2.enter(1, barSeries.getBar(1).getClosePrice(), barSeries.numFactory().numOf(1));
         Num expectedAt2 = criterion.calculate(barSeries, partialAt2);
         assertEquals(expectedAt2, valueAt2, "Value at index 2 should match partial record calculation");
 
-        // At index 4, first position should be complete, second not started
+        // 在指数 4 时，第一个位置应已完成，第二个位置尚未开始。
         Num valueAt4 = indicator.getValue(4);
         TradingRecord partialAt4 = new BaseTradingRecord();
         partialAt4.enter(1, barSeries.getBar(1).getClosePrice(), barSeries.numFactory().numOf(1));
@@ -131,7 +131,7 @@ class AnalysisCriterionIndicatorTest {
         AnalysisCriterion criterion = new NumberOfPositionsCriterion();
         AnalysisCriterionIndicator indicator = new AnalysisCriterionIndicator(barSeries, criterion, emptyRecord);
 
-        // Should return the criterion value for an empty record at all indices
+        // 如果某个空记录在所有索引中都没有返回指标值，则应该进行验证
         for (int i = barSeries.getBeginIndex(); i <= barSeries.getEndIndex(); i++) {
             Num value = indicator.getValue(i);
             Num expected = criterion.calculate(barSeries, emptyRecord);
@@ -141,7 +141,7 @@ class AnalysisCriterionIndicatorTest {
 
     @Test
     void testExpectancyCriterionCalculation() {
-        // Create a trading record with one completed position
+        // 创建一个包含一个已完成的持仓的交易记录
         TradingRecord record = new BaseTradingRecord();
         record.enter(1, barSeries.getBar(1).getClosePrice(), barSeries.numFactory().numOf(1));
         record.exit(3, barSeries.getBar(3).getClosePrice(), barSeries.numFactory().numOf(1));
@@ -149,13 +149,13 @@ class AnalysisCriterionIndicatorTest {
         AnalysisCriterion criterion = new ExpectancyCriterion();
         AnalysisCriterionIndicator indicator = new AnalysisCriterionIndicator(barSeries, criterion, record);
 
-        // Before any trades
+        // 任何交易之前
         Num valueBefore = indicator.getValue(0);
         TradingRecord emptyRecord = new BaseTradingRecord();
         Num expectedBefore = criterion.calculate(barSeries, emptyRecord);
         assertEquals(expectedBefore, valueBefore, "Expectancy before trades should match empty record");
 
-        // After position closed
+        // 仓位关闭后
         Num valueAfter = indicator.getValue(3);
         Num expectedAfter = criterion.calculate(barSeries, record);
         assertEquals(expectedAfter, valueAfter, "Expectancy after position closed should match full record");
@@ -163,7 +163,7 @@ class AnalysisCriterionIndicatorTest {
 
     @Test
     void testNetProfitCriterionCalculation() {
-        // Create a trading record with one completed position
+        // 创建一个包含一个已完成的持仓的交易记录
         TradingRecord record = new BaseTradingRecord();
         record.enter(1, barSeries.getBar(1).getClosePrice(), barSeries.numFactory().numOf(1));
         record.exit(3, barSeries.getBar(3).getClosePrice(), barSeries.numFactory().numOf(1));
@@ -171,13 +171,13 @@ class AnalysisCriterionIndicatorTest {
         AnalysisCriterion criterion = new NetProfitCriterion();
         AnalysisCriterionIndicator indicator = new AnalysisCriterionIndicator(barSeries, criterion, record);
 
-        // Before any trades
+        // 任何交易之前
         Num valueBefore = indicator.getValue(0);
         TradingRecord emptyRecord = new BaseTradingRecord();
         Num expectedBefore = criterion.calculate(barSeries, emptyRecord);
         assertEquals(expectedBefore, valueBefore, "Net profit before trades should be zero or match empty record");
 
-        // After position closed
+        // 仓位关闭后
         Num valueAfter = indicator.getValue(3);
         Num expectedAfter = criterion.calculate(barSeries, record);
         assertEquals(expectedAfter, valueAfter, "Net profit after position closed should match full record");
@@ -188,7 +188,7 @@ class AnalysisCriterionIndicatorTest {
         AnalysisCriterion criterion = new NumberOfPositionsCriterion();
         AnalysisCriterionIndicator indicator = new AnalysisCriterionIndicator(barSeries, criterion, tradingRecord);
 
-        // Get value multiple times - should return same result (cached)
+        // 多次获取值——应返回相同的结果（缓存）
         Num value1 = indicator.getValue(3);
         Num value2 = indicator.getValue(3);
         Num value3 = indicator.getValue(3);
@@ -200,22 +200,22 @@ class AnalysisCriterionIndicatorTest {
 
     @Test
     void testMultiplePositionsAtDifferentIndices() {
-        // Create a trading record with three completed positions
+        // 创建包含三个已平仓头寸的交易记录
         TradingRecord record = new BaseTradingRecord();
-        // Position 1: indices 0-2
+        // 持仓 1：指数 0-2
         record.enter(0, barSeries.getBar(0).getClosePrice(), barSeries.numFactory().numOf(1));
         record.exit(2, barSeries.getBar(2).getClosePrice(), barSeries.numFactory().numOf(1));
-        // Position 2: indices 3-5
+        // 持仓 2：指数 3-5
         record.enter(3, barSeries.getBar(3).getClosePrice(), barSeries.numFactory().numOf(1));
         record.exit(5, barSeries.getBar(5).getClosePrice(), barSeries.numFactory().numOf(1));
-        // Position 3: indices 6-8
+        // 持仓 3：指数 6-8
         record.enter(6, barSeries.getBar(6).getClosePrice(), barSeries.numFactory().numOf(1));
         record.exit(8, barSeries.getBar(8).getClosePrice(), barSeries.numFactory().numOf(1));
 
         AnalysisCriterion criterion = new NumberOfPositionsCriterion();
         AnalysisCriterionIndicator indicator = new AnalysisCriterionIndicator(barSeries, criterion, record);
 
-        // Verify progressive counting
+        // 验证渐进式计数方法
         assertEquals(barSeries.numFactory().numOf(0), indicator.getValue(0), "Should be 0 positions at index 0");
         assertEquals(barSeries.numFactory().numOf(1), indicator.getValue(2), "Should be 1 position after first closed");
         assertEquals(barSeries.numFactory().numOf(1), indicator.getValue(3),
@@ -228,15 +228,15 @@ class AnalysisCriterionIndicatorTest {
 
     @Test
     void testOpenPositionNotCounted() {
-        // Create a trading record with one open position (not closed)
+        // 创建一个包含单个未平仓头寸的交易记录（未平仓）。
         TradingRecord record = new BaseTradingRecord();
         record.enter(1, barSeries.getBar(1).getClosePrice(), barSeries.numFactory().numOf(1));
-        // No exit
+        // 没有平仓
 
         AnalysisCriterion criterion = new NumberOfPositionsCriterion();
         AnalysisCriterionIndicator indicator = new AnalysisCriterionIndicator(barSeries, criterion, record);
 
-        // Open positions should not be counted
+        // 未平仓头寸不应被计算
         Num value = indicator.getValue(barSeries.getEndIndex());
         TradingRecord emptyRecord = new BaseTradingRecord();
         Num expected = criterion.calculate(barSeries, emptyRecord);
@@ -252,7 +252,7 @@ class AnalysisCriterionIndicatorTest {
         AnalysisCriterion criterion = new NumberOfPositionsCriterion();
         AnalysisCriterionIndicator indicator = new AnalysisCriterionIndicator(barSeries, criterion, record);
 
-        // At index 4, before any trades
+        // 在指数 4 时，在进行任何交易之前
         Num value = indicator.getValue(4);
         TradingRecord emptyRecord = new BaseTradingRecord();
         Num expected = criterion.calculate(barSeries, emptyRecord);
@@ -268,7 +268,7 @@ class AnalysisCriterionIndicatorTest {
         AnalysisCriterion criterion = new NumberOfPositionsCriterion();
         AnalysisCriterionIndicator indicator = new AnalysisCriterionIndicator(barSeries, criterion, record);
 
-        // At index after last trade, should include all trades
+        // 在最后一笔交易后的指数中，应该包含所有交易记录。
         Num valueAtEnd = indicator.getValue(barSeries.getEndIndex());
         Num expectedAtEnd = criterion.calculate(barSeries, record);
         assertEquals(expectedAtEnd, valueAtEnd, "Value after last trade should match full record");

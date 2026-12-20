@@ -12,24 +12,20 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Cost model that uses recorded trade costs (fees) instead of recomputing them.
+ * 这是一种成本模型，它使用记录的交易成本（费用），而不是重新计算这些成本。
  *
  * <p>
- * Indexed calculations include only entry and exit fill fees at or before the
- * observation index, using the numeric precision of the visible execution
- * prices, amounts and fees. An unknown fee affects the result only when its
- * fill is visible. Once all fills of a trade are visible, its full cost is
- * preserved. Raw recorded fills establish visibility without allocating modeled
- * fees. A legacy trade exposing only exported fills retains its full-window
- * cost, but its partial-window cost is undefined when recorded fees are
- * unavailable.
+ * 指数计算仅包括在观察指数当天或之前进行的开仓和平仓费用，使用可见执行价格、金额和费用的数值精度进行计算。
+ * 只有当费用被明确显示时，其影响才会对结果产生作用。 一旦一项交易的全部成交记录可见，其总成本将被保留。
+ * 原始记录的成交记录能够确保可见性，同时不会分配模型费用。
+ * 一笔遗留交易仅记录已出口的成交记录，其全窗口成本得以保留，但当记录费用不可用时，其部分窗口成本则无法明确。
  * </p>
  *
  * @since 0.22.2
  */
 public final class RecordedTradeCostModel implements CostModel {
 
-    /** Shared instance. */
+    /** 共享实例。 */
     public static final RecordedTradeCostModel INSTANCE = new RecordedTradeCostModel();
 
     private RecordedTradeCostModel() {
@@ -82,7 +78,7 @@ public final class RecordedTradeCostModel implements CostModel {
         List<TradeFill> fills = recordedFills;
         if (fills == null) {
             try {
-                // Legacy exports establish visibility only; their fees may be modeled.
+                // 传统出口仅建立可见性；其费用可以进行建模。
                 fills = trade.getFills();
             } catch (ArithmeticException e) {
                 return NaN.NaN;
@@ -117,9 +113,7 @@ public final class RecordedTradeCostModel implements CostModel {
     }
 
     /**
-     * Reproduces the numeric factory of a visible prefix's aggregate execution
-     * price without computing the weighted average (which may require rounding).
-     * Unknown execution values on custom trades do not erase recorded fees.
+     * 重现可见前缀的聚合执行价格的数值工厂，无需计算加权平均值（这可能需要四舍五入）。 自定义交易中的未知执行值不会删除已记录的费用。
      */
     private static Num mergeExecutionZero(Num accumulated, Num value) {
         if (!isKnown(value)) {
@@ -130,9 +124,7 @@ public final class RecordedTradeCostModel implements CostModel {
     }
 
     /**
-     * Returns a zero that does not depend on unknown values. Uses the recorded
-     * cost's factory when the cost is known, otherwise the first known price,
-     * amount or fill value. Falls back to the cost's factory when nothing is known.
+     * 返回一个与未知值无关的零值。当成本已知时，使用记录的成本工厂；否则，使用第一个已知的价格、数量或成交值。当没有任何信息时，则回退到成本工厂。
      */
     private static Num numericZero(Trade trade, List<TradeFill> recordedFills) {
         Num cost = trade.getCost();

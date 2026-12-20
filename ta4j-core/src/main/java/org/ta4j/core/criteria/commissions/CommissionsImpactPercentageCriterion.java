@@ -13,44 +13,37 @@ import org.ta4j.core.criteria.pnl.GrossProfitLossCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Analysis criterion that measures how much commission reduces gross profit,
- * returned in the configured {@link ReturnRepresentation} format.
+ * 衡量佣金如何减少毛利润的分析指标，以配置的 {@link ReturnRepresentation} 格式呈现。
  *
  * <p>
- * It expresses the commission impact as the percentage of the gross profit or
- * loss. This helps users understand the real impact of transaction costs on
- * strategy performance.
+ * 该指标以毛利润或毛损失的百分比来表示佣金的影响。这有助于用户了解交易成本对策略表现的实际影响。
  *
  * <p>
- * <b>Return Representation:</b> This criterion defaults to
- * {@link ReturnRepresentation#DECIMAL} (ratios are typically expressed as
- * decimals), but you can override it via the constructor. The calculated ratio
- * (which represents the percentage impact) is converted to the configured
- * representation format.
+ * <b>收益率表示方式：</b> 此分析指标默认采用
+ * {@link ReturnRepresentation#DECIMAL}（比率通常表示为小数形式），但您可以通过构造方法进行覆盖。计算得出的比率（代表百分比影响）会被转换为配置的表示格式。
  *
  * <p>
- * <b>Usage Examples:</b>
+ * <b>使用示例：</b>
  *
  * <pre>{@code
- * // Default DECIMAL representation
+ * // 默认使用 DECIMAL 表示形式
  * var commissionImpact = new CommissionsImpactPercentageCriterion();
- * // Result: 0.05 means commissions reduce gross profit by 5%
+ * // 结果：0.05 意味着佣金使毛利润减少了 5%
  *
- * // PERCENTAGE representation
+ * // PERCENTAGE 表示形式
  * var commissionImpactPercentage = new CommissionsImpactPercentageCriterion(ReturnRepresentation.PERCENTAGE);
- * // Result: 5.0 means commissions reduce gross profit by 5%
+ * // 结果：5.0 表示佣金使毛利润减少了 5%
  *
- * // MULTIPLICATIVE representation
+ * // 乘法表示法
  * var commissionImpactMultiplicative = new CommissionsImpactPercentageCriterion(ReturnRepresentation.MULTIPLICATIVE);
- * // Result: 1.05 means commissions reduce gross profit by 5% (1 + 0.05 = 1.05)
+ * // 结果为 1.05，表示佣金使毛利润减少 5%（1 + 0.05 = 1.05）
  * }</pre>
  *
  * <p>
- * <b>Ratio Format Examples:</b> A ratio of 0.05 (5% commission impact) can be
- * expressed as:
+ * <b>比例格式示例：</b> 0.05 的比例（5%的佣金影响）可以表示为：
  * <ul>
- * <li><b>DECIMAL</b>: 0.05 (5% impact)
- * <li><b>PERCENTAGE</b>: 5.0 (5% impact)
+ * <li><b>DECIMAL</b>: 0.05 (5%的影响)
+ * <li><b>PERCENTAGE</b>：5.0（5%的影响）
  * <li><b>MULTIPLICATIVE</b>: 1.05 (1 + 0.05 = 1.05)
  * </ul>
  *
@@ -63,29 +56,20 @@ public final class CommissionsImpactPercentageCriterion extends AbstractAnalysis
     private final ReturnRepresentation returnRepresentation;
 
     /**
-     * Constructor with {@link ReturnRepresentation#DECIMAL} as the default
-     * (percentages are typically expressed as decimals).
+     * 默认使用 {@link ReturnRepresentation#DECIMAL} 作为构造方法（百分比通常表示为小数形式）。
      * <p>
-     * The ratio output will be in DECIMAL format (e.g., 0.05 means 5% commission
-     * impact). Use the other constructor to specify a different representation.
+     * 比率输出将以十进制格式呈现（例如，0.05 表示 5%的佣金影响）。使用其他构造方法可以指定不同的表示形式。
      */
     public CommissionsImpactPercentageCriterion() {
         this(ReturnRepresentation.DECIMAL);
     }
 
     /**
-     * Constructor with explicit return representation.
+     * 使用指定的收益率表示方式构造实例。
      * <p>
-     * Use this constructor to specify how the ratio output should be formatted. The
-     * ratio represents the percentage impact of commissions on gross profit. See
-     * the class javadoc for examples of how ratios are expressed in different
-     * formats.
+     * 使用此构造方法来指定比率输出的格式。该比率表示佣金对总利润的影响百分比。有关比率以不同格式表示的示例，请参阅类的 javadoc 文档。
      *
-     * @param returnRepresentation the return representation to use for the output
-     *                             ratio (e.g.,
-     *                             {@link ReturnRepresentation#DECIMAL},
-     *                             {@link ReturnRepresentation#PERCENTAGE},
-     *                             {@link ReturnRepresentation#MULTIPLICATIVE})
+     * @param returnRepresentation 用于输出比率的收益率表示方式（例如，{@link ReturnRepresentation#DECIMAL}、{@link ReturnRepresentation#PERCENTAGE}、{@link ReturnRepresentation#MULTIPLICATIVE}）
      */
     public CommissionsImpactPercentageCriterion(ReturnRepresentation returnRepresentation) {
         this.returnRepresentation = returnRepresentation;
@@ -95,12 +79,11 @@ public final class CommissionsImpactPercentageCriterion extends AbstractAnalysis
     private static final CommissionsCriterion COMMISSION_CRITERION = new CommissionsCriterion();
 
     /**
-     * Calculates the commission percentage impact for a single position.
+     * 该计算用于确定单个持仓的佣金百分比影响。
      *
-     * @param s the bar series used for number creation
-     * @param p the evaluated position
-     * @return the percentage of commission relative to gross profit or zero when
-     *         there is no gross profit
+     * @param s 用于数字生成的 K 线序列
+     * @param p 评估后的持仓
+     * @return 当没有毛利润时，佣金占毛利润的比例为零
      */
     @Override
     public Num calculate(BarSeries s, Position p) {
@@ -120,21 +103,18 @@ public final class CommissionsImpactPercentageCriterion extends AbstractAnalysis
         if (gross.isZero()) {
             return zero;
         }
-        // Calculate the ratio as a rate of return (0-based)
+        // 计算作为收益率比率的比率（以 0 为基础）
         var ratio = comm.dividedBy(gross);
-        // Convert the ratio to the configured representation
+        // 将比例转换为配置的表示形式。
         return returnRepresentation.toRepresentationFromRateOfReturn(ratio);
     }
 
     /**
-     * Calculates the commission percentage impact for all positions in a trading
-     * record.
+     * 计算交易记录中所有持仓的佣金百分比影响。
      *
-     * @param s the bar series used for number creation
-     * @param r the trading record containing the positions to evaluate
-     * @return the percentage of commission relative to the record gross profit or
-     *         zero when there is no gross profit, in the configured return
-     *         representation format
+     * @param s 用于数字生成的 K 线序列
+     * @param r 包含待评估持仓信息的交易记录
+     * @return 在配置的收益表示格式中，佣金比例相对于记录的总利润，或者在没有总利润的情况下为零。
      */
     @Override
     public Num calculate(BarSeries s, TradingRecord r) {
@@ -144,9 +124,9 @@ public final class CommissionsImpactPercentageCriterion extends AbstractAnalysis
         if (gross.isZero()) {
             return numFactory.zero();
         }
-        // Calculate the ratio as a rate of return (0-based)
+        // 计算作为收益率比率的比率（以 0 为基础）
         var ratio = comm.dividedBy(gross);
-        // Convert the ratio to the configured representation
+        // 将比例转换为配置的表示形式。
         return returnRepresentation.toRepresentationFromRateOfReturn(ratio);
     }
 
@@ -156,11 +136,11 @@ public final class CommissionsImpactPercentageCriterion extends AbstractAnalysis
     }
 
     /**
-     * Indicates whether the first percentage is preferable to the second.
+     * 表示第一个百分比是否优于第二个百分比。
      *
-     * @param a the first value to compare
-     * @param b the second value to compare
-     * @return {@code true} when the first value is lower
+     * @param a 需要比较的第一个值
+     * @param b 需要比较的第二个值
+     * @return 当第一个数值较低时，设置为 {@code true}
      * @since 0.19
      */
     @Override

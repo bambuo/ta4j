@@ -56,20 +56,16 @@ import ta4jexamples.charting.builder.ChartPlan;
 import ta4jexamples.charting.workflow.ChartWorkflow;
 
 /**
- * Generic macro-cycle demo facade for any instrument and timespan.
+ * 适用于任何工具及时间跨度的通用宏观周期演示界面。
  *
  * <p>
- * Callers can either provide the exact {@link BarSeries} window plus an
- * {@link ElliottWaveAnchorCalibrationHarness.AnchorRegistry} that describes the
- * cycle anchors they want to validate, or let the demo infer broad macro turns
- * directly from the series. Both paths reuse the same historical study, chart
- * rendering, and JSON reporting flow that the BTC wrapper now delegates to.
+ * 调用者可以提供精确的 {@link BarSeries} 窗口以及一个描述他们想要验证的周期锚点的
+ * {@link ElliottWaveAnchorCalibrationHarness.AnchorRegistry}，或者让演示程序直接从数据系列中推断出宏观趋势。这两种方式都使用了相同的历史研究、图表渲染和
+ * JSON 报告流程，这些流程现在由 BTC 包装程序负责处理。
  *
  * <p>
- * This class is intentionally the controller and rendering surface only. The
- * canonical profile sweep, truth-target scoring, and current-cycle profile
- * selection live behind the internal {@link CanonicalEngine} so the example API
- * can stay stable without leaking more surface area into ta4j-core.
+ * 这个类仅作为控制器和渲染界面。规范的轮廓扫描、目标真实性评分以及当前周期轮廓选择等功能在内部 {@link CanonicalEngine}
+ * 层实现，因此示例 API 可以保持稳定，而不会向 ta4j-core 中添加更多的界面功能。
  *
  * @since 0.22.4
  */
@@ -123,24 +119,22 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Generic historical macro-study report backed by the canonical analysis
-     * surface.
+     * 由规范分析表面支持的通用历史宏观研究报告。
      *
-     * @param registryVersion          comparison registry version
-     * @param datasetResource          source dataset resource identifier
-     * @param baselineProfileId        canonical baseline profile id
-     * @param selectedProfileId        selected profile id
-     * @param selectedHypothesisId     selected hypothesis id
-     * @param historicalFitPassed      whether completed-cycle truth matched within
-     *                                 tolerance
-     * @param harnessDecisionRationale summary selection rationale
-     * @param chartPath                rendered chart artifact path
-     * @param summaryPath              rendered summary artifact path
-     * @param structureSource          provenance marker for the structure surface
-     * @param profileScores            ordered profile score summaries
-     * @param cycles                   completed historical cycles
-     * @param hypotheses               ranked historical hypotheses
-     * @param currentCycle             attached current-cycle view
+     * @param registryVersion          比较注册表版本
+     * @param datasetResource          源数据集资源标识符
+     * @param baselineProfileId        规范基线轮廓 ID
+     * @param selectedProfileId        选定个人资料 ID
+     * @param selectedHypothesisId     选定的假设编号
+     * @param historicalFitPassed      周期完成后的真实性是否在容差范围内
+     * @param harnessDecisionRationale 摘要选择理由
+     * @param chartPath                渲染的图表文件路径
+     * @param summaryPath              渲染摘要文件路径
+     * @param structureSource          结构表面的来源标记
+     * @param profileScores            有序的配置文件得分摘要
+     * @param cycles                   已完成的历史周期
+     * @param hypotheses               排名历史假设
+     * @param currentCycle             附加的当前周期视图
      */
     record DemoReport(String registryVersion, String datasetResource, String baselineProfileId,
             String selectedProfileId, String selectedHypothesisId, boolean historicalFitPassed,
@@ -170,17 +164,17 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Generic live preset report backed by the canonical analysis surface.
+     * 基于标准分析界面，生成通用实时预设报告。
      *
-     * @param seriesName           analyzed series name
-     * @param startTimeUtc         first bar time in UTC
-     * @param latestTimeUtc        latest bar time in UTC
-     * @param selectedProfileId    selected profile id
-     * @param selectedHypothesisId selected hypothesis id
-     * @param chartPath            rendered chart artifact path
-     * @param summaryPath          rendered summary artifact path
-     * @param structureSource      provenance marker for the structure surface
-     * @param currentCycle         attached current-cycle view
+     * @param seriesName           分析的系列名称
+     * @param startTimeUtc         UTC 时间内的第一根 K 线
+     * @param latestTimeUtc        UTC 时间的最新 K 线
+     * @param selectedProfileId    选定个人资料 ID
+     * @param selectedHypothesisId 选定的假设编号
+     * @param chartPath            渲染的图表文件路径
+     * @param summaryPath          渲染摘要文件路径
+     * @param structureSource      结构表面的来源标记
+     * @param currentCycle         附加的当前周期视图
      */
     record LivePresetReport(String seriesName, String startTimeUtc, String latestTimeUtc, String selectedProfileId,
             String selectedHypothesisId, String chartPath, String summaryPath, String structureSource,
@@ -260,22 +254,21 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Generated live snapshot artifact bundle.
+     * 生成的实时快照文件包。
      *
-     * @param seriesName                analyzed series name
-     * @param exchange                  datasource name supplied for the live run
-     * @param normalizedInstrument      datasource-normalized instrument token
-     * @param lookbackDays              requested daily lookback window
-     * @param summaryPath               current-cycle summary JSON path
-     * @param summaryFileName           portable summary JSON file name
-     * @param scenarioOutlookPath       scenario-outlook JSON path
-     * @param scenarioOutlookFileName   portable scenario-outlook JSON file name
-     * @param currentCycleChartPath     current-cycle chart path
-     * @param currentCycleChartFileName portable current-cycle chart file name
-     * @param scenarioChartPaths        scenario chart paths in report order
-     * @param scenarioChartFileNames    portable scenario chart file names in report
-     *                                  order
-     * @param scenarioCount             number of scenario rows rendered
+     * @param seriesName                分析的系列名称
+     * @param exchange                  为实时运行提供数据源名称。
+     * @param normalizedInstrument      数据来源-标准化工具标记
+     * @param lookbackDays              请求的每日回溯窗口
+     * @param summaryPath               当前周期摘要的 JSON 路径
+     * @param summaryFileName           可移植的摘要 JSON 文件名
+     * @param scenarioOutlookPath       情景展望 JSON 路径
+     * @param scenarioOutlookFileName   可移植的情景预览 JSON 文件名
+     * @param currentCycleChartPath     当前周期图表路径
+     * @param currentCycleChartFileName 可移植的当前周期图表文件名
+     * @param scenarioChartPaths        报告中的情景图路径
+     * @param scenarioChartFileNames    报告顺序中的便携式场景图表文件名
+     * @param scenarioCount             渲染的场景行数
      * @since 0.22.9
      */
     public static record LivePresetSnapshotResult(String seriesName, String exchange, String normalizedInstrument,
@@ -355,23 +348,21 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * User-facing summary of the right-edge macro-cycle view.
+     * 面向用户的右边缘宏观周期视图的摘要。
      *
-     * @param startTimeUtc                inferred cycle start time in UTC
-     * @param latestTimeUtc               latest analyzed bar time in UTC
-     * @param winningProfileId            profile that produced the selected live
-     *                                    view
-     * @param historicalStatus            compact relationship to the historical
-     *                                    study
-     * @param primaryCount                primary live Elliott count label
-     * @param alternateCount              alternate live Elliott count label
-     * @param currentWave                 inferred current wave/phase label
-     * @param invalidationPrice           price that invalidates the primary count
-     * @param structuralInvalidationPrice broader structural invalidation level
-     * @param orthodoxWaveFiveTargetRange formatted orthodox target range
-     * @param primaryScore                normalized score for the primary count
-     * @param alternateScore              normalized score for the alternate count
-     * @param chartPath                   persisted chart artifact path
+     * @param startTimeUtc                推断的周期开始时间（UTC 时间）
+     * @param latestTimeUtc               最新分析的 K 线时间（以 UTC 为单位）
+     * @param winningProfileId            生成所选实时视图的配置文件
+     * @param historicalStatus            与历史研究之间的紧密关系
+     * @param primaryCount                主要的实时艾略特计数标签
+     * @param alternateCount              替代的实时艾略特计数标签
+     * @param currentWave                 推断的当前波段/阶段标签
+     * @param invalidationPrice           使主要计数失效的价格
+     * @param structuralInvalidationPrice 更广泛的结构性无效级别
+     * @param orthodoxWaveFiveTargetRange 格式化的目标区间
+     * @param primaryScore                主要计数的标准化得分
+     * @param alternateScore              替代计数的标准化得分
+     * @param chartPath                   保留的图表残差路径
      */
     record CurrentCycleSummary(String startTimeUtc, String latestTimeUtc, String winningProfileId,
             String historicalStatus, String primaryCount, String alternateCount, String currentWave,
@@ -386,14 +377,13 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Canonical live-cycle analysis plus the retained ranked candidates that feed
-     * charts and JSON reports.
+     * 规范的生命周期分析，以及用于生成图表和 JSON 报告的保留排名候选者。
      *
-     * @param summary           user-facing summary for the selected live view
-     * @param primaryFit        selected primary current-cycle fit
-     * @param alternateFit      optional alternate current-cycle fit
-     * @param candidates        all ranked current-cycle candidates
-     * @param displayCandidates candidates retained for legacy chart persistence
+     * @param summary           所选实时视图的用户可见摘要
+     * @param primaryFit        选定的主要当前周期拟合
+     * @param alternateFit      可选的替代当前周期拟合
+     * @param candidates        所有排名在当前的候选者
+     * @param displayCandidates 为遗留图表持久性保留候选值
      */
     record CurrentCycleAnalysis(CurrentCycleSummary summary,
             ElliottWaveAnalysisResult.CurrentPhaseAssessment primaryFit,
@@ -413,15 +403,14 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Historical macro-study assembled from the canonical structure search.
+     * 从规范结构搜索中整理的历史宏观研究。
      *
-     * @param selectedProfile      winning historical profile evaluation
-     * @param evaluations          all ordered profile evaluations
-     * @param profileScores        compact score table for reporting
-     * @param cycles               accepted completed macro cycles
-     * @param hypotheses           ranked historical hypotheses for the report
-     * @param currentCycleAnalysis attached current-cycle analysis derived from the
-     *                             same canonical engine
+     * @param selectedProfile      获胜的历史概况评估
+     * @param evaluations          所有排序后的性能评估
+     * @param profileScores        用于报告的简表
+     * @param cycles               已接受的完整宏观周期
+     * @param hypotheses           报告中排名靠前的历史假设
+     * @param currentCycleAnalysis 附带的当前周期分析，源自相同的标准引擎
      */
     record MacroStudy(MacroProfileEvaluation selectedProfile, List<MacroProfileEvaluation> evaluations,
             List<ProfileScoreSummary> profileScores, List<DirectionalCycleSummary> cycles,
@@ -450,15 +439,14 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Truth-target coverage summary used to rank historical candidates against the
-     * committed validation cycles.
+     * 真相-目标覆盖摘要用于根据已完成的验证周期对历史候选者进行排名。
      *
-     * @param expectedCycleCount      number of expected cycles in the truth target
-     * @param matchedExpectedCycles   number of expected cycles recovered in-order
-     * @param missingExpectedCycles   number of expected cycles not recovered
-     * @param unexpectedCycles        number of extra unmatched accepted cycles
-     * @param missingExpectedCycleIds ids of missing expected cycles
-     * @param unexpectedCycleIds      ids of extra unexpected cycles
+     * @param expectedCycleCount      真实目标中预期的周期数
+     * @param matchedExpectedCycles   预期恢复周期的数量
+     * @param missingExpectedCycles   未恢复的预期周期数量
+     * @param unexpectedCycles        额外未匹配但被接受的周期数量。
+     * @param missingExpectedCycleIds 缺失的预期周期 ID
+     * @param unexpectedCycleIds      额外意外周期的身份码
      */
     record TruthTargetCoverage(int expectedCycleCount, int matchedExpectedCycles, int missingExpectedCycles,
             int unexpectedCycles, List<String> missingExpectedCycleIds, List<String> unexpectedCycleIds) {
@@ -494,17 +482,16 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Historical evaluation of one canonical logic profile.
+     * 对一个规范逻辑配置的历史评估。
      *
-     * @param profile             evaluated logic profile
-     * @param aggregateScore      aggregate internal score across accepted segments
-     * @param acceptedCycles      number of accepted completed cycles
-     * @param acceptedSegments    number of accepted leg segments
-     * @param historicalFitPassed whether the profile cleared the historical
-     *                            acceptance bar
-     * @param truthTargetCoverage committed-cycle coverage summary
-     * @param cycleFits           accepted completed cycle fits
-     * @param chartSegments       ranked segment fits used for rendering
+     * @param profile             评估逻辑配置文件
+     * @param aggregateScore      汇总被接受项目中的内部得分。
+     * @param acceptedCycles      已接受的完整周期数量
+     * @param acceptedSegments    已接受的子周期数量
+     * @param historicalFitPassed 是否清除了历史接受栏
+     * @param truthTargetCoverage 已承诺的周期覆盖摘要
+     * @param cycleFits           已接受的完整周期匹配
+     * @param chartSegments       用于渲染的排名片段
      */
     record MacroProfileEvaluation(MacroLogicProfile profile, double aggregateScore, int acceptedCycles,
             int acceptedSegments, boolean historicalFitPassed, TruthTargetCoverage truthTargetCoverage,
@@ -568,10 +555,10 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Paired historical evaluations derived from one canonical structure search.
+     * 从同一个规范结构中得出的配对历史评估。
      *
-     * @param runtimeEvaluation     series-native runtime evaluation
-     * @param truthTargetEvaluation registry-scored truth-target evaluation
+     * @param runtimeEvaluation     系列原生运行时评估
+     * @param truthTargetEvaluation 注册评分的真相-目标评估
      */
     record HistoricalProfileEvaluations(MacroProfileEvaluation runtimeEvaluation,
             MacroProfileEvaluation truthTargetEvaluation) {
@@ -583,17 +570,16 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Internal canonical profile descriptor used by the demo controller and
-     * calibration harness.
+     * 由演示控制器和校准工具包使用的内部规范描述符。
      *
-     * @param id                    stable profile id
-     * @param hypothesisId          short hypothesis label for reports
-     * @param title                 human-readable profile title
-     * @param orthodoxyRank         deterministic tie-break rank
-     * @param coreLogicProfile      ta4j-core logic profile to execute
-     * @param runnerDegree          primary runner degree
-     * @param higherDegreesOverride optional higher-degree override for the runner
-     * @param lowerDegreesOverride  optional lower-degree override for the runner
+     * @param id                    稳定曲线 ID
+     * @param hypothesisId          报告中使用的假设简短标签
+     * @param title                 易于理解的图表标题
+     * @param orthodoxyRank         确定性平局时的排名规则
+     * @param coreLogicProfile      要执行的 ta4j-core 逻辑配置文件
+     * @param runnerDegree          主要运行器等级
+     * @param higherDegreesOverride 对运行程序的可选更高阶的覆盖
+     * @param lowerDegreesOverride  运行器可选的较低度数覆盖
      */
     record MacroLogicProfile(String id, String hypothesisId, String title, int orthodoxyRank,
             ElliottLogicProfile coreLogicProfile, ElliottDegree runnerDegree, Integer higherDegreesOverride,
@@ -688,12 +674,11 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Runs the historical macro-cycle report using anchors inferred directly from
-     * the supplied series.
+     * 使用从提供的序列中直接推断出的锚点，运行历史宏观周期报告。
      *
-     * @param series         series window to analyze
-     * @param chartDirectory directory for the rendered chart and JSON summary
-     * @return generated macro-cycle report
+     * @param series         需要分析的序列窗口
+     * @param chartDirectory 渲染图表的目录和 JSON 摘要
+     * @return 生成的宏观周期报告
      * @since 0.22.4
      */
     public static DemoReport generateHistoricalReport(final BarSeries series, final Path chartDirectory) {
@@ -706,14 +691,12 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Runs the historical macro-cycle report for the supplied series and anchor
-     * registry.
+     * 为提供的序列运行历史宏观周期报告，并锚定注册表。
      *
-     * @param series         series window to analyze
-     * @param registry       anchor registry describing the macro-cycle turns to
-     *                       validate
-     * @param chartDirectory directory for the rendered chart and JSON summary
-     * @return generated macro-cycle report
+     * @param series         需要分析的序列窗口
+     * @param registry       描述宏观周期转变的锚点注册表，用于验证
+     * @param chartDirectory 渲染图表的目录和 JSON 摘要
+     * @return 生成的宏观周期报告
      * @since 0.22.4
      */
     public static DemoReport generateHistoricalReport(final BarSeries series,
@@ -727,11 +710,10 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Runs a live current-cycle macro report directly on the supplied series using
-     * generic instrument-aware output names.
+     * 使用通用的仪器识别输出名称，直接在提供的系列上运行实时周期宏报告。
      *
-     * @param series         series window to analyze
-     * @param chartDirectory directory for the rendered charts and JSON summary
+     * @param series         需要分析的序列窗口
+     * @param chartDirectory 渲染图表和 JSON 摘要的目录
      * @since 0.22.4
      */
     public static void runLivePreset(final BarSeries series, final Path chartDirectory) {
@@ -743,15 +725,13 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Runs a live current-cycle macro report with explicit datasource metadata for
-     * persisted snapshot reports.
+     * 运行带有明确数据源元数据的最新周期宏观报告，以便生成持久化的快照报告。
      *
-     * @param series               series window to analyze
-     * @param chartDirectory       directory for the rendered charts and JSON
-     *                             summaries
-     * @param exchange             datasource name used to load the live series
-     * @param normalizedInstrument instrument token used by the datasource
-     * @param lookbackDays         requested daily lookback window
+     * @param series               需要分析的序列窗口
+     * @param chartDirectory       用于显示图表和 JSON 摘要的目录
+     * @param exchange             用于加载实时数据的数据源名称
+     * @param normalizedInstrument 数据源使用的工具标记
+     * @param lookbackDays         请求的每日回溯窗口
      * @since 0.22.9
      */
     public static LivePresetSnapshotResult runLivePreset(final BarSeries series, final Path chartDirectory,
@@ -764,12 +744,11 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Generates the live current-cycle report directly on the supplied series using
-     * generic instrument-aware output names.
+     * 使用通用的、与仪器相关的输出名称，直接在提供的序列上生成实时周期报告。
      *
-     * @param series         series window to analyze
-     * @param chartDirectory directory for the rendered chart and JSON summary
-     * @return generated live current-cycle report
+     * @param series         需要分析的序列窗口
+     * @param chartDirectory 渲染图表的目录和 JSON 摘要
+     * @return 生成当前周期的实时报告
      * @since 0.22.4
      */
     public static LivePresetReport generateLivePresetReport(final BarSeries series, final Path chartDirectory) {
@@ -836,12 +815,11 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Saves the rendered macro-cycle chart using anchors inferred directly from the
-     * supplied series.
+     * 保存使用从提供的序列中直接推断出的锚点来渲染的宏观周期图。
      *
-     * @param series         series window to analyze
-     * @param chartDirectory directory for the saved chart image
-     * @return saved chart path when rendering succeeds
+     * @param series         需要分析的序列窗口
+     * @param chartDirectory 保存图表图像的目录
+     * @return 渲染成功时保存的图表路径
      * @since 0.22.4
      */
     public static Optional<Path> saveHistoricalChart(final BarSeries series, final Path chartDirectory) {
@@ -852,13 +830,12 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Saves the rendered macro-cycle chart for the supplied series and anchors.
+     * 为提供的序列保存渲染的宏观周期图表，并进行锚定。
      *
-     * @param series         series window to analyze
-     * @param registry       anchor registry describing the macro-cycle turns to
-     *                       validate
-     * @param chartDirectory directory for the saved chart image
-     * @return saved chart path when rendering succeeds
+     * @param series         需要分析的序列窗口
+     * @param registry       描述宏观周期转变的锚点注册表，用于验证
+     * @param chartDirectory 保存图表图像的目录
+     * @return 渲染成功时保存的图表路径
      * @since 0.22.4
      */
     public static Optional<Path> saveHistoricalChart(final BarSeries series,
@@ -871,11 +848,10 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Renders the macro-cycle chart using anchors inferred directly from the
-     * supplied series.
+     * 使用从提供的系列中直接推断出的锚点来绘制宏观周期图。
      *
-     * @param series series window to analyze
-     * @return rendered chart
+     * @param series 需要分析的序列窗口
+     * @return 渲染图表
      * @since 0.22.4
      */
     public static JFreeChart renderHistoricalChart(final BarSeries series) {
@@ -885,12 +861,11 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Renders the macro-cycle chart for the supplied series and anchors without
-     * writing files.
+     * 绘制所提供序列的宏观周期图表，并且在不编写文件的情况下进行锚定。
      *
-     * @param series   series window to analyze
-     * @param registry anchor registry describing the macro-cycle turns to validate
-     * @return rendered chart
+     * @param series   需要分析的序列窗口
+     * @param registry 描述宏观周期转变的锚点注册表，用于验证
+     * @return 渲染图表
      * @since 0.22.4
      */
     public static JFreeChart renderHistoricalChart(final BarSeries series,
@@ -1927,12 +1902,10 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Internal canonical macro engine used by the public demo controller.
+     * 公共演示控制器所使用的内部规范宏观引擎。
      *
      * <p>
-     * This keeps profile sweep orchestration, truth-target scoring, and current
-     * profile selection behind one non-public boundary so the demo entry points can
-     * stay focused on report generation and chart persistence.
+     * 这确保了轮廓扫描的编排、目标真实性评分以及当前轮廓选择都位于一个非公开边界之外，从而使演示程序的进入点能够专注于报告生成和图表持久性。
      */
     private static final class CanonicalEngine {
 
@@ -2483,11 +2456,10 @@ public final class ElliottWaveMacroCycleDemo {
     }
 
     /**
-     * Canonical engine result shared by historical and live report generation.
+     * 历史数据和实时报告生成中共享的规范引擎结果。
      *
-     * @param historicalStudy optional historical macro-study when the caller asked
-     *                        for completed-cycle evaluation
-     * @param currentCycle    series-native current-cycle analysis
+     * @param historicalStudy 当调用者要求进行完整周期评估时，可选的歷史宏觀研究
+     * @param currentCycle    系列原生当前周期分析
      */
     record CanonicalStructure(Optional<MacroStudy> historicalStudy, CurrentCycleAnalysis currentCycle) {
 

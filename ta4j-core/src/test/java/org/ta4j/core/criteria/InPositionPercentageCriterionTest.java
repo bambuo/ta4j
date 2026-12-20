@@ -101,7 +101,7 @@ public class InPositionPercentageCriterionTest extends AbstractCriterionTest {
 
         var result = getCriterion().calculate(series, record);
 
-        // Bars 0..1 of the logical window 0..3
+        // 逻辑窗口 0..3 中的 K 线 0..1
         assertNumEquals(numFactory.numOf(0.5), result);
     }
 
@@ -115,7 +115,7 @@ public class InPositionPercentageCriterionTest extends AbstractCriterionTest {
 
         var result = getCriterion().calculate(series, record);
 
-        // Bars 2..4 of the logical window 2..5
+        // 逻辑窗口中的第 2 至 4 根 K 线，第 2.5 条
         assertNumEquals(numFactory.numOf(0.75), result);
     }
 
@@ -129,7 +129,7 @@ public class InPositionPercentageCriterionTest extends AbstractCriterionTest {
 
         var result = getCriterion().calculate(series, record, AnalysisWindow.barRange(1, 3));
 
-        // Bars 1..2 of the requested window 1..3
+        // 请求的窗口 1..3 中的第 1 条到第 2 根 K 线。
         assertNumEquals(numFactory.two().dividedBy(numFactory.three()), result);
     }
 

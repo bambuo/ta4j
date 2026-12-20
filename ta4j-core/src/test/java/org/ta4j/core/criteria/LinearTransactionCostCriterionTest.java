@@ -138,8 +138,7 @@ public class LinearTransactionCostCriterionTest extends AbstractCriterionTest {
         record.operate(Trade.buyAt(7, series, numFactory.one()));
         record.operate(Trade.sellAt(9, series, numFactory.one()));
         LinearTransactionCostCriterion criterion = new LinearTransactionCostCriterion(1000, 0, 1);
-        // Four trades of the two contained positions plus the entry of the 7->9
-        // position, which is still open at end index 8.
+        // 两笔交易中的持仓数量，加上 7 到 9 位置的持仓，该位置在结束索引为 8 时仍处于开放状态。
         assertNumEquals(5, criterion.calculate(series, record));
         AnalysisWindow window = AnalysisWindow.barRange(2, 8);
         AnalysisContext context = AnalysisContext.defaults();
@@ -148,7 +147,7 @@ public class LinearTransactionCostCriterionTest extends AbstractCriterionTest {
                 context.withPositionInclusionPolicy(PositionInclusionPolicy.FULLY_CONTAINED)));
         TradingRecord unbounded = new BaseTradingRecord(record.getPositions());
         unbounded.enter(9, numFactory.numOf(130), numFactory.one());
-        // Preserve the native unbounded charge for the current open entry.
+        // 保留当前未限定的持仓，适用于当前未限定的开仓操作。
         assertNumEquals(9, criterion.calculate(series, unbounded));
     }
 

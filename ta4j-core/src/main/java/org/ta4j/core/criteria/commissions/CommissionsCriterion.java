@@ -10,11 +10,10 @@ import org.ta4j.core.criteria.AbstractAnalysisCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Analysis criterion that sums all commissions paid across positions.
+ * 汇总所有持仓中支付的佣金的分析指标。
  *
  * <p>
- * The criterion relies on each position cost model to determine the paid
- * commission and adds them together for a trading record.
+ * 该分析指标依赖于每个持仓成本模型来确定已支付的佣金，并将这些佣金加总以形成交易记录。
  * </p>
  *
  * @since 0.19
@@ -22,11 +21,11 @@ import org.ta4j.core.num.Num;
 public class CommissionsCriterion extends AbstractAnalysisCriterion {
 
     /**
-     * Calculates the commission paid for a single position.
+     * 计算单个持仓所支付的佣金。
      *
-     * @param series   the bar series used for number creation
-     * @param position the evaluated position
-     * @return the commission paid for the provided position
+     * @param series   用于数字生成的 K 线序列
+     * @param position 评估后的持仓
+     * @return 为所提供的持仓支付的佣金
      */
     @Override
     public Num calculate(BarSeries series, Position position) {
@@ -43,14 +42,11 @@ public class CommissionsCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Calculates the total commission paid for the positions in a trading record.
-     * Closed positions contained in the record's logical range pay their full
-     * commission; positions still open at the logical end pay the commission
-     * accrued up to that end.
+     * 计算交易记录中各个持仓所支付的总佣金。 记录中包含在逻辑范围内的已平仓头寸将获得全额佣金；在逻辑终点仍然开放的持仓将获得截至该终点的累计佣金。
      *
-     * @param series        the bar series used for number creation
-     * @param tradingRecord the trading record containing the positions to evaluate
-     * @return the sum of commissions paid for the record
+     * @param series        用于数字生成的 K 线序列
+     * @param tradingRecord 包含待评估持仓信息的交易记录
+     * @return 为记录支付的佣金总额
      */
     @Override
     public Num calculate(BarSeries series, TradingRecord tradingRecord) {
@@ -69,11 +65,11 @@ public class CommissionsCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Indicates whether the first commission value is preferable to the second.
+     * 表示第一个佣金值是否优于第二个。
      *
-     * @param v1 the first value to compare
-     * @param v2 the second value to compare
-     * @return {@code true} when the first value is lower
+     * @param v1 需要比较的第一个值
+     * @param v2 需要比较的第二个值
+     * @return 当第一个数值较低时，设置为 {@code true}
      */
     @Override
     public boolean betterThan(Num v1, Num v2) {

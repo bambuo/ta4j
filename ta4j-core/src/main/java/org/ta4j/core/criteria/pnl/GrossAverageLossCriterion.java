@@ -6,7 +6,7 @@ package org.ta4j.core.criteria.pnl;
 import org.ta4j.core.criteria.NumberOfLosingPositionsCriterion;
 
 /**
- * Average gross loss criterion.
+ * 平均毛损失分析指标。
  */
 public class GrossAverageLossCriterion extends AbstractAveragePnlCriterion {
 

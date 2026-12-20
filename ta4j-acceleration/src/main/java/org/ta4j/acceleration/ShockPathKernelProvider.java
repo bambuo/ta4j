@@ -39,40 +39,33 @@ import org.ta4j.core.acceleration.AccelerationRuntime.Operation;
 import org.ta4j.core.acceleration.AccelerationRuntime.Provider;
 
 /**
- * Template for sample-output native providers behind the versioned
- * {@link Operation#MONTE_CARLO_SHOCK_PATHS_V1} kernel contract (see
- * {@link org.ta4j.core.indicators.forecast.MonteCarloKernel}).
+ * 版本化 {@link Operation#MONTE_CARLO_SHOCK_PATHS_V1} 内核合约背后的原生提供商的样本输出模板（参见
+ * {@link org.ta4j.core.indicators.forecast.MonteCarloKernel}）。
  *
  * <p>
- * The core owns indicator recognition, eligibility, snapshotting, validation,
- * scalar fallback, and forecast reconstruction. Providers only answer two
- * questions over immutable {@link KernelRequest} primitives: {@link #assess},
- * which predicts the total offload cost without initializing native code, and
- * {@link #execute}, which returns the raw per-sample cumulative log-returns.
+ * 该核心具备指标识别、资格验证、快照采集、验证、标量回退以及预测重建功能。提供者在不可变的 {@link KernelRequest}
+ * 原语上仅回答两个问题：{@link #assess}，用于在不初始化原生代码的情况下预测总卸载成本；以及
+ * {@link #execute}，用于返回每个样本的累计对数收益率。
  *
  * <p>
- * Assessment never loads libraries, creates contexts, or allocates request
- * buffers: library presence is answered from configuration and packaged
- * resources, memory rejection runs on arithmetic alone before any input or
- * output materialization, and approximate accuracy is admitted only when
- * {@link ShockPathErrorBound} certifies the requested tolerance for this lane's
- * precision.
+ * 评估过程不会加载库、创建上下文或分配请求缓冲区：库的可用性由配置和打包资源决定，内存拒绝仅在没有任何输入或输出材料化之前通过算术运算来执行，而近似精度仅在
+ * {@link ShockPathErrorBound} 确认了该通道的精度要求时才会被接受。
  *
  * @since 0.29.1
  */
 abstract class ShockPathKernelProvider implements Provider {
 
-    /** Native shock-model codes of the kernel ABI. */
+    /** 内核 ABI 的本地震动模型代码。 */
     private static final int NATIVE_BOOTSTRAP = 0;
     private static final int NATIVE_STANDARDIZED = 1;
     private static final int NATIVE_NORMAL = 2;
 
-    /** Per-path device workspace bytes budgeted by the native lanes. */
+    /** 每条路径的设备工作区字节预算由原生通道分配。 */
     private static final long WORKSPACE_BYTES_PER_PATH = 68L;
 
     /**
-     * Device bytes one chunk may use unless
-     * {@value AccelerationRuntime#MAX_DEVICE_BYTES_PROPERTY} sets the budget.
+     * 设备字节的一部分可能会被使用，除非 {@value AccelerationRuntime#MAX_DEVICE_BYTES_PROPERTY}
+     * 设置了预算限制。
      */
     private static final long DEFAULT_DEVICE_BYTES = 512L * 1024L * 1024L;
 
@@ -104,8 +97,7 @@ abstract class ShockPathKernelProvider implements Provider {
      */
     @Override
     public final Assessment assess(KernelRequest request) {
-        // Request validation precedes native loading; one input snapshot serves
-        // both the shape and the approximate-accuracy checks.
+        // 请求验证在原生加载之前进行；一个输入快照同时用于形状和近似精度检查。
         RequestValidation validation = validateShape(request);
         if (validation.supported()) {
             validation = validateInputs(request, validation, request.inputs());
@@ -223,8 +215,7 @@ abstract class ShockPathKernelProvider implements Provider {
     }
 
     /**
-     * Validates one snapshot of the request's input buffers: their shapes and, for
-     * approximate requests, the certified error bound.
+     * 验证请求输入缓冲区的快照：它们的形状，对于近似请求，还有已认证的误差范围。
      */
     private RequestValidation validateInputs(KernelRequest request, RequestValidation validation,
             List<double[]> inputs) {
@@ -283,36 +274,34 @@ abstract class ShockPathKernelProvider implements Provider {
     }
 
     /**
-     * Answers library presence without loading native code: an explicit configured
-     * path or a packaged classifier resource.
+     * 无需加载原生代码即可访问答案库：通过明确配置的路径或打包的分类器资源实现。
      */
     abstract boolean libraryPresent();
 
-    /** Detail for the unavailable diagnostic when no library is present. */
+    /** 当没有库存在时，关于不可用诊断的详细信息。 */
     abstract String libraryDetail();
 
-    /** Loads the library, probes the device, and returns the sample kernel. */
+    /** 加载库，探测设备，并返回样本内核。 */
     abstract SampleKernel ensureKernel();
 
-    /** Device family used for qualification when no probe has run yet. */
+    /** 在尚未运行任何探针时，用于资格鉴定的设备系列。 */
     String deviceFamily() {
         return "generic";
     }
 
-    /** Device label reported in assessments. */
+    /** 评估中报告的设备标签。 */
     String deviceId() {
         String probed = probedDevice;
         return backendName() + "/" + (probed == null ? deviceFamily() : probed);
     }
 
-    /** Device name from the native probe, or null before the first execution. */
+    /** 从原生探针中获取的设备名称，或在首次执行前为空。 */
     final String probedDevice() {
         return probedDevice;
     }
 
     /**
-     * Records a successful native probe; later assessments report the device and
-     * honor its ceiling.
+     * 记录一次成功的原生探测；后续评估会报告设备情况并确认其上限。
      */
     final void recordProbe(String device, long ceilingBytes) {
         probedDevice = Objects.requireNonNull(device, "device must not be null");
@@ -333,8 +322,7 @@ abstract class ShockPathKernelProvider implements Provider {
     }
 
     /**
-     * Explains why a request's accuracy mode is unsupported. Backends whose native
-     * lane cannot serve versioned sample output override this.
+     * 解释了为什么某个请求的精度模式不受支持。那些原生通道无法处理版本化样本输出的后端会覆盖此特性。
      */
     String accuracyDetail(KernelRequest request, boolean exact) {
         if (exact) {
@@ -359,10 +347,8 @@ abstract class ShockPathKernelProvider implements Provider {
     }
 
     /**
-     * Derives chunking dimensions from request primitives alone. No buffers are
-     * allocated here; rejection stays ahead of materialization. Each decision row
-     * stages three state doubles plus one new shared return, and the
-     * {@code lookback - 1} leading returns are shared by every row of a chunk.
+     * 仅从请求原语中派生出分块尺寸。这里不分配缓冲区；拒绝操作在物质化之前进行。每个决策行包含三个状态双数加一个新的共享返回值，而
+     * {@code lookback - 1} 开头的返回值由分块的每一行共享。
      */
     private Dimensions dimensions(KernelRequest request, double[] params) {
         int horizon = (int) params[PARAM_HORIZON];
@@ -402,9 +388,8 @@ abstract class ShockPathKernelProvider implements Provider {
             List<double[]> inputs, int base, int count) {
         Dimensions dimensions = validation.dimensions();
         double[] returns = inputs.get(INPUT_RETURNS);
-        // Row r reads returns[r .. r + lookback - 1], so a chunk of rows
-        // [base, base + count) needs the shared slice [base, base + count + lookback -
-        // 1).
+        // 行r 读取了 returns[r .. r + lookback - 1]的值，因此会有若干行数据。
+        // [base, base + count)需要共享的切片[base, base + count + lookback - 1)。
         double[] chunkReturns = Arrays.copyOfRange(returns, base, base + count + dimensions.lookback() - 1);
         return new NativeForecastRequest(Math.addExact(request.fromInclusive(), base), count, dimensions.horizon(),
                 dimensions.iterations(), dimensions.lookback(), request.seed(), validation.nativeShockModel(),

@@ -8,7 +8,7 @@ import java.util.List;
 import org.ta4j.core.BarSeries;
 
 /**
- * Produces walk-forward splits for a bar series and configuration.
+ * 生成 K 线序列的滚动前推功能，适用于 K 线序列和配置。
  *
  * @since 0.22.4
  */
@@ -16,11 +16,11 @@ import org.ta4j.core.BarSeries;
 public interface WalkForwardSplitter {
 
     /**
-     * Builds ordered walk-forward folds for the provided series.
+     * 为指定序列按顺序构建滚动前推测试的各折。
      *
-     * @param series series to split
-     * @param config walk-forward configuration
-     * @return ordered split definitions
+     * @param series 要分割的序列
+     * @param config 滚动前推配置
+     * @return 已排序的分割定义
      * @since 0.22.4
      */
     List<WalkForwardSplit> split(BarSeries series, WalkForwardConfig config);

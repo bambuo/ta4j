@@ -334,7 +334,7 @@ class ElliottReplayInspectorTest {
         final Path link = symbolicLink(temp.resolve("link"), run.resolve("bars"));
         final java.util.Map<String, String> before = snapshot(run);
 
-        // "link/../exports" is temp/exports lexically but run/exports on disk
+        // "link/../exports"在逻辑上是 temp/exports，但在磁盘上是运行/exports
         final List<Path> outputs = dotDotFollowsLinks() ? List.of(link, link.resolve("..").resolve("exports"))
                 : List.of(link);
         for (final Path out : outputs) {
@@ -364,8 +364,8 @@ class ElliottReplayInspectorTest {
 
         assertEquals(0, direct.status(), direct.err());
         assertEquals(0, sibling.status(), sibling.err());
-        // POSIX applies ".." after following the link, so it leaves the link target;
-        // Windows collapses "link\\.." lexically, so it stays in the link's directory.
+        // POSIX 在链接后使用“..”符号，因此会保留链接目标。
+        // Windows 在逻辑上会折叠“link\\..”这一路径，因此它会保留在链接的目录中。
         final Path exports = dotDotFollowsLinks() ? elsewhere.resolve("exports") : temp.resolve("exports");
         for (final Path directory : List.of(sub, exports)) {
             assertTrue(Files.isRegularFile(directory.resolve("frame-36.json")), directory.toString());
@@ -397,8 +397,7 @@ class ElliottReplayInspectorTest {
     }
 
     /**
-     * POSIX resolves {@code ..} after following a symbolic link; Windows path
-     * parsing collapses {@code link\..} lexically before the file system sees it.
+     * POSIX 在跟随符号链接后解析 {@code ..}；Windows 路径解析在文件系统看到之前就对 {@code link\..} 进行了词法解析。
      */
     private static boolean dotDotFollowsLinks() {
         return !System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).startsWith("windows");

@@ -285,9 +285,8 @@ class ParameterResearchTest {
 
     @Test
     void nonFiniteObjectiveScoreKeepsReportedMetrics() {
-        // A valid-status outcome whose score is not finite is converted to a
-        // failed evaluation; the metrics the objective reported must stay
-        // attached for diagnostics instead of being dropped on conversion.
+        // 一个有效状态的结果，其得分不是有限的，将被转换为
+        // 失败的评估；目标报告中提到的指标必须保持关联，以便进行诊断，而不是在转换过程中被丢弃。
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
                 .integer("a", 1, 2)
@@ -325,10 +324,8 @@ class ParameterResearchTest {
 
     @Test
     void repairedCandidatesRankBelowUnrepairedWithEqualScores() {
-        // With canonical (post-normalization) identities, a proposal that
-        // repairs onto another candidate's value collides with it in the
-        // cache instead of doubling it; among DISTINCT candidates with equal
-        // scores, the repaired one still ranks below unrepaired ones.
+        // 在规范化（后归一化）身份的情况下，一个提案与另一个候选项的数值发生冲突。
+        // 而不是将其加倍；在得分相同的不同候选项中，已修复的候选项仍然排名低于未修复的候选项。
         BarSeries series = series(1d, 2d, 3d);
         ParameterNormalizer normalizer = (data, name, value) -> {
             if ("1".equals(value)) {
@@ -357,10 +354,7 @@ class ParameterResearchTest {
 
     @Test
     void nonCanonicalNormalizerOutputCollapsesOntoDeclaredCandidate() {
-        // A normalizer may emit a declared value in a non-canonical string form
-        // ("05" instead of "5"). Run identity must be the declared canonical
-        // value, so the repair deduplicates against the later proposal of the
-        // same logical candidate instead of evaluating it twice under two keys.
+        // 规范化器可能会以非规范化的字符串形式输出声明的值（例如用“05”而不是“5”表示）。运行身份操作必须输出声明的规范值，因此修复过程会针对相同的逻辑候选项进行去重处理，而不是在两个键下重复计算。
         BarSeries series = series(1d, 2d, 3d);
         ParameterNormalizer normalizer = (data, name, value) -> "1".equals(value)
                 ? new ParameterValue(name, "05", true, "padded")
@@ -642,21 +636,20 @@ class ParameterResearchTest {
 
     @Test
     void holdoutReservationFailsFastWhenBudgetCannotCoverTopK() {
-        // Default topK(10) exceeds the grid budget: the reservation leaves no
-        // training evaluation, so run() must fail before searching.
+        // 默认 topK（10）超出网格预算：该预订没有进行训练评估，因此在搜索之前必须失败。
         BarSeries series = series(1d, 2d, 3d, 4d, 5d);
         assertThrows(IllegalArgumentException.class,
                 () -> holdoutConfigBuilder(series).holdoutBarCount(2).search(SearchPlan.grid(3)).run());
-        // Exact equality also leaves no training evaluation.
+        // 精确相等也不适合用于训练评估。
         assertThrows(IllegalArgumentException.class,
                 () -> holdoutConfigBuilder(series).holdoutBarCount(2).search(SearchPlan.grid(3)).topK(3).run());
     }
 
     @Test
     void holdoutRebuildConsumesReservedBudgetAndReportsIt() {
-        // budget 3 = 2 training attempts (a in 1..2) + 1 reserved holdout
-        // evaluation: total objective calls equal the budget exactly, and the
-        // report separates training attempts from holdout attempts.
+        // 预算 3 = 2 次训练尝试（1 到 2 次中的一次）+ 1 个保留的待处理案例
+        // 评估：总目标调用数正好等于预算，并且
+        // 报告将训练尝试与保留样本尝试分开显示。
         BarSeries series = series(1d, 2d, 3d, 4d, 5d);
         ParameterResearchReport report = holdoutConfigBuilder(series).holdoutBarCount(2)
                 .search(SearchPlan.grid(3))
@@ -672,10 +665,9 @@ class ParameterResearchTest {
 
     @Test
     void holdoutRebuildTimeCountsTowardElapsedEvaluationNanos() {
-        // The objective sleeps only on the 2-bar holdout window; training on
-        // the 3-bar window is trivial. If the rebuild path stops accumulating
-        // candidate/objective time, elapsedEvaluationNanos stays at the
-        // training-only level and this assertion fails.
+        // 目标只有在 2 分钟的时间窗口内才会停滞不前；在 3
+        // 分钟的时间窗口内进行训练则毫无意义。如果重建路径不再增加候选/目标时间，elapsedEvaluationNanos
+        // 将保持在仅训练的水平，此时该断言将不成立。
         BarSeries series = series(1d, 2d, 3d, 4d, 5d);
         ParameterResearchReport report = holdoutConfigBuilder(series).maximize((candidate, window) -> {
             if (window.series().getBarCount() == 2) {
@@ -713,12 +705,9 @@ class ParameterResearchTest {
 
     @Test
     void callbackMutationOfObjectiveDoesNotAlterRunningSearch() {
-        // A callback that retains the builder and mutates it must not change
-        // the objective of the run already in flight: the first evaluation
-        // (candidate 0) swaps the builder to a different objective and
-        // direction, but the running search keeps the snapshot taken at
-        // run() start, so the leaderboard still reflects the original
-        // maximize objective with candidate 4 on top.
+        // 一个回调会保留构建器并对其进行修改，但不得改变已进行的运行的目标：第一次评估（候选项 0）将构建器替换为不同的目标和方向，但正在运行的搜索过程仍然保留在
+        // run() 开始时的快照，因此排行榜仍然反映原始状态。
+        // 以候选 4 为最高目标，最大化目标。
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearch.CandidateStage<Integer> builder = ParameterResearch.<Integer>builder(series)
                 .integer("a", 0, 4)
@@ -738,11 +727,8 @@ class ParameterResearchTest {
 
     @Test
     void candidateRebindingIsRejected() {
-        // Retaining the first CandidateStage while binding a second factory
-        // would let both stages mutate the same objective fields and can
-        // bridge a ClassCastException inside run(). The builder must reject
-        // the second binding so the factory (and every stage's candidate
-        // type) stays fixed for the workflow.
+        // 在绑定第二个工厂时保留第一个 CandidateStage，可以让两个阶段修改相同的目标字段，并能在 run()内部连接一个
+        // ClassCastException。构建器必须拒绝第二次绑定，这样工厂（以及每个阶段的候选类型）就能在工作流中保持固定不变。
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearch.Builder<Integer> builder = ParameterResearch.<Integer>builder(series).integer("a", 1, 2);
         builder.candidate((window, parameters) -> parameters.intValue("a"));
@@ -941,8 +927,7 @@ class ParameterResearchTest {
 
     @Test
     void decimalDomainConsolidatesCollapsedPositions() {
-        // 1e16 has ULP 2: positions 1e16, 1e16 + 1, 1e16 + 2 collapse to two
-        // distinct doubles, so the domain must expose exactly those two values.
+        // 1e16 的 ULP 2：位置 1e16、1e16+1、1e16+2，这些数值可以合并为两个不同的双精度数，因此该域必须明确列出这两个数值。
         BarSeries series = series(1d, 2d, 3d);
         List<String> evaluated = new ArrayList<>();
         ParameterResearchReport report = ParameterResearch.<String>builder(series)
@@ -964,10 +949,8 @@ class ParameterResearchTest {
 
     @Test
     void decimalDomainConsolidatesAboveHalfUlpCollisions() {
-        // Step 1.1 exceeds half the ULP at 1e16 (1.0) but is still below the
-        // full ULP (2.0): the four declared positions canonicalize as 1e16,
-        // 1e16 + 2, 1e16 + 2, and 1e16 + 4, so the domain must collapse the
-        // duplicated middle position instead of declaring four points.
+        // 步骤 1.1 超过了 ULP 的一半，即 1e16（1.0），但仍然低于完整的 ULP（2.0）。因此，四个已声明的持仓应规范为 1e16、1e16 +
+        // 2、1e16 + 2 和 1e16 + 4。因此，系统必须合并重复的中间持仓，而不是声明四个独立的持仓。
         BarSeries series = series(1d, 2d, 3d);
         List<String> evaluated = new ArrayList<>();
         ParameterResearchReport report = ParameterResearch.<String>builder(series)
@@ -989,11 +972,8 @@ class ParameterResearchTest {
 
     @Test
     void decimalDomainProjectsSwarmPositionsOntoConsolidatedGrid() {
-        // 1e16 has ULP 2: a declared step of 0.1 consolidates 1,001 positions
-        // into 51 distinct doubles. Swarm projection must land on the nearest
-        // distinct double instead of an index of the uncompressed step grid,
-        // where every position above the lower bound would clamp to the last
-        // value.
+        // 1e16 的 ULP 为 2：声明的步长为 0.1，会将 1,001 个位置合并为 51
+        // 个不同的双倍单位。蜂群投影必须落在最近的不同双倍单位上，而不是未压缩步长网格的索引位置，其中低于下限的每个位置都会强制转换为最后一个值。
         DomainSpec spec = DomainSpec.of(ParameterDomain.decimal("a", 1e16, 1e16 + 100d, 0.1d));
         assertThat(spec.cardinality()).isEqualTo(51);
         assertThat(spec.valueAt(spec.projectIndex(1e16 + 5d))).isEqualTo("10000000000000004");
@@ -1004,9 +984,8 @@ class ParameterResearchTest {
 
     @Test
     void decimalDomainRejectsUnverifiableCollapse() {
-        // More than 100_000 declared positions collapse at a step below half-ULP
-        // precision; eager distinct-value verification is refused instead of
-        // materializing a huge list.
+        // 超过 100_000 个已申报的持仓在低于半 ULP 的步骤中崩溃
+        // 精度；拒绝进行高效的独立值验证，而不是生成庞大的列表。
         double huge = Math.scalb(1d, 53);
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearch.CandidateStage<Integer> builder = ParameterResearch.<Integer>builder(series)
@@ -1020,8 +999,7 @@ class ParameterResearchTest {
 
     @Test
     void objectiveIdSeparatesAmbiguousDomainNames() {
-        // A single boolean domain named "x|bool:y" must not fingerprint like two
-        // boolean domains "x" and "y".
+        // 一个名为“x|bool:y”的单一布尔域不得像两个布尔域“x”和“y”那样使用指纹标识。
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearchReport aliased = ParameterResearch.<Integer>builder(series)
                 .bool("x|bool:y")
@@ -1064,8 +1042,7 @@ class ParameterResearchTest {
 
     @Test
     void windowBarsAreFrozenCopiesAndSourceMutationsAreRejected() {
-        // Mutating the caller's original series mid-run must not leak into the
-        // already-built research window: its bars are copies, not views.
+        // 在调用者原始系列进行中修改时，不得将更改泄露到已构建的研究窗口中：其 K 线是副本，而非原始数据。
         BarSeries series = series(1d, 2d, 3d, 4d);
         AtomicInteger evaluations = new AtomicInteger();
         AtomicInteger observedWindowClose = new AtomicInteger();
@@ -1103,11 +1080,9 @@ class ParameterResearchTest {
 
     @Test
     void rankingSortAcceptsMixedNumFactories() {
-        // DecimalNum.compareTo and DoubleNum.compareTo each cast the argument to
-        // their own implementation, so ranking scores produced by different
-        // factories used to throw ClassCastException. Ranking must compare
-        // cross-factory scores without coercing them — coercion at evaluation
-        // time would destroy decimal precision.
+        // DecimalNum、compareTo 和 DoubleNum.compareTo
+        // 各自将参数传递给自己的实现方式，因此由不同工厂生成的排名分数在比较时会产生冲突，导致 ClassCastException
+        // 问题。在比较不同工厂生成的分数时，必须避免强制转换——因为在评估过程中进行强制转换会破坏小数的精度。
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
                 .integer("a", 1, 2)
@@ -1125,10 +1100,9 @@ class ParameterResearchTest {
 
     @Test
     void compareScoresIsSymmetricAcrossFactories() {
-        // 0.1 as a double is slightly above the decimal 0.1, so the decimal
-        // literal below is strictly greater. Coercing the right operand into
-        // the left factory used to report equality in one direction only;
-        // the comparison must agree from both directions.
+        // 0.1 作为双精度数略大于十进制小数 0.1，因此下面的十进制字面量严格大于 0.1。强制将右侧的操作数转换为
+        // 左侧工厂过去只报告单向平等性；
+        // 比较必须在两个方向上达成一致。
         Num decimal = DecimalNum.valueOf("0.100000000000000001");
         Num floating = DoubleNum.valueOf(0.1);
 
@@ -1140,9 +1114,8 @@ class ParameterResearchTest {
 
     @Test
     void compareScoresNormalizesSignedZeroAcrossFactories() {
-        // DoubleNum distinguishes -0.0 from 0.0, so the old cross-class path
-        // could rank a signed zero against an unsigned one, breaking
-        // transitivity with the decimal zero. Every zero must rank equal.
+        // DoubleNum 用于区分-0.0 和
+        // 0.0，因此旧的跨类别路径可以将一个带符号的零与一个无符号的零进行比较，这会破坏与十进制零的传递性。所有的零必须具有相同的排名。
         Num negativeZero = DoubleNum.valueOf(-0.0);
         Num positiveZero = DoubleNum.valueOf(0.0);
         Num decimalZero = DecimalNum.valueOf(0);
@@ -1157,10 +1130,8 @@ class ParameterResearchTest {
 
     @Test
     void subtractScoresPreservesDecimalPrecisionAcrossFactories() {
-        // Coercing the decimal subtrahend through the DoubleNum minuend's
-        // factory used to round 0.100000000000000001 down to 0.1 and report
-        // a zero delta; a decimal score outside double range used to coerce
-        // to infinity. Cross-factory subtraction must stay exact.
+        // 通过 DoubleNum 被减数值工厂强制进行十进制减法运算，原本会将 0.100000000000000001 舍入到 0.1，并报告结果。
+        // 零增量；超出双倍范围的十进制分数，用于强制转换为无穷大。跨工厂减法必须保持精确性。
         Num delta = ParameterResearch.subtractScores(DoubleNum.valueOf(0.1),
                 DecimalNum.valueOf("0.100000000000000001"));
         assertThat(delta.bigDecimalValue()).isEqualByComparingTo(new BigDecimal("-0.000000000000000001"));
@@ -1171,10 +1142,8 @@ class ParameterResearchTest {
 
     @Test
     void subtractScoresKeepsSameFactoryOverflowFinite() {
-        // Double.MAX_VALUE - (-Double.MAX_VALUE) overflows to positive
-        // infinity in native DoubleNum arithmetic even though both operands
-        // are finite; the delta must fall back to the exact decimal path
-        // instead of emitting a non-finite report value.
+        // 双 MAX_VALUE - (-双 MAX_VALUE)在原生 DoubleNum 算术中会发生溢出，尽管两个操作数都是正数
+        // 是有限的；delta 必须回落到确切的十进制路径，而不是输出一个非有限报告值。
         Num delta = ParameterResearch.subtractScores(DoubleNum.valueOf(Double.MAX_VALUE),
                 DoubleNum.valueOf(-Double.MAX_VALUE));
         assertThat(Num.isFinite(delta)).isTrue();
@@ -1184,11 +1153,9 @@ class ParameterResearchTest {
 
     @Test
     void sameClassScoresFromForeignFactoriesSubtractDecimally() {
-        // Two same-class Num instances can still reject each other's native
-        // arithmetic: NonDecimalDelegateNum.minus delegates to DecimalNum,
-        // which casts the subtrahend, so the old class-equality fast path
-        // threw ClassCastException. Score deltas must never take a native
-        // path and must stay an exact decimal across any factories.
+        // 两个同类的 Num 实例仍然可以拒绝彼此的原生算术运算：NonDecimalDelegateNum 减去
+        // DecimalNum，后者会执行减法操作，因此旧的类相等性快速路径会抛出
+        // ClassCastException。得分差异绝不能采用原生路径，而必须在任何工厂中保持精确的小数位数。
         Num minuend = new NonDecimalDelegateNum(DecimalNum.valueOf("2.5"));
         Num subtrahend = new NonDecimalDelegateNum(DecimalNum.valueOf(2));
 
@@ -1199,9 +1166,8 @@ class ParameterResearchTest {
 
     @Test
     void holdoutDeltaToleratesMixedNumFactories() {
-        // A valid objective may return DecimalNum during training and
-        // DoubleNum during holdout; report-building score deltas must not
-        // throw ClassCastException when subtracting across factories.
+        // 在训练过程中，一个有效的目标可能会返回 DecimalNum
+        // DoubleNum 在等待期间；报告构建的得分差异在跨工厂进行减法运算时不应产生 ClassCastException。
         BarSeries series = series(1d, 2d, 3d, 4d, 5d);
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
                 .integer("a", 1, 1)
@@ -1239,9 +1205,8 @@ class ParameterResearchTest {
 
     @Test
     void decimalDomainCountsExactGridPositions() {
-        // (0.9999999995 - 0) / 0.5 is 1.999999999, which the old double
-        // arithmetic pushed to 2.0 with its 1e-9 fudge, inventing a third
-        // declared position. Exact decimal arithmetic keeps the two real ones.
+        // (0.9999999995 - 0) / 0.5 等于 1.999999999，旧的双精度算术将其舍入到 2.0，并采用 1e-9
+        // 的微调方法，从而创造了一个第三个“声明位置”。精确的十进制算术则保留了这两个实数。
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearchReport report = ParameterResearch.<String>builder(series)
                 .decimal("x", 0d, 0.9999999995, 0.5)
@@ -1258,10 +1223,8 @@ class ParameterResearchTest {
 
     @Test
     void targetScoreComparisonPreservesDecimalPrecision() {
-        // Coercing the target through doubleValue() collapses
-        // 1.0000000000000000001 to 1.0 and stops after the first, slightly
-        // lower score. Exact same-factory comparison must require the
-        // genuinely higher score.
+        // 通过 doubleValue()强制目标值，将 1.0000000000000000001 缩小为
+        // 1.0，并在略低的第一个得分后停止。完全相同的工厂比较必须要求真正更高的得分。
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
                 .integer("a", 1, 2)
@@ -1279,10 +1242,9 @@ class ParameterResearchTest {
 
     @Test
     void targetScoreRejectsCrossFactoryUnderflow() {
-        // Coercing a tiny DecimalNum target through the score's DoubleNum
-        // factory underflows 1e-1000 to 0.0, so an all-zero maximizing run
-        // used to declare TARGET_SCORE_REACHED after its first evaluation.
-        // Factory-independent comparison must keep the search alive.
+        // 将微小的 DecimalNum 目标通过得分的 DoubleNum 工厂的下溢过程，从 1e-1000 到
+        // 0.0，因此，在第一次评估后，一个全零的最大化运行被用来声明 TARGET_SCORE_REACHED。
+        // 与工厂无关的对比必须保持搜索的活跃性。
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
                 .integer("a", 1, 3)
@@ -1298,9 +1260,7 @@ class ParameterResearchTest {
 
     @Test
     void normalizerSeesReadOnlyTrainingWindow() {
-        // The normalizer receives the read-only window series even without
-        // holdout validation, so a mutating normalizer is rejected instead of
-        // corrupting the source series.
+        // 即使没有保持验证，归一化器也会接收只读窗口序列，因此，变异型归一化器会被拒绝，而不是破坏源序列。
         BarSeries series = series(1d, 2d, 3d, 4d);
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
                 .integer("a", 1, 2)
@@ -1321,8 +1281,7 @@ class ParameterResearchTest {
 
     @Test
     void cohortSettingsRejectOversizedSwarmsAndPopulations() {
-        // Settings beyond the engine cohort bound must fail at plan-build time
-        // instead of pre-allocating an unbounded list before the first proposal.
+        // 超出引擎范围设置的更改，在计划构建时会导致失败，而不是在第一个提案之前预分配一个无限制列表。
         assertThrows(IllegalArgumentException.class,
                 () -> new ParameterResearch.SwarmSettings(Integer.MAX_VALUE, 0.5, 0.5, 0.5, 1.0));
         assertThrows(IllegalArgumentException.class,
@@ -1331,11 +1290,9 @@ class ParameterResearchTest {
 
     @Test
     void researchWindowSupportsTerminalMaximumIndex() {
-        // A retained series may legally end at Integer.MAX_VALUE; the window
-        // builder must copy the inclusive source range directly instead of
-        // overflowing an exclusive end index. The fixture itself must land on
-        // the terminal index, and the objective must read the copied bar so
-        // that a missing or empty window cannot pass.
+        // 保留的序列可以合法地以整数 MAX_VALUE
+        // 结束；窗口构建器必须直接复制包含在内的源范围，而不是超出独占的结束索引。测试夹具本身必须落在终端索引上，并且目标必须读取复制的 K
+        // 线，以防止缺失或空的窗口出现。
         final Bar first = new TimeBarBuilder(DoubleNumFactory.getInstance()).timePeriod(Duration.ofMinutes(1))
                 .endTime(Instant.parse("2026-01-01T00:01:00Z"))
                 .closePrice(1)
@@ -1362,9 +1319,7 @@ class ParameterResearchTest {
 
     @Test
     void searchPlansRejectBudgetsBeyondRetentionLimit() {
-        // Every evaluated candidate is retained for the report, so a budget
-        // that cannot be retained must fail fast at plan construction instead
-        // of exhausting memory mid-run.
+        // 每个被评估的候选方案都会被保留在报告中，因此，如果某个预算无法被保留，那么在计划构建过程中就会立即失败，而不是在运行过程中耗尽内存。
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> SearchPlan.grid(ParameterResearch.MAX_RETAINED_EVALUATIONS + 1));
         assertThat(exception.getMessage()).contains("retained-evaluation limit");
@@ -1372,9 +1327,7 @@ class ParameterResearchTest {
 
     @Test
     void searchPlansRejectMissingGeneticSettings() {
-        // Kind-specific settings must fail fast at plan construction instead
-        // of materializing research windows and dereferencing null settings
-        // inside the engine mid-run.
+        // 特定于种类的设置必须在计划构建过程中快速失败，而不是在引擎运行过程中出现研究窗口，并引用空设置。
         NullPointerException exception = assertThrows(NullPointerException.class,
                 () -> new SearchPlan(SearchPlan.Kind.GENETIC, 10, 0L, null, null));
         assertThat(exception.getMessage()).contains("geneticSettings");
@@ -1389,9 +1342,7 @@ class ParameterResearchTest {
 
     @Test
     void gridRejectsEveryProposalAndStillTerminates() {
-        // A rejecting normalizer never shrinks the budget, so the grid keeps
-        // proposing until the space is exhausted. The engine must terminate
-        // with an exhausted space without retaining every proposed id.
+        // 一个拒绝归一化器不会缩小预算，因此网格会不断提出方案，直到空间用尽。引擎必须以空出的空间结束，而不保留每一个提出的标识符。
         BarSeries series = series(1d, 2d, 3d);
 
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
@@ -1404,19 +1355,14 @@ class ParameterResearchTest {
                 .run();
         assertThat(report.counts().attempted()).isZero();
         assertThat(report.counts().proposed()).isEqualTo(3);
-        // Zero successful evaluations overrides the engine-level exhaustion
-        // reason, matching the other all-rejected scenarios.
+        // 零次成功的评估会覆盖引擎级别的耗尽原因，这与所有评估被拒绝的其他情况相符。
         assertThat(report.terminationReason()).isEqualTo(TerminationReason.NO_VALID_CANDIDATES);
     }
 
     @Test
     void rawReproposalsReinvokeCallbacksAndCountAgainstTheProposalCap() {
-        // Genetic elitism re-proposes already-seen raw sets: the 8 elite
-        // slots of every later generation carry gen-1 raw sets forward.
-        // Normalizers and validators are not required to be pure or
-        // idempotent, so every proposal event must re-invoke both callbacks,
-        // and raw re-proposals must count against the run-wide proposal cap
-        // so that elite-dominated callback work stays bounded.
+        // 遗传精英主义重新提供了已见过的原始集合：每一代后续的 8 个精英位置都携带着第 1 代的原始集合。
+        // 规范化和验证功能并不要求必须是纯函数或幂等函数，因此每个提案事件都必须重新调用这两个回调函数。而原始重新提出的提案则必须计入整个运行中的提案上限，这样由精英主导的回调工作就能得到控制。
         int originalLimit = ParameterResearch.MAX_PROPOSALS_PER_RUN;
         ParameterResearch.MAX_PROPOSALS_PER_RUN = 40;
         try {
@@ -1441,10 +1387,7 @@ class ParameterResearchTest {
                     .search(SearchPlan.genetic(1000, 7L, new ParameterResearch.GeneticSettings(10, 8, 2, 0.9, 0.1)))
                     .run();
 
-            // Elite slots really did re-propose gen-1 raw sets, each proposal
-            // event re-invoked both callbacks and incremented the repaired
-            // count, and the cap terminated the run once the counted proposal
-            // events (re-proposals included) reached the limit.
+            // 精英槽位确实会重新提出第一代原始方案，每次提出方案时都会重新调用这两个回调，并增加已修复次数。当已提出的方案次数达到限制时，该流程就会结束。
             assertThat(report.counts().proposed()).isGreaterThan(validatedRawIds.size());
             assertThat(report.terminationReason()).isEqualTo(TerminationReason.PROPOSAL_LIMIT_EXCEEDED);
             assertThat(normalizerCalls.get()).isEqualTo(report.counts().proposed());
@@ -1458,10 +1401,8 @@ class ParameterResearchTest {
 
     @Test
     void decimalNormalizationBeyondLastDeclaredIndexKeepsRawIdentity() {
-        // Domain 0..1 step 0.6 declares only 0 and 0.6; a normalizer mapping
-        // "0" onto "1.0" (beyond the last declared index) must keep "1.0" as
-        // its own raw identity instead of clamping it onto the last declared
-        // position: both grid proposals stay distinct.
+        // Domain 0..1 step 0.6 仅声明了 0 和
+        // 0.6；将规范化映射“0”映射到“1.0”（超出最后一个声明索引的范围）时，必须将“1.0”保留为自身的原始值，而不是将其限制在最后一个声明的位置上：这两种网格方案仍然可以区分开来。
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
                 .decimal("a", 0d, 1d, 0.6d)
@@ -1479,10 +1420,7 @@ class ParameterResearchTest {
 
     @Test
     void rejectionHeavyRunsTerminateAtTheProposalLimit() {
-        // Rejected proposals never consume the evaluation budget, so a
-        // rejection-heavy run over a space too large to exhaust would propose
-        // (and retain proposal ids) without bound. The run-wide proposal cap
-        // must terminate the search independent of completed evaluations.
+        // 被拒绝的提案不会消耗评估预算，因此，在评估空间过大且无法完全消耗的情况下，如果持续提交大量被拒绝的提案，则提案编号会无限增加。整个搜索过程中的提案数量上限必须确保搜索过程不受已完成的评估结果影响。
         int originalLimit = ParameterResearch.MAX_PROPOSALS_PER_RUN;
         ParameterResearch.MAX_PROPOSALS_PER_RUN = 500;
         try {
@@ -1506,10 +1444,8 @@ class ParameterResearchTest {
 
     @Test
     void proposalCapBoundsBatchGranularityOvershoot() {
-        // A genetic population larger than the remaining proposal allowance
-        // must not push the run past MAX_PROPOSALS_PER_RUN: the propose
-        // request is bounded by the allowance, so a rejection-only run never
-        // processes or retains more proposals than the configured cap.
+        // 一个比剩余提案额度更大的遗传种群不得推动运行超过
+        // MAX_PROPOSALS_PER_RUN：该提案请求受到额度限制，因此仅允许拒绝运行的流程不会处理或保留超过配置上限的提案。
         int originalLimit = ParameterResearch.MAX_PROPOSALS_PER_RUN;
         ParameterResearch.MAX_PROPOSALS_PER_RUN = 500;
         try {
@@ -1534,13 +1470,9 @@ class ParameterResearchTest {
 
     @Test
     void normalizedAliasCollisionsCountTowardTheProposalCap() {
-        // A normalizer that aliases every declared value onto one canonical
-        // value turns each new raw proposal into a cache hit. Cache hits do
-        // not consume the evaluation budget, so exempting them from the
-        // proposal cap would let the grid walk the whole space — paying full
-        // normalization and validation work per aliased raw id — while the
-        // cap is supposed to bound that proposal work. Every proposal event,
-        // new raw ids and raw re-proposals alike, charges the cap.
+        // 一个规范化器可以将每个声明的值映射到一个规范值，这样每次新的原始提案都会转化为一次缓存命中。缓存命中不会消耗评估预算，因此将其从提案限制中豁免，可以让网格遍历整个空间——为每个被映射的原始
+        // ID 提供完整的规范化处理和验证工作——而
+        // 提案的提交数量应该受到限制。每一个提案事件，无论是新的原始 ID 还是新的重新提出的提案，都会消耗该限额。
         int originalLimit = ParameterResearch.MAX_PROPOSALS_PER_RUN;
         ParameterResearch.MAX_PROPOSALS_PER_RUN = 50;
         try {
@@ -1565,13 +1497,9 @@ class ParameterResearchTest {
 
     @Test
     void wideDecimalDomainCanonicalizesScientificAndExactStringForms() {
-        // A normalizer may emit the same declared value once in scientific
-        // notation and once as an exact plain string. On a domain wide enough
-        // to overflow double subtraction ([-Double.MAX_VALUE, Double.MAX_VALUE]
-        // stepped by Double.MAX_VALUE), the position lookup must still resolve
-        // both forms onto one canonical id: index arithmetic that overflows to
-        // Long.MAX_VALUE wraps the position window and leaves the raw string
-        // verbatim, evaluating the same declared position twice.
+        // 规范化器可以将相同的声明值以科学计数法表示一次，以精确的纯字符串形式表示一次。在足够大的域范围内，当进行双精度数的减法运算时（[-DoubleMAX_VALUE,
+        // DoubleMAX_VALUE] 除以 DoubleMAX_VALUE），位置查找仍需要将该两种形式都解析为同一个规范的 ID：索引算术运算会溢出……
+        // 长格式 MAX_VALUE 会包裹持仓窗口，并原封不动地保留原始字符串，导致两次都计算相同的已声明持仓。
         BarSeries series = series(1d, 2d, 3d);
         String exactMax = BigDecimal.valueOf(Double.MAX_VALUE).toPlainString();
         ParameterNormalizer normalizer = (data, name, value) -> value.startsWith("-")
@@ -1592,11 +1520,9 @@ class ParameterResearchTest {
 
     @Test
     void doubleParseableDecimalFormsShareOneCanonicalIdentity() {
-        // A normalizer may emit the same declared value in two spellings that
-        // Double.parseDouble accepts but BigDecimal(String) rejects — here a
-        // hex-float literal and its plain decimal spelling. Both must
-        // canonicalize onto the declared id of 1.0, so the second proposal is
-        // a cache hit instead of a second identity for the same numeric value.
+        // 一个规范化器可能会以两种不同的方式表示相同的声明值，这两种方式都是 DoubleparseDouble 可以接受的，但
+        // BigDecimal（字符串类型）会拒绝——这里指的是十六进制浮点数表示形式及其纯十进制表示形式。这两种表示方式都必须规范化为 1.0 的声明
+        // ID，因此第二个提议实际上是一个缓存命中，而不是同一个数值的第二个身份。
         BarSeries series = series(1d, 2d, 3d);
         AtomicInteger proposals = new AtomicInteger();
         ParameterNormalizer normalizer = (data, name, value) -> proposals.getAndIncrement() == 0
@@ -1617,10 +1543,8 @@ class ParameterResearchTest {
 
     @Test
     void objectiveIdIgnoresTargetScoreNumFactory() {
-        // The objective fingerprint is value-based: a target score of 1 must
-        // fingerprint identically whether it was built as DoubleNum (whose
-        // toString is "1.0") or DecimalNum ("1"), so runs that differ only in
-        // the target score's num factory share one objective id.
+        // 目标指纹是基于价值的：目标得分为 1 时，无论其是作为 DoubleNum 构建的（其 toString 为“1.0”），还是作为 DecimalNum
+        // 构建的（“1”），其目标得分的 num 工厂共享同一个目标 ID。
         BarSeries series = series(1d, 2d, 3d);
         String doubleNumId = ParameterResearch.<Integer>builder(series)
                 .integer("a", 1, 2)
@@ -1645,10 +1569,8 @@ class ParameterResearchTest {
 
     @Test
     void normalizerMutationOfWindowCapacityAbortsTheRun() {
-        // Structural changes that SeriesSnapshot tracks must abort the run,
-        // including maximum-bar-count changes: a normalizer can mutate the
-        // window and reject the proposal, which would otherwise corrupt the
-        // window silently for every later evaluation.
+        // SeriesSnapshot 所跟踪的结构性变更必须终止运行，包括最大 K
+        // 线计数变更：规范化器可以修改窗口并拒绝该提案，否则该提案会在后续的所有评估中默默地破坏窗口。
         BarSeries series = series(1d, 2d, 3d);
         final boolean[] mutated = { false };
 
@@ -1671,11 +1593,7 @@ class ParameterResearchTest {
 
     @Test
     void validatorMutationOfWindowCapacityAbortsTheRun() {
-        // A validator can capture the window series through shared callback
-        // state, structurally mutate it, and then reject the proposal. When
-        // that lands on the final proposal, no later post-normalizer check
-        // runs, so the rejection path must verify the window itself or the
-        // run would complete with a silently corrupted window.
+        // 验证器可以通过共享的回调状态来捕获窗口序列，对其进行结构性的修改，然后拒绝该提案。当该提案最终提交时，不会进行后续的后期验证检查，因此拒绝路径必须验证窗口本身，否则整个流程将因窗口的损坏而失败。
         BarSeries series = series(1d, 2d, 3d);
         final BarSeries[] stash = { null };
         final int[] calls = { 0 };
@@ -1703,10 +1621,8 @@ class ParameterResearchTest {
 
     @Test
     void validatorMutationOnCachedDuplicateAbortsTheRun() {
-        // A validator can mutate the window through shared callback state and
-        // return normally. When the normalized candidate is served from the
-        // cache, no objective-side check runs; on the final proposal the run
-        // would otherwise complete with a silently corrupted window.
+        // 一个验证器可以通过共享的回调状态来修改窗口，并正常返回。当从标准化候选项那里获得标准化后的结果时，
+        // 缓存中，没有进行客观方面的检查；在最终提交时，如果进行此类检查，则会导致窗口被无意识地破坏，从而导致提交失败。
         BarSeries series = series(1d, 2d, 3d);
         final BarSeries[] stash = { null };
         final int[] calls = { 0 };
@@ -1733,11 +1649,7 @@ class ParameterResearchTest {
 
     @Test
     void allInvalidInitialBatchStillExploresTheSpace() {
-        // When every particle in the initial batch fails evaluation, no
-        // validated personal or global best exists. The swarm must keep
-        // exploring by resampling uniformly drawn grid points until every
-        // grid point has been proposed, instead of freezing at the launch
-        // positions (or being attracted toward the arbitrary fallback
+        // 当初始批次中的每个粒子都未能通过评估时，就不存在经过验证的个人最优解或全局最优解。群体必须继续通过均匀抽取网格点进行重新采样来探索，直到每个网格点都被尝试过，而不是停留在初始位置（或被任意的回退点所吸引）。
         // gbestPosition).
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
@@ -1754,13 +1666,10 @@ class ParameterResearchTest {
 
     @Test
     void noBestResamplingEscapesClampedLaunchCells() {
-        // The no-best exploration reach must not scale with the velocity
-        // clamp: with velocityClampFactor 1e-6 each velocity-scaled step is
-        // at most 1e-4, so the swarm could never cross a projection boundary
-        // within the 16-move stall limit and would terminate with unseen grid
-        // points remaining. Resampling onto uniformly drawn grid points keeps
-        // exploration independent of the damping knob, so every declared
-        // point gets proposed.
+        // 无最佳探索范围的计算速率不得随速度缩放而增长：在每次速度缩放步长 velocityClampFactor 为 1e-6
+        // 的情况下，每次缩放后的计算速率最多为 1e-4，因此群体在 16
+        // 次移动的限制内绝不可能跨越投影边界，并且最终会存在未遍历的网格点。将结果重新采样到均匀分布的网格点上即可。
+        // 无需依赖阻尼旋钮进行探索，因此每个声明点都会被考虑。
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
                 .integer("a", 0, 100)
@@ -1776,13 +1685,9 @@ class ParameterResearchTest {
 
     @Test
     void collidingSwarmCountsEveryUpdateAgainstIterationTracker() {
-        // With a tiny velocity clamp every swarm update moves the particles
-        // by less than one grid step, so after the launch every batch fully
-        // collides with already-proposed grid points and the stall loop moves
-        // the swarm 16 more times before the fallthrough. Each of those
-        // updates is an iteration: 1 launch generation + 1 leading move + 16
-        // stall moves must all appear in iterationsCompleted, or a pinned
-        // swarm understates the work it performed against the iteration cap.
+        // 每次群体更新时，速度限制非常小，粒子的移动距离小于一个网格步长。因此，在启动阶段，每一批粒子都会与已经存在的网格点完全碰撞，而停滞循环会使群体在“穿透”阶段前移动
+        // 16 次。每次更新都是一次迭代：1 次启动过程 + 1 次主要移动 + 16 次额外的移动
+        // 所有停滞的移动都必须出现在 iterationsCompleted 中，否则被固定的群体将低估了其在对抗迭代限制方面所完成的工作。
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
                 .integer("a", 0, 2)
@@ -1799,12 +1704,8 @@ class ParameterResearchTest {
 
     @Test
     void holdoutCallbackMutationOfTrainingWindowAbortsTheRun() {
-        // A stateful candidate factory that captures the training window's
-        // series during the training invocation can mutate it during the
-        // holdout invocation. The holdout rebuild must verify the training
-        // window around every holdout callback, or the run silently returns a
-        // structurally corrupted training window despite the stable-window
-        // contract.
+        // 一个具有状态功能的候选生成器，能够在训练调用过程中捕获训练窗口中的序列，并在保持期调用过程中对其进行修改。保持期的重建必须在每个保持期回调时验证训练窗口，否则运行将无声地返回结构损坏的训练窗口，尽管存在稳定窗口。
+        // 合同。
         BarSeries series = series(1d, 2d, 3d, 4d, 5d);
         BarSeries[] captured = new BarSeries[1];
         ParameterResearch.CandidateStage<Integer> builder = ParameterResearch.<Integer>builder(series)
@@ -1831,11 +1732,9 @@ class ParameterResearchTest {
 
     @Test
     void callbackMutationOfTopKDoesNotAlterHoldoutReservation() {
-        // A candidate factory that retains the builder can raise topK while the
-        // training search is running. The holdout reservation is fixed when the
-        // run starts, so the run must still score only the originally reserved
-        // candidate and stay within the exact evaluation budget instead of
-        // inflating holdout evaluations past maxEvaluations.
+        // 在训练过程中，保留构建器的候选项可以提升
+        // topK。当运行开始时，保留量已经确定，因此运行过程只能保留最初预留的候选项，并且必须控制在精确的评估预算范围内，而不是将保留评估值膨胀到超过
+        // maxEvaluations。
         BarSeries series = series(1d, 2d, 3d, 4d, 5d, 6d);
         ParameterResearch.CandidateStage<?>[] captured = new ParameterResearch.CandidateStage<?>[1];
         ParameterResearch.CandidateStage<Integer> builder = ParameterResearch.<Integer>builder(series)
@@ -1862,9 +1761,8 @@ class ParameterResearchTest {
 
     @Test
     void crossFactoryScoresWithNonDecimalDelegateToStringsCompareExactly() {
-        // A custom Num implementation is free to expose a Number delegate whose
-        // toString() is not BigDecimal-compatible; cross-factory ranking must
-        // compare through bigDecimalValue() instead of parsing delegate text.
+        // 自定义的 Num 实现可以免费地暴露一个 Number 委托，其
+        // toString() 与 BigDecimal 不兼容；跨工厂排序必须通过 bigDecimalValue()进行比较，而不是解析委托文本。
         Num custom = new NonDecimalDelegateNum(DecimalNum.valueOf("2.5"));
         assertThat(ParameterResearch.compareScores(custom, DecimalNum.valueOf(2))).isPositive();
         assertThat(ParameterResearch.compareScores(custom, DecimalNum.valueOf(3))).isNegative();
@@ -1873,11 +1771,9 @@ class ParameterResearchTest {
 
     @Test
     void sameClassScoresFromForeignFactoriesCompareDecimally() {
-        // NonDecimalDelegateNum.compareTo delegates to DecimalNum.compareTo,
-        // which casts its argument to DecimalNum — two instances of the same
-        // custom class therefore reject each other with a ClassCastException.
-        // Ranking must compare through bigDecimalValue() instead, so same-class
-        // cross-factory scores never abort a run.
+        // 将 NonDecimalDelegateNum.compareTo 委托给 DecimalNum.compareTo，并将其参数转换为
+        // DecimalNum——两个相同的自定义类的实例因此会由于 ClassCastException 而相互排斥。
+        // 排名必须通过 bigDecimalValue()进行比较，因此同类别的跨工厂评分不会中断运行。
         Num left = new NonDecimalDelegateNum(DecimalNum.valueOf("2.5"));
         Num right = new NonDecimalDelegateNum(DecimalNum.valueOf(2));
         assertThat(ParameterResearch.compareScores(left, right)).isPositive();
@@ -1888,9 +1784,7 @@ class ParameterResearchTest {
 
     @Test
     void interruptedRunFinalizesObservedBatch() {
-        // Cancellation exits must finalize pending engine observations, or the
-        // report undercounts completed iterations even when the whole batch
-        // finished and the interrupt arrived before the next loop.
+        // 取消操作必须完成所有待处理的引擎观测，否则即使整个批次已经结束，且中断发生在下一个循环之前，报告中的完成次数仍会不足。
         BarSeries series = series(1d, 2d, 3d);
         try {
             ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
@@ -1911,9 +1805,7 @@ class ParameterResearchTest {
 
     @Test
     void canceledRunCountsOnlyProcessedProposals() {
-        // The interrupt flag must be observed before the next proposal is
-        // counted, or a canceled batch overcounts proposals that were never
-        // normalized, validated, or evaluated.
+        // 在计数下一个提案之前，必须检查中断标志，否则被取消的批次可能会计算出从未经过标准化、验证或评估的提案数量。
         BarSeries series = series(1d, 2d, 3d);
         try {
             ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
@@ -1935,9 +1827,8 @@ class ParameterResearchTest {
 
     @Test
     void researchWindowRejectsRangeThatOverflowsIntBarCount() {
-        // An inclusive range spanning all integer indexes wraps int
-        // subtraction to zero; validation must use long arithmetic and reject
-        // it rather than accepting an empty series for a nonempty range.
+        // 涵盖所有整数索引的包含范围会包裹整数
+        // 减去零；验证过程必须使用长算术方式，并拒绝接受空序列，而应选择非空范围。
         BarSeries empty = new MockBarSeriesBuilder().build();
         assertThrows(IllegalArgumentException.class, () -> new ParameterResearch.ResearchWindow(empty,
                 Integer.MIN_VALUE, Integer.MAX_VALUE, ParameterResearch.ResearchWindow.WindowPhase.TRAINING, "w"));
@@ -1945,9 +1836,7 @@ class ParameterResearchTest {
 
     @Test
     void repairedCandidatesShareCanonicalIdentity() {
-        // Two proposals that repair to the same canonical value must dedupe
-        // through the run cache: identities come from the normalized set, not
-        // the raw proposal, or repaired duplicates would be double-counted.
+        // 两个修正后达到相同规范值的提案必须通过运行缓存进行去重：身份来自规范化集合，而非原始提案；否则，修正后的重复项会被重复计数。
         BarSeries series = series(1d, 2d, 3d);
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series)
                 .integer("a", 1, 2)
@@ -1967,10 +1856,8 @@ class ParameterResearchTest {
 
     @Test
     void geneticCrossoverAtFullRateStillExploresBeyondParents() {
-        // crossoverRate=1.0 must recombine via uniform parent-allele
-        // selection, not clone the first parent: with mutation disabled a
-        // full-rate search still evaluates genomes beyond the initial
-        // population instead of stalling after its first generation.
+        // crossoverRate=1.0
+        // 必须通过统一的亲本等位基因选择来重新组合，而不是克隆第一个亲本：在禁用突变的情况下，全速率搜索仍然会评估基因组，而不是在第一代之后就停止。
         ParameterResearchReport report = ParameterResearch.<Integer>builder(series(1d, 2d, 3d))
                 .integer("a", 1, 10)
                 .integer("b", 1, 10)
@@ -1995,9 +1882,8 @@ class ParameterResearchTest {
     }
 
     /**
-     * Test Num whose arithmetic and exact decimal value come from a wrapped
-     * {@link DecimalNum}, but whose {@link #getDelegate()} formats as a non-decimal
-     * token to prove ranking never parses delegate text.
+     * 测试编号，其算术和精确的小数值来源于一个封装的 {@link DecimalNum}，但 {@link #getDelegate()}
+     * 的格式显示为非十进制标记，以证明排名永远不会解析代理文本。
      */
     private static final class NonDecimalDelegateNum implements Num {
 

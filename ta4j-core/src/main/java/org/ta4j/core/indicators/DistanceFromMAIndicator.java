@@ -36,7 +36,7 @@ import org.ta4j.core.indicators.averages.VWMAIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Distance From Moving Average
+ * 与移动平均线的距离
  *
  * <pre>
  * (close - MA) / MA
@@ -60,16 +60,12 @@ public class DistanceFromMAIndicator extends CachedIndicator<Num> {
     private transient boolean warnedUnavailableSource;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * The moving average may use a different series, but its absolute indices must
-     * identify the intended corresponding observations. No time or offset mapping
-     * is applied. If a read fails beyond a nonempty cross-series source's end, this
-     * indicator logs one advisory warning per instance and rethrows the original
-     * exception. This does not detect or prove index misalignment.
+     * 移动平均线可以使用不同的数据序列，但其绝对指标必须能够准确识别相应的观测值。不应用时间或偏移量映射。如果读取操作在跨序列数据源的边界之外失败，该指标会记录一次警告，并重新抛出原始异常。这并不能检测或证明索引的不匹配问题。
      *
-     * @param series        the bar series
-     * @param movingAverage the moving average
+     * @param series        K 线序列
+     * @param movingAverage 移动平均
      */
     public DistanceFromMAIndicator(BarSeries series, Indicator<Num> movingAverage) {
         this(validatedConfig(series, movingAverage));

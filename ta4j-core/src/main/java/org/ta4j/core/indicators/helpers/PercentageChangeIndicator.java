@@ -17,51 +17,37 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Calculates the percentage change between the current and the previous value
- * of an indicator.
+ * 计算指标当前值与之前值之间的百分比变化。
  *
  * <p>
- * This indicator uses <strong>rate of return</strong> representation
- * (additive). The formula calculates the percentage change as:
+ * 该指标采用<strong>收益率和</strong>表示法（加法形式）。公式计算百分比变化如下：
  *
  * <pre>
  * PercentageChange = ((currentValue - previousValue) / previousValue) * 100
  * </pre>
  *
  * <p>
- * This is equivalent to:
+ * 这相当于：
  *
  * <pre>
  * PercentageChange = (currentValue / previousValue - 1) * 100
  * </pre>
  *
  * <p>
- * <strong>Representation:</strong> Existing constructors return percentages,
- * independently of the global return representation policy. Constructors
- * accepting a {@link ReturnRepresentation} can instead return a decimal rate, a
- * multiplicative factor, or a logarithmic return. For a change from 100 to 110
- * these are respectively 0.1, 1.1, and ln(1.1), rather than 10. Non-finite
- * source values or arithmetic that cannot represent a return produce
- * {@code NaN}, including a multiplicative factor that underflows to zero. An
- * unrepresentable threshold comparison keeps the previous notification as the
- * baseline. Decimal logarithms use the configured precision, or the default
- * decimal precision when it is unlimited. With
- * {@link RoundingMode#UNNECESSARY}, only an exactly representable logarithm is
- * returned.
+ * <strong>表示：</strong> 现有构建者的收益百分比，与全球收益表示政策无关。 接受 {@link ReturnRepresentation}
+ * 构造方法的方法可以返回小数率、乘法因子或对数收益率。 从 100 变化到 110，分别对应的数值为 0.1、1.1 和 ln(1.1)，而不是 10。
+ * 无法表示收益率的非有限源值或算术运算会产生 {@code NaN}，包括一个乘法因子，其数值会趋近于零。 一个无法表示的阈值比较将之前的通知作为基线。
+ * 十进制对数使用配置的精度，或者当默认十进制精度不受限制时，则使用默认精度。 使用 {@link RoundingMode#UNNECESSARY}
+ * 时，仅返回可以精确表示的对数。
  *
  * <p>
- * <strong>Optional features:</strong>
+ * <strong>可选功能：</strong>
  * <ul>
- * <li><strong>Previous indicator:</strong> When {@link #previousIndicator} is
- * specified, the percentage change is calculated between the current value of
- * {@link #indicator} and the previous value of {@link #previousIndicator} (at
- * index - 1). This allows comparing different indicators, such as comparing the
- * current open price with the previous close price.</li>
- * <li><strong>Percentage threshold:</strong> When {@link #percentageThreshold}
- * is greater than zero, the indicator tracks the last time the threshold was
- * exceeded and calculates the change from that point instead of from the
- * previous bar. The threshold is always a percentage, regardless of the output
- * representation.</li>
+ * <li><strong>之前的指标：</strong> 当指定 {@link #previousIndicator} 时，计算
+ * {@link #indicator} 的当前值与 {@link #previousIndicator} 的之前值之间的百分比变化（在索引 - 1
+ * 处）。这允许比较不同的指标，例如将当前开盘价与之前的收盘价进行比较。</li>
+ * <li><strong>百分比阈值：</strong> 当 {@link #percentageThreshold}
+ * 大于零时，指标会记录上一次超过阈值的时刻，并计算出从那时起的变化，而不是从前一个时间段来计算。阈值始终以百分比形式表示，无论输出形式如何。</li>
  * </ul>
  *
  * @since 0.20
@@ -76,15 +62,15 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     private final Num percentageThreshold;
     private final ReturnRepresentation returnRepresentation;
     private final transient Object notificationLock = new Object();
-    // Runtime replay state is not a constructor parameter.
+    // 运行时的重放状态不是构造方法参数。
     private transient Num lastNotification;
     private transient long notificationVersion;
     private final transient NotificationReplay replay;
 
     /**
-     * Constructor to calculate percentage change from the previous value.
+     * 构造方法用于计算与之前数值的百分比变化。
      *
-     * @param indicator the indicator to calculate the percentage change for
+     * @param indicator 要计算百分比变化，需要使用的指标如下：
      * @since 0.20
      */
     public PercentageChangeIndicator(Indicator<Num> indicator) {
@@ -92,10 +78,10 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructs an indicator with the requested return representation.
+     * 构建具有所需收益率表示方式的指标。
      *
-     * @param indicator            the indicator to compare with its previous value
-     * @param returnRepresentation the non-null output representation
+     * @param indicator            将指标与其之前的值进行比较。
+     * @param returnRepresentation 非空输出表示
      * @since 0.29.1
      */
     public PercentageChangeIndicator(Indicator<Num> indicator, ReturnRepresentation returnRepresentation) {
@@ -103,18 +89,12 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor with percentage threshold.
+     * 具有百分比阈值的构造方法。
      * <p>
-     * When {@code percentageThreshold} is greater than zero, the indicator tracks
-     * the last time the threshold was exceeded and calculates the percentage change
-     * from that point.
+     * 当 {@code percentageThreshold} 大于零时，该指标会追踪上次超过该阈值的时刻，并计算从该时刻开始的百分比变化。
      *
-     * @param indicator           the indicator to calculate the percentage change
-     *                            for
-     * @param percentageThreshold the threshold percentage. If greater than zero,
-     *                            tracks changes from the last time this threshold
-     *                            was exceeded. If zero, calculates from the
-     *                            previous bar.
+     * @param indicator           要计算百分比变化，需要使用的指标如下：
+     * @param percentageThreshold 阈值百分比。如果大于零，则跟踪自上次超过该阈值以来的变化。如果为零，则从前一根 K 线开始计算。
      * @since 0.20
      */
     public PercentageChangeIndicator(Indicator<Num> indicator, Num percentageThreshold) {
@@ -122,14 +102,10 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor with percentage threshold (Number overload).
+     * 具有百分比阈值的构造方法（数字过载）。
      *
-     * @param indicator           the indicator to calculate the percentage change
-     *                            for
-     * @param percentageThreshold the threshold percentage. If greater than zero,
-     *                            tracks changes from the last time this threshold
-     *                            was exceeded. If zero, calculates from the
-     *                            previous bar.
+     * @param indicator           要计算百分比变化，需要使用的指标如下：
+     * @param percentageThreshold 阈值百分比。如果大于零，则跟踪自上次超过该阈值以来的变化。如果为零，则从前一根 K 线开始计算。
      * @since 0.20
      */
     public PercentageChangeIndicator(Indicator<Num> indicator, Number percentageThreshold) {
@@ -137,12 +113,11 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructs an indicator with a percentage threshold and output
-     * representation.
+     * 构建一个具有百分比阈值的指标，并生成相应的输出表示。
      *
-     * @param indicator            the indicator to calculate the change for
-     * @param percentageThreshold  the threshold in percentage points
-     * @param returnRepresentation the non-null output representation
+     * @param indicator            要计算变化的指标
+     * @param percentageThreshold  以百分点表示的阈值
+     * @param returnRepresentation 非空输出表示
      * @since 0.29.1
      */
     public PercentageChangeIndicator(Indicator<Num> indicator, Num percentageThreshold,
@@ -151,11 +126,11 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructs an indicator with a numeric percentage threshold.
+     * 构建一个具有数字百分比阈值的指标。
      *
-     * @param indicator            the indicator to calculate the change for
-     * @param percentageThreshold  the threshold in percentage points
-     * @param returnRepresentation the non-null output representation
+     * @param indicator            要计算变化的指标
+     * @param percentageThreshold  以百分点表示的阈值
+     * @param returnRepresentation 非空输出表示
      * @since 0.29.1
      */
     public PercentageChangeIndicator(Indicator<Num> indicator, Number percentageThreshold,
@@ -164,16 +139,13 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor with optional previous indicator.
+     * 带有可选前一期指标的构建器。
      * <p>
-     * Calculates the percentage change between the current value of
-     * {@code indicator} and the previous value of {@code previousIndicator} (at
-     * index - 1).
+     * 计算当前 {@code indicator} 的值与前一个 {@code previousIndicator} 的值（在索引-1 处）之间的百分比变化。
      *
-     * @param indicator         the indicator to calculate the percentage change for
-     * @param previousIndicator the indicator to use for the previous value (at
-     *                          index - 1). If {@code null}, uses the previous value
-     *                          of {@code indicator}.
+     * @param indicator         要计算百分比变化，需要使用的指标如下：
+     * @param previousIndicator 用于前一个数值的指标（索引-1 处）。如果 {@code null}，则使用
+     *                          {@code indicator} 的前一个数值。
      * @since 0.20
      */
     public PercentageChangeIndicator(Indicator<Num> indicator, Indicator<Num> previousIndicator) {
@@ -181,21 +153,14 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor with optional previous indicator and percentage threshold.
+     * 带有可选先前指标和百分比阈值的构造方法。
      * <p>
-     * When {@code percentageThreshold} is greater than zero, the indicator tracks
-     * the last time the threshold was exceeded and calculates the percentage change
-     * from that point.
+     * 当 {@code percentageThreshold} 大于零时，该指标会追踪上次超过该阈值的时刻，并计算从该时刻开始的百分比变化。
      *
-     * @param indicator           the indicator to calculate the percentage change
-     *                            for
-     * @param previousIndicator   the indicator to use for the previous value (at
-     *                            index - 1). If {@code null}, uses the previous
-     *                            value of {@code indicator}.
-     * @param percentageThreshold the threshold percentage. If greater than zero,
-     *                            tracks changes from the last time this threshold
-     *                            was exceeded. If zero, calculates from the
-     *                            previous bar.
+     * @param indicator           要计算百分比变化，需要使用的指标如下：
+     * @param previousIndicator   用于前一个数值的指标（索引-1 处）。如果 {@code null}，则使用
+     *                            {@code indicator} 的前一个数值。
+     * @param percentageThreshold 阈值百分比。如果大于零，则跟踪自上次超过该阈值以来的变化。如果为零，则从前一根 K 线开始计算。
      * @since 0.20
      */
     public PercentageChangeIndicator(Indicator<Num> indicator, Indicator<Num> previousIndicator,
@@ -204,18 +169,12 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor with optional previous indicator and percentage threshold (Number
-     * overload).
+     * 构造方法带有可选的之前指标和百分比阈值（数字重载）。
      *
-     * @param indicator           the indicator to calculate the percentage change
-     *                            for
-     * @param previousIndicator   the indicator to use for the previous value (at
-     *                            index - 1). If {@code null}, uses the previous
-     *                            value of {@code indicator}.
-     * @param percentageThreshold the threshold percentage. If greater than zero,
-     *                            tracks changes from the last time this threshold
-     *                            was exceeded. If zero, calculates from the
-     *                            previous bar.
+     * @param indicator           要计算百分比变化，需要使用的指标如下：
+     * @param previousIndicator   用于前一个数值的指标（索引-1 处）。如果 {@code null}，则使用
+     *                            {@code indicator} 的前一个数值。
+     * @param percentageThreshold 阈值百分比。如果大于零，则跟踪自上次超过该阈值以来的变化。如果为零，则从前一根 K 线开始计算。
      * @since 0.20
      */
     public PercentageChangeIndicator(Indicator<Num> indicator, Indicator<Num> previousIndicator,
@@ -224,14 +183,12 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructs an indicator with an optional previous source, percentage
-     * threshold, and output representation.
+     * 构建一个指标，该指标具有可选的先前来源、百分比阈值以及输出表示形式。
      *
-     * @param indicator            the indicator to calculate the change for
-     * @param previousIndicator    the previous-value source, or null to use the
-     *                             same indicator
-     * @param percentageThreshold  the threshold in percentage points
-     * @param returnRepresentation the non-null output representation
+     * @param indicator            要计算变化的指标
+     * @param previousIndicator    前一个值的来源，或者使用相同的指标时选择 null
+     * @param percentageThreshold  以百分点表示的阈值
+     * @param returnRepresentation 非空输出表示
      * @since 0.29.1
      */
     public PercentageChangeIndicator(Indicator<Num> indicator, Indicator<Num> previousIndicator,
@@ -245,14 +202,12 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructs an indicator with an optional previous source and numeric
-     * percentage threshold.
+     * 构建一个具有可选先前来源和数值百分比阈值的指标。
      *
-     * @param indicator            the indicator to calculate the change for
-     * @param previousIndicator    the previous-value source, or null to use the
-     *                             same indicator
-     * @param percentageThreshold  the threshold in percentage points
-     * @param returnRepresentation the non-null output representation
+     * @param indicator            要计算变化的指标
+     * @param previousIndicator    前一个值的来源，或者使用相同的指标时选择 null
+     * @param percentageThreshold  以百分点表示的阈值
+     * @param returnRepresentation 非空输出表示
      * @since 0.29.1
      */
     public PercentageChangeIndicator(Indicator<Num> indicator, Indicator<Num> previousIndicator,
@@ -262,11 +217,10 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the change between the current and previous values in the
-     * configured return representation.
+     * 计算当前值与之前值之间在配置的收益率表示方式中的变化。
      *
-     * @param index the index of the current bar
-     * @return the represented return, or NaN if the value is not defined
+     * @param index 当前 K 线索引
+     * @return 所表示的收益率，如果值未定义，则表示为 NaN
      */
     @Override
     protected Num calculate(int index) {
@@ -282,7 +236,7 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
             previousValue = sourceForPrevious.getValue(index - 1);
         }
 
-        // Return NaN during unstable period
+        // 在不稳定期间返回的 NaN
         if (index < getCountOfUnstableBars()) {
             return NaN;
         }
@@ -291,8 +245,7 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
             return NaN;
         }
 
-        // If threshold tracking is enabled, calculate all previous values to get
-        // the correct last notification value for this index
+        // 如果启用了阈值跟踪，请计算所有之前的值，以获得该索引的正确最后一个通知值。
         if (!percentageThreshold.isZero()) {
             for (int attempt = 0; attempt < MAX_REPLAY_ATTEMPTS; attempt++) {
                 Num notification;
@@ -314,13 +267,12 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
                     return calculateReturn(currentValue, notification, true);
                 }
             }
-            // Every replay lost to an overlapping one; a stale result must not be
-            // cached.
+            // 每次重放都应以不重叠的方式完成；不应缓存过时的结果。
             markResultTransient();
             return NaN;
         }
 
-        // Simple case: compare with previous bar
+        // 简单案例：与之前的 K 线进行比较。
 
         if (previousValue == null) {
             previousValue = sourceForPrevious.getValue(index - 1);
@@ -374,8 +326,7 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
         int reductionDigits = precision / 1000 + 1;
         MathContext working = new MathContext(Math.addExact(precision, 10 + reductionDigits), RoundingMode.HALF_EVEN);
 
-        // Bring the mantissa near one so the existing fixed-depth DecimalNum.log()
-        // converges even for ratios far outside the primitive double range.
+        // 将 mantissa 的值调整至接近 1，这样即使比值远超出原始双精度数的范围，现有的固定精度 DecimalNum.log() 仍然能够收敛。
         long exponent = (long) value.precision() - value.scale() - 1;
         BigDecimal mantissa = new BigDecimal(value.unscaledValue(), value.precision() - 1);
         if (mantissa.compareTo(BigDecimal.valueOf(5)) >= 0) {
@@ -397,9 +348,9 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
         }
         BigDecimal multiplier = BigDecimal.ONE;
         if (working.getPrecision() > 300) {
-            // At very high precision, reduce further so the fixed-depth continued
-            // fraction converges, then undo ln(sqrt(x)) = ln(x) / 2. The extra
-            // working digits preserve accuracy when subtracting one after roots.
+            // 在非常高的精度下，进一步降低，以便固定深度能够持续。
+            // 当分数收敛时，则取消 ln(sqrt(x)) = ln(x) / 2。额外的
+            // 在减去根数后，有效数字仍能保持准确性。
             BigDecimal maxDistance = BigDecimal.ONE.scaleByPowerOfTen(-reductionDigits);
             while (value.subtract(BigDecimal.ONE).abs().compareTo(maxDistance) > 0) {
                 value = value.sqrt(working);
@@ -409,8 +360,8 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
         return DecimalNum.valueOf(value, working).log().bigDecimalValue().multiply(multiplier, working);
     }
 
-    // Overlapping replays stage state locally and publish only if no other
-    // replay landed since their snapshot; a failed replay publishes nothing.
+    // 如果不存在其他重叠的回放，则本地存储并仅发布该状态。
+    // 自他们的快照以来，重放已失败；失败的重放没有任何效果。
     private boolean publishNotification(Num notification, long version) {
         synchronized (notificationLock) {
             if (notificationVersion != version) {
@@ -442,11 +393,10 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Converts a change fraction to a percentage change.
+     * 将变化比例转换为百分比变化。
      *
-     * @param changeFraction the fraction representing the change (e.g., 1.1 for 10%
-     *                       increase)
-     * @return the percentage change (e.g., 10.0 for 10% increase)
+     * @param changeFraction 表示变化的分数（例如，10%的增长对应的分数是 1.1）
+     * @return 百分比变化（例如，10.0 表示 10%的增长）
      */
     private Num fractionToPercentage(Num changeFraction) {
         final var hundred = getBarSeries().numFactory().hundred();
@@ -454,15 +404,14 @@ public class PercentageChangeIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the rate of return as a percentage.
+     * 以百分比形式计算收益率。
      *
-     * @param currentValue  the current indicator value
-     * @param previousValue the previous indicator value
-     * @return the rate of return as a percentage (e.g., 10.0 for a 10% gain)
+     * @param currentValue  当前指标值
+     * @param previousValue 之前指标值
+     * @return 以百分比表示的收益率（例如，10.0 表示 10%的收益）
      */
     protected Num calculateRateOfReturnPercentage(Num currentValue, Num previousValue) {
-        // Rate of return: ((current - previous) / previous) * 100
-        // Equivalent to: (current / previous - 1) * 100
+        // 收益率：((当前值 - 之前的值) / 之前的值) * 100 相当于：(当前值 / 之前的值 - 1) * 100
         Num change = currentValue.minus(previousValue);
         Num changeFraction = change.dividedBy(previousValue);
         return changeFraction.multipliedBy(getBarSeries().numFactory().hundred());

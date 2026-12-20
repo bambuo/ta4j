@@ -67,7 +67,7 @@ public class StandardErrorCriterionTest extends AbstractCriterionTest {
                 .build();
         TradingRecord record = boundedRecord(series, 2, 8);
 
-        // Profits [20, 5] have standard deviation 7.5 and sample count 2.
+        // 利润[20, 5]的标准差为 7.5，样本数量为 2。
         assertNumEquals(7.5 / Math.sqrt(2), getCriterion(new NetProfitLossCriterion()).calculate(series, record));
     }
 
@@ -78,7 +78,7 @@ public class StandardErrorCriterionTest extends AbstractCriterionTest {
                 .build();
         TradingRecord record = boundedRecord(series, 8, 8);
 
-        // The source retains four closed positions, but none belongs to [8, 8].
+        // 源代码中保留了四个已平仓头寸，但没有任何一个属于[8, 8]。
         assertFalse(record.getPositions().isEmpty());
         assertNumEquals(0, getCriterion(new NetProfitLossCriterion()).calculate(series, record));
     }

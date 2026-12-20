@@ -64,7 +64,7 @@ public class LowestValueIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
     @Test
     public void outOfOrderEvaluation() {
         LowestValueIndicator lowestValue = new LowestValueIndicator(new ClosePriceIndicator(data), 5);
-        // Evaluating out-of-order directly at index 10
+        // 在指数 10 处直接评估出局。
         assertNumEquals("2.0", lowestValue.getValue(10));
         assertNumEquals("3.0", lowestValue.getValue(6));
     }
@@ -76,15 +76,15 @@ public class LowestValueIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
 
         assertNumEquals("10.0", lowestValue.getValue(0));
         assertNumEquals("8.0", lowestValue.getValue(1));
-        // index 2: [10, 8, 12] -> min = 8 (dropped element index 0 was 10 > prevMin 8)
+        // 索引 2: [10, 8, 12] -> 最小值 = 8（移除的元素索引 0 的值为 10，大于 prevMin 8）
         assertNumEquals("8.0", lowestValue.getValue(2));
-        // index 3: [8, 12, 14] -> min = 8 (dropped element index 0 was 10, remaining
-        // window contains 8)
+        // 索引 3：[8, 12, 14] -> 最小值 = 8（已移除元素的索引 0 对应值应为 10，剩余）
+        // 窗口包含 8)
         assertNumEquals("8.0", lowestValue.getValue(3));
-        // index 4: [12, 14, 15] -> min = 12 (dropped element index 1 was 8 == prevMin
-        // 8, recalculates)
+        // 索引 4：[12, 14, 15] -> 最小值 = 12（已移除元素的索引 1 对应位置的实际值为 8，即 prevMin）
+        // 8，重新计算）
         assertNumEquals("12.0", lowestValue.getValue(4));
-        // index 5: [14, 15, 5] -> min = 5 (current 5 < prevMin 12)
+        // 索引 5: [14, 15, 5] -> 最小值 = 5（当前值 5 小于 prevMin 12）
         assertNumEquals("5.0", lowestValue.getValue(5));
     }
 
@@ -118,7 +118,7 @@ public class LowestValueIndicatorTest extends AbstractIndicatorTest<Indicator<Nu
         series.setMaximumBarCount(4);
 
         LowestValueIndicator lowestValue = new LowestValueIndicator(new ClosePriceIndicator(series), 3);
-        // End index 5, window [3..5] values [8, 12, 15], lowest is 8.0
+        // 索引 5 的窗口为[3..5]，数值为[8, 12, 15]，最低值为 8.0
         assertNumEquals("8.0", lowestValue.getValue(series.getEndIndex()));
     }
 

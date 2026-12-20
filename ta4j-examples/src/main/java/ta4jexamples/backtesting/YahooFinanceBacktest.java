@@ -45,31 +45,28 @@ import ta4jexamples.charting.workflow.ChartWorkflow;
 import ta4jexamples.datasources.YahooFinanceHttpBarSeriesDataSource;
 
 /**
- * Yahoo Finance Data Source Backtest - Advanced Multi-Indicator Strategy
+ * 雅虎金融数据源回测 - 高级多指标策略
  * <p>
- * This example demonstrates advanced ta4j features beyond the Quickstart:
+ * 这个例子展示了超越快速入门的高级 ta4j 功能。
  * <ul>
- * <li>Loading historical OHLCV data from Yahoo Finance API</li>
- * <li>Bollinger Bands for mean reversion signals</li>
- * <li>ATR-based dynamic stop-loss (adapts to market volatility)</li>
- * <li>RSI for momentum confirmation</li>
- * <li>Volume analysis with On-Balance Volume (OBV)</li>
- * <li>Trend confirmation with Vortex and Ultimate Oscillator</li>
- * <li>Indicator composition using BinaryOperationIndicator</li>
- * <li>Advanced performance metrics (Expectancy, SQN, Maximum Drawdown)</li>
- * <li>Multi-subchart visualization</li>
+ * <li>从雅虎财经 API 加载历史 OHLCV 数据</li>
+ * <li>用于均值回归信号的 Bollinger Bands</li>
+ * <li>基于 ATR 的动态止损功能（适应市场波动率）</li>
+ * <li>用于确认趋势的 RSI 指标</li>
+ * <li>- 采用平衡成交量（OBV）的成交量分析</li>
+ * <li>使用 Vortex 和 Ultimate Oscillator 确认趋势</li>
+ * <li>使用 BinaryOperationIndicator 的指标构成</li>
+ * <li>高级绩效指标（期望值、SQN、最大回撤）</li>
+ * <li>多子图可视化</li>
  * </ul>
  * <p>
- * <strong>Strategy Concept:</strong> A mean reversion strategy that buys when
- * price touches the lower Bollinger Band (oversold) with RSI confirmation and
- * volume support, using ATR-based stops that adapt to market volatility.
+ * <strong>策略概念：</strong> 一种均值回归策略，当价格触及下布林带（超卖）时买入，同时需要得到 RSI
+ * 的确认和成交量的支持。该策略使用基于 ATR 的止损点，这些止损点会根据市场波动率进行调整。
  * <p>
- * <strong>Data Source:</strong> This example uses Yahoo Finance's public API to
- * fetch real market data. No API key is required, but be aware of rate limits
- * (~2000 requests/hour per IP).
+ * <strong>数据来源：</strong> 本示例使用 Yahoo Finance 的公共 API 来获取真实市场数据。无需 API
+ * 密钥，但请注意速率限制（每个 IP 地址每小时约 2000 次请求）。
  * <p>
- * Run this example to see an advanced trading strategy backtested on real
- * market data with comprehensive analysis!
+ * 运行此示例，以查看在真实市场数据上经过回测的先进交易策略，并获取全面的分析结果！
  */
 public class YahooFinanceBacktest {
 
@@ -81,24 +78,23 @@ public class YahooFinanceBacktest {
         System.out.println("╚══════════════════════════════════════════════════════════════╝");
         System.out.println();
 
-        // Step 1: Load historical price data from Yahoo Finance
+        // 步骤 1：从雅虎财经加载历史价格数据
         System.out.println("[1/7] Loading historical price data from Yahoo Finance...");
         System.out.println("   Fetching 2 years of daily data for Apple Inc. (AAPL)...");
         System.out.println("   (More data = better indicator calculations)");
 
-        // Load 2 years of data for better indicator stability
+        // 加载两年的数据，以提高指标的稳定性
         YahooFinanceHttpBarSeriesDataSource dataSource = new YahooFinanceHttpBarSeriesDataSource(true);
         BarSeries series = dataSource.loadSeriesInstance("AAPL",
                 YahooFinanceHttpBarSeriesDataSource.YahooFinanceInterval.DAY_1, 730);
-        // Alternative methods you can try:
-        // BarSeries series = dataSource.loadSeriesInstance("AAPL",
-        // YahooFinanceInterval.DAY_1, 500); // 500 bars
-        // BarSeries series = dataSource.loadSeriesInstance("MSFT",
-        // YahooFinanceInterval.HOUR_1, 1000); // Hourly data
-        // BarSeries series = dataSource.loadSeriesInstance("BTC-USD",
-        // YahooFinanceInterval.DAY_1,
-        // Instant.parse("2023-01-01T00:00:00Z"),
-        // Instant.parse("2023-12-31T23:59:59Z")); // Date range
+        // 您可以尝试的替代方法：
+        // BarSeries 系列 = dataSource.loadSeriesInstance("AAPL",
+        // YahooFinanceInterval.DAY_1, 500); // 500 根 K 线
+        // BarSeries 系列 = dataSource.loadSeriesInstance("微软",
+        // YahooFinanceInterval.HOUR_1, 1000); // 每小时数据
+        // BarSeries 系列 = dataSource.loadSeriesInstance("BTC-USD",
+        // YahooFinanceInterval.DAY_1, Instant.parse("2023-01-01T00:00:00Z"),
+        // Instant.parse("2023-12-31T23:59:59Z")); // 日期范围
 
         if (series == null || series.getBarCount() == 0) {
             System.err.println("   [ERROR] Failed to load data from Yahoo Finance");
@@ -112,12 +108,11 @@ public class YahooFinanceBacktest {
                 series.getLastBar().getEndTime());
         System.out.println();
 
-        // Step 2: Create base indicators
+        // 步骤 2：创建基础指标
         System.out.println("[2/7] Creating technical indicators...");
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
 
-        // Bollinger Bands: Mean reversion indicator
-        // Uses 20-period SMA with 2 standard deviations
+        // 布林带：均值回归指标使用 20 期的简单移动平均线，并加上 2 个标准差
         int bbPeriod = 20;
         double bbMultiplier = 2.0;
         SMAIndicator bbSma = new SMAIndicator(closePrice, bbPeriod);
@@ -128,22 +123,21 @@ public class YahooFinanceBacktest {
         BollingerBandsLowerIndicator bbLower = new BollingerBandsLowerIndicator(bbMiddle, bbStdDev,
                 series.numFactory().numOf(bbMultiplier));
 
-        // RSI: Momentum oscillator (14-period)
+        // RSI：动量振荡器（14 周期）
         RSIIndicator rsi = new RSIIndicator(closePrice, 14);
 
-        // On-Balance Volume: Volume-based trend indicator
+        // 平衡成交量：基于成交量的趋势指标
         OnBalanceVolumeIndicator obv = new OnBalanceVolumeIndicator(series);
 
-        // Trend confirmation indicators
+        // 趋势确认指标
         VortexIndicator vortex = new VortexIndicator(series, 14);
         UltimateOscillatorIndicator ultimateOscillator = new UltimateOscillatorIndicator(series);
 
-        // Note: ATR is used in the AverageTrueRangeStopLossRule below
-        // Advanced: You can also create custom indicators using
-        // BinaryOperationIndicator
-        // Example: Calculate distance from price to middle band as a percentage
+        // 注意：以下 AverageTrueRangeStopLossRule 中使用了 ATR 指标
+        // 高级操作：您还可以使用此功能创建自定义指标
+        // BinaryOperationIndicator 示例：计算价格与中间区间的距离占百分比
         // BinaryOperationIndicator priceToMiddleRatio =
-        // BinaryOperationIndicator.quotient(
+        // BinaryOperationIndicator.商
         // BinaryOperationIndicator.difference(closePrice, bbMiddle), bbMiddle);
 
         System.out.println("   [OK] Created Bollinger Bands (20-period, 2 std dev)");
@@ -155,39 +149,34 @@ public class YahooFinanceBacktest {
         System.out.println("   [OK] Created custom price-to-middle-band ratio indicator");
         System.out.println();
 
-        // Step 3: Build advanced trading rules
+        // 步骤 3：构建高级交易规则
         System.out.println("[3/7] Building advanced trading strategy rules...");
         System.out.println("   Strategy: Mean reversion with multiple confirmations");
 
-        // Entry rule: Buy when price is at or below lower Bollinger Band (oversold)
-        // AND RSI is below 45 (oversold confirmation - less strict than 40)
-        // Price touching lower BB OR crossing below it
+        // 开仓规则：当价格达到或低于较低的布林带（超卖）且 RSI 低于 45 时（超卖确认——标准低于 40）买入。价格触及较低的布林带或低于该值时也可开仓。
         Rule priceAtLowerBB = new UnderIndicatorRule(closePrice, bbLower)
                 .or(new CrossedDownIndicatorRule(closePrice, bbLower));
         Rule rsiOversold = new UnderIndicatorRule(rsi, series.numFactory().numOf(45));
-        // Optional: OBV rising provides additional confirmation (but not required)
-        // This makes the strategy more tradeable while still using volume analysis
+        // 可选：OBV 上升提供额外的确认信息（但不是必需的）
+        // 这使得该策略在仍然采用成交量分析的同时，更具交易性。
         Rule obvRising = new OverIndicatorRule(obv, new PreviousValueIndicator(obv, 1));
         Rule vortexBullish = new OverIndicatorRule(vortex, series.numFactory().zero());
         Rule ultimateBullish = new OverIndicatorRule(ultimateOscillator, series.numFactory().numOf(50));
 
-        // Entry: Price at lower BB + RSI oversold + (OBV rising OR price below middle
-        // band) + trend confirmation from Vortex and Ultimate Oscillator
-        // This allows entries when either volume confirms OR price is clearly oversold
+        // 进入：价格低于较低的 BB 水平 + RSI 指标显示超卖 + （OBV 指标显示上涨，或者价格低于中间水平）
+        // 波段) + Vortex 和终极振荡器提供的趋势确认。当成交量确认或价格明显超卖时，可以进入交易。
         Rule priceBelowMiddle = new UnderIndicatorRule(closePrice, bbMiddle);
         Rule buyingRule = priceAtLowerBB.and(rsiOversold)
                 .and(obvRising.or(priceBelowMiddle))
                 .and(vortexBullish)
                 .and(ultimateBullish);
 
-        // Exit rule: Sell when price reaches upper Bollinger Band (overbought)
-        // OR RSI crosses above 65 (overbought - less strict than 70 for more exits)
-        // OR ATR-based stop loss triggers (dynamic, adapts to volatility)
-        // OR Vortex turns bearish
+        // 平仓规则：当价格达到布林带的上限（超买）或 RSI 超过 65 时卖出（超买——较宽松的平仓策略下，标准低于 70）或基于 ATR
+        // 的止损点触发时卖出（动态调整，以适应波动率变化）或 Vortex 指标转为看跌时卖出
         Rule exitCondition1 = new CrossedUpIndicatorRule(closePrice, bbUpper)
                 .or(new OverIndicatorRule(closePrice, bbUpper));
         Rule exitCondition2 = new OverIndicatorRule(rsi, series.numFactory().numOf(65));
-        // ATR-based stop: 2.5x ATR below entry price (allows for some volatility)
+        // 基于 ATR 的止损：开仓价格以下 2.5 倍 ATR（允许一定的波动率）
         Rule exitCondition3 = new AverageTrueRangeStopLossRule(series, 14, 2.5);
         Rule exitCondition4 = new UnderIndicatorRule(vortex, series.numFactory().zero());
 
@@ -200,28 +189,28 @@ public class YahooFinanceBacktest {
         System.out.println("   [OK] Exit: Price at/above upper BB OR RSI > 65 OR ATR stop (2.5x ATR) OR Vortex < 0");
         System.out.println();
 
-        // Step 4: Run backtest
+        // 步骤 4：进行回测
         System.out.println("[4/7] Running backtest on historical data...");
         BarSeriesManager seriesManager = new BarSeriesManager(series);
         TradingRecord tradingRecord = seriesManager.run(strategy);
         System.out.printf("   [OK] Backtest complete: %d positions executed%n", tradingRecord.getPositionCount());
         System.out.println();
 
-        // Step 5: Advanced performance analysis
+        // 步骤 5：高级性能分析
         System.out.println("[5/7] Advanced Performance Analysis");
         System.out.println("   ──────────────────────────────────────────");
 
-        // Basic metrics
+        // 基本指标)
         AnalysisCriterion netReturn = new NetReturnCriterion();
         AnalysisCriterion winningPositionsRatio = new PositionsRatioCriterion(PositionFilter.PROFIT);
         Num netReturnValue = netReturn.calculate(series, tradingRecord);
         Num winRate = winningPositionsRatio.calculate(series, tradingRecord);
 
-        // Advanced risk-adjusted metrics
+        // 高级风险调整指标
         AnalysisCriterion romad = new ReturnOverMaxDrawdownCriterion();
         AnalysisCriterion maxDrawdown = new MaximumDrawdownCriterion();
         AnalysisCriterion expectancy = new ExpectancyCriterion();
-        AnalysisCriterion sqn = new SqnCriterion(); // System Quality Number (higher = better)
+        AnalysisCriterion sqn = new SqnCriterion(); // 系统质量等级（数值越高表示越好）
         AnalysisCriterion versusEnterAndHoldCriterion = new VersusEnterAndHoldCriterion(new NetReturnCriterion());
 
         Num romadValue = romad.calculate(series, tradingRecord);
@@ -230,7 +219,7 @@ public class YahooFinanceBacktest {
         Num sqnValue = sqn.calculate(series, tradingRecord);
         Num vsBuyHold = versusEnterAndHoldCriterion.calculate(series, tradingRecord);
 
-        // Display comprehensive results
+        // 显示全面的结果
         System.out.println("   Basic Metrics:");
         System.out.printf("      Total Positions:     %d%n", tradingRecord.getPositionCount());
         System.out.printf("      Net Return:          %.2f%%%n",
@@ -250,7 +239,7 @@ public class YahooFinanceBacktest {
                 vsBuyHold.multipliedBy(series.numFactory().numOf(100)).doubleValue());
         System.out.println();
 
-        // Step 6: Visualize the strategy with multiple subcharts
+        // 步骤 6：使用多个子图表可视化策略
         System.out.println("[6/7] Generating comprehensive strategy visualization...");
         boolean isHeadless = GraphicsEnvironment.isHeadless();
 
@@ -262,16 +251,16 @@ public class YahooFinanceBacktest {
                 ChartWorkflow chartWorkflow = new ChartWorkflow();
                 JFreeChart chart = chartWorkflow.builder()
                         .withTitle("Bollinger Bands Mean Reversion Strategy - Yahoo Finance Data (AAPL)")
-                        .withSeries(series) // Price bars (candlesticks)
-                        .withTradingRecordOverlay(tradingRecord) // Trading positions marked on price chart
-                        .withIndicatorOverlay(bbMiddle) // Middle band overlay
-                        .withIndicatorOverlay(bbUpper) // Upper band overlay
-                        .withIndicatorOverlay(bbLower) // Lower band overlay
-                        .withSubChart(rsi) // RSI in first subchart
-                        .withSubChart(obv) // OBV in second subchart
-                        .withSubChart(vortex) // Vortex oscillator in third subchart
-                        .withSubChart(ultimateOscillator) // Ultimate Oscillator in fourth subchart
-                        .withSubChart(new NetProfitLossCriterion(), tradingRecord) // Net profit/loss in fifth subchart
+                        .withSeries(series) // 价格条块（K 线图）
+                        .withTradingRecordOverlay(tradingRecord) // 在价格图表上标记交易头寸
+                        .withIndicatorOverlay(bbMiddle) // 中间带覆盖层
+                        .withIndicatorOverlay(bbUpper) // 上带叠加
+                        .withIndicatorOverlay(bbLower) // 下带叠加
+                        .withSubChart(rsi) // 第一子图中的 RSI
+                        .withSubChart(obv) // 第二个子图表中的 OBV
+                        .withSubChart(vortex) // 第三个子图表中的涡旋振荡器
+                        .withSubChart(ultimateOscillator) // 第四个子图表中的终极振荡器
+                        .withSubChart(new NetProfitLossCriterion(), tradingRecord) // 第五子图中的净利润/亏损
                         .toChart();
 
                 chartWorkflow.displayChart(chart, "ta4j Yahoo Finance Backtest - Advanced Mean Reversion Strategy");
@@ -284,7 +273,7 @@ public class YahooFinanceBacktest {
         }
         System.out.println();
 
-        // Step 7: Explain advanced concepts
+        // 步骤 7：解释高级概念
         System.out.println("[7/7] Advanced Concepts Demonstrated");
         System.out.println("   ──────────────────────────────────────────");
         System.out.println("   ✓ Bollinger Bands: Mean reversion indicator");
@@ -307,7 +296,7 @@ public class YahooFinanceBacktest {
         System.out.println("     - Maximum Drawdown: Largest peak-to-trough decline");
         System.out.println();
 
-        // Summary
+        // 摘要
         System.out.println("╔══════════════════════════════════════════════════════════════╗");
         System.out.println("║                         Summary                              ║");
         System.out.println("╚══════════════════════════════════════════════════════════════╝");

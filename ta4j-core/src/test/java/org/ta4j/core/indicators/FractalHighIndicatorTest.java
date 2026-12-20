@@ -31,7 +31,7 @@ public class FractalHighIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
 
     @Test
     public void shouldDelayConfirmationUntilFollowingBarsClose() {
-        // Confirmed pivots: 2 at index 4, and 5 at index 7 (preceding=2, following=2).
+        // 已确认的转折点：索引 4 处为 2 个，索引 7 处为 5 个（前接=2，后接=2）。
         series = createSeriesFromHighs(10, 12, 15, 13, 11, 16, 14, 12, 11);
         final var indicator = new FractalHighIndicator(new HighPriceIndicator(series), 2, 2);
 
@@ -48,7 +48,7 @@ public class FractalHighIndicatorTest extends AbstractIndicatorTest<Indicator<Bo
 
     @Test
     public void shouldSupportOverlappingSignalWindows() {
-        // With preceding=1/following=1, confirmations happen on 2, 4, 6.
+        // 当 preceding=1/following=1 时，确认事件发生在 2、4、6 点。
         series = createSeriesFromHighs(9, 14, 10, 13, 9, 15, 11);
         final var indicator = new FractalHighIndicator(new HighPriceIndicator(series), 1, 1);
 

@@ -39,13 +39,12 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 /**
- * Read-only view of one {@code elliott-research-run/1} directory.
+ * 一个 {@code elliott-research-run/1} 目录的只读视图。
  *
  * <p>
- * Every path is resolved against the run directory, so a moved bundle keeps
- * working. The adapter reads {@code run.json}, {@code comparisons.csv}, the
- * retained price-bar sidecar and the real trace; it never recomputes an Elliott
- * count and never fetches data.
+ * 每条路径都会与运行目录进行解析，因此已移动的包仍然可以正常工作。适配器会读取
+ * {@code run.json}、{@code comparisons.csv}、保留的价格-K
+ * 线子程序以及实际轨迹；它不会重新计算艾略特计数，也不会重新获取数据。
  */
 final class ReplayArtifact {
 
@@ -70,8 +69,7 @@ final class ReplayArtifact {
     private static final String REGENERATE = "Regenerate the run with ElliottResearch (see the Elliott research section of ta4j-core/README.md), e.g. `run smoke --out <dir> --overwrite` or the original recipe with --trace real.";
 
     /**
-     * One row of {@code comparisons.csv}, carrying the identity and metric
-     * contributions the replay validates against the captured real scope.
+     * {@code comparisons.csv} 行，包含身份和度量贡献，该重放功能会针对捕获的实际场景进行验证。
      */
     record ComparisonRow(String key, String dataset, String asset, String section, String mode, String grammar,
             List<String> activeRules, String detector, String partition, String metric, int nullBlockLength,
@@ -82,12 +80,12 @@ final class ReplayArtifact {
         }
     }
 
-    /** One dataset entry of {@code run.json}. */
+    /** {@code run.json} 数据集条目。 */
     record Dataset(String id, String asset, String coverageStatus, String coverageMessage, List<String> traces,
             String barsPath, String barsSha256, int barsRows, String sourceSha256, Map<String, String> traceSha256) {
     }
 
-    /** One retained source bar. */
+    /** 一个保留的源 K 线。 */
     record PriceBar(int index, Instant begin, Instant end, String open, String high, String low, String close,
             String volume) {
     }
@@ -105,10 +103,10 @@ final class ReplayArtifact {
     }
 
     /**
-     * Opens and validates a run directory.
+     * 打开并验证一个运行目录。
      *
-     * @param directory the run directory
-     * @return the artifact view
+     * @param directory 运行目录
+     * @return 产物视图
      */
     static ReplayArtifact open(final Path directory) {
         Objects.requireNonNull(directory, "directory");
@@ -206,10 +204,10 @@ final class ReplayArtifact {
     }
 
     /**
-     * Resolves a comparison key exactly.
+     * 精确解析比较键
      *
-     * @param key the {@code comparisons.csv} key
-     * @return the row
+     * @param key {@code comparisons.csv} 键
+     * @return 这一行
      */
     ComparisonRow comparison(final String key) {
         return comparisons.stream()
@@ -238,13 +236,11 @@ final class ReplayArtifact {
     }
 
     /**
-     * Suggests a comparison row of the all-rules ablation for the same detector and
-     * partition, so a topology-only observation can point at recorded rule
-     * evidence. The frozen {@code frozen-cf525} recipe names that ablation
-     * {@code classical-all}.
+     * 建议对同一检测器和分区进行所有规则的比较行，因此仅通过拓扑结构的观察可以指向已记录的规则证据。冻结的 {@code frozen-cf525}
+     * 配方名称即为该比较行中的 {@code classical-all}。
      *
-     * @param row the row being replayed
-     * @return a key whose trace carries rule evidence, if the run has one
+     * @param row 正在重放的行
+     * @return 一个具有记录证据的密钥，如果该记录具有规则证据
      */
     Optional<ComparisonRow> ruleEvidenceRow(final ComparisonRow row) {
         return comparisons.stream()
@@ -265,11 +261,11 @@ final class ReplayArtifact {
     }
 
     /**
-     * Selects and validates the trace that carries the requested mode.
+     * 选择并验证携带所需模式的轨迹。
      *
-     * @param dataset the dataset
-     * @param mode    {@link #TRACE_MODE_REAL} or {@link #TRACE_MODE_NULL_MEMBER}
-     * @return the trace path relative to the run directory
+     * @param dataset 数据集
+     * @param mode    {@link #TRACE_MODE_REAL} 或 {@link #TRACE_MODE_NULL_MEMBER}
+     * @return 相对于运行目录的跟踪路径
      */
     String selectTrace(final Dataset dataset, final String mode) {
         if (dataset.traces().isEmpty()) {
@@ -303,11 +299,9 @@ final class ReplayArtifact {
     }
 
     /**
-     * Mirrors the research inspector's expected trace header: dataset, revision,
-     * configuration fingerprint, source digest and null coordinates must all match
-     * the run, so a trace copied from another run with an equal recipe is refused.
+     * 镜像了研究检查员预期的跟踪头信息：数据集、修订版本、配置指纹、源摘要以及空坐标都必须与当前运行匹配，因此从其他运行中复制并带有相同配方的信息的跟踪将被拒绝。
      *
-     * @return the first mismatching header field, or null
+     * @return 第一个不匹配的头部字段，或空值
      */
     private String headerMismatch(final JsonObject header, final Dataset dataset, final String mode) {
         if (!dataset.id().equals(text(header, "dataset"))) {
@@ -336,8 +330,7 @@ final class ReplayArtifact {
     }
 
     /**
-     * @return the block or member run.json selected for its null trace, or -1 if
-     *         none
+     * @return 选中的块或成员 run.json，因为其跟踪值为空，或者如果没有任何跟踪值，则输出-1。
      */
     private int runTraceCoordinate(final String name) {
         final JsonObject trace = objectOrNull(run, "trace");
@@ -380,11 +373,10 @@ final class ReplayArtifact {
     }
 
     /**
-     * Loads the retained source bars of a dataset once and verifies them against
-     * the recorded checksum.
+     * 加载数据集中的保留源 K 线，并针对记录的校验和进行验证。
      *
-     * @param dataset the dataset
-     * @return all retained bars in source order
+     * @param dataset 数据集
+     * @return 源顺序中保留的所有 K 线
      */
     List<PriceBar> bars(final Dataset dataset) {
         final List<PriceBar> cached = barsByDataset.get(dataset.id());
@@ -448,15 +440,14 @@ final class ReplayArtifact {
     }
 
     /**
-     * Builds a bar series that contains exactly the bars {@code from..to}
-     * (inclusive); callers choose {@code to} as the replay cursor so the series can
-     * never contain a later bar.
+     * 构建一个包含恰好为 {@code from..to} 根 K 线序列；调用者选择 {@code to} 作为重放光标，因此该序列永远不会包含更晚的 K
+     * 线。
      *
-     * @param bars the dataset bars
-     * @param name the series name
-     * @param from first source index
-     * @param to   last source index
-     * @return a series whose index {@code i} is source index {@code from + i}
+     * @param bars 数据集中的 K 线
+     * @param name 系列名称
+     * @param from 第一个源索引
+     * @param to   最后一个源索引
+     * @return 索引为 {@code i} 的系列，源索引为 {@code from + i}
      */
     static BarSeries series(final List<PriceBar> bars, final String name, final int from, final int to) {
         final BarSeries series = new BaseBarSeriesBuilder().withName(name)
@@ -768,7 +759,7 @@ final class ReplayArtifact {
     }
 
     /**
-     * Block length is empty for rows that have no bootstrap null; those carry 0.
+     * 如果行中没有“bootstrap null”，则行长度为空；如果有，则长度为 0。
      */
     private static int nullBlockLength(final Path csv, final int line, final String value) {
         return value.isEmpty() ? 0 : integerCell(csv, line, "nullBlockLength", value);
@@ -893,7 +884,7 @@ final class ReplayArtifact {
                 csv + " row " + line + " has inconsistent null reference: " + detail + ". " + REGENERATE);
     }
 
-    /** Parses RFC 4180 CSV (quoted fields, doubled quotes, embedded newlines). */
+    /** 解析 RFC 4180 CSV 格式（引用字段用双引号表示，嵌入式换行符除外）。 */
     static List<List<String>> parseCsv(final String text) {
         final List<List<String>> rows = new ArrayList<>();
         List<String> row = new ArrayList<>();

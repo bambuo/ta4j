@@ -38,13 +38,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Tests for the {@link CorrentropyKalmanFilterIndicator} and its shared
- * {@link CorrentropyKalmanWeightIndicator} view. Expected values are reference
- * oracles produced by the covariance-whitened bounded fixed-point MCKF
- * algorithm of Chen et al. (2017) and agree across {@code DoubleNumFactory} and
- * {@code DecimalNumFactory} to the printed precision. The reference values and
- * the fixture inputs live in the frozen
- * {@code cf-558-mckf-reference-vectors.json} reference vectors.
+ * 测试 {@link CorrentropyKalmanFilterIndicator} 及其共享的
+ * {@link CorrentropyKalmanWeightIndicator} 视图。 预期值是由 Chen 等人于 2017
+ * 年提出的协方差白化有界定点 MCKF 算法生成的参考数值，这些数值在 {@code DoubleNumFactory} 和
+ * {@code DecimalNumFactory} 之间具有相同的打印精度。 参考值和固定参数存储在冻结的
+ * {@code cf-558-mckf-reference-vectors.json} 参考向量中。
  */
 public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
@@ -171,8 +169,7 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
         BarSeries series = seriesOf(10, 10.2, -50, 10.4);
         CorrentropyKalmanFilterIndicator filter = filter(new ClosePriceIndicator(series), 1e-3, 0.2, 2);
 
-        // Gaussian kernel symmetry: a negative impulse of the same magnitude
-        // produces the same estimates and zero weight as the positive one.
+        // 高斯核对称性：相同幅度的负脉冲会产生与正脉冲相同的估计结果，并且其权重为零。
         assertValues(new double[] { 10.0, 10.091153928197, 10.091153928197, 10.188312327114 }, filter, 1e-9);
         CorrentropyKalmanWeightIndicator weight = filter.measurementWeight();
         assertValues(new double[] { 1.0, 0.992622679915, 0.0, 0.972381273952 }, weight, 1e-9);
@@ -223,17 +220,14 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
 
         assertValues(new double[] { 10.0, 10.045599571087, 10.146897779664, 10.146897779664, 10.146897779664,
                 10.162917154826 }, filter, 1e-9);
-        // Growing impulses are progressively rejected: the weight saturates to
-        // zero and the estimate is pinned at the last trusted level until the
-        // source returns to values consistent with the predicted state.
+        // 不断增长的冲动会逐渐被拒绝：其权重会降至零，估计值会固定在最后一个可信级别，直到源值恢复到与预测状态一致的水平。
         assertValues(new double[] { 1.0, 0.998152080344, 0.116922682100, 0.0, 0.0, 0.999140908352 }, weight, 1e-9);
         assertValues(new double[] { 0.0, 0.054400, 1.853102, 9.853102, 39.853102, 0.037083 }, filter.residual(), 1e-5);
     }
 
     @Test
     public void smoothSignalMatchesOracleReference() {
-        // Reference semantics, not a quality claim: the filtered trajectory (with
-        // its small lag at the sine peak) is pinned to the frozen oracle vectors.
+        // 参考语义，而非质量声明：经过过滤的轨迹（在正弦波峰处具有较小的延迟）被固定到冻结的预言向量上。
         double[] data = new double[21];
         for (int i = 0; i < 21; i++) {
             data[i] = 10 + 0.1 * Math.sin(2 * Math.PI * i / 20);
@@ -253,9 +247,8 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
         BarSeries series = seriesOf(10, 10.2, 10.1, 10.3);
         CorrentropyKalmanFilterIndicator filter = filter(new ClosePriceIndicator(series), 1e-3, 1e-2, 1e6);
 
-        // A huge kernel bandwidth makes the correntropy weight one and the MCKF
-        // update collapse to the ordinary Kalman update. The reference values
-        // agree with the KalmanFilterIndicator state recursion to ~1e-10 here.
+        // 巨大的内核带宽使得相关度权重为 1，而 MCKF 更新则等同于普通的卡尔曼更新。这里的参考值与 KalmanFilterIndicator
+        // 状态递归结果相差约 1e-10。
         assertValues(new double[] { 10.0, 10.104311201552, 10.102658681866, 10.166958671113 }, filter, 1e-9);
         assertValues(new double[] { 1.0, 1.0, 1.0, 1.0 }, filter.measurementWeight(), 1e-9);
 
@@ -429,17 +422,14 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
         Indicator<Num> r = constant(series, 1e-2);
         NumFactory foreignFactory = DecimalNumFactory.getInstance();
 
-        // A bandwidth whose square is not representable in the series NumFactory is
-        // still accepted: only the converted bandwidth itself must stay finite and
-        // positive. The tiny kernel rejects every subsequent innovation (the
-        // estimate pins at the first value with zero weight).
+        // 即使某个带宽的平方无法用 NumFactory
+        // 系列表示，仍然可以接受该带宽：只需将转换后的带宽本身保持有限且为正即可。微小的核会拒绝每一个后续的新创新（估计值以零权重对待第一个值）。
         CorrentropyKalmanFilterIndicator pinned = new CorrentropyKalmanFilterIndicator(source, q, r,
                 foreignFactory.numOf(1e-200));
         assertValues(new double[] { 10.0, 10.0, 10.0, 10.0 }, pinned, 0.0);
         assertValues(new double[] { 1.0, 0.0, 0.0, 0.0 }, pinned.measurementWeight(), 0.0);
 
-        // A huge finite bandwidth converts cleanly and the MCKF update collapses to
-        // the ordinary Kalman recursion (same oracle as the 1e6 collapse test).
+        // 一个巨大的有限带宽可以清晰地转换，而 MCKF 更新则简化为普通的卡尔曼递归（与 1e6 崩溃测试中的相同算法）。
         CorrentropyKalmanFilterIndicator collapsed = new CorrentropyKalmanFilterIndicator(source, q, r,
                 foreignFactory.numOf(1e200));
         assertValues(new double[] { 10.0, 10.104311201552, 10.102658681866, 10.166958671113 }, collapsed, 1e-9);
@@ -448,11 +438,9 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
 
     @Test
     public void nearDoubleLimitBandwidthKeepsExtremeResidualDownweighted() {
-        // sigma close to Double.MAX_VALUE used to overflow the kernel scale
-        // (sigma * sqrt(2)) and collapse every weight to one. The kernel must
-        // normalize by sigma and sqrt(2) as separate factors so the whitened
-        // residual keeps its genuine weight in (1/2, 1): the squared exponent
-        // (2e308 / (2 * (1.7e308)^2) ~= 0.69) is bounded by 0.5 and sqrt(15).
+        // σ 接近 Double.MAX_VALUE，过去会导致内核尺度（σ * 根号(2)）溢出，并使得每个权重都归为一。内核必须通过 σ
+        // 和根号(2)作为独立因子进行归一化，这样经过处理的残差在 (1/2, 1) 区间内仍能保持其真实的权重：平方指数
+        // (2e308 / (2 * (1.7e308)^2)) ≈ 0.69，这个值被 0.5 和 sqrt(15)所限制。
         double extreme = 1e308;
         double sigma = 1.7e308;
         BarSeries series = seriesOf(-extreme, extreme);
@@ -478,16 +466,14 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
 
     @Test
     public void residualIsNaNWhenTheMeasurementDifferenceOverflows() {
-        // A rejected transition from -1e308 to +1e308 keeps the estimate at the
-        // previous extreme; the residual y - x then overflows DoubleNum and must
-        // never be exposed as an infinite value: the view reports NaN, while the
-        // DecimalNum parameterization keeps the representable 2e308.
+        // 从-1e308 到+1e308 的拒绝转移将估计值保持不变
+        // 上一个极端值；剩余的 y - x 会超过 DoubleNum，绝不能被表示为无限值：视图报告为 NaN，而 DecimalNum 参数化设置则保持可表示的
+        // 2e308。
         double extreme = 1e308;
         BarSeries series = seriesOf(-extreme, extreme);
         CorrentropyKalmanFilterIndicator filter = filter(new ClosePriceIndicator(series), 1e-3, 1e-200, 1e308);
 
-        // The near-zero measurement noise rejects the transition (kernel weight
-        // zero), so the previous extreme estimate is preserved and y - x is 2e308.
+        // 接近零的测量噪声会排斥过渡（核权重为零），因此之前的极端估计值会被保留，而 y - x 的值为 2e308。
         Num estimate = filter.getValue(1);
         Assertions.assertFalse(estimate.isNaN(), "estimate must stay finite");
         Assertions.assertTrue(estimate.doubleValue() < 0.0, "estimate must stay at the previous extreme");
@@ -531,9 +517,8 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
             Assertions.assertEquals(50.0, filter.getValue(4).doubleValue(), 0.0);
             Assertions.assertEquals(1.0, filter.measurementWeight().getValue(4).doubleValue(), 0.0);
 
-            // A pruned request aliases the first available bar; with a non-zero
-            // unstable-bar count the residual view must remap the index before the
-            // warm-up check instead of reporting NaN for an otherwise stable state.
+            // 一个经过修剪的请求会引用第一个可用的 K 线；如果 unstable-bar 计数不为零，则剩余视图必须在预热检查之前重新映射索引，而不是报告
+            // NaN，否则将视为稳定状态。
             Assertions.assertEquals(0.0, filter.residual().getValue(0).doubleValue(), 0.0);
             Assertions.assertEquals(0.0, filter.residual().getValue(4).doubleValue(), 0.0);
         } finally {
@@ -546,8 +531,7 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
         BaseBarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10, 10.1, 10.2, 10.3, 50, 10.4)
                 .build();
-        // Build the noise constants while the series still holds all bars: the
-        // test helper captures values at construction time.
+        // 在序列仍然包含所有 K 线的情况下，构建噪声常数：测试辅助工具在构建时捕获数值。
         Indicator<Num> q = constant(series, 1e-3);
         Indicator<Num> r = constant(series, 0.2);
         series.setMaximumBarCount(2);
@@ -555,8 +539,7 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
         CorrentropyKalmanFilterIndicator filter = new CorrentropyKalmanFilterIndicator(new ClosePriceIndicator(series),
                 q, r, numOf(2));
 
-        // CachedIndicator maps pruned requests to the first available bar; the
-        // filter must answer with the retained state instead of NaN.
+        // CachedIndicator 将已剪除的请求分配到第一个可用的 K 线中；过滤器必须以保留状态回应，而不是使用 NaN。
         Assertions.assertEquals(50.0, filter.getValue(0).doubleValue(), 0.0);
         Assertions.assertEquals(50.0, filter.getValue(4).doubleValue(), 0.0);
         Assertions.assertEquals(1.0, filter.measurementWeight().getValue(0).doubleValue(), 0.0);
@@ -573,17 +556,13 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
         CorrentropyKalmanFilterIndicator filter = new CorrentropyKalmanFilterIndicator(new ClosePriceIndicator(series),
                 q, r, numOf(2));
 
-        // Evaluate with the full history first so the begin-index state is retained in
-        // the
-        // cache before the series is pruned.
+        // 首先使用完整的历史数据进行计算，这样在系列数据被裁剪之前，缓存中仍能保留起始索引状态。
         Num retained = filter.getValue(4);
 
         series.setMaximumBarCount(2);
         Assertions.assertEquals(4, series.getBeginIndex());
 
-        // A pruned request aliases the first available bar; it must answer with the
-        // retained state (history intact) instead of reinitializing from the
-        // begin-index measurement.
+        // 一个经过修剪的请求会引用第一个可用的 K 线；它必须保持原有的状态（历史数据保持不变），而不是从开始索引处重新初始化。
         Assertions.assertEquals(retained.doubleValue(), filter.getValue(0).doubleValue(), 0.0);
         Assertions.assertEquals(retained.doubleValue(), filter.getValue(4).doubleValue(), 0.0);
     }
@@ -670,8 +649,7 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
     @Test
     public void descriptorAndJsonRoundTrip() {
         BarSeries series = closePrice.getBarSeries();
-        // Non-default kernel bandwidth: the descriptor must carry it through the round
-        // trip.
+        // 非默认的内核带宽：该描述符必须在往返过程中保持不变。
         CorrentropyKalmanFilterIndicator original = new CorrentropyKalmanFilterIndicator(closePrice,
                 constant(series, 1e-3), constant(series, 1e-2), numOf(3.5));
         ComponentDescriptor descriptor = original.toDescriptor();
@@ -700,9 +678,7 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
         CorrentropyKalmanResidualIndicator residual = (CorrentropyKalmanResidualIndicator) original.residual();
         ComponentDescriptor descriptor = residual.toDescriptor();
 
-        // The residual view is a first-class serializable indicator: the descriptor
-        // and JSON round trips reconstruct an equivalent view backed by a fresh
-        // filter instance.
+        // 残差视图是一种一流的可序列化指标：描述符和 JSON 往返传输可以重建一个具有新过滤实例支持的等效视图。
         Indicator<?> descriptorCopy = IndicatorSerialization.fromDescriptor(series, descriptor);
         Indicator<?> jsonCopy = Indicator.fromJson(series, residual.toJson());
 
@@ -729,44 +705,42 @@ public class CorrentropyKalmanFilterIndicatorTest extends AbstractIndicatorTest<
             byName.put(fixture.get("name").getAsString(), fixture);
         }
 
-        // step_response baseline: every index converges to the unique maximal fixed
-        // point.
+        // step_response 基线：每个索引都收敛于唯一的最大固定点。
         assertDiagnostics(byName.get("step_response"), booleans(true, true, true, true),
                 booleans(false, false, false, false), booleans(true, true, true, true), ints(0, 1, 1, 1));
-        // isolated_outlier: index 2 is a saturated rejection (zero weight) and
-        // its fixed point is not a maximum of the correntropy objective.
+        // isolated_outlier: 索引 2 表示饱和拒绝（零权重），并且
+        // 它的固定点并不是相关性的目标的最大值。
         assertDiagnostics(byName.get("isolated_outlier"), booleans(true, true, true, true),
                 booleans(false, false, true, false), booleans(true, true, false, true), ints(0, 1, 2, 1));
-        // tight_measurement_noise: R << P^- makes the objective bimodal; indices 1-3
-        // settle at the predict-side stationary point while only index 0 is maximal.
+        // tight_measurement_noise: R << P^- 使得目标函数呈双峰分布；索引 1-3
+        // 在预测侧静止点处结算，此时仅索引 0 为最大值。
         assertDiagnostics(byName.get("tight_measurement_noise"), booleans(true, true, true, true),
                 booleans(false, true, false, true), booleans(true, false, false, false), ints(0, 2, 2, 2));
-        // long_outlier_run: the final accumulated deviation saturates the kernel.
+        // long_outlier_run: 最终的累积偏差会饱和内核。
         assertDiagnostics(byName.get("long_outlier_run"), booleans(true, true, true, true),
                 booleans(false, false, false, true), booleans(true, true, true, false), ints(0, 1, 1, 2));
-        // increasing_impulse: growing deviations reject progressively until the
-        // source returns to the trusted level.
+        // increasing_impulse: 偏差逐渐增大，直至……
+        // 收益恢复到可信水平
         assertDiagnostics(byName.get("increasing_impulse"), booleans(true, true, true, true, true, true),
                 booleans(false, false, false, true, true, false), booleans(true, true, false, false, false, true),
                 ints(0, 1, 2, 2, 2, 1));
-        // nan_warmup: the three leading invalid observations carry no diagnostics,
-        // the following indices converge, and the saturated tail ends at weight zero.
+        // nan_warmup: 三个领先的无效观测值没有诊断信息，
+        // 以下指标趋于一致，饱和尾部在权重为零处结束。
         assertDiagnostics(byName.get("nan_warmup"),
                 booleans(null, null, null, true, true, true, true, true, true, true),
                 booleans(null, null, null, false, false, false, false, true, true, true),
                 booleans(null, null, null, true, false, false, false, false, false, false),
                 ints(null, null, null, 0, 2, 2, 2, 2, 2, 2));
-        // large_bandwidth: the objective is flat; converged acceptances are mostly
-        // non-maximal and the scan tolerance collapses ulp-level ripples, so the
-        // local-maxima counts are stably zero across platforms.
+        // large_bandwidth: 目标较为平稳；大多数接受度趋于一致
+        // 非最大值和扫描容忍度能够消除 ulp 级别的波动，因此不同平台上的局部最大值计数始终为零。
         assertDiagnostics(byName.get("large_bandwidth"), booleans(true, true, true, true),
                 booleans(false, false, false, false), booleans(true, false, false, false), ints(0, 0, 0, 0));
-        // invalid_q_at_1: index 1 is skipped entirely (no diagnostics) because the
-        // process noise is zero there.
+        // invalid_q_at_1: 索引 1 完全被跳过（无诊断信息），因为
+        // 处理噪声为零
         assertDiagnostics(byName.get("invalid_q_at_1"), booleans(true, null, true, true),
                 booleans(false, null, false, false), booleans(true, null, true, true), ints(0, null, 1, 1));
-        // overflow_double: only the first index converges; the overflow makes the
-        // remaining indices unavailable and they carry no diagnostics.
+        // overflow_double：只有第一个索引会收敛；溢出会导致……
+        // 剩余的索引无法获取，它们并不包含任何诊断信息。
         assertDiagnostics(byName.get("overflow_double"), booleans(true, null, null, null),
                 booleans(false, null, null, null), booleans(true, null, null, null), ints(0, null, null, null));
     }

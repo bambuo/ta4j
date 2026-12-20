@@ -13,17 +13,14 @@ import java.util.random.RandomGenerator;
 import org.ta4j.core.num.Num;
 
 /**
- * 50/50 mixture of two techniques behind
- * {@link MonteCarloMethod#pooledWith(MonteCarloMethod)}.
+ * {@link MonteCarloMethod#pooledWith(MonteCarloMethod)} 背后的两种技术以 50/50 的比例混合。
  *
  * <p>
- * The first technique draws {@code iterationCount / 2} samples and the second
- * the remainder, each under its own {@link SplittableRandom} seeded from two
- * consecutive {@code nextLong()} draws of {@link MonteCarloContext#random()}.
- * When the parent context carries per-path streams, the first technique's paths
- * use parent paths {@code [0, iterationCount / 2)} and the second's the rest.
- * The pooled result is unstable when the budget is below 2 or either component
- * breaks the seam contract.
+ * 第一种方法抽取 {@code iterationCount / 2} 个样本，第二种方法抽取剩余样本，每种方法都有其独立的
+ * {@link SplittableRandom} 种子，这些种子来自连续两次的 {@code nextLong()} 次抽取
+ * {@link MonteCarloContext#random()}。 当父上下文包含每条路径的数据时，第一种技术的路径使用父路径
+ * {@code [0, iterationCount / 2)}，而第二种技术的路径则使用其他路径。 当预算低于 2
+ * 时，或任一组件违反接缝合同规定时，汇总结果不稳定。
  */
 final class EnsembleMonteCarloMethod implements MonteCarloMethod {
 
@@ -60,9 +57,8 @@ final class EnsembleMonteCarloMethod implements MonteCarloMethod {
     }
 
     /**
-     * Each component keeps its own sequential stream; when the parent carries
-     * per-path streams, the component's paths map onto the parent's paths starting
-     * at {@code firstPath}, so pooled samples stay path-order independent.
+     * 每个组件都保留自己的序列流；当父组件按路径传输流时，组件的路径会映射到父组件的路径上，从 {@code firstPath}
+     * 开始，因此合并的样本保持路径顺序的独立性。
      */
     private static MonteCarloContext subContext(MonteCarloContext context, int count, int firstPath) {
         IntFunction<RandomGenerator> perPathRandoms = context.perPathRandoms() == null ? null

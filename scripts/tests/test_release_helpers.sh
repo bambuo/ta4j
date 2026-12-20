@@ -4,7 +4,7 @@ set -euo pipefail
 # =============================================================================
 # test_release_helpers.sh
 #
-# Validates release workflow helper behavior used by GitHub Actions.
+# 验证GitHub操作所使用的发布工作流辅助行为。
 # =============================================================================
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -467,7 +467,7 @@ test_artifact_manifest_includes_declared_acceleration_module() {
     mkdir -p "$(dirname "$file")"
     : > "$file"
   done
-  # Nested native build helpers are not reactor release artifacts.
+  # 嵌套的本地构建辅助工具不是Reactor发布中的遗留问题。
   mkdir -p ta4j-acceleration/target/native/build
   : > ta4j-acceleration/target/native/build/resources.jar
 
@@ -486,7 +486,7 @@ test_artifact_manifest_includes_declared_acceleration_module() {
     "strict failure should name the native classifier"
   rm "ta4j-acceleration/target/ta4j-acceleration-${version}-metal-macos-aarch64.jar"
 
-  # New standard reactor modules must be included without editing the helper.
+  # 新的标准反应堆模块必须包含在内，而无需编辑辅助程序。
   write_reactor_pom ta4j-core ta4j-examples ta4j-acceleration ta4j-new
   if bash "$SCRIPT" artifact-manifest --version "$version" --output artifact-manifest.txt --strict >new-module.log 2>&1; then
     fail "missing newly declared module artifacts must fail validation"
@@ -500,8 +500,7 @@ test_artifact_manifest_includes_declared_acceleration_module() {
   expect_file_contains new-module-manifest.txt "- ta4j-new/target/ta4j-new-${version}-javadoc.jar" "new module must be included"
   rm "ta4j-new/target/ta4j-new-${version}.jar" "ta4j-new/target/ta4j-new-${version}-sources.jar" "ta4j-new/target/ta4j-new-${version}-javadoc.jar"
 
-  # A historical tag without the module keeps the original manifest, and stray
-  # provider outputs are unexpected rather than opting the module in.
+  # 一个没有该模块的 historical 标签会保留原始的清单文件，而 stray provider 的输出结果则属于意外情况，而不是选择使用该模块的结果。
   write_reactor_pom ta4j-core ta4j-examples
   if bash "$SCRIPT" artifact-manifest --version "$version" --output artifact-manifest.txt --strict >undeclared.log 2>&1; then
     fail "strict artifact manifest should reject provider jars when the module is not declared"

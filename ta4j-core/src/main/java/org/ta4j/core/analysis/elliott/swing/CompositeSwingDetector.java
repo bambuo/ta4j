@@ -15,19 +15,18 @@ import org.ta4j.core.indicators.elliott.ElliottDegree;
 import org.ta4j.core.num.Num;
 
 /**
- * Combines multiple swing detectors with exact or tolerant pivot agreement.
+ * 将多个波段检测器与精确或容差的枢轴点协议相结合。
  *
  * <p>
- * Use the policy constructor for exact AND/OR compatibility. Use the
- * tolerance/quorum constructor when nearby same-type pivots should count as
- * consensus even when their indexes do not match exactly.
+ * 使用策略构造方法来实现精确的 AND/OR 兼容性。当附近相同类型的 pivots 即使索引不完全匹配，也应被视为共识时，使用
+ * tolerance/quorum 构造方法。
  *
  * @since 0.22.2
  */
 public final class CompositeSwingDetector implements SwingDetector {
 
     /**
-     * Composite policies for pivot agreement.
+     * 为枢轴协议而制定的复合策略。
      *
      * @since 0.22.2
      */
@@ -40,10 +39,10 @@ public final class CompositeSwingDetector implements SwingDetector {
     private final int requiredVotes;
 
     /**
-     * Creates a composite detector.
+     * 创建一个复合检测器。
      *
-     * @param policy    agreement policy
-     * @param detectors detectors to combine
+     * @param policy    协议政策
+     * @param detectors 检测器组合使用
      * @since 0.22.2
      */
     public CompositeSwingDetector(final Policy policy, final List<SwingDetector> detectors) {
@@ -52,11 +51,11 @@ public final class CompositeSwingDetector implements SwingDetector {
     }
 
     /**
-     * Creates a consensus detector that clusters nearby same-type pivots.
+     * 创建一个能够聚集相似类型转折点的共识检测器。
      *
-     * @param detectors      detectors to combine
-     * @param indexTolerance maximum bar distance within a pivot cluster
-     * @param requiredVotes  distinct detectors required to retain a cluster
+     * @param detectors      检测器组合使用
+     * @param indexTolerance 枢轴集群内的最大 K 线距离
+     * @param requiredVotes  需要多个不同的检测器来保留一个集群
      * @since 0.22.9
      */
     public CompositeSwingDetector(final List<SwingDetector> detectors, final int indexTolerance,
@@ -142,7 +141,7 @@ public final class CompositeSwingDetector implements SwingDetector {
     }
 
     /**
-     * @return maximum bar distance used to cluster pivots
+     * @return 用于聚类枢轴点的最大 K 线距离
      * @since 0.22.9
      */
     public int getIndexTolerance() {
@@ -150,7 +149,7 @@ public final class CompositeSwingDetector implements SwingDetector {
     }
 
     /**
-     * @return detector quorum required for a cluster
+     * @return 集群所需的检测器法定人数
      * @since 0.22.9
      */
     public int getRequiredVotes() {

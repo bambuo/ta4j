@@ -10,22 +10,18 @@ import org.ta4j.core.indicators.trend.DownTrendIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Piercing candle indicator.
+ * 穿透 K 线图指标。
  *
  * <p>
- * <strong>Deprecated.</strong> Use {@link PiercingLineIndicator} instead. This
- * class models a divergent formula retained for backward compatibility: it
- * measures the gap against the prior <em>close</em> (instead of the prior low),
- * classifies both bodies with a fixed percentage of the open price (instead of
- * the shared adaptive long-body baseline), and gates the signal on a preceding
- * downtrend. Migrating to {@link PiercingLineIndicator} means adopting that
- * behavior — gap against the prior low, adaptive long-body, no trend gate — not
- * delegating to it.
+ * <strong>Deprecated.</strong> 请改用 {@link PiercingLineIndicator}。
+ * 这个模型采用了一种用于向后兼容的差异化公式：它用前一个<em>close</em>与当前价格的差值来衡量差距（而不是使用前一个低点），并以固定百分比的开盘价来分类两个区间（而不是使用共享的适应性长区间基线），并在之前的下降趋势中触发信号。
+ * 迁移到 {@link PiercingLineIndicator}
+ * 意味着采用那种行为——以先前的低点作为支撑进行突破，采用自适应长体形态，不采用趋势门控策略——而不是将其委托给其他系统。
  *
  * @see <a href="https://www.investopedia.com/terms/piercing-pattern.asp">
  *      https://www.investopedia.com/terms/piercing-pattern.asp</a>
  * @since 0.22.2
- * @deprecated use {@link PiercingLineIndicator} instead
+ * @deprecated 用 {@link PiercingLineIndicator} 代替
  */
 @Deprecated
 public class PiercingIndicator extends CachedIndicator<Boolean> {
@@ -35,20 +31,19 @@ public class PiercingIndicator extends CachedIndicator<Boolean> {
     private final Num bigBodyThresholdPercentage;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public PiercingIndicator(final BarSeries series) {
         this(series, series.numFactory().numOf(0.03));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series                     the bar series
-     * @param bigBodyThresholdPercentage percentage to determine whether a candle
-     *                                   has a big body or not
+     * @param series                     K 线序列
+     * @param bigBodyThresholdPercentage 百分比用于判断一根 K 线是否有较大的实体
      */
     public PiercingIndicator(final BarSeries series, final Num bigBodyThresholdPercentage) {
         super(series);
@@ -59,7 +54,7 @@ public class PiercingIndicator extends CachedIndicator<Boolean> {
 
     @Override
     protected Boolean calculate(int index) {
-        // Confirmation state advances on every bar, not only when a pattern matches.
+        // 确认状态在每根 K 线上都会上升，而不仅仅是当模式匹配时。
         boolean downTrend = trendIndicator.getValue(index);
         if (index < getCountOfUnstableBars()) {
             return false;

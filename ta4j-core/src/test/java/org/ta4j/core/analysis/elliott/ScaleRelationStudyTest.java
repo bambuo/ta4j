@@ -70,8 +70,7 @@ class ScaleRelationStudyTest {
 
     @Test
     void relationWaitsForSlowerChildEvidence() {
-        // The child's final anchor is confirmed 6 bars late: the parent leg ending
-        // there is only pending until bar 56 and never earlier counted as supported.
+        // 该孩子的最后支撑点已确认，时间跨度为 6 根 K 线：父级线段在此处结束，仅持续到第 56 根 K 线，并且从未早于此时间被视为得到支撑。
         final List<ScaleRelationStudy.ScaleInput> inputs = List.of(input("coarse", PARENT, PARENT_LAG),
                 input("fine", scripted(visibleAfter(CHILD, pivot -> pivot.index() == 50 ? 6 : CHILD_LAG))));
         final List<ScaleRelationStudy.Frame> frames = run(study(inputs, DEFAULTS), 60, 59);
@@ -105,7 +104,7 @@ class ScaleRelationStudyTest {
 
     @Test
     void missingChildAnchorIsNeverSnappedToANeighbour() {
-        // The child has a pivot one bar before the parent's bar-10 anchor.
+        // 在父级 K 线-10 锚点的前一个位置，有一个枢轴 K 线。
         final List<Pt> shifted = replacing(CHILD, 10, pt(9, 119, 'H'));
         final List<ScaleRelation.Edge> edges = activeAt(run(study(twoScales(PARENT, shifted), DEFAULTS), 60, 59), 59);
 
@@ -193,8 +192,7 @@ class ScaleRelationStudyTest {
 
     @Test
     void anchorWitnessConfirmationBoundsWhenARelationBecomesAvailable() {
-        // The child pivot on the parent's bar-30 anchor carries the wrong price and
-        // is confirmed only at bar 55, after the parent completed at 52.
+        // 子元素在父元素的 K 线 30 位置处持有错误价格，这一确认仅在父元素在 52 位置处完成后的第 55 根 K 线时才得到确认。
         final List<Pt> repriced = replacing(CHILD, 30, pt(30, 149, 'H'));
         final List<ScaleRelationStudy.ScaleInput> inputs = List.of(input("coarse", PARENT, PARENT_LAG),
                 input("fine", scripted(visibleAfter(repriced, pivot -> pivot.index() == 30 ? 25 : CHILD_LAG))));
@@ -209,8 +207,8 @@ class ScaleRelationStudyTest {
 
     @Test
     void retiredParentOnOneScaleDoesNotEndRelationsOfAnotherScaleSharingItsPlacement() {
-        // "coarse" and "middle" confirm the same pivots, so their parent candidates
-        // share a key; only "coarse" later loses its final pivot.
+        // “粗”和“中”确认了相同的转折点，因此它们的父候选对象也是相同的
+        // 共享一个关键；只有“粗糙”的后期会失去最终转折点。
         final List<ScaleRelationStudy.ScaleInput> inputs = List.of(input("coarse", scripted(
                 asOf -> visibleAfter(asOf >= 58 ? without(PARENT, 50) : PARENT, pivot -> PARENT_LAG).apply(asOf))),
                 input("middle", PARENT, PARENT_LAG), input("fine", CHILD, CHILD_LAG));
@@ -254,7 +252,7 @@ class ScaleRelationStudyTest {
 
     @Test
     void absentParentKeepsChildEvidenceAndEndsEdgesAsRetired() {
-        // The parent's trailing pivot disappears at bar 56 before any successor.
+        // 父级的 trailing pivot 在 56 根 K 线之前就消失了，没有后续的后继元素。
         final List<ScaleRelationStudy.ScaleInput> inputs = List.of(
                 input("coarse",
                         scripted(asOf -> asOf >= 56 ? without(PARENT, 50)
@@ -270,8 +268,7 @@ class ScaleRelationStudyTest {
         assertEquals(5, ended.size());
         assertTrue(ended.stream().allMatch(event -> event.reason() == ScaleRelation.Reason.PARENT_RETIRED));
         assertTrue(ended.stream().allMatch(event -> event.asOfIndex() == 56));
-        // The retired edge keeps the version and child evidence it was last active
-        // with.
+        // 已退役的边缘会保留它上次活跃时的版本和子证据。
         final List<ScaleRelation.Edge> last = activeAt(frames, 55);
         for (final ScaleRelation.Event event : ended) {
             final ScaleRelation.Edge before = last.stream()
@@ -280,7 +277,7 @@ class ScaleRelationStudyTest {
                     .orElseThrow();
             assertEquals(before, event.edge());
         }
-        // The fine scale's own tape is untouched by the parent's retirement.
+        // 精细级别的自身带状物并未受到父级退市的影响。
         final ConfirmationTracker.CausalReplay child = new ConfirmationTracker(scripted(CHILD, CHILD_LAG))
                 .observeReplay(series(60), 59);
         assertEquals(child.at(55), child.at(59));
@@ -295,7 +292,7 @@ class ScaleRelationStudyTest {
 
     @Test
     void revisedParentEndsOldEdgesWithoutRewritingThem() {
-        // The parent's last pivot is revised from (50, 170) to (53, 175) at bar 56.
+        // 在第 56 根 K 线中，父元素的最后枢轴位置从(50, 170)修改为(53, 175)。
         final List<Pt> revised = replacing(PARENT, 50, pt(53, 175, 'H'));
         final List<ScaleRelationStudy.ScaleInput> inputs = List.of(
                 input("coarse",
@@ -322,7 +319,7 @@ class ScaleRelationStudyTest {
 
     @Test
     void withdrawnChildPivotEndsOnlyTheEdgesThatReliedOnIt() {
-        // The fine scale's trailing pivot at bar 50 is re-priced at bar 58.
+        // 在 50 号 K 线时，细比例尺的后续枢轴点在 58 号 K 线时被重新定价。
         final List<Pt> repriced = replacing(CHILD, 50, pt(50, 168, 'H'));
         final List<ScaleRelationStudy.ScaleInput> inputs = List.of(input("coarse", PARENT, PARENT_LAG), input("fine",
                 scripted(asOf -> visibleAfter(asOf >= 58 ? repriced : CHILD, pivot -> CHILD_LAG).apply(asOf))));

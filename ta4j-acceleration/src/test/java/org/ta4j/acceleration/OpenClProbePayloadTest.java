@@ -9,9 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
 /**
- * Verifies the Java-side OpenCL probe payload contract. Native integration
- * tests cover the JNI bridge; these tests keep payload parsing deterministic
- * and independent of a compiler, filesystem fixture, and platform loader.
+ * 验证 Java 端的 OpenCL 探针负载合约。原生集成测试涵盖 JNI
+ * 桥接；这些测试确保负载解析的确定性，并且不依赖于编译器、文件系统测试夹具以及平台加载器。
  */
 class OpenClProbePayloadTest {
 

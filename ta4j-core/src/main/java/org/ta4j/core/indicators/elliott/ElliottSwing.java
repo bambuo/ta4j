@@ -8,13 +8,11 @@ import java.util.Objects;
 import org.ta4j.core.num.Num;
 
 /**
- * Immutable representation of a single Elliott swing between two pivots.
+ * 在两个转折点之间，单个艾略特波浪的不可变表示。
  *
  * <p>
- * Swings are produced by {@link ElliottSwingIndicator} and form the foundation
- * for wave counting, phase classification, and scenario generation. Use this
- * record when you need to reason about pivot-to-pivot movement or annotate
- * swings on charts.
+ * 摆动是由 {@link ElliottSwingIndicator}
+ * 产生的，是波浪计数、阶段分类和情景生成的基础。在需要分析从转折点到下一个转折点的运动，或在图表上标注摆动时，可以使用此记录。
  *
  * @since 0.22.0
  */
@@ -33,8 +31,7 @@ public record ElliottSwing(int fromIndex, int toIndex, Num fromPrice, Num toPric
     }
 
     /**
-     * @return {@code true} if the swing is rising from the start pivot to the end
-     *         pivot
+     * @return 如果波动从起始枢轴开始向结束枢轴上升，则 {@code true}
      * @since 0.22.0
      */
     public boolean isRising() {
@@ -42,7 +39,7 @@ public record ElliottSwing(int fromIndex, int toIndex, Num fromPrice, Num toPric
     }
 
     /**
-     * @return the absolute price displacement between both pivots
+     * @return 两个 pivots 之间的绝对价格位移。
      * @since 0.22.0
      */
     public Num amplitude() {
@@ -50,7 +47,7 @@ public record ElliottSwing(int fromIndex, int toIndex, Num fromPrice, Num toPric
     }
 
     /**
-     * @return number of bars covered by the swing
+     * @return 被波段覆盖的 K 线数量
      * @since 0.22.0
      */
     public int length() {

@@ -15,24 +15,22 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Directional composite score for trend and regime assessment.
+ * 用于趋势和状态评估的定向复合评分。
  *
  * <p>
- * The score combines four normalized components:
+ * 该评分结合了四个标准化成分：
  * </p>
  *
  * <ul>
- * <li>EMA alignment</li>
- * <li>MACD histogram state</li>
- * <li>ADX trend strength, signed by the current directional bias</li>
- * <li>ADX change, also signed by the current directional bias</li>
+ * <li>EMA 对齐</li>
+ * <li>MACD 直方图状态</li>
+ * <li>ADX 趋势强度，由当前的方向性偏差表示</li>
+ * <li>ADX 变化，也由当前的方向偏好表示</li>
  * </ul>
  *
  * <p>
- * The final value is expressed on a roughly {@code -100} to {@code +100} scale,
- * where positive values indicate bullish trend pressure, negative values
- * indicate bearish trend pressure, and values near zero indicate mixed or weak
- * regime conditions.
+ * 最终数值在大约 {@code -100} 到 {@code +100}
+ * 的尺度上表示，其中正值表示看涨趋势压力，负值表示看跌趋势压力，接近零的值表示混合或弱化的市场状况。
  * </p>
  *
  * @since 0.22.7
@@ -50,14 +48,14 @@ public class TrendScoreIndicator extends CachedIndicator<Num> {
     private final int normalizationBarCount;
 
     /**
-     * Creates a trend score with standard MACD-style defaults.
+     * 使用标准 MACD 风格的默认设置来创建趋势评分。
      *
-     * @param series                the bar series
-     * @param fastEmaBarCount       the fast EMA period
-     * @param slowEmaBarCount       the slow EMA period
-     * @param signalBarCount        the MACD signal EMA period
-     * @param adxBarCount           the ADX period
-     * @param normalizationBarCount the lookback used for percentile normalization
+     * @param series                K 线序列
+     * @param fastEmaBarCount       快速 EMA 周期
+     * @param slowEmaBarCount       慢速 EMA 周期
+     * @param signalBarCount        MACD 信号 EMA 周期
+     * @param adxBarCount           ADX 周期
+     * @param normalizationBarCount 用于百分比归一化的回顾时间
      * @since 0.22.7
      */
     public TrendScoreIndicator(BarSeries series, int fastEmaBarCount, int slowEmaBarCount, int signalBarCount,
@@ -67,12 +65,12 @@ public class TrendScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a trend score from explicit directional and ADX inputs.
+     * 根据明确的趋势方向和 ADX 输入，计算趋势得分。
      *
-     * @param emaAlignmentIndicator  directional EMA-alignment indicator
-     * @param macdHistogramIndicator directional MACD histogram indicator
-     * @param adxIndicator           ADX strength indicator
-     * @param normalizationBarCount  the lookback used for percentile normalization
+     * @param emaAlignmentIndicator  方向性 EMA 对齐指标。
+     * @param macdHistogramIndicator 方向性 MACD 直方图指标
+     * @param adxIndicator           ADX 强度指标
+     * @param normalizationBarCount  用于百分比归一化的回顾时间
      * @since 0.22.7
      */
     public TrendScoreIndicator(Indicator<Num> emaAlignmentIndicator, Indicator<Num> macdHistogramIndicator,
@@ -144,7 +142,7 @@ public class TrendScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the normalized EMA-alignment contribution
+     * @return 采用标准化 EMA 对齐方式。
      * @since 0.22.7
      */
     public Indicator<Num> getEmaAlignmentComponent() {
@@ -152,7 +150,7 @@ public class TrendScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the normalized MACD-histogram contribution
+     * @return 标准化 MACD 直方图贡献
      * @since 0.22.7
      */
     public Indicator<Num> getMacdHistogramComponent() {
@@ -160,7 +158,7 @@ public class TrendScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the directional ADX-strength contribution
+     * @return 采用方向性 ADX-强度指标。
      * @since 0.22.7
      */
     public Indicator<Num> getAdxStrengthComponent() {
@@ -168,7 +166,7 @@ public class TrendScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the directional ADX-change contribution
+     * @return 定向 ADX-变化贡献
      * @since 0.22.7
      */
     public Indicator<Num> getAdxChangeComponent() {
@@ -176,7 +174,7 @@ public class TrendScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return the percentile-normalization lookback
+     * @return 百分比归一化回看时间
      * @since 0.22.7
      */
     public int getNormalizationBarCount() {

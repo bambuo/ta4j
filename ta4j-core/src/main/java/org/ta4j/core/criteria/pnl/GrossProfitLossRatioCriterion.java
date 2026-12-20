@@ -3,7 +3,7 @@
  */
 package org.ta4j.core.criteria.pnl;
 
-/** Gross profit/loss ratio criterion. */
+/** 毛利润/亏损比率分析指标。 */
 public class GrossProfitLossRatioCriterion extends AbstractProfitLossRatioCriterion {
 
     public GrossProfitLossRatioCriterion() {

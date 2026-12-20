@@ -19,12 +19,10 @@ import org.ta4j.core.acceleration.Kernel;
 import org.ta4j.core.indicators.forecast.projection.Forecast;
 
 /**
- * Measures native execution before a device has automatic-selection
- * qualification.
+ * 在设备具有自动选择功能之前，测量原生执行时间。
  *
  * <p>
- * The benchmarks live in core's forecast package because they decode raw kernel
- * outputs with the forecast indicators' protected {@code decode} method.
+ * 这些基准指标存在于核心的预测包中，因为它们使用预测指标的保护性 {@code decode} 方法对原始内核输出进行解码。
  */
 final class NativeBenchmarkSupport {
     private NativeBenchmarkSupport() {
@@ -46,7 +44,7 @@ final class NativeBenchmarkSupport {
         return System.nanoTime() - started;
     }
 
-    /** Lays out the batch exactly as the runtime does: row buffers, then window. */
+    /** 按照运行时的方式，将批次信息按行排列：行缓冲区，然后是窗口。 */
     private static KernelRequest request(MonteCarloPriceForecastIndicator forecast, int from, int to) {
         double tolerance = AccelerationRuntime.approximateTolerance();
         assertThat(tolerance).as("benchmark requires an explicit approximate tolerance").isFinite();

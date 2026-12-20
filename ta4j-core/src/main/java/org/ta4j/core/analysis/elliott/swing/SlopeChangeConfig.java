@@ -4,15 +4,13 @@
 package org.ta4j.core.analysis.elliott.swing;
 
 /**
- * Configuration for causal rolling-slope swing detection.
+ * 因果滚动斜率波段检测的配置。
  *
- * @param window           bars in each regression window
- * @param confirmationBars consecutive post-turn windows that must keep the new
- *                         slope direction
- * @param atrPeriod        ATR period used for magnitude filtering
- * @param minSlopeChange   minimum absolute change between pre/post slopes in
- *                         price units per bar
- * @param minAtrReversal   minimum pivot displacement as an ATR multiple
+ * @param window           每个回归窗口中的 K 线。
+ * @param confirmationBars 连续的转后窗口必须保持新的趋势方向
+ * @param atrPeriod        用于幅度过滤的 ATR 周期
+ * @param minSlopeChange   每根 K 线中，价格单位前/后斜率之间的最小绝对变化。
+ * @param minAtrReversal   最小转折点位移，以 ATR 的倍数表示
  * @since 0.22.9
  */
 public record SlopeChangeConfig(int window, int confirmationBars, int atrPeriod, double minSlopeChange,
@@ -42,12 +40,10 @@ public record SlopeChangeConfig(int window, int confirmationBars, int atrPeriod,
     }
 
     /**
-     * Creates the balanced default profile for the supplied regression window. The
-     * profile requires two confirming windows and a half-ATR pivot reversal while
-     * leaving the absolute slope-change filter disabled.
+     * 为提供的回归窗口创建默认的均衡配置。该配置需要两个确认窗口和一个半 ATR 枢轴反转，同时禁用绝对斜率变化过滤器。
      *
-     * @param window bars in each regression window
-     * @return balanced slope-change configuration
+     * @param window 每个回归窗口中的 K 线。
+     * @return 平衡斜率变化配置
      * @since 0.22.9
      */
     public static SlopeChangeConfig defaults(final int window) {

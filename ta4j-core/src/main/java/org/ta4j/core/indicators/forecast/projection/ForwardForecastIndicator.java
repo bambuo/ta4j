@@ -11,7 +11,7 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Adapts a forecast summary indicator into a point forecast indicator.
+ * 将预测摘要指标转换为点预测指标。
  *
  * @since 0.22.9
  */
@@ -21,11 +21,10 @@ public class ForwardForecastIndicator extends CachedIndicator<Num> {
     private final Function<Forecast, Num> valueResolver;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param forecastIndicator source forecast projection indicator
-     * @param valueResolver     resolver used to derive one point value from a
-     *                          stable forecast
+     * @param forecastIndicator 来源预测预测指标。
+     * @param valueResolver     解析器用于从稳定的预测中得出一个点值
      * @since 0.22.9
      */
     public ForwardForecastIndicator(ForecastProjectionIndicator forecastIndicator,

@@ -9,15 +9,14 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.mocks.MockBarSeriesBuilder;
 
 /**
- * Deterministic synthetic LPPLS price paths with known parameters plus seeded
- * Gaussian log-price noise. Times are in bars; the critical time sits
- * {@code criticalOffset} bars after the last bar.
+ * 具有已知参数的确定性合成 LPPLS 价格路径，加上初始化的高斯对数价格噪声。时间以 K 线表示；关键时间位于最后一根 K 线之后的
+ * {@code criticalOffset} 根 K 线上。
  */
 final class LPPLSTestFixtures {
 
     static final double M = 0.5;
     static final double OMEGA = 9.0;
-    /** Power-law loading per bar^m; negative for a positive bubble. */
+    /** 每根 K 线的功率律负载值；正气泡对应的负载值为负。 */
     static final double B = -0.08;
     static final double C1 = 0.0035;
     static final double C2 = 0.0020;
@@ -28,11 +27,10 @@ final class LPPLSTestFixtures {
     }
 
     /**
-     * @param length         bars
-     * @param criticalOffset critical time minus the last bar index, in bars
-     * @param sign           {@code 1} for a positive bubble, {@code -1} for its
-     *                       mirror image (a negative bubble)
-     * @return prices
+     * @param length         K 线
+     * @param criticalOffset 关键时间减去最后一根 K 线的索引，以 K 线表示
+     * @param sign           {@code 1} 表示正泡沫，{@code -1} 表示其镜像（负泡沫）
+     * @return 价格
      */
     static double[] bubblePrices(int length, double criticalOffset, int sign) {
         SplittableRandom random = new SplittableRandom(SEED);
@@ -48,7 +46,7 @@ final class LPPLSTestFixtures {
         return prices;
     }
 
-    /** Geometric random walk with no bubble structure. */
+    /** 几何随机游走，无泡沫结构。 */
     static double[] randomWalkPrices(int length) {
         SplittableRandom random = new SplittableRandom(SEED);
         double[] prices = new double[length];
@@ -74,7 +72,7 @@ final class LPPLSTestFixtures {
     }
 
     private static double gaussian(SplittableRandom random) {
-        // Box-Muller keeps the sequence defined by SplittableRandom alone.
+        // Box-Muller 仅由 SplittableRandom 定义序列。
         double u1 = random.nextDouble();
         double u2 = random.nextDouble();
         return Math.sqrt(-2.0 * Math.log(1.0 - u1)) * Math.cos(2.0 * Math.PI * u2);

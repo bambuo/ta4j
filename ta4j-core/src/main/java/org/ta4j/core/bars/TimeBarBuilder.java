@@ -24,13 +24,11 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * A time bar is sampled after a fixed time period.
+ * 在固定的时间间隔后采样一个时间 K 线。
  *
  * <p>
- * When ingesting trades, missing intervals are omitted. Bars are created only
- * when a trade arrives within a time period. If you need continuity, reconcile
- * and backfill OHLCV data upstream (often by fetching a window with overlap and
- * upserting by bar end time).
+ * 在接收交易时，缺失的时间间隔会被忽略。只有当交易在指定时间内完成时，才会生成 K 线。如果需要连续性，请在上游重新整理并填充 OHLCV
+ * 数据（通常是通过获取一个重叠的窗口，并在 K 线结束时间进行 upsert 操作）。
  */
 public class TimeBarBuilder implements BarBuilder {
 
@@ -68,13 +66,13 @@ public class TimeBarBuilder implements BarBuilder {
     private long takerTrades;
     private boolean hasLiquidityData;
 
-    /** A builder to build a new {@link BaseBar} with {@link DoubleNumFactory} */
+    /** 一种用于构建新的 {@link BaseBar} 的构建器，带有 {@link DoubleNumFactory} */
     public TimeBarBuilder() {
         this(DoubleNumFactory.getInstance(), false);
     }
 
     /**
-     * A builder to build a new {@link BaseBar}
+     * 一个构建者，用于构建新的 {@link BaseBar}
      *
      * @param numFactory
      */
@@ -83,10 +81,10 @@ public class TimeBarBuilder implements BarBuilder {
     }
 
     /**
-     * A builder to build a new {@link BaseBar} or {@link BaseRealtimeBar}
+     * 用于构建新的 {@link BaseBar} 或 {@link BaseRealtimeBar} 的构建工具
      *
      * @param numFactory
-     * @param realtimeBars {@code true} to build {@link BaseRealtimeBar} instances
+     * @param realtimeBars {@code true} 用于构建 {@link BaseRealtimeBar} 实例
      *
      * @since 0.22.2
      */
@@ -245,14 +243,12 @@ public class TimeBarBuilder implements BarBuilder {
     }
 
     /**
-     * Ingests a trade into the current time bar and adds/replaces the bar in the
-     * bound series. Bars are aligned to UTC epoch boundaries based on the current
-     * {@link #timePeriod}. When the trade time skips one or more full periods,
-     * those intervals are omitted; no bars are inserted for the gap.
+     * 将一笔交易插入到当前时间栏中，并在已绑定系列中增加或替换该栏。根据当前 {@link #timePeriod} 的设定，K 线会与 UTC
+     * 纪元的边界对齐。如果交易时间跨越了一个或多个完整的周期，这些间隔将被省略；在间隔处不会插入任何 K 线。
      *
-     * @param time        the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
+     * @param time        交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
      *
      * @since 0.22.0
      */
@@ -262,16 +258,14 @@ public class TimeBarBuilder implements BarBuilder {
     }
 
     /**
-     * Ingests a trade into the current time bar and adds/replaces the bar in the
-     * bound series. Bars are aligned to UTC epoch boundaries based on the current
-     * {@link #timePeriod}. When the trade time skips one or more full periods,
-     * those intervals are omitted; no bars are inserted for the gap.
+     * 将一笔交易插入到当前时间栏中，并在已绑定系列中增加或替换该栏。根据当前 {@link #timePeriod} 的设定，K 线会与 UTC
+     * 纪元的边界对齐。如果交易时间跨越了一个或多个完整的周期，这些间隔将被省略；在间隔处不会插入任何 K 线。
      *
-     * @param time        the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
-     * @param side        aggressor side (optional)
-     * @param liquidity   liquidity classification (optional)
+     * @param time        交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
+     * @param side        攻击方侧（可选）
+     * @param liquidity   流动性分类（可选）
      *
      * @since 0.22.2
      */
@@ -299,9 +293,7 @@ public class TimeBarBuilder implements BarBuilder {
         if (!time.isBefore(endTime)) {
             persistCurrentBarIfPresent();
             resetTradeState();
-            // Jump straight to the period containing the trade: stepping one
-            // period at a time made a huge gap (or a tiny period) loop for as
-            // many periods as the gap spans.
+            // 直接跳转到包含该交易期的部分：每次跨一个时期，就会形成一个巨大的间隔（或极小的时期），这个间隔会持续整个时期的长度。
             final long periodsAfterEnd = wholePeriodsBetween(endTime, time);
             beginTime = endTime.plus(timePeriod.multipliedBy(periodsAfterEnd));
             endTime = beginTime.plus(timePeriod);

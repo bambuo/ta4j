@@ -15,19 +15,15 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Projects an Elliott price channel based on the most recent swing highs and
- * lows.
+ * 根据最近的最高点和最低点，绘制艾略特价格通道。
  *
  * <p>
- * The indicator mirrors the rolling-window design of
- * {@link org.ta4j.core.indicators.pivotpoints.PivotPointIndicator} by
- * recalculating the projected channel on each bar using the latest two swing
- * highs and lows.
+ * 该指标通过利用最新的两个最高价和最低价，重新计算每根 K 线上的预测通道，从而反映了
+ * {@link org.ta4j.core.indicators.pivotpoints.PivotPointIndicator} 的滚动窗口设计。
  *
  * <p>
- * Use this indicator when you need per-bar channel boundaries for validation,
- * chart overlays, or confidence scoring. It is commonly paired with
- * {@link ElliottScenarioIndicator} or accessed via {@link ElliottWaveFacade}.
+ * 在需要每根 K 线的通道边界进行验证、图表叠加或置信度评分时，可以使用此指标。它通常与 {@link ElliottScenarioIndicator}
+ * 一起使用，或者通过 {@link ElliottWaveFacade} 进行访问。
  *
  * @since 0.22.0
  */
@@ -36,9 +32,9 @@ public class ElliottChannelIndicator extends CachedIndicator<ElliottChannel> {
     private final ElliottSwingIndicator swingIndicator;
 
     /**
-     * Builds a channel indicator from the provided swing source.
+     * 从提供的波动源构建通道指标。
      *
-     * @param swingIndicator source of alternating swings
+     * @param swingIndicator 交替波动的来源
      * @since 0.22.0
      */
     public ElliottChannelIndicator(final ElliottSwingIndicator swingIndicator) {
@@ -127,7 +123,7 @@ public class ElliottChannelIndicator extends CachedIndicator<ElliottChannel> {
     }
 
     /**
-     * @return underlying swing indicator used for channel projection
+     * @return 用于通道预测的底层波段指标
      * @since 0.22.0
      */
     public ElliottSwingIndicator getSwingIndicator() {

@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import ta4jexamples.charting.ChartingTestFixtures;
 
 /**
- * Unit tests for {@link FileSystemChartStorage}.
+ * {@link FileSystemChartStorage} 的单元测试
  */
 class FileSystemChartStorageTest {
 
@@ -86,9 +86,8 @@ class FileSystemChartStorageTest {
         Optional<Path> result = storage.save(chart, seriesWithSpecialChars, "Test:Strategy/Path", 800, 600);
 
         assertTrue(result.isPresent());
-        // Note: path may contain file system separators, but not special chars in
-        // component names
-        // The path components themselves should be sanitized
+        // 注意：路径可能包含文件系统分隔符，但不含特殊字符
+        // 组件名称路径组件本身应该经过消毒处理
         String fileName = result.get().getFileName().toString();
         assertFalse(fileName.contains(":"), "File name should not contain ':'");
         assertFalse(fileName.contains("?"), "File name should not contain '?'");
@@ -128,7 +127,7 @@ class FileSystemChartStorageTest {
 
         assertTrue(result.isPresent());
         String pathString = result.get().toString();
-        // Whitespace should be replaced with underscores
+        // 空白字符应替换为下划线
         assertFalse(pathString.contains("  "), "Multiple consecutive spaces should be collapsed");
     }
 
@@ -173,7 +172,7 @@ class FileSystemChartStorageTest {
         Optional<Path> result = storage.save(chart, barSeries, "Test Strategy", 800, 600);
 
         assertTrue(result.isPresent());
-        // Path should have multiple levels (series/period/title)
+        // 路径应该具有多个层次（系列/时期/标题）。
         Path parentDir = result.get().getParent();
         assertNotNull(parentDir, "Should have parent directory");
     }

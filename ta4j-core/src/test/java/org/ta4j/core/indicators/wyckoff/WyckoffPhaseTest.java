@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 public class WyckoffPhaseTest {
 
     /**
-     * Verifies that provide convenience mutators.
+     * 验证是否提供便利的修改器。
      */
     @Test
     public void shouldProvideConvenienceMutators() {
@@ -27,7 +27,7 @@ public class WyckoffPhaseTest {
     }
 
     /**
-     * Verifies that reject invalid confidence values.
+     * 验证是否拒绝无效的置信度值。
      */
     @Test
     public void shouldRejectInvalidConfidenceValues() {
@@ -42,7 +42,7 @@ public class WyckoffPhaseTest {
     }
 
     /**
-     * Verifies that reject null cycle or phase.
+     * 验证是否拒绝空周期或相位。
      */
     @Test
     public void shouldRejectNullCycleOrPhase() {

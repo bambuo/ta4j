@@ -33,39 +33,27 @@ import java.util.jar.JarFile;
 import java.util.stream.Stream;
 
 /**
- * Registration and package-scanning support shared by the
- * {@link org.ta4j.core.rules.named.NamedRule} and
- * {@link org.ta4j.core.strategy.named.NamedStrategy} facades.
+ * {@link org.ta4j.core.rules.named.NamedRule} 和
+ * {@link org.ta4j.core.strategy.named.NamedStrategy} 界面共享的注册和包扫描支持功能。
  *
  * <p>
- * This type is public only because the two facades live in different packages;
- * it is not an extension point. Register, look up, and label components through
- * the facades instead of constructing registries.
+ * 这种功能之所以是公开的，是因为这两个界面位于不同的包中。 这不是一个扩展点。通过界面来注册、查找和标记组件，而不是构建注册表。
  * </p>
  *
  * <p>
- * Each component family owns one registry instance, configured with its
- * component base type, the default packages to scan, and the message nouns used
- * in validation and lookup errors. The registry maps simple class names to
- * concrete component implementations and discovers implementations by scanning
- * packages on the classpath (both directories and JARs). Scanning is lazy: the
- * default packages are scanned once, on first use, under the registry's
- * initialization lock so concurrent initialization calls wait for an
- * in-progress scan instead of racing.
+ * 每个组件族都拥有一个注册实例，该实例配置了其组件基础类型、默认要扫描的包，以及用于验证和查找错误中的消息名词。
+ * 该注册表将简单类名称映射到具体的组件实现，并通过扫描类路径中的包（包括目录和 JAR 文件）来发现实现。
+ * 扫描是懒惰的：默认包在首次使用时，会在注册表的初始化锁下进行一次扫描，因此并发的初始化调用会等待正在进行的扫描，而不是相互竞争。
  * </p>
  *
  * <p>
- * Registrations are validated against the compact-label convention: component
- * class names must be non-blank simple names without the underscore delimiter.
- * Scanned classes that fail validation are skipped with a debug log. Two
- * scanned classes sharing a simple name fail the scan with an
- * {@link IllegalStateException}, because a label could otherwise rebuild a
- * different class depending on classpath order. A failed package adds no
- * registrations and is scanned again on the next initialization; registrations
- * from successful packages and explicit registrations are retained.
+ * 注册信息需遵循以下紧凑标签规范：组件类名称必须为非空白的简单名称，不得使用下划线作为分隔符。
+ * 通过扫描发现，那些未能通过验证的类别将被跳过，并会在调试日志中记录这一情况。 两个扫描到的类共享一个简单的名称，因此无法通过扫描，得到
+ * {@link IllegalStateException} 的结果，因为标签可以根据类路径的顺序重新构建不同的类。
+ * 失败的包裹不会增加注册次数，在下次初始化时会被重新扫描；来自成功包裹的注册记录以及明确的注册信息会被保留。
  * </p>
  *
- * @param <T> named component base type owned by this registry
+ * @param <T> 该注册表所拥有的命名组件基础类型
  * @since 0.29.1
  */
 public final class NamedComponentRegistry<T> {
@@ -84,17 +72,13 @@ public final class NamedComponentRegistry<T> {
     private final Object initializationLock = new Object();
 
     /**
-     * Creates a registry for one named component family.
+     * 为某个名为组件族的注册表创建
      *
-     * @param componentType       component base type that discovered classes must
-     *                            extend
-     * @param componentNoun       lowercase noun used in validation, lookup, and
-     *                            scan messages (for example {@code "rule"})
-     * @param facadeName          simple name of the facade exposing this registry
-     *                            (for example {@code "NamedRule"})
-     * @param loaderFallbackOwner type whose {@link ClassLoader} is used when the
-     *                            thread context class loader is absent
-     * @param defaultScanPackages packages scanned lazily on first registry use
+     * @param componentType       必须扩展的组件基础类型，用于发现类
+     * @param componentNoun       在验证、查找和扫描消息中使用的小写名词（例如 {@code "rule"}）
+     * @param facadeName          暴露此注册表的 facade 的简单名称（例如 {@code "NamedRule"}）
+     * @param loaderFallbackOwner 当线程上下文类加载器不存在时，使用其 {@link ClassLoader} 类型。
+     * @param defaultScanPackages 在首次注册时使用延迟打包方式。
      * @since 0.29.1
      */
     public NamedComponentRegistry(Class<T> componentType, String componentNoun, String facadeName,
@@ -107,11 +91,9 @@ public final class NamedComponentRegistry<T> {
     }
 
     /**
-     * Ensures the default packages have been scanned and registers any discovered
-     * components, then scans the supplied extra packages. Concurrent initialization
-     * calls wait for an in-progress scan to finish before returning.
+     * 确保默认包已扫描，并注册任何发现的组件，然后扫描提供的额外包。并发初始化调用在等待正在进行的扫描完成之前不会返回。
      *
-     * @param basePackages optional extra packages to scan
+     * @param basePackages 可选的额外扫描包
      * @since 0.29.1
      */
     public void initializeRegistry(String... basePackages) {
@@ -123,13 +105,11 @@ public final class NamedComponentRegistry<T> {
     }
 
     /**
-     * Registers a named component implementation.
+     * 注册一个命名组件实现。
      *
-     * @param type component subtype
-     * @throws IllegalArgumentException when the type name cannot form a valid
-     *                                  compact label
-     * @throws IllegalStateException    when a different component is already
-     *                                  registered under the same simple name
+     * @param type 组件子类型
+     * @throws IllegalArgumentException 当类型名称无法形成有效的简略标签时
+     * @throws IllegalStateException    当同一个简单名称下已经注册了不同的组件时
      * @since 0.29.1
      */
     public void registerImplementation(Class<? extends T> type) {
@@ -149,13 +129,10 @@ public final class NamedComponentRegistry<T> {
     }
 
     /**
-     * Unregisters a named component implementation. This is primarily intended for
-     * tests.
+     * 取消注册一个已命名的组件实现。这主要用于测试。
      *
-     * @param type component subtype to unregister
-     * @return {@code true} when the component was removed, {@code false} when a
-     *         different class was registered under the same simple name or no
-     *         registration existed
+     * @param type 组件子类型需要取消注册
+     * @return {@code true} 当组件被移除时，{@code false} 当同一简单名称下注册了不同的类别或不存在注册时
      * @since 0.29.1
      */
     public boolean unregisterImplementation(Class<? extends T> type) {
@@ -166,12 +143,10 @@ public final class NamedComponentRegistry<T> {
     }
 
     /**
-     * Resolves a registered named component type, initializing the default registry
-     * first so components registered through the default package scan are visible
-     * to a plain lookup.
+     * 解决一个已注册的名称组件类型，首先初始化默认注册表，以便通过默认包扫描注册的组件能够在普通查找中可见。
      *
-     * @param simpleName simple class name
-     * @return optional containing the registered type
+     * @param simpleName 简单类别名称
+     * @return 可选参数包含已注册的类型
      * @since 0.29.1
      */
     public Optional<Class<? extends T>> lookup(String simpleName) {
@@ -183,15 +158,12 @@ public final class NamedComponentRegistry<T> {
     }
 
     /**
-     * Builds a compact label using the simple class name and optional parameters.
+     * 使用简单的类名和可选参数构建紧凑的标签。
      *
-     * @param type       concrete component type
-     * @param parameters constructor parameters encoded as strings
-     * @return compact component label
-     * @throws IllegalArgumentException when the component type is anonymous or has
-     *                                  a blank simple name, or when the component
-     *                                  type or a parameter contains the underscore
-     *                                  label delimiter
+     * @param type       具体组件类型
+     * @param parameters 构造方法参数以字符串形式编码。
+     * @return 紧凑的组件标签
+     * @throws IllegalArgumentException 当组件类型为匿名或具有空白的简单名称时，或者当组件类型或参数包含下划线作为标签分隔符时
      * @since 0.29.1
      */
     public String buildLabel(Class<? extends T> type, String... parameters) {
@@ -219,11 +191,11 @@ public final class NamedComponentRegistry<T> {
     }
 
     /**
-     * Splits a compact label into the simple class name and parameter tokens.
+     * 将紧凑的标签拆分为简单的类名和参数标记。
      *
-     * @param label serialized label
-     * @return immutable token list
-     * @throws IllegalArgumentException when the label is blank
+     * @param label 序列化标签
+     * @return 不可变标记列表
+     * @throws IllegalArgumentException 当标签为空时
      * @since 0.29.1
      */
     public List<String> splitLabel(String label) {
@@ -235,11 +207,11 @@ public final class NamedComponentRegistry<T> {
     }
 
     /**
-     * Resolves a registered named component type or throws a descriptive error.
+     * 解析已注册的名称组件类型，或抛出描述性错误。
      *
-     * @param simpleName named component simple class name
-     * @return registered type
-     * @throws IllegalArgumentException when the simple name is unknown
+     * @param simpleName 命名的组件为简单的类名。
+     * @return 注册类型
+     * @throws IllegalArgumentException 当简单名称未知时
      * @since 0.29.1
      */
     public Class<? extends T> requireRegistered(String simpleName) {
@@ -250,21 +222,15 @@ public final class NamedComponentRegistry<T> {
     }
 
     /**
-     * Rebuilds a registered component from its compact label by calling the
-     * component's {@code (BarSeries, String...)} constructor with the label's
-     * parameter tokens.
+     * 通过调用组件的 {@code (BarSeries, String...)} 构造方法，并传入标签的参数标记，从其简体标签中重建一个已注册的组件。
      *
-     * @param series bar series the component is built on
-     * @param label  compact label such as {@code RsiThresholdRule_BELOW_14_30}
-     * @return the rebuilt component, whose label equals {@code label} when the
-     *         constructor encodes its parameters canonically
-     * @throws NullPointerException     when {@code series} or {@code label} is null
-     * @throws IllegalArgumentException when the label is blank, names an
-     *                                  unregistered component, or its parameters
-     *                                  are rejected by the component constructor
-     * @throws IllegalStateException    when the component has no accessible
-     *                                  {@code (BarSeries, String...)} constructor
-     *                                  or the constructor fails for another reason
+     * @param series 该组件基于的 K 线序列
+     * @param label  简洁的标签，例如 {@code RsiThresholdRule_BELOW_14_30}
+     * @return 重建的组件，其标签在构造方法规范地编码其参数时等于 {@code label}
+     * @throws NullPointerException     当 {@code series} 或 {@code label} 为空时
+     * @throws IllegalArgumentException 当标签为空、名称指向未注册的成分，或者其参数被组件构造方法拒绝时。
+     * @throws IllegalStateException    当组件没有可访问的 {@code (BarSeries, String...)}
+     *                                  构造方法，或者构造方法因其他原因失败时
      * @since 0.29.1
      */
     public T fromLabel(BarSeries series, String label) {
@@ -304,10 +270,8 @@ public final class NamedComponentRegistry<T> {
     }
 
     /**
-     * Restores the default-scan baseline: clears the scanned-package set and the
-     * initialized flag so the next lookup or initialization call re-scans.
-     * Registered implementations are not removed. Primarily intended for tests and
-     * environments that redefine the classpath between registry uses.
+     * 恢复默认扫描基线：清除已扫描的包集和初始化的标志，以便下一次查找或初始化调用能够重新扫描。
+     * 已注册的实现不会被移除。主要用于测试环境以及那些在注册表使用之间重新定义类路径的环境中。
      *
      * @since 0.29.1
      */

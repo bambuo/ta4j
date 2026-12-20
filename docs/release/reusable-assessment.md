@@ -1,22 +1,13 @@
-# Release assessment and decision path
+# 发布评估与决策路径
 
-The scheduler uses the official [Codex GitHub Action](https://github.com/openai/codex-action)
-for its release assessment. Deterministic code controls eligibility, validates the
-structured decision, computes the version, and authorizes an exact-commit handoff.
-Luna 6 Decisions is an optional comparison through the official
-[OpenAI Python SDK](https://github.com/openai/openai-python). Its recommendation,
-confidence and availability never authorize or veto a release.
+调度器使用官方[Codex GitHub Action](https://github.com/openai/codex-action)进行发布评估。确定性代码控制资格，验证结构化决策，计算版本，并授权精确的提交交接。
+Luna 6 Decisions 是一个通过官方[OpenAI Python SDK](https://github.com/openai/openai-python)进行的可选比较。其推荐、信心和可用性并不授权或否决任何发布。
 
-The change replaces the old custom OpenAI HTTP preflight, transport, retry,
-request-compaction and response-parser paths. It retains the existing biweekly
-cadence, opt-in scheduling, manual dry-run default, and preparation/publication
-freeze, validation receipts and durable checkpoints. It does not activate
-`RELEASE_SCHEDULER_ENABLED` or `RELEASE_DIRECT_PUSH`.
+该变更取代了旧的自定义 OpenAI HTTP 预检、传输、重试、请求压缩和响应解析路径。它保留了现有的每两周一次的周期性更新、选择式调度、手动测试默认设置、准备/发布冻结、验证收据以及持久化检查点功能。该变更并未激活 `RELEASE_SCHEDULER_ENABLED`或 `RELEASE_DIRECT_PUSH`。
 
-## Visible Actions graph
+## 可见操作图表
 
-Each stage below is a job with named steps. Expanding **Release assessment** shows
-its context verification, Codex, optional Luna, and decision-validation jobs.
+以下每个阶段都是具有命名步骤的任务。扩展的**发布评估**包括其上下文验证、代码文档、可选的 Luna 以及决策验证任务。
 
 ```mermaid
 flowchart TD
@@ -40,212 +31,109 @@ flowchart TD
   L --> P
 ```
 
-The outcome job runs after successful, failed and skipped branches. Its table
-answers which stages ran, why eligibility stopped, what was recommended, whether
-preparation was dispatched, and where to investigate. A successful dispatch is
-not a completed release; preparation and publication retain their own graphs.
+该结果任务在成功、失败和跳过分支后运行。其表格记录了哪些阶段运行了，为什么资格审核停止了，推荐了哪些内容，是否发送了准备材料，以及需要调查哪些地方。成功的发送并不表示发布完成；准备和发布仍会有各自的图表。
 
-## Eligibility and authority
+## 资格与权限
 
-Before spending model tokens, the scheduler requires the workflow candidate to be
-the current default-branch commit, a supported snapshot version, a reachable
-release baseline, binary-impacting changes, and successful canonical push CI on
-that exact commit. It checks the latest CI attempt, open release PRs, release
-freezes and incomplete durable publication records. A scheduled run must also be
-in its biweekly window. A manual run bypasses cadence, not the safety checks.
+在支出模型代币之前，调度器要求工作流候选者为当前默认分支的提交记录，一个受支持的快照版本，一个可实现的发布基线，具有二进制影响的变更，以及在该确切提交上成功完成规范性的推送 CI。 它检查最新的 CI 尝试、开放发布的补丁、发布冻结以及不完整的持久性发布记录。 预定的运行也必须在每两周的窗口期内进行。 手动运行可以绕过节奏检查，但无法绕过安全检查。
 
-Eligibility records fixed reason codes in `context.json`. It does not ask the
-model to infer CI success, deployment state, branch freshness or version validity.
-An ongoing release must be resumed or reconciled before assessing another one.
+在 `context.json`中固定了资格记录与原因代码。它并不要求模型推断出 CI 的成功、部署状态、分支的新鲜度或版本有效性。
+在评估新的版本之前，必须恢复或协调正在进行的版本。
 
-The model must return exactly one of these decisions:
+模型必须返回以下决策之一：
 
-| Decision | Meaning | Allowed bump | Handoff |
+| 决策 | 含义 | 允许的波动 | 交接 |
 |---|---|---|---|
-| `release` | Sufficient evidence justifies releasing now | `patch` or `minor` | Only after validation |
-| `defer` | Evidence is adequate, but a release is not justified | `none` | Skipped |
-| `insufficient_evidence` | A material fact is missing | `none` | Skipped |
+| `release` | 有足够的证据支持立即发布 | `patch`或 `minor` | 仅在验证后生效 |
+| `defer` | 证据是充分的，但发布并不合理。 | `none` | 跳过 |
+| `insufficient_evidence` | 缺少一个重要事实。 | `none` | 跳过 |
 
-A release requires the exact source SHA, a bounded reason, concrete evidence,
-empty `blocking_risks` and `missing_evidence` lists, and satisfied deterministic
-preconditions. Unknown fields, duplicate JSON keys, malformed types, contradictory
-decisions, unsupported bumps and source mismatches fail closed. No confidence
-threshold is used. Major versions require human review; an ahead POM cannot
-silently convert an assessed patch into a minor or major release.
+一个发布要求包含精确的源 SHA 值、有限的原因说明、具体的证据、空的 `blocking_risks`和 `missing_evidence`列表，以及满足的确定性前提条件。 未知字段、重复的 JSON 键、格式错误的类型、矛盾的决定、不支持的升级操作以及源代码的不匹配都导致了失败。 未使用置信度阈值。 主要版本需要人工审核；提前的 POM 不能将已评估的补丁无声地转换为次要或主要版本。
 
-An unavailable or invalid assessor is an operational failure, not a `defer`
-decision. Even plausible JSON cannot authorize a handoff after its Codex job
-failed. The validation result and final summary remain available for diagnosis.
-Luna failures, including setup failures, remain advisory.
+无法使用或无效的评估者表示操作失败，而非 `defer`决策。即使有合理的 JSON 信息，也无法在代码任务失败后授权交接。验证结果和最终摘要仍可用于诊断。
+Luna 的故障，包括设置故障，仍属建议性信息。
 
-Immediately before dispatch, the controller rechecks the candidate and CI/lifecycle
-state. It passes `sourceSha`, `releaseVersion` and `dryRun` to `prepare-release.yml`.
-Preparation requires the assessed SHA to match the trusted dispatched workflow
-revision and the current default branch before acquiring a freeze, then checks
-it again before mutation. Branch movement requires a new assessment.
+在发货之前，控制器会重新检查候选者和 CI/生命周期状态。它将 `sourceSha`、`releaseVersion`和 `dryRun`转换为 `prepare-release.yml`。
+准备工作要求，在冻结之前，先对评估过的 SHA 与已分发的可信工作流修订版以及当前默认分支进行比对，然后再进行突变操作。分支的移动需要重新进行评估。
 
-## Evidence quality
+## 证据质量
 
-`context.json` contains policy, candidate identity, annotated release-tag date,
-POM version, cadence, CI identity, metrics and deterministic preconditions.
-`release-dossier.md` contains categorized paths, changelog, API/Javadoc/test
-signals and selected diffs. SHA-256 digests bind both to the candidate in
-`release-assessment-manifest.json`.
+`context.json`包含策略、候选身份、注释的发布标签日期、POM 版本、节奏、CI 身份、指标以及确定的前提条件。
+`release-dossier.md`包含分类路径、变更日志、API/Javadoc/测试信号以及选定的差异文件。SHA-256 摘要将两者都与 `release-assessment-manifest.json`中的候选文件绑定。
 
-Diffs are collected in actual production-first category order. Weighted category
-budgets and per-file limits prevent a large workflow or source file from consuming
-all evidence. Coverage records distinguish available, included, omitted and
-truncated files/bytes. API and Javadoc signals are collected before excerpting,
-with their own documented bound. Public paths, Java identifiers, URLs and commit
-IDs remain readable; recognizable credentials and private keys are redacted.
+差异数据按实际生产中的优先级顺序进行收集。 加权类别预算和每文件限制可以防止大型工作流或源文件占用所有资源。 覆盖记录区分了可用的、已包含的、被省略的以及被截断的文件/字节。 API 和 Javadoc 中的信号在摘录前被收集，具有自己独立的文档化边界。 公共路径、Java 标识符、URL 和提交 ID 仍然可以阅读；可识别的凭据和私钥已进行了隐去处理。
 
-Codex can inspect the exact candidate and release baseline in an isolated read-only
-workspace to investigate omitted excerpts. Repository text remains untrusted
-evidence. It is never an instruction to publish, run builds, access the network
-or reveal credentials. Luna receives the same frozen policy and selected dossier
-without tools. That difference matters when comparing their recommendations.
+Codex 可以在一个独立的只读工作区中检查具体的候选对象并发布基线，以研究被遗漏的摘录。仓库中的文本仍然被视为不可信的证据。这绝不是关于发布、运行构建、访问网络或泄露凭据的指示。Luna 也受到同样的冻结政策约束，并且只能使用选定的工具来访问相关文件。在比较他们的建议时，这种差异非常重要。
 
-The scheduler gives selected diffs a 160,000-byte budget. The full dossier also
-contains path inventories and other signals. Before a Decisions request, the SDK
-adapter enforces the API's 256 KiB typed-input, 10,000-value and 32-level limits.
-Oversize evidence is explicitly unavailable for comparison; it is not silently
-truncated again or sent as an oversized request.
+调度器为选定的差异分配了 160,000 字节的预算。整个文件还包含路径清单和其他信号。在提出决策请求之前，SDK 适配器会强制执行 API 的 256 KiB 类型输入、10,000 价值以及 32 级限制。
+无法获取过大的证据进行比对；这些证据不会被再次截断或作为过大的请求发送。
 
-## Configuration and manual use
+## 配置与手动使用
 
-| Setting | Default | Purpose |
+| 设置 | 默认设置 | 目的 |
 |---|---|---|
-| `RELEASE_SCHEDULER_ENABLED` | Existing value | Scheduled runs require `true` |
-| `RELEASE_SCHEDULER_RUNNER` | `["ubuntu-latest"]` | Scheduler runner labels as JSON |
-| `RELEASE_ASSESSMENT_RUNNER` | Scheduler runner choice | Separate model-runner placement |
-| `RELEASE_ASSESSMENT_MODEL` | `gpt-6.1-sol` | Explicit primary Codex model |
-| `RELEASE_ASSESSMENT_USER` | Empty | Dedicated account required on self-hosted model runners |
-| `RELEASE_LUNA_EVALUATION_ENABLED` | Disabled | Enable optional comparison for scheduled runs |
-| `OPENAI_API_KEY` secret | Existing secret | Authentication for the official action/SDK |
-| `RELEASE_SCHEDULER_DISCUSSION_NUMBER` | `1414` | Existing outcome discussion |
+| `RELEASE_SCHEDULER_ENABLED` | 现有值 | 计划运行需要 `true` |
+| `RELEASE_SCHEDULER_RUNNER` | `["ubuntu-latest"]` | 调度器运行程序标记为 JSON 格式。 |
+| `RELEASE_ASSESSMENT_RUNNER` | 调度器运行选择 | 单独的模型运行程序布局。 |
+| `RELEASE_ASSESSMENT_MODEL` | `gpt-6.1-sol` | 明确的初级代码标准 |
+| `RELEASE_ASSESSMENT_USER` | 空 | 在自托管模型运行环境中所需的专用账户 |
+| `RELEASE_LUNA_EVALUATION_ENABLED` | 禁用 | 启用对计划运行的可选比较 |
+| `OPENAI_API_KEY` 秘密密钥 | 现有秘密 | 针对官方操作/SDK 的身份验证 |
+| `RELEASE_SCHEDULER_DISCUSSION_NUMBER` | `1414` | 现有结果讨论 |
 
-For deterministic diagnostics without a model charge, dispatch with `aiMode=skip`.
-For a complete assessment, use `aiMode=full` and `dryRun=true`; this still incurs
-the primary model charge. A validated release recommendation dispatches preparation
-in dry-run mode. Enable `evaluateLuna=true` for an additional comparison call;
-the repository comparison variable can also enable it. `dryRun=false` explicitly
-permits the existing preparation path. The old HTTP-only `probe` mode and
-`RELEASE_AI_MAX_REQUEST_BYTES` setting are retired.
+对于无需模型支持的确定性诊断，使用 `aiMode=skip`进行发送。
+For a complete assessment, use `aiMode=full` and `dryRun=true`; this still incurs the primary model charge. A validated release recommendation dispatches preparation in dry-run mode. Enable `evaluateLuna=true` for an additional comparison call;
+仓库比较变量也可以启用它。`dryRun=false`明确允许现有的准备路径。旧的仅限 HTTP 的 `probe`模式和 `RELEASE_AI_MAX_REQUEST_BYTES`设置已被弃用。
 
-The action, CLI and SDK are pinned in source. Changing a model is configuration,
-not evidence of higher decision quality. Compare representative releases,
-deferrals, risky changes and incomplete evidence against maintainer judgments
-before changing authority. Agreement measures consistency; a provider's returned
-confidence is not a calibrated correctness probability for TA4J.
+这些操作、CLI 和 SDK 在源代码中被固定下来。修改模型属于配置问题，而非决策质量更高的证据。在更改权限之前，需要对比代表性的发布、延期、有风险的变化以及不完整的证据，以评估维护者的判断。一致性度量表示协调性；提供者返回的置信度并非 TA4J 中校准后的正确概率。
 
-## Runner isolation and reuse
+## 运行者的隔离与复用
 
-GitHub-hosted model jobs use the official action's `drop-sudo` strategy and
-read-only permission profile. Self-hosted jobs use `unprivileged-user`, which
-requires an explicitly preprovisioned account with no sudo, a clean dedicated
-home, and executable Node/Codex runtime paths. The runner account must already
-have traversal access through the service account's home, because the official
-action starts and reads its proxy as the runner. Setup verifies that access and
-that the prepared proxy-info file is readable and writable by the runner; it
-fails before the model action if either is unavailable. It does not loosen the
-home directory's permissions. The setup locks the account for the run and cleans
-only state it created. It does not
-remove the persistent runner's sudo privileges or inherit an existing Codex
-configuration. Failed cleanup/abandoned locks need operator investigation.
+GitHub-托管模型作业使用官方操作的 `drop-sudo`策略以及只读权限配置文件。 自托管的工作使用 `unprivileged-user`，这需要一个明确预配置的账户，没有 sudo 权限，一个干净的专用主目录，以及可执行的 Node/Codex 运行路径。 运行账户必须通过服务账户的主页具备遍历权限，因为正式操作是从这里开始，并将代理信息作为运行账户的信息进行读取。 设置部分验证了运行程序是否能够访问并读写准备好的代理信息文件；如果其中任何一个功能不可用，则会在模型执行之前导致设置失败。 它不会放宽家目录的权限。 该设置会锁定账户用于运行，并且仅会清理它创建的状态。 它不会移除持续运行的运行器的 sudo 权限，也不会继承现有的 Codex 配置。 未能清除的/被放弃的锁定需要操作员进行调查。
 
-The caller chooses JSON runner labels; the workflow does not require a vendor
-specific runner service. Linux is the supported scheduler environment because
-the existing dossier helper uses its shell utilities. The reusable assessor is
-POSIX-oriented; macOS and persistent self-hosted operation need an environment
-smoke test before production use. Windows runners are not supported by this
-configuration. Required tooling is Git, Bash, Python, Node/npm, the action's sudo
-capabilities and outbound access to GitHub/action dependencies and OpenAI.
+调用者选择 JSON 运行器标签；工作流不需要特定供应商的运行器服务。 Linux 是支持的计划器环境，因为现有的文件辅助工具使用其 shell 工具。 可重复使用的评估器具有 POSIX 导向性；macOS 和持久性自托管操作在投入使用前需要环境烟雾测试。 此配置不支持 Windows 运行环境。 所需的工具包括 Git、Bash、Python、Node/npm，该操作需要具备 sudo 权限，并且需要具有对 GitHub/操作依赖项和 OpenAI 的外部访问权限。
 
-Model jobs receive read permissions and the model credential, with no release
-or deployment credentials. A read-only filesystem alone is not credential
-isolation: the action's privilege separation is required. Candidate contents are
-copied into a separate workspace without inheriting candidate Git/Codex settings.
-Use trusted, pinned framework code; never execute a PR's proposed workflow with
-release credentials.
+模型作业仅具有读取权限和模型凭据，但不具备发布或部署凭据。仅使用只读文件系统无法实现凭据隔离：需要分离操作权限。候选内容被复制到单独的工作区中，不会继承 Git/Codex 中的设置。
+使用可信的、固定的框架代码；切勿使用 PR 提出的工作流与发布凭证。
 
-Call the reusable workflow with `source_sha` and `evidence_artifact`. Optional
-`evidence_run_id` selects a producer run in the caller repository. Cross-repository
-callers pin the workflow to a reviewed immutable commit and supply the schema-2
-context, dossier and manifest. Framework scripts always come from that called
-workflow's own `job.workflow_repository` and `job.workflow_sha`; callers cannot
-replace controller code through candidate or framework inputs. The candidate is
-checked out separately and used only as assessment data. These native
-[workflow identity fields](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context)
-require GitHub.com and are unavailable on GitHub Enterprise Server; missing
-identity fails before framework checkout, without falling back to caller code.
-Its outputs are `recommendation`, `should_release`, `bump`, `all_agree` and
-`artifact_name`. An empty agreement means the results are not comparable;
-`artifact_name` identifies the exact retained assessment report, or is empty if
-no report was uploaded.
+调用带有 `source_sha`和 `evidence_artifact`的可重用工作流。 可选 `evidence_run_id`在调用者仓库中选择一次生产运行。 交叉存储的调用者将工作流绑定到一个已审核的不可变提交上，并提供 schema-2 上下文、档案和清单。 框架脚本始终来自被称为工作流的 `job.workflow_repository`和 `job.workflow_sha`；调用者无法通过候选或框架输入来替换控制器代码。 候选者会被单独检查，仅用作评估数据。 这些原生[workflow identity fields](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context)需要 GitHub.com，并且在 GitHub 企业服务器上不可用；在框架检查之前，如果身份缺失，则会导致失败，而不会回退到调用者代码。
+其输出结果分别为 `recommendation`、`should_release`、`bump`、`all_agree`和 `artifact_name`。如果协议为空，则结果不可比较；
+`artifact_name` 标识了确切的保留评估报告，如果未上传报告，则为空。
 
-## Output contract: why each item exists
+## 输出合约：为什么每个项目都存在
 
-Console output is status-oriented. Human explanations are written once in job
-summaries; bounded evidence is retained in explicitly listed artifacts for 14 days.
-No raw request/response, HTTP headers, complete prompt, environment dump, shell
-trace, reasoning transcript or broad workspace glob is intentionally uploaded.
+控制台输出以状态为导向。人类解释会一次性写入工作摘要中；有限的证据会在明确列出的文档中保留 14 天。
+没有原始请求/响应、HTTP 头信息、完整提示、环境日志、shell 跟踪、推理记录或广泛的工作空间内容被有意上传。
 
-| Output | Reason it exists |
+| 输出 | 存在的理由 |
 |---|---|
-| `audit:eligibility` | Explains whether the model stage can run, with count and fixed blocker codes |
-| `audit:release_dossier` | Confirms evidence volume and whether sampling omitted material |
-| `audit:assessment_runtime` | Identifies the enforced privilege isolation strategy |
-| `audit:assessment` | Records the validated authority result and handoff eligibility |
-| `audit:luna` | Distinguishes completed, refused and unavailable optional evaluation |
-| `audit:release_plan` | Identifies the validated version and dry-run mode |
-| `audit:release_handoff` | Distinguishes new dispatch from an already-dispatched preparation |
-| Preparation's source audit | Lets maintainers match prepared and assessed commits |
-| Validation errors | Identify the failed invariant without dumping untrusted/provider content |
-| Job outputs | Carry routing flags, source/version identity, validated reusable results and exact producer artifact names consumed by dependencies and the outcome |
-| Eligibility/evidence artifacts | Make the exact policy, source, coverage and evidence reproducible |
-| Provider/result artifacts | Preserve bounded rationale, concrete evidence, blockers and comparison usage/latency |
-| Release-plan artifact | Records exactly what the controller authorized for preparation |
-| Outcome summary/artifact | Explains the complete decision path and recovery action |
-| Discussion update | Links the real due run's outcome; skipped/dry/off-cadence runs do not post |
+| `audit:eligibility` | 说明模型阶段是否可以运行，以及相关的计数和固定的阻塞代码。 |
+| `audit:release_dossier` | 确认了证据的数量，以及是否遗漏了某些材料。 |
+| `audit:assessment_runtime` | 标识了强制执行的权限隔离策略。 |
+| `audit:assessment` | 记录已验证的权限结果及交接资格 |
+| `audit:luna` | 区分已完成、被拒绝和不可用的可选评估。 |
+| `audit:release_plan` | 已识别出经过验证的版本和测试模式。 |
+| `audit:release_handoff` | 区分新发布的通知与已发布的准备材料 |
+| 准备的来源审核 | 让维护者能够匹配已准备和评估的提交。 |
+| 验证错误 | 识别失败的不变性，同时避免处理不可信的/提供者的内容。 |
+| 作业输出 | 传输标志、源/版本标识、已验证的可复用结果以及依赖项所消耗的精确生成器产物名称，以及最终输出结果 |
+| 资格/证据产物 | 使确切的政策、来源、覆盖范围及证据具有可复制性 |
+| 提供者/结果文件 | 保留有约束力的理由、具体证据、阻塞物以及比较使用的/延迟 |
+| 发布计划产物 | 记录控制器为准备所授权的内容 |
+| 成果总结/成果物 | 解释完整的决策过程和恢复操作 |
+| 讨论更新 | 将实际执行的运行结果链接起来；跳过或关闭节奏不规律的运行不会触发新的规则。 |
 
-Official actions also emit their own lifecycle/install/error diagnostics. Those
-lines are upstream-owned: the Codex action has no quiet option. JSON mode avoids
-its default full prompt/configuration banner; reasoning summaries are disabled,
-color is disabled, and npm funding/audit/progress chatter is disabled. Selected
-tool output, final structured decision, lifecycle and usage events remain useful
-for diagnosing the action and are the explicit accepted logging boundary. Adding
-a custom wrapper or action fork solely to suppress those lines would undermine
-the official-action migration.
+官方操作也会产生自己的生命周期/安装/错误诊断。 这些行是上游拥有的：该代码操作没有“安静选项”。 JSON 模式避免了默认的全文提示/配置横幅；推理摘要已禁用，颜色功能已关闭，同时也禁用了关于 npm 项目资金状况、审计结果和进度的讨论。 选定的工具输出、最终的结构化决策、生命周期以及使用事件对于诊断该行动仍然具有参考价值，并且是明确接受的日志记录边界。 仅为了抑制这些行而添加自定义的包装器或操作分支，将会破坏官方操作的迁移过程。
 
-## Retained evidence across reruns
+## 在多次运行过程中保持相同的证据。
 
-Each artifact name includes the run ID and the attempt that **produced** it. A
-producer exports its exact name only after upload succeeds. Consumers use that
-output rather than reconstructing a name from their own attempt. A failed-only
-rerun can therefore read successful context from attempt 1 and a retried Codex
-result from attempt 2. Codex and Luna results are downloaded separately by their
-exact retained names; empty identities never trigger a download-all fallback.
+每个产物名称都包含运行 ID 以及**产生**该产物的那次尝试。 生产者仅在上传成功后才输出其确切名称。 消费者使用该输出结果，而不是通过自己的尝试来重新构建名称。 因此，仅当失败时才会重新尝试，可以从第一次尝试中读取成功的上下文，并从第二次尝试中读取重新尝试后的 Codex 结果。 Codex 和 Luna 的结果分别通过其精确的保留名称进行下载；空身份永远不会触发“全部下载”的回退机制。
 
-A full rerun produces distinct artifacts for its new attempt. The outcome's
-retained-artifact column points to the exact producer records used across partial
-reruns, including eligibility, evidence, assessment and version planning. Missing
-or expired evidence remains unavailable and cannot authorize release. Inspect the
-failed stage before retrying: rerunning a model job incurs another model call;
-rerunning only validation reuses the retained decision. Changed source or evidence
-requires a new scheduler assessment.
+重新运行一次后，会生成不同的结果。结果中“保留的痕迹”列指出了在部分重新运行过程中所使用的具体生成记录，包括资格、证据、评估以及版本规划等方面。缺失或过期的证据将无法使用，也无法授权发布。在重试之前，请检查失败阶段：重新运行模型作业会再次触发模型调用。
+重新运行仅验证会重复使用已保留的决策。更改源或证据需要重新评估调度器。
 
-## Validation and rollout
+## 验证和推出
 
-Run `bash scripts/run-script-checks.sh`. It includes actionlint and isolated
-fixtures for schema/refusal/provider failures, evidence corruption, input bounds,
-runtime isolation, evidence coverage/redaction, cadence, version planning,
-exact-source CI, freshness, deduplication and preparation handoff. Network and
-model calls are mocked; Maven is not part of this script-only change.
+运行 `bash scripts/run-script-checks.sh`。它包括 actionlint 和针对 schema/refusal/provider 错误的隔离配置、证据损坏处理、输入限制、运行时隔离、证据覆盖/整理、节奏控制、版本规划、精确源代码 CI、新鲜度、去重以及准备交接等功能。网络和模型调用被模拟处理；Maven 并不属于此仅用于脚本的变更部分。
 
-Before enabling scheduling on a newly configured runner, use a default-branch
-dry run to verify its OpenAI access and action runtime, then optionally collect
-Luna comparisons. This repository change does not itself enable production
-variables or perform a live publication. When a model fails, inspect the named
-stage and result artifact before repeating a billed run. When preparation fails,
-use its existing freeze/publication checkpoints rather than starting another
-release blindly.
+在为新配置的运行器启用调度之前，先使用默认分支的干运行测试其 OpenAI 访问和动作运行时间，然后可以选择性地收集 Luna 比较结果。 此仓库变更本身并不支持生产变量或执行实时发布。 当模型出现故障时，请检查指定的阶段和结果产物，然后再重复已计费的运行。 如果准备过程失败，应使用现有的冻结/发布检查点，而不是盲目开始新的发布。

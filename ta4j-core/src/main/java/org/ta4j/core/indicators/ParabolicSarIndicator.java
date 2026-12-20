@@ -15,15 +15,11 @@ import org.ta4j.core.indicators.helpers.LowestValueIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Parabolic SAR indicator.
+ * 抛物线 SAR 指标。
  *
  * <p>
- * On a moving series, an instance read on every bar continues SAR, trend,
- * extreme and acceleration together across head advances. Normal appends take
- * constant recurrence work and the cached state is bounded by series retention.
- * A fresh instance, or one whose predecessor history is no longer available,
- * seeds at the retained head: its first value is NaN and its second detects the
- * initial trend. It cannot reconstruct history it never observed.
+ * 在移动序列中，每根 K 线上的读数会持续显示 SAR、趋势、极端值和加速度等信息。这些特征在序列的保留期间保持不变，并且缓存状态受到序列限制。
+ * 一个新的实例，或者其前驱历史不再可用的实例，在保留的头部开始：其第一个值是 NaN，第二个值用于检测初始趋势。它无法重建从未观察到的历史。
  *
  * @see <a href=
  *      "https://www.investopedia.com/trading/introduction-to-parabolic-sar/">
@@ -39,7 +35,7 @@ public class ParabolicSarIndicator extends RecursiveCachedIndicator<Num> {
     private final transient SarStateIndicator stateIndicator;
 
     /**
-     * Constructor with:
+     * 使用以下默认参数构造指标：
      *
      * <ul>
      * <li>{@code accelerationStart} = 0.02
@@ -47,38 +43,37 @@ public class ParabolicSarIndicator extends RecursiveCachedIndicator<Num> {
      * <li>{@code accelerationIncrement} = 0.02
      * </ul>
      *
-     * @param series the bar series for this indicator
+     * @param series 该指标的 K 线序列
      */
     public ParabolicSarIndicator(BarSeries series) {
         this(series, series.numFactory().numOf(0.02), series.numFactory().numOf(0.2), series.numFactory().numOf(0.02));
     }
 
     /**
-     * Constructor with {@code increment} = 0.02.
+     * Constructor，{@code increment} = 0.02。
      *
-     * @param series            the bar series for this indicator
-     * @param accelerationStart acceleration factor
-     * @param maxAcceleration   maximum acceleration
+     * @param series            该指标的 K 线序列
+     * @param accelerationStart 加速因子
+     * @param maxAcceleration   最大加速度
      */
     public ParabolicSarIndicator(BarSeries series, Num accelerationStart, Num maxAcceleration) {
         this(series, accelerationStart, maxAcceleration, series.numFactory().numOf(0.02));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series                the bar series for this indicator
-     * @param accelerationStart     acceleration factor (usually 0.02)
-     * @param maxAcceleration       maximum acceleration (usually 0.2)
-     * @param accelerationIncrement the increment step (usually 0.02)
+     * @param series                该指标的 K 线序列
+     * @param accelerationStart     加速度因子（通常为 0.02）
+     * @param maxAcceleration       最大加速度（通常为 0.2）
+     * @param accelerationIncrement 增量步长（通常为 0.02）
      */
     public ParabolicSarIndicator(BarSeries series, Num accelerationStart, Num maxAcceleration,
             Num accelerationIncrement) {
         this(series, accelerationStart, maxAcceleration, accelerationIncrement, null);
     }
 
-    // A bounded observer seam lets tests count actual tuple calculations without
-    // timing.
+    // 一个有界观察者可以测试不依赖时间计数的实际元组计算。
     ParabolicSarIndicator(BarSeries series, Num accelerationStart, Num maxAcceleration, Num accelerationIncrement,
             IntConsumer calculationObserver) {
         this(new SarStateIndicator(series, accelerationStart, maxAcceleration, accelerationIncrement,
@@ -104,7 +99,7 @@ public class ParabolicSarIndicator extends RecursiveCachedIndicator<Num> {
         return stateIndicator.getCountOfUnstableBars();
     }
 
-    /** One revision of the recurrence, including the distinct first-bar seed. */
+    /** 修订版本，包括独特的第一根 K 线种子。 */
     private record SarState(Num sar, Num extreme, Num acceleration, boolean upTrend, boolean initialized) {
     }
 
@@ -150,15 +145,15 @@ public class ParabolicSarIndicator extends RecursiveCachedIndicator<Num> {
                     state = new SarState(NaN, getBarSeries().getBar(index).getClosePrice(),
                             getBarSeries().numFactory().zero(), false, false);
                 } else {
-                    // Resolve the complete predecessor before reading current inputs.
-                    // A NaN SAR can still be the valid first initialization phase.
+                    // 在读取当前输入之前，先解析完整的 predecessor。
+                    // A NaN SAR 仍然可以是有效的初始化阶段。
                     SarState previous = getValue(index - 1);
                     state = advance(index, previous);
                 }
                 if (getBarSeries().getBeginIndex() == beginIndex) {
                     return state;
                 }
-                // A removed input/predecessor must not publish a mixed-head tuple.
+                // 已移除的输入/前驱不得发布混合头元组。
             }
         }
 

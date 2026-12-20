@@ -12,16 +12,12 @@ import org.ta4j.core.Bar;
 import org.ta4j.core.BarSeries;
 
 /**
- * Package-private streaming sink for per-bar study observations.
+ * 用于每 K 线研究的包级私有流式 sink。
  *
  * <p>
- * {@link StudyRunner} invokes the observer once per evaluated in-partition bar
- * and study mode, after the bar has been classified and immediately before the
- * same outcome is folded into the mode's metrics. Observers are read-only
- * witnesses: they receive the exact analysis and rule evidence the metrics
- * consume and can never alter the report. Callbacks arrive on the evaluating
- * thread in deterministic evaluation order, so an observer that streams each
- * observation to disk never needs to retain members times bars in memory.
+ * {@link StudyRunner} 在部分周期 K 线分析和研究模式下，每次评估时都会调用一次观察者，这一操作发生在 K
+ * 线被分类之后，并且在该结果被整合到该模式的指标之前。 观察员只是只读的见证者：他们接收精确的分析，并负责审查所消耗的指标，绝无法修改报告内容。
+ * 回调会以确定的顺序在评估线程中返回，因此将每个观测值流式传输到磁盘的观察者无需在内存中保留成员时间栏。
  * </p>
  *
  * @since 0.25.1
@@ -29,94 +25,79 @@ import org.ta4j.core.BarSeries;
 interface StudyObserver {
 
     /**
-     * Receives one kernel-grammar observation.
+     * 接收到一个内核语法观测值。
      *
-     * @param scope             study section and mode that recorded the bar
-     * @param partition         locked partition name
-     * @param recordedIndex     bar index in source coordinates
-     * @param asOfEnd           end time of the evaluated bar
-     * @param visiblePivots     confirmed pivots visible as of the bar, in source
-     *                          coordinates
-     * @param analysis          topology analysis folded into the metrics, with
-     *                          candidate placements in source coordinates
-     * @param candidateEvidence active-rule evidence per analysis candidate, in
-     *                          candidate order; empty inner lists for topology-only
-     *                          modes
+     * @param scope             记录 K 线的研究部分和模式
+     * @param partition         锁定分区的名称。
+     * @param recordedIndex     源坐标中的 K 线索引
+     * @param asOfEnd           评估后的 K 线的结束时间
+     * @param visiblePivots     从当前 K 线开始，已确认的枢轴点可见；在源坐标系统中。
+     * @param analysis          拓扑分析已纳入指标中，候选位置以源坐标为准
+     * @param candidateEvidence 每个分析候选者对应的活跃规则证据，按候选者顺序排列；仅用于拓扑模式的内部列表为空
      */
     void topology(Scope scope, String partition, int recordedIndex, Instant asOfEnd, List<ConfirmedPivot> visiblePivots,
             TopologyAnalysis analysis, List<List<RuleEvidence>> candidateEvidence);
 
     /**
-     * Receives one alternative-grammar or change-point baseline observation.
+     * 接收到一个替代语法或变点基线观测值。
      *
-     * @param scope         study section and mode that recorded the bar
-     * @param partition     locked partition name
-     * @param recordedIndex bar index in source coordinates
-     * @param asOfEnd       end time of the evaluated bar
-     * @param visiblePivots confirmed pivots visible as of the bar; empty for the
-     *                      pivot-free change-point baseline
-     * @param outcome       recorded outcome ({@code complete}, {@code ambiguous},
-     *                      {@code forming}, {@code no-match}, or
-     *                      {@code insufficient-history})
-     * @param labels        placement or change labels behind the outcome
+     * @param scope         记录 K 线的研究部分和模式
+     * @param partition     锁定分区的名称。
+     * @param recordedIndex 源坐标中的 K 线索引
+     * @param asOfEnd       评估后的 K 线的结束时间
+     * @param visiblePivots 已确认的转折点在当前 K 线中可见；对于无转折点的变化点，则显示为空。
+     * @param outcome       记录的结果（{@code complete}、{@code ambiguous}、{@code forming}、{@code no-match}
+     *                      或 {@code insufficient-history}）
+     * @param labels        在结果后面添加或更改标签
      */
     void alternative(Scope scope, String partition, int recordedIndex, Instant asOfEnd,
             List<ConfirmedPivot> visiblePivots, String outcome, Set<String> labels);
 
     /**
-     * Announces the freshly generated tape one null ensemble member is about to
-     * replay for one partition, before any of that tape's observations.
+     * 宣布刚刚生成的磁带中的一个空集合成员即将为某个分区重新播放，在该磁带的任何观测结果之前。
      *
      * <p>
-     * The member series is rebased to index zero; add {@code sourceOffset} to a
-     * member index to obtain the source coordinate that observations report. The
-     * tape ends at the partition's last bar, so an observer that labels the future
-     * of an observation can never read beyond the partition. The default ignores
-     * the announcement.
+     * 成员序列的基准点重置为索引零；将 {@code sourceOffset} 加到成员索引上，以获得观测报告所报告的源坐标。磁带在分区的最后一根 K
+     * 线结束，因此，标记观测结果未来的观察者永远无法读取超出该分区的信息。默认情况下，该公告被忽略。
      * </p>
      *
-     * @param nullBlockLength null block length
-     * @param nullMemberIndex null ensemble member index
-     * @param partition       locked partition name the tape belongs to
-     * @param sourceOffset    source index of the member's first bar
-     * @param member          the member's causal prefix tape
+     * @param nullBlockLength 空块长度
+     * @param nullMemberIndex 空集合成员索引
+     * @param partition       磁带所属的锁定分区名称
+     * @param sourceOffset    成员的第一根 K 线的来源索引
+     * @param member          成员的原因前缀磁带
      * @since 0.27.1
      */
     default void nullTape(final int nullBlockLength, final int nullMemberIndex, final String partition,
             final int sourceOffset, final BarSeries member) {
-        // no tape-aware observer by default
+        // 默认情况下无基于磁带感知的观察者
     }
 
     /**
-     * Receives the price bar of a null ensemble member immediately before the
-     * {@link #topology} observation recorded for the same as-of bar. Null members
-     * are regenerated resampled tapes whose prices exist nowhere in the dataset;
-     * observers that make a null-member trace replayable persist them with the
-     * observation. The default ignores the bar.
+     * 在 {@link #topology} 观测值记录之前，立即收到空集合成员的价格 K 线数据。空成员是重新生成的重采样磁带，其价格在数据集中不存在；
+     * 那些能够生成空成员追踪的观察者，可以将它们与观察结果一起保存。默认情况下，会忽略 bar。
      *
-     * @param scope         study section and mode about to record the bar
-     * @param partition     locked partition name
-     * @param recordedIndex bar index in source coordinates
-     * @param bar           member bar evaluated at {@code recordedIndex}
+     * @param scope         即将记录 K 线的研究部分和模式。
+     * @param partition     锁定分区的名称。
+     * @param recordedIndex 源坐标中的 K 线索引
+     * @param bar           在 {@code recordedIndex} 处评估的成员 K 线
      * @since 0.27.1
      */
     default void nullBar(Scope scope, String partition, int recordedIndex, Bar bar) {
-        // real-data observers have no use for member prices
+        // 真实数据的观察者对成员价格没有用处
     }
 
     /**
-     * Identity of the study mode that recorded an observation.
+     * 记录观察结果的观察模式身份。
      *
-     * @param section         report section ({@code h1}, {@code h2},
-     *                        {@code competing}, {@code robustness}, or
-     *                        {@code null})
-     * @param mode            report mode name
-     * @param grammar         evaluated grammar name
-     * @param activeRules     active relationship rule ids in evaluation order
-     * @param detector        detector configuration name
-     * @param nullBlockLength null block length, or {@code -1} for real data
-     * @param nullMemberIndex null ensemble member index, or {@code -1} for real
-     *                        data
+     * @param section         报告部分（{@code h1}、{@code h2}、{@code competing}、{@code robustness}
+     *                        或 {@code null}）
+     * @param mode            报告模式名称
+     * @param grammar         评估的语法名称
+     * @param activeRules     评估顺序中的活跃关系规则 ID
+     * @param detector        检测器配置名称
+     * @param nullBlockLength 空块长度，或 {@code -1} 用于真实数据
+     * @param nullMemberIndex 空集合成员索引，或真实数据中的 {@code -1}
      * @since 0.25.1
      */
     record Scope(String section, String mode, String grammar, List<String> activeRules, String detector,

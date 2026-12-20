@@ -89,7 +89,7 @@ class AccelerationRuntimeTest {
         try (InputStream input = Files.newInputStream(classes.resolve("META-INF/MANIFEST.MF"))) {
             String exports = new Manifest(input).getMainAttributes().getValue("Export-Package");
             assertNotNull(exports, "The built bundle must declare its public packages");
-            // Commas inside quoted uses directives do not separate exported packages.
+            // 引号中的逗号使用指令时，不要将导出的包分开
             assertTrue(
                     Arrays.stream(exports.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)"))
                             .map(clause -> clause.split(";", 2)[0].trim())
@@ -165,8 +165,7 @@ class AccelerationRuntimeTest {
             assertEquals(DiagnosticCode.ACCELERATED, AccelerationRuntime.lastDiagnostic().orElseThrow().code());
         }
 
-        // Quarantine must keep the second evaluation from relaunching the faulty
-        // provider, while the healthy sibling executes once per attempt.
+        // 隔离措施必须确保第二次评估不会重新启动有问题的提供者，而健康的实例则每次尝试执行一次。
         assertEquals(1, faulty.executions.get());
         assertEquals(2, healthy.executions.get());
     }
@@ -233,8 +232,7 @@ class AccelerationRuntimeTest {
                 .seed(11L);
         Forecast scalar = builder.build().getValue(8);
         assertTrue(scalar.isStable());
-        // Fresh instance: a pre-scope read caches the scalar value, so the scoped
-        // read must run on its own indicator to consult the runtime at all.
+        // 新实例：预范围读取会缓存标量值，因此范围读取必须单独运行其对应的指标，以查询运行时信息。
         MonteCarloPriceForecastIndicator scoped = builder.build();
         ReferenceShockPathKernel kernel = new ReferenceShockPathKernel();
         useProvidersForTests(List.of(kernel));
@@ -274,8 +272,7 @@ class AccelerationRuntimeTest {
         };
         useProvidersForTests(List.of(provider));
         System.setProperty(AccelerationRuntime.PROPERTY, "auto");
-        // Fresh instances: pre-scope reads would be cached and never reach the
-        // runtime, so the scoped reads run on their own indicators.
+        // 新实例：预范围的读取结果会被缓存，不会直接传输到运行时，因此范围明确的读取操作会基于其自身的指标进行运行。
         MonteCarloPriceForecastIndicator first = builder.build();
         MonteCarloPriceForecastIndicator second = builder.build();
         try (Scope ignored = open(series, 8, 9)) {
@@ -284,8 +281,8 @@ class AccelerationRuntimeTest {
             assertEquals(expectedFirst.mean(), actualFirst.mean());
             assertEquals(DiagnosticCode.INVALID_RESULT, AccelerationRuntime.lastDiagnostic().orElseThrow().code());
 
-            // The quarantined provider is not relaunched for the second indicator;
-            // every eligible provider is quarantined in this scope now.
+            // 被隔离的提供者不会为第二个指标重新启动；
+            // 现在，每个符合条件的供应商都在这个范围内被隔离。
             Forecast actualSecond = second.getValue(9);
             assertTrue(actualSecond.isStable());
             assertEquals(expectedSecond.mean(), actualSecond.mean());
@@ -368,9 +365,8 @@ class AccelerationRuntimeTest {
     @ParameterizedTest
     @CsvSource({ "833334, false", "666667, false", "666666, true", "625000, true" })
     void automaticSelectionRequiresAPredictedSpeedupOfOnePointFive(long predictedNanos, boolean admitted) {
-        // Reading the last index plans a one-row batch whose scalar baseline is
-        // 1,000,000ns: 1.2x and just under 1.5x stay scalar, while 1.5x and 1.6x
-        // engage.
+        // 读取最后一个索引时，会执行一个单行批处理操作，其标量基准为 1,000,000 纳秒：1.2 倍和略低于 1.5 倍的速率保持为标量级别，而 1.5 倍和
+        // 1.6 倍的速率则进入动态范围。
         BarSeries series = series();
         ScopeAwareIndicator indicator = new ScopeAwareIndicator(series);
         System.setProperty(AccelerationRuntime.PROPERTY, "auto");
@@ -689,8 +685,7 @@ class AccelerationRuntimeTest {
             Forecast value = forecast.getValue(11);
             assertTrue(value.isStable());
             assertEquals(11, value.decisionIndex());
-            // A flat-path kernel returns zero log-returns, so every terminal price is
-            // the decoded spot price at index 11.
+            // 平坦路径核心函数返回零对数收益率，因此每个期末价格都是索引为 11 时的解码现货价格。
             assertEquals(111d, value.mean().doubleValue(), 0d);
             assertEquals(1, kernel.executions.get());
         }
@@ -786,9 +781,7 @@ class AccelerationRuntimeTest {
     }
 
     /**
-     * Executable reference of the {@code MONTE_CARLO_SHOCK_PATHS_V1} contract: it
-     * computes cumulative log-returns from request primitives only, exactly as a
-     * native provider must.
+     * {@code MONTE_CARLO_SHOCK_PATHS_V1} 合约的可执行参考：它仅根据请求原语计算累积对数收益率，完全符合原生提供者的要求。
      */
     private static final class ReferenceShockPathKernel implements Provider {
 
@@ -922,7 +915,7 @@ class AccelerationRuntimeTest {
 
         KernelProvider kernel = new KernelProvider();
         useProvidersForTests(List.of(kernel));
-        // Fresh instance: the scalar instance's reads are already cached.
+        // 新的实例：该标量实例的读取结果已经被缓存。
         MonteCarloPriceForecastIndicator accelerated = longForecast(series);
         try (Scope ignored = open(series, 0, series.getEndIndex())) {
             assertFalse(accelerated.getValue(251).isStable());
@@ -964,8 +957,7 @@ class AccelerationRuntimeTest {
         MonteCarloPriceForecastIndicator exact = longForecast(series);
         System.setProperty(AccelerationRuntime.APPROXIMATE_TOLERANCE_PROPERTY, "0.01");
 
-        // Cached values of each instance must come from batches under one contract,
-        // whatever the property says when they are read.
+        // 每个实例的缓存值必须来自同一批次的数据，无论属性在读取时如何描述。
         try (Scope ignored = open(series, 0, series.getEndIndex())) {
             approximate.getValue(252);
             exact.getValue(252);
@@ -1039,8 +1031,7 @@ class AccelerationRuntimeTest {
         TradingRecord firstRun = manager.run(strategy, TradeType.BUY, series.numFactory().one());
         TradingRecord secondRun = manager.run(strategy, TradeType.BUY, series.numFactory().one());
 
-        // Accelerated values populate the indicator cache, so the second run must
-        // not contact the provider again.
+        // 加速计算的结果会填充指标缓存，因此第二次运行时不应再次联系提供者。
         assertEquals(1, kernel.executions.get());
 
         System.setProperty(AccelerationRuntime.PROPERTY, "off");
@@ -1208,7 +1199,7 @@ class AccelerationRuntimeTest {
 
         assertEquals(List.of(valid), AccelerationRuntime.loadProviders(brokenThenValid));
 
-        // An iterator that keeps failing must terminate with an empty list.
+        // 一个不断失败的迭代器必须以空列表结束。
         assertEquals(List.of(), AccelerationRuntime.loadProviders(new Iterator<>() {
 
             @Override
@@ -1251,8 +1242,7 @@ class AccelerationRuntimeTest {
             assertEquals(1, FirstDiscoveryProvider.EXECUTIONS.get());
             assertEquals(0, SecondDiscoveryProvider.EXECUTIONS.get());
 
-            // A second evaluation must reuse the cached discovery result instead of
-            // rescanning under the new discovery configuration.
+            // 第二次评估必须重用缓存的发现结果，而不是在新的发现配置下重新扫描。
             Thread.currentThread().setContextClassLoader(secondLoader);
             try (Scope ignored = open(series, 0, series.getEndIndex())) {
                 assertEquals(series.numFactory().numOf(100), new ScopeAwareIndicator(series).getValue(0));
@@ -1390,8 +1380,8 @@ class AccelerationRuntimeTest {
     }
 
     /**
-     * One-input, one-output kernel echoing a per-index marker, so the CPU lane
-     * yields the marker while {@code EchoProvider} answers {@code 100 + marker}.
+     * 一个输入、一个输出的内核，反映每个索引的标记，因此 CPU 通道会输出标记，而 {@code EchoProvider} 则回应
+     * {@code 100 + marker}。
      */
     private static class MarkerKernel implements Kernel {
 
@@ -1611,7 +1601,7 @@ class AccelerationRuntimeTest {
     }
 
     /**
-     * Faults injected into the best-ranked provider of the execute-failure matrix.
+     * 在执行失败矩阵中，将故障注入到排名最高的提供程序中。
      */
     private enum ProviderFault {
         THROWS, MALFORMED, NULL_RESULT, NON_FINITE
@@ -1672,8 +1662,7 @@ class AccelerationRuntimeTest {
     }
 
     /**
-     * ServiceLoader-instantiated test provider; must be public with a public no-arg
-     * constructor for discovery.
+     * ServiceLoader-实例化的测试提供程序；必须是一个公共类，具有一个公共的无参数构造方法，以便进行发现。
      */
     public static final class FirstDiscoveryProvider implements Provider {
 
@@ -1701,8 +1690,7 @@ class AccelerationRuntimeTest {
     }
 
     /**
-     * ServiceLoader-instantiated test provider; must be public with a public no-arg
-     * constructor for discovery.
+     * ServiceLoader-实例化的测试提供程序；必须是一个公共类，具有一个公共的无参数构造方法，以便进行发现。
      */
     public static final class SecondDiscoveryProvider implements Provider {
 

@@ -23,32 +23,20 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Immutable, chronologically aligned collection of named {@link BarSeries}
- * instances: the input of a portfolio backtest.
- *
+ * 由多个按时间对齐且各有名称的 {@link BarSeries} 组成的不可变集合，用作投资组合回测的输入。
  * <p>
- * Alignment is deterministic and strict: the portfolio timeline is the
- * intersection of bar end times present in every source series. Missing bars
- * are excluded instead of being forward-filled, so callers that need
- * exchange-calendar joins or carry-forward bars should prepare those inputs
- * upstream. All prices must be quoted in one common currency and include any
- * split/dividend adjustments the experiment requires.
+ * 对齐时取各源序列 K 线结束时间的交集。若某个时刻有任一序列缺少 K 线，就排除该时刻，不用前值填充。 如需按交易所日历合并数据或用前值补齐 K
+ * 线，请在构造序列前处理。所有价格都必须以同一货币报价，并按研究需要处理拆股和分红。
  * </p>
- *
  * <p>
- * The portfolio owns a detached copy of every source bar, taken once during
- * construction. Later mutations of the source series or of their bars (for
- * example {@link BarSeries#addPrice(Num)}) do not change the portfolio, and the
- * bars and series returned by {@link #getBar(String, int)} and
- * {@link #getBarSeries(String)} are fresh copies that callers may modify
- * freely. Repeated backtests over the same instance are therefore reproducible.
+ * 构造时一次性为每根源 K 线创建独立副本。之后修改源序列或其中的 K 线（例如调用
+ * {@link BarSeries#addPrice(Num)}）不会影响投资组合。 {@link #getBar(String, int)} 和
+ * {@link #getBarSeries(String)} 返回的 K 线也是新副本，调用方可以自由修改。因此同一实例可用于重复回测。
  * </p>
- *
  * <p>
- * A single series is a valid portfolio (for example a 60% equity / 40% cash
- * benchmark). The simple constructors use each {@link BarSeries#getName()} as
- * its asset name; use {@link #PortfolioSeries(Map)} for explicit aliases.
- * Portfolio-level accounting uses the {@link NumFactory} of the first series.
+ * 单个序列也可构成投资组合（例如 60% 股票、40% 现金的基准组合）。简化构造方法以各序列的 {@link BarSeries#getName()}
+ * 作为资产名称， 也可通过 {@link #PortfolioSeries(Map)} 指定别名。投资组合层面的核算使用第一个序列的
+ * {@link NumFactory}。
  * </p>
  *
  * @since 0.25.1
@@ -64,10 +52,9 @@ public final class PortfolioSeries {
     private final NumFactory numFactory;
 
     /**
-     * Creates a portfolio from bar series, using each series name as its asset
-     * name.
+     * 从 K 线序列中创建投资组合，每个序列的名称作为资产名称。
      *
-     * @param series non-empty source bar series in portfolio order
+     * @param series 投资组合顺序中的非空源 K 线序列
      * @since 0.25.1
      */
     public PortfolioSeries(BarSeries... series) {
@@ -75,10 +62,9 @@ public final class PortfolioSeries {
     }
 
     /**
-     * Creates a portfolio from bar series, using each series name as its asset
-     * name.
+     * 从 K 线序列中创建投资组合，每个序列的名称作为资产名称。
      *
-     * @param series non-empty source bar series in portfolio order
+     * @param series 投资组合顺序中的非空源 K 线序列
      * @since 0.25.1
      */
     public PortfolioSeries(List<BarSeries> series) {
@@ -86,14 +72,13 @@ public final class PortfolioSeries {
     }
 
     /**
-     * Creates a portfolio from explicit asset-name and bar-series associations.
+     * 根据明确的资产名称与 K 线序列的关联来创建投资组合。
      *
      * <p>
-     * Encounter order is retained for snapshots, weights, and normal iteration, so
-     * prefer an ordered map such as {@link LinkedHashMap}.
+     * 在快照、权重和常规迭代中，会保留 Encounter 订单，因此建议使用有序映射，例如 {@link LinkedHashMap}。
      * </p>
      *
-     * @param seriesByAsset non-empty source series keyed by non-blank asset name
+     * @param seriesByAsset 以非空白资产名称为键的非空源系列
      * @since 0.25.1
      */
     public PortfolioSeries(Map<String, BarSeries> seriesByAsset) {
@@ -149,7 +134,7 @@ public final class PortfolioSeries {
     }
 
     /**
-     * @return asset names in portfolio order
+     * @return 投资组合中的资产名称
      * @since 0.25.1
      */
     public List<String> getAssets() {
@@ -157,7 +142,7 @@ public final class PortfolioSeries {
     }
 
     /**
-     * @return numeric factory used for portfolio-level accounting
+     * @return 用于投资组合级会计的量化工厂
      * @since 0.25.1
      */
     public NumFactory numFactory() {
@@ -165,7 +150,7 @@ public final class PortfolioSeries {
     }
 
     /**
-     * @return first aligned portfolio index (always {@code 0})
+     * @return 第一个对齐的投资组合索引（始终为 {@code 0}）
      * @since 0.25.1
      */
     public int getBeginIndex() {
@@ -173,7 +158,7 @@ public final class PortfolioSeries {
     }
 
     /**
-     * @return last aligned portfolio index
+     * @return 最近一次调整后的投资组合指数
      * @since 0.25.1
      */
     public int getEndIndex() {
@@ -181,7 +166,7 @@ public final class PortfolioSeries {
     }
 
     /**
-     * @return aligned bar count after strict end-time intersection
+     * @return 在严格结束时间交叉后，对 K 线的计数进行对齐
      * @since 0.25.1
      */
     public int getBarCount() {
@@ -189,7 +174,7 @@ public final class PortfolioSeries {
     }
 
     /**
-     * @return aligned bar end times in chronological order
+     * @return 按时间顺序对齐的 K 线。
      * @since 0.25.1
      */
     public List<Instant> getEndTimes() {
@@ -197,13 +182,11 @@ public final class PortfolioSeries {
     }
 
     /**
-     * Returns a fresh, detached copy of an asset's full retained source history,
-     * including bars that are not part of the aligned timeline. Source indexes are
-     * preserved, so {@link #getSourceIndex(String, int)} addresses this copy and
-     * the caller's original series alike.
+     * 返回资产完整保留的源历史数据的全新、独立副本，包括不属于对齐时间线中的 K 线。源索引被保留下来，因此
+     * {@link #getSourceIndex(String, int)} 会创建这个副本，并且该副本与调用者原始的系列数据保持一致。
      *
-     * @param asset asset name
-     * @return detached source series copy
+     * @param asset 资产名称
+     * @return 分离的源系列副本
      * @since 0.25.1
      */
     public BarSeries getBarSeries(String asset) {
@@ -211,12 +194,11 @@ public final class PortfolioSeries {
     }
 
     /**
-     * Returns the source-series index of an aligned portfolio bar. Use it to look
-     * up indicators computed on the original per-asset series.
+     * 返回对齐后的投资组合 K 线的源系列索引。用于查找在原始每资产系列上计算出的指标。
      *
-     * @param asset asset name
-     * @param index aligned portfolio index
-     * @return source series index
+     * @param asset 资产名称
+     * @param index 投资组合序列对齐后的索引
+     * @return 源系列索引
      * @since 0.25.1
      */
     public int getSourceIndex(String asset, int index) {
@@ -226,11 +208,11 @@ public final class PortfolioSeries {
     }
 
     /**
-     * Returns a fresh, detached copy of an asset's bar at an aligned index.
+     * 返回资产在对齐索引处的 K 线的最新、独立副本。
      *
-     * @param asset asset name
-     * @param index aligned portfolio index
-     * @return detached source bar copy
+     * @param asset 资产名称
+     * @param index 投资组合序列对齐后的索引
+     * @return 与源数据相互独立的 K 线副本
      * @since 0.25.1
      */
     public Bar getBar(String asset, int index) {
@@ -240,12 +222,11 @@ public final class PortfolioSeries {
     }
 
     /**
-     * Returns an asset's close price at an aligned index, converted to
-     * {@link #numFactory()}.
+     * 返回资产在指定索引日的收盘价，转换为 {@link #numFactory()} 格式。
      *
-     * @param asset asset name
-     * @param index aligned portfolio index
-     * @return close price
+     * @param asset 资产名称
+     * @param index 投资组合序列对齐后的索引
+     * @return 收盘价
      * @since 0.25.1
      */
     public Num getClosePrice(String asset, int index) {
@@ -255,7 +236,7 @@ public final class PortfolioSeries {
     }
 
     /**
-     * @return compact description with assets, aligned bar count, and date range
+     * @return 资产相关的简略描述、对齐的 K 线计数以及日期范围
      */
     @Override
     public String toString() {
@@ -319,8 +300,7 @@ public final class PortfolioSeries {
         List<Bar> bars = source.getBarData();
         int beginIndex = source.getBeginIndex();
         Map<Instant, Integer> indexesByEndTime = new HashMap<>();
-        // Offset iteration stays overflow-safe when the retained end index is
-        // Integer.MAX_VALUE.
+        // 当保留的结束索引为整数 MAX_VALUE 时，偏移迭代仍然保持溢出安全。
         for (int offset = 0; offset < bars.size(); offset++) {
             Instant endTime = bars.get(offset).getEndTime();
             if (indexesByEndTime.putIfAbsent(endTime, beginIndex + offset) != null) {

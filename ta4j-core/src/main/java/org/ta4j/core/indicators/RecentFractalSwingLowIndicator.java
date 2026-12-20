@@ -9,13 +9,10 @@ import org.ta4j.core.indicators.helpers.LowPriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Recent Fractal Swing Low Indicator.
+ * 最近的分形低点指标
  * <p>
- * Identifies the price of the most recently confirmed swing low, defined as a
- * bar whose low is lower than its surrounding bars within the configured
- * windows. The behaviour aligns with the commonly used definition of swing lows
- * in technical analysis literature, using a fractal-based window detection
- * approach similar to Bill Williams' Fractal indicator.
+ * 该工具用于识别最近一次确认的波段低点，即其低点低于周围 K
+ * 线的波段低点。该工具的行为与技术分析文献中常用的波段低点定义一致，采用基于分形的窗口检测方法，类似于比尔·威廉姆斯的分形指标。
  *
  * @see RecentSwingIndicator
  * @see <a href=
@@ -30,21 +27,15 @@ public class RecentFractalSwingLowIndicator extends AbstractRecentFractalSwingIn
     private final int allowedEqualBars;
 
     /**
-     * Constructs a RecentFractalSwingLowIndicator.
+     * 用于构建 RecentFractalSwingLowIndicator。
      *
-     * @param indicator           the indicator providing the values to inspect for
-     *                            swing lows
-     * @param precedingHigherBars number of immediately preceding bars that must
-     *                            have strictly higher values than the candidate
-     *                            swing low
-     * @param followingHigherBars number of immediately following bars that must
-     *                            have strictly higher values than the candidate
-     *                            swing low
-     * @param allowedEqualBars    maximum additional bars in a flat-low plateau
-     * @throws IllegalArgumentException if {@code precedingHigherBars} is less than
-     *                                  {@code 1}
-     * @throws IllegalArgumentException if {@code followingHigherBars} is negative
-     * @throws IllegalArgumentException if {@code allowedEqualBars} is negative
+     * @param indicator           提供用于检查 Swing 低点的指标。
+     * @param precedingHigherBars 候选波段低点之前连续多少根 K 线的值必须严格高于该候选值
+     * @param followingHigherBars 必须严格高于候选波段低点的、紧接其后的几根 K 线的数值。
+     * @param allowedEqualBars    低平区中可增加的 K 线数量上限
+     * @throws IllegalArgumentException 如果 {@code precedingHigherBars} 小于 {@code 1}
+     * @throws IllegalArgumentException 如果 {@code followingHigherBars} 是负数
+     * @throws IllegalArgumentException 如果 {@code allowedEqualBars} 是负数
      */
     public RecentFractalSwingLowIndicator(Indicator<Num> indicator, int precedingHigherBars, int followingHigherBars,
             int allowedEqualBars) {
@@ -56,22 +47,19 @@ public class RecentFractalSwingLowIndicator extends AbstractRecentFractalSwingIn
     }
 
     /**
-     * Constructs a RecentFractalSwingLowIndicator that uses the low price of each
-     * bar and a symmetric window on both sides of the candidate swing low.
+     * 构建一个 RecentFractalSwingLowIndicator，它利用每根 K 线的低价格，并在候选支撑位低点的两侧对称地设置窗口。
      *
-     * @param series                the {@link BarSeries} to analyse
-     * @param surroundingHigherBars number of bars on each side that must remain
-     *                              above the candidate swing low
+     * @param series                要分析的 {@link BarSeries}
+     * @param surroundingHigherBars 必须保持高于候选波段低点的每一侧的 K 线数量
      */
     public RecentFractalSwingLowIndicator(BarSeries series, int surroundingHigherBars) {
         this(new LowPriceIndicator(series), surroundingHigherBars, surroundingHigherBars, 0);
     }
 
     /**
-     * Constructs a RecentFractalSwingLowIndicator that uses a 3-bar symmetric
-     * window and no tolerance for equal lows.
+     * 构建一个 RecentFractalSwingLowIndicator，该窗口为 3 根 K 线对称窗口，并且对相等的最低点不采取容忍措施。
      *
-     * @param series the {@link BarSeries} to analyse
+     * @param series 要分析的 {@link BarSeries}
      */
     public RecentFractalSwingLowIndicator(BarSeries series) {
         this(series, 3);

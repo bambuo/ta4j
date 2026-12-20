@@ -2,11 +2,10 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Support/resistance and level-projection indicators.
+ * 支撑/阻力位和水平预测指标
  *
  * <p>
- * Use this package for structure-aware level analysis and strategy overlays
- * that depend on dynamic support/resistance context.
+ * 使用此工具包进行具有结构意识的级别分析，以及依赖于动态支撑/阻力位的策略叠加。
  * </p>
  */
 package org.ta4j.core.indicators.supportresistance;

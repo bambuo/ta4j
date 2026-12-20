@@ -14,13 +14,9 @@ import org.ta4j.core.criteria.AbstractEquityCurveSettingsCriterion;
 import org.ta4j.core.num.Num;
 
 /**
- * Criterion that calculates the maximum drawdown length of a trading strategy,
- * expressed as the number of bars between a peak in the equity curve and the
- * lowest point of the subsequent drawdown.
+ * 计算策略最长回撤的持续时间，用权益曲线从峰值到随后回撤低点之间的 K 线根数表示。
  * <p>
- * Unlike {@code MaximumDrawdownCriterion}, which measures the depth of the
- * drawdown, this criterion measures the <b>duration</b> of the longest drawdown
- * period.
+ * {@code MaximumDrawdownCriterion} 衡量回撤深度，此指标衡量最长一次回撤的<b>持续时间</b>。
  * </p>
  *
  * @since 0.19
@@ -28,16 +24,16 @@ import org.ta4j.core.num.Num;
 public class MaximumDrawdownBarLengthCriterion extends AbstractEquityCurveSettingsCriterion {
 
     /**
-     * Constructor using {@link EquityCurveMode#MARK_TO_MARKET} by default.
+     * 默认使用 {@link EquityCurveMode#MARK_TO_MARKET} 作为构建器。
      */
     public MaximumDrawdownBarLengthCriterion() {
         super();
     }
 
     /**
-     * Constructor using a specific equity curve calculation mode.
+     * 使用特定股票曲线计算模式的构造方法。
      *
-     * @param equityCurveMode the equity curve mode to use for drawdown
+     * @param equityCurveMode 用于绘制回撤的权益曲线模式
      * @since 0.22.2
      */
     public MaximumDrawdownBarLengthCriterion(EquityCurveMode equityCurveMode) {
@@ -45,9 +41,9 @@ public class MaximumDrawdownBarLengthCriterion extends AbstractEquityCurveSettin
     }
 
     /**
-     * Constructor using the provided open position handling.
+     * 构造方法使用提供的开仓处理方式。
      *
-     * @param openPositionHandling how to handle open positions
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public MaximumDrawdownBarLengthCriterion(OpenPositionHandling openPositionHandling) {
@@ -55,10 +51,10 @@ public class MaximumDrawdownBarLengthCriterion extends AbstractEquityCurveSettin
     }
 
     /**
-     * Constructor using specific equity curve and open position handling.
+     * 构造方法使用特定的权益曲线和持仓处理。
      *
-     * @param equityCurveMode      the equity curve mode to use for drawdown
-     * @param openPositionHandling how to handle open positions
+     * @param equityCurveMode      用于绘制回撤的权益曲线模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public MaximumDrawdownBarLengthCriterion(EquityCurveMode equityCurveMode,

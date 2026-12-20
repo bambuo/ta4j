@@ -87,9 +87,8 @@ final class RatioSampleSupport {
     }
 
     /**
-     * Returns the trade's sampling interval clipped to the retained window
-     * {@code [beginIndex, finalIndex]}, or {@code null} when no retained interval
-     * remains (for example, a trade that closed before a moving series' begin).
+     * 返回该交易的采样间隔，该间隔会被裁剪到保留的窗口 {@code [beginIndex, finalIndex]} 中；如果不存在保留的窗口，则取
+     * {@code null}（例如，在移动序列开始之前关闭的交易）。
      */
     private static IndexPair toTradePair(Position position, int beginIndex, int finalIndex) {
         if (position == null) {
@@ -109,9 +108,8 @@ final class RatioSampleSupport {
             return null;
         }
         if (entry.getIndex() < beginIndex && currentIndex == entryIndex) {
-            // Entered before the retained window and exited on its first bar:
-            // nothing of the trade remains observable, unlike a genuine
-            // zero-duration trade entered on that bar.
+            // 在保留窗口内进入，并在第一根 K 线时平仓：
+            // 与在那根 K 线上进行的真正零时长交易不同，这次交易没有留下任何可观察到的痕迹。
             return null;
         }
         return new IndexPair(entryIndex, currentIndex);

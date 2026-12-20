@@ -2,18 +2,14 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Elliott Wave swing detection and swing-structure utilities.
+ * Elliott 波型波段检测及波段结构相关工具。
  *
  * <p>
- * Use this package to configure swing extraction behavior before downstream
- * Elliott scenario generation and validation. The types here are detector,
- * configuration, pivot, and filter support types rather than first-class
- * {@link org.ta4j.core.Indicator} implementations; first-class indicators keep
- * the {@code *Indicator} naming convention. ZigZag and fractal detectors cover
- * sharp or fixed-window turns,
- * {@link org.ta4j.core.analysis.elliott.swing.SlopeChangeSwingDetector} targets
- * rounded turns, and tolerant composite detection provides quorum consensus
- * without requiring exact pivot-index agreement.
+ * 使用此包在下游的 Elliott 情景生成和验证之前配置波段提取行为。 这里的类型包括检测器、配置、枢轴点以及过滤器支持类型，而不是第一级
+ * {@link org.ta4j.core.Indicator} 的实现；第一级指标仍然遵循 {@code *Indicator} 的命名规范。
+ * ZigZag
+ * 和分形检测器可以捕捉到急剧或固定窗口的转折点，{@link org.ta4j.core.analysis.elliott.swing.SlopeChangeSwingDetector}
+ * 则针对圆滑的转折点，而宽容的复合检测则能够在不需要精确的分支点录一致性的情况下实现多数共识。
  * </p>
  */
 package org.ta4j.core.analysis.elliott.swing;

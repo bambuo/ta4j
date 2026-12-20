@@ -25,7 +25,7 @@ class PivotHistoryTest {
         assertThat(history.size()).isEqualTo(2);
         assertThat(history.pivots().get(0).pivotIndex()).isEqualTo(2);
         assertThat(history.pivots().get(0).price()).isEqualTo(DoubleNum.valueOf(3));
-        // The survivor keeps its own confirmation provenance.
+        // 幸存者保留了其自身的确认来源。
         assertThat(history.pivots().get(0).confirmationIndex()).isEqualTo(2);
     }
 
@@ -81,9 +81,8 @@ class PivotHistoryTest {
 
     @Test
     void keepsLaterConfirmedPivotsVisibleWhenConfirmationsAreNonMonotonic() {
-        // Re-admission after reconsideration legitimately confirms an older
-        // pivot LATER than a newer one; the causal view must not stop at the
-        // first invisible entry.
+        // 在重新审议后，合法确认了一个较旧的记录
+        // 比新的交易时间更晚才进行 pivottrading；因果分析不应仅停留在第一个看不见的开仓上。
         final ConfirmedPivot olderLate = new ConfirmedPivot(0, 10, DoubleNum.valueOf(10), SwingPivotType.LOW);
         final ConfirmedPivot newerEarly = new ConfirmedPivot(5, 5, DoubleNum.valueOf(20), SwingPivotType.HIGH);
         final PivotHistory history = PivotHistory.of(List.of(olderLate, newerEarly));
@@ -96,8 +95,7 @@ class PivotHistoryTest {
 
     @Test
     void renormalizesAsOfViewsWhenInteriorPivotIsHidden() {
-        // With HIGH@5 still unconfirmed, the visible LOW@0/LOW@8 run must
-        // collapse instead of leaking a same-type sequence to consumers.
+        // 在 HIGH@5 尚未确认的情况下，可见的 LOW@0/LOW@8 状态必须立即关闭，而不是泄漏到消费者端。
         final PivotHistory history = PivotHistory
                 .of(List.of(new ConfirmedPivot(0, 1, DoubleNum.valueOf(10), SwingPivotType.LOW),
                         new ConfirmedPivot(5, 10, DoubleNum.valueOf(20), SwingPivotType.HIGH),

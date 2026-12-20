@@ -9,9 +9,8 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Indicator that returns {@link NaN#NaN NaN} in unstable bars. The source is
- * evaluated during warm-up so a recursive source can retain its seed on a
- * bounded series; only this indicator's output is masked.
+ * 该指标在不稳定的 K 线中返回 {@link NaN#NaN
+ * NaN}。在预热期会评估源数据，因此递归源可以在有界序列中保留其种子值；只有该指标的输出会被屏蔽。
  */
 public class UnstableIndicator extends CachedIndicator<Num> {
 
@@ -19,10 +18,10 @@ public class UnstableIndicator extends CachedIndicator<Num> {
     private final Indicator<Num> indicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator    the indicator
-     * @param unstableBars the number of first bars of the barSeries to be unstable
+     * @param indicator    指标
+     * @param unstableBars barSeries 系列的第一根 K 线是否不稳定的数量
      */
     public UnstableIndicator(Indicator<Num> indicator, int unstableBars) {
         super(indicator);

@@ -191,13 +191,12 @@ public class TotalFeesCriterionTest extends AbstractCriterionTest {
                         series.getBar(index).getClosePrice(), numFactory.one(), numFactory.one(), side, null, null));
             }
             TotalFeesCriterion criterion = new TotalFeesCriterion();
-            // Actual fees: selected entries/exits at 3,4,5,6 and entry at 7.
+            // 实际费用：在 3、4、5、6 点选择进入/平仓，并在 7 点进行进入。
             assertNumEquals(5, criterion.calculate(series, record));
             AnalysisContext context = AnalysisContext.defaults()
                     .withPositionInclusionPolicy(PositionInclusionPolicy.FULLY_CONTAINED);
             assertNumEquals(4, criterion.calculate(series, record, AnalysisWindow.barRange(2, 8), context));
-            // Zero-cost synthetic exit must not invent an additional recorded execution
-            // fee.
+            // 零成本合成平仓不得虚增已记录的执行费用。
             assertNumEquals(5, criterion.calculate(series, record, AnalysisWindow.barRange(2, 8),
                     context.withOpenPositionHandling(OpenPositionHandling.MARK_TO_MARKET)));
         }

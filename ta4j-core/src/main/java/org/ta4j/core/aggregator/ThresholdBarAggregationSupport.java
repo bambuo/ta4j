@@ -17,7 +17,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Shared accumulation workflow for threshold-based bar aggregators.
+ * 基于阈值的 K 线聚合器的共享累积工作流。
  */
 final class ThresholdBarAggregationSupport {
 

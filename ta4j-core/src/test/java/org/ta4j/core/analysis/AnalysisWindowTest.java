@@ -36,8 +36,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Unit tests for {@link AnalysisWindow} and window-aware
- * {@link AnalysisCriterion} calculations.
+ * 对 {@link AnalysisWindow} 和窗口感知的 {@link AnalysisCriterion} 计算进行单元测试。
  */
 public class AnalysisWindowTest {
 
@@ -176,7 +175,7 @@ public class AnalysisWindowTest {
     @Test
     public void clampModeIntersectsWindowWithAvailableMovingSeriesRange() {
         BarSeries series = buildSeries(10);
-        series.setMaximumBarCount(5); // available logical indices: 5..9
+        series.setMaximumBarCount(5); // 可用的逻辑索引：5..9
         TradingRecord record = new BaseTradingRecord(Trade.buyAt(5, series), Trade.sellAt(6, series),
                 Trade.buyAt(7, series), Trade.sellAt(8, series));
         NumberOfPositionsCriterion criterion = new NumberOfPositionsCriterion();
@@ -238,7 +237,7 @@ public class AnalysisWindowTest {
     @Test
     public void lookbackBarsStrictModeThrowsWhenAsOfIsOutsideAvailableHistory() {
         BarSeries series = buildSeries(10);
-        series.setMaximumBarCount(5); // available logical indices: 5..9
+        series.setMaximumBarCount(5); // 可用的逻辑索引：5..9
         TradingRecord record = new BaseTradingRecord(Trade.buyAt(5, series), Trade.sellAt(6, series));
         NumberOfPositionsCriterion criterion = new NumberOfPositionsCriterion();
         Instant asOf = series.getBar(5).getEndTime().minus(Duration.ofDays(3));
@@ -340,7 +339,7 @@ public class AnalysisWindowTest {
     @Test
     public void clampModeWithNoIntersectionReturnsEmptyProjectedResult() {
         BarSeries series = buildSeries(10);
-        series.setMaximumBarCount(5); // available logical indices: 5..9
+        series.setMaximumBarCount(5); // 可用的逻辑索引：5..9
         TradingRecord record = new BaseTradingRecord(Trade.buyAt(5, series), Trade.sellAt(6, series));
         NumberOfPositionsCriterion criterion = new NumberOfPositionsCriterion();
         AnalysisContext context = AnalysisContext.defaults()
@@ -353,7 +352,7 @@ public class AnalysisWindowTest {
     @Test
     public void clampModeWithNoIntersectionReturnsReturnNeutralValue() {
         BarSeries series = buildSeries(10);
-        series.setMaximumBarCount(5); // available logical indices: 5..9
+        series.setMaximumBarCount(5); // 可用的逻辑索引：5..9
         TradingRecord record = new BaseTradingRecord(Trade.buyAt(5, series), Trade.sellAt(6, series));
         NetReturnCriterion criterion = new NetReturnCriterion(ReturnRepresentation.MULTIPLICATIVE);
         AnalysisContext context = AnalysisContext.defaults()

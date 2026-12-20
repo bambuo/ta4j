@@ -7,19 +7,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Deterministic Cartesian-product search.
+ * 确定性笛卡尔积搜索。
  *
  * <p>
- * Iterates the declared domain space as an odometer: the first declared domain
- * is outermost (changes slowest) and the last declared domain is innermost
- * (changes fastest). The iteration order is therefore the same as the draft
- * research workflow's {@code collectCombinations} order. The engine reports
- * {@code SEARCH_SPACE_EXHAUSTED} only when every combination was proposed.
+ * 将声明的域空间进行迭代处理，作为里程计：第一个声明的域是最外层的（变化最慢），最后一个声明的域是最内层的（变化最快）。因此，迭代顺序与草案研究工作流中的
+ * {@code collectCombinations} 顺序相同。引擎仅在提出每一种组合时才会报告
+ * {@code SEARCH_SPACE_EXHAUSTED}。
  * </p>
  */
 final class GridSearchEngine extends SearchEngine {
 
-    // Batch cap: see SearchEngine.MAX_COHORT_SIZE.
+    // 批量上限：参见 SearchEngine.MAX_COHORT_SIZE。
 
     private final int[] indices;
     private long emitted;
@@ -51,21 +49,19 @@ final class GridSearchEngine extends SearchEngine {
 
     @Override
     void observe(int occurrence, String rawId, ParameterResearch.EvaluatedCandidate evaluated) {
-        // Grid search is stateless between batches.
+        // 网格搜索在批次之间是无状态的。
     }
 
     @Override
     protected boolean tracksProposals() {
-        // The odometer never revisits a combination and exhaustion is tracked
-        // by the emitted counter, so retaining every proposed id would only
-        // waste memory — unboundedly so when a normalizer or validator
-        // rejects everything and the budget never shrinks.
+        // 里程表从不重复访问某个组合，而消耗则通过发出的计数器来追踪，因此保留每一个提议的 ID
+        // 只会浪费内存——当规范化器或验证器拒绝所有内容时，这种情况尤为明显，而且预算也永远不会减少。
         return false;
     }
 
     @Override
     void finalizeObserved() {
-        // Grid search keeps no between-batch iteration state.
+        // 网格搜索不保留批次之间的迭代状态。
     }
 
     private void advance() {

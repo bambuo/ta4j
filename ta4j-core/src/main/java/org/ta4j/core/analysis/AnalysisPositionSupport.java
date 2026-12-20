@@ -31,21 +31,19 @@ final class AnalysisPositionSupport {
     }
 
     /**
-     * Bounds and source data captured for one curve materialization.
+     * 已捕获一个曲线实现的边界和源数据。
      *
-     * @param beginIndex           first index of the curve
-     * @param bufferEndIndex       last index the curve's buffer covers
-     * @param endIndex             last index of the logical analysis window
-     * @param finalIndex           index open positions are marked through
-     * @param carryStartIndex      first index whose realized history is carried
-     * @param carriesPrunedHistory whether history lost to pruning is carried
-     * @param bars                 the bars {@code [beginIndex, bufferEndIndex]} the
-     *                             curve is built from
-     * @param costBars             the retained bars before {@code beginIndex}, from
-     *                             the earliest entry of a priced position, that a
-     *                             holding-cost model may read; {@code null} when no
-     *                             priced position enters before the window or its
-     *                             cost model reads no bars
+     * @param beginIndex           曲线的第一个索引
+     * @param bufferEndIndex       曲线缓冲区覆盖的最后一个索引
+     * @param endIndex             逻辑分析窗口的最后一个索引
+     * @param finalIndex           索引持仓通过以下方式标记：
+     * @param carryStartIndex      实现历史记录包含的第一个索引。
+     * @param carriesPrunedHistory 无论历史记录因修剪而丢失的情况如何。
+     * @param bars                 K 线 {@code [beginIndex, bufferEndIndex]}：该曲线是由哪些
+     *                             K 线构成的
+     * @param costBars             在 {@code beginIndex} 之前的保留 K
+     *                             线，即价格型持仓最早开仓时的情况，这是持仓成本模型可能记录的数据；{@code null}
+     *                             表示在窗口期间没有价格型持仓进入，或者其成本模型没有记录 K 线的情况。
      */
     record Window(int beginIndex, int bufferEndIndex, int endIndex, int finalIndex, int carryStartIndex,
             boolean carriesPrunedHistory, BarWindowSnapshot bars, BarWindowSnapshot costBars) {
@@ -60,7 +58,7 @@ final class AnalysisPositionSupport {
                     && exit.getIndex() >= carryStartIndex;
         }
 
-        /** Captures the complete bars under the series read scope. */
+        /** 捕获系列阅读范围下的所有 K 线。 */
         Window withBars(BarSeries series) {
             return new Window(beginIndex, bufferEndIndex, endIndex, finalIndex, carryStartIndex, carriesPrunedHistory,
                     BarWindowSnapshot.capture(series, beginIndex, bufferEndIndex), costBars);
@@ -72,33 +70,28 @@ final class AnalysisPositionSupport {
         }
 
         /**
-         * Checks that every captured bar is still retained with its captured values.
-         * Must run inside the series read scope.
+         * 检查每个被捕获的 K 线是否仍然保留其捕获的值。 必须运行在系列读取范围内
          */
         boolean isUnchangedIn(BarSeries series) {
             return bars.isUnchangedIn(series) && (costBars == null || costBars.isUnchangedIn(series));
         }
     }
 
-    /** A captured window paired with the values materialized over it. */
+    /** 捕获的窗口与其上实现的值相关联。 */
     record Curve(Window window, OffsetNumBuffer values) {
     }
 
     /**
-     * Captures the window a curve covers. Must run inside the series read scope so
-     * every bound describes one state of the series.
+     * 捕捉窗口所覆盖的曲线。必须运行在系列读取范围内，以便每个边界描述系列的一种状态。
      *
-     * @param series         the analysed series
-     * @param recordStart    the record's logical start
-     * @param recordEnd      the record's logical end, or {@code null} if open-ended
-     * @param startIndex     requested first index
-     * @param requestedFinal final index used unless a record or series end is
-     *                       requested
-     * @param useRecordEnd   use the record's logical end, clamped to the series
-     *                       end, as final index
-     * @param useSeriesEnd   use the logical series end as final index
-     * @param padToSeriesEnd materialize through the series end even when the
-     *                       analysis window ends earlier
+     * @param series         分析系列
+     * @param recordStart    记录的逻辑起始点
+     * @param recordEnd      记录的逻辑结束时间，未指定结束时间时为 {@code null}
+     * @param startIndex     请求的第一个索引。
+     * @param requestedFinal 除非要求结束记录或系列，否则使用最终的索引；
+     * @param useRecordEnd   使用记录的逻辑终点，限制为序列的终点，作为最终索引
+     * @param useSeriesEnd   以逻辑序列的末尾作为最终索引
+     * @param padToSeriesEnd 即使在分析窗口结束之前，也能在系列结束时刻实现材料化
      */
     static Window captureWindow(BarSeries series, Integer recordStart, Integer recordEnd, int startIndex,
             int requestedFinal, boolean useRecordEnd, boolean useSeriesEnd, boolean padToSeriesEnd) {
@@ -121,36 +114,31 @@ final class AnalysisPositionSupport {
     }
 
     /**
-     * Captures attempted before a curve gives up on a series that keeps evicting
-     * its window.
+     * 在曲线放弃时，捕获那些不断尝试释放其窗口的尝试。
      */
     private static final int MAX_MATERIALIZE_ATTEMPTS = 8;
 
-    /** Builds a curve from bars and precomputed holding costs. */
+    /** 从 K 线、指标、索引和持仓中构建一条曲线，并预先计算持仓成本。 */
     @FunctionalInterface
     interface CurveBuilder<T> {
 
         /**
-         * Runs inside the series read scope, so it must only read bars and trades.
+         * 运行在系列读取范围内，因此它只能读取 K 线和指标。
          *
-         * @param window       the captured window
-         * @param positions    the positions to analyse
-         * @param holdingCosts holding costs keyed by position identity
-         * @return the built curve
+         * @param window       捕获的窗口
+         * @param positions    要分析的持仓
+         * @param holdingCosts 持仓成本与持仓身份相关。
+         * @return 构建的曲线
          */
         T build(Window window, List<Position> positions, Map<Position, PricedPosition> holdingCosts);
     }
 
     /**
-     * Materializes a curve without evaluating user code under the series read lock.
-     * The record bounds are read first, with no lock held; the window is captured
-     * in one short read scope; the bars a holding-cost model may read before the
-     * window are captured in another; holding costs are computed unlocked; the
-     * curve is built under a last short read scope while every captured bar value
-     * is verified. A changed or evicted window is captured again.
+     * 在系列读锁状态下，无需评估用户代码即可实现曲线化
+     * 首先读取记录边界，不会持有锁；窗口在一个短读范围内被捕获；持仓成本模型可能在窗口被捕获之前读取数据；持仓成本在未解锁的情况下进行计算；曲线在最后一个短读范围内构建，同时每个捕获的
+     * K 线值都经过验证。如果窗口发生更改或被移除，则会被重新捕获。
      *
-     * @throws ConcurrentModificationException if the window was evicted or changed
-     *                                         during every attempt
+     * @throws ConcurrentModificationException 如果在每次尝试过程中窗口被移除或更改
      */
     static <T> T materialize(PerformanceIndicator curve, BarSeries series, TradingRecord record, int startIndex,
             int requestedFinal, boolean useRecordEnd, boolean useSeriesEnd, boolean padToSeriesEnd,
@@ -198,20 +186,18 @@ final class AnalysisPositionSupport {
     }
 
     /**
-     * Whether a holding-cost model may read bars. The built-in models price from
-     * trade indices and values only; any other model, including a subclass of a
-     * built-in one, may read an indicator over the whole hold.
+     * 是否可以使用持仓成本模型来读取 K 线。内置模型仅根据交易指数和数值进行定价；任何其他模型，包括内置模型的一个子类，都可以在整个持仓期间读取指标。
      */
     private static boolean readsBars(CostModel holdingCostModel) {
         return !BAR_FREE_COST_MODELS.contains(holdingCostModel.getClass());
     }
 
     /**
-     * Captures the retained bars in {@code [costBegin, window.beginIndex() - 1]}
-     * that a holding cost priced from {@code costBegin} may read, limited to the
-     * bars the window holds. Must run inside the series read scope.
+     * 捕获从 {@code costBegin} 定价得到的持仓成本所限定的
+     * {@code [costBegin, window.beginIndex() - 1]} 中保留的 K 线，仅限于窗口中持有的 K
+     * 线。必须运行在已读取的序列范围内。
      *
-     * @return the snapshot; empty when none of those bars is retained
+     * @return 如果没有任何被保留的 K 线，则快照为空。
      */
     private static BarWindowSnapshot capturePreWindow(BarSeries series, Window window, int costBegin) {
         int begin = Math.max(costBegin, series.getBeginIndex());
@@ -220,22 +206,16 @@ final class AnalysisPositionSupport {
     }
 
     /**
-     * Applies a later position to an already materialized curve, in a short read
-     * scope, only while the bars the curve was captured from are unchanged. A curve
-     * holds values computed from one bar history; pricing a new position from bars
-     * replaced or evicted since would mix two histories. The update is staged on a
-     * copy and published only if the bars are still unchanged after it ran, since a
-     * bar may change its fields before its mutation is published.
+     * 在短读范围内，对已经实化的曲线应用后期持仓，但仅当该曲线的 K 线在捕获时保持不变的情况下才适用。
+     * 一条曲线包含了从某一时间段内计算出的数值；而根据被替换或移除的 K 线来定价新的持仓，则会将两个历史数据混合在一起。 更新是分阶段进行的，并且只有在更新后
+     * K 线仍然没有发生变化时才会被发布。因为 K 线在变化被发布之前可能已经改变了其字段。
      *
-     * @param series the analysed series
-     * @param window the curve's captured window
-     * @param priced the position's holding cost with the bars before the window it
-     *               was read from
-     * @param values the curve's values, replaced only by a verified update
-     * @param update the bar-only update, applied to the staged values
-     * @throws ConcurrentModificationException if a captured bar was evicted,
-     *                                         replaced or updated since the curve
-     *                                         was materialized
+     * @param series 分析系列
+     * @param window 曲线的捕获窗口
+     * @param priced 该持仓在读取窗口之前的 K 线持仓成本
+     * @param values 曲线的值仅由经过验证的更新替代
+     * @param update 仅进行 K 线更新，应用于分阶段的值
+     * @throws ConcurrentModificationException 如果捕获的 K 线在曲线呈现后已被移除、替换或更新
      */
     static void updateCapturedCurve(BarSeries series, Window window, PricedPosition priced, OffsetNumBuffer values,
             Consumer<OffsetNumBuffer> update) {
@@ -289,20 +269,16 @@ final class AnalysisPositionSupport {
     }
 
     /**
-     * Prices a position added to an already materialized curve. A holding-cost
-     * model may read every bar from the position's entry, including the ones before
-     * the window that the window's own snapshot does not cover, so those are
-     * captured before the cost runs unlocked and verified with the update.
+     * 将持仓添加到已经实化的曲线中。持仓成本模型可能会记录持仓进入时所有的 K 线，包括窗口之前那些窗口自己的快照未能覆盖的 K
+     * 线，因此在成本解锁并经过更新之前，这些 K 线也会被记录下来。
      *
-     * @param curve              the curve supplying the end-index convention
-     * @param series             the analysed series
-     * @param position           the position
-     * @param finalIndex         index open positions are marked through
-     * @param window             the curve's captured window
-     * @param carryPrunedHistory whether realized positions lost to pruning are
-     *                           carried into the curve
-     * @return the priced position, or {@code null} when it does not reach the
-     *         window
+     * @param curve              提供端索引约定的曲线
+     * @param series             分析系列
+     * @param position           持仓
+     * @param finalIndex         索引持仓通过以下方式标记：
+     * @param window             曲线的捕获窗口
+     * @param carryPrunedHistory 无论是因修剪而损失的已实现持仓，都会被计入曲线中
+     * @return 未达到窗口时，即 {@code null} 的定价持仓
      */
     static PricedPosition pricePosition(PerformanceIndicator curve, BarSeries series, Position position, int finalIndex,
             Window window, boolean carryPrunedHistory) {
@@ -317,7 +293,7 @@ final class AnalysisPositionSupport {
         return priceHoldingCosts(curve, position, endIndex, window, costBars);
     }
 
-    /** Runs outside the series read lock. */
+    /** 运行在系列阅读锁之外。 */
     private static PricedPosition priceHoldingCosts(PerformanceIndicator curve, Position position, int endIndex,
             Window window, BarWindowSnapshot costBars) {
         if (curve.getEquityCurveMode() != EquityCurveMode.MARK_TO_MARKET || endIndex < window.beginIndex()
@@ -334,8 +310,7 @@ final class AnalysisPositionSupport {
     }
 
     /**
-     * Returns the index a position is priced through, or {@code -1} when it does
-     * not reach the captured window.
+     * 返回该持仓的定价索引，如果未到达捕获窗口，则返回 {@code -1}。
      */
     private static int pricedEndIndex(PerformanceIndicator curve, Position position, int finalIndex, Window window,
             boolean carryPrunedHistory) {
@@ -351,16 +326,13 @@ final class AnalysisPositionSupport {
     }
 
     /**
-     * Returns a position's holding cost accrued through {@code endIndex}. A
-     * position that closes after {@code endIndex} is priced as if still open there:
-     * cost models such as
-     * {@link org.ta4j.core.analysis.cost.LinearBorrowingCostModel} charge a closed
-     * position for its whole hold, which would leak carry from bars after the
-     * analysis window into it.
+     * 返回通过 {@code endIndex} 累计的持仓成本。在 {@code endIndex} 之后平仓的持仓，其价格将被视为仍然处于开放状态。 像
+     * {@link org.ta4j.core.analysis.cost.LinearBorrowingCostModel}
+     * 这样的成本模型会为持仓的全部持有时间收取费用，这可能会导致分析窗口结束后，资金从 K 线中流失。
      *
-     * @param position a position with an entry
-     * @param endIndex the last index whose carry is charged
-     * @return the holding cost through {@code endIndex}
+     * @param position 一个开仓持仓
+     * @param endIndex 最后一个索引，其进位已充电
+     * @return {@code endIndex} 期间的持仓成本
      */
     static Num holdingCostThrough(Position position, int endIndex) {
         Trade exit = position.getExit();
@@ -373,44 +345,39 @@ final class AnalysisPositionSupport {
     }
 
     /**
-     * Allocates the value buffer for a captured window.
+     * 为捕获窗口分配值缓冲区。
      */
     static OffsetNumBuffer buffer(Window window, Num initialValue, Num neutral) {
         return window.isEmpty() ? OffsetNumBuffer.empty(neutral)
                 : new OffsetNumBuffer(window.beginIndex(), window.bufferEndIndex(), initialValue, neutral);
     }
 
-    /** Receives one mark-to-market price of a position. */
+    /** 接收一个持仓的市值价格。 */
     @FunctionalInterface
     interface MarkConsumer {
 
         /**
-         * @param index         the marked bar index
-         * @param netPrice      the bar close net of holding cost accrued since entry
-         * @param previousPrice the previous mark, or the position's valuation basis for
-         *                      the first mark
+         * @param index         标记后的 K 线索引
+         * @param netPrice      从 K 线收盘价中扣除开仓以来累计持仓成本后的净价
+         * @param previousPrice 上一次盯市价格，首次盯市时使用持仓的估值基准
          */
         void accept(int index, Num netPrice, Num previousPrice);
     }
 
-    /** The exit mark of a position and the mark that preceded it. */
+    /** 一个持仓的平仓标记以及其之前的标记。 */
     record ExitMark(Num netPrice, Num previousPrice) {
     }
 
     /**
-     * Returns the price a mark-to-market curve measures a position's gains from:
-     * its net entry price, or, for an entry predating the window, its value at the
-     * window's first close net of holding cost accrued by then. Following the
-     * period-return convention, a window is credited only with the change in value
-     * from its beginning market value, never with gains earned before it; realized
-     * curves keep the entry price as cost basis.
+     * 返回根据市价曲线衡量一个持仓的收益。
+     * 其净开仓价格，或者，对于在窗口期之前进入的投资者，则是其在窗口期首次收盘时的价值，加上当时已累积的持仓成本。按照周期收益率的惯例，窗口期仅计入其从初始市场价值开始的价值变化，而不包括之前获得的收益；实现的曲线将开仓价格视为成本基础。
      *
-     * @param curve            the curve supplying cost conventions
-     * @param series           the analysed series
-     * @param position         the position, with an entry
-     * @param priced           the position's precomputed total holding costs
-     * @param windowStartIndex the window's first index
-     * @return the valuation basis
+     * @param curve            提供成本约定的曲线
+     * @param series           分析系列
+     * @param position         持仓，带有开仓点
+     * @param priced           该持仓的预计算总持仓成本
+     * @param windowStartIndex 窗口的第一个索引
+     * @return 估值基础
      */
     static Num valuationBasis(PerformanceIndicator curve, BarSeries series, Position position, PricedPosition priced,
             int windowStartIndex) {
@@ -423,24 +390,20 @@ final class AnalysisPositionSupport {
     }
 
     /**
-     * Marks a position to market at every held close inside the window and prices
-     * its exit. Each mark is the close net of holding cost accrued since entry; the
-     * exit at {@code endIndex} uses the exit price (or that bar's close for an open
-     * position) with the full accrued cost. The first mark is measured against the
-     * {@link #valuationBasis valuation basis}: an entry predating the window is
-     * valued at the window's first close, so its first mark is the bar after the
-     * window start, and a position that exits on the window start is only priced by
-     * its exit.
+     * 在窗口内的每个收盘时刻都记录持仓情况，并评估其平仓时机。 每个标记表示从开仓点开始累计的持仓成本的最终结果；在 {@code endIndex}
+     * 持仓的平仓操作将使用平仓价（或未平仓头寸的收盘价）以及累计的全部成本。 第一个标记是相对于 {@link #valuationBasis
+     * valuation basis}来衡量的：在窗口开始之前进入的订单，其价值以窗口开始时的价格为准，因此其第一个标记是窗口开始后的 K
+     * 线；而在窗口开始时平仓的订单，其价格仅以其平仓时的价格为准。
      *
-     * @param curve            the curve supplying cost conventions
-     * @param series           the analysed series
-     * @param position         the position, with an entry
-     * @param priced           the position's precomputed total holding costs
-     * @param endIndex         the exit or final marked index
-     * @param windowStartIndex the window's first index
-     * @param lastMarkIndex    last index that may be marked before the exit
-     * @param marks            receives each intermediate mark in index order
-     * @return the exit mark
+     * @param curve            提供成本约定的曲线
+     * @param series           分析系列
+     * @param position         持仓，带有开仓点
+     * @param priced           该持仓的预计算总持仓成本
+     * @param endIndex         平仓或最终标记索引
+     * @param windowStartIndex 窗口的第一个索引
+     * @param lastMarkIndex    在平仓前可能被标记的最后索引。
+     * @param marks            按照索引顺序接收每个中间标记
+     * @return 平仓标记
      */
     static ExitMark markToMarket(PerformanceIndicator curve, BarSeries series, Position position, PricedPosition priced,
             int endIndex, int windowStartIndex, int lastMarkIndex, MarkConsumer marks) {

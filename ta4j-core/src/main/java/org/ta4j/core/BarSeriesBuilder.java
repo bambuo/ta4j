@@ -4,21 +4,19 @@
 package org.ta4j.core;
 
 /**
- * Interface to build a {@link BarSeries}.
+ * 界面用于构建 {@link BarSeries}。
  *
  * <p>
- * Use {@link org.ta4j.core.BaseBarSeriesBuilder} for deterministic
- * single-threaded workflows, and
- * {@link org.ta4j.core.ConcurrentBarSeriesBuilder} when ingestion and
- * evaluation may happen concurrently.
+ * 在确定性单线程工作流中，使用 {@link org.ta4j.core.BaseBarSeriesBuilder}；在 ingestion
+ * 和评估可能同时发生的情况下，则使用 {@link org.ta4j.core.ConcurrentBarSeriesBuilder}。
  * </p>
  */
 public interface BarSeriesBuilder {
 
     /**
-     * Builds the bar series with corresponding parameters.
+     * 使用相应的参数构建 K 线序列。
      *
-     * @return bar series
+     * @return K 线序列
      */
     BarSeries build();
 }

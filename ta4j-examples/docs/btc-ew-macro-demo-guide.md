@@ -1,101 +1,101 @@
-# BTC Macro Elliott Demo Guide
+# BTC 宏观艾略特波浪演示指南
 
-`ElliottWaveBtcMacroCycleDemo` is now the BTC reporting wrapper over the unified core Elliott engine. The historical BTC macro study and the live BTC preset no longer rely on a preferred demo-local interpretation path.
+`ElliottWaveBtcMacroCycleDemo`现在是在统一核心艾略特引擎上用于报告 BTC 的封装工具。历史上的 BTC 宏观研究以及实时 BTC 预设不再依赖于特定的 demo-local 解释路径。
 
-## What you can run
+## 您可以运行的内容
 
-- Historical truth-set validation:
-  - uses the ossified BTC daily dataset plus the locked BTC anchor registry
-  - scores the candidate profiles against the major macro turns
-  - emits the macro-cycle JSON report and regression chart
-- Live daily preset:
-  - uses only the `BarSeries` you provide at runtime
-  - infers the current-cycle start from that supplied window alone
-  - emits the current-cycle JSON summary, scenario-outlook JSON, and the base case plus four alternate charts
+- 历史真实性验证：
+  - 使用固定的 BTC 日度数据集以及锁定的 BTC 锚点注册表
+  - 将候选者档案与主要的宏观趋势进行对比评估。
+  - 生成宏观周期 JSON 报告和回归图表。
+- 日常预设的实时数据：
+  - 仅使用您在运行时提供的 `BarSeries`
+  - 仅根据所提供的窗口来推断当前周期的开始
+  - 生成当前周期 JSON 摘要、情景展望 JSON，以及基础案例和四个替代图表
 
-## Canonical entrypoints
+## 规范化的入口点。
 
-- Generic canonical demo:
+- 通用规范演示：
   - `ElliottWaveMacroCycleDemo`
-  - owns the series-native historical study, live preset, and shared chart/report rendering flow
-- Stable BTC wrapper:
+  - 拥有系列原生历史研究、实时预设以及共享图表/报告渲染流程。
+- 稳定的 BTC 包装：
   - `ElliottWaveBtcMacroCycleDemo`
-  - keeps fixed BTC resources, default filenames, and BTC-oriented entrypoints for users and regression tests
-- Calibration and compatibility harness:
+  - 固定用户和回归测试所需的 BTC 资源、默认文件名以及以 BTC 为标准的入口点。
+- 校准和兼容性工具：
   - `ElliottWaveAnchorCalibrationHarness`
-  - owns truth-target scoring, routine/targeted calibration artifacts, and the temporary legacy anchored comparison path
+  - 包含真实目标评分、常规/目标校准的伪像，以及临时遗留的对比路径
 
-The important line is that the legacy-anchored study is no longer a first-class runtime demo. If you need legacy-versus-canonical comparison, use the harness artifacts rather than treating the old anchored path as a second production engine.
+重要的是，基于传统技术的研究已不再是一个一流的运行时演示。如果您需要比较传统技术与标准技术之间的差异，请使用相关工具，而不是将旧的基于传统技术的路径视为第二个生产引擎。
 
-## What stays the same
+## 保持不变
 
-- The BTC demo still writes the same chart/report artifacts.
-- The live preset still keeps compatibility with the existing file naming and reporting flow.
+- BTC 演示仍然显示相同的图表/报告格式。
+- 实时预设仍然与现有的文件命名和报告流程保持兼容性。
 
-## Which entrypoint to use
+## 选择运行入口
 
-- Use `ElliottWaveBtcMacroCycleDemo` when you want the fixed ossified BTC dataset, the locked BTC truth registry, and the stable BTC artifact names.
-- Use `ElliottWaveMacroCycleDemo` when you already have a `BarSeries` and want the canonical historical study or live preset without BTC-specific resource loading.
-- Use `ElliottWavePresetDemo live <Coinbase|YahooFinance> <ticker> PT1D <lookbackDays>` when you want the live five-outlook snapshot package for any supported daily instrument.
-- Use `ElliottWaveAnchorCalibrationHarness` only when you intentionally want the offline calibration job for benchmarking or comparing canonical output against the committed BTC truth target; complete runs can take 8+ hours.
+- 在您需要固定的骨化 BTC 数据集、锁定的 BTC 真实注册表以及稳定的 BTC 产物名称时，请使用 `ElliottWaveBtcMacroCycleDemo`。
+- 当您已经拥有 `BarSeries`，并且希望进行规范的歷史研究或实时预设，而不需要特定于 BTC 的資源加载時，请使用 `ElliottWaveMacroCycleDemo`。
+- 当您需要任何支持的日常金融工具的实时五观察快照包时，请使用 `ElliottWavePresetDemo live <Coinbase|YahooFinance> <ticker> PT1D <lookbackDays>`。
+- 仅在您有意进行离线校准作业以进行基准测试或比较规范输出与已提交的 BTC 真实目标时，才使用 `ElliottWaveAnchorCalibrationHarness`；整个过程可能需要 8 小时以上。
 
-## What changed
+## 发生了什么变化
 
-- Historical anchor-to-anchor fits and live current-cycle fits now come from the same core-ranked Elliott logic.
-- The BTC truth set is the regression guardrail for the core engine, not a second “smarter BTC-only engine.”
-- The preferred BTC answer is no longer a legacy local-structure path. If the wrapper remains, it is there to load BTC resources, choose the prevalidated default profile, and render outputs.
+- 历史上的锚点至锚点的拟合结果以及当前周期中的实时拟合结果，现在都源自相同的核心排序艾略特逻辑。
+- BTC 的真相集合是核心引擎的回归护栏，而不是第二个“更智能的仅 BTC 引擎”。
+- 首选的 BTC 答案不再是一个传统的本地结构路径。如果包装器仍然存在，它的作用是加载 BTC 资源、选择预验证的默认配置文件，并渲染输出。
 
-## BTC truth target
+## BTC 真实目标
 
-The BTC anchor registry is now a calibration asset, not a runtime input. It encodes the committed macro truth target the canonical engine must learn to reproduce from price alone.
+BTC 锚定注册现在是一种校准资产，而不是运行时输入。它编码了被承诺的宏观真实目标，这是规范引擎必须学会仅通过价格来复现的内容。
 
-- Reference early segment:
-  - `2011-06-09` top
-  - `2011-11-18` low
-  - calibration-only evidence, not production runtime structure
-- Accepted validation cycle turns:
-  - `2013-11-30` top, expected `WAVE5`
-  - `2015-08-19` low, expected `CORRECTIVE_C`
-  - `2017-12-18` top, expected `WAVE5`
-  - `2018-12-16` low, expected `CORRECTIVE_C`
-- Holdout cycle turns:
-  - `2021-11-11` top, expected `WAVE5`
-  - `2022-11-22` low, expected `CORRECTIVE_C`
+- 早期参考段：
+  - `2011-06-09` 顶部
+  - `2011-11-18` 低点
+  - 仅提供校准阶段的证据，而非实际运行时的结构信息。
+- 接受的验证周期包括：
+  - `2013-11-30`顶部，预期 `WAVE5`
+  - `2015-08-19` 低，预期 `CORRECTIVE_C`
+  - `2017-12-18`顶部，预期 `WAVE5`
+  - `2018-12-16` 低，预期 `CORRECTIVE_C`
+- 持有周期变化：
+  - `2021-11-11`顶部，预期 `WAVE5`
+  - `2022-11-22` 低，预期 `CORRECTIVE_C`
 
-The harness resolves broad committed registry windows against the ossified BTC daily dataset, then converts the distance from the resolved extremum to each window edge into `toleranceBefore` and `toleranceAfter`. That keeps acceptable match windows pinned to the committed truth target instead of drifting via runtime heuristics.
+该算法将多个已确定的注册窗口与固定的 BTC 日数据集进行对比，然后将每个窗口边缘与已确定的极端值之间的距离转换为 `toleranceBefore`和 `toleranceAfter`。这样可以将匹配的窗口固定在确定的目标位置，而不是通过运行时启发式算法进行漂移。
 
-## Runtime contract
+## 运行时合约
 
-- Runtime historical decomposition must not depend on the BTC anchor registry.
-- Live current-cycle analysis must not depend on the BTC anchor registry.
-- `ElliottWaveMacroCycleDemo` is the canonical runtime controller/view surface.
-- `ElliottWaveBtcMacroCycleDemo` may remain as a thin BTC convenience wrapper, but it must not own distinct structure inference logic.
-- `ElliottWavePresetDemo` routes daily live runs through `ElliottWaveMacroCycleDemo`; non-daily live runs remain on the generic indicator-suite path.
-- The registry is valid only for:
-  - offline calibration
-  - offline regression
-  - holdout scoring
-  - debugging and evidence output
-- If a runtime chart or report needs anchors to decide structure, that path is still not the canonical engine.
+- 运行历史数据的分解不得依赖于 BTC 锚点注册表。
+- 实时周期分析不得依赖于 BTC 锚点注册表。
+- `ElliottWaveMacroCycleDemo`是标准的运行时间控制器/视图界面。
+- `ElliottWaveBtcMacroCycleDemo`可能仍然只是一个简单的 BTC 便捷工具，但它必须拥有独立的结构推理逻辑。
+- `ElliottWavePresetDemo` 的每日实时运行通过 `ElliottWaveMacroCycleDemo` 进行传输；非每日实时运行则保留在通用指标套件的路径上。
+- 该注册表仅适用于：
+  - 离线校准
+  - 离线回归
+  - 保留样本评分
+  - 调试和证据输出
+- 如果运行时图表或报告需要锚点来确定结构，那么该路径仍然不是标准的引擎。
 
-## Maintainer note
+## 维护者备注
 
-- Treat the BTC anchor registry and ossified BTC dataset as validation assets for core Elliott behavior.
-- When changing Elliott ranking, swing preservation, or current-cycle fitting, rerun the real BTC macro regression and compare:
-  - selected profile / hypothesis
-  - accepted historical cycles / segments
-  - current wave
-  - phase and structural invalidation output
-- Historical truth-set validation answers “does core still explain the locked BTC cycle turns?”
-- Live runtime analysis answers “what does the unified core engine infer from the bars supplied right now?”
-- Prefer these operating modes when validating changes:
-  - `--targeted` for fast BTC window checks
-  - `routine` for the default full-history BTC sanity lane
-  - `--exhaustive` only when you explicitly need the broader profile search and portability sweep
+- 将 BTC 锚点注册表和固定的 BTC 数据集视为核心 Elliott 行为验证资产。
+- 在更改艾略特等级、波段保留或当前周期拟合时，重新运行真实的 BTC 宏观回归，并进行比较：
+  - 选定的配置文件/假设
+  - 接受的历史周期/阶段
+  - 当前波动
+  - 阶段和结构无效性输出
+- 历史真实性验证的回答是：“核心概念是否仍然能够解释锁定 BTC 周期的转变？”
+- 实时运行分析会回答：“当前提供的 K 线数据，统一核心引擎会从中推断出什么？”
+- 在验证更改时，请优先选择以下操作模式：
+  - `--targeted` 用于快速检查 BTC 窗口
+  - `routine` 用于默认的完整历史 BTC 合理性评估路径
+  - `--exhaustive`仅在你明确需要更广泛的搜索和可移植性扫描时才会被使用。
 
-## Release validation
+## 发布验证
 
-Before shipping changes that touch the canonical macro-cycle flow, rerun both the focused BTC regression slice and the quiet full build:
+在调整那些影响典型宏观周期流动性的因素之前，先重新运行专注的 BTC 回归切片和全面的构建过程：
 
 ```bash
 ./mvnw -q -pl ta4j-examples -am -Dsurefire.failIfNoSpecifiedTests=false \
@@ -105,4 +105,4 @@ Before shipping changes that touch the canonical macro-cycle flow, rerun both th
 scripts/run-full-build-quiet.sh
 ```
 
-The focused slice proves truth-target recovery, canonical historical/live reuse, and chart/report persistence. The quiet full build is the production gate.
+这个专注的切片证明了目标恢复的真实性、规范的历史/实时重用，以及图表/报告的持久性。安静的全屏构建就是生产门。

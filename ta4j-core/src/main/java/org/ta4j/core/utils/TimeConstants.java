@@ -4,7 +4,7 @@
 package org.ta4j.core.utils;
 
 /**
- * Shared time-related constants.
+ * 共享的时间相关常量
  *
  * @since 0.22.2
  */

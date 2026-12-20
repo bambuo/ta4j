@@ -26,13 +26,10 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Funding settlements at historical mark prices. Each bar in
- * {@code (entryIndex, min(lastExitIndex, finalIndex)]} costs
- * {@code rate * mark * heldAmount}, negated for shorts; positive costs are
- * paid. A NaN rate means no settlement. Assumes close fills, so pair it with
- * {@link org.ta4j.core.backtest.TradeOnCurrentCloseModel}: a bar settles the
- * quantity held before that bar's entry and exit fills, so funding continues
- * through the last fill of an aggregate exit.
+ * 以历史市价进行资金结算。 {@code (entryIndex, min(lastExitIndex, finalIndex)]} 中的每根 K
+ * 线的成本为 {@code rate * mark * heldAmount}，空头持仓的成本为相反数；正成本则按实际支付。 A NaN 汇率意味着无结算。
+ * 假设交易是平仓完成的，因此将 {@link org.ta4j.core.backtest.TradeOnCurrentCloseModel}
+ * 与这一条件关联起来：一根 K 线代表了在该 K 线进入和平仓期间所持有的数量，因此资金流动会持续到累计平仓的最后一步。
  *
  * @since 0.30.2
  */
@@ -44,10 +41,10 @@ public final class FundingCostModel implements CostModel {
     private final Indicator<Num> markPrice;
 
     /**
-     * Uses the funding series' close price as the mark price.
+     * 以资金系列收盘价作为标记价格。
      *
-     * @param fundingRate settlement rates, not annualized rates
-     * @throws NullPointerException if the indicator or its series is null
+     * @param fundingRate 结算率，而非年化率
+     * @throws NullPointerException 如果指标或其系列值为空
      * @since 0.30.2
      */
     public FundingCostModel(Indicator<Num> fundingRate) {
@@ -55,12 +52,12 @@ public final class FundingCostModel implements CostModel {
     }
 
     /**
-     * Uses explicit historical settlement rates and mark prices.
+     * 使用明确的歷史结算率和市場價格。
      *
-     * @param fundingRate settlement rates; NaN denotes no settlement
-     * @param markPrice   mark prices at the same absolute indices
-     * @throws NullPointerException     if either indicator or its series is null
-     * @throws IllegalArgumentException if the series use incompatible numeric types
+     * @param fundingRate 结算率；NaN 表示无结算
+     * @param markPrice   相同绝对索引下的市场价格。
+     * @throws NullPointerException     如果任一指标或其系列为空
+     * @throws IllegalArgumentException 如果系列使用不兼容的数值类型
      * @since 0.30.2
      */
     public FundingCostModel(Indicator<Num> fundingRate, Indicator<Num> markPrice) {
@@ -74,16 +71,14 @@ public final class FundingCostModel implements CostModel {
     }
 
     /**
-     * Creates fixed-rate funding settled on UTC epoch-aligned interval boundaries,
-     * using close prices as marks.
+     * 在 UTC 时间戳对齐的时间间隔边界上，以固定利率进行融资，使用收盘价作为标记。
      *
-     * @param series          the price and scheduling series
-     * @param ratePerInterval finite rate per settlement, possibly negative
-     * @param interval        positive settlement interval
-     * @return the holding cost model
-     * @throws NullPointerException     if any argument is null
-     * @throws IllegalArgumentException if the rate is non-finite or the interval is
-     *                                  not positive
+     * @param series          价格和调度序列
+     * @param ratePerInterval 每个结算的有限利率，可能为负数。
+     * @param interval        正向结算区间
+     * @return 持仓成本模型
+     * @throws NullPointerException     如果任何参数为空
+     * @throws IllegalArgumentException 如果利率不是有限的，或者区间不是正的
      * @since 0.30.2
      */
     public static FundingCostModel fixedRate(BarSeries series, Number ratePerInterval, Duration interval) {
@@ -103,7 +98,7 @@ public final class FundingCostModel implements CostModel {
     }
 
     /**
-     * Returns zero: a price and amount alone contain no holding window.
+     * 返回零：如果价格和数量本身没有持仓窗口。
      *
      * @since 0.30.2
      */
@@ -114,12 +109,11 @@ public final class FundingCostModel implements CostModel {
     }
 
     /**
-     * Calculates the complete funding cost of a closed position.
+     * 計算已結單資位的完整融資成本。
      *
-     * @throws IllegalArgumentException        if the position is open
-     * @throws NullPointerException            if the position is null
-     * @throws ConcurrentModificationException if a consistent input read cannot be
-     *                                         obtained after bounded retries
+     * @throws IllegalArgumentException        如果持仓处于开放状态
+     * @throws NullPointerException            当持仓为 null 时抛出
+     * @throws ConcurrentModificationException 如果在有限次重试后仍无法获得一致的输入数据
      * @since 0.30.2
      */
     @Override
@@ -133,11 +127,10 @@ public final class FundingCostModel implements CostModel {
     }
 
     /**
-     * Calculates funding through the supplied index, capped at the last exit fill.
+     * 通过提供的索引计算资金，上限为最后一个出清价格。
      *
-     * @throws NullPointerException            if the position is null
-     * @throws ConcurrentModificationException if a consistent input read cannot be
-     *                                         obtained after bounded retries
+     * @throws NullPointerException            当持仓为 null 时抛出
+     * @throws ConcurrentModificationException 如果在有限次重试后仍无法获得一致的输入数据
      * @since 0.30.2
      */
     @Override
@@ -178,10 +171,9 @@ public final class FundingCostModel implements CostModel {
     }
 
     /**
-     * Single-pass override of {@link CostModel#calculate(Position, int, int)}.
+     * 单次覆盖 {@link CostModel#calculate(Position, int, int)}。
      *
-     * @throws ConcurrentModificationException if a consistent input read cannot be
-     *                                         obtained after bounded retries
+     * @throws ConcurrentModificationException 如果在有限次重试后仍无法获得一致的输入数据
      * @since 0.30.2
      */
     @Override
@@ -247,7 +239,7 @@ public final class FundingCostModel implements CostModel {
     }
 
     private static Num accumulate(Num total, Num settlement) {
-        // two finite settlements can still overflow the running total
+        // 两个有限的结算仍然可以超过当前的总额。
         Num sum = total.plus(settlement);
         return Num.isFinite(sum) ? sum : NaN.NaN;
     }
@@ -273,8 +265,7 @@ public final class FundingCostModel implements CostModel {
         return value;
     }
 
-    // Access the existing protected transient-read mechanism without adding a
-    // public API or introducing another cache around the funding inputs.
+    // 无需添加公共 API 或围绕资金输入再引入另一个缓存，即可利用现有的受保护、临时可读取的机制。
     private abstract static class TransientAwareRead extends CachedIndicator<Num> {
 
         private TransientAwareRead(BarSeries series) {
@@ -313,12 +304,11 @@ public final class FundingCostModel implements CostModel {
                 }
             }
         }
-        // Exit fills beyond the quantity entered so far never reverse the side.
+        // 超出已输入数量的出仓操作不会反转方向。
         return exited && held.isNegative() ? zero : held;
     }
 
-    // An aggregate exit's index is its first fill; funding continues until its
-    // last fill closes the remaining quantity.
+    // 一个累计平仓的索引是其首次成交；融资将持续进行，直到最后一次成交才完成剩余数量的结算。
     private static int lastFillIndex(Trade exit) {
         int last = exit.getIndex();
         List<TradeFill> fills = exit.getRecordedFills();
@@ -343,7 +333,7 @@ public final class FundingCostModel implements CostModel {
     }
 
     /**
-     * Compares the indicator instances, not their current values.
+     * 比较的是指标实例，而不是它们当前的值。
      *
      * @since 0.30.2
      */

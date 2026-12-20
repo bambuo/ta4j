@@ -58,7 +58,7 @@ test_issue_permissions_declared() {
   echo "Running test_issue_permissions_declared"
 
   local permissions
-  # sub() strips a CR so CRLF checkouts of the workflow compare equal.
+  # sub()函数会剥离CR，因此需要对CRLF进行校验以比较工作流是否相等。
   permissions="$(awk '
     { sub(/\r$/, "") }
     /^[[:space:]]*#/ { next }
@@ -391,7 +391,7 @@ class SourceBindingTest(unittest.TestCase):
         (cls.repo / "pom.xml").write_text("1.2.4-SNAPSHOT")
         cls.git("commit", "-qam", "later change")
         cls.later = cls.git("rev-parse", "HEAD")
-        # Publish both objects once; each case only changes local fixture refs.
+        # 同时发布两个对象；每种情况只更改本地固定引用。
         cls.git("push", "-q", "origin", "HEAD:refs/heads/master")
         cls.env.update(GITHUB_WORKFLOW_SHA=cls.base, DISPATCH_SHA=cls.base,
                        SOURCE_SHA=cls.base, PLANNED_BASE=cls.base)

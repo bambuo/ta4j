@@ -11,13 +11,13 @@ import org.ta4j.core.Rule;
 import org.ta4j.core.TradingRecord;
 
 /**
- * A voting combination of multiple {@link Rule rules}.
+ * 多个 {@link Rule rules} 的投票组合。
  *
  * <p>
- * Satisfied when at least the required number of rules are satisfied.
+ * 当至少满足所需数量的规则时感到满意。
  *
  * <p>
- * <b>Warning:</b> Early termination if we already have enough votes.
+ * <b>警告：</b> 如果我们已经拥有足够的投票数，则提前终止。
  *
  * @since 0.19
  */
@@ -27,20 +27,20 @@ public class VoteRule extends AbstractRule {
     private final int requiredVotes;
 
     /**
-     * Constructor with required votes count.
+     * 具有所需投票数的构造方法
      *
-     * @param requiredVotes the minimum number of rules that must be satisfied
-     * @param rules         the rules to vote
+     * @param requiredVotes 必须满足的最小规则数量。
+     * @param rules         投票规则
      */
     public VoteRule(int requiredVotes, Rule... rules) {
         this(validatedConfig(requiredVotes, Arrays.asList(rules)));
     }
 
     /**
-     * Constructor with required votes count.
+     * 具有所需投票数的构造方法
      *
-     * @param requiredVotes the minimum number of rules that must be satisfied
-     * @param rules         the rules to vote
+     * @param requiredVotes 必须满足的最小规则数量。
+     * @param rules         投票规则
      */
     public VoteRule(int requiredVotes, List<Rule> rules) {
         this(validatedConfig(requiredVotes, rules));
@@ -75,7 +75,7 @@ public class VoteRule extends AbstractRule {
         for (int i = 0; i < rules.size(); i++) {
             if (evaluateChildRule(rules.get(i), "rule" + i, index, tradingRecord)) {
                 count++;
-                // Early termination if we already have enough votes
+                // 如果我们已经拥有足够的投票数，则提前终止。
                 if (count >= requiredVotes) {
                     evaluatedRules = i + 1;
                     break;
@@ -93,14 +93,14 @@ public class VoteRule extends AbstractRule {
     }
 
     /**
-     * @return the list of rules
+     * @return 规则列表
      */
     public List<Rule> getRules() {
         return List.copyOf(rules);
     }
 
     /**
-     * @return the required number of votes
+     * @return 所需的投票数
      */
     public int getRequiredVotes() {
         return requiredVotes;

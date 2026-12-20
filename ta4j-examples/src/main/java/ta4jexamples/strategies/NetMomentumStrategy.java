@@ -46,7 +46,7 @@ public class NetMomentumStrategy {
 
         Objects.requireNonNull(series, "Bar series was null");
 
-        // Running the strategy
+        // 运行策略
         runSingleStrategy(series);
     }
 
@@ -66,7 +66,7 @@ public class NetMomentumStrategy {
         var netProfitLoss = new NetProfitLossCriterion().calculate(series, tradingRecord);
         LOG.debug("{}'s net profit/loss: {}", strategy.getName(), netProfitLoss);
 
-        // Charting
+        // 图表绘制
         ChartWorkflow chartWorkflow = new ChartWorkflow();
         JFreeChart chart = chartWorkflow.builder()
                 .withSeries(series)

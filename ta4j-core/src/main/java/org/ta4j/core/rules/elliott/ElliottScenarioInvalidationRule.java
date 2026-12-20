@@ -13,7 +13,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.rules.AbstractRule;
 
 /**
- * Checks whether the price invalidates the base scenario.
+ * 检查价格是否使基础情景失效。
  *
  * @since 0.22.2
  */
@@ -23,10 +23,10 @@ public class ElliottScenarioInvalidationRule extends AbstractRule {
     private final Indicator<Num> priceIndicator;
 
     /**
-     * Creates an invalidation rule.
+     * 创建一种无效规则。
      *
-     * @param scenarioIndicator indicator supplying scenario sets
-     * @param priceIndicator    reference price indicator
+     * @param scenarioIndicator 提供情景集合的指标
+     * @param priceIndicator    参考价指标
      * @since 0.22.2
      */
     public ElliottScenarioInvalidationRule(final Indicator<ElliottScenarioSet> scenarioIndicator,

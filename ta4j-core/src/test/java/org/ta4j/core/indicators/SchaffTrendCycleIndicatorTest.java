@@ -33,24 +33,23 @@ public class SchaffTrendCycleIndicatorTest extends AbstractIndicatorTest<Indicat
                         46.28, 46.28, 46.00, 46.03, 46.41, 46.22, 45.64)
                 .build();
         final var closePrice = new ClosePriceIndicator(series);
-        // Use smaller parameters to allow testing after unstable period with limited
-        // data
+        // 使用较小的参数，以便在数据有限且不稳定的阶段后进行测试
         final var indicator = new SchaffTrendCycleIndicator(closePrice, 3, 5, 3, 2);
 
         int unstableBars = indicator.getCountOfUnstableBars();
-        // Unstable period: 5 + 3 + 2 + 3 + 2 = 15
+        // 不稳定期：5 + 3 + 2 + 3 + 2 = 15
         assertThat(unstableBars).isEqualTo(15);
 
-        // During unstable period, should return NaN
+        // 在不稳定时期，应返回 NaN
         for (int i = 0; i < unstableBars; i++) {
             assertThat(Num.isNaNOrNull(indicator.getValue(i))).isTrue();
         }
 
-        // After unstable period, verify values are valid and in expected range
+        // 在不稳定期过后，确认数值有效且处于预期范围内。
         for (int i = unstableBars; i < series.getBarCount(); i++) {
             Num value = indicator.getValue(i);
             assertThat(Num.isNaNOrNull(value)).isFalse();
-            // Schaff Trend Cycle values should be between 0 and 100
+            // Schaff 趋势周期的值应在 0 到 100 之间
             assertThat(value.doubleValue()).isBetween(0.0, 100.0);
         }
     }
@@ -68,19 +67,19 @@ public class SchaffTrendCycleIndicatorTest extends AbstractIndicatorTest<Indicat
 
     @Test
     public void returnsValidValuesForNormalData() {
-        // Test that normal data produces valid (non-NaN) results after unstable period
+        // 测试在不稳定期后，正常数据仍能产生有效的（非 NaN）结果。
         final var series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
                 .build();
         final var closePrice = new ClosePriceIndicator(series);
         final var indicator = new SchaffTrendCycleIndicator(closePrice, 5, 10, 3, 3);
 
-        // After unstable period, values should be valid (not NaN)
+        // 在不稳定期之后，数值应该是有效的（不设为 NaN）。
         int unstableBars = indicator.getCountOfUnstableBars();
         for (int i = unstableBars; i < series.getBarCount(); i++) {
             Num value = indicator.getValue(i);
             assertThat(value.isNaN()).isFalse();
-            // Schaff Trend Cycle values should be between 0 and 100
+            // Schaff 趋势周期的值应在 0 到 100 之间
             assertThat(value.doubleValue()).isBetween(0.0, 100.0);
         }
     }
@@ -94,10 +93,10 @@ public class SchaffTrendCycleIndicatorTest extends AbstractIndicatorTest<Indicat
         final var indicator = new SchaffTrendCycleIndicator(closePrice, 5, 10, 3, 3);
 
         int unstableBars = indicator.getCountOfUnstableBars();
-        // Unstable period: 10 + 3 + 3 + 3 + 3 = 22
+        // 不稳定期：10 + 3 + 3 + 3 + 3 = 22
         assertThat(unstableBars).isEqualTo(22);
 
-        // All indices before unstable period should return NaN
+        // 在不稳定时期之前的所有指数应返回 NaN
         for (int i = 0; i < unstableBars; i++) {
             assertThat(Num.isNaNOrNull(indicator.getValue(i))).isTrue();
         }
@@ -136,9 +135,8 @@ public class SchaffTrendCycleIndicatorTest extends AbstractIndicatorTest<Indicat
                 1);
         SchaffTrendCycleIndicator reference = new SchaffTrendCycleIndicator(new ClosePriceIndicator(unbounded), 1, 3, 3,
                 1);
-        // The slow EMA has an exact half multiplier: 4 -> 0 seeds it at 2,
-        // then constant closes of 2 make MACD exactly zero. Both stochastic
-        // stages must carry the non-flat 100 long after that event is evicted.
+        // 慢速的 EMA 有一个精确的一半乘数：4 -> 0，将其设为 2。
+        // 然后，2 的恒定关闭使得 MACD 完全为零。在该事件发生后，两个随机阶段都必须保持非平坦的 100 水平。
         for (int i = 0; i < 128; i++) {
             int close = i < 20 ? 4 : i == 20 ? 0 : 2;
             bounded.barBuilder().closePrice(close).add();
@@ -301,7 +299,7 @@ public class SchaffTrendCycleIndicatorTest extends AbstractIndicatorTest<Indicat
             series.barBuilder().closePrice(100 + 10 * Math.sin(i * 0.5)).add();
             assertThat(Num.isFinite(indicator.getValue(i))).isEqualTo(i >= indicator.getCountOfUnstableBars());
         }
-        // Cold initialization and the first head advance are excluded deliberately.
+        // 刻意排除了冷启动和首次窗口起点前移的情况。
         reads[0] = 0;
         calculations[0] = 0;
         for (int i = 256; i < 320; i++) {

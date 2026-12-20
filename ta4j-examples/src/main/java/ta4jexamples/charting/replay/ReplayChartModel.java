@@ -23,21 +23,18 @@ import ta4jexamples.charting.replay.ReplayFrame.Pivot;
 import ta4jexamples.charting.replay.ReplayFrame.Point;
 
 /**
- * Chart-ready projection of a {@link ReplayFrame}: a bar series that ends at
- * the cursor plus one annotation layer per drawn element.
+ * 可绘制的 {@link ReplayFrame} 图表：一根 K 线序列，在光标位置及每个绘制元素上方增加一个注释层。
  *
  * <p>
- * The series holds only bars {@code windowStart..cursor}, so no layer can
- * reference a later bar. Layer label indices are window-relative; add
- * {@link #windowStart()} to get the source bar index.
+ * 该系列仅包含 {@code windowStart..cursor} 的 K 线，因此没有层可以引用后续的 K 线。层标签的索引是相对于窗口的；添加
+ * {@link #windowStart()} 可以得到源 K 线的索引。
  *
- * @param title       chart title
- * @param series      the visible bars, window index 0 is source bar
- *                    {@code windowStart}
- * @param windowStart source index of window bar 0
- * @param layers      overlay layers in draw order
- * @param axisLow     lower bound of the visible price axis
- * @param axisHigh    upper bound of the visible price axis
+ * @param title       图表标题
+ * @param series      可见的 K 线，窗口索引 0 为源 K 线 {@code windowStart}
+ * @param windowStart 窗口 K 线的第 0 个来源索引
+ * @param layers      按绘制顺序叠加的图层
+ * @param axisLow     可见价格轴的下限
+ * @param axisHigh    可见价格轴的上限
  */
 record ReplayChartModel(String title, BarSeries series, int windowStart, List<Layer> layers, double axisLow,
         double axisHigh) {
@@ -48,21 +45,20 @@ record ReplayChartModel(String title, BarSeries series, int windowStart, List<La
     private static final Color CONFIRMATION_COLOR = new Color(0xFFEB3B);
 
     /**
-     * One overlay.
+     * 一个叠加层。
      *
-     * @param name      legend text
-     * @param color     line and label color
-     * @param width     line width
-     * @param line      indicator drawn as a connected polyline through the labeled
-     *                  bars, or {@code null} for marker-only layers
-     * @param indicator indicator carrying values and labels
-     * @param candidate candidate ordinal ({@code -1} for non-candidate layers)
+     * @param name      图例文本
+     * @param color     线条和标签颜色
+     * @param width     线宽
+     * @param line      以连接的多段线形式在标记过的 K 线上绘制的指标，或者仅用标记层的 {@code null}
+     * @param indicator 带有值和标签的指标
+     * @param candidate 候选项顺序编号（{@code -1}，用于非候选项层次）
      */
     record Layer(String name, Color color, float width, Indicator<Num> line, BarSeriesLabelIndicator indicator,
             int candidate) {
 
         /**
-         * @return the labels with window-relative indices
+         * @return 带有相对于窗口的索引的标签
          */
         List<BarLabel> labels() {
             return indicator.labels();
@@ -70,8 +66,7 @@ record ReplayChartModel(String title, BarSeries series, int windowStart, List<La
     }
 
     /**
-     * Values exist only on the labeled bars; connecting the non-NaN values draws
-     * the polyline through the recorded points and nothing else.
+     * 只有标注的 K 线上存在数值；连接非 NaN 的数值会绘制出穿过记录点的多段线，除此之外没有其他内容。
      */
     private static final class PointLine extends CachedIndicator<Num> {
 
@@ -99,11 +94,11 @@ record ReplayChartModel(String title, BarSeries series, int windowStart, List<La
     }
 
     /**
-     * Builds the model from a frame and the dataset bars.
+     * 根据数据帧和数据集中的 K 线构建模型。
      *
-     * @param frame the frame
-     * @param bars  all retained bars; only {@code windowStart..cursor} is read
-     * @return the model
+     * @param frame 框架
+     * @param bars  所有保留的 K 线；仅读取 {@code windowStart..cursor}
+     * @return 模型
      */
     static ReplayChartModel of(final ReplayFrame frame, final List<PriceBar> bars) {
         final BarSeries series = ReplayArtifact.series(bars, frame.comparisonKey(), frame.windowStart(),

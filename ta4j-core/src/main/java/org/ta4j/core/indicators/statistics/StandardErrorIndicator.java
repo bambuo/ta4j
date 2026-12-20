@@ -10,7 +10,7 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Standard error indicator.
+ * 标准误差指标。
  */
 public class StandardErrorIndicator extends CachedIndicator<Num> {
 
@@ -20,21 +20,21 @@ public class StandardErrorIndicator extends CachedIndicator<Num> {
     private final transient StandardDeviationIndicator sdev;
 
     /**
-     * Constructor using {@link SampleType#POPULATION} for backward compatibility.
+     * 构造方法使用 {@link SampleType#POPULATION} 以实现向后兼容性。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
+     * @param indicator 指标
+     * @param barCount  计算周期
      */
     public StandardErrorIndicator(Indicator<Num> indicator, int barCount) {
         this(indicator, barCount, SampleType.POPULATION);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator  the indicator
-     * @param barCount   the time frame
-     * @param sampleType sample/population variance selection
+     * @param indicator  指标
+     * @param barCount   计算周期
+     * @param sampleType 样本/总体方差选择
      * @since 0.22.4
      */
     public StandardErrorIndicator(Indicator<Num> indicator, int barCount, SampleType sampleType) {
@@ -47,11 +47,11 @@ public class StandardErrorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates an indicator using sample standard deviation.
+     * 使用样本标准差创建一个指标。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
-     * @return a sample-standard-error indicator
+     * @param indicator 指标
+     * @param barCount  计算周期
+     * @return 一个样本-标准误差指标
      * @since 0.22.4
      */
     public static StandardErrorIndicator ofSample(Indicator<Num> indicator, int barCount) {
@@ -59,11 +59,11 @@ public class StandardErrorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates an indicator using population standard deviation.
+     * 使用总体标准差创建指标。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
-     * @return a population-standard-error indicator
+     * @param indicator 指标
+     * @param barCount  计算周期
+     * @return 总体标准误差指标
      * @since 0.22.4
      */
     public static StandardErrorIndicator ofPopulation(Indicator<Num> indicator, int barCount) {
@@ -72,9 +72,8 @@ public class StandardErrorIndicator extends CachedIndicator<Num> {
 
     @Override
     protected Num calculate(int index) {
-        // CachedIndicator services evicted indices via calculate(0) with reads
-        // clamped to the first retained bar; clamp the effective end index as
-        // well so the observation count never turns zero or negative.
+        // CachedIndicator 服务通过 calculate(0) 以读取值来驱逐指数
+        // 锁定到第一个保留的 K 线；同时锁定有效的结束索引，以确保观察计数永远不会变为零或负数。
         final int endIndex = Math.max(index, getBarSeries().getBeginIndex());
         final int startIndex = Math.max(Math.max(0, getBarSeries().getBeginIndex()), endIndex - this.barCount + 1);
         final int numberOfObservations = endIndex - startIndex + 1;

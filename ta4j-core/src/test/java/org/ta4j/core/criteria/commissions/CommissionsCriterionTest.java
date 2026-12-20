@@ -115,13 +115,12 @@ public class CommissionsCriterionTest extends AbstractCriterionTest {
                 record.exit(9, numFactory.numOf(130), numFactory.one());
             }
             CommissionsCriterion criterion = new CommissionsCriterion();
-            // Four selected closed-trade fees plus the entry paid at 7, without a future
-            // exit fee.
+            // 在 7 点买入时，需支付进入费用，但不收取未来平仓费用。
             assertNumEquals(5, criterion.calculate(series, record));
             AnalysisContext context = AnalysisContext.defaults()
                     .withPositionInclusionPolicy(PositionInclusionPolicy.FULLY_CONTAINED);
             assertNumEquals(4, criterion.calculate(series, record, AnalysisWindow.barRange(2, 8), context));
-            // Explicit mark-to-market retains its modeled synthetic exit cost.
+            // 明确的市值核算保留了其建模后的合成平仓成本。
             assertNumEquals(6, criterion.calculate(series, record, AnalysisWindow.barRange(2, 8),
                     context.withOpenPositionHandling(OpenPositionHandling.MARK_TO_MARKET)));
         }
@@ -145,7 +144,7 @@ public class CommissionsCriterionTest extends AbstractCriterionTest {
                 }
             }
             assertNumEquals(2, getCriterion().calculate(series, bounded));
-            // Historical unbounded net-open convention is retained.
+            // 保留了历史无限制净开仓惯例
             assertNumEquals(futureClosed ? 4 : 1, getCriterion().calculate(series, unbounded));
             assertNumEquals(2, new TotalFeesCriterion().calculate(series, bounded));
         }

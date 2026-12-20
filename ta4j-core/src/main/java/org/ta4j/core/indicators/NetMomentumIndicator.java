@@ -13,91 +13,66 @@ import java.util.Objects;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Net Momentum Indicator.
+ * 净动量指标
  *
  * <p>
- * This indicator models oscillator extremes as a finite psychological battery
- * over a specified timeframe. For RSI-style inputs, readings below the neutral
- * pivot charge positive rebound energy, while readings above the pivot deplete
- * it. It helps identify:
+ * 该指标将振荡器的极端情况模拟为在指定时间周期内的有限心理能量。对于 RSI
+ * 风格的输入，低于中性枢轴点的读数表示正能量，而高于枢轴点的读数则表明能量正在减少。该指标有助于识别：
  * <ul>
- * <li>Potential troughs when rebound battery crosses back above zero after
- * downside pressure</li>
- * <li>Potential tops when rebound energy is worked off and crosses below
- * zero</li>
- * <li>Divergences between price action and remaining oscillator fuel</li>
+ * <li>在下行压力之后，当反弹能量曲线再次回到零以上时，可能出现低点。</li>
+ * <li>在反弹能量耗尽且价格跌破零时可能出现顶部走势。</li>
+ * <li>价格走势与剩余振荡器指标之间的背离现象。</li>
  * </ul>
  *
  * <p>
- * The calculation process:
+ * 计算过程：
  * <ol>
- * <li>Applies Kalman filter smoothing to the input oscillator</li>
- * <li>Calculates inverted distance from the neutral pivot value</li>
- * <li>Adds a pivot-normalized squared distance term so extremes count more than
- * repeated mild deviations</li>
- * <li>Maintains a running battery balance over the specified timeframe</li>
- * <li>Optionally applies exponential decay so that momentum can reset through
- * time/sideways action</li>
+ * <li>对输入的振荡器应用卡尔曼滤波平滑处理</li>
+ * <li>计算与中性枢轴点值相关的倒距</li>
+ * <li>增加了一个以枢轴为基准的平方距离项，这样极端情况会比重复的轻微偏差更有影响力。</li>
+ * <li>在指定的时间范围内保持滚动的动量余额</li>
+ * <li>可选择应用指数衰减，以便动量可以随时间或横向动作重新确定。</li>
  * </ol>
  *
  * <p>
- * Why use this over the raw oscillator? The raw oscillator shows the
- * instantaneous state, while the Net Momentum integrates both the non-linear
- * magnitude and the duration spent away from the neutral pivot (e.g., RSI 50).
- * This distinguishes a real store of regime fuel from fleeting pivot noise and
- * provides a more stable signal for swing-scale regime exhaustion.
+ * 为什么使用这个指标而不是原始的振荡器呢？原始振荡器显示的是瞬时状态，而净动量则整合了非线性幅度以及偏离中性枢轴的时间长度（例如，RSI 50）。
+ * 这能够区分真正的政权燃料储备与短暂的波段噪声，并为政权耗尽的波段幅度提供更稳定的信号。
  * <ul>
- * <li>Two periods can end with the same oscillator value, but the one that
- * accumulated more time and distance below the pivot will have higher rebound
- * battery.</li>
- * <li>A larger extreme contributes more than multiple mild deviations; for
- * example, an RSI move to 90 has more impact than two readings at 70.</li>
- * <li>Kalman smoothing reduces whipsaw before accumulation, improving the
- * usefulness of the running total for decision-making.</li>
+ * <li>两个时期可以以相同的振荡器数值结束，但是那些在枢轴点下方积累了更多时间和距离的振荡器，其反弹能力会更强。</li>
+ * <li>一个更严重的极端情况比多个轻微的偏差具有更大的影响力；例如，RSI 指数达到 90 点的变动比两个 70 点的读数具有更大的影响。</li>
+ * <li>卡尔曼平滑处理在积累数据前减少了市场波动对决策的影响，从而提高了运行总数的实用性，有助于做出更明智的决策。</li>
  * </ul>
  *
  * <p>
- * Practical scenarios where Net Momentum adds insight beyond the oscillator:
+ * 在以下实际场景中，净动量提供的洞察力超越了振荡器的分析：
  * <ul>
- * <li><b>Rebound readiness</b>: A steady rise through zero after downside RSI
- * pressure often marks a local trough or the early transition away from
- * one.</li>
- * <li><b>Exhaustion timing</b>: A fall through zero after upside RSI pressure
- * often marks a local top or the late transition into one.</li>
- * <li><b>Mean reversion extremes</b>: Unusually high/low cumulative battery
- * values versus a rolling history highlight stretched conditions that often
- * mean-revert.</li>
- * <li><b>Noise reduction in ranges</b>: Oscillators often whipsaw around the
- * pivot in ranges; net momentum tends to hover near zero, reducing false
- * signals.</li>
+ * <li><b>反弹准备度</b>：在下跌的 RSI 压力之后，持续上涨至零点，这通常标志着局部低点或早期从这一状态过渡的开始。</li>
+ * <li><b>衰竭时机</b>：在上升的 RSI 压力后跌至零，通常标志着局部顶部或向局部顶部的过渡。</li>
+ * <li><b>均值回归极端值</b>：异常高的/低的累积动量值，与滚动历史中的高亮条件相比，通常意味着均值回归。</li>
+ * <li><b>噪声降低范围</b>：振荡器在枢轴附近经常出现跳跃现象；净动量倾向于接近零，从而减少虚假信号。</li>
  * </ul>
  *
  * <p>
- * The optional decay factor (defaults to {@code 1}) models how sideways price
- * action can reset extreme readings. Values below {@code 1} exponentially
- * reduce the influence of older contributions inside the window, pulling the
- * running tally back toward zero unless fresh momentum persists.
+ * 可选的衰减因子（默认为 {@code 1}）用于模拟横向价格走势如何重置极端读数。当值低于 {@code 1}
+ * 时，窗口内较旧的数据对最终结果的影响会呈指数级减小，除非有新的动能持续存在，否则累计数值会逐渐回到零。
  *
  * <p>
- * RSI-specific intuition (pivot at 50):
+ * RSI 相关的直觉判断（以 50 为基准点）：
  * <ul>
- * <li>Brief RSI readings just below 50 produce small positive charge; RSI
- * between 0 and 30 for many bars produces large positive rebound battery.</li>
- * <li>Readings above 50 subtract from that battery; a cross below zero suggests
- * the prior rebound fuel has been worked off.</li>
- * <li>Zero-line crosses and slope changes can be used as swing-turn timing aids
- * compared to single RSI threshold checks.</li>
+ * <li>当 RSI 读数略低于 50 时，表示市场呈现较小的正面趋势；当 RSI 在 0 到 30 之间时，许多 K 线会呈现较大的正面反弹。</li>
+ * <li>读数高于 50 则减去该数值；低于零则表明之前的反弹动能已被消耗殆尽。</li>
+ * <li>与单一的 RSI 阈值检查相比，零线交叉和斜率变化可以作为 Swing-Turn 的时机判断依据。</li>
  * </ul>
  *
  * <p>
- * Common usage with RSI:
+ * 与 RSI 的常用结合：
  *
  * <pre>{@code
  * RSIIndicator rsi = new RSIIndicator(closePrice, 14);
  * NetMomentumIndicator netMomentum = NetMomentumIndicator.forRsi(rsi, 20);
  * }</pre>
  *
- * Including a decay factor to emphasize time-based mean reversion:
+ * 包括一个衰减因子，以强调基于时间的均值回归：
  *
  * <pre>{@code
  * RSIIndicator rsi = new RSIIndicator(closePrice, 14);
@@ -105,7 +80,7 @@ import static org.ta4j.core.num.NaN.NaN;
  * }</pre>
  *
  * <p>
- * Battery-model adaptation by TheCookieLab.
+ * TheCookieLab 改编的动量蓄积模型。
  *
  * @see RSIIndicator
  * @see KalmanFilterIndicator
@@ -128,38 +103,30 @@ public class NetMomentumIndicator extends RecursiveCachedIndicator<Num> {
     private final int unstableBars;
 
     /**
-     * Constructor for Net Momentum Indicator.
+     * 净动量指标的构造方法。
      *
-     * @param oscillatingIndicator the input oscillating indicator (e.g., RSI,
-     *                             Stochastic)
-     * @param timeFrame            the period for the running total calculation
-     *                             (must be > 0)
-     * @param neutralPivotValue    the neutral/equilibrium value of the oscillator;
-     *                             fractional pivots are supported
-     * @throws IllegalArgumentException if timeFrame {@literal <=} 0
-     * @throws NullPointerException     if oscillatingIndicator or neutralPivotValue
-     *                                  is null
+     * @param oscillatingIndicator 输入 oscillating 指标（例如，RSI、Stochastic）
+     * @param timeFrame            运行总计的计算周期（必须大于 0）
+     * @param neutralPivotValue    振荡器的中性/均衡值； 支持部分枢轴点
+     * @throws IllegalArgumentException 如果 timeFrame {@literal <=} 0
+     * @throws NullPointerException     如果 oscillatingIndicator 或 neutralPivotValue
+     *                                  为空
      */
     public NetMomentumIndicator(Indicator<Num> oscillatingIndicator, int timeFrame, Number neutralPivotValue) {
         this(validatedConfig(oscillatingIndicator, timeFrame, neutralPivotValue, DEFAULT_DECAY_FACTOR));
     }
 
     /**
-     * Constructor for Net Momentum Indicator with configurable decay factor.
+     * 具有可配置衰减因子的网络动量指标的构造方法。
      *
-     * @param oscillatingIndicator the input oscillating indicator (e.g., RSI,
-     *                             Stochastic)
-     * @param timeFrame            the period for the running total calculation
-     *                             (must be > 0)
-     * @param neutralPivotValue    the neutral/equilibrium value of the oscillator;
-     *                             fractional pivots are supported
-     * @param decayFactor          the per-bar retention factor in [0, 1]. Use 1 for
-     *                             no decay, values below 1 pull the indicator back
-     *                             toward the neutral pivot over time
-     * @throws IllegalArgumentException if timeFrame {@literal <=} 0 or decayFactor
-     *                                  is outside [0, 1]
-     * @throws NullPointerException     if oscillatingIndicator, neutralPivotValue
-     *                                  or decayFactor is null
+     * @param oscillatingIndicator 输入 oscillating 指标（例如，RSI、Stochastic）
+     * @param timeFrame            运行总计的计算周期（必须大于 0）
+     * @param neutralPivotValue    振荡器的中性/均衡值； 支持部分枢轴点
+     * @param decayFactor          每根 K 线的保留系数，取值范围为 [0, 1]。设为 1 表示不衰减
+     * @throws IllegalArgumentException 如果 timeFrame {@literal <=} 0 或 decayFactor
+     *                                  在[0, 1]之外
+     * @throws NullPointerException     如果 oscillatingIndicator、neutralPivotValue 或
+     *                                  decayFactor 为空
      * @since 0.19
      */
     public NetMomentumIndicator(Indicator<Num> oscillatingIndicator, int timeFrame, Number neutralPivotValue,
@@ -219,15 +186,13 @@ public class NetMomentumIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Creates a {@link NetMomentumIndicator} configured for RSI inputs with the
-     * standard neutral pivot of 50.
+     * 创建一个配置为 RSI 输入的 {@link NetMomentumIndicator}，其标准中性枢轴点为 50。
      *
-     * @param rsiIndicator the RSI indicator
-     * @param timeFrame    the period for the running total calculation (must be >
-     *                     0)
-     * @return the configured {@link NetMomentumIndicator}
-     * @throws IllegalArgumentException if timeFrame {@literal <=} 0
-     * @throws NullPointerException     if rsiIndicator is null
+     * @param rsiIndicator RSI 指标
+     * @param timeFrame    运行总计的计算周期（必须大于 0）
+     * @return 配置的 {@link NetMomentumIndicator}
+     * @throws IllegalArgumentException 如果 timeFrame {@literal <=} 0
+     * @throws NullPointerException     如果 rsiIndicator 为空
      * @since 0.19
      */
     public static NetMomentumIndicator forRsi(RSIIndicator rsiIndicator, int timeFrame) {
@@ -235,17 +200,15 @@ public class NetMomentumIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Creates a {@link NetMomentumIndicator} configured for RSI inputs with the
-     * standard neutral pivot of 50 and a custom decay factor.
+     * 创建一个 {@link NetMomentumIndicator} 配置，用于 RSI 输入，具有标准的中性转折点 50，以及一个自定义的衰减因子。
      *
-     * @param rsiIndicator the RSI indicator
-     * @param timeFrame    the period for the running total calculation (must be >
-     *                     0)
-     * @param decayFactor  the per-bar retention factor in [0, 1]
-     * @return the configured {@link NetMomentumIndicator}
-     * @throws IllegalArgumentException if timeFrame {@literal <=} 0 or decayFactor
-     *                                  is outside [0, 1]
-     * @throws NullPointerException     if rsiIndicator or decayFactor is null
+     * @param rsiIndicator RSI 指标
+     * @param timeFrame    运行总计的计算周期（必须大于 0）
+     * @param decayFactor  每根 K 线的保留系数，取值范围为 [0, 1]
+     * @return 配置的 {@link NetMomentumIndicator}
+     * @throws IllegalArgumentException 如果 timeFrame {@literal <=} 0 或 decayFactor
+     *                                  在[0, 1]之外
+     * @throws NullPointerException     如果 rsiIndicator 或 decayFactor 为空
      * @since 0.19
      */
     public static NetMomentumIndicator forRsiWithDecay(RSIIndicator rsiIndicator, int timeFrame, Number decayFactor) {
@@ -264,7 +227,7 @@ public class NetMomentumIndicator extends RecursiveCachedIndicator<Num> {
         }
 
         if (index <= getBarSeries().getBeginIndex()) {
-            // A bounded series can discard the preceding recursive value.
+            // 有界序列可以丢弃之前的递归值。
             return delta;
         }
 
@@ -277,10 +240,7 @@ public class NetMomentumIndicator extends RecursiveCachedIndicator<Num> {
         if (index - getBarSeries().getBeginIndex() >= timeFrame) {
             int expiredIndex = index - timeFrame;
             if (expiredIndex < getBarSeries().getBeginIndex()) {
-                // The expired contribution belongs to evicted history. The
-                // retained window has no record of it, so the partial window
-                // sum stops at the retained head instead of subtracting a
-                // contribution that was never accumulated.
+                // 已过期的贡献属于已清除的历史记录。保留的窗口中没有任何相关记录，因此部分窗口总和会停留在保留的头部，而不会减去那些从未被累积的贡献。
                 return decayedWithCurrent;
             }
             Num expiredContribution = expiredIndex < getCountOfUnstableBars() ? zero : contribution(expiredIndex);
@@ -306,9 +266,8 @@ public class NetMomentumIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * The running total covers the fixed {@code timeFrame} trailing window, so the
-     * recursive default is opted out: after a head advance the stale band is
-     * recomputed against the retained window like any windowed indicator.
+     * 累计值涵盖了固定的 {@code timeFrame}
+     * 后延窗口，因此递归默认设置被关闭：在窗口起点前移之后，陈旧区间将重新根据保留的窗口进行计算，就像任何带窗口的指标一样。
      *
      * @return {@code false}
      */

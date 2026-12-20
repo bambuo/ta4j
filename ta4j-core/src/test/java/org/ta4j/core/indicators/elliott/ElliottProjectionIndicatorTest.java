@@ -29,7 +29,7 @@ class ElliottProjectionIndicatorTest {
 
         Num projection = projectionIndicator.getValue(0);
 
-        // With no scenarios, projection returns NaN - check via the Num API
+        // 在没有情景的情况下，预测收益率为 NaN - 通过 Num API 进行验证
         assertThat(Num.isNaNOrNull(projection)).isTrue();
     }
 
@@ -42,24 +42,23 @@ class ElliottProjectionIndicatorTest {
 
         List<Num> targets = projectionIndicator.allTargets(series.getEndIndex());
 
-        // List should never be null (returns empty list if no scenario)
+        // 列表永远不应为 null（如果没有场景，则返回空列表）。
         assertThat(targets).isNotNull();
 
-        // Check if primary scenario exists - if it does, targets may be present
+        // 检查是否存在主要情景——如果存在，则可能存在目标
         var primaryScenario = scenarioIndicator.primaryScenario(series.getEndIndex());
         if (primaryScenario.isPresent()) {
-            // If scenario exists, targets list should match scenario's fibonacciTargets
-            // exactly
+            // 如果存在场景，目标列表应完全与场景的 fibonacciTargets 匹配。
             List<Num> scenarioTargets = primaryScenario.get().fibonacciTargets();
             assertThat(targets).hasSize(scenarioTargets.size());
             assertThat(targets).containsExactlyElementsOf(scenarioTargets);
 
-            // If targets are present, they should be valid values
+            // 如果目标存在，那么它们应该是有效值
             if (!targets.isEmpty()) {
                 assertThat(targets).allMatch(t -> Num.isValid(t), "All targets should be valid");
             }
         } else {
-            // If no primary scenario, targets should be empty
+            // 如果没有主要情景，则目标应为空
             assertThat(targets).isEmpty();
         }
     }
@@ -67,11 +66,10 @@ class ElliottProjectionIndicatorTest {
     @Test
     void calculateWave3Target() {
         List<ElliottSwing> swings = List.of(
-                new ElliottSwing(0, 5, numFactory.numOf(100), numFactory.numOf(120), ElliottDegree.MINOR), // Wave 1:
+                new ElliottSwing(0, 5, numFactory.numOf(100), numFactory.numOf(120), ElliottDegree.MINOR), // 第 1 波：
                                                                                                            // +20
-                new ElliottSwing(5, 10, numFactory.numOf(120), numFactory.numOf(110), ElliottDegree.MINOR)); // Wave 2
-                                                                                                             // end at
-                                                                                                             // 110
+                new ElliottSwing(5, 10, numFactory.numOf(120), numFactory.numOf(110), ElliottDegree.MINOR)); // 第二阶段
+                                                                                                             // 结束于 110
 
         BarSeries series = createSeriesWithSwings();
         ElliottSwingIndicator swingIndicator = new ElliottSwingIndicator(series, 1, ElliottDegree.MINOR);
@@ -80,26 +78,25 @@ class ElliottProjectionIndicatorTest {
 
         List<Num> targets = projectionIndicator.calculateTargets(swings, ElliottPhase.WAVE2);
 
-        // Should have wave 3 targets: 1.618, 2.618, 1.0 extensions from wave 2 end
+        // 应该有的第三波目标：比第二波目标高出 1.618 倍、2.618 倍和 1.0 倍
         assertThat(targets).isNotEmpty();
 
-        // Wave 1 amplitude = 20, 1.618 extension from 110 = 110 + (20 * 1.618) = 142.36
+        // 第 1 阶段的振幅 = 20，从 110 开始，扩展 1.618 倍后的值为：110 + (20 * 1.618) = 142.36
         boolean has1618Target = targets.stream().anyMatch(t -> Math.abs(t.doubleValue() - 142.36) < 1.0);
         assertThat(has1618Target).isTrue();
     }
 
     @Test
     void calculateCorrectiveTargets() {
-        // A-B-C corrective pattern: Wave A rises 100 -> 130 (amplitude = 30),
-        // Wave B retraces to 115, Wave C moves opposite to A (downward).
-        // According to Elliott Wave theory, Wave C typically equals Wave A amplitude.
-        // From Wave B end (115), Wave C target = 115 - 30 = 85
+        // A-B-C 修正模式：A 波上升 100 -> 130（振幅 = 30），
+        // B 波回弹至 115 点，C 波的移动方向与A 波相反（向下）。
+        // 根据艾略特波浪理论，C 波通常等于A 波的振幅。
+        // 从B 波结束处（115），C 波目标 = 115 - 30 = 85
         List<ElliottSwing> swings = List.of(
-                new ElliottSwing(0, 5, numFactory.numOf(100), numFactory.numOf(130), ElliottDegree.MINOR), // Wave A:
+                new ElliottSwing(0, 5, numFactory.numOf(100), numFactory.numOf(130), ElliottDegree.MINOR), // A 波：
                                                                                                            // +30
-                new ElliottSwing(5, 10, numFactory.numOf(130), numFactory.numOf(115), ElliottDegree.MINOR)); // Wave B
-                                                                                                             // end at
-                                                                                                             // 115
+                new ElliottSwing(5, 10, numFactory.numOf(130), numFactory.numOf(115), ElliottDegree.MINOR)); // B 波
+                                                                                                             // 结束于 115
 
         BarSeries series = createSeriesWithSwings();
         ElliottSwingIndicator swingIndicator = new ElliottSwingIndicator(series, 1, ElliottDegree.MINOR);
@@ -108,11 +105,11 @@ class ElliottProjectionIndicatorTest {
 
         List<Num> targets = projectionIndicator.calculateTargets(swings, ElliottPhase.CORRECTIVE_B);
 
-        // Should have wave C targets: 1.0 equality, 1.618 extension, 0.618 truncated
+        // 应该有C 波的目标：1.0 的平等性，1.618 的延伸，0.618 的截断
         assertThat(targets).isNotEmpty();
 
-        // Primary target: Wave C equals Wave A amplitude (A = C equality)
-        // Wave B ends at 115, Wave A amplitude is 30, Wave C moves down: 115 - 30 = 85
+        // 主要目标：C 波等于A 波的振幅（A = C，即相等）
+        // B 波在 115 处结束，A 波的振幅为 30，C 波向下移动：115 - 30 = 85
         boolean hasEqualityTarget = targets.stream().anyMatch(t -> Math.abs(t.doubleValue() - 85.0) < 1.0);
         assertThat(hasEqualityTarget).isTrue();
     }

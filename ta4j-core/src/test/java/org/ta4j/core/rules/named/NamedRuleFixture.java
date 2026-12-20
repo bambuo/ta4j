@@ -9,7 +9,7 @@ import org.ta4j.core.indicators.helpers.ClosePriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Test fixture for {@link NamedRule}.
+ * {@link NamedRule} 的测试夹具。
  *
  * @since 0.29.1
  */

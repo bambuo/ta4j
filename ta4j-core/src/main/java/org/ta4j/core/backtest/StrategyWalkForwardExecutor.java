@@ -33,23 +33,15 @@ import org.ta4j.core.walkforward.WalkForwardSplit;
 import org.ta4j.core.walkforward.WalkForwardSplitter;
 
 /**
- * Executes one strategy in walk-forward mode with a backtest-symmetric API.
- * Splits are computed on the series window captured when execution starts, and
- * folds run without holding any series lock, so a live
- * {@link ConcurrentBarSeries} keeps accepting writes. Execution fails with an
- * {@link IllegalStateException} if bars inside that window change before it
- * completes; appended bars are ignored. Every fold ends flat: a position still
- * open at the fold's last bar is exited at that bar's close and pays the
- * transaction cost (see {@link ExitOnRunEndModel}), so folds never hand an open
- * position to the next fold's data and their records can be chained.
- *
+ * 通过与回测一致的 API 对单个策略执行滚动前推测试。 执行开始时获取序列窗口并据此划分各折。执行各折时不持有序列锁，因此实盘使用的
+ * {@link ConcurrentBarSeries} 仍可接收写入。 若执行完成前窗口内的 K 线发生变化，则抛出
+ * {@link IllegalStateException}。追加到窗口之后的 K 线不参与本次计算。 每折结束时清仓。若最后一根 K
+ * 线上仍有未平仓头寸，则以该根 K 线的收盘价平仓并计收交易成本（参见 {@link ExitOnRunEndModel}）。
+ * 这样各折之间不会传递未平仓头寸，交易记录也可串联。
  * <p>
- * Overloads that take a single {@link Strategy} evaluate that same instance in
- * every fold, so state held by its rules (for example a
- * {@link org.ta4j.core.rules.JustOnceRule} that already fired) carries from one
- * fold into the next. Use the overload that takes a
- * {@code Function<WalkForwardSplit, Strategy>} factory to build an independent
- * strategy per fold.
+ * 接收单个 {@link Strategy} 的重载在各折中复用同一实例，因此规则状态（例如已触发的
+ * {@link org.ta4j.core.rules.JustOnceRule}）会延续到下一折。 要为每折构建独立策略，请使用接收
+ * {@code Function<WalkForwardSplit, Strategy>} 工厂的重载。
  * </p>
  *
  * @since 0.22.4
@@ -63,9 +55,9 @@ public class StrategyWalkForwardExecutor {
     private final WalkForwardSplitter splitter;
 
     /**
-     * Creates an executor with default cost and trade execution models.
+     * 创建一个具有默认成本和成交模型的执行器。
      *
-     * @param series input bar series
+     * @param series 输入 K 线序列
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutor(BarSeries series) {
@@ -74,12 +66,12 @@ public class StrategyWalkForwardExecutor {
     }
 
     /**
-     * Creates an executor with explicit cost and trade execution models.
+     * 创建一个具有明确成本和成交模型的执行器。
      *
-     * @param series               input bar series
-     * @param transactionCostModel transaction cost model
-     * @param holdingCostModel     holding cost model
-     * @param tradeExecutionModel  trade execution model
+     * @param series               输入 K 线序列
+     * @param transactionCostModel 交易成本模型
+     * @param holdingCostModel     持仓成本模型
+     * @param tradeExecutionModel  成交模型
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutor(BarSeries series, CostModel transactionCostModel, CostModel holdingCostModel,
@@ -88,10 +80,10 @@ public class StrategyWalkForwardExecutor {
     }
 
     /**
-     * Creates an executor with explicit statement generator.
+     * 创建一个具有显式语句生成器的执行器。
      *
-     * @param series                    input bar series
-     * @param tradingStatementGenerator trading statement generator
+     * @param series                    输入 K 线序列
+     * @param tradingStatementGenerator 交易报告生成器
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutor(BarSeries series, TradingStatementGenerator tradingStatementGenerator) {
@@ -99,14 +91,13 @@ public class StrategyWalkForwardExecutor {
     }
 
     /**
-     * Creates an executor with explicit statement generator, cost models, and trade
-     * execution model.
+     * 使用指定的交易报告生成器、成本模型和成交模型创建执行器。
      *
-     * @param series                    input bar series
-     * @param tradingStatementGenerator trading statement generator
-     * @param transactionCostModel      transaction cost model
-     * @param holdingCostModel          holding cost model
-     * @param tradeExecutionModel       trade execution model
+     * @param series                    输入 K 线序列
+     * @param tradingStatementGenerator 交易报告生成器
+     * @param transactionCostModel      交易成本模型
+     * @param holdingCostModel          持仓成本模型
+     * @param tradeExecutionModel       成交模型
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutor(BarSeries series, TradingStatementGenerator tradingStatementGenerator,
@@ -123,12 +114,11 @@ public class StrategyWalkForwardExecutor {
     }
 
     /**
-     * Executes walk-forward testing using strategy starting trade type and unit
-     * amount.
+     * 按策略指定的开仓方向，以一个单位的交易数量执行的滚动前推测试。
      *
-     * @param strategy strategy to execute
-     * @param config   walk-forward configuration
-     * @return execution result
+     * @param strategy 待执行的策略
+     * @param config   滚动前推配置
+     * @return 执行结果
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutionResult execute(Strategy strategy, WalkForwardConfig config) {
@@ -138,12 +128,12 @@ public class StrategyWalkForwardExecutor {
     }
 
     /**
-     * Executes walk-forward testing with explicit entry trade type and unit amount.
+     * 执行滚动前推测试，指定开仓方向，交易数量为一个单位。
      *
-     * @param strategy  strategy to execute
-     * @param tradeType trade type used to open positions
-     * @param config    walk-forward configuration
-     * @return execution result
+     * @param strategy  待执行的策略
+     * @param tradeType 开仓交易类型
+     * @param config    滚动前推配置
+     * @return 执行结果
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutionResult execute(Strategy strategy, Trade.TradeType tradeType,
@@ -153,13 +143,13 @@ public class StrategyWalkForwardExecutor {
     }
 
     /**
-     * Executes walk-forward testing with explicit amount.
+     * 按指定的交易数量执行滚动前推测试。
      *
-     * @param strategy  strategy to execute
-     * @param tradeType trade type used to open positions
-     * @param amount    amount used for entries/exits
-     * @param config    walk-forward configuration
-     * @return execution result
+     * @param strategy  待执行的策略
+     * @param tradeType 开仓交易类型
+     * @param amount    开仓或平仓的交易数量
+     * @param config    滚动前推配置
+     * @return 执行结果
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutionResult execute(Strategy strategy, Trade.TradeType tradeType, Num amount,
@@ -168,14 +158,13 @@ public class StrategyWalkForwardExecutor {
     }
 
     /**
-     * Executes walk-forward testing with explicit entry trade type and dynamic
-     * entry position sizer.
+     * 使用指定的开仓方向和动态仓位计算器执行滚动前推测试。
      *
-     * @param strategy      strategy to execute
-     * @param tradeType     trade type used to open positions
-     * @param positionSizer dynamic entry position sizer
-     * @param config        walk-forward configuration
-     * @return execution result
+     * @param strategy      待执行的策略
+     * @param tradeType     开仓交易类型
+     * @param positionSizer 动态仓位计算器（用于开仓）
+     * @param config        滚动前推配置
+     * @return 执行结果
      * @since 0.22.9
      */
     public StrategyWalkForwardExecutionResult execute(Strategy strategy, Trade.TradeType tradeType,
@@ -184,13 +173,12 @@ public class StrategyWalkForwardExecutor {
     }
 
     /**
-     * Executes walk-forward testing with dynamic entry position sizer using
-     * strategy starting trade type.
+     * 使用策略指定的开仓方向和动态仓位计算器执行滚动前推测试。
      *
-     * @param strategy      strategy to execute
-     * @param positionSizer dynamic entry position sizer
-     * @param config        walk-forward configuration
-     * @return execution result
+     * @param strategy      待执行的策略
+     * @param positionSizer 动态仓位计算器（用于开仓）
+     * @param config        滚动前推配置
+     * @return 执行结果
      * @since 0.22.9
      */
     public StrategyWalkForwardExecutionResult execute(Strategy strategy, PositionSizer positionSizer,
@@ -200,15 +188,14 @@ public class StrategyWalkForwardExecutor {
     }
 
     /**
-     * Executes walk-forward testing with optional per-fold progress callback.
+     * 执行滚动前推测试，可选择在每折完成后回调以报告进度。
      *
-     * @param strategy         strategy to execute
-     * @param tradeType        trade type used to open positions
-     * @param amount           amount used for entries/exits
-     * @param config           walk-forward configuration
-     * @param progressCallback optional callback receiving the processed fold count
-     *                         (successful and failed folds)
-     * @return execution result
+     * @param strategy         待执行的策略
+     * @param tradeType        开仓交易类型
+     * @param amount           开仓或平仓的交易数量
+     * @param config           滚动前推配置
+     * @param progressCallback 可选的回调函数，用于接收已处理的折数（包括成功和失败的折）
+     * @return 执行结果
      * @since 0.22.4
      */
     public StrategyWalkForwardExecutionResult execute(Strategy strategy, Trade.TradeType tradeType, Num amount,
@@ -219,7 +206,7 @@ public class StrategyWalkForwardExecutor {
                 BacktestExecutionResult.snapshot(seriesManager.getBarSeries()));
     }
 
-    /** Executes over a window the caller already captured and shares. */
+    /** 在调用者已经捕获并共享的窗口内执行。 */
     StrategyWalkForwardExecutionResult execute(Strategy strategy, Trade.TradeType tradeType, Num amount,
             WalkForwardConfig config, Consumer<Integer> progressCallback, BarSeries baseline) {
         Objects.requireNonNull(strategy, "strategy");
@@ -231,16 +218,14 @@ public class StrategyWalkForwardExecutor {
     }
 
     /**
-     * Executes walk-forward testing with optional per-fold progress callback and
-     * dynamic entry position sizer.
+     * 使用动态仓位计算器执行滚动前推测试，可选择在每折结束后回调以报告进度。
      *
-     * @param strategy         strategy to execute
-     * @param tradeType        trade type used to open positions
-     * @param positionSizer    dynamic entry position sizer
-     * @param config           walk-forward configuration
-     * @param progressCallback optional callback receiving the processed fold count
-     *                         (successful and failed folds)
-     * @return execution result
+     * @param strategy         待执行的策略
+     * @param tradeType        开仓交易类型
+     * @param positionSizer    动态仓位计算器（用于开仓）
+     * @param config           滚动前推配置
+     * @param progressCallback 可选的回调函数，用于接收已处理的折数（包括成功和失败的折）
+     * @return 执行结果
      * @since 0.22.9
      */
     public StrategyWalkForwardExecutionResult execute(Strategy strategy, Trade.TradeType tradeType,
@@ -249,23 +234,19 @@ public class StrategyWalkForwardExecutor {
     }
 
     /**
-     * Executes walk-forward testing with a fresh strategy for each independent
-     * fold.
+     * 执行滚动前推测试，每折分别创建新的策略实例。
      *
      * <p>
-     * The supplied {@code strategy} is retained as the pristine strategy snapshot
-     * in the result. The factory is invoked once per fold and its strategy is used
-     * for both record execution and statement generation.
+     * 提供的 {@code strategy} 被保留为结果中的原始策略快照。该工厂每个周期调用一次，其策略用于记录执行和语句生成。
      * </p>
      *
-     * @param strategy         pristine strategy snapshot for the result
-     * @param strategyFactory  factory creating a fresh strategy for each fold
-     * @param tradeType        trade type used to open positions
-     * @param positionSizer    dynamic entry position sizer
-     * @param config           walk-forward configuration
-     * @param progressCallback optional callback receiving the processed fold count
-     *                         (successful and failed folds)
-     * @return execution result
+     * @param strategy         结果的原始策略快照
+     * @param strategyFactory  工厂为每个周期创建新的策略
+     * @param tradeType        开仓交易类型
+     * @param positionSizer    动态仓位计算器（用于开仓）
+     * @param config           滚动前推配置
+     * @param progressCallback 可选的回调函数，用于接收已处理的折数（包括成功和失败的折）
+     * @return 执行结果
      * @since 0.29.1
      */
     public StrategyWalkForwardExecutionResult execute(Strategy strategy,
@@ -275,7 +256,7 @@ public class StrategyWalkForwardExecutor {
                 BacktestExecutionResult.snapshot(seriesManager.getBarSeries()));
     }
 
-    /** Executes over a window the caller already captured and shares. */
+    /** 在调用者已经捕获并共享的窗口内执行。 */
     StrategyWalkForwardExecutionResult execute(Strategy strategy, Trade.TradeType tradeType,
             PositionSizer positionSizer, WalkForwardConfig config, Consumer<Integer> progressCallback,
             BarSeries baseline) {
@@ -296,8 +277,7 @@ public class StrategyWalkForwardExecutor {
     }
 
     /**
-     * Splits and reports on the baseline window while folds run against the live
-     * series without holding its lock, then verifies the window did not change.
+     * 按基准窗口划分各折并生成报告。在实时序列上运行各折时不持有序列锁，结束后验证窗口未发生变化。
      */
     private StrategyWalkForwardExecutionResult execute(Strategy strategy, WalkForwardConfig config,
             Consumer<Integer> progressCallback, Function<WalkForwardSplit, Strategy> strategyFactory,
@@ -335,11 +315,8 @@ public class StrategyWalkForwardExecutor {
                 log.warn(message + ": {}", e.toString());
                 foldFailures.add(new WalkForwardRunResult.FoldFailure(split.foldId(), splitIndex, message, e));
             }
-            // Progress callback failures belong to the caller, not the fold: a
-            // throwing callback must not classify an otherwise successful fold as
-            // failed, so the callback runs outside the fold-isolation block.
-            // Failed folds still report progress so the final count always
-            // reaches the split total.
+            // 进度回调由调用方负责。将回调放在各折的异常处理范围之外，避免回调抛出的异常使已成功的折被标记为失败。
+            // 失败的折仍然会记录进度，因此最终的总数总是等于分割后的总数。
             effectiveCallback.accept(++completed);
         }
 
@@ -353,9 +330,7 @@ public class StrategyWalkForwardExecutor {
     private WalkForwardRuntimeReport buildRuntimeReport(List<WalkForwardRuntimeReport.FoldRuntime> foldRuntimes,
             Duration overallRuntime) {
         if (foldRuntimes.isEmpty()) {
-            // No fold completed (for example when every fold failed), but the run
-            // still consumed wall-clock time: retain the measured overall runtime
-            // while leaving the fold summary fields at zero.
+            // 即使没有一折成功完成，运行仍消耗了时间。保留实测总耗时，将各折的汇总字段置零。
             return new WalkForwardRuntimeReport(overallRuntime, Duration.ZERO, Duration.ZERO, Duration.ZERO,
                     Duration.ZERO, List.of());
         }

@@ -50,14 +50,14 @@ public class AverageTrueRangeStopLossRuleTest {
                     .add();
         }
 
-        // Enter long position
+        // 进入多头持仓
         var tradingRecord = new BaseTradingRecord(Trade.TradeType.BUY, new LinearTransactionCostModel(0.01),
                 new ZeroCostModel());
         tradingRecord.enter(0, series.numFactory().hundred(), series.numFactory().one());
 
         var rules = constructRules(5, 1);
 
-        // Price remains above stop loss
+        // 价格仍高于止损点
         series.barBuilder()
                 .endTime(series.getLastBar().getEndTime().plus(Duration.ofDays(1)))
                 .openPrice(91)
@@ -70,7 +70,7 @@ public class AverageTrueRangeStopLossRuleTest {
             assertFalse(rule.isSatisfied(series.getEndIndex(), tradingRecord));
         }
 
-        // Price drops below stop loss
+        // 价格跌至止损点
         series.barBuilder()
                 .endTime(series.getLastBar().getEndTime().plus(Duration.ofDays(1)))
                 .openPrice(90)
@@ -98,14 +98,14 @@ public class AverageTrueRangeStopLossRuleTest {
                     .add();
         }
 
-        // Enter short position
+        // 进入空头持仓
         var tradingRecord = new BaseTradingRecord(Trade.TradeType.SELL, new FixedTransactionCostModel(1),
                 new ZeroCostModel());
         tradingRecord.enter(0, series.numFactory().hundred(), series.numFactory().one());
 
         var rules = constructRules(5, 2);
 
-        // Price below stop loss
+        // 价格低于止损点
         series.barBuilder()
                 .endTime(series.getLastBar().getEndTime().plus(Duration.ofDays(1)))
                 .openPrice(113)
@@ -118,7 +118,7 @@ public class AverageTrueRangeStopLossRuleTest {
             assertFalse(rule.isSatisfied(series.getEndIndex(), tradingRecord));
         }
 
-        // Price rises above stop loss
+        // 价格超过止损点
         series.barBuilder()
                 .endTime(series.getLastBar().getEndTime().plus(Duration.ofDays(1)))
                 .openPrice(117)
@@ -146,13 +146,13 @@ public class AverageTrueRangeStopLossRuleTest {
                     .add();
         }
 
-        // Enter long position
+        // 进入多头持仓
         var tradingRecord = new BaseTradingRecord();
         tradingRecord.enter(0, series.numFactory().hundred(), series.numFactory().one());
 
         var rules = constructRules(5, 2);
 
-        // Price stays within stop loss range
+        // 价格保持在止损范围内
         series.barBuilder()
                 .endTime(series.getLastBar().getEndTime().plus(Duration.ofDays(1)))
                 .openPrice(98)
@@ -180,7 +180,7 @@ public class AverageTrueRangeStopLossRuleTest {
                     .add();
         }
 
-        // Enter long position
+        // 进入多头持仓
         TradingRecord tradingRecord = new BaseTradingRecord();
         tradingRecord.enter(0, series.numFactory().hundred(), series.numFactory().one());
 
@@ -188,7 +188,7 @@ public class AverageTrueRangeStopLossRuleTest {
         var rules = Arrays.asList(new AverageTrueRangeStopLossRule(series, customReference, 5, 2),
                 new AverageTrueRangeStopLossRule(customReference, new ATRIndicator(series, 5), 2));
 
-        // Price drops below stop loss
+        // 价格跌至止损点
         series.barBuilder()
                 .endTime(series.getLastBar().getEndTime().plus(Duration.ofDays(1)))
                 .openPrice(90)
@@ -237,7 +237,7 @@ public class AverageTrueRangeStopLossRuleTest {
                     .add();
         }
 
-        // Enter and exit position
+        // 进入和平仓
         var tradingRecord = new BaseTradingRecord();
         tradingRecord.enter(0, series.numFactory().hundred(), series.numFactory().one());
         tradingRecord.exit(5, series.numFactory().hundred(), series.numFactory().one());

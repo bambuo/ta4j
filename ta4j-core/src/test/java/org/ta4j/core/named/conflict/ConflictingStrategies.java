@@ -7,22 +7,21 @@ import org.ta4j.core.rules.FixedRule;
 import org.ta4j.core.strategy.named.NamedStrategy;
 
 /**
- * Two concrete named strategies sharing the simple name
- * {@code ConflictingStrategy}. They live outside every default scan package, so
- * only tests that scan this package explicitly observe the conflict.
+ * 有两种具体策略，它们的名称都是
+ * {@code ConflictingStrategy}。它们位于每个默认扫描包之外，因此只有那些明确包含此包的扫描才会观察到这种冲突。
  */
 public final class ConflictingStrategies {
 
     private ConflictingStrategies() {
     }
 
-    /** First holder. */
+    /** 第一个持有者。 */
     public static final class First {
 
         private First() {
         }
 
-        /** First strategy named {@code ConflictingStrategy}. */
+        /** 第一个策略命名为 {@code ConflictingStrategy}。 */
         public static final class ConflictingStrategy extends NamedStrategy {
 
             private ConflictingStrategy() {
@@ -31,13 +30,13 @@ public final class ConflictingStrategies {
         }
     }
 
-    /** Second holder. */
+    /** 第二持有者。 */
     public static final class Second {
 
         private Second() {
         }
 
-        /** Second strategy named {@code ConflictingStrategy}. */
+        /** 第二个策略命名为 {@code ConflictingStrategy} */
         public static final class ConflictingStrategy extends NamedStrategy {
 
             private ConflictingStrategy() {

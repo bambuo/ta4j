@@ -66,7 +66,7 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
 
     @Test
     public void shouldDetectUpTrendAfterInitialRise() {
-        // Price: 100, 102, 105, 108
+        // 价格：100, 102, 105, 108
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(102).add();
         series.barBuilder().closePrice(105).add();
@@ -84,7 +84,7 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
 
     @Test
     public void shouldDetectDownTrendAfterInitialFall() {
-        // Price: 100, 98, 95, 92
+        // 价格：100, 98, 95, 92
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(98).add();
         series.barBuilder().closePrice(95).add();
@@ -102,12 +102,12 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
 
     @Test
     public void shouldConfirmSwingHighWhenReversalThresholdMet() {
-        // Price: 100, 105, 110 (high), 108, 103 (reversal >= 5)
+        // 价格：100、105、110（最高价）、108、103（反转幅度≥5）
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(105).add();
-        series.barBuilder().closePrice(110).add(); // high
+        series.barBuilder().closePrice(110).add(); // 高点
         series.barBuilder().closePrice(108).add();
-        series.barBuilder().closePrice(103).add(); // reversal: 110 - 103 = 7 >= 5
+        series.barBuilder().closePrice(103).add(); // 逆转：110 - 103 = 7 >= 5
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
@@ -123,12 +123,12 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
 
     @Test
     public void shouldNotConfirmSwingHighWhenReversalThresholdNotMet() {
-        // Price: 100, 105, 110 (high), 108, 107 (reversal: 110 - 107 = 3 < 5)
+        // 价格：100、105、110（最高价）、108、107（反转：110 - 107 = 3 < 5）
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(105).add();
-        series.barBuilder().closePrice(110).add(); // high
+        series.barBuilder().closePrice(110).add(); // 高点
         series.barBuilder().closePrice(108).add();
-        series.barBuilder().closePrice(107).add(); // reversal: 110 - 107 = 3 < 5
+        series.barBuilder().closePrice(107).add(); // 逆转：110 - 107 = 3 < 5
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
@@ -136,19 +136,19 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
 
         final ZigZagState state = indicator.getValue(4);
         assertThat(state.getTrend()).isEqualTo(ZigZagTrend.UP);
-        assertThat(state.getLastHighIndex()).isEqualTo(-1); // Not confirmed yet
-        assertThat(state.getLastExtremeIndex()).isEqualTo(2); // Still tracking the high
+        assertThat(state.getLastHighIndex()).isEqualTo(-1); // 尚未确认。
+        assertThat(state.getLastExtremeIndex()).isEqualTo(2); // 仍在追踪高点
         assertThat(state.getLastExtremePrice()).isEqualByComparingTo(numOf(110));
     }
 
     @Test
     public void shouldConfirmSwingLowWhenReversalThresholdMet() {
-        // Price: 100, 95, 90 (low), 92, 97 (reversal >= 5)
+        // 价格：100, 95, 90（低点），92, 97（反转≥5）
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(95).add();
-        series.barBuilder().closePrice(90).add(); // low
+        series.barBuilder().closePrice(90).add(); // 低
         series.barBuilder().closePrice(92).add();
-        series.barBuilder().closePrice(97).add(); // reversal: 97 - 90 = 7 >= 5
+        series.barBuilder().closePrice(97).add(); // 逆转：97 - 90 = 7 >= 5
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
@@ -164,11 +164,11 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
 
     @Test
     public void shouldExtendUpLegWhenPriceContinuesRising() {
-        // Price: 100, 105, 110, 115 (extends up-leg)
+        // 价格：100, 105, 110, 115（延续上升趋势）
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(105).add();
         series.barBuilder().closePrice(110).add();
-        series.barBuilder().closePrice(115).add(); // Extends the up-leg
+        series.barBuilder().closePrice(115).add(); // 延长了上涨趋势
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
@@ -182,11 +182,11 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
 
     @Test
     public void shouldExtendDownLegWhenPriceContinuesFalling() {
-        // Price: 100, 95, 90, 85 (extends down-leg)
+        // 价格：100, 95, 90, 85（向下延伸）
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(95).add();
         series.barBuilder().closePrice(90).add();
-        series.barBuilder().closePrice(85).add(); // Extends the down-leg
+        series.barBuilder().closePrice(85).add(); // 延续了下跌趋势
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
@@ -200,53 +200,53 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
 
     @Test
     public void shouldTrackMultipleSwingHighsAndLows() {
-        // Price: 100, 110 (high1), 105, 95 (low1), 100, 115 (high2), 110, 90 (low2), 95
-        // (reversal)
+        // 价格：100, 110（高 1），105, 95（低 1），100, 115（高 2），110, 90（低 2），95
+        // （反转）
         series.barBuilder().closePrice(100).add();
-        series.barBuilder().closePrice(110).add(); // high1
-        series.barBuilder().closePrice(105).add(); // reversal: 110 - 105 = 5 >= 5
-        series.barBuilder().closePrice(95).add(); // low1
-        series.barBuilder().closePrice(100).add(); // reversal: 100 - 95 = 5 >= 5
-        series.barBuilder().closePrice(115).add(); // high2
-        series.barBuilder().closePrice(110).add(); // reversal: 115 - 110 = 5 >= 5
-        series.barBuilder().closePrice(90).add(); // low2
-        series.barBuilder().closePrice(95).add(); // reversal: 95 - 90 = 5 >= 5
+        series.barBuilder().closePrice(110).add(); // 最高价 1
+        series.barBuilder().closePrice(105).add(); // 逆转：110 - 105 = 5 >= 5
+        series.barBuilder().closePrice(95).add(); // 低 1
+        series.barBuilder().closePrice(100).add(); // 逆转：100 - 95 = 5 >= 5
+        series.barBuilder().closePrice(115).add(); // 最高价 2
+        series.barBuilder().closePrice(110).add(); // 逆转：115 - 110 = 5 >= 5
+        series.barBuilder().closePrice(90).add(); // 低 2
+        series.barBuilder().closePrice(95).add(); // 逆转：95 - 90 = 5 >= 5
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
         final ZigZagStateIndicator indicator = new ZigZagStateIndicator(price, threshold);
 
-        // After first swing high
+        // 在第一次上涨高点之后
         ZigZagState state = indicator.getValue(2);
         assertThat(state.getLastHighIndex()).isEqualTo(1);
         assertThat(state.getLastHighPrice()).isEqualByComparingTo(numOf(110));
 
-        // After first swing low
+        // 在第一次下跌的低点之后
         state = indicator.getValue(4);
         assertThat(state.getLastLowIndex()).isEqualTo(3);
         assertThat(state.getLastLowPrice()).isEqualByComparingTo(numOf(95));
 
-        // After second swing high
+        // 在第二次上涨后
         state = indicator.getValue(6);
         assertThat(state.getLastHighIndex()).isEqualTo(5);
         assertThat(state.getLastHighPrice()).isEqualByComparingTo(numOf(115));
-        assertThat(state.getLastLowIndex()).isEqualTo(3); // Previous low still tracked
+        assertThat(state.getLastLowIndex()).isEqualTo(3); // 之前的低点仍然被追踪
 
-        // After second swing low (at index 7, low is not yet confirmed, need reversal)
+        // 在第二次低点之后（指数为 7，低点尚未确认，需要反转）
         state = indicator.getValue(7);
-        assertThat(state.getLastLowIndex()).isEqualTo(3); // Still previous low, new one not confirmed yet
-        assertThat(state.getLastHighIndex()).isEqualTo(5); // Previous high still tracked
+        assertThat(state.getLastLowIndex()).isEqualTo(3); // 仍然处于之前的低点，新的低点尚未确定
+        assertThat(state.getLastHighIndex()).isEqualTo(5); // 之前的最高价仍在追踪中
 
-        // After second swing low is confirmed
+        // 在确认第二次低点时
         state = indicator.getValue(8);
         assertThat(state.getLastLowIndex()).isEqualTo(7);
         assertThat(state.getLastLowPrice()).isEqualByComparingTo(numOf(90));
-        assertThat(state.getLastHighIndex()).isEqualTo(5); // Previous high still tracked
+        assertThat(state.getLastHighIndex()).isEqualTo(5); // 之前的最高价仍在追踪中
     }
 
     @Test
     public void shouldWorkWithHighPriceIndicator() {
-        // High prices: 100, 105, 110, 108, 103
+        // 最高价：100, 105, 110, 108, 103
         series.barBuilder().highPrice(100).closePrice(100).add();
         series.barBuilder().highPrice(105).closePrice(105).add();
         series.barBuilder().highPrice(110).closePrice(110).add();
@@ -264,7 +264,7 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
 
     @Test
     public void shouldWorkWithLowPriceIndicator() {
-        // Low prices: 100, 95, 90, 92, 97
+        // 低价格：100，95，90，92，97
         series.barBuilder().lowPrice(100).closePrice(100).add();
         series.barBuilder().lowPrice(95).closePrice(95).add();
         series.barBuilder().lowPrice(90).closePrice(90).add();
@@ -393,13 +393,13 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
 
     @Test
     public void shouldSupportDynamicThreshold() {
-        // Price: 100, 110, 105 (reversal: 5, threshold: 5)
+        // 价格：100, 110, 105（反转点：5，阈值：5）
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(110).add();
         series.barBuilder().closePrice(105).add();
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
-        // Threshold varies: 3, 3, 5
+        // 阈值变化：3, 3, 5
         final Indicator<Num> threshold = new CachedIndicator<Num>(price) {
             @Override
             protected Num calculate(int index) {
@@ -413,7 +413,7 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
         };
         final ZigZagStateIndicator indicator = new ZigZagStateIndicator(price, threshold);
 
-        // At index 2, threshold is 5, reversal is 5, so it should confirm
+        // 在指数 2 处，阈值为 5，反转点为 5，因此应该确认这一点。
         final ZigZagState state = indicator.getValue(2);
         assertThat(state.getLastHighIndex()).isEqualTo(1);
         assertThat(state.getLastHighPrice()).isEqualByComparingTo(numOf(110));
@@ -497,10 +497,10 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
 
     @Test
     public void shouldHandleExactThresholdMatch() {
-        // Price: 100, 110, 105 (reversal exactly equals threshold: 5)
+        // 价格：100、110、105（反转点正好等于阈值：5）
         series.barBuilder().closePrice(100).add();
         series.barBuilder().closePrice(110).add();
-        series.barBuilder().closePrice(105).add(); // reversal: 110 - 105 = 5
+        series.barBuilder().closePrice(105).add(); // 反转：110 - 105 = 5
 
         final Indicator<Num> price = new ClosePriceIndicator(series);
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
@@ -521,7 +521,7 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
         final ZigZagStateIndicator original = new ZigZagStateIndicator(price, threshold);
 
-        // Use the indicator to populate stateful fields
+        // 使用指标填充状态字段
         for (int i = series.getBeginIndex(); i <= series.getEndIndex(); i++) {
             original.getValue(i);
         }
@@ -562,7 +562,7 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
         final ZigZagStateIndicator original = new ZigZagStateIndicator(price, threshold);
 
-        // Use the indicator to populate stateful fields
+        // 使用指标填充状态字段
         for (int i = series.getBeginIndex(); i <= series.getEndIndex(); i++) {
             original.getValue(i);
         }
@@ -573,7 +573,7 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
         assertThat(restored).isInstanceOf(ZigZagStateIndicator.class);
         assertThat(restored.toDescriptor()).isEqualTo(original.toDescriptor());
 
-        // Verify the restored indicator produces the same values
+        // 验证恢复的指标能够产生相同的数值
         for (int i = series.getBeginIndex(); i <= series.getEndIndex(); i++) {
             final ZigZagState originalState = original.getValue(i);
             final ZigZagState restoredState = restored.getValue(i);
@@ -598,18 +598,16 @@ public class ZigZagStateIndicatorTest extends AbstractIndicatorTest<Indicator<Zi
         final Indicator<Num> threshold = new ConstantIndicator<>(series, reversalThreshold);
         final ZigZagStateIndicator original = new ZigZagStateIndicator(price, threshold);
 
-        // Use the indicator to populate stateful fields
+        // 使用指标填充状态字段
         for (int i = series.getBeginIndex(); i <= series.getEndIndex(); i++) {
             original.getValue(i);
         }
 
         final ComponentDescriptor descriptor = original.toDescriptor();
 
-        // Verify that only constructor parameters (price and reversalAmount indicators)
-        // are serialized
-        // State fields should not be serialized
+        // 请确认只有构造方法参数（价格和 reversalAmount 指标）被序列化，状态字段不应被序列化。
         assertThat(descriptor.getParameters()).doesNotContainKey("price");
         assertThat(descriptor.getParameters()).doesNotContainKey("reversalAmount");
-        assertThat(descriptor.getComponents()).hasSize(4); // High, low, confirmation, and threshold components
+        assertThat(descriptor.getComponents()).hasSize(4); // 高、低、确认和阈值组件
     }
 }

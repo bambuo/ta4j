@@ -17,15 +17,15 @@ import org.ta4j.core.num.DecimalNumFactory;
 import org.ta4j.core.num.DoubleNumFactory;
 
 /**
- * Tests for {@link ReturnRepresentation} functionality in
- * {@link AbstractProfitLossPercentageCriterion}.
+ * 在 {@link AbstractProfitLossPercentageCriterion} 中测试
+ * {@link ReturnRepresentation} 功能。
  */
 public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void calculatePositionWithRateOfReturn_Profit() {
-        // Test: 100 -> 105 = 5% profit
-        // Rate: 0.05, Total Return: 1.05
+        // 测试：100 -> 105 = 5% 收益
+        // 比率：0.05，总收益率：1.05
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -39,8 +39,8 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void calculatePositionWithTotalReturn_Profit() {
-        // Test: 100 -> 105 = 5% profit
-        // Rate: 0.05, Total Return: 1.05
+        // 测试：100 -> 105 = 5% 收益
+        // 比率：0.05，总收益率：1.05
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -54,8 +54,8 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void calculatePositionWithRateOfReturn_Loss() {
-        // Test: 100 -> 95 = -5% loss
-        // Rate: -0.05, Total Return: 0.95
+        // 测试：100 -> 95 = 负 5%的亏损
+        // 比率：-0.05，总收益率：0.95
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 95)
                 .build();
@@ -69,8 +69,8 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void calculatePositionWithTotalReturn_Loss() {
-        // Test: 100 -> 95 = -5% loss
-        // Rate: -0.05, Total Return: 0.95
+        // 测试：100 -> 95 = 负 5%的亏损
+        // 比率：-0.05，总收益率：0.95
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 95)
                 .build();
@@ -84,7 +84,7 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void calculatePositionWithRateOfReturn_OpenPosition() {
-        // Open positions should return 0.0 for DECIMAL (neutral)
+        // 未平仓头寸应返回 0.0，表示中性状态
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -100,7 +100,7 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void calculatePositionWithTotalReturn_OpenPosition() {
-        // Open positions should return 1.0 for MULTIPLICATIVE (neutral)
+        // 未平仓头寸的 MULTIPLICATIVE（中性）参数应返回 1.0。
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -116,8 +116,8 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void calculateTradingRecordWithRateOfReturn_MultiplePositions() {
-        // Test: 100->105 (5%), 100->110 (10%)
-        // Combined: (5+10)/200 = 7.5% = 0.075 rate, 1.075 total return
+        // 测试：100->105（5%），100->110（10%）
+        // 组合：(5+10)/200 = 7.5% = 0.075 的收益率，总收益率为 1.075
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105, 100, 110)
                 .build();
@@ -132,8 +132,8 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void calculateTradingRecordWithTotalReturn_MultiplePositions() {
-        // Test: 100->105 (5%), 100->110 (10%)
-        // Combined: (5+10)/200 = 7.5% = 0.075 rate, 1.075 total return
+        // 测试：100->105（5%），100->110（10%）
+        // 组合：(5+10)/200 = 7.5% = 0.075 的收益率，总收益率为 1.075
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105, 100, 110)
                 .build();
@@ -148,7 +148,7 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void calculateTradingRecordWithRateOfReturn_NoPositions() {
-        // No positions should return 0.0 for DECIMAL (neutral)
+        // 没有任何持仓的返回值应为 0.0，表示中性状态。
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -162,7 +162,7 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void calculateTradingRecordWithTotalReturn_NoPositions() {
-        // No positions should return 1.0 for MULTIPLICATIVE (neutral)
+        // 没有位置应返回 1.0 作为乘法结果（中性）
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -176,8 +176,8 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void calculateTradingRecordWithRateOfReturn_MixedProfitLoss() {
-        // Test: 100->95 (-5%), 100->110 (10%)
-        // Combined: (-5+10)/200 = 2.5% = 0.025 rate, 1.025 total return
+        // 测试结果：100->95（-5%），100->110（10%）
+        // 组合：(-5+10)/200 = 2.5% = 0.025 收益率，1.025 总收益率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 95, 100, 110)
                 .build();
@@ -192,8 +192,8 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void calculateTradingRecordWithTotalReturn_MixedProfitLoss() {
-        // Test: 100->95 (-5%), 100->110 (10%)
-        // Combined: (-5+10)/200 = 2.5% = 0.025 rate, 1.025 total return
+        // 测试结果：100->95（-5%），100->110（10%）
+        // 组合：(-5+10)/200 = 2.5% = 0.025 收益率，1.025 总收益率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 95, 100, 110)
                 .build();
@@ -208,7 +208,7 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void grossProfitLossPercentageCriterionWithRateOfReturn() {
-        // Test GrossProfitLossPercentageCriterion with DECIMAL
+        // 测试 GrossProfitLossPercentageCriterion 的十进制精度
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -222,7 +222,7 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void grossProfitLossPercentageCriterionWithTotalReturn() {
-        // Test GrossProfitLossPercentageCriterion with MULTIPLICATIVE
+        // 测试 GrossProfitLossPercentageCriterion，使用乘法方法
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -236,12 +236,11 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void defaultConstructorUsesGlobalDefault() {
-        // Verify that default constructor uses
-        // ReturnRepresentationPolicy.getDefaultRepresentation()
+        // 请确认默认构造方法是否使用了 ReturnRepresentationPolicy.getDefaultRepresentation()。
         var originalDefault = ReturnRepresentationPolicy.getDefaultRepresentation();
 
         try {
-            // Set a known default
+            // 设置已知的默认参数
             ReturnRepresentationPolicy.setDefaultRepresentation(ReturnRepresentation.DECIMAL);
 
             var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
@@ -249,33 +248,33 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
                     .build();
             var position = new Position(Trade.buyAt(0, series), Trade.sellAt(1, series));
 
-            // Use default constructor
+            // 使用默认构造方法
             var criterion = new NetProfitLossPercentageCriterion();
             var result = criterion.calculate(series, position);
 
-            // Should use DECIMAL (0.05, not 1.05)
+            // 应使用 DECIMAL (0.05，而非 1.05)
             assertNumEquals(0.05, result);
 
-            // Change default and verify it's used
+            // 更改默认设置并确认已使用
             ReturnRepresentationPolicy.setDefaultRepresentation(ReturnRepresentation.MULTIPLICATIVE);
             var criterion2 = new NetProfitLossPercentageCriterion();
             var result2 = criterion2.calculate(series, position);
 
-            // Should use MULTIPLICATIVE (1.05, not 0.05)
+            // 应使用乘法因子（1.05，而非 0.05）
             assertNumEquals(1.05, result2);
         } finally {
-            // Restore original default
+            // 恢复默认设置
             ReturnRepresentationPolicy.setDefaultRepresentation(originalDefault);
         }
     }
 
     @Test
     public void explicitRepresentationOverridesDefault() {
-        // Verify that explicit representation in constructor overrides global default
+        // 确认在构造方法重写中显式表示，以覆盖全局默认值。
         var originalDefault = ReturnRepresentationPolicy.getDefaultRepresentation();
 
         try {
-            // Set global default to MULTIPLICATIVE
+            // 将全局默认值设置为乘法
             ReturnRepresentationPolicy.setDefaultRepresentation(ReturnRepresentation.MULTIPLICATIVE);
 
             var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
@@ -283,21 +282,21 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
                     .build();
             var position = new Position(Trade.buyAt(0, series), Trade.sellAt(1, series));
 
-            // Explicitly use DECIMAL
+            // 明确使用 DECIMAL
             var criterion = new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL);
             var result = criterion.calculate(series, position);
 
-            // Should use explicit DECIMAL (0.05), not default MULTIPLICATIVE (1.05)
+            // 应使用明确的 DECIMAL (0.05) 而不是默认的 MULTIPLICATIVE (1.05)
             assertNumEquals(0.05, result);
         } finally {
-            // Restore original default
+            // 恢复默认设置
             ReturnRepresentationPolicy.setDefaultRepresentation(originalDefault);
         }
     }
 
     @Test
     public void worksWithDecimalNumFactory() {
-        // Verify it works with DecimalNumFactory (not just DoubleNumFactory)
+        // 验证其适用于 DecimalNumFactory 版本（不仅限于 DoubleNumFactory 版本）
         var series = new MockBarSeriesBuilder().withNumFactory(DecimalNumFactory.getInstance())
                 .withData(100, 105)
                 .build();
@@ -311,11 +310,11 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void betterThanWorksWithBothRepresentations() {
-        // Verify betterThan() works correctly with both representations
+        // 验证 betterThan()在两种表示方式下都能正确运行
         var criterionRate = new NetProfitLossPercentageCriterion(ReturnRepresentation.DECIMAL);
         var criterionTotal = new NetProfitLossPercentageCriterion(ReturnRepresentation.MULTIPLICATIVE);
 
-        // Both should correctly identify that 0.05 > 0.03 (rate) or 1.05 > 1.03 (total)
+        // 双方应正确识别 0.05 > 0.03（比率）或 1.05 > 1.03（总数）
         var factory = DoubleNumFactory.getInstance();
         assertEquals(true, criterionRate.betterThan(factory.numOf(0.05), factory.numOf(0.03)));
         assertEquals(true, criterionTotal.betterThan(factory.numOf(1.05), factory.numOf(1.03)));
@@ -325,9 +324,9 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void zeroEntryValueReturnsZero() {
-        // Edge case: zero entry value should return zero regardless of representation
+        // 特殊情况：无论如何表示，零进入价值应返回零。
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance()).withData(0, 105).build();
-        // Create a position with zero entry value by using zero price
+        // 使用零价格创建一个入口值为零的持仓
         var record = new BaseTradingRecord();
         record.enter(0, series.numFactory().zero(), series.numFactory().one());
         record.exit(1, series.getBar(1).getClosePrice(), series.numFactory().one());
@@ -345,8 +344,8 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void largePercentageChange() {
-        // Test with large percentage change: 100 -> 200 = 100% = 1.0 rate, 2.0 total
-        // return
+        // 测试具有较大百分比变化的情况：100 -> 200 = 100% = 1.0 的速率，2.0 的总量
+        // 返回
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 200)
                 .build();
@@ -364,7 +363,7 @@ public class AbstractProfitLossPercentageCriterionReturnRepresentationTest {
 
     @Test
     public void largeLossPercentageChange() {
-        // Test with large loss: 100 -> 50 = -50% = -0.5 rate, 0.5 total return
+        // 测试亏损幅度：100 -> 50 = -50% = -0.5 的收益率，0.5 的总收益率
         var series = new MockBarSeriesBuilder().withNumFactory(DoubleNumFactory.getInstance())
                 .withData(100, 50)
                 .build();

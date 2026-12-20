@@ -12,10 +12,10 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Relative strength index indicator.
+ * 相对强弱指数（RSI）。
  *
  * <p>
- * Computed using the original Welles Wilder formula.
+ * 使用 Welles Wilder 的原始公式计算。
  */
 public class RSIIndicator extends CachedIndicator<Num> {
 
@@ -26,10 +26,10 @@ public class RSIIndicator extends CachedIndicator<Num> {
     private final transient int unstableBars;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the {@link Indicator}
-     * @param barCount  the time frame
+     * @param indicator 输入指标 {@link Indicator}
+     * @param barCount  计算周期
      */
     public RSIIndicator(Indicator<Num> indicator, int barCount) {
         this(indicator, barCount, new MMAIndicator(new GainIndicator(indicator), barCount),
@@ -53,7 +53,7 @@ public class RSIIndicator extends CachedIndicator<Num> {
         if (index < getCountOfUnstableBars()) {
             return NaN;
         }
-        // compute relative strength
+        // 计算相对强弱值
         if (Num.isNaNOrNull(averageGain) || Num.isNaNOrNull(averageLoss)) {
             return NaN;
         }
@@ -62,7 +62,7 @@ public class RSIIndicator extends CachedIndicator<Num> {
             return averageGain.isZero() ? numFactory.zero() : numFactory.hundred();
         }
         Num relativeStrength = averageGain.dividedBy(averageLoss);
-        // compute relative strength index
+        // 计算相对强弱指数
         return numFactory.hundred().minus(numFactory.hundred().dividedBy(numFactory.one().plus(relativeStrength)));
     }
 
@@ -72,7 +72,7 @@ public class RSIIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return {@code true}, because Wilder averages retain full-history state
+     * @return {@code true}，因为 Wilder 平均法保留了全部历史数据的状态
      * @since 0.27.1
      */
     @Override

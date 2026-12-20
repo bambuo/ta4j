@@ -11,14 +11,10 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Chande's Variable Index Dynamic Moving Average (VIDYA) Indicator
+ * Chande 的变量指数动态移动平均线（VIDYA）指标
  *
- * Chande’s Variable Index Dynamic Moving Average (VIDYA) is a sophisticated
- * moving average developed by Tushar Chande. Unlike traditional moving
- * averages, VIDYA adapts to market volatility by incorporating the Chande
- * Momentum Oscillator (CMO) to dynamically adjust its smoothing factor. This
- * results in a highly responsive yet stable moving average that is particularly
- * useful in dynamic market conditions.
+ * Chande 的变量指数动态移动平均线（VIDYA）是由 Tushar Chande 开发的一种复杂的移动平均算法。 与传统的移动平均线不同，VIDYA
+ * 通过结合 Chande 动量振荡器（CMO）来动态调整其平滑因子，从而适应市场波动。 这产生了一个响应迅速且稳定的移动平均线，在动态市场条件下特别有用。
  *
  * <pre>
  * VIDYA = VIDYA(prev) + alpha * |CMO| / 100 * (price - VIDYA(prev))
@@ -27,23 +23,23 @@ import org.ta4j.core.num.NumFactory;
  *
  * @see <a href=
  *      "https://www.metatrader5.com/en/terminal/help/indicators/trend_indicators/vida">
- *      MetaTrader 5: Variable Index Dynamic Average</a>
+ *      MetaTrader 5：变动指数动态平均线</a>
  */
 public class VIDYAIndicator extends RecursiveCachedIndicator<Num> {
 
-    private final Indicator<Num> indicator; // Input price (e.g., close price)
-    private final int cmoPeriod; // Lookback period for cmoPeriod
-    private final int vidyaPeriod; // Lookback period for VIDYA
+    private final Indicator<Num> indicator; // 输入价格（例如，收盘价）
+    private final int cmoPeriod; // cmoPeriod 的回溯期
+    private final int vidyaPeriod; // VIDYA 的回顾周期
     private final transient CMOIndicator cmoIndicator;
     private final transient Num alpha;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator   Input price indicator (e.g., ClosePriceIndicator).
-     * @param cmoPeriod   Lookback period for the Chande Momentum Oscillator.
-     * @param vidyaPeriod Lookback period for VIDYA.
-     * @throws IllegalArgumentException if {@code vidyaPeriod < 1}
+     * @param indicator   输入价格指标（例如，ClosePriceIndicator）。
+     * @param cmoPeriod   Chande 动量振荡器的观察周期。
+     * @param vidyaPeriod VIDYA 的查看周期。
+     * @throws IllegalArgumentException 如果 {@code vidyaPeriod < 1}
      */
     public VIDYAIndicator(Indicator<Num> indicator, int cmoPeriod, int vidyaPeriod) {
         super(validatedSource(indicator, vidyaPeriod));
@@ -57,7 +53,7 @@ public class VIDYAIndicator extends RecursiveCachedIndicator<Num> {
         try {
             factor = numFactory.two().dividedBy(numFactory.numOf(vidyaPeriod).plus(numFactory.one()));
         } catch (ArithmeticException exception) {
-            // The number context cannot represent 2 / (vidyaPeriod + 1) without rounding
+            // 数字上下文无法表示 2 / (vidyaPeriod + 1)，需要进行四舍五入处理。
             factor = NaN.NaN;
         }
         this.alpha = factor;
@@ -66,7 +62,7 @@ public class VIDYAIndicator extends RecursiveCachedIndicator<Num> {
     @Override
     protected Num calculate(int index) {
         if (index <= getBarSeries().getBeginIndex()) {
-            // Initialize VIDYA with the first retained price
+            // 用第一个保留的价格初始化 VIDYA
             return indicator.getValue(index);
         }
 
@@ -76,24 +72,23 @@ public class VIDYAIndicator extends RecursiveCachedIndicator<Num> {
         }
         Num previousVIDYA = getValue(index - 1);
         if (!Num.isFinite(previousVIDYA)) {
-            // Restart from the current price after a bar without a value, as EMA does
+            // 在没有任何数值的 K 线之后，从当前价格重新开始交易，就像 EMA 那样
             return currentPrice;
         }
         try {
-            // Calculate the Chande Momentum Oscillator (CMO); its division can need
-            // rounding the number context does not allow too
+            // 计算 Chande 动量振荡器（CMO）；其计算结果可能需要四舍五入，因为数字上下文不允许出现过多的小数位。
             Num cmo = cmoIndicator.getValue(index);
 
-            // Scale the EMA factor of the VIDYA period by the normalized |CMO|
+            // 将 VIDYA 时期的 EMA 因子乘以标准化后的|CMO|
             Num smoothingConstant = cmo.abs()
                     .dividedBy(indicator.getBarSeries().numFactory().hundred())
                     .multipliedBy(alpha);
 
-            // Calculate VIDYA using the smoothing constant
+            // 使用平滑常数计算 VIDYA
             Num vidya = previousVIDYA.plus(smoothingConstant.multipliedBy(currentPrice.minus(previousVIDYA)));
             return Num.isFinite(vidya) ? vidya : NaN.NaN;
         } catch (ArithmeticException exception) {
-            // The number context cannot represent the result without rounding
+            // 数字上下文在四舍五入后无法表示结果
             return NaN.NaN;
         }
     }

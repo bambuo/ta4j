@@ -13,15 +13,13 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Chaikin Money Flow (CMF) indicator.
+ * 查金资金流量指标（CMF indicator）。
  *
  * <p>
- * {@code CMF = sum(CLV * volume) / sum(volume)} over {@code barCount} bars; on
- * a series that has evicted bars, the window starts no earlier than the first
- * retained bar. A sum or quotient that is not finite, or an intermediate or
- * quotient that the active {@code MathContext} cannot represent (e.g.
- * {@code UNLIMITED}, or {@code RoundingMode.UNNECESSARY} where rounding would
- * be needed), returns {@code NaN}.
+ * {@code CMF = sum(CLV * volume) / sum(volume)} 超过 {@code barCount} 的 K 线；在已移除
+ * K 线的序列中，窗口的起始点不会早于第一个保留的 K 线。一个不是有限值的和或商，或者一个中间值或商，而活跃 {@code MathContext}
+ * 无法表示（例如： {@code UNLIMITED}，或 {@code RoundingMode.UNNECESSARY}（在需要四舍五入的情况下），返回
+ * {@code NaN}。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:chaikin_money_flow_cmf">
@@ -38,10 +36,10 @@ public class ChaikinMoneyFlowIndicator extends CachedIndicator<Num> {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      */
     public ChaikinMoneyFlowIndicator(BarSeries series, int barCount) {
         super(series);
@@ -66,9 +64,8 @@ public class ChaikinMoneyFlowIndicator extends CachedIndicator<Num> {
         try {
             int beginIndex = Math.max(0, getBarSeries().getBeginIndex());
             int requestedStart = Math.max(0, index - barCount + 1);
-            // evicted indices read the first retained bar, so a window reaching
-            // before the retained head would count that bar several times; start
-            // at the head like VolumeIndicator (below it the legacy window stays)
+            // 被移除的索引读取了第一个保留的 K 线，因此一个能够延续的窗口
+            // 保留的头部会多次计算该 K 线；从头部开始，如 VolumeIndicator（其下方为遗留窗口）
             int startIndex = index < beginIndex ? requestedStart : Math.max(beginIndex, requestedStart);
             Num sumOfMoneyFlowVolume;
             if (barCount > 1 && requestedStart >= beginIndex
@@ -82,16 +79,14 @@ public class ChaikinMoneyFlowIndicator extends CachedIndicator<Num> {
                 }
             }
             Num sumOfVolume = volumeIndicator.getValue(index);
-            // a non-finite operand can turn into a finite quotient (x / Infinity == 0)
+            // 一个非有限运算符可以转换为有限商数（x / Infinity == 0）
             if (!Num.isFinite(sumOfMoneyFlowVolume) || !Num.isFinite(sumOfVolume)) {
                 return NaN.NaN;
             }
             Num cmf = sumOfMoneyFlowVolume.dividedBy(sumOfVolume);
             return Num.isFinite(cmf) ? cmf : NaN.NaN;
         } catch (ArithmeticException unrepresentable) {
-            // the active MathContext cannot represent an intermediate or the result,
-            // e.g. a non-terminating quotient under UNLIMITED or a rounded product or
-            // sum under RoundingMode.UNNECESSARY
+            // 活跃的 MathContext 不能表示中间结果或最终结果，例如在 RoundingMode 下为无限循环小数或四舍五入后的乘积或和。
             return NaN.NaN;
         }
     }
@@ -103,8 +98,8 @@ public class ChaikinMoneyFlowIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @param index the bar index
-     * @return the money flow volume for the i-th period/bar
+     * @param index K 线索引
+     * @return 第i 个周期/K 线的资金流量
      */
     private Num getMoneyFlowVolume(int index) {
         return clvIndicator.getValue(index).multipliedBy(getBarSeries().getBar(index).getVolume());

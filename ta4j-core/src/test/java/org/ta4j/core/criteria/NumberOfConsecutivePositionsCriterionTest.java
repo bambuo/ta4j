@@ -118,8 +118,7 @@ public class NumberOfConsecutivePositionsCriterionTest extends AbstractCriterion
         record.operate(Trade.sellAt(6, series, numFactory.one()));
         record.operate(Trade.buyAt(7, series, numFactory.one()));
         record.operate(Trade.sellAt(9, series, numFactory.one()));
-        // The two selected winners form a streak; the earlier and future wins do not
-        // extend it.
+        // 被选中的两名获奖者构成了一个连续序列；早期的获奖者和未来的获奖者并不延续这一序列。
         assertNumEquals(2, getCriterion(PositionFilter.PROFIT).calculate(series, record));
     }
 

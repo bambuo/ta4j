@@ -18,24 +18,24 @@ import org.ta4j.core.indicators.elliott.ElliottDegree;
 import ta4jexamples.analysis.elliottwave.backtest.ElliottWaveMacroCycleDemo;
 
 /**
- * Consolidated preset launcher for Elliott Wave demos.
+ * 用于艾略特波浪演示的合并预设启动器。
  *
  * <p>
- * This entry point replaces multiple thin wrappers by supporting:
+ * 此入口点通过支持以下功能，取代了多个薄层封装：
  * <ul>
- * <li>Ossified presets mapped to bundled datasets</li>
- * <li>Live runs where users can specify any ticker</li>
+ * <li>映射到捆绑数据集的骨化预设</li>
+ * <li>用户可以指定任何股票代码的实时运行</li>
  * </ul>
  *
  * <p>
- * Usage:
+ * 使用：
  * <ul>
  * <li>{@code ossified <btc|eth|sp500>}</li>
  * <li>{@code live <Coinbase|YahooFinance> <ticker> [barDuration] [lookbackDays] [degree]}</li>
  * </ul>
  *
  * <p>
- * Examples:
+ * 示例：
  * <ul>
  * <li>{@code ossified btc}</li>
  * <li>{@code live Coinbase BTC-USD PT1D 1825}</li>
@@ -52,9 +52,9 @@ public class ElliottWavePresetDemo {
     private static final Path DEFAULT_MACRO_CHART_DIRECTORY = Path.of("temp", "charts");
 
     /**
-     * Runs a preset Elliott Wave demo.
+     * 运行预设的艾略特波浪演示。
      *
-     * @param args command-line arguments; see class-level usage documentation
+     * @param args 命令行参数；请参阅类级使用文档
      */
     public static void main(String[] args) {
         final int status = run(args);

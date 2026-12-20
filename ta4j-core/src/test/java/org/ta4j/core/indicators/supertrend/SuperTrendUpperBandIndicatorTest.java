@@ -46,10 +46,10 @@ public class SuperTrendUpperBandIndicatorTest extends AbstractIndicatorTest<BarS
         BarSeries series = buildLongerSeries();
         SuperTrendUpperBandIndicator indicator = new SuperTrendUpperBandIndicator(series);
 
-        // Default uses barCount=10 ATR and multiplier=3
+        // 默认使用 barCount=10 ATR 和乘数=3
         assertThat(indicator.getCountOfUnstableBars()).isEqualTo(10);
 
-        // Verify it produces valid values after unstable period
+        // 在不稳定期后，验证其产生的值是否有效。
         Num value10 = indicator.getValue(10);
         assertThat(Num.isNaNOrNull(value10)).isFalse();
         assertThat(value10.isPositive()).isTrue();
@@ -65,7 +65,7 @@ public class SuperTrendUpperBandIndicatorTest extends AbstractIndicatorTest<BarS
         assertThat(Num.isNaNOrNull(indicator.getValue(0))).isTrue();
         assertThat(Num.isNaNOrNull(indicator.getValue(1))).isTrue();
 
-        // With very small multiplier, band should be close to median price
+        // 在非常小的乘数下，区间应接近中间价格
         Num value2 = indicator.getValue(2);
         assertThat(Num.isNaNOrNull(value2)).isFalse();
         assertThat(value2.isPositive()).isTrue();
@@ -81,7 +81,7 @@ public class SuperTrendUpperBandIndicatorTest extends AbstractIndicatorTest<BarS
         assertThat(Num.isNaNOrNull(indicator.getValue(0))).isTrue();
         assertThat(Num.isNaNOrNull(indicator.getValue(1))).isTrue();
 
-        // With very large multiplier, band should be much higher than median price
+        // 在非常大的乘数情况下，区间应远高于中位数价格
         Num value2 = indicator.getValue(2);
         assertThat(Num.isNaNOrNull(value2)).isFalse();
         assertThat(value2.isPositive()).isTrue();
@@ -93,16 +93,16 @@ public class SuperTrendUpperBandIndicatorTest extends AbstractIndicatorTest<BarS
         ATRIndicator atrIndicator = new ATRIndicator(series, 2);
         SuperTrendUpperBandIndicator indicator = new SuperTrendUpperBandIndicator(series, atrIndicator, 1d);
 
-        // Verify NaN during unstable period
+        // 验证 NaN 在不稳定时期的情况
         assertThat(Num.isNaNOrNull(indicator.getValue(0))).isTrue();
         assertThat(Num.isNaNOrNull(indicator.getValue(1))).isTrue();
 
-        // Verify recovery after unstable period
+        // 验证不稳定期后的恢复情况
         Num value2 = indicator.getValue(2);
         assertThat(Num.isNaNOrNull(value2)).isFalse();
         assertThat(value2.isPositive()).isTrue();
 
-        // Verify continued stability
+        // 验证持续稳定性。
         Num value3 = indicator.getValue(3);
         assertThat(Num.isNaNOrNull(value3)).isFalse();
         assertThat(value3.isPositive()).isTrue();
@@ -110,18 +110,17 @@ public class SuperTrendUpperBandIndicatorTest extends AbstractIndicatorTest<BarS
 
     @Test
     public void upperBandOnlyMovesDownDuringDowntrend() {
-        // Build a downtrend series where prices fall
+        // 构建下降趋势序列，价格持续下跌
         BarSeries series = buildDowntrendSeries();
         ATRIndicator atrIndicator = new ATRIndicator(series, 2);
         SuperTrendUpperBandIndicator indicator = new SuperTrendUpperBandIndicator(series, atrIndicator, 1d);
 
-        // After unstable period, upper band should only decrease (ratchet down)
-        // or stay same when current basic is less than or equal to previous band
+        // 在不稳定期之后，上限区间应仅下降（逐步降低），或者当当前的基本水平小于或等于之前的上限区间时，则保持不变。
         int unstableBars = indicator.getCountOfUnstableBars();
         for (int i = unstableBars + 1; i < series.getBarCount(); i++) {
             Num currentBand = indicator.getValue(i);
             Num previousBand = indicator.getValue(i - 1);
-            // Upper band should not increase during downtrend (ratchet behavior)
+            // 在下跌趋势期间，上轨不应上升（类似棘轮的行为）
             assertThat(currentBand.isLessThanOrEqual(previousBand))
                     .as("Upper band at index %d should not increase above previous", i)
                     .isTrue();
@@ -130,17 +129,16 @@ public class SuperTrendUpperBandIndicatorTest extends AbstractIndicatorTest<BarS
 
     @Test
     public void upperBandResetWhenPriceClosesAbove() {
-        // Build series where price breaks above upper band
+        // 构建价格突破上轨的序列
         BarSeries series = buildBreakoutSeries();
         ATRIndicator atrIndicator = new ATRIndicator(series, 2);
         SuperTrendUpperBandIndicator indicator = new SuperTrendUpperBandIndicator(series, atrIndicator, 1d);
 
-        // When price closes above upper band, band should reset to current basic
-        // This tests the "previous close > previous upper band" condition
+        // 当价格超过上带时，带应重置为当前基本值。这测试了“前一日收盘价 > 前一日上带”的条件。
         int unstableBars = indicator.getCountOfUnstableBars();
         assertThat(series.getBarCount()).isGreaterThan(unstableBars + 2);
 
-        // Values should be valid after unstable period
+        // 在不稳定期后，数值应仍然有效。
         for (int i = unstableBars; i < series.getBarCount(); i++) {
             Num value = indicator.getValue(i);
             assertThat(Num.isNaNOrNull(value)).isFalse();
@@ -183,20 +181,18 @@ public class SuperTrendUpperBandIndicatorTest extends AbstractIndicatorTest<BarS
 
     private BarSeries buildBreakoutSeries() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
-        // Start with consolidation
+        // 从盘整开始
         series.barBuilder().openPrice(100).closePrice(101).highPrice(102).lowPrice(99).add();
         series.barBuilder().openPrice(101).closePrice(100).highPrice(102).lowPrice(99).add();
         series.barBuilder().openPrice(100).closePrice(101).highPrice(102).lowPrice(99).add();
-        // Sharp breakout above
+        // 急剧突破上方
         series.barBuilder().openPrice(101).closePrice(110).highPrice(111).lowPrice(100).add();
         series.barBuilder().openPrice(110).closePrice(115).highPrice(116).lowPrice(109).add();
         return series;
     }
 
     /**
-     * The three-argument constructor must bind the given series, not the ATR's
-     * series, so the median price and the multiplier share the band series' num
-     * factory even when the ATR is backed by a different series.
+     * 这个三参数构造方法必须绑定给定的序列，而不是 ATR 的序列。因此，即使 ATR 是由不同的序列支持的，中位数价格和乘数仍然共享带序列的 num 工厂。
      */
     @Test
     public void explicitSeriesCtorBindsGivenSeriesNotAtrSeries() {
@@ -205,9 +201,8 @@ public class SuperTrendUpperBandIndicatorTest extends AbstractIndicatorTest<BarS
         ATRIndicator atrIndicator = new ATRIndicator(atrSeries, 2);
         SuperTrendUpperBandIndicator indicator = new SuperTrendUpperBandIndicator(bandSeries, atrIndicator, 1d);
 
-        // getBarSeries() exposes a read-only view over the backing series; the
-        // two series carry different prices, so bar content identifies the bound
-        // series. Pre-fix, the constructor bound the ATR's series instead.
+        // getBarSeries() 提供了一个只读视图，可以查看底层序列的数据；这两个序列的价格不同，因此 K 线内容会标识出被绑定的序列。前缀则用于将 ATR
+        // 的序列进行绑定。
         Bar boundBar = indicator.getBarSeries().getBar(2);
         assertThat(boundBar.getClosePrice()).isEqualByComparingTo(bandSeries.getBar(2).getClosePrice());
         assertThat(boundBar.getClosePrice()).isNotEqualByComparingTo(atrSeries.getBar(2).getClosePrice());

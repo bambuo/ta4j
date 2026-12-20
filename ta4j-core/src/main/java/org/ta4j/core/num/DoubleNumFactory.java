@@ -11,7 +11,7 @@ public final class DoubleNumFactory implements NumFactory {
     private static final long serialVersionUID = 1L;
 
     private DoubleNumFactory() {
-        // hidden
+        // 隐藏
     }
 
     @Override

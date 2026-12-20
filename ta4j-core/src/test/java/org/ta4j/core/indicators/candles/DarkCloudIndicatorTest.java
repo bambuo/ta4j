@@ -23,7 +23,7 @@ import org.ta4j.core.mocks.MockBarSeriesBuilder;
 import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
-// This owner intentionally verifies the deprecated compatibility indicator.
+// 此所有者有意验证已弃用的兼容性指标。
 @SuppressWarnings("deprecation")
 public class DarkCloudIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>, Num> {
 
@@ -197,9 +197,9 @@ public class DarkCloudIndicatorTest extends AbstractIndicatorTest<Indicator<Bool
                     .lowPrice(2 * i)
                     .add();
         }
-        // Big bullish first bar at index 10
+        // 在索引 10 处出现的第一个看涨趋势的 K 线
         boundarySeries.barBuilder().openPrice(20).closePrice(26).highPrice(28).lowPrice(20).add();
-        // Bearish dark cloud bar at index 11
+        // 在索引 11 处的熊影云 K 线
         boundarySeries.barBuilder().openPrice(29).closePrice(22.5).highPrice(29).lowPrice(22).add();
 
         var dc = new DarkCloudIndicator(boundarySeries);

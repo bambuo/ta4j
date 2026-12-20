@@ -12,39 +12,35 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * A stop-loss rule.
- *
+ * 止损规则。
  * <p>
- * Satisfied when the configured price indicator touches or moves beyond the
- * loss threshold. Long positions trigger at or below the stop price; short
- * positions trigger at or above it.
- *
+ * 当指定价格指标触及或越过止损阈值时，规则成立。多头持仓在价格小于或等于止损价时触发，空头持仓在价格大于或等于止损价时触发。
  * <p>
- * This rule uses the {@code tradingRecord}.
+ * 此规则使用 {@code tradingRecord}。
  */
 public class StopLossRule extends AbstractRule implements StopLossPriceModel {
 
-    /** The reference price indicator. */
+    /** 参考价指标。 */
     private final Indicator<Num> priceIndicator;
 
-    /** The loss percentage. */
+    /** 止损百分比。 */
     private final Num lossPercentage;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator the price indicator
-     * @param lossPercentage the loss percentage
+     * @param priceIndicator 价格指标
+     * @param lossPercentage 止损百分比
      */
     public StopLossRule(Indicator<Num> priceIndicator, Number lossPercentage) {
         this(validatedConfig(priceIndicator, numOf(priceIndicator, lossPercentage, "lossPercentage")));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator the price indicator
-     * @param lossPercentage the loss percentage
+     * @param priceIndicator 价格指标
+     * @param lossPercentage 止损百分比
      */
     public StopLossRule(Indicator<Num> priceIndicator, Num lossPercentage) {
         this(validatedConfig(priceIndicator, lossPercentage));
@@ -64,12 +60,12 @@ public class StopLossRule extends AbstractRule implements StopLossPriceModel {
     }
 
     /**
-     * Computes the stop-loss price from the entry price and loss percentage.
+     * 根据开仓价和止损百分比计算止损价。
      *
-     * @param entryPrice     the entry price
-     * @param lossPercentage the loss percentage
-     * @param isBuy          true for long positions, false for short positions
-     * @return the stop-loss price
+     * @param entryPrice     开仓价
+     * @param lossPercentage 止损百分比
+     * @param isBuy          多头持仓为 true，空头持仓为 false
+     * @return 止损价
      * @since 0.22.3
      */
     public static Num stopLossPrice(Num entryPrice, Num lossPercentage, boolean isBuy) {
@@ -86,13 +82,12 @@ public class StopLossRule extends AbstractRule implements StopLossPriceModel {
     }
 
     /**
-     * Computes the stop-loss price from the entry price and an absolute loss
-     * distance.
+     * 根据开仓价和止损绝对价差计算止损价。
      *
-     * @param entryPrice   the entry price
-     * @param lossDistance the absolute price distance to the stop
-     * @param isBuy        true for long positions, false for short positions
-     * @return the stop-loss price
+     * @param entryPrice   开仓价
+     * @param lossDistance 开仓价与止损价之间的绝对价差
+     * @param isBuy        多头持仓为 true，空头持仓为 false
+     * @return 止损价
      * @since 0.22.3
      */
     public static Num stopLossPriceFromDistance(Num entryPrice, Num lossDistance, boolean isBuy) {
@@ -106,12 +101,11 @@ public class StopLossRule extends AbstractRule implements StopLossPriceModel {
     }
 
     /**
-     * Returns the stop-loss price for the supplied position entry.
+     * 根据指定的开仓交易返回止损价。
      *
-     * @param series   the price series (unused in this implementation; required by
-     *                 {@link StopLossPriceModel})
-     * @param position the position being evaluated
-     * @return the stop-loss price, or {@code null} if unavailable
+     * @param series   价格序列（此实现未使用，但 {@link StopLossPriceModel} 接口要求提供）
+     * @param position 待评估的持仓
+     * @return 止损价，不可用时返回 {@code null}
      * @since 0.22.3
      */
     @Override
@@ -126,7 +120,7 @@ public class StopLossRule extends AbstractRule implements StopLossPriceModel {
         return stopLossPrice(entryPrice, lossPercentage, position.getEntry().isBuy());
     }
 
-    /** This rule uses the {@code tradingRecord}. */
+    /** 此规则使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         if (tradingRecord == null) {

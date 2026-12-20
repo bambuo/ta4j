@@ -11,25 +11,24 @@ import org.ta4j.core.indicators.elliott.ElliottSwing;
 import org.ta4j.core.indicators.elliott.ScenarioType;
 
 /**
- * Selects a confidence profile for scoring Elliott scenarios.
+ * 为艾略特情景的评分选择一种置信度配置文件。
  *
  * <p>
- * Implement this interface when you need different scoring profiles per
- * scenario type, market regime, or strategy context. The default implementation
- * is {@link ScenarioTypeConfidenceModel}.
+ * 在您需要针对不同的情景类型、市场状况或策略环境采用不同的评分配置时，需要实现此接口。默认实现为
+ * {@link ScenarioTypeConfidenceModel}。
  *
  * @since 0.22.2
  */
 public interface ConfidenceModel {
 
     /**
-     * Scores a scenario with the appropriate profile.
+     * 为某个场景分配适当的配置文件。
      *
-     * @param swings       swing sequence
-     * @param phase        current phase
-     * @param channel      Elliott channel (nullable)
-     * @param scenarioType scenario type classification
-     * @return confidence breakdown
+     * @param swings       波段序列
+     * @param phase        当前阶段
+     * @param channel      艾略特通道（可选）
+     * @param scenarioType 情景类型分类
+     * @return 置信度分解
      * @since 0.22.2
      */
     ElliottConfidenceBreakdown score(List<ElliottSwing> swings, ElliottPhase phase, ElliottChannel channel,

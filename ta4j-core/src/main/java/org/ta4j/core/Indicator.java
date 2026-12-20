@@ -15,69 +15,59 @@ import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
 /**
- * Indicator over a {@link BarSeries bar series}.
+ * 基于 {@link BarSeries K 线序列} 计算的指标。
  *
  * <p>
- * Returns a value of type <b>T</b> for each index of the bar series.
+ * 为 K 线序列中的每个索引返回一个 <b>T</b> 类型的值。
  *
  * <p>
- * Indicators transform price/volume data (or other indicators) into new data
- * series (e.g., Moving Averages, RSI). They calculate values lazily or eagerly
- * and are the fundamental building blocks for {@link Rule rules}. Values are
- * retrieved per-index via {@link #getValue(int)}.
+ * 指标将价格、成交量或其他指标转换为新的数据序列，例如移动平均线和相对强弱指数（RSI）。指标可以按需计算，也可以提前计算，是构建 {@link Rule
+ * 规则}的基础。通过 {@link #getValue(int)} 按索引读取指标值。
  *
- * @param <T> the type of the returned value (Double, Boolean, etc.)
+ * @param <T> 返回值类型，例如 Double 或 Boolean
  */
 public interface Indicator<T> {
 
     /**
-     * Returns the value at an absolute bar index.
+     * 返回指定 K 线绝对索引处的值。
      *
      * <p>
-     * For indicators combining different series at the same index, callers must
-     * ensure that the index is available and denotes the intended corresponding
-     * observation in each series; equal index ranges alone do not establish this
-     * relationship. A {@link BaseBarSeries} returns its first retained bar when a
-     * nonnegative index refers to a removed bar, potentially introducing
-     * look-ahead.
+     * 若指标在同一索引处组合多个序列，调用方须确保各序列均可访问该索引，且该索引指向相互对应的观测值。仅凭索引范围相同无法保证数据对齐。若非负索引指向已移除的
+     * K 线，{@link BaseBarSeries} 会返回仍保留的第一根 K 线，可能引入未来数据。
      *
-     * @param index the bar index
-     * @return the value of the indicator
+     * @param index K 线索引
+     * @return 指标值
      */
     T getValue(int index);
 
     /**
-     * Returns {@code true} once {@code this} indicator has enough bars to
-     * accurately calculate its value. Otherwise, {@code false} will be returned,
-     * which means the indicator will give incorrect values due to insufficient
-     * data. This method determines stability using the formula:
+     * 当 {@code this} 指标已有足够的 K 线来准确计算指标值时，返回 {@code true}。否则返回
+     * {@code false}，表示数据不足，指标值不可靠。稳定性按下式判断：
      *
      * <pre>
      * isStable = {@link BarSeries#getBarCount()} >= {@link #getCountOfUnstableBars()}
      * </pre>
      *
-     * @return true if the calculated indicator value is correct
+     * @return 指标值计算正确时返回 true
      */
     default boolean isStable() {
         return getBarSeries().getBarCount() >= getCountOfUnstableBars();
     }
 
     /**
-     * Returns the number of bars up to which {@code this} Indicator calculates
-     * wrong values.
+     * 返回 {@code this} 指标在计算结果尚不可靠的初始阶段所涵盖的 K 线数量。
      *
-     * @return unstable bars
+     * @return 不稳定期的 K 线数量
      */
     int getCountOfUnstableBars();
 
     /**
-     * @return the related bar series
+     * @return 关联的 K 线序列
      */
     BarSeries getBarSeries();
 
     /**
-     * @return all values from {@code this} Indicator over {@link #getBarSeries()}
-     *         as a Stream
+     * @return 以 Stream 形式返回 {@code this} 指标在 {@link #getBarSeries()} 上的全部值
      */
     default Stream<T> stream() {
         int beginIndex = getBarSeries().getBeginIndex();
@@ -89,14 +79,13 @@ public interface Indicator<T> {
     }
 
     /**
-     * Returns all values of an {@link Indicator} within the given {@code index} and
-     * {@code barCount} as an array of Doubles. The returned doubles could have a
-     * minor loss of precision, if {@link Indicator} was based on {@link Num Num}.
+     * 以 Double 数组形式返回 {@link Indicator} 在指定 {@code index} 和 {@code barCount}
+     * 确定的范围内的所有值。若 {@link Indicator} 基于 {@link Num Num}，转换为 double 时精度可能略有损失。
      *
-     * @param ref      the indicator
-     * @param index    the index
-     * @param barCount the barCount
-     * @return array of Doubles within {@code index} and {@code barCount}
+     * @param ref      指标
+     * @param index    索引
+     * @param barCount K 线数量
+     * @return 由 {@code index} 和 {@code barCount} 确定的范围内的 Double 数组
      */
     static Double[] toDouble(Indicator<Num> ref, int index, int barCount) {
         int startIndex = Math.max(0, index - barCount + 1);
@@ -107,31 +96,23 @@ public interface Indicator<T> {
     }
 
     /**
-     * Serializes {@code this} indicator into a JSON payload that captures its type,
-     * numeric parameters, and child indicators.
+     * 将 {@code this} 指标序列化为 JSON 格式，包含其类型、数值参数以及子指标信息。
      *
      * <p>
-     * The serialization process uses reflection to introspect the indicator's
-     * structure, extracting numeric constructor parameters and recursively
-     * serializing child indicators. The resulting JSON can be used to reconstruct
-     * an equivalent indicator instance using {@link #fromJson(BarSeries, String)}.
+     * 序列化过程通过反射技术来解析指标的结构，提取数字构造参数，并递归地序列化子指标。生成的 JSON 可用于使用
+     * {@link #fromJson(BarSeries, String)} 重构一个等效的指标实例。
      *
      * <p>
-     * The JSON format includes:
+     * JSON 格式包含以下内容：
      * <ul>
-     * <li>The indicator's simple class name (type)</li>
-     * <li>Numeric parameters extracted from constructor arguments</li>
-     * <li>Child indicators as nested component descriptors</li>
+     * <li>指标的简单类名（类型）</li>
+     * <li>从构造方法实参中提取的数值参数</li>
+     * <li>以嵌套组件描述符表示的子指标</li>
      * </ul>
      *
-     * @return JSON description of the indicator
-     * @throws IndicatorSerializationException if serialization fails due to
-     *                                         reflection errors, class loading
-     *                                         issues, or JSON generation problems.
-     *                                         This exception wraps all underlying
-     *                                         serialization failures, providing a
-     *                                         consistent exception type for error
-     *                                         handling.
+     * @return 指标的 JSON 描述
+     * @throws IndicatorSerializationException 当反射、类加载或 JSON 生成出错导致序列化失败时抛出。
+     *                                         此异常会封装所有底层序列化失败，为错误处理提供统一的异常类型。
      * @since 0.19
      */
     default String toJson() {
@@ -139,32 +120,23 @@ public interface Indicator<T> {
     }
 
     /**
-     * Converts {@code this} indicator into a structured descriptor that can be
-     * embedded inside other component metadata.
+     * 将 {@code this} 指标转换为一个结构化的描述符，可以嵌入到其他组件元数据内部。
      *
      * <p>
-     * This method creates a {@link ComponentDescriptor} that represents the
-     * indicator's structure, including its type, numeric parameters, and child
-     * indicators. The descriptor can be used for serialization, comparison, or
-     * embedding within larger component hierarchies (such as rules or strategies).
+     * 该方法创建了一个 {@link ComponentDescriptor}
+     * 对象，用于表示指标的结构，包括其类型、数值参数以及子指标。该描述符可用于序列化、比较或嵌入到更大的组件层次结构中（如规则或策略）。
      *
      * <p>
-     * The descriptor extraction process:
+     * 描述符提取过程：
      * <ul>
-     * <li>Uses reflection to introspect the indicator's fields</li>
-     * <li>Extracts numeric constructor parameters</li>
-     * <li>Recursively processes child indicators, handling circular references</li>
-     * <li>Builds a tree structure representing the indicator's composition</li>
+     * <li>通过反射技术来 introspect 指标的各个字段。</li>
+     * <li>提取数字构造参数</li>
+     * <li>递归处理子指标，处理循环引用</li>
+     * <li>构建表示指标构成的树状结构</li>
      * </ul>
      *
-     * @return component descriptor for the indicator
-     * @throws IndicatorSerializationException if descriptor creation fails due to
-     *                                         reflection errors, class loading
-     *                                         issues, or problems processing
-     *                                         circular references. This exception
-     *                                         wraps all underlying failures,
-     *                                         providing a consistent exception type
-     *                                         for error handling.
+     * @return 指标的组件描述符
+     * @throws IndicatorSerializationException 如果由于反射错误、类加载问题或处理循环引用的问题导致描述符创建失败，则会发生此异常。此异常封装了所有底层失败情况，为错误处理提供了统一的异常类型。
      * @since 0.19
      */
     default ComponentDescriptor toDescriptor() {
@@ -172,12 +144,10 @@ public interface Indicator<T> {
     }
 
     /**
-     * Renders {@code this} indicator as a compact named shorthand expression using
-     * ta4j's default named asset registry.
+     * 将 {@code this} 指标以简洁的命名形式呈现，使用 ta4j 的默认命名资产注册表。
      *
-     * @return compact shorthand expression
-     * @throws IllegalArgumentException if no registered shorthand can represent the
-     *                                  indicator
+     * @return 简写表达式
+     * @throws IllegalArgumentException 如果无法用已注册的简写形式表示该指标，则无需使用这些参数。
      * @since 0.23.1
      */
     default String toExpression() {
@@ -185,13 +155,11 @@ public interface Indicator<T> {
     }
 
     /**
-     * Renders {@code this} indicator as a compact named shorthand expression using
-     * the supplied named asset registry.
+     * 使用提供的命名资源注册表，将 {@code this} 指标以简洁的命名形式呈现。
      *
-     * @param registry named asset registry
-     * @return compact shorthand expression
-     * @throws IllegalArgumentException if no registered shorthand can represent the
-     *                                  indicator
+     * @param registry 命名资产注册表
+     * @return 简写表达式
+     * @throws IllegalArgumentException 如果无法用已注册的简写形式表示该指标，则无需使用这些参数。
      * @since 0.23.1
      */
     default String toExpression(NamedAssetRegistry registry) {
@@ -199,29 +167,21 @@ public interface Indicator<T> {
     }
 
     /**
-     * The direct source indicators this indicator reads from, in evaluation order.
+     * 该指标直接读取的源头指标，按评估顺序排列。
      *
      * <p>
-     * Non-cached wrapper indicators (for example {@code UnaryOperationIndicator})
-     * override this method to expose the sources they delegate to.
-     * {@link org.ta4j.core.indicators.CachedIndicator} traverses this graph to
-     * propagate bounded-series head-advance invalidation from a rebaselining source
-     * through intervening wrappers, so the walk reaches every component of a
-     * composed indicator instead of stopping at the first non-cached wrapper.
+     * 非缓存的包装器指标（例如 {@code UnaryOperationIndicator}）会覆盖此方法，以暴露它们委托给的源代码。
+     * {@link org.ta4j.core.indicators.CachedIndicator}
+     * 遍历此图表，从重新定位源开始，通过中间层，将有界序列窗口起点前移的无效化过程传播到复合指标的每个组成部分，而不是在第一个非缓存层时停止。
      *
      * <p>
-     * For dependencies backed by another series,
-     * {@link org.ta4j.core.indicators.CachedIndicator} uses source change indices
-     * directly in the consumer's index space. Same-index composition therefore
-     * requires corresponding absolute indices for both reads and invalidation; this
-     * graph does not declare an index mapping.
+     * 对于由另一系列数据支持的依赖关系，{@link org.ta4j.core.indicators.CachedIndicator}
+     * 在消费者的索引空间中直接使用源变化索引。因此，相同索引的构成需要为读写和无效化操作分别提供相应的绝对索引；该图表并未声明索引映射。
      *
      * <p>
-     * The graph is a construction-order DAG: a wrapper can only declare sources it
-     * received at construction time, so the traversal always terminates.
+     * 该图是一个构造顺序的有向无环图：包装器只能在构造时声明其接收到的源，因此遍历过程总是会终止。
      *
-     * @return the direct source indicators, empty when this indicator only reads
-     *         bar data
+     * @return 直接来源指标，当此指标仅读取 K 线数据时为空。
      * @since 0.24.2
      */
     default List<Indicator<?>> getDependencies() {
@@ -229,49 +189,35 @@ public interface Indicator<T> {
     }
 
     /**
-     * Reconstructs an indicator instance from its serialized representation.
+     * 从序列化的表示中重构一个指标实例。
      *
      * <p>
-     * This method parses a JSON payload (typically generated by {@link #toJson()})
-     * and reconstructs an equivalent indicator instance. The deserialization
-     * process:
+     * 该方法解析一个 JSON 负载（通常由 {@link #toJson()} 生成），并重构一个等效的指标实例。反序列化过程：
      * <ul>
-     * <li>Parses the JSON into a component descriptor structure</li>
-     * <li>Resolves indicator types by simple name from the classpath</li>
-     * <li>Matches constructor parameters to descriptor values</li>
-     * <li>Recursively instantiates child indicators</li>
-     * <li>Constructs the indicator using reflection-based constructor matching</li>
+     * <li>将 JSON 解析为组件描述结构</li>
+     * <li>通过类路径中的简单名称来解析指标类型。</li>
+     * <li>将构造方法参数与描述符值匹配</li>
+     * <li>递归实例化子指标</li>
+     * <li>通过基于反射的构造方法匹配来构建指标</li>
      * </ul>
      *
      * <p>
-     * <strong>Important:</strong> The indicator type must be resolvable from the
-     * classpath. Custom indicator classes must be in the
-     * {@code org.ta4j.core.indicators} package or registered appropriately for
-     * successful deserialization.
+     * <strong>重要：</strong> 指标类型必须从类路径中解析出来。自定义指标类必须位于
+     * {@code org.ta4j.core.indicators} 包中，或者正确注册以便成功反序列化。
      *
-     * @param series backing series to attach to the reconstructed indicator
-     * @param json   serialized indicator payload generated by {@link #toJson()}
-     * @return indicator instance
-     * @throws IndicatorSerializationException if deserialization fails due to:
+     * @param series 将系列数据附加到重建的指标上
+     * @param json   由 {@link #toJson()} 生成的序列化指标载荷
+     * @return 指标实例
+     * @throws IndicatorSerializationException 如果因以下原因导致反序列化失败：
      *                                         <ul>
-     *                                         <li>Invalid or malformed JSON
-     *                                         syntax</li>
-     *                                         <li>Unknown indicator type (class not
-     *                                         found or not in expected
-     *                                         package)</li>
-     *                                         <li>Missing or incompatible
-     *                                         constructor parameters</li>
-     *                                         <li>Constructor instantiation
-     *                                         failures</li>
-     *                                         <li>Class loading or reflection
-     *                                         errors</li>
+     *                                         <li>无效的或格式错误的 JSON 语法</li>
+     *                                         <li>未知的指标类型（类别未找到或不在预期的包中）</li>
+     *                                         <li>缺少或不兼容的构造方法参数</li>
+     *                                         <li>构造方法实例化失败</li>
+     *                                         <li>类加载或反射错误</li>
      *                                         </ul>
-     *                                         This exception wraps all underlying
-     *                                         deserialization failures, providing a
-     *                                         consistent exception type for error
-     *                                         handling. The original cause is
-     *                                         preserved and can be accessed via
-     *                                         {@link Throwable#getCause()}.
+     *                                         此异常会捕获所有底层序列化解析失败的情况，为错误处理提供统一的异常类型。原始原因被保留，并可通过
+     *                                         {@link Throwable#getCause()} 访问。
      * @since 0.19
      */
     static Indicator<?> fromJson(BarSeries series, String json) {
@@ -279,12 +225,11 @@ public interface Indicator<T> {
     }
 
     /**
-     * Reconstructs an indicator from a compact named shorthand expression using
-     * ta4j's default named asset registry.
+     * 使用 ta4j 的默认命名资产注册表，从简洁的命名简写表达式中重构一个指标。
      *
-     * @param series     backing series to attach to the reconstructed indicator
-     * @param expression shorthand expression
-     * @return indicator instance
+     * @param series     将系列数据附加到重建的指标上
+     * @param expression 简写表达式
+     * @return 指标实例
      * @since 0.23.1
      */
     static Indicator<?> fromExpression(BarSeries series, String expression) {
@@ -292,13 +237,12 @@ public interface Indicator<T> {
     }
 
     /**
-     * Reconstructs an indicator from a compact named shorthand expression using the
-     * supplied named asset registry.
+     * 使用提供的命名资产注册表，从简洁的命名简写表达式重构一个指标。
      *
-     * @param series     backing series to attach to the reconstructed indicator
-     * @param expression shorthand expression
-     * @param registry   named asset registry
-     * @return indicator instance
+     * @param series     将系列数据附加到重建的指标上
+     * @param expression 简写表达式
+     * @param registry   命名资产注册表
+     * @return 指标实例
      * @since 0.23.1
      */
     static Indicator<?> fromExpression(BarSeries series, String expression, NamedAssetRegistry registry) {

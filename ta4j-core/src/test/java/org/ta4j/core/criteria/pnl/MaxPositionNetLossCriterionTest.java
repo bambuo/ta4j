@@ -93,7 +93,7 @@ public class MaxPositionNetLossCriterionTest extends AbstractCriterionTest {
         record.operate(Trade.sellAt(6, series, numFactory.one()));
         record.operate(Trade.buyAt(7, series, numFactory.one()));
         record.operate(Trade.sellAt(9, series, numFactory.one()));
-        // The future -30 must not replace the selected minimum of -20.
+        // 未来的-30 绝不能取代选定的最低点-20。
         assertNumEquals(-20, getCriterion().calculate(series, record));
     }
 

@@ -21,38 +21,26 @@ import org.ta4j.core.num.Num;
 import ta4jexamples.datasources.JsonFileBarSeriesDataSource;
 
 /**
- * Demonstrates robust correntropy Kalman smoothing of an ossified S&amp;P 500
- * weekly series.
+ * 展示了对固定的S&amp;P 500 周系列数据的强大相关性卡尔曼平滑处理。
  *
  * <p>
- * The example builds dynamic process and measurement noise variances from ATR
- * so that Q and R stay in squared-price units:
+ * 该示例构建了动态过程，并根据 ATR 计算测量噪声方差，使得Q 和R 保持在平方价格单位内：
  *
  * <pre>
  * Q = max(1e-8, 0.0625 * ATR(14)^2)
  * R = max(1e-8, 0.25 * ATR(14)^2)
  * </pre>
  *
- * This is an explicitly illustrative recipe, not a calibrated or universal
- * claim about Q/R: real deployments should derive noise from the source's own
- * scale and verify it against a benchmark.
+ * 这是一份明确的说明性指南，而非关于Q/R 的精确或普遍适用的声明：实际部署应基于数据源自身的规模来生成噪声，并针对一个基准进行测试来验证其准确性。
  *
  * <p>
- * The kernel bandwidth is dimensionless because the correntropy error is
- * whitened by the measurement-noise standard deviation. The whitened
- * measurement error {@code e_y = (y_t - x) / sqrt(R_t)} enters the kernel as
- * {@code exp(-e_y^2 / (2 * sigma^2))}: with {@code sigma = 2.0} a single
- * measurement near the predicted state contributes at full weight, weights fall
- * off once the deviation reaches the measurement-noise scale, and the kernel
- * saturates to outright rejection (zero weight) only beyond about eleven
- * standard deviations, while ordinary noise stays largely untouched.
+ * 核心带宽是无量纲的，因为相关熵误差被测量噪声的标准差所消除。 被标为白色的测量误差 {@code e_y = (y_t - x) / sqrt(R_t)}
+ * 作为 {@code exp(-e_y^2 / (2 * sigma^2))} 进入内核：其中，{@code sigma = 2.0}
+ * 表示接近预测状态的单一测量值，该测量值会被赋予全权重；当偏差达到测量噪声等级时，权重会逐渐下降，而内核在大约十一个标准差之后才会完全拒绝该测量值（即权重为零），而普通噪声则基本不会受到影响。
  *
  * <p>
- * Only the trailing {@value #WALK_BARS} weekly bars are walked: the filter
- * initializes at the first bar of that window that yields valid ATR-derived Q/R
- * (after the ATR warm-up), so its state starts at the modern price scale
- * instead of freezing at the 1950s initialization level under saturated
- * rejection.
+ * 仅遍历最近 {@value #WALK_BARS} 根周 K 线。滤波器在窗口中首次获得有效 ATR 衍生 Q/R 的 K 线处初始化（ATR
+ * 预热完成后），从而以近期价格水平为起点，避免因持续拒绝观测值而停留在 20 世纪 50 年代的初始价格水平。
  *
  *
  * @since 0.24.2
@@ -74,9 +62,9 @@ public final class CorrentropyKalmanExample {
     }
 
     /**
-     * Runs the offline correntropy Kalman walkthrough.
+     * 执行离线相关性卡尔曼滤波算法。
      *
-     * @param args ignored
+     * @param args 忽略
      */
     public static void main(String[] args) {
         BarSeries series = loadSeries();
@@ -143,10 +131,10 @@ public final class CorrentropyKalmanExample {
     }
 
     /**
-     * Scales residuals by the rejected share of each measurement.
+     * 通过每个测量中未被接受的份额来计算残差。
      *
-     * @param residual          the filter residual
-     * @param measurementWeight the accepted measurement share in {@code [0, 1]}
+     * @param residual          过滤残差
+     * @param measurementWeight 在 {@code [0, 1]} 中接受的测量份额
      * @return {@code residual * (1 - measurementWeight)}
      */
     static Indicator<Num> rejectionWeightedResidual(Indicator<Num> residual, Indicator<Num> measurementWeight) {

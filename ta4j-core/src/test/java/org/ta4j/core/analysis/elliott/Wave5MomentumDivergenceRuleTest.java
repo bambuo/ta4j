@@ -29,7 +29,7 @@ class Wave5MomentumDivergenceRuleTest {
 
     @Test
     void scoresBullishDivergenceAtTheWave5Endpoint() {
-        // Momentum index 5 is the wave-5 endpoint (pivot 5), not pivot 4.
+        // 动量指数 5 是第五波的终点（枢轴点 5），而不是枢轴点 4。
         final Indicator<Num> momentum = momentum(0, 0, 0, 10, 8, 0);
         final Wave5MomentumDivergenceRule rule = new Wave5MomentumDivergenceRule(momentum);
         final RuleEvidence evidence = rule.evaluate(candidate(WaveDirection.BULLISH, 100, 110, 105, 120, 125, 130),
@@ -54,10 +54,8 @@ class Wave5MomentumDivergenceRuleTest {
 
     @Test
     void failsWhenPriceAndMomentumAreAligned() {
-        // The rule premise IS divergence. Alignment is a failed premise (never
-        // a pass) so the +wave5-divergence ablation rung measures how often
-        // five-wave candidates actually diverge instead of reporting a
-        // constant 100% pass rate.
+        // 规则的前提是“分离度”。对齐是一个失败的前提（永远不可能通过），因此+wave5-分离度评估指标是衡量五个波长的候选者实际分离度的频率，而不是报告一个恒定的
+        // 100%通过率。
         final Indicator<Num> momentum = momentum(0, 0, 0, 10, 0, 11);
         final Wave5MomentumDivergenceRule rule = new Wave5MomentumDivergenceRule(momentum);
         final RuleEvidence evidence = rule.evaluate(candidate(WaveDirection.BULLISH, 100, 110, 105, 120, 125, 130),
@@ -71,8 +69,8 @@ class Wave5MomentumDivergenceRuleTest {
 
     @Test
     void readsMomentumAtPivotFiveNotPivotFour() {
-        // If momentum were read at pivot 4 (value 0), the bullish case would
-        // diverge; at the true wave-5 endpoint (pivot 5) it stays aligned.
+        // 如果在转折点 4（数值为 0）处读取动量，那么看涨的情况将会是
+        // 在真正的波 5 终点（枢轴点 5）处，它们保持对齐状态。
         final Indicator<Num> momentum = momentum(0, 0, 0, 10, 0, 10);
         final Wave5MomentumDivergenceRule rule = new Wave5MomentumDivergenceRule(momentum);
         final RuleEvidence evidence = rule.evaluate(candidate(WaveDirection.BULLISH, 100, 110, 105, 120, 125, 130),
@@ -96,10 +94,9 @@ class Wave5MomentumDivergenceRuleTest {
 
     @Test
     void returnsUnavailableForInfiniteEndpointMomentum() {
-        // An infinite DoubleNum endpoint is neither NaN nor null: without an
-        // explicit finite check the divergence arithmetic either manufactures
-        // a scored pass or produces infinity/infinity = NaN and aborts the
-        // study. Both signs, at either endpoint, must stay unscored.
+        // 一个无限的 DoubleNum 端点既不是 NaN，也不是 null：如果没有明确的有限检查，发散算术运算也会产生结果
+        // 一次成功的传球或传球无效时，NaN，并终止操作
+        // 研究。在这两个端点处，两个标志都必须保持不被评分的状态。
         final Indicator<Num> positiveInfinityAtWave5 = momentum(DoubleNum.valueOf(0), DoubleNum.valueOf(0),
                 DoubleNum.valueOf(0), DoubleNum.valueOf(10), DoubleNum.valueOf(8),
                 DoubleNum.valueOf(Double.POSITIVE_INFINITY));
@@ -143,8 +140,7 @@ class Wave5MomentumDivergenceRuleTest {
         final Wave5MomentumDivergenceRule rule = new Wave5MomentumDivergenceRule(
                 series -> series == divergingSeries ? diverging : aligned);
 
-        // One runner instance studies several series: each evaluated series
-        // must observe its own bound momentum, never another series' values.
+        // 一个运行实例会研究多个序列：每个被评估的系列都必须遵循其自身的限制动量，而不能使用其他系列的值。
         final RuleEvidence divergingEvidence = rule
                 .evaluate(candidate(WaveDirection.BULLISH, 100, 110, 105, 120, 125, 130), divergingSeries);
         final RuleEvidence alignedEvidence = rule
@@ -189,8 +185,7 @@ class Wave5MomentumDivergenceRuleTest {
 
     @Test
     void boundedCacheEvictsOldSeriesButKeepsResultsCorrect() {
-        // More distinct series than MAX_CACHED_SERIES flow through one rule
-        // instance: eviction must not corrupt or cross-wire any binding.
+        // 比 MAX_CACHED_SERIES 更明确的序列通过同一个规则实例：淘汰机制不得破坏或交叉任何绑定。
         final List<Indicator<Num>> momenta = new ArrayList<>();
         final List<BarSeries> series = new ArrayList<>();
         for (int index = 0; index < 12; index++) {
@@ -233,9 +228,7 @@ class Wave5MomentumDivergenceRuleTest {
 
     @Test
     void keepsDivergenceArithmeticInNumDomainBeyondDoubleRange() {
-        // Wave-3 momentum 1e400 overflows double: magnitude difference and
-        // ratio must be computed in the Num domain, otherwise both become
-        // infinity, their ratio NaN, and scored evidence construction aborts.
+        // Wave-3 的动量 1e400 溢出为双精度类型：在 Num 域中必须计算幅度差异和比率，否则两者都会变为无穷大，其比率 NaN，并且证据构建操作终止。
         final Indicator<Num> momentum = momentum(DecimalNum.valueOf("0"), DecimalNum.valueOf("0"),
                 DecimalNum.valueOf("0"), DecimalNum.valueOf("1e400"), DecimalNum.valueOf("8e399"),
                 DecimalNum.valueOf("0"));
@@ -256,7 +249,7 @@ class Wave5MomentumDivergenceRuleTest {
         assertThrows(IllegalArgumentException.class,
                 () -> rule.evaluate(candidate(WaveDirection.BULLISH, 100, 110, 105, 120, 125, 130), other));
 
-        // The bound series itself still evaluates normally.
+        // 受约束的序列本身仍然正常运作。
         assertThat(
                 rule.evaluate(candidate(WaveDirection.BULLISH, 100, 110, 105, 120, 125, 130), momentum.getBarSeries())
                         .state())
@@ -265,10 +258,8 @@ class Wave5MomentumDivergenceRuleTest {
 
     @Test
     void acceptsIndicatorBackedByReadOnlyViewOfEvaluatedSeries() {
-        // AbstractIndicator.getBarSeries() exposes a memoized read-only view
-        // of the underlying series, so a standard RSIIndicator built on the
-        // evaluated series must be accepted even though its exposed series is
-        // not reference-identical to the evaluated series.
+        // AbstractIndicator.getBarSeries()提供了一个对底层序列的只读视图，因此即使其显示的序列与评估后的序列不完全相同，基于该序列构建的标准
+        // RSI 指标仍然可以被接受。
         final BarSeries series = new MockBarSeriesBuilder().withData(1, 2, 3, 4, 5, 6).build();
         final Indicator<Num> momentum = new RSIIndicator(new ClosePriceIndicator(series), 3);
         assertThat(momentum.getBarSeries()).isNotSameAs(series);
@@ -279,7 +270,7 @@ class Wave5MomentumDivergenceRuleTest {
 
         assertThat(evidence.state()).isNotEqualTo(EvidenceState.NOT_APPLICABLE);
 
-        // An indicator bound to a genuinely different series stays rejected.
+        // 与真正不同的序列绑定的指标会被拒绝。
         final Wave5MomentumDivergenceRule foreignRule = new Wave5MomentumDivergenceRule(momentum(0, 0, 0, 10, 8, 0));
         assertThrows(IllegalArgumentException.class,
                 () -> foreignRule.evaluate(candidate(WaveDirection.BULLISH, 100, 110, 105, 120, 125, 130), series));
@@ -287,9 +278,8 @@ class Wave5MomentumDivergenceRuleTest {
 
     @Test
     void inapplicableGrammarSkipsForeignSeriesBinding() {
-        // CORRECTIVE_3 is never scored by this rule, so evaluation must return
-        // NOT_APPLICABLE without consulting (or failing on) a momentum
-        // indicator bound to a different series.
+        // 根据此规则，CORRECTIVE_3 永远不会被评分，因此评估必须在不参考（或无法获取）与另一个系列相关的动量指标的情况下返回
+        // NOT_APPLICABLE。
         final Indicator<Num> momentum = momentum(0, 0, 0, 10, 8, 0);
         final Wave5MomentumDivergenceRule rule = new Wave5MomentumDivergenceRule(momentum);
         final BarSeries other = new MockBarSeriesBuilder().withData(1, 2, 3, 4, 5, 6).build();
@@ -300,12 +290,9 @@ class Wave5MomentumDivergenceRuleTest {
 
     @Test
     void returnsUnavailableWhenUnstableFloorOverflowsInt() {
-        // beginIndex + unstableBars wraps negative in int arithmetic when the
-        // retained window sits near Integer.MAX_VALUE; the wrapped floor must
-        // not expose pre-warmup momentum as stable wave-5 evidence. The
-        // candidate pivots sit inside the retained window (at or above
-        // beginIndex) but below the true unstable floor, so only the
-        // overflowing floor computation keeps them unavailable.
+        // 在整数运算中，beginIndex + unstableBars 会超过负数范围。
+        // 保留的窗口位于整数 MAX_VALUE 附近；包裹的底部不得出现预热后的动量，因为这会成为稳定的波 5 证据。候选点位于保留窗口内（在
+        // beginIndex 或更高位置），但低于真正的不稳定底部，因此只有溢出的底部计算结果会使其无法被使用。
         final BarSeries huge = new HighIndexSeries(Integer.MAX_VALUE - 10, Integer.MAX_VALUE - 1);
         final Indicator<Num> momentum = new Indicator<>() {
             @Override
@@ -335,7 +322,7 @@ class Wave5MomentumDivergenceRuleTest {
         assertThat(evidence.state()).isEqualTo(EvidenceState.UNAVAILABLE);
     }
 
-    /** Series whose retained window sits near {@link Integer#MAX_VALUE}. */
+    /** 保留窗口接近 {@link Integer#MAX_VALUE} 的序列。 */
     private static final class HighIndexSeries extends BaseBarSeries {
 
         private final int begin;

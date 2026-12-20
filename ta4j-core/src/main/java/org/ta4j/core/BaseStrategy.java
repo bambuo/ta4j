@@ -9,63 +9,61 @@ import org.ta4j.core.Trade.TradeType;
 import org.ta4j.core.rules.RuleCopies;
 
 /**
- * Base implementation of a {@link Strategy}.
+ * {@link Strategy} 的基础实现。
  */
 public class BaseStrategy implements Strategy {
 
-    /** The logger. */
+    /** 日志记录器。 */
     protected final Logger log = LoggerFactory.getLogger(getClass());
 
-    /** The class name. */
+    /** 类名。 */
     private final String className = getClass().getSimpleName();
 
-    /** The name of the strategy. */
+    /** 策略名称。 */
     private final String name;
 
-    /** The entry rule. */
+    /** 开仓规则。 */
     private final Rule entryRule;
 
-    /** The exit rule. */
+    /** 平仓规则。 */
     private final Rule exitRule;
 
-    /** The entry trade type for this strategy. */
+    /** 此策略的开仓交易类型。 */
     private final TradeType startingType;
 
     /**
-     * The number of first bars in a bar series that this strategy ignores. During
-     * the unstable bars of the strategy, any trade placement will be canceled i.e.
-     * no entry/exit signal will be triggered before {@code index == unstableBars}.
+     * 策略从 K 线序列起点开始忽略的 K 线数量。策略在不稳定期内会取消下单， 即在 {@code index == unstableBars}
+     * 之前不会触发开仓或平仓信号。
      */
     private int unstableBars;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param entryRule the entry rule
-     * @param exitRule  the exit rule
+     * @param entryRule 开仓规则
+     * @param exitRule  平仓规则
      */
     public BaseStrategy(Rule entryRule, Rule exitRule) {
         this(validateConfig(null, entryRule, exitRule, 0, TradeType.BUY));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param entryRule    the entry rule
-     * @param exitRule     the exit rule
-     * @param unstableBars strategy will ignore possible signals at
-     *                     {@code index < unstableBars}
+     * @param entryRule    开仓规则
+     * @param exitRule     平仓规则
+     * @param unstableBars 策略忽略 {@code index < unstableBars} 时可能出现的信号
      */
     public BaseStrategy(Rule entryRule, Rule exitRule, int unstableBars) {
         this(validateConfig(null, entryRule, exitRule, unstableBars, TradeType.BUY));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param entryRule    the entry rule
-     * @param exitRule     the exit rule
-     * @param startingType the entry trade type
+     * @param entryRule    开仓规则
+     * @param exitRule     平仓规则
+     * @param startingType 开仓交易类型
      * @since 0.22.2
      */
     public BaseStrategy(Rule entryRule, Rule exitRule, TradeType startingType) {
@@ -73,13 +71,12 @@ public class BaseStrategy implements Strategy {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param entryRule    the entry rule
-     * @param exitRule     the exit rule
-     * @param unstableBars strategy will ignore possible signals at
-     *                     {@code index < unstableBars}
-     * @param startingType the entry trade type
+     * @param entryRule    开仓规则
+     * @param exitRule     平仓规则
+     * @param unstableBars 策略忽略 {@code index < unstableBars} 时可能出现的信号
+     * @param startingType 开仓交易类型
      * @since 0.22.2
      */
     public BaseStrategy(Rule entryRule, Rule exitRule, int unstableBars, TradeType startingType) {
@@ -87,23 +84,23 @@ public class BaseStrategy implements Strategy {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param name      the name of the strategy
-     * @param entryRule the entry rule
-     * @param exitRule  the exit rule
+     * @param name      策略名称
+     * @param entryRule 开仓规则
+     * @param exitRule  平仓规则
      */
     public BaseStrategy(String name, Rule entryRule, Rule exitRule) {
         this(validateConfig(name, entryRule, exitRule, 0, TradeType.BUY));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param name         the name of the strategy
-     * @param entryRule    the entry rule
-     * @param exitRule     the exit rule
-     * @param startingType the entry trade type
+     * @param name         策略名称
+     * @param entryRule    开仓规则
+     * @param exitRule     平仓规则
+     * @param startingType 开仓交易类型
      * @since 0.22.2
      */
     public BaseStrategy(String name, Rule entryRule, Rule exitRule, TradeType startingType) {
@@ -111,29 +108,27 @@ public class BaseStrategy implements Strategy {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param name         the name of the strategy
-     * @param entryRule    the entry rule
-     * @param exitRule     the exit rule
-     * @param unstableBars strategy will ignore possible signals at
-     *                     {@code index < unstableBars}
-     * @throws IllegalArgumentException if entryRule or exitRule is null
+     * @param name         策略名称
+     * @param entryRule    开仓规则
+     * @param exitRule     平仓规则
+     * @param unstableBars 策略忽略 {@code index < unstableBars} 时可能出现的信号
+     * @throws IllegalArgumentException 当 entryRule 或 exitRule 为 null 时抛出
      */
     public BaseStrategy(String name, Rule entryRule, Rule exitRule, int unstableBars) {
         this(validateConfig(name, entryRule, exitRule, unstableBars, TradeType.BUY));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param name         the name of the strategy
-     * @param entryRule    the entry rule
-     * @param exitRule     the exit rule
-     * @param unstableBars strategy will ignore possible signals at
-     *                     {@code index < unstableBars}
-     * @param startingType the entry trade type
-     * @throws IllegalArgumentException if entryRule or exitRule is null
+     * @param name         策略名称
+     * @param entryRule    开仓规则
+     * @param exitRule     平仓规则
+     * @param unstableBars 策略忽略 {@code index < unstableBars} 时可能出现的信号
+     * @param startingType 开仓交易类型
+     * @throws IllegalArgumentException 当 entryRule 或 exitRule 为 null 时抛出
      * @since 0.22.2
      */
     public BaseStrategy(String name, Rule entryRule, Rule exitRule, int unstableBars, TradeType startingType) {
@@ -271,20 +266,19 @@ public class BaseStrategy implements Strategy {
     }
 
     /**
-     * Returns the display name to use in trace logs. Uses the configured name if
-     * set, otherwise falls back to the class name.
+     * 返回在跟踪日志中使用的显示名称。如果已配置名称，则使用该名称；否则将回退到类名。
      *
-     * @return display name for tracing
+     * @return 用于追踪的显示名称
      */
     protected String getTraceDisplayName() {
         return name != null ? name : className;
     }
 
     /**
-     * Traces the {@code shouldEnter()} method calls.
+     * 追踪 {@code shouldEnter()} 方法的调用。
      *
-     * @param index the bar index
-     * @param enter true if the strategy should enter, false otherwise
+     * @param index K 线索引
+     * @param enter 如果策略应进入，则设置为“true”，否则设置为“false”。
      */
     protected void traceShouldEnter(int index, boolean enter) {
         traceShouldEnter(index, enter, log.isTraceEnabled(), Rule.TraceMode.VERBOSE, enter ? null : "entryRule");
@@ -299,10 +293,10 @@ public class BaseStrategy implements Strategy {
     }
 
     /**
-     * Traces the {@code shouldExit()} method calls.
+     * 追踪 {@code shouldExit()} 方法的调用。
      *
-     * @param index the bar index
-     * @param exit  true if the strategy should exit, false otherwise
+     * @param index K 线索引
+     * @param exit  如果策略应平仓，则设置为 true，否则设置为 false
      */
     protected void traceShouldExit(int index, boolean exit) {
         traceShouldExit(index, exit, log.isTraceEnabled(), Rule.TraceMode.VERBOSE, exit ? null : "exitRule");

@@ -64,7 +64,7 @@ public class HighestValueIndicatorTest extends AbstractIndicatorTest<Indicator<N
     @Test
     public void outOfOrderEvaluation() {
         HighestValueIndicator highestValue = new HighestValueIndicator(new ClosePriceIndicator(data), 5);
-        // Evaluating out-of-order directly at index 10
+        // 在指数 10 处直接评估出局。
         assertNumEquals("6.0", highestValue.getValue(10));
         assertNumEquals("5.0", highestValue.getValue(6));
     }
@@ -76,14 +76,14 @@ public class HighestValueIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
         assertNumEquals("5.0", highestValue.getValue(0));
         assertNumEquals("12.0", highestValue.getValue(1));
-        // index 2: [5, 12, 8] -> max = 12
+        // 索引 2：[5, 12, 8] -> 最大值 = 12
         assertNumEquals("12.0", highestValue.getValue(2));
-        // index 3: [12, 8, 6] -> max = 12 (dropped element index 0 was 5 < prevMax 12)
+        // 索引 3: [12, 8, 6] -> 最大值 = 12（已丢弃的元素索引 0 对应的值为 5，小于 prevMax 12）
         assertNumEquals("12.0", highestValue.getValue(3));
-        // index 4: [8, 6, 4] -> max = 8 (dropped element index 1 was 12 == prevMax 12,
-        // recalculates)
+        // 索引 4：[8, 6, 4] -> 最大值 = 8（已删除元素的索引 1 对应 12 == prevMax 12，
+        // 重新计算)
         assertNumEquals("8.0", highestValue.getValue(4));
-        // index 5: [6, 4, 20] -> max = 20 (current 20 > prevMax 8)
+        // 索引 5: [6, 4, 20] -> 最大值 = 20 (当前值 20 大于 prevMax 8)
         assertNumEquals("20.0", highestValue.getValue(5));
     }
 
@@ -159,11 +159,11 @@ public class HighestValueIndicatorTest extends AbstractIndicatorTest<Indicator<N
 
         HighestValueIndicator highestValue = new HighestValueIndicator(new ClosePriceIndicator(series), 2);
 
-        // index is the biggest of (index, index-1)
+        // 索引是（index, index-1）中最大的一个
         for (int i = series.getBeginIndex(); i <= series.getEndIndex(); i++) {
-            if (i % 2 != 0) // current is NaN take the previous as highest
+            if (i % 2 != 0) // current 为 NaN，取前一次的数值作为最高值
                 assertEquals(series.getBar(i - 1).getClosePrice().toString(), highestValue.getValue(i).toString());
-            else // current is not NaN but previous, take the current
+            else // 当前值不是 NaN，而是前一个值，取当前值
                 assertEquals(series.getBar(i).getClosePrice().toString(), highestValue.getValue(i).toString());
         }
     }

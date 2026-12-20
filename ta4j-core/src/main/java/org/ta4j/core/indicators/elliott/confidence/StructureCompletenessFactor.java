@@ -12,12 +12,10 @@ import org.ta4j.core.indicators.elliott.ElliottPhase;
 import org.ta4j.core.num.Num;
 
 /**
- * Scores wave structure completeness.
+ * 评分波结构完整性
  *
  * <p>
- * This factor measures how many expected waves are confirmed for the current
- * phase. Use it when you want incomplete or early-stage patterns to score lower
- * than fully formed structures.
+ * 该因素用于衡量在当前阶段有多少预期波动被确认。当您希望将未完全形成的或早期阶段的形态评分低于完全形成的结构时，可以使用该因素。
  *
  * @since 0.22.2
  */
@@ -26,7 +24,7 @@ public final class StructureCompletenessFactor implements ConfidenceFactor {
     private final ElliottConfidenceScorer scorer;
 
     /**
-     * @param scorer confidence scorer
+     * @param scorer 置信度评分器
      * @since 0.22.2
      */
     public StructureCompletenessFactor(final ElliottConfidenceScorer scorer) {

@@ -8,12 +8,10 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Builds the preregistered one-rule-at-a-time ablation modes.
+ * 构建一次只能注册一个规则的消融模式。
  *
  * <p>
- * Each single-rule mode owns a one-element rule list. The driver never mutates
- * or shares a caller-owned mutable list, which makes rule isolation explicit in
- * the resulting report.
+ * 每个单一规则模式都拥有一个元素规则列表。驱动程序不会变异或共享由调用者拥有的可变列表，这使得规则在最终报告中能够明确分离。
  * </p>
  */
 final class RuleAblation {
@@ -32,11 +30,10 @@ final class RuleAblation {
     }
 
     /**
-     * Returns the frozen classical ladder in protocol order, independent of
-     * additional caller-supplied relationship rules.
+     * 以协议顺序返回冻结的古典阶梯，不依赖于调用者提供的其他关系规则。
      *
-     * @param suppliedRules rules bound by the frozen runner
-     * @return topology-only, one-rule, and classical-all modes
+     * @param suppliedRules 受冻结运行器约束的规则
+     * @return 仅拓扑模式、单一规则模式以及经典模式
      */
     static List<Mode> frozenModes(final List<RelationshipRule> suppliedRules) {
         final List<RelationshipRule> supplied = List.copyOf(Objects.requireNonNull(suppliedRules, "suppliedRules"));
@@ -73,7 +70,7 @@ final class RuleAblation {
         return List.copyOf(modes);
     }
 
-    /** One immutable ablation mode and its active rules. */
+    /** 一种不可变消融模式及其相关规则。 */
     record Mode(String name, List<RelationshipRule> rules) {
         Mode {
             if (name == null || name.isBlank()) {

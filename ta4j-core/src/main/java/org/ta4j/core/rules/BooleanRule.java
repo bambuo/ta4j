@@ -6,29 +6,28 @@ package org.ta4j.core.rules;
 import org.ta4j.core.TradingRecord;
 
 /**
- * Satisfied when the rule has been initialized with {@code true}.
+ * 当规则以 {@code true} 初始化时，该条件成立。
  */
 public class BooleanRule extends AbstractRule {
 
-    /** An always-true rule. */
+    /** 一个始终成立的规则。 */
     public static final BooleanRule TRUE = new BooleanRule(true);
 
-    /** An always-false rule. */
+    /** 一条始终为假的规则。 */
     public static final BooleanRule FALSE = new BooleanRule(false);
 
     private final boolean satisfied;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param satisfied true for the rule to be always satisfied, false to be never
-     *                  satisfied
+     * @param satisfied 当规则始终得到满足时为“true”，从不得到满足时为“false”。
      */
     public BooleanRule(boolean satisfied) {
         this.satisfied = satisfied;
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         traceIsSatisfied(index, satisfied);

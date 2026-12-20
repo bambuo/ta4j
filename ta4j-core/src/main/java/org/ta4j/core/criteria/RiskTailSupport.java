@@ -12,12 +12,10 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Shared tail-selection support for {@link ValueAtRiskCriterion} and
- * {@link ExpectedShortfallCriterion}.
+ * 为 {@link ValueAtRiskCriterion} 和 {@link ExpectedShortfallCriterion}
+ * 提供共享的尾部选择支持。
  * <p>
- * Both risk criteria operate on the same view of a return series: the raw
- * returns excluding the initial placeholder value at index 0, sorted ascending,
- * with the tail size derived from the confidence level.
+ * 两种风险分析指标都基于相同的收益序列视图：原始收益，不包括索引 0 中的初始占位值，按升序排列，尾部大小由置信度水平决定。
  */
 final class RiskTailSupport {
 
@@ -25,15 +23,11 @@ final class RiskTailSupport {
     }
 
     /**
-     * Returns the raw return rates of the given series, sorted ascending, or
-     * {@code null} when any return in the distribution is undefined. The leading
-     * no-prior-close placeholder is excluded based on the materialized return
-     * count; any other undefined return (for example a seeded first slot whose
-     * entry price is zero) makes the tail undefined instead of being sorted into an
-     * arbitrary position or silently dropped.
+     * 返回给定序列的原始收益率，按升序排序，如果分布中的任何收益率未定义，则输出 {@code null}。
+     * 根据已实现的收益率计数，排除了之前未关闭的领先持仓；任何其他未定义的收益率（例如，种子第一个时段的入口价格为零）会导致尾部无法定义，而不是被排序到任意持仓或被静默丢弃。
      *
-     * @param returns the return series
-     * @return the sorted raw return rates, or {@code null} if one is undefined
+     * @param returns 返回序列
+     * @return 排序后的原始收益率，或者如果未定义则使用 {@code null}
      */
     static List<Num> sortedRates(Returns returns) {
         List<Num> rawValues = returns.getRawValues();
@@ -49,12 +43,11 @@ final class RiskTailSupport {
     }
 
     /**
-     * Returns the number of returns in the distribution tail for the given
-     * confidence level (F(x_var) &gt;= alpha, where alpha = 1 - confidence).
+     * 返回给定置信度下分布尾部的回弹次数（F(x_var) &gt;= alpha，其中 alpha = 1 - 置信度）。
      *
-     * @param size       the size of the return series
-     * @param confidence the confidence level
-     * @return the number of tail returns
+     * @param size       收益系列的大小
+     * @param confidence 置信度水平
+     * @return 尾部收益率次数
      */
     static int nInTail(int size, double confidence) {
         int nInBody = (int) (size * confidence);
@@ -62,17 +55,17 @@ final class RiskTailSupport {
     }
 
     /**
-     * Returns the neutral value (no return) in the target representation format.
+     * 以目标表示格式返回中性值（无返回值）。
      *
-     * @param numFactory           the number factory
-     * @param returnRepresentation the return representation
-     * @return the neutral value in the target representation
+     * @param numFactory           数值工厂
+     * @param returnRepresentation 收益率表示方式
+     * @return 目标表示中的中立值
      */
     static Num neutralValue(NumFactory numFactory, ReturnRepresentation returnRepresentation) {
         if (returnRepresentation == ReturnRepresentation.MULTIPLICATIVE) {
             return numFactory.one();
         }
-        // DECIMAL, PERCENTAGE, and LOG all use 0.0 as neutral
+        // 十进制、百分比和 LOG 都使用 0.0 作为中性值。
         return numFactory.zero();
     }
 }

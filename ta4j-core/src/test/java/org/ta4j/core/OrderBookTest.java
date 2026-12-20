@@ -53,7 +53,7 @@ class OrderBookTest {
         assertNumEquals(100, external.getMidPrice());
         assertNumEquals(factory.one().dividedBy(factory.three()), external.getImbalance(1));
         BaseOrderBook frozen = BaseOrderBook.copyOf(external);
-        // Deliberately mutate a boundary fixture after materialization.
+        // 在资产实现后，故意改变边界定价的属性。
         bids.clear();
         asks.clear();
         assertNumEquals(2, frozen.getSpread());

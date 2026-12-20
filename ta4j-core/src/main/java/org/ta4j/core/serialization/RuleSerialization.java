@@ -18,32 +18,26 @@ import java.lang.reflect.*;
 import java.util.*;
 
 /**
- * Serializes and deserializes {@link Rule} instances into structured
- * {@link ComponentDescriptor} payloads.
+ * 将 {@link Rule} 实例序列化为和反序列化为结构化的 {@link ComponentDescriptor} 载荷。
  *
  * <p>
- * The implementation performs a best-effort reflection based introspection to
- * capture the constructor arguments that were used to build a rule. Only rule
- * classes that keep references to their constructor arguments (directly or via
- * nested helper classes) can be reconstructed. Rules that eagerly transform
- * their inputs into derived indicators without keeping the original constructor
- * arguments may not be fully supported.
+ * 该实现执行了基于内省的最佳效果反射，以捕获用于构建规则的结构参数。
+ * 只有那些能够保留对构造方法参数引用的规则类（无论是直接引用还是通过嵌套的帮助类）才能被重构。
+ * 那些将输入数据快速转换为衍生指标的规则，而不保留原始构造方法的参数，可能无法得到完全的支持。
  *
  * <p>
- * <b>Trust boundary.</b> Descriptors are untrusted by default:
- * {@link #fromDescriptor(BarSeries, ComponentDescriptor)} only constructs rules
- * that ta4j ships (types under {@code org.ta4j.core}), rejects other fully
- * qualified class names before they are loaded, and only infers public
- * constructors. Use
- * {@link #fromTrustedDescriptor(BarSeries, ComponentDescriptor)} for custom
- * rules described by data your own code controls.
+ * <b>Trust boundary.</b> 描述符默认不受信任：
+ * {@link #fromDescriptor(BarSeries, ComponentDescriptor)} 仅构建由 ta4j
+ * 传输的规则（{@code org.ta4j.core}
+ * 以下的类型），在类名称加载之前会拒绝其他完全限定的类名称，并且仅会推断公共构造方法。对于由你自己代码控制的自定义规则，应使用
+ * {@link #fromTrustedDescriptor(BarSeries, ComponentDescriptor)}。
  *
  * @since 0.19
  */
 public final class RuleSerialization {
 
     private static final String RULE_PACKAGE = "org.ta4j.core.rules";
-    /** Packages whose types are written and reported by simple name. */
+    /** 以简单名称记录并报告的类型为包。 */
     private static final Set<String> SIMPLE_NAME_PACKAGES = Set.of("org.ta4j.core", RULE_PACKAGE,
             "org.ta4j.core.indicators", "org.ta4j.core.num", "java.lang");
     private static final String RULE_ARRAY_PREFIX = "__ruleArray_";
@@ -52,17 +46,14 @@ public final class RuleSerialization {
     }
 
     /**
-     * Checks if a rule supports serialization/deserialization.
+     * 检查某个规则是否支持序列化和反序列化。
      * <p>
-     * This method attempts to locate a supported constructor signature for the
-     * rule. If a constructor can be matched, serialization is supported. Otherwise,
-     * the rule cannot be serialized and attempting to serialize it will throw a
-     * {@link RuleSerializationException}.
+     * 该方法试图找到规则的支持构造方法签名。如果可以匹配到构造方法，则支持序列化。否则，规则无法被序列化，尝试序列化将会抛出
+     * {@link RuleSerializationException} 错误。
      *
-     * @param rule the rule to check
-     * @return {@code true} if the rule supports serialization, {@code false}
-     *         otherwise
-     * @throws NullPointerException if rule is null
+     * @param rule 检查规则
+     * @return {@code true}：如果规则支持序列化；{@code false}：否则
+     * @throws NullPointerException 如果规则为空
      */
     public static boolean isSerializationSupported(Rule rule) {
         Objects.requireNonNull(rule, "rule");
@@ -70,11 +61,10 @@ public final class RuleSerialization {
     }
 
     /**
-     * Simplifies class names for common types to reduce JSON size. Rules,
-     * Indicators, and common java.lang types use simple names.
+     * 简化常见类型的类名称，以减少 JSON 文件的大小。规则、指标以及常见的 java.lang 类型都使用简单的名称。
      *
-     * @param clazz the class to simplify
-     * @return simplified class name or fully qualified name if not a common type
+     * @param clazz 简化类。
+     * @return 如果不是常见的类型，则使用简化的类名或完全限定的名称。
      */
     private static String simplifyClassName(Class<?> clazz) {
         if (clazz.isPrimitive() || clazz.isArray() && clazz.getComponentType().isPrimitive()) {
@@ -84,15 +74,14 @@ public final class RuleSerialization {
     }
 
     /**
-     * Converts a {@link Rule} into a {@link ComponentDescriptor} hierarchy.
+     * 将 {@link Rule} 转换为 {@link ComponentDescriptor} 的层次结构
      *
-     * @param rule rule instance
-     * @return descriptor describing the rule
-     * @throws RuleSerializationException if the rule does not support
-     *                                    serialization. Use
-     *                                    {@link #isSerializationSupported(Rule)} to
-     *                                    check support before calling this method.
-     * @throws NullPointerException       if rule is null
+     * @param rule 规则实例
+     * @return 描述规则的描述符
+     * @throws RuleSerializationException 如果规则不支持序列化。在调用此方法之前，请使用
+     *                                    {@link #isSerializationSupported(Rule)}
+     *                                    检查支持情况。
+     * @throws NullPointerException       如果规则为空
      */
     public static ComponentDescriptor describe(Rule rule) {
         Objects.requireNonNull(rule, "rule");
@@ -100,13 +89,11 @@ public final class RuleSerialization {
     }
 
     /**
-     * Renders a rule as a compact named shorthand expression when the default
-     * registry recognizes its descriptor.
+     * 当默认注册表识别到该描述符时，将规则以简洁的命名简写形式呈现。
      *
-     * @param rule rule instance
-     * @return compact expression
-     * @throws IllegalArgumentException if no shorthand binding can represent the
-     *                                  rule
+     * @param rule 规则实例
+     * @return 简洁表达
+     * @throws IllegalArgumentException 如果没有简写绑定能够表示该规则
      * @since 0.23.1
      */
     public static String toExpression(Rule rule) {
@@ -114,14 +101,12 @@ public final class RuleSerialization {
     }
 
     /**
-     * Renders a rule as a compact named shorthand expression when the supplied
-     * registry recognizes its descriptor.
+     * 当提供的注册表识别其描述符时，将规则以简洁的命名简写形式呈现。
      *
-     * @param rule     rule instance
-     * @param registry named asset registry
-     * @return compact expression
-     * @throws IllegalArgumentException if no shorthand binding can represent the
-     *                                  rule
+     * @param rule     规则实例
+     * @param registry 命名资产注册表
+     * @return 简洁表达
+     * @throws IllegalArgumentException 如果没有简写绑定能够表示该规则
      * @since 0.23.1
      */
     public static String toExpression(Rule rule, NamedAssetRegistry registry) {
@@ -133,12 +118,11 @@ public final class RuleSerialization {
     }
 
     /**
-     * Rebuilds a rule from a compact named shorthand expression using the default
-     * registry.
+     * 使用默认注册表，从名为简写的表达式重建一条规则。
      *
-     * @param series     bar series to use for indicator construction
-     * @param expression shorthand expression
-     * @return reconstructed rule
+     * @param series     用于指标构建的 K 线序列
+     * @param expression 简写表达式
+     * @return 重构规则
      * @since 0.23.1
      */
     public static Rule fromExpression(BarSeries series, String expression) {
@@ -146,13 +130,12 @@ public final class RuleSerialization {
     }
 
     /**
-     * Rebuilds a rule from a compact named shorthand expression using the supplied
-     * registry.
+     * 使用提供的注册表，从简洁的简写表达式构建规则。
      *
-     * @param series     bar series to use for indicator construction
-     * @param expression shorthand expression
-     * @param registry   named asset registry
-     * @return reconstructed rule
+     * @param series     用于指标构建的 K 线序列
+     * @param expression 简写表达式
+     * @param registry   命名资产注册表
+     * @return 重构规则
      * @since 0.23.1
      */
     public static Rule fromExpression(BarSeries series, String expression, NamedAssetRegistry registry) {
@@ -191,8 +174,7 @@ public final class RuleSerialization {
             argument.serialize(context);
         }
 
-        // Serialize components and parameters; deserialization infers constructor
-        // signature from these
+        // 序列化组件和参数；反序列化时从这些参数中推断出构造方法的签名
         if (!parameters.isEmpty()) {
             builder.withParameters(parameters);
         }
@@ -232,41 +214,30 @@ public final class RuleSerialization {
     }
 
     /**
-     * Rebuilds a rule from a descriptor tree.
+     * 从描述符树中重建规则。
      *
-     * @param series     series to use for {@link Num} reconstruction and indicator
-     *                   factories
-     * @param descriptor descriptor describing the rule
-     * @return reconstructed rule
-     * @throws RuleSerializationException      if the rule type does not support
-     *                                         deserialization (e.g., no matching
-     *                                         constructor can be found)
-     * @throws IllegalStateException           if construction fails, including an
-     *                                         unavailable dependency of the
-     *                                         resolved type or of a nested rule
-     * @throws IndicatorSerializationException if a nested indicator cannot be
-     *                                         reconstructed because one of its
-     *                                         dependencies is unavailable
-     * @throws NullPointerException            if series or descriptor is null
+     * @param series     用于 {@link Num} 重建和指标生成器的系列数据
+     * @param descriptor 描述规则的描述符
+     * @return 重构规则
+     * @throws RuleSerializationException      如果规则类型不支持反序列化（例如，找不到匹配的构造方法）
+     * @throws IllegalStateException           如果构建失败，包括解析类型中不可用的依赖项或嵌套规则
+     * @throws IndicatorSerializationException 如果嵌套指标无法重建，因为其某个依赖项不可用
+     * @throws NullPointerException            如果系列或描述符为空
      */
     public static Rule fromDescriptor(BarSeries series, ComponentDescriptor descriptor) {
         return fromDescriptor(series, descriptor, null);
     }
 
     /**
-     * Rebuilds any rule, including custom rules outside ta4j, from a descriptor
-     * tree that the caller trusts.
+     * 从描述树中重建任何规则，包括 ta4j 之外的自定义规则，该描述树由调用者信任。
      * <p>
-     * Named classes are initialized and their constructors, including non-public
-     * ones, are invoked for this rule and every nested rule and strategy component.
-     * Only pass descriptors that your own code produced or otherwise controls; use
-     * {@link #fromDescriptor(BarSeries, ComponentDescriptor)} for external input.
+     * 命名类被初始化，包括非公共构造方法的构造方法被调用，用于此规则以及每一个嵌套规则和策略组件。 仅传递您的代码生成或能够控制的描述符；使用
+     * {@link #fromDescriptor(BarSeries, ComponentDescriptor)} 表示外部输入。
      *
-     * @param series     series to use for {@link Num} reconstruction and indicator
-     *                   factories
-     * @param descriptor trusted descriptor describing the rule
-     * @return reconstructed rule
-     * @throws NullPointerException if series or descriptor is null
+     * @param series     用于 {@link Num} 重建和指标生成器的系列数据
+     * @param descriptor 描述规则的可信描述符
+     * @return 重构规则
+     * @throws NullPointerException 如果系列或描述符为空
      * @since 0.30.2
      */
     public static Rule fromTrustedDescriptor(BarSeries series, ComponentDescriptor descriptor) {
@@ -274,24 +245,16 @@ public final class RuleSerialization {
     }
 
     /**
-     * Rebuilds a rule from a descriptor tree, optionally with a parent context for
-     * resolving Strategy-level components.
+     * 从描述符树中重建规则，可选地提供父上下文以解析策略级别的组件。
      *
-     * @param series        series to use for {@link Num} reconstruction and
-     *                      indicator factories
-     * @param descriptor    descriptor describing the rule
-     * @param parentContext optional parent context for resolving shared components
-     * @return reconstructed rule
-     * @throws RuleSerializationException      if the rule type does not support
-     *                                         deserialization (e.g., no matching
-     *                                         constructor can be found)
-     * @throws IllegalStateException           if construction fails, including an
-     *                                         unavailable dependency of the
-     *                                         resolved type or of a nested rule
-     * @throws IndicatorSerializationException if a nested indicator cannot be
-     *                                         reconstructed because one of its
-     *                                         dependencies is unavailable
-     * @throws NullPointerException            if series or descriptor is null
+     * @param series        用于 {@link Num} 重建和指标生成器的系列数据
+     * @param descriptor    描述规则的描述符
+     * @param parentContext 用于解析共享组件的可选父上下文
+     * @return 重构规则
+     * @throws RuleSerializationException      如果规则类型不支持反序列化（例如，找不到匹配的构造方法）
+     * @throws IllegalStateException           如果构建失败，包括解析类型中不可用的依赖项或嵌套规则
+     * @throws IndicatorSerializationException 如果嵌套指标无法重建，因为其某个依赖项不可用
+     * @throws NullPointerException            如果系列或描述符为空
      */
     public static Rule fromDescriptor(BarSeries series, ComponentDescriptor descriptor,
             ReconstructionContext parentContext) {
@@ -306,25 +269,23 @@ public final class RuleSerialization {
         Class<? extends Rule> ruleType = resolveRuleType(type);
 
         try {
-            // Infer constructor signature from children and parameters.
+            // 从子项和参数中推断出构造方法的签名。
             ReconstructionContext context = new ReconstructionContext(series, descriptor, parentContext);
             DeserializationMatch match = inferConstructor(ruleType, descriptor, context);
 
             try {
                 match.constructor.setAccessible(true);
             } catch (SecurityException ex) {
-                // SecurityManager may prevent changing accessibility.
-                // Continue without changing accessibility - if the constructor is already
-                // accessible, newInstance will succeed; otherwise it will throw
-                // IllegalAccessException which is caught below.
+                // SecurityManager 可能防止可访问性的更改。
+                // 在不改变可访问性的情况下继续——如果构造方法已经存在
+                // 如果 accessible 为 newInstance，则操作会成功；否则会抛出 IllegalAccessException，该异常会在下面被捕获。
             }
             Rule rule = match.constructor.newInstance(match.arguments);
 
-            // Restore custom name if present
-            // Custom names can be stored either as:
-            // 1. The label (for top-level rules)
-            // 2. The "__customName" parameter (for child rules, where label is used for
-            // matching)
+            // 如果存在，则恢复自定义名称。自定义名称可以存储为：
+            // 1. 标签（用于顶级规则）
+            // 2. "__customName"参数（用于子规则，其中 label 用于表示标签）
+            // 匹配)
             String customName = null;
             Map<String, Object> params = descriptor.getParameters();
             if (params.containsKey("__customName")) {
@@ -332,7 +293,7 @@ public final class RuleSerialization {
             } else {
                 String label = descriptor.getLabel();
                 if (label != null && !isSimpleIdentifier(label)) {
-                    // Label is not a simple identifier, so it's likely a custom name
+                    // 标签不是一个简单的标识符，因此可能是一个自定义名称。
                     customName = label;
                 }
             }
@@ -348,14 +309,12 @@ public final class RuleSerialization {
     }
 
     /**
-     * Resolves a descriptor rule type without initializing non-rule classes. A
-     * missing class and a class that does not implement {@link Rule} produce the
-     * same failure so descriptor input cannot probe the classpath.
+     * 解决了一个描述符规则类型，但没有初始化非规则类。缺少一个类，以及一个未实现 {@link Rule}
+     * 的类，都会导致同样的错误，因此描述符输入无法探测类路径。
      *
-     * @param type fully qualified name or simple name in
-     *             {@code org.ta4j.core.rules}
-     * @return resolved rule type
-     * @throws IllegalArgumentException if no matching {@link Rule} type exists
+     * @param type 在 {@code org.ta4j.core.rules} 中，完全合格的名称或简单名称
+     * @return 已解决的规则类型
+     * @throws IllegalArgumentException 如果不存在匹配的 {@link Rule} 类型
      */
     static Class<? extends Rule> resolveRuleType(String type) {
         Class<? extends Rule> ruleType = DescriptorTrust.resolve(type, Rule.class, RULE_PACKAGE);
@@ -369,17 +328,14 @@ public final class RuleSerialization {
     }
 
     /**
-     * Returns the {@link NamedRule} type registered under the descriptor's name.
-     * Registration is an explicit opt-in by application code, like a registered
-     * {@link NamedAssetRegistry} alias, so registered named rules are restored from
-     * untrusted descriptors even when they live outside ta4j or are not public.
+     * 返回在描述符名称下注册的 {@link NamedRule} 类型。 注册是通过应用程序代码进行的明确选择，类似于已注册的
+     * {@link NamedAssetRegistry} 别名，因此即使注册的规则位于 ta4j 之外或不是公开的，也能从不可信的描述符中恢复出来。
      *
-     * @param type descriptor type name, simple or fully qualified
-     * @return the registered type, or {@code null} if none matches exactly
+     * @param type 描述符类型名称，简单或完全限定
+     * @return 注册的类型，或者如果无匹配项，则使用 {@code null}
      */
     private static Class<? extends Rule> registeredNamedRule(String type) {
-        // Nested types describe with binary names but register under simple names,
-        // and a simple name may itself contain '$', so every '$' boundary is tried.
+        // 嵌套类型以二进制名称描述，但注册时使用简单名称。而简单名称本身可能包含'$'，因此会尝试每个'$'边界。
         String candidate = type.substring(type.lastIndexOf('.') + 1);
         while (true) {
             if (!candidate.isEmpty()) {
@@ -415,16 +371,14 @@ public final class RuleSerialization {
     }
 
     /**
-     * Infers the constructor signature from components and parameters. Matches
-     * components (indicators/rules) and parameters (numbers, strings, etc.) to
-     * constructor parameters.
+     * 从组件和参数中推断出构造方法的签名。将组件（指标/规则）和参数（数字、字符串等）与构造方法的参数进行匹配。
      */
     private static DeserializationMatch inferConstructor(Class<? extends Rule> ruleType, ComponentDescriptor descriptor,
             ReconstructionContext context) {
         List<ComponentDescriptor> components = descriptor.getComponents();
         Map<String, Object> parameters = descriptor.getParameters();
 
-        // Filter out internal metadata parameters (enum types, etc.)
+        // 过滤掉内部元数据参数（枚举类型等）
         Map<String, Object> filteredParams = new LinkedHashMap<>();
         Map<String, Object> metadataParams = new LinkedHashMap<>();
         for (Map.Entry<String, Object> entry : parameters.entrySet()) {
@@ -437,10 +391,10 @@ public final class RuleSerialization {
         Map<String, List<Integer>> ruleArrayComponents = extractRuleArrayComponents(components, metadataParams);
         int totalArgs = computeTotalArgumentCount(components.size(), filteredParams.size(), ruleArrayComponents);
 
-        // Try constructors in deterministic priority order:
-        // 1) highest parameter count
-        // 2) most specific parameter types (Num over Number, etc.)
-        // 3) stable signature ordering
+        // 按确定性优先级顺序尝试不同的构造方法：
+        // 1) 最高参数计数
+        // 2) 最具体的参数类型（如 Num 超过 Number 等）
+        // 3) 稳定的签名排序
         Constructor<?>[] constructors = ruleType.getDeclaredConstructors();
         List<Constructor<?>> orderedConstructors = new ArrayList<>(constructors.length);
         for (Constructor<?> constructor : constructors) {
@@ -466,13 +420,13 @@ public final class RuleSerialization {
             Class<?>[] paramTypes = constructor.getParameterTypes();
             java.lang.reflect.Parameter[] params = constructor.getParameters();
 
-            // Check if first parameter is BarSeries (common pattern)
+            // 检查第一个参数是否为 BarSeries（常见模式）
             int startIndex = 0;
             if (paramTypes.length > 0 && paramTypes[0].equals(BarSeries.class)) {
                 startIndex = 1;
             }
 
-            // Try to match remaining parameters
+            // 尝试匹配剩余的参数
             Map<String, List<Integer>> ruleArrayCopy = copyRuleArrayComponents(ruleArrayComponents);
             DeserializationMatch match = tryMatchConstructor(constructor, paramTypes, params, startIndex, components,
                     filteredParams, context, ruleArrayCopy, totalArgs);
@@ -551,9 +505,7 @@ public final class RuleSerialization {
     }
 
     /**
-     * Builds a descriptive error message when no compatible constructor is found.
-     * The message includes details about what was found (components and parameters)
-     * and what constructor signatures are available.
+     * 当找不到兼容的构造方法时，会生成描述性的错误消息。 消息中包含了关于所发现的内容（组件和参数）以及可用的构造方法签名的详细信息。
      */
     private static String buildConstructorNotFoundMessage(Class<? extends Rule> ruleType,
             List<ComponentDescriptor> components, Map<String, Object> filteredParams, Constructor<?>[] constructors) {
@@ -652,7 +604,7 @@ public final class RuleSerialization {
     }
 
     /**
-     * Simplifies a parameter type name for error messages.
+     * 为错误消息简化参数类型名称。
      */
     private static String simplifyParameterType(Class<?> paramType) {
         if (paramType.isArray()) {
@@ -668,7 +620,7 @@ public final class RuleSerialization {
             Map<String, List<Integer>> ruleArrayComponents, int totalArgs) {
         int paramCount = paramTypes.length - startIndex;
 
-        // Must match total argument count
+        // 必须与总参数数量匹配
         if (paramCount != totalArgs) {
             return null;
         }
@@ -676,23 +628,23 @@ public final class RuleSerialization {
         Object[] arguments = new Object[paramTypes.length];
         Class<?>[] argumentTypes = new Class<?>[paramTypes.length];
 
-        // Set BarSeries if present
+        // 如果存在，请设置 BarSeries
         if (startIndex > 0) {
             arguments[0] = context.series;
             argumentTypes[0] = BarSeries.class;
         }
 
-        // Track which components and parameters we've used
+        // 追踪我们使用的组件和参数
         boolean[] componentsUsed = new boolean[components.size()];
         java.util.Set<String> paramsUsed = new java.util.HashSet<>();
 
-        // Try to match each constructor parameter
+        // 尝试匹配每个构造方法参数。
         for (int i = startIndex; i < paramTypes.length; i++) {
             Class<?> paramType = paramTypes[i];
             java.lang.reflect.Parameter parameter = params.length > i ? params[i] : null;
             String paramName = parameterName(parameter, i);
 
-            // Try to match from components first (indicators/rules)
+            // 先尝试匹配组件（指标/规则）
             boolean matched = false;
             for (int j = 0; j < components.size(); j++) {
                 if (componentsUsed[j]) {
@@ -703,7 +655,7 @@ public final class RuleSerialization {
                     continue;
                 }
 
-                // Check if component type matches parameter type
+                // 检查组件类型是否与参数类型匹配
                 if (isAssignableFrom(paramType, component)) {
                     Object componentValue = resolveComponent(component, paramType, context);
                     if (componentValue != null && paramType.isInstance(componentValue)) {
@@ -762,9 +714,9 @@ public final class RuleSerialization {
                 }
             }
 
-            // If not matched from components, try parameters
+            // 如果组件类型不匹配，尝试使用参数
             if (!matched) {
-                // Try exact parameter name match first
+                // 首先尝试精确匹配参数名称
                 if (parameters.containsKey(paramName)) {
                     Object paramValue = resolveParameter(parameters.get(paramName), paramType, paramName, context);
                     if (paramValue != null) {
@@ -774,7 +726,7 @@ public final class RuleSerialization {
                         matched = true;
                     }
                 } else {
-                    // Try to match by type from remaining parameters
+                    // 尝试从剩余参数中按类型进行匹配
                     for (Map.Entry<String, Object> entry : parameters.entrySet()) {
                         if (paramsUsed.contains(entry.getKey())) {
                             continue;
@@ -792,11 +744,11 @@ public final class RuleSerialization {
             }
 
             if (!matched) {
-                return null; // Can't match this constructor
+                return null; // 无法匹配此构造方法
             }
         }
 
-        // Verify all components and parameters were used
+        // 验证所有组件和参数均被正确使用
         for (boolean used : componentsUsed) {
             if (!used) {
                 return null;
@@ -827,7 +779,7 @@ public final class RuleSerialization {
                 try {
                     return context.resolveRule(component.getLabel());
                 } catch (IllegalArgumentException ignored) {
-                    // Fall through to descriptor reconstruction
+                    // 通过描述符重构实现故障转移
                 }
             }
             return RuleSerialization.fromDescriptor(context.series, component, context);
@@ -917,12 +869,12 @@ public final class RuleSerialization {
             return false;
         }
 
-        // Check if child is an Indicator and paramType is Indicator
+        // 检查子节点是否为指标，并且 paramType 是否为指标
         if (childType.contains("Indicator") && !childType.contains("Rule")) {
             return Indicator.class.isAssignableFrom(paramType);
         }
 
-        // Check if child is a Rule and paramType is Rule
+        // 检查子节点是否为规则，并且 paramType 是否为规则
         if (childType.contains("Rule")) {
             return Rule.class.isAssignableFrom(paramType);
         }
@@ -931,10 +883,7 @@ public final class RuleSerialization {
     }
 
     /**
-     * Identifies failures that constructor matching must not mistake for a
-     * descriptor mismatch. Reflective constructor calls wrap their target
-     * exceptions, including unexpected failures, in serializer exceptions. Expected
-     * configuration failures still permit another match.
+     * 识别构造方法匹配中不应被误认为是描述符不匹配的失败情况。反射构造方法调用会将它们的目标异常，包括意外失败，包装在序列化器异常中。预期的配置失败仍然允许再次匹配。
      */
     private static boolean isUnrecoverableComponentFailure(Throwable failure) {
         Set<Throwable> visited = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -962,20 +911,15 @@ public final class RuleSerialization {
                     try {
                         return context.resolveIndicator(component.getLabel());
                     } catch (IllegalArgumentException ignored) {
-                        // Fall through to descriptor-based reconstruction if the label was
-                        // stripped during JSON round-trip or doesn't map to a named component
+                        // 如果标签在 JSON 往返过程中被剥离，或者无法映射到命名组件，则采用基于描述符的重建方式。
                     }
                 }
                 return IndicatorSerialization.fromDescriptor(context.series, component);
             } else if (Rule.class.isAssignableFrom(paramType)) {
-                // For rule components during constructor matching, we have the component
-                // descriptor directly, so we should deserialize it. The component descriptor
-                // contains all its nested components (like indicators), so we can deserialize
-                // it independently. Label-based lookup is only needed for cross-references
-                // in Strategy contexts, not for direct component matching.
-                // Pass the current context as parent so nested components can resolve:
-                // 1. Components from the current rule's context (for nested rules/indicators)
-                // 2. Strategy-level components via the parent chain
+                // 在构造匹配过程中，对于规则组件，我们可以直接获取组件描述符，因此需要对它进行反序列化。组件描述符包含了所有嵌套的组件（如指标），因此可以单独进行反序列化。基于标签的查找仅需要在策略上下文中的交叉引用时使用，而不是用于直接的组件匹配。
+                // 将当前上下文作为父级，以便嵌套组件能够解析：
+                // 1. 当前规则上下文中的组件（对于嵌套规则/指标）
+                // 2. 通过父链实现策略级组件
                 return RuleSerialization.fromDescriptor(context.series, component, context);
             }
         } catch (RuleSerializationException | IndicatorSerializationException | IllegalArgumentException
@@ -983,7 +927,7 @@ public final class RuleSerialization {
             if (isUnrecoverableComponentFailure(e)) {
                 throw e;
             }
-            return null; // Can't resolve, try next match
+            return null; // 无法解析，请尝试下一个匹配项
         }
         return null;
     }
@@ -1006,40 +950,39 @@ public final class RuleSerialization {
         }
 
         try {
-            // Handle BarSeries (shouldn't happen here, but just in case)
+            // 处理 BarSeries（在这里不应该发生，但以防万一）
             if (paramType.equals(BarSeries.class)) {
                 return context.series;
             }
 
-            // Handle Boolean first (before primitive check, since boolean is primitive)
+            // 首先处理布尔值（在原始检查之前，因为布尔值是原始类型）
             if (paramType.equals(Boolean.class) || paramType.equals(boolean.class)) {
                 return context.resolveBoolean(paramName);
             }
 
-            // Handle Num
+            // 处理数量
             if (paramType.equals(Num.class)) {
                 return context.resolveNum(paramName);
             }
 
-            // Handle numbers (but not boolean, which is already handled above)
+            // 处理数字（但不是布尔值，后者已在上文中处理）
             if (Number.class.isAssignableFrom(paramType)
                     || (paramType.isPrimitive() && !paramType.equals(boolean.class))) {
                 return context.resolveNumber(paramName, paramType);
             }
 
-            // Handle String
+            // 处理字符串
             if (paramType.equals(String.class)) {
                 return context.resolveString(paramName);
             }
 
-            // Handle Enum. The declared constructor type is authoritative; serialized
-            // __enumType_* metadata is never resolved, so descriptor input cannot load
-            // classes here.
+            // 处理枚举。声明的构造方法类型具有权威性；已序列化
+            // __enumType_* 元数据永远不会被解析，因此描述符输入无法在此处加载类。
             if (paramType.isEnum()) {
                 return context.resolveEnum(paramName, paramType);
             }
 
-            // Handle arrays
+            // 处理数组
             if (paramType.isArray()) {
                 Class<?> componentType = paramType.getComponentType();
                 if (componentType.equals(boolean.class) || componentType.equals(Boolean.class)) {
@@ -1054,7 +997,7 @@ public final class RuleSerialization {
             if (isUnrecoverableComponentFailure(e)) {
                 throw e;
             }
-            return null; // Can't resolve, try next match
+            return null; // 无法解析，请尝试下一个匹配项
         }
 
         return null;
@@ -1157,29 +1100,26 @@ public final class RuleSerialization {
         private Rule resolveRule(String label) {
             ComponentDescriptor component = componentsByLabel.get(label);
             if (component == null) {
-                // Check parent context if available (for Strategy-level components)
+                // 如果可用，请检查父上下文（适用于策略级组件）
                 if (parentContext != null) {
                     return parentContext.resolveRule(label);
                 }
                 throw new IllegalArgumentException("Missing rule component descriptor: " + label);
             }
-            // Pass the current context as parent so nested components can resolve
-            // Strategy-level components
+            // 将当前上下文作为父级，以便嵌套组件能够解析策略级组件。
             return RuleSerialization.fromDescriptor(series, component, this);
         }
 
         private Indicator<?> resolveIndicator(String label) {
             ComponentDescriptor component = componentsByLabel.get(label);
             if (component == null) {
-                // Check parent context if available (for Strategy-level components)
+                // 如果可用，请检查父上下文（适用于策略级组件）
                 if (parentContext != null) {
                     return parentContext.resolveIndicator(label);
                 }
                 throw new IllegalArgumentException("Missing indicator component descriptor: " + label);
             }
-            // For indicators, we don't need to pass context since they don't have nested
-            // components
-            // that need Strategy-level resolution
+            // 对于指标，我们不需要传递上下文，因为它们没有需要策略级解析的嵌套组件。
             return IndicatorSerialization.fromDescriptor(series, component);
         }
 
@@ -1753,11 +1693,10 @@ public final class RuleSerialization {
         }
 
         private void serialize(ArgumentContext context) {
-            // Serialize components and parameters; deserialization infers constructor
-            // signature from these
+            // 序列化组件和参数；反序列化时从这些参数中推断出构造方法的签名
             switch (kind) {
             case SERIES:
-                // Series is passed implicitly, not serialized
+                // 系列数据以隐式方式传递，而非序列化形式
                 break;
             case RULE:
                 Rule rule = (Rule) value;
@@ -1782,7 +1721,7 @@ public final class RuleSerialization {
             case INDICATOR:
                 Indicator<?> indicator = (Indicator<?>) value;
                 ComponentDescriptor indicatorDescriptor = IndicatorSerialization.describe(indicator);
-                // Apply label for matching during deserialization
+                // 在反序列化过程中应用标签进行匹配
                 ComponentDescriptor labeledDescriptor = applyLabel(indicatorDescriptor, label);
                 context.components.add(labeledDescriptor);
                 break;
@@ -1795,7 +1734,7 @@ public final class RuleSerialization {
             case ENUM:
                 Enum<?> enumValue = (Enum<?>) value;
                 context.parameters.put(name, enumValue == null ? null : enumValue.name());
-                // Store enum type in parameter name with special prefix for deserialization
+                // 在参数名称中使用特殊的前缀来存储枚举类型，以便于反序列化。
                 context.parameters.put("__enumType_" + name, simplifyClassName(targetType));
                 break;
             case STRING:
@@ -1820,10 +1759,10 @@ public final class RuleSerialization {
                 context.parameters.put(name, serializeNumberArray(value));
                 break;
             case ENUM_ARRAY:
-                // Value is an array, not a List
+                // 数值是一个数组，而不是列表。
                 List<String> serialized = serializeEnumArray(value);
                 context.parameters.put(name, serialized);
-                // Store enum type in parameter name with special prefix for deserialization
+                // 在参数名称中使用特殊的前缀来存储枚举类型，以便于反序列化。
                 Class<?> componentType = targetType.getComponentType();
                 if (componentType != null) {
                     context.parameters.put("__enumType_" + name, simplifyClassName(componentType));
@@ -1910,8 +1849,7 @@ public final class RuleSerialization {
         }
         ComponentDescriptor result = builder.build();
 
-        // Preserve __customName if it exists in the original descriptor
-        // (it was set by describe() when the rule had a custom name)
+        // 保留原始描述符中的 __customName（规则有自定义名称时，该字段由 describe() 设置）
         Object customName = descriptor.getParameters().get("__customName");
         if (customName != null) {
             Map<String, Object> params = new LinkedHashMap<>(result.getParameters());
@@ -1924,22 +1862,19 @@ public final class RuleSerialization {
     }
 
     /**
-     * Checks if a string is a simple identifier (like "rule1", "entry", "exit")
-     * used for parameter matching, as opposed to a custom name.
+     * 检查一个字符串是否是一个简单的标识符（如“rule1”、“entry”、“exit”），该标识符用于参数匹配，而不是一个自定义名称。
      */
     private static boolean isSimpleIdentifier(String str) {
         if (str == null || str.isEmpty()) {
             return false;
         }
-        // Simple identifiers are typically: start with letter, followed by
-        // letters/digits
-        // and don't contain special characters like '{', '[', etc. that appear in JSON
+        // 简单标识符通常是以一个字母开头，后面跟着字母或数字。
+        // 并且不包含出现在 JSON 中的特殊字符，如“{”、“[”等。
         return str.matches("^[a-zA-Z][a-zA-Z0-9]*$");
     }
 
     /**
-     * Compares two ComponentDescriptor objects for equality, ignoring the label
-     * field. Used to determine if a rule's name matches the default name.
+     * 比较两个 ComponentDescriptor 对象是否相等，忽略标签字段。用于确定一条规则的名称是否与默认名称匹配。
      */
     private static boolean descriptorsEqualIgnoringLabel(ComponentDescriptor d1, ComponentDescriptor d2) {
         if (d1 == d2) {
@@ -1948,11 +1883,11 @@ public final class RuleSerialization {
         if (d1 == null || d2 == null) {
             return false;
         }
-        // Compare type
+        // 比较类型
         if (!Objects.equals(d1.getType(), d2.getType())) {
             return false;
         }
-        // Compare parameters (ignoring __customName which we add)
+        // 比较参数（忽略我们添加的__customName）
         Map<String, Object> params1 = new LinkedHashMap<>(d1.getParameters());
         params1.remove("__customName");
         Map<String, Object> params2 = new LinkedHashMap<>(d2.getParameters());
@@ -1960,7 +1895,7 @@ public final class RuleSerialization {
         if (!Objects.equals(params1, params2)) {
             return false;
         }
-        // Compare components (recursively, ignoring labels)
+        // 比较组件（递归地，忽略标签）
         List<ComponentDescriptor> comps1 = d1.getComponents();
         List<ComponentDescriptor> comps2 = d2.getComponents();
         if (comps1.size() != comps2.size()) {
@@ -2004,10 +1939,8 @@ public final class RuleSerialization {
                     }
                     String key = field.getName();
                     values.put(key, value);
-                    // Extract nested components from composite indicators/rules
-                    // Some rules store composite indicators (like CrossIndicator) as fields,
-                    // but their constructors take the individual components. We need to extract
-                    // these nested components via getter methods to match constructor signatures.
+                    // 从复合指标/规则中提取嵌套组件。有些规则将复合指标（如 CrossIndicator）作为字段存储，但其构造方法会接收各个单独的组件。我们需要通过
+                    // getter 方法提取这些嵌套组件，以便与构造方法的签名相匹配。
                     extractNestedComponents(value, key, values);
                 }
                 type = type.getSuperclass();
@@ -2016,24 +1949,20 @@ public final class RuleSerialization {
         }
 
         /**
-         * Extracts nested components from composite indicators or rules using
-         * reflection.
+         * 通过反射机制从复合指标或规则中提取嵌套组件。
          *
          * <p>
-         * Some rules store composite indicators (like {@link CrossIndicator}) as
-         * fields, but their constructors take the individual components as separate
-         * parameters. For example, {@link CrossedUpIndicatorRule} stores a
-         * {@code CrossIndicator} field, but its constructor takes two separate
-         * {@code Indicator<Num>} parameters.
+         * 有些规则将复合指标（如
+         * {@link CrossIndicator}）作为字段进行存储，但其构造方法会分别接收各个组成部分作为参数。例如，{@link CrossedUpIndicatorRule}
+         * 存储一个 {@code CrossIndicator} 字段，但其构造方法需要两个独立的 {@code Indicator<Num>} 参数。
          *
          * <p>
-         * This method uses reflection to find getter methods that return
-         * {@link Indicator} or {@link Rule} types, and extracts those nested components
-         * so they can be matched against constructor parameters during deserialization.
+         * 该方法通过反射技术来查找返回 {@link Indicator} 或 {@link Rule} 类型的 getter
+         * 方法，并提取这些嵌套组件，以便在反序列化过程中与构造方法的参数进行匹配。
          *
-         * @param value    the field value (may be a composite indicator or rule)
-         * @param fieldKey the field name to use as a prefix for nested component keys
-         * @param values   the map to add extracted components to
+         * @param value    字段值（可能是复合指标或规则）
+         * @param fieldKey 该字段名称将用作嵌套组件键的前缀。
+         * @param values   将提取的组件添加到地图中
          */
         private static void extractNestedComponents(Object value, String fieldKey, Map<String, Object> values) {
             if (value == null) {
@@ -2043,23 +1972,23 @@ public final class RuleSerialization {
             Class<?> valueClass = value.getClass();
             Method[] methods = valueClass.getMethods();
 
-            // Sort methods by name to ensure consistent ordering
+            // 按名称对排序方法进行排序，以确保一致的排序顺序
             Arrays.sort(methods, Comparator.comparing(Method::getName));
 
             for (Method method : methods) {
-                // Look for getter methods (no parameters, return type is Indicator or Rule)
+                // 查找获取方法（无参数，返回类型为 Indicator 或 Rule）
                 if (method.getParameterCount() != 0) {
                     continue;
                 }
 
                 String methodName = method.getName();
-                // Skip if not a getter (doesn't start with "get" or has wrong return type)
+                // 如果不符合获取器要求（不以“get”开头或返回类型错误），则跳过
                 if (!methodName.startsWith("get") || methodName.length() <= 3) {
                     continue;
                 }
 
                 Class<?> returnType = method.getReturnType();
-                // Check if return type is Indicator or Rule (or assignable from them)
+                // 检查返回类型是否为 Indicator 或 Rule（或可以从它们赋值得到）
                 boolean isIndicator = Indicator.class.isAssignableFrom(returnType);
                 boolean isRule = Rule.class.isAssignableFrom(returnType);
 
@@ -2067,8 +1996,7 @@ public final class RuleSerialization {
                     continue;
                 }
 
-                // Skip if this is just the field's own getter (would cause infinite recursion)
-                // We're looking for getters that return nested components, not the field itself
+                // 如果这只是字段自身的获取器（会导致无限递归），则跳过。我们寻找的是返回嵌套组件的获取器，而不是字段本身。
                 if (methodName.equals("getClass") || methodName.equals("getBarSeries")) {
                     continue;
                 }
@@ -2076,21 +2004,21 @@ public final class RuleSerialization {
                 try {
                     Object nestedValue = method.invoke(value);
                     if (nestedValue != null) {
-                        // Use method name (without "get" prefix, lowercased) as suffix
-                        String suffix = methodName.substring(3); // Remove "get" prefix
+                        // 使用方法名称（不带“get”前缀，小写字母）作为后缀。
+                        String suffix = methodName.substring(3); // 删除“get”前缀
                         String nestedKey = fieldKey + "." + Character.toLowerCase(suffix.charAt(0))
                                 + suffix.substring(1);
                         values.put(nestedKey, nestedValue);
                     }
                 } catch (IllegalAccessException | InvocationTargetException ex) {
-                    // Skip methods that can't be invoked
+                    // 跳过无法调用的方法
                     continue;
                 }
             }
         }
 
         private static boolean shouldIgnore(String name) {
-            // Ignore constants (all uppercase field names)
+            // 忽略常量（所有大写字段名称）
             return name.equals(name.toUpperCase());
         }
     }

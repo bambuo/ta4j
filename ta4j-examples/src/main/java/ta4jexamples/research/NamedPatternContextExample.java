@@ -21,29 +21,20 @@ import org.ta4j.core.rules.BooleanIndicatorRule;
 import org.ta4j.core.rules.UnderIndicatorRule;
 
 /**
- * Demonstrates composing a named pattern with explicit market context.
+ * 演示了在明确的市场背景下构建命名模式的过程。
  *
  * <p>
- * {@link PiercingLineIndicator} reports two-candle morphology only: it does not
- * evaluate whether a downtrend preceded the pattern. This example builds a
- * prior-only trend rule from the close price and composes it with the named
- * pattern, so the combined rule describes the conventional bullish reversal
- * interpretation without hiding any trend model inside the pattern indicator.
+ * {@link PiercingLineIndicator} 仅报告两 K
+ * 线形态：它不评估在形态出现之前是否有一段下跌趋势。这个例子是根据收盘价构建了一个仅基于趋势的规则，并将其与所命名的形态相结合，因此这个组合规则描述了传统的看涨反转解释，而不会在形态指标中隐藏任何趋势模型。
  * </p>
  * <p>
- * Rules compare raw indicator values and do not enforce indicator unstable-bar
- * counts, so the composed rule can signal while the shifted context average is
- * still a partial window. {@link #firstReliableIndex(BarSeries)} exposes the
- * combined warm-up boundary (index 21 for this setup); {@code main} applies it
- * by never evaluating the rule below that index.
+ * 规则会比较原始的指标数值，并不强制要求指标在不稳定窗口期间保持稳定，因此组合后的规则可以在上下文平均值仍处于部分窗口期间发出信号。{@link #firstReliableIndex(BarSeries)}
+ * 表示合并后的预热区间（在此设置中为索引 21）；{@code main} 则通过 never 评估该规则下的指标值来应用这一机制。
  * </p>
  * <p>
- * This class and its {@code main} method are public because ta4j-examples is a
- * runnable demo catalog: examples are executed directly as JVM entry points
- * ({@code java ta4jexamples.research.NamedPatternContextExample}), which
- * requires a public class exposing a public static {@code main}. This is an
- * intentional exception to the package-private default for library code and is
- * scoped to the examples module.
+ * 这个类及其 {@code main} 方法为公共成员，因为 ta4j-examples 是一个可运行的示例目录：这些示例作为 JVM
+ * 入口点直接执行（{@code java ta4jexamples.research.NamedPatternContextExample}），这需要一个公开的类来暴露一个公共的静态
+ * {@code main} 方法。 这是对库代码中包私有默认设置的故意例外，仅适用于示例模块。
  * </p>
  *
  * @since 0.24.2
@@ -55,9 +46,9 @@ public class NamedPatternContextExample {
     private static final int PATTERN_WIDTH = 2;
 
     /**
-     * Runs the deterministic named-pattern-versus-context example.
+     * 运行确定性命名模式与上下文模式的示例。
      *
-     * @param args ignored
+     * @param args 忽略
      */
     public static void main(String[] args) {
         BarSeries series = buildSeries();
@@ -116,14 +107,12 @@ public class NamedPatternContextExample {
     }
 
     /**
-     * The first bar whose context average covers the full
-     * {@value #CONTEXT_PERIOD}-bar window shifted {@value #PATTERN_WIDTH} bars
-     * before the pattern: the series begin index plus the later of the pattern's
-     * and the shifted average's unstable-bar counts. Signals at lower indexes read
-     * a partial context window and must be skipped.
+     * 第一根 K 线，其上下文平均覆盖整个 {@value #CONTEXT_PERIOD}-K 线窗口，在模式出现前已移动了
+     * {@value #PATTERN_WIDTH} 根 K 线：该序列从模式的索引位置开始，随后是模式出现时移动平均线不稳定 K
+     * 线的计数。在较低索引位置的信号仅表示部分上下文窗口，因此必须忽略这些信号。
      *
-     * @param series the bar series
-     * @return the first index at which the composed rule is meaningful
+     * @param series K 线序列
+     * @return 第一个索引，在此索引处组合规则开始生效。
      */
     static int firstReliableIndex(BarSeries series) {
         Indicator<Num> close = new ClosePriceIndicator(series);

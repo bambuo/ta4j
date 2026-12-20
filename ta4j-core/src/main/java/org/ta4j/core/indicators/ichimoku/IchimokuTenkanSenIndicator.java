@@ -6,7 +6,7 @@ package org.ta4j.core.indicators.ichimoku;
 import org.ta4j.core.BarSeries;
 
 /**
- * Ichimoku clouds: Tenkan-sen (Conversion line) indicator.
+ * 一目均衡云：Tenkan-sen（转换线）指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:ichimoku_cloud">
@@ -15,19 +15,19 @@ import org.ta4j.core.BarSeries;
 public class IchimokuTenkanSenIndicator extends IchimokuLineIndicator {
 
     /**
-     * Constructor with {@code barCount} = 9.
+     * Constructor 的 {@code barCount} = 9。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public IchimokuTenkanSenIndicator(BarSeries series) {
         this(series, 9);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame (usually 9)
+     * @param series   K 线序列
+     * @param barCount 时间周期（通常为 9 小时）
      */
     public IchimokuTenkanSenIndicator(BarSeries series, int barCount) {
         super(series, barCount);

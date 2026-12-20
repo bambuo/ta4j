@@ -74,17 +74,14 @@ public class ChandelierExitShortIndicatorTest extends AbstractIndicatorTest<Indi
     public void massIndexUsing3And8BarCounts() {
         var ces = new ChandelierExitShortIndicator(data, 5, 2);
 
-        // ChandelierExitShort uses ATRIndicator with barCount=5, so ATR returns NaN for
-        // indices 0-4
-        // This causes ChandelierExitShort to return NaN during unstable period
+        // ChandelierExitShort 使用 ATRIndicator，其中 barCount=5，因此 ATR 会为索引 0-4 返回 NaN。这导致
+        // ChandelierExitShort 在不稳定的时期返回 NaN。
         for (int i = 0; i < 5; i++) {
             assertThat(Double.isNaN(ces.getValue(i).doubleValue())).isTrue();
         }
 
-        // Values after unstable period should be valid (not NaN)
-        // Note: Values will differ from expected because first ATR/MMA value after
-        // unstable period
-        // is now initialized to current value, not calculated from previous values
+        // 不稳定期后的数值应仍然有效（不得为 NaN）。注意：由于不稳定期后的第一个 ATR/MMA
+        // 值现在是从当前值初始化，而非从前一个值计算，因此数值会与预期有所不同。
         assertThat(Double.isNaN(ces.getValue(5).doubleValue())).isFalse();
         assertThat(Double.isNaN(ces.getValue(6).doubleValue())).isFalse();
         assertThat(Double.isNaN(ces.getValue(7).doubleValue())).isFalse();

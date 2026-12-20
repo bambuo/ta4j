@@ -2,24 +2,19 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Report and statement types for backtest and live-style evaluation output.
+ * 报告与声明类型用于回测和实时评估的输出。
  *
  * <p>
- * Use this package to turn {@link org.ta4j.core.TradingRecord} results into
- * structured summaries for strategy comparison, regression checks, and
- * operational dashboards.
+ * 使用此包可以将 {@link org.ta4j.core.TradingRecord} 结果转换为结构化摘要，用于策略比较、回归检查以及运营仪表板。
  * </p>
  *
  * <p>
- * Start with:
+ * 从以下开始：
  * </p>
  * <ul>
- * <li>{@link org.ta4j.core.reports.TradingStatementGenerator} for per-run
- * statements</li>
- * <li>{@link org.ta4j.core.reports.BaseTradingStatement} for position/criteria
- * summaries</li>
- * <li>{@link org.ta4j.core.reports.BasePerformanceReport} for aggregate
- * performance views</li>
+ * <li>{@link org.ta4j.core.reports.TradingStatementGenerator} 用于每次运行的语句</li>
+ * <li>{@link org.ta4j.core.reports.BaseTradingStatement} 用于持仓/分析指标摘要</li>
+ * <li>{@link org.ta4j.core.reports.BasePerformanceReport} 用于汇总性能视图</li>
  * </ul>
  */
 package org.ta4j.core.reports;

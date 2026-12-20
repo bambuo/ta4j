@@ -4,28 +4,26 @@
 package ta4jexamples.datasources.http;
 
 /**
- * Wrapper around {@link java.net.http.HttpResponse} to enable easier testing
- * via mocking.
+ * 围绕 {@link java.net.http.HttpResponse} 的包装，以便通过模拟测试更方便地进行测试。
  * <p>
- * This wrapper provides a simple interface for HTTP response operations that
- * can be easily mocked in unit tests, avoiding the need to mock the final
- * {@link java.net.http.HttpResponse} class directly.
+ * 这个包装器提供了一个简单的接口，用于 HTTP 响应操作，可以在单元测试中轻松地进行模拟，从而无需直接模拟最终的
+ * {@link java.net.http.HttpResponse} 类。
  *
- * @param <T> the response body type
+ * @param <T> 响应体类型
  */
 public interface HttpResponseWrapper<T> {
 
     /**
-     * Returns the status code for this response.
+     * 返回此响应的状态代码。
      *
-     * @return the status code
+     * @return 状态代码
      */
     int statusCode();
 
     /**
-     * Returns the body of this response.
+     * 返回此响应的主体内容。
      *
-     * @return the response body
+     * @return 响应主体
      */
     T body();
 }

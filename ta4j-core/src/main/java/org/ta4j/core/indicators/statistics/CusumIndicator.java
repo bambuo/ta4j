@@ -16,79 +16,55 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * One-sided, winsorized cumulative sum (CUSUM) statistic.
+ * 单边、加权的累积和（CUSUM）统计指标。
  *
  * <p>
- * CUSUM detects a shift of the monitored value away from a target mean
- * {@code targetMean}. At each addressable index {@code t} it accumulates the
- * shortfall
+ * CUSUM 能够检测被监控的值偏离目标均值 {@code targetMean} 的情况。在每个可寻址索引 {@code t} 处，它会累计差额。
  *
  * <pre>
  * S_t = max(0, S_{t-1} + clip(mu0 - X_t - k, +-clipFactor * sigmaHat_{t-1}))
  * </pre>
  *
- * where {@code mu0} is the {@code targetMean}, {@code k} the {@code allowance},
- * and {@code S} is seeded with {@code max(0, mu0 - X_begin - k)} on the first
- * addressable bar. The raw increment is winsorized against the exponentially
- * smoothed mean absolute deviation
+ * 其中，{@code mu0} 代表 {@code targetMean}，{@code k} 代表 {@code allowance}，而
+ * {@code S} 则在第一个可寻址的 K 线上以 {@code max(0, mu0 - X_begin - k)}
+ * 为起始值进行初始化。原始增量经过对指数平滑法平均绝对偏差的修匀处理。
  *
  * <pre>
  * sigmaHat_t = scaleDecay * sigmaHat_{t-1} + (1 - scaleDecay) * |mu0 - X_t - k|
  * </pre>
  *
- * so isolated outliers do not dominate the accumulated statistic; only
- * persistent deviations from the target raise {@code S}. When the previous
- * deviation scale is zero (all raw increments so far were exactly zero), the
- * winsorization bound is zero: the first non-zero deviation is fully damped and
- * its raw magnitude bootstraps {@code sigmaHat}, so a single outlier cannot
- * trip the statistic right after a perfectly on-target run.
+ * 因此，孤立的异常值不会主导累计统计数据；只有持续偏离目标的情况才会引起 {@code S} 的警报。
+ * 当之前的偏差比例为零时（迄今为止所有原始增量都完全为零），舍入界限也为零：第一个非零偏差会被完全抑制，其原始幅度会恢复到
+ * {@code sigmaHat}，因此单个异常值不会在完美符合目标后的运行中对统计数据产生显著影响。
  *
  * <p>
- * The raw {@code outlierClipFactor} and {@code scaleDecay} parameters are
- * retained separately from their factory-rounded arithmetic values. A coarse
- * factory may round an in-range decay such as {@code 0.9999} to its boundary
- * {@code 1}, while an extreme clipping factor may underflow to zero or overflow
- * to a non-finite value. Deviation-scale updates that underflow are also
- * retained exactly until the clipping factor is applied, allowing a
- * representable completed bound to survive. Retaining the raw parameters
- * preserves both arithmetic and descriptor / JSON round trips.
+ * 原始 {@code outlierClipFactor} 和 {@code scaleDecay} 参数与其工厂校准后的算术值分别保留。
+ * 一个粗糙的工厂可能会将如 {@code 0.9999} 这样的在范围内衰减值四舍五入至其边界
+ * {@code 1}，而一个极端的剪切因子可能会下溢至零或溢出至一个非有限值。
+ * 即使偏差比例更新低于下限，也会完全保留这些更新，直到应用裁剪因子为止，从而允许一个可表示的完成边界得以保留。
+ * 保留原始参数可以避免算术运算以及描述符/JSON 格式的数据往返传输。
  *
  * <p>
- * While the source indicator is warming up from the chain's seed origin the
- * value is {@code NaN}. Non-finite inputs carry the previous CUSUM value
- * forward (seeded at zero on the first addressable bar) and leave the deviation
- * scale unchanged, so a gap in the data neither triggers nor resets the
- * statistic.
+ * 当源指标从链的种子原点开始升温时，其值为 {@code NaN}。非有限输入会延续之前的 CUSUM 值（在第一个可寻址的 K
+ * 线中初始化为零），并且不会改变偏差比例，因此数据中的差异既不会触发也不会重置该统计指标。
  *
- * If the derived deviation, the deviation scale, or the accumulated CUSUM
- * overflows the numeric representation (a {@code DoubleNum} series jumping
- * between opposite extremes), the overflowing term saturates at the largest
- * finite magnitude the active factory can represent (the double ceiling for
- * double- and decimal-backed factories, the float ceiling for float-backed
- * ones) instead of publishing infinity, so a composed kill switch still reacts
- * to the extreme observation and the winsorization bound is never silently
- * disabled by a non-finite scale. The raw finite target mean and allowance are
- * combined with the current value in exact decimal space, then narrowed only
- * once. This preserves a representable difference even when both parameters
- * individually exceed the active factory's range (for example
- * {@code (1e400 + 1e308) - 0 - 1e400 = 1e308}).
+ * 如果派生偏差、偏差比例或累积 CUSUM 超出数值表示范围（即 {@code DoubleNum}
+ * 系列在极端值之间跳跃），则超出部分将以活跃工厂能够表示的最大有限幅度进行饱和处理（对于以双精度和十进制为基础的工厂，为双精度浮点数的工厂，则采用浮点数的最大幅度），而不是显示无穷大。因此，复合的
+ * kill 开关仍然会对极端情况作出反应，而窗口化限制永远不会因非有限范围而失效。
+ * 原始有限目标均值和允许值与当前值以精确的十进制空间进行合并，之后仅进行一次缩小。 即使两个参数各自都超过了活跃工厂的允许范围（例如
+ * {@code (1e400 + 1e308) - 0 - 1e400 = 1e308}），这种差异仍然可以被保留。
  *
  * <p>
- * A live instance continues its statistic and deviation scale across
- * retained-head eviction, including a one-bar window read on every append. A
- * fresh instance, or an invalidated chain with no cached predecessor, seeds at
- * the first retained bar. Both the rounded scale and any exact underflow
- * residue share one bounded cache entry and one invalidation lifecycle. Reads
- * serialize monitor-before-cache lock acquisition and retry when a concurrent
- * prune or terminal-bar edit separates the statistic from its deviation scale.
+ * 一个实时实例在保留头部的淘汰过程中继续其统计和偏差比例的计算，包括在每个追加操作中读取一根 K 线窗口的数据。
+ * 一个新的实例，或者一个没有缓存的前驱的被废弃的链，从第一个保留的 K 线开始。
+ * 四舍五入的刻度以及任何精确的向下舍入余数共享一个有限的缓存条目和一个无效生命周期。
+ * 在并发的修剪或终端栏编辑操作将统计数据与其偏差刻度分离时，读取序列化监控-在缓存锁获取后重试。
  *
  * <p>
- * Typical use is a statistical control-limit kill switch on an equity curve or
- * return stream: build the CUSUM over, e.g., {@code Returns}, and stop trading
- * once {@code NumericIndicator.of(cusum).isGreaterThan(H)}, where {@code H} is
- * derived from a volatility monitor such as
- * {@code NumericIndicator.of(ewmaVariance).sqrt().multipliedBy(h)} with
- * {@code h} around four or five.
+ * 典型的用法是在权益曲线或收益率流上设置一个统计控制限制开关：例如，构建 CUSUM，从 {@code Returns} 开始，当
+ * {@code NumericIndicator.of(cusum).isGreaterThan(H)} 达到时停止交易，其中 {@code H}
+ * 是从波动率监控器如 {@code NumericIndicator.of(ewmaVariance).sqrt().multipliedBy(h)}
+ * 中得出的，而 {@code h} 大约在四到五之间。
  *
  * @since 0.24.2
  */
@@ -108,13 +84,9 @@ public class CusumIndicator extends RecursiveCachedIndicator<Num> {
      * {@inheritDoc}
      *
      * <p>
-     * Serializes the retained-head check with the complete recursive cache read so
-     * this indicator's monitor is always acquired before either recursive cache
-     * write lock. Recursive reads safely reenter the monitor. The statistic and
-     * deviation-scale legs are read again until neither a retained-head removal nor
-     * a bar-history revision (such as a terminal-bar edit) separates them, so one
-     * returned value always pairs a statistic and scale computed from the same
-     * input.
+     * 通过完整的递归缓存读取来序列化保留头检查，因此该指标的监控在递归缓存写入锁之前总是会被获取。 递归读取可以安全地重新进入监视器。
+     * 再次读取统计数据和偏差比例数据，直到没有保留头部的移除或 K
+     * 线历史的修改（如终端栏的编辑）将它们分开，因此返回的一个值总是与从相同输入计算出的统计数据和比例值配对。
      */
     @Override
     public synchronized Num getValue(int index) {
@@ -135,12 +107,12 @@ public class CusumIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Creates a close-price CUSUM indicator with defaults
-     * {@code outlierClipFactor = 3.0} and {@code scaleDecay = 0.94}.
+     * 创建一个关闭价格 CUSUM 指标，默认参数为 {@code outlierClipFactor = 3.0} 和
+     * {@code scaleDecay = 0.94}。
      *
-     * @param series     bar series
-     * @param targetMean the in-control process mean {@code mu0}; must be finite
-     * @param allowance  the tolerable deviation {@code k}; must be >= 0
+     * @param series     K 线序列
+     * @param targetMean 受控过程均值 {@code mu0}；必须是有限的
+     * @param allowance  可接受的偏差 {@code k} 必须大于等于 0
      * @since 0.24.2
      */
     public CusumIndicator(BarSeries series, Number targetMean, Number allowance) {
@@ -148,15 +120,13 @@ public class CusumIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Creates a close-price CUSUM indicator.
+     * 创建一个收盘价 CUSUM 指标。
      *
-     * @param series            bar series
-     * @param targetMean        the in-control process mean {@code mu0}; must be
-     *                          finite
-     * @param allowance         the tolerable deviation {@code k}; must be >= 0
-     * @param outlierClipFactor the winsorization factor; must be > 0
-     * @param scaleDecay        the EWMA decay of the deviation scale; must be in
-     *                          (0, 1)
+     * @param series            K 线序列
+     * @param targetMean        受控过程均值 {@code mu0}；必须是有限的
+     * @param allowance         可接受的偏差 {@code k} 必须大于等于 0
+     * @param outlierClipFactor 加权因子；必须大于 0
+     * @param scaleDecay        偏差比例的 EWMA 衰减；必须介于(0, 1)之间
      * @since 0.24.2
      */
     public CusumIndicator(BarSeries series, Number targetMean, Number allowance, Number outlierClipFactor,
@@ -169,12 +139,11 @@ public class CusumIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Constructor with defaults {@code outlierClipFactor = 3.0} and
-     * {@code scaleDecay = 0.94}.
+     * 构造方法使用默认参数 {@code outlierClipFactor = 3.0} 和 {@code scaleDecay = 0.94}。
      *
-     * @param indicator  the indicator to monitor for mean shifts
-     * @param targetMean the in-control process mean {@code mu0}
-     * @param allowance  the tolerable deviation {@code k}; must be >= 0
+     * @param indicator  用于监测均值变化的指标
+     * @param targetMean 受控过程均值 {@code mu0}
+     * @param allowance  可接受的偏差 {@code k} 必须大于等于 0
      * @since 0.24.2
      */
     public CusumIndicator(Indicator<Num> indicator, Number targetMean, Number allowance) {
@@ -182,15 +151,13 @@ public class CusumIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator         the indicator to monitor for mean shifts
-     * @param targetMean        the in-control process mean {@code mu0}; must be
-     *                          finite
-     * @param allowance         the tolerable deviation {@code k}; must be >= 0
-     * @param outlierClipFactor the winsorization factor; must be > 0
-     * @param scaleDecay        the EWMA decay of the deviation scale; must be in
-     *                          (0, 1)
+     * @param indicator         用于监测均值变化的指标
+     * @param targetMean        受控过程均值 {@code mu0}；必须是有限的
+     * @param allowance         可接受的偏差 {@code k} 必须大于等于 0
+     * @param outlierClipFactor 加权因子；必须大于 0
+     * @param scaleDecay        偏差比例的 EWMA 衰减；必须介于(0, 1)之间
      * @since 0.24.2
      */
     public CusumIndicator(Indicator<Num> indicator, Number targetMean, Number allowance, Number outlierClipFactor,
@@ -239,27 +206,17 @@ public class CusumIndicator extends RecursiveCachedIndicator<Num> {
 
     private static ValidatedScaleDecay validateScaleDecay(Number scaleDecay, NumFactory factory) {
         Objects.requireNonNull(scaleDecay, "scaleDecay must not be null");
-        // Validate the raw value before it passes through the factory: a
-        // low-precision factory can round an in-range value such as 0.9999 to
-        // its boundary 1, and narrowing an arbitrary-precision BigDecimal
-        // such as 1e-400 through doubleValue() collapses it to zero.
-        // BigDecimal comparison keeps the (0, 1) interval check exact. The
-        // complement is the exact BigDecimal difference 1 - rawDecay:
-        // computing it in primitive double first injects the binary rounding
-        // artifact (1d - 0.94 = 0.060000000000000005), and deriving it from
-        // the already rounded decay collapses to zero where the decay rounds
-        // to one. Carrying this applied update weight preserves meaningful
-        // scale updates under coarse precision; exact recovery derives its
-        // matching first factor from the same value instead of multiplying
-        // independently rounded weights. The raw value is retained on the
-        // indicator so the descriptor / JSON round trip serializes the in-range
-        // parameter instead of its rounded boundary.
+        // 在值通过工厂处理之前，先对其进行验证：低精度的工厂可以将一个在有效范围内的数值（如 0.9999）四舍五入到其边界值 1，而将任意精度的
+        // BigDecimal（如 1e-400）通过 doubleValue()函数处理后，该值会被缩放到零。
+        // 用 BigDecimal 精确检查开区间 (0, 1)，并从原始值计算补数 1 - decay。
+        // 若先用 double 相减，会引入二进制舍入误差（1d - 0.94 = 0.060000000000000005）。
+        // 若先舍入衰减系数，当它被舍入为 1 时，补数就会变成零。
+        // 这样即使精度较低，尺度更新仍然有效。精确恢复时从同一个值推导配套因子，避免分别乘以舍入后的权重。
+        // 指标保留原始值，使描述符和 JSON 往返序列化时使用区间内的参数，避免写入舍入后的边界值。
         BigDecimal rawScaleDecay;
         if (scaleDecay instanceof BigDecimal decimalScaleDecay) {
-            // Exact decimal: narrow only through the exact BigDecimal interval
-            // check. A doubleValue() round trip collapses 1e-400 to zero and a
-            // near-one value such as 0.999999999999999999999 to one, which
-            // would either misvalidate or needlessly reject an in-range decay.
+            // 精确小数：仅通过精确的 BigDecimal 区间检查来限制精度。对 doubleValue() 的四舍五入操作会将 1e-400
+            // 缩放到零，并将接近一的值如 0.999999999999999999999 舍入到一，这可能会导致超出范围的衰减被误判或不必要的拒绝。
             rawScaleDecay = decimalScaleDecay;
         } else {
             double narrowed = scaleDecay.doubleValue();
@@ -372,11 +329,8 @@ public class CusumIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Multiplies the prior deviation scale by the retained raw clipping factor. The
-     * usual {@link Num} multiplication remains the fast path. Exact decimal
-     * recovery is used only when the scale update underflowed, factor conversion
-     * underflowed, overflowed, was saturated, or the completed multiplication
-     * overflowed; only the final bound is narrowed or saturated.
+     * 将之前的偏差比例乘以保留的裁剪因子。通常的 {@link Num}
+     * 乘法仍然作为快速路径。只有在比例更新出现下溢、因子转换下溢、溢出、饱和，或者完成的乘法结果出现溢出时，才会使用精确的十进制恢复方式；只有最终的结果才会被缩小或饱和。
      */
     private Num clippingBound(ScaleState previous) {
         Num previousScale = previous.value();
@@ -401,10 +355,8 @@ public class CusumIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * The largest finite magnitude the active factory can represent: the double
-     * ceiling for double- and decimal-backed factories, and the float ceiling when
-     * the factory's backing primitive overflows {@code Double.MAX_VALUE} to
-     * infinity, so the documented finite saturation holds for every delegate type.
+     * 活动工厂所能表示的最大有限幅度：对于以双精度和十进制为基础的工厂，其双精度上限；而当工厂的底层类型超过 {@code Double.MAX_VALUE}
+     * 到无穷大时，则采用浮点数的上限。因此，对于所有类型的代理对象，都有相应的有限饱和度。
      */
     static Num saturationMagnitude(NumFactory factory) {
         Num doubleCeiling = factory.numOf(Double.MAX_VALUE);
@@ -412,11 +364,8 @@ public class CusumIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Computes {@code targetMean - current - allowance} from the retained raw
-     * parameters and the exact finite source value, narrowing only the final
-     * deviation through the active factory. This preserves cancellation between
-     * distinct out-of-range parameters; only a genuinely unrepresentable final
-     * deviation saturates.
+     * 从保留的原始参数和精确的有限源值中计算
+     * {@code targetMean - current - allowance}，仅通过活跃的工厂来缩小最终偏差。这保留了不同超出范围的参数之间的抵消效果；只有真正无法表示的最终偏差才会被饱和。
      */
     static Num exactDeviation(BigDecimal targetMean, Num current, BigDecimal allowance) {
         BigDecimal exact = targetMean
@@ -438,10 +387,8 @@ public class CusumIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Exponentially smoothed mean absolute deviation of the raw CUSUM increment
-     * {@code mu0 - X_t - k}, using the parent's exact-complement update weight.
-     * Follows the parent's non-finite convention: gaps carry the previous scale
-     * forward and are seeded at zero on the first addressable bar.
+     * 使用父级的确切补位更新权重，对原始 CUSUM 增量的绝对偏差进行指数平滑处理，得到 {@code mu0 - X_t - k}。
+     * 遵循父级的非有限约定：缺口会携带之前的比例，并在第一个可寻址的 K 线上以零值开始。
      */
     private static final class DeviationScaleIndicator extends RecursiveCachedIndicator<ScaleState> {
 
@@ -513,8 +460,8 @@ public class CusumIndicator extends RecursiveCachedIndicator<Num> {
             if (!Num.isFinite(previous)) {
                 return new ScaleState(increment);
             }
-            // Retain the exact residue in the same entry as its rounded value:
-            // cache replacement, suffix invalidation and eviction affect both.
+            // 将保留相同条目中的精确残差，使其与四舍五入的值一致：
+            // 缓存替换、后缀无效化以及淘汰机制都会同时产生影响。
             Num delta = increment.minus(previous);
             Num weightedDelta = delta.multipliedBy(oneMinusScaleDecay);
             Num updated = previous.plus(weightedDelta);
@@ -538,12 +485,8 @@ public class CusumIndicator extends RecursiveCachedIndicator<Num> {
         }
 
         /**
-         * The exact convex weight the scale update applies. A complement that
-         * underflows the active factory to zero (a decay within {@code 1e-308} of one
-         * on the double grid) would freeze the scale at its seed. Conversely, a
-         * positive decay below the active grid can make the complement round to one and
-         * erase the first operand. Recovery re-applies the raw exact complement at
-         * either boundary so both convex weights remain effective.
+         * 精确的凸度权重与比例更新相关。 一个补充值如果使活动工厂的值降为零（在双网格上，{@code 1e-308} 中的 1 的衰减），则会将比例冻结在初始值。
+         * 相反，如果衰减值低于活跃网格的阈值，则补数将四舍五入为 1，并会消除第一个操作数。 恢复机制在任一边界重新应用原始精确补充，因此两个凸值仍然有效。
          */
         private BigDecimal appliedScaleWeight() {
             if ((oneMinusScaleDecay.isZero() && rawComplementScaleDecay.signum() != 0)

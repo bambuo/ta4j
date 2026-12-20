@@ -107,8 +107,7 @@ public class BarTest extends AbstractIndicatorTest<BarSeries, Num> {
 
     @Test
     public void testAddPricePreservesOhlcInvariant() {
-        // Partial bar with only an open price: extrema must fold in the existing
-        // open instead of initializing from the added price alone.
+        // 仅包含开盘价的部分 K 线：极值必须在现有的开盘价范围内形成，而不是仅从新增的价格开始。
         final BaseBar partialBar = new BaseBar(Duration.ofHours(1), beginTime, endTime, numFactory.numOf(10), null,
                 null, null, null, null, 0);
         partialBar.addPrice(numFactory.numOf(15));
@@ -124,8 +123,7 @@ public class BarTest extends AbstractIndicatorTest<BarSeries, Num> {
 
     @Test
     public void testAddPriceFoldsPriorCloseIntoExtrema() {
-        // Partial bar with open and close but no extrema: the added price must
-        // not discard the existing close when initializing high and low.
+        // 部分 K 线，具有开盘和收盘，但没有极端值：在初始化高点和低点时，新增的价格不应超过现有的收盘价。
         final BaseBar partialBar = new BaseBar(Duration.ofHours(1), beginTime, endTime, numFactory.numOf(10), null,
                 null, numFactory.numOf(20), null, null, 0);
         partialBar.addPrice(numFactory.numOf(15));
@@ -134,7 +132,7 @@ public class BarTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertEquals(numFactory.numOf(20), partialBar.getHighPrice());
         assertEquals(numFactory.numOf(10), partialBar.getLowPrice());
 
-        // Symmetric low-side fold when the prior close is below the open.
+        // 当前一日收盘价低于开盘价时，出现对称的低端折叠形态。
         final BaseBar lowBar = new BaseBar(Duration.ofHours(1), beginTime, endTime, numFactory.numOf(10), null, null,
                 numFactory.numOf(5), null, null, 0);
         lowBar.addPrice(numFactory.numOf(12));
@@ -183,7 +181,7 @@ public class BarTest extends AbstractIndicatorTest<BarSeries, Num> {
     @SuppressWarnings("unused")
     public void createBarsWithMissingBeginTime() {
         assertThrows(NullPointerException.class, () -> {
-            // TimePeriod is not given and cannot be computed due to missing beginTime.
+            // TimePeriod 未给出，且由于缺少 beginTime，无法计算。
             var bar = new TimeBarBuilder(this.numFactory).endTime(endTime).volume(0).amount(0).build();
         });
     }
@@ -192,7 +190,7 @@ public class BarTest extends AbstractIndicatorTest<BarSeries, Num> {
     @SuppressWarnings("unused")
     public void createBarsWithMissingEndTime() {
         assertThrows(NullPointerException.class, () -> {
-            // TimePeriod is not given and cannot be computed due to missing endTime.
+            // TimePeriod 未给出，且由于缺少 endTime，无法计算。
             var bar = new TimeBarBuilder(this.numFactory).beginTime(beginTime).volume(0).amount(0).build();
         });
     }

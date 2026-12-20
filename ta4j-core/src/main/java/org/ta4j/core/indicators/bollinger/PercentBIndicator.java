@@ -10,7 +10,7 @@ import org.ta4j.core.indicators.statistics.StandardDeviationIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * %B indicator.
+ * %B 指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:bollinger_band_perce">
@@ -23,11 +23,11 @@ public class PercentBIndicator extends CachedIndicator<Num> {
     private final BollingerBandsLowerIndicator bbl;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the {@link Indicator} (usually {@code ClosePriceIndicator})
-     * @param barCount  the time frame
-     * @param k         the K multiplier (usually 2.0)
+     * @param indicator {@link Indicator}（通常称为 {@code ClosePriceIndicator}）
+     * @param barCount  计算周期
+     * @param k         K 乘数（通常为 2.0）
      */
     public PercentBIndicator(Indicator<Num> indicator, int barCount, double k) {
         super(indicator);

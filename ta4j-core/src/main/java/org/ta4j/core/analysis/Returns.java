@@ -20,24 +20,18 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Allows to compute the return rate of a price time-series.
+ * 计算价格时间序列的收益率。
  * <p>
- * Returns are calculated and formatted according to the specified
- * {@link ReturnRepresentation}. Use {@link ReturnRepresentation#LOG} for log
- * returns, or {@link ReturnRepresentation#DECIMAL},
- * {@link ReturnRepresentation#MULTIPLICATIVE}, or
- * {@link ReturnRepresentation#PERCENTAGE} for arithmetic returns in different
- * formats.
+ * 收益率的计算与输出格式由 {@link ReturnRepresentation} 决定。使用
+ * {@link ReturnRepresentation#LOG} 计算对数收益率，或使用
+ * {@link ReturnRepresentation#DECIMAL}、{@link ReturnRepresentation#MULTIPLICATIVE}、{@link ReturnRepresentation#PERCENTAGE}
+ * 分别以小数、增长因子和百分数表示算术收益率。
  * <p>
- * The default representation (when not explicitly specified) is obtained from
- * {@link ReturnRepresentationPolicy#getDefaultRepresentation()}.
- *
+ * 未显式指定时，采用 {@link ReturnRepresentationPolicy#getDefaultRepresentation()}
+ * 返回的默认表示方式。
  * <p>
- * The return values are materialized positionally from the captured series
- * begin index through the logical series end captured with them. Positions are
- * never priced after that end: one still open there is marked at its last close
- * rather than at an exit that happened later. {@link #getValue(int)} returns
- * {@link NaN#NaN} outside that materialized range.
+ * 按索引计算并保存收益率，范围从获取序列时的起始索引到当时的逻辑结束索引。估值不会使用该范围之后的价格。若持仓在结束索引处仍未平仓，则按该处的收盘价估值，即使后来已平仓也不使用后续平仓价。若索引超出上述范围，{@link #getValue(int)}
+ * 返回 {@link NaN#NaN}。
  *
  * @see ReturnRepresentation
  * @see ReturnRepresentationPolicy
@@ -47,54 +41,47 @@ public class Returns implements PerformanceIndicator {
     private final ReturnRepresentation representation;
     private final EquityCurveMode equityCurveMode;
 
-    /** The bar series. */
+    /** K 线序列 */
     private final BarSeries barSeries;
 
     /**
-     * The raw return rates (before formatting).
+     * 格式化前的原始收益率。
      * <p>
-     * Stores log returns if {@code representation == LOG}, otherwise stores
-     * arithmetic returns in DECIMAL format (0-based, e.g., 0.12 for +12%). Used by
-     * {@link #getRawValues()} for statistical calculations.
+     * 当 {@code representation == LOG} 时存储对数收益率，否则以 DECIMAL 格式存储算术收益率（以 0 为基准，例如
+     * 0.12 表示上涨 12%）。{@link #getRawValues()} 提供这些原始值，用于统计计算。
      */
     private final List<Num> rawValues;
 
     /**
-     * The formatted return rates (according to the configured representation).
+     * 按配置的表示方式格式化后的收益率。
      * <p>
-     * Values are formatted during calculation using
-     * {@link ReturnRepresentation#toRepresentationFromRateOfReturn(Num)} for
-     * arithmetic returns, or returned as-is for log returns.
+     * 计算过程中，算术收益率通过
+     * {@link ReturnRepresentation#toRepresentationFromRateOfReturn(Num)}
+     * 转换，对数收益率则直接返回。
      */
     private final List<Num> values;
 
     private final OffsetNumBuffer returnFactors;
 
     /**
-     * True when a position entered before the retained window marked the first
-     * retained slot against its entry price, giving that slot a defined return even
-     * though no prior in-window close exists.
+     * 若持仓在保留窗口之前开仓，且首个保留位置以开仓价为基准计算收益率，则此标志为真。此时即使窗口内没有前一根 K 线的收盘价，首个位置的收益率仍有定义。
      */
     private boolean firstRetainedSlotSeeded;
 
     /**
-     * The window captured when the return buffers were materialized. Later rolling
-     * advances of the borrowed series must not rebase lookups, or old returns leak
-     * onto never-calculated bars.
+     * 生成收益率缓冲区时记录的窗口。即使所引用的序列随后滚动前移，查找时也必须沿用原索引基准，否则旧收益率会被错误地分配给从未参与计算的 K 线。
      */
     private final AnalysisPositionSupport.Window window;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries            the bar series
-     * @param tradingRecord        the trading record
-     * @param finalIndex           the index up to which the returns of open
-     *                             positions are considered
-     * @param representation       the return representation (determines both
-     *                             calculation method and output format)
-     * @param equityCurveMode      the calculation mode
-     * @param openPositionHandling how to handle open positions
+     * @param barSeries            K 线序列
+     * @param tradingRecord        交易记录
+     * @param finalIndex           计算未平仓头寸收益率时采用的截止索引
+     * @param representation       收益率的表示方式，同时决定计算方法和输出格式
+     * @param equityCurveMode      计算模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public Returns(BarSeries barSeries, TradingRecord tradingRecord, int finalIndex,
@@ -132,19 +119,18 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * One materialization attempt's factors; the seeding flag travels with them so
-     * a discarded attempt cannot leave it set.
+     * 单次计算得到的增长因子及首项初始化标志。两者一同保存，确保放弃本次计算时不会残留已设置的标志。
      */
     private record Materialized(AnalysisPositionSupport.Window window, OffsetNumBuffer factors,
             boolean firstRetainedSlotSeeded) {
     }
 
     /**
-     * Constructor with default representation from
-     * {@link ReturnRepresentationPolicy#getDefaultRepresentation()}.
+     * 使用 {@link ReturnRepresentationPolicy#getDefaultRepresentation()}
+     * 提供的默认收益率表示方式。
      *
-     * @param barSeries the bar series
-     * @param position  a single position
+     * @param barSeries K 线序列
+     * @param position  单笔持仓
      */
     public Returns(BarSeries barSeries, Position position) {
         this(barSeries, position, ReturnRepresentationPolicy.getDefaultRepresentation(),
@@ -152,12 +138,12 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * Constructor with default representation from
-     * {@link ReturnRepresentationPolicy#getDefaultRepresentation()}.
+     * 使用 {@link ReturnRepresentationPolicy#getDefaultRepresentation()}
+     * 提供的默认收益率表示方式。
      *
-     * @param barSeries       the bar series
-     * @param position        a single position
-     * @param equityCurveMode the calculation mode
+     * @param barSeries       K 线序列
+     * @param position        单笔持仓
+     * @param equityCurveMode 计算模式
      * @since 0.22.2
      */
     public Returns(BarSeries barSeries, Position position, EquityCurveMode equityCurveMode) {
@@ -165,25 +151,23 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries      the bar series
-     * @param position       a single position
-     * @param representation the return representation (determines both calculation
-     *                       method and output format)
+     * @param barSeries      K 线序列
+     * @param position       单笔持仓
+     * @param representation 收益率的表示方式，同时决定计算方法和输出格式
      */
     public Returns(BarSeries barSeries, Position position, ReturnRepresentation representation) {
         this(barSeries, position, representation, EquityCurveMode.MARK_TO_MARKET);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries       the bar series
-     * @param position        a single position
-     * @param representation  the return representation (determines both calculation
-     *                        method and output format)
-     * @param equityCurveMode the calculation mode
+     * @param barSeries       K 线序列
+     * @param position        单笔持仓
+     * @param representation  收益率的表示方式，同时决定计算方法和输出格式
+     * @param equityCurveMode 计算模式
      * @since 0.22.2
      */
     public Returns(BarSeries barSeries, Position position, ReturnRepresentation representation,
@@ -192,13 +176,12 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries       the bar series
-     * @param tradingRecord   the trading record
-     * @param representation  the return representation (determines both calculation
-     *                        method and output format)
-     * @param equityCurveMode the calculation mode
+     * @param barSeries       K 线序列
+     * @param tradingRecord   交易记录
+     * @param representation  收益率的表示方式，同时决定计算方法和输出格式
+     * @param equityCurveMode 计算模式
      * @since 0.22.2
      */
     public Returns(BarSeries barSeries, TradingRecord tradingRecord, ReturnRepresentation representation,
@@ -207,11 +190,11 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * Constructor with default representation from
-     * {@link ReturnRepresentationPolicy#getDefaultRepresentation()}.
+     * 使用 {@link ReturnRepresentationPolicy#getDefaultRepresentation()}
+     * 提供的默认收益率表示方式。
      *
-     * @param barSeries     the bar series
-     * @param tradingRecord the trading record
+     * @param barSeries     K 线序列
+     * @param tradingRecord 交易记录
      */
     public Returns(BarSeries barSeries, TradingRecord tradingRecord) {
         this(barSeries, tradingRecord, ReturnRepresentationPolicy.getDefaultRepresentation(),
@@ -219,12 +202,12 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * Constructor with default representation from
-     * {@link ReturnRepresentationPolicy#getDefaultRepresentation()}.
+     * 使用 {@link ReturnRepresentationPolicy#getDefaultRepresentation()}
+     * 提供的默认收益率表示方式。
      *
-     * @param barSeries       the bar series
-     * @param tradingRecord   the trading record
-     * @param equityCurveMode the calculation mode
+     * @param barSeries       K 线序列
+     * @param tradingRecord   交易记录
+     * @param equityCurveMode 计算模式
      * @since 0.22.2
      */
     public Returns(BarSeries barSeries, TradingRecord tradingRecord, EquityCurveMode equityCurveMode) {
@@ -232,25 +215,23 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries      the bar series
-     * @param tradingRecord  the trading record
-     * @param representation the return representation (determines both calculation
-     *                       method and output format)
+     * @param barSeries      K 线序列
+     * @param tradingRecord  交易记录
+     * @param representation 收益率的表示方式，同时决定计算方法和输出格式
      */
     public Returns(BarSeries barSeries, TradingRecord tradingRecord, ReturnRepresentation representation) {
         this(barSeries, tradingRecord, representation, EquityCurveMode.MARK_TO_MARKET);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries            the bar series
-     * @param tradingRecord        the trading record
-     * @param representation       the return representation (determines both
-     *                             calculation method and output format)
-     * @param openPositionHandling how to handle open positions
+     * @param barSeries            K 线序列
+     * @param tradingRecord        交易记录
+     * @param representation       收益率的表示方式，同时决定计算方法和输出格式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public Returns(BarSeries barSeries, TradingRecord tradingRecord, ReturnRepresentation representation,
@@ -259,14 +240,13 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries            the bar series
-     * @param tradingRecord        the trading record
-     * @param representation       the return representation (determines both
-     *                             calculation method and output format)
-     * @param equityCurveMode      the calculation mode
-     * @param openPositionHandling how to handle open positions
+     * @param barSeries            K 线序列
+     * @param tradingRecord        交易记录
+     * @param representation       收益率的表示方式，同时决定计算方法和输出格式
+     * @param equityCurveMode      计算模式
+     * @param openPositionHandling 未平仓头寸的处理方式
      * @since 0.22.2
      */
     public Returns(BarSeries barSeries, TradingRecord tradingRecord, ReturnRepresentation representation,
@@ -275,18 +255,15 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * @return the return rates (formatted according to the configured
-     *         representation)
+     * @return 按配置的表示方式输出的收益率
      */
     public List<Num> getValues() {
         return List.copyOf(values);
     }
 
     /**
-     * @param index the bar index
-     * @return the return rate value at the index-th position (formatted according
-     *         to the configured representation), or {@link NaN#NaN} outside the
-     *         materialized range captured by this instance
+     * @param index K 线索引
+     * @return 指定索引处按配置格式表示的收益率。若超出本实例已计算并保存的范围，则返回 {@link NaN#NaN}
      */
     @Override
     public Num getValue(int index) {
@@ -298,8 +275,7 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * @return formatted values over the captured materialized window, independent
-     *         of later changes to the borrowed series bounds
+     * @return 已保存窗口内格式化后的收益率，不受原序列后续边界变化的影响
      * @since 0.25.1
      */
     @Override
@@ -308,7 +284,7 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * @return the raw return rates (before formatting)
+     * @return 格式化前的原始收益率
      */
     public List<Num> getRawValues() {
         return List.copyOf(rawValues);
@@ -346,9 +322,7 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * @return the number of materialized returns. The leading no-prior-close
-     *         placeholder is only excluded when the first slot carries no real
-     *         return.
+     * @return 已计算并保存的收益率数量。仅当首项因缺少前收盘价而用作占位符、没有实际收益率时，才将其排除
      */
     public int getSize() {
         if (returnFactors.isEmpty()) {
@@ -358,14 +332,11 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * Calculates the returns for a single position.
+     * 计算单笔持仓的收益率。
      *
-     * @param position   a single position
-     * @param finalIndex the index up to which the returns of open positions are
-     *                   considered
-     * @throws ConcurrentModificationException if a bar this curve was materialized
-     *                                         from was evicted, replaced or updated
-     *                                         since
+     * @param position   单笔持仓
+     * @param finalIndex 计算未平仓头寸收益率时采用的截止索引
+     * @throws ConcurrentModificationException 若生成曲线时使用的 K 线此后被移除、替换或更新，则抛出此异常
      * @since 0.22.2
      */
     @Override
@@ -378,7 +349,7 @@ public class Returns implements PerformanceIndicator {
         boolean[] seeded = new boolean[1];
         AnalysisPositionSupport.updateCapturedCurve(barSeries, window, priced, returnFactors,
                 staged -> seeded[0] = calculatePosition(position, finalIndex, window, staged, priced));
-        // Reached only once the staged factors were verified and published.
+        // 仅在暂存的增长因子已校验并发布后执行。
         firstRetainedSlotSeeded |= seeded[0];
         rawValues.clear();
         values.clear();
@@ -386,9 +357,9 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * Combines a position's returns into {@code factors}.
+     * 将一笔持仓的收益率合并到 {@code factors} 中。
      *
-     * @return whether a return was written into the first retained slot
+     * @return 是否已将收益率写入第一个保留的槽位
      */
     private boolean calculatePosition(Position position, int finalIndex, AnalysisPositionSupport.Window captured,
             OffsetNumBuffer factors, AnalysisPositionSupport.PricedPosition priced) {
@@ -396,8 +367,7 @@ public class Returns implements PerformanceIndicator {
         if (entry == null) {
             return false;
         }
-        // Priced only through the last captured bar, even when a later final index
-        // is requested of a bounded curve.
+        // 即便对有界曲线请求更晚的截止索引，估值也只计算到已捕获的最后一根 K 线。
         int lastCapturedIndex = captured.bufferEndIndex();
         int entryIndex = entry.getIndex();
         if (entryIndex > finalIndex || entryIndex > lastCapturedIndex) {
@@ -431,7 +401,7 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * @return the equity curve mode used for this return series
+     * @return 此收益率序列使用的权益曲线模式
      * @since 0.22.2
      */
     @Override
@@ -440,19 +410,18 @@ public class Returns implements PerformanceIndicator {
     }
 
     /**
-     * Calculates the raw return between two prices.
+     * 计算两个价格之间的原始收益率。
      *
-     * @param xNew the new price
-     * @param xOld the old price
-     * @return the raw return (log return if representation is LOG, arithmetic
-     *         return otherwise)
+     * @param xNew 新价格
+     * @param xOld 旧价格
+     * @return 原始收益率，表示方式为 LOG 时是对数收益率，其他情况下是算术收益率
      */
     private Num calculateReturn(Num xNew, Num xOld) {
         if (representation == ReturnRepresentation.LOG) {
             // r_i = ln(P_i/P_(i-1))
             return (xNew.dividedBy(xOld)).log();
         }
-        // r_i = P_i/P_(i-1) - 1 (arithmetic return, which is DECIMAL format)
+        // r_i = P_i/P_(i-1) - 1（算术收益率，采用十进制格式）
         Num one = barSeries.numFactory().one();
         return xNew.dividedBy(xOld).minus(one);
     }
@@ -462,18 +431,16 @@ public class Returns implements PerformanceIndicator {
         return strategyReturn.plus(one);
     }
 
-    /** Signs a position's price return: short positions gain when prices fall. */
+    /** 根据持仓方向确定价格收益率的正负号，价格下跌时空头持仓获利。 */
     private Num strategyReturn(Num rawReturn, boolean isLongTrade) {
         return isLongTrade ? rawReturn : rawReturn.multipliedBy(barSeries.numFactory().minusOne());
     }
 
     /**
-     * Combines one return into {@code factors}.
+     * 将一个收益率合并到 {@code factors} 中。
      *
-     * @return whether the return was written into the first retained slot, which
-     *         makes that slot a real return: a position that exits on the first
-     *         retained bar (entered there or, valued at that bar's close, before
-     *         the window)
+     * @return 是否已将实际收益率写入首个保留位置。若持仓在第一根保留的 K 线上平仓，则可能在同一根 K 线上开仓，也可能在窗口之前开仓并按该 K
+     *         线收盘价估值
      */
     private boolean combineReturnAtIndex(int index, Num strategyReturn, AnalysisPositionSupport.Window captured,
             OffsetNumBuffer factors) {
@@ -492,8 +459,8 @@ public class Returns implements PerformanceIndicator {
         Num one = barSeries.numFactory().one();
         for (int i = 0; i < returnFactors.size(); i++) {
             if (i == 0 && !firstRetainedSlotSeeded) {
-                // No prior in-window close exists for the first retained bar;
-                // positions held into the window are valued from its close.
+                // 窗口内第一根保留的 K 线没有前收盘价。
+                // 窗口开始前已开仓的持仓以该 K 线的收盘价为估值基准。
                 rawValues.add(NaN.NaN);
                 values.add(NaN.NaN);
             } else if (representation == ReturnRepresentation.LOG) {

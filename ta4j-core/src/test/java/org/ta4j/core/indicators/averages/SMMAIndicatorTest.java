@@ -50,12 +50,9 @@ public class SMMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
         TraceTestLogger capture = new TraceTestLogger();
         capture.open();
         try {
-            // SMMA chains every value from its predecessor, so when the chain is
-            // severed by a head advance the recursion must re-anchor at the first
-            // retained bar instead of backtracking into removed history. The
-            // stochastic source drops its whole cache on the advance (zero range
-            // at the retained head), which propagates to the SMMA and forces the
-            // rebuild that the base case must then seed correctly.
+            // SMMA 会将每个值与其前一个值相连，因此当链因窗口起点前移而断裂时，递归过程必须重新从第一个保留的 K
+            // 线处开始，而不是回溯到已移除的历史记录中。随机源在窗口起点前移时会将整个缓存数据丢弃（在保留的头部处变为零范围），这一变化会传播到 SMMA，并迫使……
+            // 必须重新构建，以便基础情况能够正确启动。
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
             series.barBuilder().openPrice(0).closePrice(0).highPrice(0).lowPrice(0).add();
             series.barBuilder().openPrice(50).closePrice(50).highPrice(50).lowPrice(0).add();
@@ -70,10 +67,9 @@ public class SMMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
             series.setMaximumBarCount(3);
             assertEquals(3, series.getBeginIndex());
 
-            // The re-anchored chain seeds at the first retained source value (0,
-            // the removed bars leave a zero stochastic range) and recurses forward:
-            // (0 * 1 + 0) / 2 = 0, then (0 * 1 + 100) / 2 = 50. The pre-fix chain
-            // would keep serving the stale NaN values computed before the advance.
+            // 重新锚定的链种子在第一个保留的源值（0，被移除的 K 线会留下一个零随机范围）处开始，并继续向前推进：
+            // (0 * 1 + 0) / 2 = 0，那么 (0 * 1 + 100) / 2 = 50。前缀链
+            // 将继续保留在上涨前计算得到的过时的 NaN 值。
             assertNumEquals(0, smma.getValue(3));
             assertNumEquals(0, smma.getValue(4));
             assertNumEquals(50, smma.getValue(5));
@@ -84,9 +80,8 @@ public class SMMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
 
     @Test
     public void headAdvanceKeepsRetainedChainWhileFreshIndicatorReseedsAtRetainedHead() {
-        // Retained SMMA values are full-history values (#1666), so a head advance
-        // keeps them; only an indicator without cached predecessors seeds at the
-        // first retained bar (140 at bar 14).
+        // 保留的 SMMA 值是完整历史数据（#1666），因此会出现窗口起点前移
+        // 保留它们；仅作为一个指标，在第一个被保留的 K 线（第 14 条中的 140）上不包含缓存的前身种子。
         BarSeries series = rampSeries();
         BarSeries unbounded = rampSeries();
         SMMAIndicator smma = new SMMAIndicator(new ClosePriceIndicator(series), 2);
@@ -99,7 +94,7 @@ public class SMMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num
         for (int i = 14; i <= 19; i++) {
             assertNumEquals(reference.getValue(i), smma.getValue(i));
         }
-        // A removed index maps to the first available bar's retained value.
+        // 一个已删除的索引对应着第一个可用的 K 线的保留值。
         assertNumEquals(smma.getValue(14), smma.getValue(13));
 
         SMMAIndicator fresh = new SMMAIndicator(new ClosePriceIndicator(series), 2);

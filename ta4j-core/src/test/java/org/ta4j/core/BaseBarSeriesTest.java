@@ -35,7 +35,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Unit tests for {@link BaseBarSeries}.
+ * {@link BaseBarSeries} 的单元测试
  *
  * @since 0.19
  */
@@ -55,7 +55,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
     public void setUp() {
         barBuilderFactory = new MockBarBuilderFactory();
 
-        // Create test bars
+        // 创建测试 K 线
         testBars = new ArrayList<>();
         Instant baseTime = Instant.parse("2024-01-01T00:00:00Z");
 
@@ -73,7 +73,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
             testBars.add(bar);
         }
 
-        // Create test series
+        // 创建测试系列
         emptySeries = new BaseBarSeriesBuilder().withNumFactory(numFactory)
                 .withBarBuilderFactory(barBuilderFactory)
                 .withName("EmptySeries")
@@ -85,12 +85,12 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
                 .withBars(new ArrayList<>(testBars))
                 .build();
 
-        // Create constrained series directly using constructor to avoid builder issue
+        // 直接使用构造方法创建受限序列，以避免构建器问题。
         constrainedSeries = new BaseBarSeries("ConstrainedSeries", new ArrayList<>(testBars), 0, testBars.size() - 1,
                 true, numFactory, barBuilderFactory);
     }
 
-    // ==================== Constructor Tests ====================
+    // ========== 构造方法测试 ==========
 
     @Test
     public void testConvenienceConstructor() {
@@ -280,9 +280,9 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
     @Test
     public void testBarSeriesChangeSnapshotFallsBackAfterJournalRollover() {
         long initialRevision = seriesWithBars.getBarHistoryRevision();
-        // The change journal retains a bounded number of entries
-        // (BAR_HISTORY_CHANGE_CAPACITY = 64); 65 updates overflow it and force
-        // the conservative index-0 fallback.
+        // 变更日志保留了有限数量的记录。
+        // (BAR_HISTORY_CHANGE_CAPACITY = 64); 65 会更新并强制溢出
+        // 保守的索引-0 回退。
         for (int i = 0; i < 65; i++) {
             seriesWithBars.addPrice(numFactory.numOf(100 + i));
         }
@@ -295,8 +295,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
     @Test
     public void testBarSeriesChangeSnapshotResolvesExactIndexAtJournalCapacity() {
         long initialRevision = seriesWithBars.getBarHistoryRevision();
-        // Exactly BAR_HISTORY_CHANGE_CAPACITY (64) updates still fit in the
-        // journal, so the exact changed index must survive.
+        // 确切地讲，第 BAR_HISTORY_CHANGE_CAPACITY 个（64 个）更新仍然可以放入日志中，因此确切的变更索引必须保留下来。
         seriesWithBars.replaceBar(1, testBars.get(1));
         for (int i = 0; i < 63; i++) {
             seriesWithBars.addPrice(numFactory.numOf(100 + i));
@@ -381,7 +380,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         });
     }
 
-    // ==================== Basic Property Tests ====================
+    // ========== 基本属性测试 ==========
 
     @Test
     public void testGetName() {
@@ -410,18 +409,18 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertEquals(5, barData.size());
         assertThrows(UnsupportedOperationException.class, () -> barData.add(testBars.get(0)));
 
-        // Test that it returns a copy (immutability)
+        // 测试它是否返回一个副本（不可变性）。
         List<Bar> originalData = seriesWithBars.getBarData();
         int originalSize = originalData.size();
         List<Bar> modifiedData = new ArrayList<>(originalData);
         modifiedData.add(testBars.get(0));
 
-        // The copy should be modified, while the original series data remains unchanged
+        // 该副本应被修改，而原始系列数据保持不变。
         assertEquals(originalSize + 1, modifiedData.size());
         assertEquals(originalSize, seriesWithBars.getBarData().size());
     }
 
-    // ==================== Bar Access Tests ====================
+    // ========== K 线访问测试 ==========
 
     @Test
     public void testGetBarValidIndex() {
@@ -457,30 +456,30 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
 
     @Test
     public void testGetBarWithRemovedBars() {
-        // Set maximum bar count to trigger removal
+        // 设置最大 K 线数量以触发删除
         seriesWithBars.setMaximumBarCount(3);
 
-        // After removal, we should have 3 bars remaining
+        // 移除后，我们应该剩下 3 根 K 线
         assertEquals(3, seriesWithBars.getBarCount());
         assertEquals(2, seriesWithBars.getRemovedBarsCount());
 
-        // The remaining bars should be the last 3 bars from the original series
-        Bar firstRemainingBar = seriesWithBars.getBar(2); // This should be the 3rd bar (index 2)
-        Bar secondRemainingBar = seriesWithBars.getBar(3); // This should be the 4th bar (index 3)
-        Bar thirdRemainingBar = seriesWithBars.getBar(4); // This should be the 5th bar (index 4)
+        // 剩余的 K 线应该是原始序列中的最后 3 根 K 线。
+        Bar firstRemainingBar = seriesWithBars.getBar(2); // 这应该是第三个 K 线（索引 2）。
+        Bar secondRemainingBar = seriesWithBars.getBar(3); // 这应该是第 4 根 K 线（索引 3）。
+        Bar thirdRemainingBar = seriesWithBars.getBar(4); // 这应该是第 5 根 K 线（索引 4）
 
-        // Verify we get different bars for different indices
+        // 验证我们获得的不同索引对应的 K 线数据
         assertNotSame(firstRemainingBar, secondRemainingBar);
         assertNotSame(secondRemainingBar, thirdRemainingBar);
         assertNotSame(firstRemainingBar, thirdRemainingBar);
 
-        // Verify the bars are the correct ones from the original series
+        // 验证这些 K 线是否确实来自原始系列
         assertSame(testBars.get(2), firstRemainingBar);
         assertSame(testBars.get(3), secondRemainingBar);
         assertSame(testBars.get(4), thirdRemainingBar);
     }
 
-    // ==================== Bar Counting Tests ====================
+    // ========== K 线计数测试 ==========
 
     @Test
     public void testGetBarCount() {
@@ -510,7 +509,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertFalse(constrainedSeries.isEmpty());
     }
 
-    // ==================== SubSeries Tests ====================
+    // ========== SubSeries 测试 ==========
 
     @Test
     public void testGetSubSeriesValidRange() {
@@ -521,7 +520,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertEquals(0, subSeries.getBeginIndex());
         assertEquals(2, subSeries.getEndIndex());
 
-        // Verify the bars are correct
+        // 验证 K 线数据是否正确
         assertNumEquals(2.5, subSeries.getBar(0).getClosePrice());
         assertNumEquals(3.5, subSeries.getBar(1).getClosePrice());
         assertNumEquals(4.5, subSeries.getBar(2).getClosePrice());
@@ -567,7 +566,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         });
     }
 
-    // ==================== Add Bar Tests ====================
+    // ========== 添加 K 线测试 ==========
 
     @Test
     public void testAddBarToEmptySeries() {
@@ -625,7 +624,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
 
     @Test
     public void testAddBarWithWrongNumType() {
-        // Use the opposite NumFactory to ensure type mismatch
+        // 使用相反的 NumFactory 以确保类型匹配
         NumFactory wrongFactory = (numFactory instanceof DoubleNumFactory) ? DecimalNumFactory.getInstance()
                 : DoubleNumFactory.getInstance();
 
@@ -643,7 +642,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
     public void testAddBarWithEndTimeNotAfterSeriesEndTime() {
         assertThrows(IllegalArgumentException.class, () -> {
             Bar barWithOldTime = new TimeBarBuilder(numFactory).timePeriod(Duration.ofDays(1))
-                    .endTime(Instant.parse("2023-12-31T00:00:00Z")) // Before series end time
+                    .endTime(Instant.parse("2023-12-31T00:00:00Z")) // 在序列结束时间之前
                     .closePrice(numOf(10.0))
                     .build();
 
@@ -654,7 +653,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
     @Test
     public void testAddBarWithEndTimeEqualToSeriesEndTime() {
         Bar barWithSameTime = new TimeBarBuilder(numFactory).timePeriod(Duration.ofDays(1))
-                .endTime(Instant.parse("2024-01-05T00:00:00Z")) // Same as last bar's end time
+                .endTime(Instant.parse("2024-01-05T00:00:00Z")) // 与上一根 K 线的结束时间相同
                 .closePrice(numOf(10.0))
                 .build();
 
@@ -666,14 +665,14 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         }
     }
 
-    // ==================== Add Trade Tests ====================
+    // ========== 添加交易测试 ==========
 
     @Test
     public void testAddTradeWithNumbers() {
         seriesWithBars.addTrade(100, 50.5);
 
         Bar lastBar = seriesWithBars.getLastBar();
-        assertNumEquals(500, lastBar.getVolume()); // Original volume (4*100) + 100
+        assertNumEquals(500, lastBar.getVolume()); // 原始成交量（4*100）+ 100
         assertNumEquals(50.5, lastBar.getClosePrice());
     }
 
@@ -685,13 +684,13 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         seriesWithBars.addTrade(volume, price);
 
         Bar lastBar = seriesWithBars.getLastBar();
-        assertNumEquals(600, lastBar.getVolume()); // Original volume (4*100) + 200
+        assertNumEquals(600, lastBar.getVolume()); // 原始成交量（4*100）+ 200
         assertNumEquals(75.25, lastBar.getClosePrice());
     }
 
     @Test
     public void testAddTradeWithBigDecimal() {
-        // Create a fresh series for this test to avoid interference from other tests
+        // 为此次测试创建新的系列，以避免与其他测试产生干扰。
         BaseBarSeries freshSeries = new BaseBarSeriesBuilder().withNumFactory(numFactory)
                 .withBarBuilderFactory(barBuilderFactory)
                 .withName("FreshSeries")
@@ -701,11 +700,11 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         freshSeries.addTrade(BigDecimal.valueOf(150), BigDecimal.valueOf(60.75));
 
         Bar lastBar = freshSeries.getLastBar();
-        assertNumEquals(550, lastBar.getVolume()); // Original volume (4*100) + 150
+        assertNumEquals(550, lastBar.getVolume()); // 原始成交量（4*100）+ 150
         assertNumEquals(60.75, lastBar.getClosePrice());
     }
 
-    // ==================== Add Price Tests ====================
+    // ========== 添加价格测试 ==========
 
     @Test
     public void testAddPrice() {
@@ -717,7 +716,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertNumEquals(99.99, lastBar.getClosePrice());
     }
 
-    // ==================== Maximum Bar Count Tests ====================
+    // ========== 最大 K 线数量测试 ==========
 
     @Test
     public void testSetMaximumBarCount() {
@@ -769,7 +768,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertEquals(Integer.MAX_VALUE, constrainedSeries.getMaximumBarCount());
     }
 
-    // ==================== Removed Bars Tests ====================
+    // ========== 移除 K 线测试 ==========
 
     @Test
     public void testGetRemovedBarsCount() {
@@ -780,7 +779,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertEquals(2, seriesWithBars.getRemovedBarsCount());
     }
 
-    // ==================== Edge Cases Tests ====================
+    // ========== 边缘案例测试 ==========
 
     @Test
     public void testSeriesWithSingleBar() {
@@ -823,7 +822,7 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertThrows(UnsupportedOperationException.class, () -> series.getBarData().add(testBars.get(0)));
     }
 
-    // ==================== Utility Methods Tests ====================
+    // ========== 实用方法测试 ==========
 
     @Test
     public void testCutMethod() {
@@ -879,18 +878,17 @@ public class BaseBarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertFalse(outerBar.continuedAfterNestedMutation());
     }
 
-    // ==================== Helper Methods for Testing ====================
+    // ========== 测试辅助方法 ==========
 
     /**
-     * Helper method to access the private cut method for testing.
+     * 辅助方法用于访问用于测试的私有 cut 方法。
      */
     private static List<Bar> cut(List<Bar> bars, int startIndex, int endIndex) {
         return new ArrayList<>(bars.subList(startIndex, endIndex));
     }
 
     /**
-     * Helper method to access the private buildOutOfBoundsMessage method for
-     * testing.
+     * 辅助方法用于访问用于测试的私有 buildOutOfBoundsMessage 方法。
      */
     private static String buildOutOfBoundsMessage(BaseBarSeries series, int index) {
         return String.format("Size of series: %s bars, %s bars removed, index = %s", series.getBarData().size(),

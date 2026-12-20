@@ -15,7 +15,7 @@ import org.ta4j.core.rules.OverOrEqualIndicatorRule;
 import org.ta4j.core.rules.UnderOrEqualIndicatorRule;
 
 /**
- * Checks whether the price has reached the scenario target.
+ * 检查价格是否已经达到情景目标。
  *
  * @since 0.22.2
  */
@@ -24,12 +24,11 @@ public class ElliottScenarioTargetReachedRule extends AbstractRule {
     private final Rule targetRule;
 
     /**
-     * Creates a target-reached rule.
+     * 创建目标达成规则。
      *
-     * @param scenarioIndicator indicator supplying scenario sets
-     * @param priceIndicator    reference price indicator
-     * @param bullish           {@code true} for bullish evaluation, {@code false}
-     *                          for bearish
+     * @param scenarioIndicator 提供情景集合的指标
+     * @param priceIndicator    参考价指标
+     * @param bullish           {@code true} 表示按看涨方向评估，{@code false} 表示按看跌方向评估
      * @since 0.22.2
      */
     public ElliottScenarioTargetReachedRule(final Indicator<ElliottScenarioSet> scenarioIndicator,

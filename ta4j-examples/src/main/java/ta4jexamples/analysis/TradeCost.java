@@ -27,14 +27,8 @@ import org.ta4j.core.rules.UnderIndicatorRule;
 import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 
 /**
- * This class displays transaction and borrowing costs. The legacy borrowing
- * approximation uses entry value times index distance times the fee per index
- * period. It does not infer elapsed calendar time or revalue the borrowed
- * asset. Calendar/mark-based borrowing requires a separate cost model with
- * explicitly qualified historical inputs in the same manager holding-cost slot.
- * Do not interpret this example's coefficient as an annual or calendar rate.
- * Fair-value marks exclude hypothetical liquidation fees; actual transaction
- * fees and accrued borrowing remain separate costs.
+ * 此类显示交易和借贷成本。传统的借贷估算方法是用进入价值乘以指数距离再乘以每个指数期间的费用。它不计算经过的日历时间，也不对借贷资产进行重新估值。基于日历/标记的借贷需要单独的成本模型，并在相同的管理持仓成本字段中提供明确限定的历史输入数据。
+ * 不要将此示例中的系数解释为年度或日历利率。 公平价值标记不包括假设的清算费用；实际交易费用和应计利息仍属于单独的成本。
  */
 public class TradeCost {
 
@@ -42,18 +36,18 @@ public class TradeCost {
 
     public static void main(String[] args) {
 
-        // Getting the bar series
+        // 获取 K 线序列
         BarSeries series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
-        // Building the short selling trading strategy
+        // 制定卖空交易策略
         Strategy strategy = buildShortSellingMomentumStrategy(series);
 
-        // Setting the trading cost models
+        // 设置交易成本模型
         double feePerTrade = 0.0005;
         double borrowingFeePerIndexPeriod = 0.00001;
         CostModel transactionCostModel = new LinearTransactionCostModel(feePerTrade);
         CostModel borrowingCostModel = new LinearBorrowingCostModel(borrowingFeePerIndexPeriod);
 
-        // Running the strategy
+        // 运行策略
         BarSeriesManager seriesManager = new BarSeriesManager(series, transactionCostModel, borrowingCostModel);
         Trade.TradeType entryTrade = Trade.TradeType.SELL;
         TradingRecord tradingRecord = seriesManager.run(strategy, entryTrade);

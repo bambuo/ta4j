@@ -28,10 +28,10 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
         series.barBuilder().openPrice(open).closePrice(close).highPrice(high).lowPrice(low).add();
     }
 
-    // 5 baseline bars of body 10 / range 10 (open 0, close 10), then a long
-    // bearish first body at 5 (30..10, low 10) and a bullish second body at 6
-    // opening below that low and closing above 50% of the first body;
-    // with the default period and penetration the first stable index is 6.
+    // 5 个基线 K 线，主体部分在 10/范围 10（开盘价 0，收盘价 10），然后是长周期的逆势第一主体，位于 5 点（30..10，低点
+    // 10），以及位于 6 点的看涨第二主体。
+    // 低于该低点的开盘价，且收盘价超过前一支撑体的 50%；
+    // 在默认周期和渗透率下，第一个稳定指数为 6。
     private BarSeries piercingSeries(double firstOpen, double firstClose, double secondOpen, double secondClose) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
@@ -72,7 +72,7 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
 
     @Test
     public void shouldNotDetectPatternWhenFirstBodyIsNotLong() {
-        // first body exactly at the prior-average body (10): strict > required
+        // 第一个实体的尺寸与之前的平均尺寸完全一致（10）：严格标准 > 要求标准
         PiercingLineIndicator indicator = new PiercingLineIndicator(piercingSeries(30, 20, 8, 24));
         assertThat(indicator.getValue(6)).isFalse();
     }
@@ -85,7 +85,7 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
 
     @Test
     public void shouldNotDetectPatternWhenOpenDoesNotGapBelowFirstLow() {
-        // second open (10) equals the first low (10): strict < required
+        // 第二次开盘价（10）等于第一次低点（10）：严格小于要求
         PiercingLineIndicator indicator = new PiercingLineIndicator(piercingSeries(30, 10, 10, 24));
         assertThat(indicator.getValue(6)).isFalse();
     }
@@ -96,8 +96,7 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
         for (int i = 0; i < 5; i++) {
             addBar(series, 0, 10, 10, 0);
         }
-        // Long bearish first candle whose low is missing: the gap cannot be
-        // evaluated, so the pattern must be rejected instead of throwing.
+        // 第一根阴线的低点缺失：无法评估这一缺口，因此应拒绝该模式，而不是进行交易。
         series.barBuilder().openPrice(30).closePrice(10).highPrice(30).add();
         series.barBuilder().openPrice(8).closePrice(24).highPrice(24).lowPrice(7).add();
 
@@ -106,26 +105,25 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
 
     @Test
     public void shouldNotCountSignedZeroGapBelowFirstLow() {
-        // First low and second open are +0.0 and -0.0: the sign bit must not
-        // count as a strict gap below the first low, regardless of num factory.
+        // 第一个低值和第二个开放值分别为+0.0 和-0.0：无论 num 工厂如何设置，符号位都不应被视为第一个低值以下的严格间隙。
         PiercingLineIndicator indicator = new PiercingLineIndicator(piercingSeries(20, +0.0, -0.0, 10));
         assertThat(indicator.getValue(6)).isFalse();
 
-        // Control: a genuine gap below the first low still matches.
+        // 控制：真正的突破低于第一个低点，仍然符合预期。
         PiercingLineIndicator control = new PiercingLineIndicator(piercingSeries(20, +0.0, -5, 10));
         assertThat(control.getValue(6)).isTrue();
     }
 
     @Test
     public void shouldNotDetectPatternWhenCloseDoesNotReachPenetration() {
-        // required close is 10 + 0.5 * 20 = 20; 19 is not deep enough
+        // 要求的收盘位为 10 + 0.5 * 20 = 20；19 不够深
         PiercingLineIndicator indicator = new PiercingLineIndicator(piercingSeries(30, 10, 8, 19));
         assertThat(indicator.getValue(6)).isFalse();
     }
 
     @Test
     public void shouldDetectPatternWhenCloseIsExactlyOnPenetration() {
-        // penetration is inclusive: a close exactly at 20 still matches
+        // 穿透性包含在内：恰好在 20 点的收盘价仍然有效
         PiercingLineIndicator indicator = new PiercingLineIndicator(piercingSeries(30, 10, 8, 20));
         assertThat(indicator.getValue(6)).isTrue();
     }
@@ -138,17 +136,15 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
 
     @Test
     public void shouldAcceptSignedZeroCloseExactlyOnPenetration() {
-        // DoubleNum orders -0.0 below +0.0: a midpoint close of -0.0 is
-        // numerically equal to the +0.0 required close and the inclusive
-        // boundary must accept it, regardless of num factory.
+        // DoubleNum 订单 -0.0 以下 +0.0：-0.0 的中位收盘价在数值上等同于 +0.0 要求的收盘价，包含性边界必须接受这一结果，无论 num
+        // factory 如何。
         PiercingLineIndicator indicator = new PiercingLineIndicator(piercingSeries(20, -20, -40, -0.0));
         assertThat(indicator.getValue(6)).isTrue();
     }
 
     @Test
     public void shouldNotDetectPatternWhenCloseEngulfsFirstOpen() {
-        // the close must stay strictly below the first open, otherwise the
-        // second body engulfs the first and the pattern is not a piercing line
+        // 关闭部分必须严格保持在第一开放部分的下方，否则第二个主体会吞没第一个主体，图案就不会是一条贯穿的线。
         PiercingLineIndicator indicator = new PiercingLineIndicator(piercingSeries(30, 10, 8, 30));
         assertThat(indicator.getValue(6)).isFalse();
         assertThat(new PiercingLineIndicator(piercingSeries(30, 10, 8, 31)).getValue(6)).isFalse();
@@ -156,8 +152,7 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
 
     @Test
     public void detectsFiniteExtremePenetrationWithoutOverflow() {
-        // The first body's finite span overflows DoubleNum when subtracted, but
-        // its half-way penetration point is exactly zero.
+        // 第一个体的有限跨度在相减后超过 DoubleNum，但其半途穿透点恰好为零。
         PiercingLineIndicator indicator = new PiercingLineIndicator(
                 piercingSeries(9e307, -9e307, -Double.MAX_VALUE, 0));
 
@@ -166,8 +161,7 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
 
     @Test
     public void signedZeroCloseCannotSatisfyAntiEngulfing() {
-        // DoubleNum orders -0.0 below +0.0, but both close/open values are
-        // numerically equal and must not meet the strict anti-engulfing clause.
+        // DoubleNum 订单的上下限分别为-0.0 和+0.0，但两种关闭/开启数值相等，因此不符合严格的防重叠条款要求。
         PiercingLineIndicator indicator = new PiercingLineIndicator(piercingSeries(+0.0, -20, -25, -0.0));
 
         assertThat(indicator.getValue(6)).isFalse();
@@ -181,9 +175,9 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
         }
         addBar(series, 30, 10, 30, 10);
         addBar(series, 8, 16, 17, 7);
-        // required close with penetration 0.25 is 10 + 0.25 * 20 = 15
+        // 要求收盘位且收盘位低于基线 0.25 的收盘位为 10 + 0.25 * 20 = 15
         assertThat(new PiercingLineIndicator(series, 5, 0.25).getValue(6)).isTrue();
-        // required close with the default penetration 0.5 is 20
+        // 要求的关闭价格为 0.5，穿透率为 20
         assertThat(new PiercingLineIndicator(series).getValue(6)).isFalse();
     }
 
@@ -203,8 +197,8 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
         addBar(downtrend, 8, 24, 25, 7);
         addBar(uptrend, 30, 10, 30, 10);
         addBar(uptrend, 8, 24, 25, 7);
-        // bars 0..5 lie outside the pattern window (11, 12) and the threshold
-        // baseline windows [6..10] and [7..11]; varying them must not matter.
+        // 第 0 至 5 根 K 线位于模式窗口之外（11, 12），并且处于阈值位置。
+        // 基线窗口[6..10]和[7..11]；调整这些参数并不重要。
         assertThat(new PiercingLineIndicator(downtrend).getValue(12)).isTrue();
         assertThat(new PiercingLineIndicator(uptrend).getValue(12)).isTrue();
     }
@@ -216,14 +210,14 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
             addBar(series, 0, 10, 10, 0);
         }
         for (int i = 0; i < 5; i++) {
-            addBar(series, 0, 10, 10, 0); // baseline at 10..14
+            addBar(series, 0, 10, 10, 0); // 基线在 10..14
         }
-        addBar(series, 30, 10, 30, 10); // first candle at index 15
-        addBar(series, 8, 24, 25, 7); // second candle at index 16
+        addBar(series, 30, 10, 30, 10); // 第一根 K 线在指数 15 处
+        addBar(series, 8, 24, 25, 7); // 索引 16 处的第二根 K 线
         for (int i = 0; i < 7; i++) {
             addBar(series, 0, 10, 10, 0);
         }
-        series.setMaximumBarCount(14); // beginIndex advances to 10
+        series.setMaximumBarCount(14); // beginIndex 上升至 10
         PiercingLineIndicator indicator = new PiercingLineIndicator(series);
         assertThat(indicator.getValue(15)).isFalse();
         assertThat(indicator.getValue(16)).isTrue();
@@ -236,16 +230,16 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
             addBar(series, 0, 10, 10, 0);
         }
         for (int i = 0; i < 5; i++) {
-            addBar(series, 0, 10, 10, 0); // baseline at 10..14
+            addBar(series, 0, 10, 10, 0); // 基线在 10..14
         }
-        addBar(series, 30, 10, 30, 10); // first candle at index 15
-        addBar(series, 8, 24, 25, 7); // second candle at index 16
+        addBar(series, 30, 10, 30, 10); // 第一根 K 线在指数 15 处
+        addBar(series, 8, 24, 25, 7); // 索引 16 处的第二根 K 线
         for (int i = 0; i < 7; i++) {
             addBar(series, 0, 10, 10, 0);
         }
         PiercingLineIndicator indicator = new PiercingLineIndicator(series);
         assertThat(indicator.getValue(16)).isTrue();
-        series.setMaximumBarCount(9); // beginIndex advances past the baseline window
+        series.setMaximumBarCount(9); // beginIndex 突破基线窗口
         assertThat(indicator.getValue(16)).isFalse();
     }
 
@@ -255,8 +249,8 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
         addBar(series, 0, 10, 10, 0);
         addBar(series, 0, 10, 10, 0);
         addBar(series, 0, 10, 10, 0);
-        addBar(series, 30, 10, 30, 10); // first candle at index 3
-        addBar(series, 8, 24, 25, 7); // second candle at index 4
+        addBar(series, 30, 10, 30, 10); // 第一根 K 线图位于 index 3
+        addBar(series, 8, 24, 25, 7); // 第二根 K 线的索引为 4
         PiercingLineIndicator indicator = new PiercingLineIndicator(series, 3, 0.25);
         assertThat(indicator.getCountOfUnstableBars()).isEqualTo(4);
         assertThat(indicator.getValue(3)).isFalse();
@@ -278,8 +272,7 @@ public class PiercingLineIndicatorTest extends AbstractIndicatorTest<Indicator<B
         assertThrows(IllegalArgumentException.class, () -> new PiercingLineIndicator(series, 5, Double.NaN));
         assertThrows(IllegalArgumentException.class,
                 () -> new PiercingLineIndicator(series, 5, Double.POSITIVE_INFINITY));
-        // a full-body penetration engulfs the first body, so no close can
-        // satisfy the anti-engulfing clause and 1.0 is rejected outright
+        // 全身穿透力能完全吞噬第一个实体，因此没有任何接近能满足防吞噬条款，而 1.0 则被直接拒绝。
         assertThrows(IllegalArgumentException.class, () -> new PiercingLineIndicator(series, 5, 1.0));
     }
 

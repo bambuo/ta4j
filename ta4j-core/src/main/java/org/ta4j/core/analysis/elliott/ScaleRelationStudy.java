@@ -20,27 +20,21 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.analysis.elliott.swing.SwingDetector;
 
 /**
- * Replays an explicit, ordered chain of two or three scales over one series and
- * reports the causal parent/child relations between each adjacent pair.
+ * 在一系列数据中，重复两个或三个时间尺度的有序序列，并报告每对相邻时间尺度之间的因果关系。
  *
  * <p>
- * Each scale is a named swing detector replayed once through
- * {@link ConfirmationTracker}, so every bar sees exactly the pivots that were
- * confirmed at that bar. Parent candidates of an adjacent pair come from the
- * coarser scale's {@link TopologyAnalyzer} outcome; the finer scale only
- * contributes its confirmed pivot tape. Calibration-date guards and partition
- * membership are the ones {@link StudyRunner} uses, so a relation study cannot
- * touch dates the protocol forbids.
+ * 每个刻度都是一个名为“swing detector”的复现器，通过 {@link ConfirmationTracker} 进行播放，因此每根 K
+ * 线都能准确看到在那根 K 线时刻被确认的转折点。 相邻对中的父级候选者源自较粗糙的 {@link TopologyAnalyzer}
+ * 结果；较精细的级别仅提供其已确认的转折点。 校准日期的守卫和分区成员资格是 {@link StudyRunner}
+ * 所使用的，因此相关研究无法涉及该协议所禁止的日期。
  *
  * <p>
- * Bounds: at most {@value ScaleRelation#MAX_SCALES} scales, at most the
- * policy's edge cap of retained edges per observation (the exact generated,
- * retained, and omitted counts are reported), and a bounded decomposition
- * search per parent leg.
+ * 限制：最多为 {@value ScaleRelation#MAX_SCALES}
+ * 个规模，每个观测值中政策规定的边缘保留上限（生成的、保留的以及省略的计数均有所报告），并且每个父级分支的分解搜索也是有限的。
  */
 final class ScaleRelationStudy {
 
-    /** A declared scale: its name and a fresh-detector supplier. */
+    /** 声明的一个比例：其名称和检测器的供应商。 */
     record ScaleInput(String name, Supplier<SwingDetector> detector) {
         ScaleInput {
             if (name == null || name.isBlank()) {
@@ -51,13 +45,13 @@ final class ScaleRelationStudy {
     }
 
     /**
-     * One observation that changed the relation set or its coverage.
+     * 某个观测结果改变了关系集或其覆盖范围。
      *
-     * @param partition partition name of the bar
-     * @param asOfIndex observation bar index
-     * @param asOfTime  observation bar end time
-     * @param coverage  exact extraction bookkeeping of this observation
-     * @param events    relation lifecycle events at this observation
+     * @param partition K 线的分区名称
+     * @param asOfIndex 观察 K 线索引
+     * @param asOfTime  观测所用 K 线的结束时间
+     * @param coverage  本次观察的精确提取记录
+     * @param events    本次观察中的相关生命周期事件
      */
     record Frame(String partition, int asOfIndex, Instant asOfTime, ScaleRelation.Coverage coverage,
             List<ScaleRelation.Event> events) {
@@ -90,30 +84,28 @@ final class ScaleRelationStudy {
     }
 
     /**
-     * Runs the study over {@code [start, end]}.
+     * 在 {@code [start, end]} 时重新运行研究
      *
-     * @param series series every scale is detected on
-     * @param start  first observed bar
-     * @param end    last observed bar
-     * @param sink   receives each changed observation in bar order
-     * @return number of observations emitted
+     * @param series 在每个刻度上检测到的序列
+     * @param start  首次观察到的 K 线
+     * @param end    最后观察到的 K 线
+     * @param sink   以 K 线顺序接收每个变化的观测值
+     * @return 发出的观测数量
      */
     int run(final BarSeries series, final int start, final int end, final Consumer<Frame> sink) {
         return run(series, start, end, DetectorReplays.uncached(), sink);
     }
 
     /**
-     * As {@link #run(BarSeries, int, int, Consumer)}, drawing each scale's causal
-     * replay from {@code replays} so scales a study runner already observed are not
-     * detected again.
+     * 如 {@link #run(BarSeries, int, int, Consumer)} 所示，从 {@code replays}
+     * 开始绘制每个比例的因果重放，因此已经观察到的研究结果不会再次被检测到。
      *
-     * @param series  series every scale is detected on
-     * @param start   first observed bar
-     * @param end     last observed bar
-     * @param replays replay cache; shared only for the series and end it is bound
-     *                to
-     * @param sink    receives each changed observation in bar order
-     * @return number of observations emitted
+     * @param series  在每个刻度上检测到的序列
+     * @param start   首次观察到的 K 线
+     * @param end     最后观察到的 K 线
+     * @param replays 重放缓存；仅对系列共享，并且与结束位置绑定
+     * @param sink    以 K 线顺序接收每个变化的观测值
+     * @return 发出的观测数量
      */
     int run(final BarSeries series, final int start, final int end, final DetectorReplays replays,
             final Consumer<Frame> sink) {
@@ -194,8 +186,7 @@ final class ScaleRelationStudy {
             truncatedLegs += result.decompositionLegsTruncated();
         }
         final List<ScaleRelation.Edge> ordered = new ArrayList<>(generated);
-        // Newest evidence first, then a total order, so the cap is deterministic
-        // and drops the oldest relations rather than an arbitrary subset.
+        // 最新的证据优先，然后是整体顺序，因此标签是确定性的，会丢弃最旧的关系，而不是任意选择的一部分关系。
         ordered.sort(Comparator.comparingInt(ScaleRelation.Edge::availableAt)
                 .reversed()
                 .thenComparing(ScaleRelation.Edge::parentScale)

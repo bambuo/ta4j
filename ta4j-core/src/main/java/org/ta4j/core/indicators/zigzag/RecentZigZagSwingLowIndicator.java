@@ -16,26 +16,22 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Recent ZigZag Swing Low Indicator.
+ * 最近的 ZigZag 低点指标。
  * <p>
- * Returns the price value of the most recently confirmed ZigZag swing low at
- * each bar. A swing low is confirmed when price reverses upward by at least the
- * reversal threshold after reaching a new low during a down-trend.
+ * 返回每根 K 线中最近一次确认的 ZigZag 低点的价格值。当价格在下跌趋势中达到新低后，向上反转至少达到反转阈值时，即确认了低点的形成。
  * <p>
- * This indicator is useful for:
+ * 该指标适用于：
  * <ul>
- * <li>Tracking the most recent swing low price level</li>
- * <li>Identifying potential support levels</li>
- * <li>Calculating distances from current price to the last swing low</li>
- * <li>Building trend-following strategies based on swing lows</li>
+ * <li>追踪最近的最低价水平</li>
+ * <li>识别潜在的支撑水平</li>
+ * <li>计算当前价格与最后一个波段低点之间的距离</li>
+ * <li>基于波段低点构建趋势跟随策略</li>
  * </ul>
  * <p>
- * The indicator returns {@link NaN} if no swing low has been confirmed yet at
- * the given index. Use {@link ZigZagPivotLowIndicator} to detect when a new
- * swing low is confirmed in real-time.
+ * 如果在给定的指数上尚未确认出现低点，该指标将返回 {@link NaN}。使用 {@link ZigZagPivotLowIndicator}
+ * 来实时检测新的低点是否已被确认。
  * <p>
- * The state-only constructor uses the state's low-price source. An explicit
- * source can be supplied when custom swing pricing is intentional.
+ * 该状态仅限构造方法使用状态的低价来源。当有意采用自定义波段定价时，可以提供明确的来源。
  *
  * @see ZigZagStateIndicator
  * @see ZigZagPivotLowIndicator
@@ -51,9 +47,9 @@ public class RecentZigZagSwingLowIndicator extends AbstractRecentSwingIndicator 
     private final transient Indicator<Num> price;
 
     /**
-     * Constructs an indicator using the state's low-price source.
+     * 使用状态的低价格来源构建一个指标。
      *
-     * @param stateIndicator ZigZag state providing swing indexes and low prices
+     * @param stateIndicator ZigZag 状态提供波段指数和低价位
      * @since 0.22.9
      */
     public RecentZigZagSwingLowIndicator(ZigZagStateIndicator stateIndicator) {
@@ -61,13 +57,11 @@ public class RecentZigZagSwingLowIndicator extends AbstractRecentSwingIndicator 
     }
 
     /**
-     * Constructs an indicator with an explicit swing-low price source.
+     * 构建一个具有明确低点价格来源的指标。
      *
-     * @param stateIndicator the ZigZagStateIndicator that tracks the ZigZag pattern
-     *                       state
-     * @param price          the price indicator used to retrieve swing-low values;
-     *                       typically the {@code LowPriceIndicator} corresponding
-     *                       to the state indicator's low-price component
+     * @param stateIndicator 追踪 ZigZag 模式状态的 ZigZagStateIndicator
+     * @param price          用于检索波段低点的价格指标； 通常，与状态指标的低价成分相对应的
+     *                       {@code LowPriceIndicator}
      */
     public RecentZigZagSwingLowIndicator(ZigZagStateIndicator stateIndicator, Indicator<Num> price) {
         this(validatedConfig(stateIndicator, price));
@@ -85,12 +79,10 @@ public class RecentZigZagSwingLowIndicator extends AbstractRecentSwingIndicator 
     }
 
     /**
-     * Returns the index of the most recent confirmed swing low as of the given
-     * index.
+     * 返回截至给定索引时，最近一次确认的下跌低点的索引。
      *
-     * @param index the bar index to evaluate
-     * @return the index of the most recent confirmed swing low, or {@code -1} if no
-     *         swing low has been confirmed yet
+     * @param index 待评估的 K 线索引
+     * @return 最近一次确认的波段低点的指数，如果没有确认波段低点，则使用 {@code -1}
      */
     public int getLatestSwingLowIndex(int index) {
         return getLatestSwingIndex(index);
@@ -104,10 +96,9 @@ public class RecentZigZagSwingLowIndicator extends AbstractRecentSwingIndicator 
     @Override
     protected int detectLatestSwingIndex(int index) {
         if (index == getBarSeries().getBeginIndex()) {
-            // The state at the first retained index is the beginIndex base
-            // case (lastLowIndex = -1), so no confirmed swing can exist
-            // there. Skipping the read avoids rebuilding the evicted boundary
-            // band in every tracker copy after a head advance.
+            // 第一个保留指数状态下的状态为 beginIndex 基础
+            // 情况 (lastLowIndex = -1)，因此不存在已确认的波段走势。
+            // 跳过读取操作可以避免在每次头推进后重新构建被移除的边界带。
             return -1;
         }
         final ZigZagState state = stateIndicator.getValue(index);

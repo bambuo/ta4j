@@ -7,8 +7,7 @@ import java.io.Serializable;
 import java.util.*;
 
 /**
- * Describes a TA4J component (rule, indicator, strategy, etc.) for structured
- * JSON serialization.
+ * 描述了一种用于结构化 JSON 序列化的 TA4J 组件（规则、指标、策略等）。
  *
  * @since 0.19
  */
@@ -35,46 +34,43 @@ public final class ComponentDescriptor {
     }
 
     /**
-     * Creates a descriptor with just the type populated.
+     * 则创建一个仅填充类型的描述符。
      *
-     * @param type component type
-     * @return descriptor instance
+     * @param type 组件类型
+     * @return 描述符实例
      */
     public static ComponentDescriptor typeOnly(String type) {
         return builder().withType(type).build();
     }
 
     /**
-     * Creates a descriptor with only a label populated.
+     * 仅填充标签后创建描述符。
      *
-     * @param label component label
-     * @return descriptor instance
+     * @param label 组件标签
+     * @return 描述符实例
      */
     public static ComponentDescriptor labelOnly(String label) {
         return builder().withLabel(label).build();
     }
 
     /**
-     * @return a new builder instance
+     * @return 新的构建实例
      */
     public static Builder builder() {
         return new Builder();
     }
 
     /**
-     * @return the component type, if provided
+     * @return 组件类型（如果已提供）
      */
     public String getType() {
         return type;
     }
 
     /**
-     * Attempts to resolve the type string to a {@link Class}. The type may be a
-     * simple class name (for classes in standard packages) or a fully qualified
-     * class name.
+     * 尝试将类型字符串解析为 {@link Class} 格式。该类型可以是标准包中的类的简单类名，也可以是完全限定的类名。
      *
-     * @return the resolved class, or {@code null} if the type is not set or cannot
-     *         be resolved
+     * @return 已解析的类别，如果类型未设置或无法解析，则表示为 {@code null}
      */
     public Class<?> getTypeClass() {
         if (type == null || type.isBlank()) {
@@ -84,22 +80,18 @@ public final class ComponentDescriptor {
     }
 
     /**
-     * Resolves an untrusted descriptor type name without running any class
-     * initializer. The name is tried as-is first, then relative to each fallback
-     * package; only candidates assignable to {@code expectedType} are accepted.
+     * 解决了一个不受信任的描述符类型名称，同时不运行任何类初始化器。首先尝试直接使用该名称，然后依次尝试与每个回退包相关的方式；只有可分配给
+     * {@code expectedType} 的候选名称才会被接受。
      * <p>
-     * Classes are loaded with {@code initialize=false}, so static initializers of
-     * arbitrary classpath-reachable classes never run during resolution; callers
-     * initialize the returned type only when they instantiate it. Because a missing
-     * class and a class of the wrong kind both yield {@code null}, callers report
-     * one failure message and cannot be used as a classpath-probing oracle.
+     * 类被加载时带有 {@code initialize=false}
+     * 标志，因此对于任意可访问类路径中的静态初始化器，在解析过程中都不会执行；调用者在实例化该类型时才会初始化其返回类型。因为缺少类或类型错误都会导致
+     * {@code null} 错误，调用者只会报告一个错误消息，因此无法用作类路径探测的触发器。
      *
-     * @param typeName         fully qualified or simple class name
-     * @param expectedType     required supertype
-     * @param fallbackPackages packages tried, in order, for simple names
-     * @param <T>              required supertype
-     * @return the resolved, uninitialized subtype, or {@code null} when no
-     *         candidate is assignable to {@code expectedType}
+     * @param typeName         完全合格的或简单的类名称
+     * @param expectedType     必需的超类型
+     * @param fallbackPackages 按顺序排列的尝试过的包
+     * @param <T>              必需的超类型
+     * @return 已解析的、未初始化的子类型，或者当没有候选类型可以分配给 {@code expectedType} 时，即 {@code null}
      */
     static <T> Class<? extends T> resolveSubtype(String typeName, Class<T> expectedType, String... fallbackPackages) {
         Class<? extends T> resolved = loadSubtype(typeName, expectedType);
@@ -119,25 +111,23 @@ public final class ComponentDescriptor {
     }
 
     /**
-     * @return a display label for the component, if provided
+     * @return 如果提供了组件，则为其指定显示标签。
      */
     public String getLabel() {
         return label;
     }
 
     /**
-     * @return component parameters, never {@code null}
+     * @return 组件参数，切勿使用 {@code null}
      */
     public Map<String, Object> getParameters() {
         return parameters;
     }
 
     /**
-     * @return component descriptors (indicators/rules used by this component),
-     *         never {@code null}. Entries themselves may be {@code null} when the
-     *         caller intentionally inserts placeholders (for example,
-     *         org.ta4j.core.rules.AbstractRule composite naming helpers keeps
-     *         {@code null} slots so child names preserve their original positions).
+     * @return 组件描述符（该组件使用的指标/规则），永远不要为 {@code null}。条目本身可能在调用者故意插入占位符时变为
+     *         {@code null}（例如，org.ta4j.core.rules.AbstractRule 复合命名辅助工具会保留
+     *         {@code null} 个槽位，因此子名称会保持原有的位置）。
      */
     public List<ComponentDescriptor> getComponents() {
         return components;
@@ -167,7 +157,7 @@ public final class ComponentDescriptor {
     }
 
     /**
-     * Builder for {@link ComponentDescriptor} instances.
+     * {@link ComponentDescriptor} 实例的构建器。
      */
     public static final class Builder {
 
@@ -180,10 +170,10 @@ public final class ComponentDescriptor {
         }
 
         /**
-         * Sets the component type.
+         * 设置组件类型。
          *
-         * @param type component type
-         * @return the builder
+         * @param type 组件类型
+         * @return 建造者
          */
         public Builder withType(String type) {
             this.type = type;
@@ -191,10 +181,10 @@ public final class ComponentDescriptor {
         }
 
         /**
-         * Sets the component label.
+         * 设置组件标签
          *
-         * @param label component label
-         * @return the builder
+         * @param label 组件标签
+         * @return 建造者
          */
         public Builder withLabel(String label) {
             this.label = label;
@@ -202,33 +192,30 @@ public final class ComponentDescriptor {
         }
 
         /**
-         * Adds or replaces component parameters.
+         * 添加或替换组件参数。
          * <p>
-         * Parameter values must be serializable. Supported types include:
+         * 参数值必须可序列化。支持的类型包括：
          * <ul>
-         * <li>Primitive types and their wrapper classes (Integer, Long, Double,
-         * etc.)</li>
-         * <li>String</li>
-         * <li>Number and its subclasses</li>
-         * <li>Boolean</li>
-         * <li>Enum types</li>
-         * <li>Any type implementing {@link java.io.Serializable}</li>
-         * <li>null (allowed)</li>
+         * <li>原始类型及其包装类（如 Integer、Long、Double 等）</li>
+         * <li>字符串</li>
+         * <li>数字及其子类</li>
+         * <li>布尔值</li>
+         * <li>枚举类型</li>
+         * <li>任何实现 {@link java.io.Serializable} 的类型</li>
+         * <li>空（允许）</li>
          * </ul>
-         * Non-serializable values may cause serialization failures when the descriptor
-         * is converted to JSON or other formats.
+         * 当描述符被转换为 JSON 或其他格式时，非可序列化的值可能会导致序列化失败。
          *
-         * @param parameters parameter map
-         * @return the builder
-         * @throws IllegalArgumentException if any parameter value is not null and is
-         *                                  not an instance of
-         *                                  {@link java.io.Serializable}
+         * @param parameters 参数映射
+         * @return 建造者
+         * @throws IllegalArgumentException 如果任何参数值不为空且不是 {@link java.io.Serializable}
+         *                                  的实例
          */
         public Builder withParameters(Map<String, Object> parameters) {
             if (parameters == null || parameters.isEmpty()) {
                 this.parameters = null;
             } else {
-                // Validate all values before copying to maintain builder state consistency
+                // 在复制之前验证所有值，以保持构建器状态的一致性。
                 for (Map.Entry<String, Object> entry : parameters.entrySet()) {
                     Object value = entry.getValue();
                     if (value != null && !(value instanceof Serializable)) {
@@ -244,16 +231,14 @@ public final class ComponentDescriptor {
         }
 
         /**
-         * Appends a component descriptor.
+         * 添加组件描述符。
          * <p>
-         * Passing {@code null} intentionally creates a placeholder entry that is
-         * serialized as {@code null} by {@link ComponentSerialization}. This is used by
-         * rule name helpers (e.g., org.ta4j.core.rules.AbstractRule composite naming
-         * helpers) to retain positional information when a child rule's display name is
-         * unavailable.
+         * 故意通过 {@code null} 创建一个占位符条目，该条目将由 {@link ComponentSerialization} 序列化为
+         * {@code null}。这是通过规则名称辅助工具（例如，org.ta4j.core.rules.AbstractRule
+         * 复合命名辅助工具）来使用的，用于在子规则的显示名称不可用时保留持仓信息。
          *
-         * @param component component descriptor (or {@code null} placeholder)
-         * @return the builder
+         * @param component 成分描述符（或 {@code null} 占位符）
+         * @return 建造者
          */
         public Builder addComponent(ComponentDescriptor component) {
             if (components == null) {
@@ -264,9 +249,9 @@ public final class ComponentDescriptor {
         }
 
         /**
-         * Builds the descriptor.
+         * 构建描述符
          *
-         * @return descriptor instance
+         * @return 描述符实例
          */
         public ComponentDescriptor build() {
             return new ComponentDescriptor(this);

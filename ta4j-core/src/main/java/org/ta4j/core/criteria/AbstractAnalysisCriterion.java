@@ -21,45 +21,36 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * An abstract analysis criterion.
+ * 抽象分析指标。
  */
 public abstract class AbstractAnalysisCriterion implements AnalysisCriterion {
 
     /**
-     * Returns the return representation used by this criterion, if applicable.
+     * 如果适用，则返回此分析指标所使用的收益率表示方式。
      * <p>
-     * Criteria that use {@link ReturnRepresentation} should override this method to
-     * return their representation. Criteria that don't use return representations
-     * should not override this method (it defaults to empty).
+     * 使用 {@link ReturnRepresentation}
+     * 的分析指标应该覆盖此方法以返回其表示形式。不使用收益率表示方式的分析指标不应覆盖此方法（它默认为空）。
      *
-     * @return the return representation, or empty if this criterion doesn't use
-     *         return representations
+     * @return 收益表示，如果此分析指标不使用收益表示，则为空
      */
     public Optional<ReturnRepresentation> getReturnRepresentation() {
         return Optional.empty();
     }
 
     /**
-     * Returns the positions open at the logical end of a trading record, for
-     * criteria that account for open exposure.
+     * 返回交易记录中实际开仓的持仓，适用于考虑敞口情况的分析指标。
      *
      * <p>
-     * For a record with an explicit start or end index, this is every position
-     * entered within {@code [getStartIndex(series), getEndIndex(series)]} that is
-     * still open at the end: recorded positions exiting after the end (as open
-     * views of their entries) and the record's open lots
-     * ({@link TradingRecord#getOpenPositions()}, or the current position for
-     * records without lots). Slices of one entry trade, created when a lot-aware
-     * record splits an entry across several exits, are merged back into one open
-     * position so per-trade costs are charged once per entry. These are the
-     * positions excluded by {@link TradingRecord#getContainedPositions(BarSeries)}
-     * only because they were still open at the end. Records without explicit bounds
-     * return the current open position, if any.
+     * 对于具有明确开始或结束索引的记录，指的是在 {@code [getStartIndex(series), getEndIndex(series)]}
+     * 期间进入的所有持仓，在记录结束时仍然处于开放状态：记录中在结束时间后平仓的持仓（作为其开仓时的开放视图），以及记录的未平仓头寸数量（{@link TradingRecord#getOpenPositions()}，或没有持仓的记录中的当前持仓）。
+     * 当一笔交易在多个平仓点进行分割时，会创建多个单笔交易，这些单笔交易被合并回一个未平仓头寸，因此每笔交易的成本只收取一次。
+     * 这些持仓仅因在结束时仍处于开放状态而被 {@link TradingRecord#getContainedPositions(BarSeries)}
+     * 排除在外。 如果没有明确限制，则返回当前持仓情况（如果有的话）。
      * </p>
      *
-     * @param series        the bar series used to resolve the logical range
-     * @param tradingRecord the trading record
-     * @return the open positions, possibly empty
+     * @param series        用于确定逻辑范围的 K 线序列。
+     * @param tradingRecord 交易记录
+     * @return 未平仓头寸，可能为空
      * @since 0.26.1
      */
     protected static List<Position> positionsOpenAtEnd(BarSeries series, TradingRecord tradingRecord) {
@@ -120,8 +111,7 @@ public abstract class AbstractAnalysisCriterion implements AnalysisCriterion {
     }
 
     /**
-     * Identity of an entry trade shared by the slices a lot-aware record creates
-     * when one entry is closed by several exits.
+     * 当一笔交易通过多次平仓操作关闭时，由多个切片共同分享的开仓交易身份记录会创建出来。
      */
     private record EntryKey(int index, Trade.TradeType type, Num price, Instant time, String orderId,
             String correlationId) {

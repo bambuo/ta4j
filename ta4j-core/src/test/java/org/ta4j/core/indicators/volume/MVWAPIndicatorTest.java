@@ -26,14 +26,14 @@ public class MVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
     protected BarSeries data;
 
     /**
-     * Creates a new MVWAPIndicatorTest instance.
+     * 创建一个新的 MVWAPIndicatorTest 实例。
      */
     public MVWAPIndicatorTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -62,7 +62,7 @@ public class MVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Nu
     }
 
     /**
-     * Implements mvwap.
+     * 实现了 mvwap 功能。
      */
     @Test
     public void mvwap() {

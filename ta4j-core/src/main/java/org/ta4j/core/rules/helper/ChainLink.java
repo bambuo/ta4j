@@ -9,32 +9,27 @@ import org.ta4j.core.Rule;
 import org.ta4j.core.rules.RuleCopies;
 
 /**
- * A {@code ChainLink} is part of a {@link org.ta4j.core.rules.ChainRule
- * ChainRule}. Every Chainlink has a {@link Rule} and a {@code threshold}.
- * ChainLinks are evaluated in the trade they are added to the ChainRule and the
- * rule has to be satisfied within a specified "number of bars (= threshold)".
+ * {@code ChainLink} 是 {@link org.ta4j.core.rules.ChainRule ChainRule} 的一部分。每个
+ * Chainlink 都包含 {@link Rule} 和 {@code threshold}。 ChainLinks 在交易中被评估，它们被添加到
+ * ChainRule 中，并且规则必须在指定的“K 线数量（=阈值）”内得到满足。
  */
 public class ChainLink {
 
-    /** The {@link Rule}, which must be satisfied within the threshold. */
+    /** {@link Rule}，必须在阈值范围内得到满足。 */
     private Rule rule;
 
     /**
-     * The number of bars in which the rule must be satisfied. The current index is
-     * included.
+     * 满足规则所需的 K 线数量。当前索引已包含在内。
      */
     private int threshold = 0;
 
     private transient int ruleVersion;
 
     /**
-     * Threshold is the number of bars the provided rule has to be satisfied after
-     * the preceding rule.
+     * 阈值表示前一条规则成立后，指定规则必须在多少根 K 线内成立。
      *
-     * @param rule      the {@link Rule}, which must be satisfied within the
-     *                  threshold
-     * @param threshold the number of bars in which the rule must be satisfied. The
-     *                  current index is included.
+     * @param rule      必须满足 {@link Rule} 阈值要求。
+     * @param threshold 满足规则的 K 线数量。当前索引包括在内。
      */
     public ChainLink(Rule rule, int threshold) {
         setRule(rule);
@@ -49,7 +44,7 @@ public class ChainLink {
     }
 
     /**
-     * @param rule the {@link #rule}
+     * @param rule {@link #rule}
      */
     public void setRule(Rule rule) {
         this.rule = Objects.requireNonNull(rule, "rule cannot be null");
@@ -57,10 +52,9 @@ public class ChainLink {
     }
 
     /**
-     * Counts {@link #setRule(Rule)} calls, so holders of a copy from
-     * {@link #getRule()} can tell when the copy is out of date.
+     * {@link #setRule(Rule)} 计数代表调用次数，因此从 {@link #getRule()} 获得的副本持有者可以知道该副本何时已过时。
      *
-     * @return a value that changes whenever the rule is replaced
+     * @return 当规则被替换时发生变化的值
      * @since 0.30.2
      */
     public int getRuleVersion() {
@@ -75,7 +69,7 @@ public class ChainLink {
     }
 
     /**
-     * @param threshold the {@link #threshold}
+     * @param threshold {@link #threshold}
      */
     public void setThreshold(int threshold) {
         this.threshold = threshold;

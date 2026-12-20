@@ -11,7 +11,7 @@ import org.ta4j.core.indicators.helpers.VolumeIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * The volume-weighted average price (VWAP) Indicator.
+ * 成交量加权平均价格（VWAP）指标。
  *
  * @see <a href=
  *      "http://www.investopedia.com/articles/trading/11/trading-with-vwap-mvwap.asp">
@@ -27,10 +27,10 @@ public class VWAPIndicator extends AbstractVWAPIndicator {
     private final int barCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame
+     * @param series   K 线序列
+     * @param barCount 计算周期
      *
      * @since 0.19
      */
@@ -39,11 +39,11 @@ public class VWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Constructor with explicitly supplied price and volume indicators.
+     * 明确指定了价格和成交量指标的构造方法。
      *
-     * @param priceIndicator  the price indicator (for example typical price)
-     * @param volumeIndicator the volume indicator
-     * @param barCount        the time frame (must be {@code > 0})
+     * @param priceIndicator  价格指标（例如典型价格）
+     * @param volumeIndicator 成交量指标
+     * @param barCount        时间周期（必须为 {@code > 0}）
      *
      * @since 0.19
      */
@@ -74,7 +74,7 @@ public class VWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Resolves window start index.
+     * 解决窗口开始索引。
      */
     @Override
     protected int resolveWindowStartIndex(int index) {
@@ -82,7 +82,7 @@ public class VWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Returns the number of unstable bars required before values become reliable.
+     * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -92,7 +92,7 @@ public class VWAPIndicator extends AbstractVWAPIndicator {
     }
 
     /**
-     * Returns a string representation of this component.
+     * 返回此组件的字符串表示形式。
      */
     @Override
     public String toString() {

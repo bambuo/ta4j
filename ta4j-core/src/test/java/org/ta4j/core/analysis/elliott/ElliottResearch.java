@@ -71,15 +71,11 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 
 /**
- * Reproducible command-line launcher for Elliott-wave research over the
- * existing study kernel.
+ * 针对艾略特波研究的可复现命令行启动器，基于现有的研究内核。
  *
  * <p>
- * The launcher adds no recognition logic. It configures a {@link StudyRunner}
- * from a named recipe, records one relocatable run directory ({@code run.json},
- * {@code reports/}, {@code comparisons.csv}, {@code coverage.csv},
- * {@code summary.md}, {@code traces/}), and later summarises or inspects that
- * directory without recomputing anything. Commands:
+ * 启动器不添加任何识别逻辑。它从一个命名的配方中配置一个
+ * {@link StudyRunner}，记录一个可重新定位的运行目录（{@code run.json}、{@code reports/}、{@code comparisons.csv}、{@code coverage.csv}、{@code summary.md}、{@code traces/}），然后对该目录进行总结或检查，而不重新计算任何内容。命令：
  * </p>
  *
  * <pre>
@@ -95,14 +91,10 @@ import com.google.gson.JsonPrimitive;
  * </pre>
  *
  * <p>
- * Exit codes: {@code 0} success, {@code 1} usage error or run failure (also a
- * partial or failed run, an unknown key or as-of index), {@code 2} inspection
- * diagnostic (missing, truncated or corrupt trace, failed dataset) or
- * incomplete run (an outcome or calibration artifact that is missing, does not
- * hold the record count {@code run.json} declares for it, or has no declared
- * count). With no captured trace, {@code inspect} may instead print applicable
- * calibration estimates with a "real trace not captured" note and exit
- * {@code 0}. Rows outside the fitted calibration scope still require a trace.
+ * 退出代码：{@code 0} 表示成功，{@code 1} 表示使用错误或运行失败（包括部分或失败的运行、未知的关键字或索引），{@code 2}
+ * 表示检查诊断问题（缺失、截断或损坏的日志，失败的数据集）或运行不完整（缺少结果或校准结果），{@code run.json}
+ * 表示未声明计数，或没有声明计数。 如果没有捕获到任何数据，{@code inspect}
+ * 可能会打印出适用的校准估计值，并附带“真实数据未捕获”的提示，然后平仓 {@code 0}。 在拟合的校准范围之外的行仍然需要记录。
  * </p>
  *
  * @since 0.25.1
@@ -123,7 +115,7 @@ final class ElliottResearch {
     private static final List<String> COMPETING_MODES = List.of("3+3", "5+5", "change-point-baseline");
     private static final List<String> DETECTOR_FACTORIES = List.of("fractal", "slopeChange", "prominence");
     private static final Pattern DATASET_ID = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]*");
-    // Windows device names are reserved as a file basename regardless of extension.
+    // 窗口设备名称作为文件基本名称保留，不考虑扩展名。
     private static final Pattern WINDOWS_RESERVED = Pattern.compile("(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(\\..*)?");
     private static final DateTimeFormatter STAMP = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'")
             .withZone(ZoneOffset.UTC);
@@ -139,22 +131,18 @@ final class ElliottResearch {
             ElliottResearchCalibration.PREDICTIONS_FILE, ElliottResearchCalibration.SUMMARY_FILE,
             ElliottResearchCalibration.RELIABILITY_FILE);
     /**
-     * Per-dataset price bars a replay viewer needs to draw the traced as-of
-     * indices.
+     * 每个数据集的价格 K 线需要绘制出可追溯的索引。
      */
     private static final String BARS_DIR = "bars";
     private static final List<String> MANAGED_DIRECTORIES = List.of(REPORTS_DIR, TRACES_DIR,
             ElliottResearchRelations.RELATIONS_DIR, ElliottResearchFamilies.FAMILIES_DIR, BARS_DIR);
     private static final String BARS_HEADER = "index,beginTime,endTime,open,high,low,close,volume";
     /**
-     * Consecutive in-window bars further apart than this many bar periods mark
-     * coverage partial.
+     * 窗口内连续出现的 K 线，如果它们之间的时间间隔大于此数值，则表明该覆盖是部分的。
      */
     private static final int INTERNAL_GAP_BAR_PERIODS = 7;
-    // Longest artifact basename a dataset id feeds is its selected-null-member
-    // trace; keep it within the
-    // 255-byte basename limit common to supported file systems (ids are ASCII, so
-    // chars equal bytes).
+    // 最长人工制品 basename 数据集 id 的馈送内容是其选定的-null 成员
+    // 追踪；保持在支持的文件系统中通用的 255 字节基本名称限制范围内（标识符是 ASCII 格式，因此字符等于字节数）。
     private static final int MAX_DATASET_ID_LENGTH = 255
             - nullTraceName("", Integer.MAX_VALUE, Integer.MAX_VALUE).length() + TRACES_DIR.length() + 1;
     private static final String LOCK_FILE = ".run.lock";
@@ -171,9 +159,9 @@ final class ElliottResearch {
     }
 
     /**
-     * Runs one launcher command and exits with a non-zero status on failure.
+     * 在失败时运行一个启动器命令，并以非零状态退出。
      *
-     * @param args command line
+     * @param args 命令行
      */
     public static void main(final String[] args) {
         final int exitCode = execute(args, System.out, System.err);
@@ -183,12 +171,12 @@ final class ElliottResearch {
     }
 
     /**
-     * Executes one launcher command.
+     * 执行一个启动器命令。
      *
-     * @param args command line
-     * @param out  destination of normal output
-     * @param err  destination of error and diagnostic output
-     * @return process exit code: 0 success, 1 usage or run failure, 2 diagnostic
+     * @param args 命令行
+     * @param out  正常输出的目标。
+     * @param err  错误和诊断输出的目标位置
+     * @return 进程退出代码：0 表示成功，1 表示使用或运行失败，2 表示诊断错误。
      */
     static int execute(final String[] args, final PrintStream out, final PrintStream err) {
         try {
@@ -270,7 +258,7 @@ final class ElliottResearch {
                 "Robustness-detector, H2 and competing-grammar rows still require a captured trace.");
     }
 
-    /** Actionable inspection failure that maps to exit code 2. */
+    /** 与退出代码 2 相对应的可操作检查失败。 */
     private static final class Diagnostic extends RuntimeException {
 
         private static final long serialVersionUID = 1L;
@@ -365,7 +353,7 @@ final class ElliottResearch {
         }
     }
 
-    /** One detector configuration resolvable to a fresh detector per use. */
+    /** 一个检测器配置可以每次使用一个新的检测器来解析。 */
     private record DetectorRecipe(String name, String factory, List<Integer> params) {
 
         private static final Map<DetectorRecipe, Supplier<SwingDetector>> SUPPLIERS = new ConcurrentHashMap<>();
@@ -383,15 +371,14 @@ final class ElliottResearch {
             }
         }
 
-        /** @return the factory and parameters, e.g. {@code fractal(3)} */
+        /** @return 工厂和参数，例如 {@code fractal(3)} */
         String configuration() {
             return factory + params.stream().map(String::valueOf).collect(Collectors.joining(",", "(", ")"));
         }
 
         /**
-         * The detector supplier of this definition. Identical definitions share one
-         * supplier instance, which is what lets the study runner and the hierarchy draw
-         * the same causal replay from one {@link DetectorReplays}.
+         * 该定义的检测器供应商。相同的定义共享同一个供应商实例，这使得研究运行器和层次结构能够从同一个 {@link DetectorReplays}
+         * 中绘制出相同的因果重放。
          */
         Supplier<SwingDetector> supplier() {
             return SUPPLIERS.computeIfAbsent(this, recipe -> switch (recipe.factory) {
@@ -410,7 +397,7 @@ final class ElliottResearch {
         }
     }
 
-    /** Effective analytical configuration of one run. */
+    /** 有效的分析配置，一次运行。 */
     private record Setup(String fingerprint, StudyRunner.Partitions partitions, DetectorRecipe primary,
             List<DetectorRecipe> robustness, List<String> activeRules, int momentumBarCount,
             List<String> competingModes, List<Integer> blockLengths, int ensembleSize, long seed,
@@ -451,7 +438,7 @@ final class ElliottResearch {
             return configuredRules(activeRules, ClassicalRelationshipRules.classicalRelationships(momentum));
         }
 
-        /** The declared scales as replayable detector inputs, coarse to fine. */
+        /** 将声明中的比例转换为可重放的检测器输入，从粗到细。 */
         List<ScaleRelationStudy.ScaleInput> hierarchyInputs() {
             final List<ScaleRelationStudy.ScaleInput> inputs = new ArrayList<>();
             for (final ElliottResearchRelations.HierarchyScale scale : hierarchy.scales()) {
@@ -559,7 +546,7 @@ final class ElliottResearch {
         return rules;
     }
 
-    /** Where the run's identity and recapture inputs come from. */
+    /** 该运行的身份和重新捕获输入来自何处。 */
     private record Recipe(String name, String source, String recipeFile, JsonObject definition) {
     }
 
@@ -640,7 +627,7 @@ final class ElliottResearch {
             "forbiddenCalibrationStart", "detector", "robustnessDetectors", "activeRules", "momentum", "competingModes",
             "null", "hierarchy", "families", "outcomes", "calibration");
 
-    /** Parsed explore recipe plus the setup it describes. */
+    /** 解析了所描述的探索配方及其设置。 */
     private record ExploreRecipe(String datasetId, String asset, Setup setup, JsonObject definition) {
     }
 
@@ -789,9 +776,7 @@ final class ElliottResearch {
     }
 
     /**
-     * Parses the optional scale hierarchy: an explicit ordered (coarse to fine)
-     * chain of detectors already configured by the recipe. Order, interior policy
-     * and cap are declared, never inferred from observed fit or a degree label.
+     * 解析可选的层级结构：由配方已配置的、有序的（从粗到细）的探测器链。顺序、内部策略和上限是明确指定的，不会从观察到的适配情况或程度标签中推断出来。
      */
     private static ElliottResearchRelations.Hierarchy hierarchy(final JsonElement element, final String datasetId,
             final DetectorRecipe primary, final List<DetectorRecipe> robustness) {
@@ -848,9 +833,8 @@ final class ElliottResearch {
     }
 
     /**
-     * Parses the optional corrective-family experiments: an explicit list of
-     * profiles, each independently selectable, judged over the declared hierarchy.
-     * Bands exist only where a profile defines them and are never fitted.
+     * 解析可选的修正系列实验：一个明确的配置文件列表，每个配置都可以独立选择，并根据声明的层次结构进行评判。
+     * 带状结构仅存在于定义它们的轮廓中，并且不会进行拟合处理。
      */
     private static ElliottResearchFamilies.Families families(final JsonElement element,
             final ElliottResearchRelations.Hierarchy hierarchy) {
@@ -905,7 +889,7 @@ final class ElliottResearch {
                 return element.getAsBigDecimal();
             }
         } catch (final NumberFormatException e) {
-            // reported below with the declared text
+            // 以下为声明文本：
         }
         throw new IllegalArgumentException(where + " must be a decimal number, was " + element);
     }
@@ -1014,7 +998,7 @@ final class ElliottResearch {
             throws IOException {
         final RunOptions options = parseRunOptions(args);
         final String revision = gitRevision();
-        // Sample before the run can dirty the checkout with its own output directory.
+        // 运行前的样本可能会因为其自身的输出目录而污染检查结果。
         final String worktree = gitWorktreeState();
         if (options.expectRevision() != null) {
             requireRecordedRevision(options.expectRevision(), revision, worktree);
@@ -1057,8 +1041,7 @@ final class ElliottResearch {
             final ExploreRecipe explore = parseExplore(readBytes(recipePath, "recipe"));
             final byte[] sourceBytes = readBytes(sourcePath, "source candles");
             final String sourceSha256 = sha256(sourceBytes);
-            // A recapture names the original paths; refuse edited inputs instead of
-            // pairing a new trace with the old run's statistics.
+            // 重新捕获原始路径；拒绝编辑输入，而是将新的跟踪与旧运行的统计数据进行配对。
             if (options.expectSourceSha256() != null && !options.expectSourceSha256().equals(sourceSha256)) {
                 throw new IllegalArgumentException("source candles " + sourcePath + " hash to " + sourceSha256
                         + ", not the expected " + options.expectSourceSha256() + "; the file changed since the run");
@@ -1119,7 +1102,7 @@ final class ElliottResearch {
         }
     }
 
-    /** Registers a recipe's datasets on a prepared run and evaluates them. */
+    /** 在准备好的运行中注册配方的数据集，并对其进行评估。 */
     @FunctionalInterface
     private interface RunPlan {
 
@@ -1135,14 +1118,10 @@ final class ElliottResearch {
     }
 
     /**
-     * Claims {@code dir} for one run: an exclusive lock on its lock file, held
-     * until the returned channel closes (or the process exits), stops a second
-     * launcher from writing into the same directory; the emptiness check that
-     * follows ignores the lock file itself. The refusal checks run read-only before
-     * the lock file exists, so a refused directory gains no lock file, and repeat
-     * under the lock before anything is replaced. The lock file is never deleted:
-     * unlinking it could strand another process's lock on an orphaned inode and
-     * admit a second writer.
+     * 第 {@code dir}
+     * 条要求对锁定文件进行独占锁定，直至返回的通道关闭（或进程退出），并阻止第二个启动程序对同一目录进行写入操作；后续的空值检查会忽略锁定文件本身。
+     * 在锁文件存在之前，拒绝检查会以只读方式运行，因此被拒绝的目录不会获得锁文件。在替换任何内容之前，会在锁保护下重复执行这些操作。 锁定文件永远不会被删除：
+     * 断开连接可能会导致另一个进程的锁被锁定在孤立的 inode 上，并允许第二个写入者进行写入。
      */
     private static FileChannel reserveRunDirectory(final Path dir, final boolean overwrite) throws IOException {
         if (Files.exists(dir) && !Files.isDirectory(dir)) {
@@ -1160,7 +1139,7 @@ final class ElliottResearch {
         }
     }
 
-    /** Holds the shared writer lock until the returned channel closes. */
+    /** 持有共享的写入锁，直到返回的通道关闭。 */
     private static FileChannel lockRunDirectory(final Path dir) throws IOException {
         final FileChannel channel = FileChannel.open(dir.resolve(LOCK_FILE), StandardOpenOption.CREATE,
                 StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS);
@@ -1182,11 +1161,10 @@ final class ElliottResearch {
     }
 
     /**
-     * Read-only refusal checks for {@code dir}.
+     * {@code dir} 的只读拒绝检查。
      *
-     * @return {@code true} when {@code dir} holds a previous run that
-     *         {@code --overwrite} may replace; {@code false} when it is absent or
-     *         empty apart from the lock file
+     * @return {@code true} 当 {@code dir} 之前存在某个记录，而 {@code --overwrite}
+     *         可能要替换它时；{@code false} 当该记录不存在或仅包含锁定文件时
      */
     private static boolean checkRunDirectory(final Path dir, final boolean overwrite) throws IOException {
         if (!Files.isDirectory(dir)) {
@@ -1264,7 +1242,7 @@ final class ElliottResearch {
         }
     }
 
-    /** Mutable per-dataset run state serialised into run.json. */
+    /** 可变的数据集运行状态已序列化到 run.json 文件中。 */
     private static final class DatasetEntry {
         private final String id;
         private final String asset;
@@ -1294,7 +1272,7 @@ final class ElliottResearch {
         }
     }
 
-    /** One launcher run and the artifacts it writes. */
+    /** 一次启动后，它生成的产物。 */
     private static final class Run {
         private final Path dir;
         private final RunOptions options;
@@ -1345,7 +1323,7 @@ final class ElliottResearch {
         }
 
         /**
-         * Digest of the dataset's source candles, or {@code null} for generated data.
+         * 数据集源 K 线图的分析，或用于生成数据的 {@code null}。
          */
         private String sourceSha256(final String id) {
             final JsonElement sha256 = entries.get(id).source.get("sha256");
@@ -1508,8 +1486,8 @@ final class ElliottResearch {
                     if (firstObserved[partition] == null) {
                         firstObserved[partition] = bar;
                     }
-                    // Only missing bars within this partition affect its as-of windows;
-                    // intervals between configured partitions are intentionally unrequested.
+                    // 仅此分区中缺失的 K 线会影响其历史数据窗口的显示；
+                    // 配置的分区之间的间隔是故意不设置的。
                     final Bar prior = previous[partition];
                     if (prior != null
                             && Duration.between(prior.getBeginTime(), bar.getBeginTime()).compareTo(tolerance) > 0) {
@@ -1527,8 +1505,7 @@ final class ElliottResearch {
             entry.effectiveFrom = first;
             entry.effectiveTo = last;
             entry.bars = count;
-            // Extremes alone would call a tape complete while an entire middle
-            // partition is missing and its metrics are empty.
+            // 即使整个中间部分缺失，其指标为空，极端情况仍会使磁带看起来完整。
             final List<String> gaps = new ArrayList<>();
             if (first == null) {
                 gaps.add("no bars inside the requested window");
@@ -1580,7 +1557,7 @@ final class ElliottResearch {
                 try {
                     open.close();
                 } catch (final IOException ignored) {
-                    // the partial trace is deleted below
+                    // 部分记录在下方被删除；
                 }
             }
             try {
@@ -1593,7 +1570,7 @@ final class ElliottResearch {
                 Files.deleteIfExists(dir.resolve(ElliottResearchFamilies.fileName(id)));
                 Files.deleteIfExists(dir.resolve(barsName(id)));
             } catch (final IOException ignored) {
-                // best effort: run.json records no trace or report for a failed dataset
+                // 最佳努力：run.json 文件未记录或报告失败的数据集
             }
             rows.removeIf(row -> row.dataset().equals(id));
             recorders.remove(id);
@@ -1648,17 +1625,14 @@ final class ElliottResearch {
             final JsonObject json = toJson();
             json.addProperty("comparisonsSha256", sha256(Files.readAllBytes(dir.resolve(COMPARISONS_FILE))));
             ElliottResearchReport.writeCoverage(dir.resolve(COVERAGE_FILE), coverage(json));
-            // run.json declares the final status and the outcome and calibration record
-            // counts, so it is written after every artifact it vouches for: a run
-            // interrupted while publishing keeps the "running" status and no counts of its
-            // last checkpoint, which readers reject as incomplete.
+            // run.json
+            // 声明了最终状态、结果以及校准记录的数量，因此会写在每个它负责担保的产物的后面：在发布过程中中断的测试仍保持“运行”状态，并且其最后一个检查点的记录不会计入，因为这些记录会被视为不完整而被拒绝。
             writeRunJson(json);
             writeSummary(dir, renderSummary(dir, json, rows));
         }
 
         /**
-         * Publishes only a complete metadata snapshot. If atomic replacement is
-         * unsupported or any write fails, the previous run file remains recoverable.
+         * 仅发布完整的元数据快照。如果不支持原子替换或任何写入操作失败，之前的运行文件仍然可以恢复。
          */
         private void writeRunJson(final JsonObject json) throws IOException {
             ElliottResearch.writeRunJson(dir, json, MetadataFiles.DEFAULT);
@@ -1779,9 +1753,7 @@ final class ElliottResearch {
         }
 
         /**
-         * Persists every bar of the evaluated series under its source index, the
-         * coordinate trace records use, so a viewer can draw them without the source
-         * candles.
+         * 在评估的序列中，每个基于其源索引的坐标轨迹都被保留下来，因此观众可以在不显示原始 K 线的情况下进行绘制。
          */
         private void writeBars(final DatasetEntry entry, final BarSeries series) throws IOException {
             final StringBuilder csv = new StringBuilder(BARS_HEADER).append('\n');
@@ -1848,8 +1820,7 @@ final class ElliottResearch {
     }
 
     /**
-     * Whether tracked or untracked sources differ from the recorded revision: a
-     * dirty run cannot be reproduced by checking that revision out.
+     * 无论是被追踪还是未被追踪的源头，都与记录的修订版本有所不同：通过检查该修订版本，无法再现脏污的运行过程。
      */
     private static String gitWorktreeState() {
         final String output = git("status", "--porcelain", "--untracked-files=normal");
@@ -1860,11 +1831,9 @@ final class ElliottResearch {
     }
 
     /**
-     * Runs git with a ten-second limit. Output goes to a temporary file rather than
-     * a pipe so a stalled git cannot block the caller before the limit applies.
+     * 运行 Git 时设置了十秒的限制。输出会被保存到临时文件而不是通过管道传输，因此如果 Git 操作停滞，不会在限制时间到来之前阻塞调用者。
      *
-     * @return the command's standard output, or {@code null} when git failed or
-     *         timed out
+     * @return 该命令的标准输出，或者当 Git 失败或超时时的 {@code null}。
      */
     private static String git(final String... args) {
         final List<String> command = new ArrayList<>(args.length + 1);
@@ -1891,7 +1860,7 @@ final class ElliottResearch {
                 try {
                     Files.deleteIfExists(output);
                 } catch (final IOException ignored) {
-                    // best effort: a leftover temp file does not affect the probe
+                    // 最佳努力：剩余的临时文件不会影响结果。
                 }
             }
         }
@@ -1968,9 +1937,7 @@ final class ElliottResearch {
     }
 
     /**
-     * Resolves an artifact name recorded in a run directory. A run directory can
-     * come from someone else, so absolute names, traversal and links that leave it
-     * are refused instead of read.
+     * 解决在运行目录中记录的一个遗留名称问题。运行目录可能来自其他人，因此绝对名称、遍历和链接被拒绝，而不是被读取。
      */
     private static Path resolveInside(final Path dir, final String relative) throws IOException {
         final Path base = dir.toAbsolutePath().normalize();
@@ -1984,9 +1951,8 @@ final class ElliottResearch {
     }
 
     /**
-     * Replaces {@code summary.md} without writing through what it was: an existing
-     * symlink or hard link would otherwise redirect the regenerated Markdown to its
-     * target.
+     * 替换 {@code summary.md}，而不改变其原有的状态：如果存在现有的符号链接或硬链接，那么重新生成的 Markdown
+     * 将会被重定向到其目标位置。
      */
     private static void writeSummary(final Path dir, final String markdown) throws IOException {
         final Path file = dir.resolve(SUMMARY_FILE);
@@ -2069,8 +2035,7 @@ final class ElliottResearch {
             markdown.append("Inspect a dataset with `families ").append(displayPath(dir)).append(" <dataset>`.\n");
         }
         if (run.has("outcomes")) {
-            // A run that declares outcome artifacts is incomplete without them; only a
-            // run written before outcomes existed legitimately has none.
+            // 如果声明了输出产物的运行没有这些产物，那么这个运行就是不完整的；只有在输出存在之前编写的运行时，才不会有这些产物。
             final Path outcomesSummary = verifiedOutcomes(dir, run.get("outcomes"));
             markdown.append('\n').append(ElliottResearchOutcomes.summaryMarkdown(outcomesSummary));
             markdown.append("\nEvent lifecycles are in `")
@@ -2080,8 +2045,7 @@ final class ElliottResearch {
                     .append("`.\n");
         }
         if (run.has("calibration")) {
-            // Likewise for calibration: a header-only summary of a run that scored
-            // datasets must not read as "no dataset produced calibration evidence".
+            // 同样，在校准方面：仅包含标题的总结报告，如果数据集的评分为零，则不应被视为“没有数据集产生校准证据”。
             final CalibrationFiles calibration = verifiedCalibration(dir, run.get("calibration"));
             markdown.append('\n')
                     .append(ElliottResearchCalibration.summaryMarkdown(calibration.summary(),
@@ -2092,8 +2056,7 @@ final class ElliottResearch {
     }
 
     /**
-     * Summary lines for one dataset's relation or family file. A recorded name that
-     * leaves the run directory is refused instead of read.
+     * 一个数据集的关系或家族文件的摘要行。如果名称包含运行目录，则会被拒绝而不是读取。
      */
     private static List<String> sidecarSummaryLines(final Sidecar sidecar, final Path dir, final JsonObject run,
             final JsonObject dataset) {
@@ -2111,8 +2074,7 @@ final class ElliottResearch {
     }
 
     /**
-     * The relation or family file a dataset recorded, refused when its recorded
-     * name leaves the run directory.
+     * 关系或家族文件是一个数据集，记录被拒绝，因为其记录的名称超出了运行目录的范围。
      */
     private static Path sidecarFile(final Sidecar sidecar, final Path dir, final JsonObject dataset)
             throws IOException {
@@ -2125,12 +2087,10 @@ final class ElliottResearch {
     }
 
     /**
-     * Resolves the outcome artifacts a run declares and checks them against the
-     * record counts {@code run.json} carries. Those counts are written after the
-     * artifacts, so a run interrupted while publishing has none, and artifacts
-     * truncated afterwards no longer match: both are incomplete, never summarized.
+     * 解决运行过程中声明的输出结果中的缺陷，并将其与 {@code run.json}
+     * 中携带的记录数量进行对比。这些记录数量写在缺陷之后，因此如果在发布过程中中断了运行，则不会有任何记录，而之后截断的缺陷则不再匹配：两者都不完整，也从未被总结过。
      *
-     * @return the verified {@code outcomes-summary.csv}
+     * @return 已验证的 {@code outcomes-summary.csv}
      */
     private static Path verifiedOutcomes(final Path dir, final JsonElement declared) throws IOException {
         final Path events = runArtifact(dir, ElliottResearchOutcomes.EVENTS_FILE, "outcome");
@@ -2145,19 +2105,16 @@ final class ElliottResearch {
         return summary;
     }
 
-    /** The verified calibration artifacts of one run directory. */
+    /** 已验证的某次运行目录中的校准残差。 */
     private record CalibrationFiles(Path tables, Path predictions, Path summary, Path reliability) {
     }
 
     /**
-     * Resolves the calibration artifacts a run declares and checks them against the
-     * record counts {@code run.json} carries, as {@link #verifiedOutcomes} does for
-     * the outcome artifacts. A header-only summary, reliability, or prediction file
-     * of a run that scored datasets, a table file that lost a table, and artifacts
-     * truncated after publishing no longer match: all are incomplete, never
-     * summarized or inspected.
+     * 解决运行声明的校准伪影，并将其与 {@code run.json} 携带的记录计数进行比较，就像 {@link #verifiedOutcomes}
+     * 对结果伪影所做的那样。
+     * 一个仅包含标题的摘要、可靠性或预测文件，用于记录得分数据集的运行情况；一个表格文件，用于记录未得分的表格；以及发布后被截断的遗留文件，这些文件都不再完整，也从未被总结或检查过。
      *
-     * @return the verified calibration artifacts
+     * @return 已验证的校准结果；
      */
     private static CalibrationFiles verifiedCalibration(final Path dir, final JsonElement declared) throws IOException {
         final Path tables = runArtifact(dir, ElliottResearchCalibration.TABLES_FILE, "calibration");
@@ -2198,10 +2155,8 @@ final class ElliottResearch {
     }
 
     /**
-     * Datasets whose real trace is listed in the run, present, complete and matches
-     * {@link #expectedTraceHeader} for a real capture; only their rows may claim
-     * captured evidence. A deleted, truncated, corrupt, null-member, foreign or
-     * out-of-directory trace is treated as not captured.
+     * 在记录中列出真实痕迹的数据集，必须完整且符合 {@link #expectedTraceHeader}
+     * 要求，才能被视为被捕获的证据；只有这些数据集的行才能被标记为捕获的证据。被删除、截断、损坏、无成员、外部或不在目录中的痕迹被视为未被捕获。
      */
     private static Set<String> verifiedRealTraces(final Path dir, final JsonObject run) {
         final Set<String> traced = new HashSet<>();
@@ -2224,18 +2179,15 @@ final class ElliottResearch {
                     traced.add(id);
                 }
             } catch (final IOException | IllegalArgumentException unreadable) {
-                // An unreadable, corrupt or out-of-directory trace is not evidence; the
-                // summary offers a recapture.
+                // 无法读取、损坏或不在目录中的痕迹并不能作为证据；该摘要则提供了重新获取的信息。
             }
         }
         return traced;
     }
 
     /**
-     * Header fields a trace must carry to belong to this run, this dataset and this
-     * capture: code revision, configuration fingerprint and source digest bind it
-     * to the run, so a trace copied in from another run with equal coordinates is
-     * refused.
+     * 必须包含属于此运行、此数据集及此捕获的 Header
+     * 字段：代码修订、配置指纹和源摘要，以将其与运行关联起来。因此，从具有相同坐标的另一个运行中复制过来的痕迹将被拒绝。
      */
     private static JsonObject expectedTraceHeader(final JsonObject run, final JsonObject dataset,
             final String traceMode, final int blockLength, final int memberIndex) {
@@ -2252,8 +2204,7 @@ final class ElliottResearch {
     }
 
     /**
-     * Header fields a relation or family file must carry to belong to this run and
-     * dataset.
+     * 与属于此运行集和数据集相关的关系或家族字段必须包含在内。
      */
     private static JsonObject expectedSidecarHeader(final JsonObject run, final JsonObject dataset) {
         final JsonObject expected = new JsonObject();
@@ -2265,7 +2216,7 @@ final class ElliottResearch {
         return expected;
     }
 
-    /** @return the first expected header field the trace does not carry, or null */
+    /** @return 该跟踪不携带的第一个预期头字段，或为空 */
     private static String headerMismatch(final JsonObject header, final JsonObject expected) {
         for (final Map.Entry<String, JsonElement> field : expected.entrySet()) {
             if (!field.getValue().equals(header.get(field.getKey()))) {
@@ -2276,9 +2227,7 @@ final class ElliottResearch {
     }
 
     /**
-     * Renders a path for a copy-pasteable command: relative to the working
-     * directory when the path lies below it (so a run directory reads the same
-     * wherever the repository is checked out), otherwise absolute.
+     * 生成一个可复制粘贴的命令路径：如果路径位于工作目录下方，则路径为相对于工作目录的路径（因此，无论是在哪个仓库中，运行目录中的路径都是相同的）；否则，路径为绝对路径。
      */
     private static String displayPath(final Path path) {
         final Path absolute = path.toAbsolutePath().normalize();
@@ -2288,9 +2237,8 @@ final class ElliottResearch {
     }
 
     /**
-     * Quotes one value for the exec plugin's argument parser, which honours single
-     * and double quotes without escapes and joins adjacent quoted segments into one
-     * argument, so any path survives intact.
+     * 为执行插件的处理器参数提供一个值，该参数要求能够正确处理单引号和双引号的混合使用，并且在将相邻的引号段合并为一个参数时不会进行转义处理， thus
+     * 任何路径都将被完整保留。
      */
     private static String execQuoted(final String value) {
         if (value.indexOf('"') < 0) {
@@ -2302,17 +2250,14 @@ final class ElliottResearch {
         return "\"" + value.replace("\"", "\"'\"'\"") + "\"";
     }
 
-    /** Single-quotes one POSIX shell word so no character in it is interpreted. */
+    /** 单引号用于表示一个 POSIX shell 单词，因此其中的任何字符都不会被解释。 */
     private static String shellQuoted(final String value) {
         return "'" + value.replace("'", "'\\''") + "'";
     }
 
     /**
-     * Builds the exact command that captures a missing trace kind for the same
-     * recipe into a sibling directory. Paths are quoted for the exec argument
-     * parser and the whole argument string for a POSIX shell; the run directory is
-     * taken from where the caller currently reads it, never from a stored absolute
-     * location.
+     * 将用于捕获相同配方中缺失的配方类型的精确命令构建到子目录中。路径被引用为 exec 参数解析器的参数，以及 POSIX shell
+     * 的整个参数字符串；运行目录是从调用者当前读取的位置获取的，而不是从存储的绝对位置获取。
      */
     private static String recaptureCommand(final Path dir, final JsonObject run, final String mode, final Integer block,
             final Integer member) {
@@ -2334,7 +2279,7 @@ final class ElliottResearch {
                     .getAsString();
             args.append(" --expect-source-sha256 ").append(sourceSha256);
         }
-        // Bind the recapture to the original code, inputs and settings.
+        // 将重新捕获与原始代码、输入和设置绑定。
         args.append(" --expect-fingerprint ").append(run.getAsJsonObject("identity").get("fingerprint").getAsString());
         args.append(" --expect-revision ").append(run.get("revision").getAsString());
         args.append(" --out ").append(execQuoted(displayPath(dir) + "-recapture"));
@@ -2361,9 +2306,9 @@ final class ElliottResearch {
         }
     }
 
-    // ------------------------------------------------- relations and families
+    // ------------------------------------------------- 关系与族
 
-    /** The two research sidecars an inspection command can print. */
+    /** 两个研究侧边栏，一个检查命令可以打印出来。 */
     private enum Sidecar {
         RELATIONS("relations", "--edge", "scale relations", "relation file", "the recipe declares no hierarchy"),
         FAMILIES("families", "--verdict", "corrective-family verdicts", "family file",
@@ -2523,7 +2468,7 @@ final class ElliottResearch {
     }
 
     /**
-     * Derives the producer's complete row shape without reading reports or traces.
+     * 无需阅读报告或痕迹，即可推导出生产者的完整行形态。
      */
     private static Map<String, ComparisonFamily> expectedComparisonKeys(final JsonObject run) {
         final JsonObject recipe = objectOf(required(run, "recipe", RUN_FILE), "run.json.recipe");
@@ -2618,7 +2563,7 @@ final class ElliottResearch {
         return expected;
     }
 
-    /** Metadata shared by the metrics of one recorded study mode. */
+    /** 由一项已记录研究模式中的元数据共享的元数据。 */
     private record ComparisonFamily(String asset, String grammar, List<String> activeRules, String policy,
             int requestedNullMembers) {
     }
@@ -2765,7 +2710,7 @@ final class ElliottResearch {
         return "unknown comparison key " + key + "; closest keys in comparisons.csv:\n" + String.join("\n", close);
     }
 
-    /** Read-only view of the recorded observations behind one comparison row. */
+    /** 仅可读取某一比较行所记录的观测数据。 */
     private static final class Inspection {
         private final Path dir;
         private final JsonObject run;
@@ -2795,8 +2740,7 @@ final class ElliottResearch {
         }
 
         /**
-         * One loaded trace: {@code file.records()} holds only the records the loader
-         * retained, and {@code scope} the subset in the row's scope.
+         * 一个已加载的痕迹：{@code file.records()} 仅包含加载器保留的记录，而 {@code scope} 则包含行范围内的子集。
          */
         private record View(String label, String relative, ElliottResearchTrace.TraceFile file,
                 List<JsonObject> scope) {
@@ -2818,18 +2762,16 @@ final class ElliottResearch {
         }
 
         void print(final PrintStream out, final Integer asOf, final String candidate) throws IOException {
-            // Calibration artifacts are verified before anything is printed, so a
-            // truncated run never shows partial evidence.
+            // 在校准过程中，会在任何内容被打印之前对结果进行验证，因此截断的运行结果不会显示任何部分证据。
             final CalibrationFiles calibration = run.has("calibration")
                     ? verifiedCalibration(dir, run.get("calibration"))
                     : null;
-            // Real: retain the whole family so cross-mode rule disagreements stay visible.
+            // 真实：保留整个家族，因此跨模式规则的不一致之处仍然可见。
             final String realTrace = findTrace(realSuffixMatcher());
             final View real = load("real", realTrace,
                     expectedTraceHeader(run, dataset, ElliottResearchTrace.MODE_REAL, -1, -1), this::retainRealFamily,
                     this::inRealScope, ElliottResearch.recapture(dir, run, ElliottResearchTrace.MODE_REAL, null, null));
-            // A run that selected no member captured no null trace, so -1 rejects any found
-            // one.
+            // 如果遍历过程中没有找到任何成员，或者没有捕获到任何空记录，则-1 会拒绝任何找到的记录。
             final JsonElement member = run.getAsJsonObject("trace").get("member");
             final String nullTrace = row.nullBlockLength() > 0 ? findTrace(nullMatcher()) : null;
             final View nullView = nullTrace != null
@@ -2839,8 +2781,8 @@ final class ElliottResearch {
                                     member == null || member.isJsonNull() ? -1 : integer(member, "run.trace.member")),
                             this::retainNullScope, this::inNullScope, recaptureNull())
                     : null;
-            // Only applicable calibration estimates can replace an uncaptured trace;
-            // a declared trace that is missing is still an incomplete capture.
+            // 只有适用的校准估计才能替代未被捕获的痕迹；
+            // 缺失的声明痕迹仍属于不完整的记录。
             final boolean traceDeclared = realTrace != null || nullTrace != null;
             final boolean calibrationApplies = calibration != null
                     && ElliottResearchCalibration.scopeMismatch(calibration.tables(), row.dataset(), row.section(),
@@ -2892,11 +2834,8 @@ final class ElliottResearch {
         }
 
         /**
-         * The command that replays this row's trace in the examples-module viewer, or
-         * the reason it cannot: runs written before price bars were persisted lack
-         * them, and a selected null member records only h1 and h2 rows. The viewer
-         * reads a real trace by default, so a run that retained only a selected null
-         * member names that mode.
+         * 该命令用于在示例模块查看器中重放此行的轨迹，或者解释为什么无法重放：在价格条带被持久化之前编写的脚本会缺失，而选定的空成员记录仅包含h1 和h2
+         * 行。查看器默认会读取真实的轨迹，因此仅保留选定空成员的脚本会禁用该模式。
          */
         private String replayLine(final boolean nullMemberOnly) {
             if (dataset.get("priceBars") == null || dataset.get("priceBars").isJsonNull()) {
@@ -3053,7 +2992,7 @@ final class ElliottResearch {
             }
         }
 
-        /** One rule evaluation site, ordered by as-of index, candidate and rule. */
+        /** 根据索引、候选者和规则对规则评估网站进行排序。 */
         private record RuleAt(int asOfIndex, String candidateKey, String ruleId) {
 
             private static final Comparator<RuleAt> ORDER = Comparator.comparingInt(RuleAt::asOfIndex)
@@ -3135,7 +3074,7 @@ final class ElliottResearch {
             return sameFamily(record) && row.mode().equals(textOf(record, "mode"));
         }
 
-        /** Records of the row's section, grammar, detector and partition, any mode. */
+        /** 记录该行的部分、语法、检测器和分区，任意模式。 */
         private boolean sameFamily(final JsonObject record) {
             return row.section().equals(textOf(record, "section")) && row.grammar().equals(textOf(record, "grammar"))
                     && row.detector().equals(textOf(record, "detector"))
@@ -3171,9 +3110,7 @@ final class ElliottResearch {
         }
 
         /**
-         * Null topology records carry the grammar name as their mode, except for H2
-         * ablation modes which keep their own name. H1 and competing rows have real
-         * modes ("topology-only", "competing-*") that never appear on null records.
+         * 空拓扑记录以其模式来命名，但H2 删除模式除外，它们保留自己的名称。H1 和竞争行有真实的模式（“仅拓扑”、“竞争-*”），这些模式不会出现在空记录上。
          */
         private boolean inNullScope(final JsonObject record) {
             final String nullMode = "h2".equals(row.section()) ? row.mode() : row.grammar();
@@ -3428,7 +3365,7 @@ final class ElliottResearch {
     }
 
     /**
-     * Real filesystem operations, replaceable only at the metadata I/O boundary.
+     * 真实的文件系统操作，只能在元数据I/O 边界处进行替换。
      */
     interface MetadataFiles {
         MetadataFiles DEFAULT = new MetadataFiles() {

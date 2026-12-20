@@ -112,7 +112,7 @@ class RuleCopiesTest {
     private record Holder(Object first, Object second) {
     }
 
-    /** A logger whose state references a series, as a logging backend might. */
+    /** 一个日志记录器，其状态引用了一个系列，就像日志后端可能所做的那样。 */
     private static final class SeriesHoldingLogger extends NOPLogger {
 
         private static final long serialVersionUID = 1L;

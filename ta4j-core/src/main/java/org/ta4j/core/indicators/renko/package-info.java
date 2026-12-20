@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Indicators derived from Renko brick construction.
+ * 由 Renko 砖块结构衍生出的指标
  *
  * @since 0.19
  */

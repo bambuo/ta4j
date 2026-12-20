@@ -11,7 +11,7 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Keltner Channel (upper line) indicator.
+ * Keltner 通道（上线）指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:keltner_channels">
@@ -26,22 +26,22 @@ public class KeltnerChannelUpperIndicator extends CachedIndicator<Num> {
     private final Num ratio;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param middle      the {@link #keltnerMiddleIndicator}
-     * @param ratio       the {@link #ratio}
-     * @param barCountATR the bar count for the {@link ATRIndicator}
+     * @param middle      {@link #keltnerMiddleIndicator}
+     * @param ratio       {@link #ratio}
+     * @param barCountATR {@link ATRIndicator} 的 K 线计数
      */
     public KeltnerChannelUpperIndicator(KeltnerChannelMiddleIndicator middle, double ratio, int barCountATR) {
         this(middle, new ATRIndicator(middle.getBarSeries(), barCountATR), ratio);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param middle the {@link #keltnerMiddleIndicator}
-     * @param atr    the {@link ATRIndicator}
-     * @param ratio  the {@link #ratio}
+     * @param middle {@link #keltnerMiddleIndicator}
+     * @param atr    {@link ATRIndicator}
+     * @param ratio  {@link #ratio}
      */
     public KeltnerChannelUpperIndicator(KeltnerChannelMiddleIndicator middle, ATRIndicator atr, double ratio) {
         super(middle, atr);
@@ -70,7 +70,7 @@ public class KeltnerChannelUpperIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return {@code true}, because the middle and ATR retain full-history state
+     * @return {@code true}，因为中间值和 ATR 保留了完整的历史状态
      * @since 0.27.1
      */
     @Override
@@ -78,7 +78,7 @@ public class KeltnerChannelUpperIndicator extends CachedIndicator<Num> {
         return true;
     }
 
-    /** @return the bar count of {@link #keltnerMiddleIndicator} */
+    /** @return {@link #keltnerMiddleIndicator} 的 K 线数量 */
     public int getBarCount() {
         return barCount;
     }

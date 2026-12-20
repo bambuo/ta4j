@@ -1,31 +1,36 @@
 ---
-name: Bug report
-about: Create a report to help us improve
+name: 缺陷报告
+about: 报告缺陷，帮助我们改进项目
 title: "[BUG]"
 labels: bug
 assignees: ''
 
 ---
 
-**I have checked existing issues and wiki**
-- [ ] I could not find similar [issues](https://github.com/ta4j/ta4j/issues?utf8=%E2%9C%93&q=)
-- [ ] I could not find a solution in the [wiki](https://ta4j.github.io/ta4j-wiki/) or [faq section](https://ta4j.github.io/ta4j-wiki/FAQ.html)
+**我已查阅现有议题和 Wiki**
 
-**Describe the bug**
-A clear and concise description of what the bug is and what version you are using. If possible provide a **[minimal working example](https://stackoverflow.com/help/mcve)**!
+- [ ] 我没有找到类似的[议题](https://github.com/ta4j/ta4j/issues?utf8=%E2%9C%93&q=)。
+- [ ] 我在 [Wiki](https://ta4j.github.io/ta4j-wiki/) 和[常见问题](https://ta4j.github.io/ta4j-wiki/FAQ.html)中没有找到解决办法。
 
-**To Reproduce**
-Steps to reproduce the behavior:
-1. Go to '...'
-2. Click on '....'
-3. Scroll down to '....'
-4. See error
+**缺陷描述**
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+请简要说明问题和使用的版本。尽可能提供[最小可运行示例](https://stackoverflow.com/help/mcve)。
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+**复现步骤**
 
-**Additional context**
-Add any other context about the problem here. Please ensure you call out the version you are on.
+1. 前往……
+2. 点击……
+3. 向下滚动至……
+4. 观察到错误
+
+**预期行为**
+
+请简要说明你期望的结果。
+
+**截图**
+
+如有帮助，请附上截图。
+
+**补充信息**
+
+请补充其他有关背景，务必注明当前版本。

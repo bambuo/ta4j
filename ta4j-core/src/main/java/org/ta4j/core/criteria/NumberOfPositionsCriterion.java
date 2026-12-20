@@ -15,31 +15,28 @@ import org.ta4j.core.analysis.OpenPositionHandling;
 import org.ta4j.core.num.Num;
 
 /**
- * Number of position criterion.
+ * 持仓分析指标。
  */
 public class NumberOfPositionsCriterion extends AbstractAnalysisCriterion {
 
     /**
-     * Position status filter for counted positions.
+     * 针对已计数的持仓的持仓状态筛选器
      *
      * @since 0.22.7
      */
     public enum PositionStatusFilter {
         /**
-         * Count closed positions. This is the default and preserves historical
-         * behavior.
+         * 计算已平仓头寸的数量。这是默认设置，能够保留历史行为。
          */
         CLOSED,
-        /** Count open positions. */
+        /** 计算未平仓头寸数量。 */
         OPEN,
-        /** Count both closed and open positions. */
+        /** 同时统计已平仓和未平仓头寸。 */
         ALL
     }
 
     /**
-     * If true, then the lower the criterion value the better, otherwise the higher
-     * the criterion value the better. This property is only used for
-     * {@link #betterThan(Num, Num)}.
+     * 如果为真，则指标值越低越好；反之，指标值越高越好。此属性仅用于 {@link #betterThan(Num, Num)}。
      */
     private final boolean lessIsBetter;
 
@@ -47,25 +44,25 @@ public class NumberOfPositionsCriterion extends AbstractAnalysisCriterion {
     private final boolean filterSinglePositions;
 
     /**
-     * Constructor with {@link #lessIsBetter} = true.
+     * 构造方法，其中 {@link #lessIsBetter} = 真。
      */
     public NumberOfPositionsCriterion() {
         this(true, PositionStatusFilter.CLOSED, false);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param lessIsBetter the {@link #lessIsBetter}
+     * @param lessIsBetter {@link #lessIsBetter}
      */
     public NumberOfPositionsCriterion(boolean lessIsBetter) {
         this(lessIsBetter, PositionStatusFilter.CLOSED, false);
     }
 
     /**
-     * Constructor with {@link #lessIsBetter} = true.
+     * 构造方法，其中 {@link #lessIsBetter} = 真。
      *
-     * @param statusFilter position status filter to count
+     * @param statusFilter 筛选持仓状态以计数
      * @since 0.22.7
      */
     public NumberOfPositionsCriterion(PositionStatusFilter statusFilter) {
@@ -73,10 +70,10 @@ public class NumberOfPositionsCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param lessIsBetter the {@link #lessIsBetter}
-     * @param statusFilter position status filter to count
+     * @param lessIsBetter {@link #lessIsBetter}
+     * @param statusFilter 筛选持仓状态以计数
      * @since 0.22.7
      */
     public NumberOfPositionsCriterion(boolean lessIsBetter, PositionStatusFilter statusFilter) {
@@ -134,8 +131,7 @@ public class NumberOfPositionsCriterion extends AbstractAnalysisCriterion {
     }
 
     /**
-     * If {@link #lessIsBetter} == false, then the lower the criterion value, the
-     * better, otherwise the higher the criterion value the better.
+     * 如果 {@link #lessIsBetter} == false，那么指标值越低越好；反之，指标值越高越好。
      */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {

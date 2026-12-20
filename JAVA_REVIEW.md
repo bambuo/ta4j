@@ -1,34 +1,33 @@
-# Java and test review requirements
+# Java 与测试评审要求
 
-Load before Java implementation, API design, test changes, test-runtime optimization, or reviews of those surfaces. These are repository-wide defaults with the same scope and precedence as the root `AGENTS.md`. Apply them with the target's ancestor-scoped guides; when requirements conflict, the target's closest applicable scoped `AGENTS.md` takes precedence over this file. All non-conflicting requirements and the root completion gate still apply.
+进行 Java 实现、API 设计、测试改动、测试耗时优化或相关评审前，须阅读本文。本文与根目录 `AGENTS.md` 的适用范围和优先级相同，提供全仓库的默认要求。请同时遵守目标路径各级父目录中的指南。发生冲突时，离目标最近的适用 `AGENTS.md` 优先。未冲突的要求和根目录规定的交付前检查仍然有效。
 
-## 6) Reuse-first policy (MUST)
+## 6）优先复用（必须）
 
-- Before adding a new type or API, search for existing equivalents and reuse them when possible.
-- Do not introduce a new enum when an existing project enum already models the behavior.
-- Prefer extending/adapting existing classes over creating parallel abstractions.
-- If a new type is still required, document in the PRD/checklist or PR notes why existing types were insufficient.
-- Reuse audit checkpoint: before introducing a new type, run a targeted code search for equivalent behavior and capture the reuse decision in 1-2 lines in PRD/checklist or PR notes.
+- 添加类型或 API 前，先查找已有的等价实现，能复用就复用。
+- 如果项目已有枚举能描述相应行为，不得另建枚举。
+- 优先扩展或调整已有类，避免并行维护两套抽象。
+- 确实需要新类型时，在 PRD、检查清单或拉取请求说明中解释现有类型的不足。
+- 复用审查时，在引入新类型前针对等价行为搜索代码，用一两行文字在 PRD、检查清单或拉取请求说明中记录复用决策。
 
-## 7) Consolidation and API exposure (MUST)
+## 7）整合逻辑与公开 API（必须）
 
-- Consolidation-first helper rule: inline new logic into the owning type (private static methods or package-private nested helpers) before creating a new utility class.
-- Only extract to a dedicated helper/utility class after at least two concrete call sites require shared behavior, or when testability/complexity clearly demands extraction.
-- Readability-first helper rule: do not extract private helpers that are only 1-3 lines and used once unless the extracted name carries important domain meaning or materially simplifies a long method.
-- When a tiny helper forces readers to jump around for one or two lines of logic, inline it back into the main flow.
-- When stronger invariants already hold at the call site, prefer direct code over generic fallback helpers that obscure those invariants.
-- New classes and methods should be package-private by default; treat public API additions as exceptional and require a short rationale in PRD/checklist or PR notes.
-- Redundancy cleanup requirement: when new code overlaps existing behavior, remove or fold the redundant abstraction in the same change unless there is a documented blocker.
+- 优先将新逻辑放在负责该行为的类型中，可以使用私有静态方法或包级可见的嵌套辅助类型。
+- 至少有两个实际调用点需要共享相同逻辑，或可测试性、复杂度确实要求拆分时，才提取独立的辅助类或工具类。
+- 为保证可读性，只有一到三行且仅调用一次的私有辅助方法通常应内联。若方法名能准确表达重要的领域含义，或能显著简化长方法，则可保留。
+- 如果调用处已有更强的不变量，优先直接实现，避免通用回退逻辑掩盖真实的执行路径。
+- 新类和方法默认使用包级可见性。只有理由充分时才公开 API，并在 PRD、检查清单或拉取请求说明中简述理由。
+- 新代码与已有行为重叠时，应在同一次改动中删除或合并冗余抽象。若有明确障碍，须记录原因。
 
-## 8) Local typing style (MUST)
+## 8）局部变量类型（必须）
 
-- Prefer explicit local variable types.
-- Use `var` only when the type is immediately and unambiguously obvious from the right-hand side.
-- Do not use `var` for method-return values unless the type is trivial and fully clear from constructor/factory literal context.
+- 优先显式声明局部变量类型。
+- 仅当从右侧表达式可以立即且无歧义地确定类型时，才使用 `var`。
+- 方法调用的返回值通常不得用 `var` 接收。只有通过简单的构造方法或工厂调用就能明确判断类型时才例外。
 
-## 9) Test runtime discipline (MUST)
+## 9）测试耗时管理（必须）
 
-- Use the full gate's Surefire class timings to identify the slowest five classes before optimizing and retain comparable before/after evidence for every targeted class.
-- During iteration, run focused `mvn -pl <module> -am -Dtest=<TestClass> test` commands without `clean`; reserve the clean full wrapper for the candidate final patch.
-- Keep one exhaustive owner for a meaningful numeric, history, or permutation matrix. Use representative nominal, boundary, invalid, and interaction cases in neighboring tests rather than repeating the full sweep.
-- Replace deterministic waits with package-private, production-default-preserving seams; never increase timeouts or skip tests merely to improve wall-clock time.
+- 优化前，依据完整构建中 Surefire 记录的各测试类耗时找出最慢的五个类。对每个优化目标保留可比较的前后数据。
+- 迭代时运行 `mvn -pl <module> -am -Dtest=<TestClass> test`，不执行 `clean`。最终候选补丁再运行包含清理步骤的完整构建脚本。
+- 有实际意义的数值、历史数据或排列组合测试矩阵只在一处穷举。相邻测试选取有代表性的常规、边界、无效输入和交互用例，避免重复遍历。
+- 对可确定的等待行为，通过保持生产环境默认行为不变的包级测试接口替代等待。不得为了缩短耗时而延长超时时间或跳过测试。

@@ -10,13 +10,11 @@ import org.ta4j.core.backtest.TradeExecutionModel.ExecutionTarget;
 import org.ta4j.core.num.Num;
 
 /**
- * An execution model for {@link BarSeriesManager} objects.
+ * {@link BarSeriesManager} 对象的执行模型。
  *
- * Executes trades on the current bar being considered using the closing price.
+ * 使用收盘价在当前 K 线上执行交易。
  *
- * This is used for strategies that explicitly trade just before the bar closes
- * at index `t`, in order to execute new or close existing trades as close as
- * possible to the closing price.
+ * 这种策略用于在指数`t`的收盘前进行交易，以尽可能在收盘价附近执行新的交易或关闭现有的交易。
  */
 public class TradeOnCurrentCloseModel implements TradeExecutionModel {
 

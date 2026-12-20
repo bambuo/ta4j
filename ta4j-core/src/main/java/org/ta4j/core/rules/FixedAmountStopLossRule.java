@@ -10,45 +10,40 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * A fixed-amount stop-loss rule.
- *
+ * 固定价差止损规则。
  * <p>
- * Satisfied when the price reaches a fixed absolute distance from the entry
- * price. This models flat-dollar stops (for example, "$5 below entry").
- *
+ * 当价格沿不利方向变动，且相对开仓价的价差达到指定金额时，规则成立。例如，多头持仓的止损价可以设为低于开仓价 5 美元。
  * <p>
- * This rule uses the {@code tradingRecord}.
- *
+ * 此规则使用 {@code tradingRecord}。
  * <p>
- * See
- * <a href="https://www.investopedia.com/terms/s/stop-lossorder.asp">Stop-loss
- * orders</a> for background on stop-loss concepts.
+ * 有关止损概念的说明，请参阅<a href=
+ * "https://www.investopedia.com/terms/s/stop-lossorder.asp">止损单</a>。
  *
  * @since 0.22.3
  */
 public class FixedAmountStopLossRule extends AbstractRule implements StopLossPriceModel {
 
-    /** The price indicator. */
+    /** 价格指标。 */
     private final Indicator<Num> priceIndicator;
 
-    /** The absolute loss amount. */
+    /** 止损价差的绝对值。 */
     private final Num lossAmount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator the price indicator
-     * @param lossAmount     the absolute loss amount
+     * @param priceIndicator 价格指标
+     * @param lossAmount     止损价差的绝对值
      */
     public FixedAmountStopLossRule(Indicator<Num> priceIndicator, Number lossAmount) {
         this(validatedConfig(priceIndicator, toNumLossAmount(priceIndicator, lossAmount)));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param priceIndicator the price indicator
-     * @param lossAmount     the absolute loss amount
+     * @param priceIndicator 价格指标
+     * @param lossAmount     止损价差的绝对值
      */
     public FixedAmountStopLossRule(Indicator<Num> priceIndicator, Num lossAmount) {
         this(validatedConfig(priceIndicator, lossAmount));
@@ -69,7 +64,7 @@ public class FixedAmountStopLossRule extends AbstractRule implements StopLossPri
         return new Config(priceIndicator, lossAmount);
     }
 
-    /** This rule uses the {@code tradingRecord}. */
+    /** 此规则使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         if (tradingRecord == null) {
@@ -101,11 +96,11 @@ public class FixedAmountStopLossRule extends AbstractRule implements StopLossPri
     }
 
     /**
-     * Returns the stop-loss price for the supplied position entry.
+     * 根据指定的开仓交易返回止损价。
      *
-     * @param series   the price series
-     * @param position the position being evaluated
-     * @return the stop-loss price, or {@code null} if unavailable
+     * @param series   价格序列
+     * @param position 待评估的持仓
+     * @return 止损价，不可用时返回 {@code null}
      * @since 0.22.3
      */
     @Override

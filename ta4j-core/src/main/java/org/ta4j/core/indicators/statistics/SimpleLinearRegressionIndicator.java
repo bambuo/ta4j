@@ -13,10 +13,10 @@ import org.ta4j.core.num.DecimalNum;
 import org.ta4j.core.num.Num;
 
 /**
- * Simple linear regression indicator.
+ * 简单线性回归指标。
  *
  * <p>
- * A moving (i.e. over the time frame) simple linear regression (least squares).
+ * 一种移动线性回归（即时间周期内的最小二乘法）。
  *
  * <pre>
  * y = slope * x + intercept
@@ -28,7 +28,7 @@ import org.ta4j.core.num.Num;
 public class SimpleLinearRegressionIndicator extends CachedIndicator<Num> {
 
     /**
-     * The type for the outcome of the {@link SimpleLinearRegressionIndicator}.
+     * {@link SimpleLinearRegressionIndicator} 的结果类型。
      */
     public enum SimpleLinearRegressionType {
         Y, SLOPE, INTERCEPT
@@ -44,21 +44,21 @@ public class SimpleLinearRegressionIndicator extends CachedIndicator<Num> {
     private final transient RunningTotalIndicator prefixWeighted;
 
     /**
-     * Constructor for the y-values of the formula (y = slope * x + intercept).
+     * 公式 (y = 斜率 * x + 截距) 的 y 值的构造方法。
      *
-     * @param indicator the indicator for the x-values of the formula.
-     * @param barCount  the time frame
+     * @param indicator 公式中的x 值的指标。
+     * @param barCount  计算周期
      */
     public SimpleLinearRegressionIndicator(Indicator<Num> indicator, int barCount) {
         this(indicator, barCount, SimpleLinearRegressionType.Y);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator for the x-values of the formula.
-     * @param barCount  the time frame
-     * @param type      the type of the outcome value (y, slope, intercept)
+     * @param indicator 公式中的x 值的指标。
+     * @param barCount  计算周期
+     * @param type      结果值的类型（y、斜率、截距）
      */
     public SimpleLinearRegressionIndicator(Indicator<Num> indicator, int barCount, SimpleLinearRegressionType type) {
         super(indicator);
@@ -81,9 +81,9 @@ public class SimpleLinearRegressionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the configured regression window for execution work budgeting.
+     * 返回为执行工作预算配置的反向回归窗口。
      *
-     * @return the configured number of bars
+     * @return 配置的 K 线数量
      * @since 0.29.1
      */
     public int getBarCount() {
@@ -94,7 +94,7 @@ public class SimpleLinearRegressionIndicator extends CachedIndicator<Num> {
     protected Num calculate(int index) {
         final int startIndex = Math.max(Math.max(0, getBarSeries().getBeginIndex()), index - barCount + 1);
         if (index - startIndex + 1 < 2) {
-            // Not enough observations to compute a regression line
+            // 观测值不足，无法计算回归线
             return NaN;
         }
         Num rolling = calculateRolling(startIndex, index);
@@ -157,15 +157,15 @@ public class SimpleLinearRegressionIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the regression line.
+     * 计算回归线。
      *
-     * @param startIndex the start index (inclusive) in the bar series
-     * @param endIndex   the end index (inclusive) in the bar series
+     * @param startIndex K 线序列的起始索引（包括起始索引）
+     * @param endIndex   K 线序列中的结束索引（包括在内）
      */
     private void calculateRegressionLine(int startIndex, int endIndex) {
         final var numFactory = getBarSeries().numFactory();
         Num zero = numFactory.zero();
-        // First pass: compute xBar and yBar
+        // 第一步：计算 xBar 和 yBar
         Num sumX = zero;
         Num sumY = zero;
         for (int i = startIndex; i <= endIndex; i++) {
@@ -176,7 +176,7 @@ public class SimpleLinearRegressionIndicator extends CachedIndicator<Num> {
         Num xBar = sumX.dividedBy(nbObservations);
         Num yBar = sumY.dividedBy(nbObservations);
 
-        // Second pass: compute slope and intercept
+        // 第二次迭代：计算斜率和截距
         Num xxBar = zero;
         Num xyBar = zero;
         for (int i = startIndex; i <= endIndex; i++) {

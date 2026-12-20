@@ -22,8 +22,8 @@ class ShockPathErrorBoundTest {
 
     @Test
     void fp32InputRoundingCounterexampleExceedsAMicroToleranceAndStaysWithinTheBound() {
-        // price 1, mean 32, drift 0, variance 1, history [32.0000015]: the scalar
-        // terminal is exp(1.5e-6) while fp32 narrows both 32s to the same float.
+        // 价格 1，平均值 32，漂移 0，方差 1，历史数据 [32.0000015]：标量终端的值为 exp(1.5e-6)，而 fp32 将 32
+        // 个字节缩放到相同的浮点数。
         List<double[]> inputs = inputs(new double[] { 32d }, new double[] { 0d }, new double[] { 1d },
                 new double[] { 32.0000015d });
 
@@ -61,8 +61,7 @@ class ShockPathErrorBoundTest {
 
     @Test
     void boundCoversTheDoubleRoundingOfDecodingTerminalPrices() {
-        // fp32 narrows the return to 2^-53, which core decodes as exactly 1.0,
-        // while the scalar return decodes one ulp above it.
+        // fp32 将返回值缩小到 2^-53，该值被核心解码后恰好为 1.0，而标量返回值则解码为比 1.0 多一个 ulp 的数值。
         double scalarReturn = Math.nextUp(0x1.0p-53);
         List<double[]> inputs = inputs(new double[] { 0d }, new double[] { 0d }, new double[] { 0d },
                 new double[] { scalarReturn });
@@ -131,9 +130,8 @@ class ShockPathErrorBoundTest {
 
     @Test
     void requestsWhoseErrorBandCrossesAScalarGuardCannotBeCertified() {
-        // One-step bootstrap, price 1, history [700.00001]: the scalar lane rejects
-        // abs(C) > 700 as unstable, while a lane within its error of the guard could
-        // decode the same sample as a stable price.
+        // 一步自举，价格 1，历史记录[700.00001]：标量通道将 abs(C) > 700 视为不稳定，而位于防护范围误差内的通道则不会受到影响
+        // 将相同样本解码为稳定价格。
         List<double[]> pastExponentGuard = inputs(new double[] { 0d }, new double[] { 0d }, new double[] { 0d },
                 new double[] { 700.00001d });
         List<double[]> belowExponentGuard = inputs(new double[] { 0d }, new double[] { 0d }, new double[] { 0d },

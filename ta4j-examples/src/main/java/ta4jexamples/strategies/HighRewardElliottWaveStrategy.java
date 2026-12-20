@@ -26,37 +26,23 @@ import org.ta4j.core.rules.TrailingStopGainRule;
 import org.ta4j.core.rules.WaitForRule;
 
 /**
- * Trades empirically recurring intraday Elliott impulse phases while refusing
- * to invent a count when the series has no comparable historical structure.
+ * 在日内艾略特趋势中，通过经验性分析反复出现相同的趋势阶段，同时拒绝为没有可比历史结构的序列创建计数方法。
  *
- * <h2>Root thesis</h2>
+ * <h2>标题论点</h2>
  * <p>
- * Elliott labels are useful here as a compact description of market position,
- * not as a claim that every chart must contain a deterministic five-wave
- * pattern. One-minute and five-minute crypto bars repeatedly alternate between
- * expansion and retracement. When the causal Elliott pipeline recognized that
- * structure in earlier bars, similar ATR-normalized return, range, and volume
- * conditions provide an empirical distribution over the likely impulse phase at
- * the current decision bar. The strategy acts only when that distribution is
- * sufficiently concentrated; no historical structure means no forecast and no
- * trade.
+ * Elliott 标签在这里很有用，它们是一种简洁的市场位置描述方式，并不是说每个图表都必须包含一种确定的五波模式。 一分钟和五分钟的加密货币 K
+ * 线在上涨和下跌之间反复交替。 当因果艾略特趋势线在之前的 K 线中识别出某种结构时，类似的 ATR 归一化收益率、波动范围和成交量条件为当前决策 K
+ * 线中的可能上涨阶段提供了经验性预测。 该策略仅在那种分布足够集中时才生效；没有历史结构意味着没有预测，也就没有交易。
  *
  * <p>
- * Long entries target the asymmetric parts of a bullish impulse: the beginning
- * of wave 1 and confirmed turns from the bottoms of waves 2 and 4. Wave phase
- * alone is insufficient, so the entry must also confirm a three-bar local
- * trough. Exits require a corresponding local crest or a phase transition out
- * of waves 1, 3, and 5. Because any wave interpretation can fail abruptly,
- * those thesis exits are OR-composed with a fixed stop, profit target, trailing
- * gain protection, ATR trailing stop, and maximum holding time. The wave
- * forecast seeks opportunity; the composite stack controls the cost of being
- * wrong.
+ * 长仓操作的目标是看涨趋势的不对称部分：第一浪的起始点以及从第二、第四浪的底部开始的确认反转点。 仅波相是不够的，因此开仓交易点还需要确认出现三根 K
+ * 线的局部低点。 平仓要求相应的局部高点，或者波 1、3 和 5 的相位转换。
+ * 因为任何波浪解释都可能突然失败，这些论点都是以固定止损、利润目标、跟踪收益保护、ATR 移动止损以及最大持有时间来构成的 OR 组合。
+ * 波浪预测寻找机会；组合指标则控制着错误的成本。
  *
  * <p>
- * This example intentionally has no legacy serialized-label constructor or
- * compatibility parser. Configure it through {@link Settings}; the earlier
- * direction, risk/reward, alternation, SMA, RSI, and MACD surfaces described a
- * different strategy and have been removed rather than deprecated.
+ * 这个示例故意没有使用传统的序列化标签构造方法或兼容性解析器。请通过 {@link Settings}
+ * 进行配置；之前提到的方向、风险收益、交替、SMA、RSI 和 MACD 等概念已经不再使用，而是被移除了。
  *
  * @since 0.22.2
  */
@@ -65,19 +51,19 @@ public final class HighRewardElliottWaveStrategy extends BaseStrategy {
     private static final String NAME = "HighRewardElliottWaveStrategy";
 
     /**
-     * Builds the one-minute/five-minute strategy with conservative defaults.
+     * 构建一分钟/五分钟策略，采用保守的默认设置。
      *
-     * @param series intraday bar series
+     * @param series 日内 K 线序列
      */
     public HighRewardElliottWaveStrategy(final BarSeries series) {
         this(series, Settings.intradayDefaults());
     }
 
     /**
-     * Builds the strategy with explicit forecast and risk settings.
+     * 使用明确的预测和风险设置来构建策略。
      *
-     * @param series   intraday bar series
-     * @param settings strategy settings
+     * @param series   日内 K 线序列
+     * @param settings 策略设置
      */
     public HighRewardElliottWaveStrategy(final BarSeries series, final Settings settings) {
         this(settings, prepare(series, settings,
@@ -118,17 +104,17 @@ public final class HighRewardElliottWaveStrategy extends BaseStrategy {
     }
 
     /**
-     * Settings for the empirical entry and composite exit stack.
+     * 关于经验性进入和复合平仓策略的设置。
      *
-     * @param forecastSettings        empirical Elliott forecast settings
-     * @param minimumPhaseProbability minimum modal phase probability
-     * @param fixedStopLossPercentage fixed loss from entry, in percent
-     * @param profitTargetPercentage  direct target from entry, in percent
-     * @param trailingStopPercentage  favorable-excursion giveback, in percent
-     * @param trailingLookbackBars    trailing high and ATR lookback
-     * @param atrBarCount             ATR window
-     * @param atrMultiplier           ATR trailing-stop multiplier
-     * @param maximumHoldingBars      timeout after entry
+     * @param forecastSettings        经验性艾略特预测设置
+     * @param minimumPhaseProbability 最小模态阶段概率
+     * @param fixedStopLossPercentage 从开仓点开始，以百分比表示的实际损失
+     * @param profitTargetPercentage  目标价格以百分比形式从开仓价开始计算
+     * @param trailingStopPercentage  有利范围的回归百分比
+     * @param trailingLookbackBars    采用 trailing high 和 ATR 回测
+     * @param atrBarCount             ATR 窗口
+     * @param atrMultiplier           ATR 尾随停止乘数
+     * @param maximumHoldingBars      进入后的超时时间
      */
     public record Settings(EmpiricalElliottWaveForecastIndicator.Settings forecastSettings,
             double minimumPhaseProbability, double fixedStopLossPercentage, double profitTargetPercentage,
@@ -150,7 +136,7 @@ public final class HighRewardElliottWaveStrategy extends BaseStrategy {
         }
 
         /**
-         * @return defaults for liquid one-minute or five-minute crypto bars
+         * @return 针对一分钟或五分钟周期的加密货币 K 线图的默认设置
          */
         public static Settings intradayDefaults() {
             return new Settings(EmpiricalElliottWaveForecastIndicator.Settings.intradayDefaults(), 0.55d, 1.5d, 4.0d,

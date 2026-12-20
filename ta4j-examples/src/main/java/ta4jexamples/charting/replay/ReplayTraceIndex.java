@@ -35,13 +35,11 @@ import com.google.gson.JsonParser;
 import ta4jexamples.charting.replay.ReplayArtifact.PriceBar;
 
 /**
- * Byte-offset index over one {@code elliott-research-trace/1} JSONL file.
+ * 在 {@code elliott-research-trace/1} JSONL 文件中，字节偏移量索引超过一个。
  *
  * <p>
- * The scan validates the header and the completion footer, then retains only a
- * compact {@link Entry} per as-of record of the requested families. Records are
- * re-read from disk on demand, so cursor movement never rescans the file and
- * the parsed trace is never held in memory.
+ * 扫描会验证头信息和完成脚注，然后仅保留所需家族的简洁 {@link Entry}
+ * 记录。根据需求，记录会从磁盘中重新读取，因此光标移动不会重新扫描文件，且解析后的记录也不会保存在内存中。
  */
 final class ReplayTraceIndex {
 
@@ -54,7 +52,7 @@ final class ReplayTraceIndex {
     private static final Set<String> EVIDENCE_STATES = Set.of("PASS", "FAIL", "PENDING", "UNAVAILABLE",
             "NOT_APPLICABLE");
 
-    /** Identity of one recorded as-of stream inside a trace. */
+    /** 在 trace 中记录的身份标识。 */
     record Family(String section, String mode, String grammar, String detector, String partition) {
 
         static Family of(final JsonObject record) {
@@ -64,15 +62,11 @@ final class ReplayTraceIndex {
     }
 
     /**
-     * Location and cheap summary of one as-of record.
+     * 作为“登记后”交易的一例的地理位置和简要概述。
      *
-     * @param signature SHA-256 of the record content without the as-of coordinates;
-     *                  consecutive equal signatures mean no state change happened
-     *                  between the two as-of bars
-     * @param digest    SHA-256 of the whole record, used to detect a record that
-     *                  changed on disk after it was indexed
-     * @param bar       the price bar recorded with a null-member record, or null
-     *                  when the record carries none (real traces)
+     * @param signature 记录内容 SHA-256 值，不包括坐标数据； 连续相同的签名表示这两个截至时间相同的 K 线之间没有状态变化
+     * @param digest    整个记录的 SHA-256 值，用于检测在索引后磁盘上发生变化的记录
+     * @param bar       零假设样本记录附带的价格 K 线，若记录未附带 K 线（真实轨迹）则为 null
      */
     record Entry(int asOfIndex, long offset, int length, String signature, String digest, String status,
             int candidateCount, PriceBar bar) {
@@ -96,11 +90,11 @@ final class ReplayTraceIndex {
     }
 
     /**
-     * Reads only the header line of a trace file.
+     * 仅读取轨迹文件的标题行。
      *
-     * @param file    the trace file
-     * @param display the artifact-relative name used in messages
-     * @return the parsed header
+     * @param file    轨迹文件
+     * @param display 消息中使用的与人工制品相关的名称
+     * @return 解析后的头文件
      */
     static JsonObject readHeader(final Path file, final String display) {
         try (InputStream in = Files.newInputStream(file)) {
@@ -129,15 +123,14 @@ final class ReplayTraceIndex {
     }
 
     /**
-     * Scans a trace and indexes the families accepted by {@code keep}.
+     * 扫描记录并索引 {@code keep} 所接受的家族数据。
      *
-     * @param file          the trace file
-     * @param display       the artifact-relative name used in messages
-     * @param keep          families to index
-     * @param expectedRules ordered rule IDs recorded for each compared family
-     * @param metric        the selected comparison metric to reconstruct during the
-     *                      scan
-     * @return the index
+     * @param file          轨迹文件
+     * @param display       消息中使用的与人工制品相关的名称
+     * @param keep          要索引的家族
+     * @param expectedRules 为每个比较的家族记录的排序规则 ID
+     * @param metric        在扫描过程中用于重构的选定比较指标
+     * @return 索引
      */
     static ReplayTraceIndex scan(final Path file, final String display, final Predicate<Family> keep,
             final Map<Family, List<String>> expectedRules, final String metric) {
@@ -173,7 +166,7 @@ final class ReplayTraceIndex {
         return scan.finish(file);
     }
 
-    /** Mutable state of one scan pass. */
+    /** 一次扫描过程中的可变状态。 */
     private static final class Scan {
         private final String display;
         private final Predicate<Family> keep;
@@ -271,7 +264,7 @@ final class ReplayTraceIndex {
         }
     }
 
-    /** Reconstructs only the requested metric, without retaining parsed records. */
+    /** 仅重构所需的指标，不保留已解析的记录。 */
     private static final class MetricContribution {
         private final String metric;
         private long numerator;
@@ -402,7 +395,7 @@ final class ReplayTraceIndex {
                 candidates != null && candidates.isJsonArray() ? candidates.getAsJsonArray().size() : 0, bar(record)));
     }
 
-    /** The recorded null-member price bar, or null when the trace carries none. */
+    /** 记录中的空成员价格 K 线，或者当轨迹中没有任何数据时，则表示为空。 */
     private static PriceBar bar(final JsonObject record) {
         final JsonElement element = record.get("bar");
         if (element == null || !element.isJsonObject()) {
@@ -415,9 +408,7 @@ final class ReplayTraceIndex {
     }
 
     /**
-     * Rejects a record whose dataset, null block length or null member index
-     * differs from the trace header, so a foreign or mis-assembled observation is
-     * never indexed as evidence for the dataset and member the header declares.
+     * 拒绝记录，其数据集、空块长度或空成员索引与跟踪头中的声明不符，因此外部或错误组装的观测结果永远不会被索引，作为数据集和头声明中的证据。
      */
     private static void requireHeaderCoordinates(final String display, final long line, final JsonObject header,
             final JsonObject record) {
@@ -433,9 +424,7 @@ final class ReplayTraceIndex {
     }
 
     /**
-     * Rejects a record that deviates from the shape the research trace writer
-     * emits, so a hand-edited or foreign line fails with the trace, line and field
-     * instead of being projected as an empty layer.
+     * 拒绝那些与研究者所展示的图表形状不符的记录，因此，手工编辑或外部线条在图表中无法显示，而是作为空白层呈现。
      */
     private static void validateRecord(final String display, final long line, final JsonObject record) {
         final String kind = textOrNull(record, "kind");
@@ -501,7 +490,7 @@ final class ReplayTraceIndex {
             if (i > 0 && pivot.get("index").getAsInt() <= pivots.get(i - 1).getAsJsonObject().get("index").getAsInt()) {
                 throw corrupt(display, line, at + ".index must strictly increase in the visible pivot view");
             }
-            // Future pivots remain a projection warning, not an alternation failure.
+            // 期货的枢轴点仍然是一个预测警告，而不是替代失败的迹象。
             if (i > 0 && confirmation <= asOfIndex
                     && pivots.get(i - 1).getAsJsonObject().get("confirmationIndex").getAsInt() <= asOfIndex
                     && text(pivot, "type").equals(text(pivots.get(i - 1).getAsJsonObject(), "type"))) {
@@ -654,8 +643,7 @@ final class ReplayTraceIndex {
                 requiredPivots = requireGrammar(display, line, record, where);
             }
             final boolean insufficient = "INSUFFICIENT_HISTORY".equals(status);
-            // Future entries may be leaked additions or recorded members with bad
-            // confirmation times. Reject only a history contradiction either way.
+            // 未来的开仓操作可能是虚假的添加，或者是确认时间不正确的记录。无论哪种情况，都只拒绝历史矛盾的情况。
             if (insufficient && confirmedPivotCount >= 2 || !insufficient && pivots.size() < 2) {
                 throw corrupt(display, line,
                         where + "status " + status + " conflicts with the confirmed/captured pivot history");
@@ -702,9 +690,7 @@ final class ReplayTraceIndex {
             int suffixSize = 0;
             for (int p = pivots.size() - 1; p >= 0; p--) {
                 final JsonObject pivot = pivots.get(p).getAsJsonObject();
-                // Captured suffix members retain their shape even when their confirmation
-                // times are inconsistent. Only a future tail beyond the declared end is
-                // omitted, leaving projection to suppress and warn about future members.
+                // 即使被捕获的后缀成员们的确认时间不一致，它们仍然会保持原有的形态。只有超出声明结束位置的后续尾部会被省略，而投影功能则用于抑制并警告有关未来成员的信息。
                 if (pivot.get("index").getAsInt() > formingEnd
                         && pivot.get("confirmationIndex").getAsInt() > asOfIndex) {
                     continue;
@@ -779,8 +765,7 @@ final class ReplayTraceIndex {
             if (!pivots.isEmpty()) {
                 throw corrupt(display, line, where + "pivots must be empty for change-point-baseline");
             }
-            // Closes are not captured here: verify the recorded outcome's label,
-            // without introducing a second price-based classification.
+            // 这里不记录关闭情况：请验证记录的结果标签，不要引入第二个基于价格的分类。
             return switch (status) {
             case "insufficient-history" -> Set.of("insufficient-history");
             case "complete" -> Set.of("change@" + record.get("asOfIndex").getAsInt());
@@ -986,8 +971,8 @@ final class ReplayTraceIndex {
     }
 
     /**
-     * @param family the family
-     * @return its entries ordered by as-of index, or an empty list
+     * @param family 家族
+     * @return 按截至索引顺序排序的条目，或为空列表
      */
     List<Entry> entries(final Family family) {
         return List.copyOf(entries.getOrDefault(family, List.of()));
@@ -998,10 +983,10 @@ final class ReplayTraceIndex {
     }
 
     /**
-     * Re-reads one record from disk.
+     * 从磁盘中重新读取一条记录。
      *
-     * @param entry an entry previously returned by {@link #entries(Family)}
-     * @return the parsed record
+     * @param entry 之前由 {@link #entries(Family)} 返回的进入记录
+     * @return 解析后的记录
      */
     JsonObject read(final Entry entry) {
         try (RandomAccessFile in = new RandomAccessFile(file.toFile(), "r")) {

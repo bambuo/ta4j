@@ -6,18 +6,18 @@ package org.ta4j.core.indicators.helpers;
 import org.ta4j.core.BarSeries;
 
 /**
- * A fixed boolean indicator.
+ * 一个固定的布尔指标。
  *
  * <p>
- * Returns constant {@link Boolean} values for a bar.
+ * 为一根 K 线返回固定的 {@link Boolean} 值。
  */
 public class FixedBooleanIndicator extends FixedIndicator<Boolean> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
-     * @param values the values to be returned by this indicator
+     * @param series K 线序列
+     * @param values 此指标返回的数值
      */
     public FixedBooleanIndicator(BarSeries series, Boolean... values) {
         super(series, values);

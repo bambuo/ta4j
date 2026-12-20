@@ -17,12 +17,10 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for the {@link JsonFileBarSeriesDataSource} class.
+ * 对 {@link JsonFileBarSeriesDataSource} 类进行单元测试。
  * <p>
- * This test class verifies the behavior of the
- * {@code JsonFileBarSeriesDataSource} when loading bar series data from various
- * JSON input streams, including valid Coinbase and Binance formatted data, as
- * well as edge cases such as a null input stream.
+ * 此测试类验证在从各种 JSON 输入流加载 K 线序列数据时，{@code JsonFileBarSeriesDataSource}
+ * 的行为是否正常，包括有效的 Coinbase 和 Binance 格式数据，以及诸如空输入流这样的边缘情况。
  * </p>
  */
 public class JsonBarSeriesDataSourceTest {
@@ -39,7 +37,7 @@ public class JsonBarSeriesDataSourceTest {
         assertTrue(series.getBarCount() > 0, "BarSeries should contain bars");
         assertEquals("CoinbaseData", series.getName(), "Series name should be set correctly");
 
-        // Verify first bar data
+        // 验证第一个 K 线数据
         var firstBar = series.getBar(0);
         assertNotNull(firstBar, "First bar should not be null");
         assertTrue(firstBar.getClosePrice().doubleValue() > 0, "Close price should be positive");
@@ -57,7 +55,7 @@ public class JsonBarSeriesDataSourceTest {
         assertNotNull(series, "BarSeries should be loaded successfully");
         assertTrue(series.getBarCount() > 0, "BarSeries should contain bars");
 
-        // Verify first bar data
+        // 验证第一个 K 线数据
         var firstBar = series.getBar(0);
         assertNotNull(firstBar, "First bar should not be null");
         assertTrue(firstBar.getClosePrice().doubleValue() > 0, "Close price should be positive");
@@ -82,13 +80,13 @@ public class JsonBarSeriesDataSourceTest {
         assertTrue(series.getBarCount() > 0, "BarSeries should contain bars");
         assertEquals("CoinbaseData", series.getName(), "Series name should be set correctly");
 
-        // Verify first bar data
+        // 验证第一个 K 线数据
         var firstBar = series.getBar(0);
         assertNotNull(firstBar, "First bar should not be null");
         assertTrue(firstBar.getClosePrice().doubleValue() > 0, "Close price should be positive");
         assertTrue(firstBar.getVolume().doubleValue() > 0, "Volume should be positive");
 
-        // Verify last bar data
+        // 验证最后一根数据条的信息
         var lastBar = series.getBar(series.getBarCount() - 1);
         assertNotNull(lastBar, "Last bar should not be null");
         assertTrue(lastBar.getClosePrice().doubleValue() > 0, "Last bar close price should be positive");
@@ -120,16 +118,16 @@ public class JsonBarSeriesDataSourceTest {
 
     @Test
     public void testLoadSeriesFromInvalidJsonFile() {
-        // Create a temporary file with invalid JSON content in temp/ directory
+        // 在 temp/目录中创建一个包含无效 JSON 内容的临时文件
         String invalidJsonContent = "invalid json content";
         Path tempDir = Paths.get("temp");
         Path tempFile = null;
 
         try {
-            // Ensure temp directory exists
+            // 确保临时目录存在
             Files.createDirectories(tempDir);
 
-            // Create temp file in temp/ directory
+            // 在 temp/目录中创建临时文件
             tempFile = tempDir.resolve("invalid-" + System.currentTimeMillis() + ".json");
             Files.write(tempFile, invalidJsonContent.getBytes());
 
@@ -139,12 +137,12 @@ public class JsonBarSeriesDataSourceTest {
         } catch (Exception e) {
             fail("Unexpected exception during test setup: " + e.getMessage());
         } finally {
-            // Clean up temporary file
+            // 清理临时文件
             if (tempFile != null) {
                 try {
                     Files.deleteIfExists(tempFile);
                 } catch (Exception e) {
-                    // Ignore cleanup errors
+                    // 忽略清理错误
                 }
             }
         }
@@ -152,9 +150,8 @@ public class JsonBarSeriesDataSourceTest {
 
     @Test
     public void testLoadSeriesWithStandardNamingPatternCoinbase() {
-        // Test loading Coinbase data using domain-driven interface with standard naming
-        // pattern
-        // Pattern: {Exchange}-{ticker}-{interval}-{startDate}_{endDate}.json
+        // 使用具有标准命名模式的领域驱动接口对 Coinbase 数据进行加载测试
+        // 模式：{交易所}-{股票代码}-{时间间隔}-{startDate}_{endDate}.json
         String expectedFile = "Coinbase-ETH-USD-PT1D-20241105_20251020.json";
         InputStream resourceStream = getClass().getClassLoader().getResourceAsStream(expectedFile);
         assumeTrue(resourceStream != null, "File " + expectedFile + " does not exist");
@@ -172,8 +169,7 @@ public class JsonBarSeriesDataSourceTest {
 
     @Test
     public void testLoadSeriesWithStandardNamingPatternBinance() {
-        // Test loading Binance data using domain-driven interface with standard naming
-        // pattern
+        // 使用具有标准命名模式的领域驱动接口对 Binance 数据进行加载测试
         String expectedFile = "Binance-ETH-USD-PT5M-20230313_20230315.json";
         InputStream resourceStream = getClass().getClassLoader().getResourceAsStream(expectedFile);
         assumeTrue(resourceStream != null, "File " + expectedFile + " does not exist");
@@ -203,7 +199,7 @@ public class JsonBarSeriesDataSourceTest {
     public void testLoadSeriesWithInvalidDateRange() {
         JsonFileBarSeriesDataSource dataSource = new JsonFileBarSeriesDataSource();
         Instant start = Instant.parse("2024-12-31T23:59:59Z");
-        Instant end = Instant.parse("2024-01-01T00:00:00Z"); // End before start
+        Instant end = Instant.parse("2024-01-01T00:00:00Z"); // 在开始之前结束
 
         assertThrows(IllegalArgumentException.class, () -> {
             dataSource.loadSeries("ETH-USD", Duration.ofDays(1), start, end);
@@ -269,14 +265,13 @@ public class JsonBarSeriesDataSourceTest {
 
     @Test
     public void testGetSourceNameUsedInFileSearchPattern() {
-        // Verify that getSourceName() returns empty string and files use exchange
-        // prefixes
+        // 请验证 getSourceName()返回的是空字符串，并且文件使用了正确的交换前缀。
         JsonFileBarSeriesDataSource dataSource = new JsonFileBarSeriesDataSource();
         String sourceName = dataSource.getSourceName();
         assertTrue(sourceName.isEmpty(),
                 "Source name should be empty for JSON files (exchange-specific prefixes used)");
 
-        // Test that file search works with exchange prefixes (not source name prefix)
+        // 测试文件搜索功能是否适用于交易所前缀（而非源名称前缀）。
         Instant start = Instant.parse("2024-11-05T00:00:00Z");
         Instant end = Instant.parse("2025-10-20T23:59:59Z");
         String expectedFile = "Coinbase-ETH-USD-PT1D-20241105_20251020.json";

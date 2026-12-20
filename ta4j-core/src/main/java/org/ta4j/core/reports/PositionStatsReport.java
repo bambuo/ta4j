@@ -6,25 +6,25 @@ package org.ta4j.core.reports;
 import org.ta4j.core.num.Num;
 
 /**
- * Represents a report with statistics for positions.
+ * 提供包含持仓统计数据的报告。
  */
 public class PositionStatsReport {
 
-    /** The number of positions making a profit. */
+    /** 盈利的持仓数量。 */
     private final Num profitCount;
 
-    /** The number of positions making a loss. */
+    /** 导致亏损的持仓数量 */
     private final Num lossCount;
 
-    /** The number of positions with a break even. */
+    /** 盈亏平衡的持仓数量。 */
     private final Num breakEvenCount;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param profitCount    the number of positions making a profit
-     * @param lossCount      the number of positions making a loss
-     * @param breakEvenCount the number of positions with a break even
+     * @param profitCount    盈利持仓的数量
+     * @param lossCount      亏损的持仓数量
+     * @param breakEvenCount 具有盈亏平衡点的持仓数量，
      */
     public PositionStatsReport(Num profitCount, Num lossCount, Num breakEvenCount) {
         this.profitCount = profitCount;

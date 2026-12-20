@@ -21,28 +21,18 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Forecasts the next intraday Elliott impulse phase from causally available,
- * empirically observed analogs.
+ * 根据可获得的因果相关数据和经验观察，预测下一个日内艾略特趋势的上升阶段。
  *
  * <p>
- * The built-in pipeline uses the deterministic Elliott phase tracker to label
- * prior bars, then requires a same-phase bullish scenario to corroborate each
- * label at the configured confidence. This avoids treating the scenario set's
- * completeness-biased base ranking as the historical phase. The indicator then
- * compares the current bar's ATR-normalized one-, three-, and five-bar returns,
- * range, and relative volume with earlier feature observations and the phase
- * observed one bar after each observation. The nearest qualifying observations
- * form an empirical next-phase distribution and a standard {@link Forecast}
- * summary of wave numbers. Labels at or after the decision index never enter
- * the training set.
+ * 内置的管道使用确定的艾略特阶段追踪器来标记之前的 K 线，然后需要在相同阶段的看涨情景下，才能确认每个标记的可靠性。
+ * 这避免了将场景集的完整性偏好基础排名视为历史阶段。 该指标随后将当前 K 线的 ATR
+ * 标准化的一分钟、三分钟和五分钟收益率值、范围以及相对成交量，与之前的特性观察结果以及每次观察后的一分钟数据进行比较。
+ * 最近的合格观测数据构成了一个经验性的下一阶段分布，以及一个标准的 {@link Forecast} 摘要，其中包含了波数的信息。
+ * 在决策索引或之后的标签永远不会进入训练集。
  *
  * <p>
- * No forecast is emitted until the historical window contains the configured
- * minimum number of bullish impulse observations. This makes the absence of a
- * previously observed wave structure an explicit non-signal rather than a
- * synthetic low-confidence count. The defaults target one-minute and
- * five-minute series and use ATR-scaled {@link ElliottDegree#SUB_MINUETTE}
- * swings.
+ * 在历史窗口中包含配置的最小数量的看涨趋势观察结果之前，不会发出任何预测。这意味着之前观察到的波浪结构缺失被视为非信号，而不是低置信度的综合计数。默认目标是针对一分钟和五分钟的序列，并使用以
+ * ATR 为比例缩放的 {@link ElliottDegree#SUB_MINUETTE} 波动。
  *
  * @since 0.23.1
  */
@@ -59,9 +49,9 @@ public final class EmpiricalElliottWaveForecastIndicator
     private final Settings settings;
 
     /**
-     * Builds an intraday forecast using the default settings.
+     * 使用默认设置构建日内预测。
      *
-     * @param series one-minute or five-minute bar series
+     * @param series 一分钟或五分钟的 K 线序列
      * @since 0.23.1
      */
     public EmpiricalElliottWaveForecastIndicator(final BarSeries series) {
@@ -69,10 +59,10 @@ public final class EmpiricalElliottWaveForecastIndicator
     }
 
     /**
-     * Builds an intraday forecast using a custom empirical window.
+     * 使用自定义经验窗口构建日内预测
      *
-     * @param series   one-minute or five-minute bar series
-     * @param settings empirical matching settings
+     * @param series   一分钟或五分钟的 K 线序列
+     * @param settings 经验性匹配设置
      * @since 0.23.1
      */
     public EmpiricalElliottWaveForecastIndicator(final BarSeries series, final Settings settings) {
@@ -85,15 +75,11 @@ public final class EmpiricalElliottWaveForecastIndicator
     }
 
     /**
-     * Builds a forecast from a supplied scenario source. This overload is useful
-     * when an application already owns the scenario pipeline or needs a controlled
-     * historical label source. Supplied scenario sources use their base scenario's
-     * phase as the label because they do not expose a corresponding deterministic
-     * phase tracker.
+     * 从提供的场景源构建预测。当应用程序已经拥有场景管道或需要一个受控的历史标签源时，这种重载非常有用。提供的场景源使用其基础场景的阶段作为标签，因为它们不提供相应的确定性阶段跟踪器。
      *
-     * @param series            backing bar series
-     * @param scenarioIndicator causal historical scenario source
-     * @param settings          empirical matching settings
+     * @param series            支撑 K 线序列
+     * @param scenarioIndicator 因果历史情景来源
+     * @param settings          经验性匹配设置
      * @since 0.23.1
      */
     public EmpiricalElliottWaveForecastIndicator(final BarSeries series,
@@ -134,8 +120,7 @@ public final class EmpiricalElliottWaveForecastIndicator
     }
 
     /**
-     * The empirical training observations are drawn from the retained window, so a
-     * head advance changes the eligible history behind every cached forecast.
+     * 经验性训练数据来源于保留的窗口期，因此头部进展会改变每个缓存预测后的有效历史记录。
      *
      * @return {@code true}
      */
@@ -268,14 +253,14 @@ public final class EmpiricalElliottWaveForecastIndicator
     }
 
     /**
-     * Configuration for causal empirical phase matching.
+     * 因果经验阶段匹配的配置
      *
-     * @param degree                    Elliott degree used to label historical bars
-     * @param trainingLookbackBars      maximum historical training window
-     * @param neighborCount             maximum number of nearest analogs
-     * @param minimumSamples            minimum analogs required for a forecast
-     * @param maximumAnalogDistance     maximum Euclidean feature distance
-     * @param minimumScenarioConfidence minimum historical scenario confidence
+     * @param degree                    使用 Elliott 度来标记历史 K 线
+     * @param trainingLookbackBars      最大历史训练窗口
+     * @param neighborCount             最近相似案例的最大数量
+     * @param minimumSamples            预测所需的最小类似项
+     * @param maximumAnalogDistance     最大欧几里得特征距离
+     * @param minimumScenarioConfidence 最小历史情景置信度
      * @since 0.23.1
      */
     public record Settings(ElliottDegree degree, int trainingLookbackBars, int neighborCount, int minimumSamples,
@@ -305,9 +290,9 @@ public final class EmpiricalElliottWaveForecastIndicator
         }
 
         /**
-         * Returns defaults suitable for rolling one-minute or five-minute crypto bars.
+         * 该结果适用于一分钟或五分钟的加密货币 K 线分析。
          *
-         * @return intraday empirical settings
+         * @return 日内实证设置
          * @since 0.23.1
          */
         public static Settings intradayDefaults() {
@@ -316,18 +301,16 @@ public final class EmpiricalElliottWaveForecastIndicator
     }
 
     /**
-     * Empirical Elliott phase forecast for one decision bar.
+     * 基于一个决策条目的经验性艾略特阶段预测。
      *
      * <p>
-     * Stable instances require a normalized impulse-phase distribution whose modal
-     * entry matches {@code mostLikelyPhase} and {@code probability}. The weighted
-     * wave number must also match {@link Forecast#mean()}. Unstable instances carry
-     * no phase distribution.
+     * 稳定的实例需要具有标准化的冲动-相位分布，其模态入口与 {@code mostLikelyPhase} 和 {@code probability}
+     * 相匹配。加权波数也必须与 {@link Forecast#mean()} 相匹配。不稳定的实例则没有相位分布。
      *
-     * @param waveNumberForecast numeric summary of sampled impulse wave numbers
-     * @param phaseProbabilities empirical probability for each impulse phase
-     * @param mostLikelyPhase    modal impulse phase
-     * @param probability        probability of the modal phase
+     * @param waveNumberForecast 采样到的脉冲波数量的数值摘要
+     * @param phaseProbabilities 每个上涨阶段的经验概率
+     * @param mostLikelyPhase    模态冲动阶段
+     * @param probability        模态阶段的概率
      * @since 0.23.1
      */
     public record WaveForecast(Forecast waveNumberForecast, Map<ElliottPhase, Num> phaseProbabilities,
@@ -389,10 +372,10 @@ public final class EmpiricalElliottWaveForecastIndicator
         }
 
         /**
-         * Returns an unstable forecast when no qualifying empirical structure exists.
+         * 当不存在符合条件的实证结构时，返回不稳定的预测结果。
          *
-         * @param index decision index
-         * @return unstable forecast
+         * @param index 决策索引
+         * @return 不稳定预测
          * @since 0.23.1
          */
         public static WaveForecast unstable(final int index) {
@@ -401,10 +384,10 @@ public final class EmpiricalElliottWaveForecastIndicator
         }
 
         /**
-         * Returns the empirical probability for a phase.
+         * 返回某一阶段的经验概率。
          *
-         * @param phase impulse phase
-         * @return probability, or the forecast numeric zero when absent and stable
+         * @param phase 脉冲阶段
+         * @return 概率，或在没有且稳定的情况下预测数值为零
          * @since 0.23.1
          */
         public Num probability(final ElliottPhase phase) {
@@ -417,7 +400,7 @@ public final class EmpiricalElliottWaveForecastIndicator
         }
 
         /**
-         * @return whether enough qualifying historical structures support the forecast
+         * @return 是否有足够的合格历史结构来支持该预测
          * @since 0.23.1
          */
         public boolean isStable() {

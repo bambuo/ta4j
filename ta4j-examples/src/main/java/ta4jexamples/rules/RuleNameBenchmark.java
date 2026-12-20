@@ -24,18 +24,14 @@ import org.ta4j.core.rules.AndRule;
 import org.ta4j.core.rules.FixedRule;
 
 /**
- * Comparative benchmark for eager vs lazy rule naming.
+ * 用于比较“急切”与“迟缓”规则命名的基准。
  * <p>
- * Scenarios:
+ * 场景：
  * <ul>
- * <li>Eagerly setting AndRule's name in constructor and then calling getName()
- * (current default)</li>
- * <li>Lazily setting/getting AndRule's name in getName() (i.e. don't set name
- * in constructor)</li>
- * <li>Eagerly setting the name in constructor (using class names, not calling
- * getName() on children) but never calling getName() - demonstrates that JIT
- * may optimize away string construction overhead when the name is never
- * accessed, though the volatile write itself cannot be eliminated</li>
+ * <li>在构造方法中 eagerly 设置 AndRule 的名称，然后调用 getName()（当前默认做法）</li>
+ * <li>在 getName()中懒洋洋地设置/获取 AndRule 的名称（即不在构造方法中设置名称）</li>
+ * <li>在构造方法中急于设置名称（使用类名，而不是在子对象上调用 getName()），但从未调用 getName()——这表明当名称从未被访问时，JIT
+ * 可能会优化掉字符串构造的开销，尽管无法完全消除 volatile 写操作本身的影响。</li>
  * </ul>
  *
  * @since 0.22.0
@@ -119,7 +115,7 @@ public class RuleNameBenchmark {
                             String name = r.getName();
                             localChecksum += name.hashCode();
                         } else {
-                            // Touch type to prevent dead-code elimination without invoking getName()
+                            // 选择“Touch”类型，以防止在消除死代码时调用 getName()函数。
                             localChecksum += r.getClass().hashCode();
                         }
                     }
@@ -156,7 +152,7 @@ public class RuleNameBenchmark {
     }
 
     /**
-     * Lazy variant of AndRule that defers name construction to getName().
+     * AndRule 的懒人版本，将名称构建工作推迟到 getName()阶段。
      */
     static final class LazyAndRule extends AbstractRule {
 
@@ -183,17 +179,12 @@ public class RuleNameBenchmark {
     }
 
     /**
-     * Eager variant that constructs the name in the constructor but avoids calling
-     * getName() on children (to prevent triggering their lazy name resolution).
-     * This demonstrates that even when setName() is called eagerly, if getName() is
-     * never invoked on the rule, the JIT compiler may be able to optimize away some
-     * of the string construction overhead, though the volatile write itself cannot
-     * be eliminated.
+     * 一种 eager 变体，在构造方法中构建名称，但避免调用 getName() 来调用子节点（以防止触发它们的 lazy 名称解析）。 这表明，即使当
+     * setName()被急切调用时，如果规则中从未调用 getName()，JIT 编译器仍可能优化掉部分字符串构造的开销，尽管无法完全消除 volatile
+     * 写操作本身。
      * <p>
-     * Note: The volatile write in setName() is an observable side effect that
-     * prevents complete dead-code elimination, but the string construction work
-     * (StringBuilder operations) may still be optimized if the result is never
-     * read.
+     * 注意：在 setName()中的易变写入是一个可观测的副作用，它会导致代码无法完全消除死代码，但字符串构造工作（StringBuilder
+     * 操作）如果结果从未被读取，仍然可以进行优化。
      */
     static final class NoNameLeakAndRule extends AbstractRule {
 
@@ -203,10 +194,8 @@ public class RuleNameBenchmark {
         NoNameLeakAndRule(Rule rule1, Rule rule2) {
             this.rule1 = rule1;
             this.rule2 = rule2;
-            // Eagerly construct and set the name, but use class names instead of
-            // calling getName() on children to avoid triggering their lazy name resolution.
-            // This allows us to test if JIT can eliminate the string construction
-            // overhead when the name is never accessed.
+            // 立即构造并设置名称，但应使用类名称，而不是在子对象上调用 getName()，以避免触发它们的延迟名称解析。
+            // 这使我们能够测试在名称从未被访问时，JIT 是否能够消除字符串构造的开销。
             setName(buildNameWithoutChildNames());
         }
 

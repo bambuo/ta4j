@@ -6,41 +6,38 @@ package org.ta4j.core.indicators.lppl;
 import java.util.Objects;
 
 /**
- * Result of fitting LPPL to a trailing window and evaluating the next bar.
+ * 将 LPPL 拟合到后窗口，并评估下一根 K 线的结果。
  *
  * <p>
- * The model form is:
+ * 模型形式如下：
  *
  * <pre>
  * log(price(t)) = A + B * dt ^ m + C1 * dt ^ m * cos(omega * log(dt)) + C2 * dt ^ m * sin(omega * log(dt))
  * </pre>
  *
- * where {@code dt = tc - t}. The normalized residual is the one-step residual
- * divided by the maximum absolute residual across the calibration window and
- * evaluated bar under this same fitted trajectory. When that maximum is within
- * floating-point noise of the fitted log price (relative size below
- * {@code 1e-10}), the fit is treated as exact and the normalized residual is
- * {@code 0}: dividing rounding noise by rounding noise would otherwise saturate
- * at {@code -1} or {@code 1}.
+ * 其中 {@code dt = tc - t}。 归一化残差是指一步残差除以校准窗口内的最大绝对残差，并在相同的拟合轨迹下对该值进行 K 线分析。
+ * 当该最大值与拟合的对数价格存在浮点噪声时（相对大小低于 {@code 1e-10}），该拟合被视为精确值，并且归一化的残差即为
+ * {@code 0}：将四舍五入的噪声除以另一个四舍五入的噪声， otherwise 的话，该过程会在 {@code -1} 或 {@code 1}
+ * 处饱和。
  *
- * @param window             trailing calibration window
- * @param status             fit outcome
- * @param a                  linear level parameter
- * @param b                  power-law loading
- * @param c1                 cosine loading
- * @param c2                 sine loading
- * @param criticalTime       fitted critical time in local coordinates
- * @param m                  power-law exponent
- * @param omega              log-periodic frequency
- * @param rss                in-sample residual sum of squares
- * @param rms                in-sample residual root mean square
- * @param rSquared           in-sample coefficient of determination
- * @param criticalOffset     critical-time offset from the evaluated bar
- * @param evaluations        optimizer evaluations consumed
- * @param predictedLogPrice  predicted log price for the evaluated bar
- * @param residual           observed minus predicted log price
- * @param maxAbsResidual     normalization denominator across the fitted path
- * @param normalizedResidual residual normalized into {@code [-1, 1]}
+ * @param window             trailing 校准窗口
+ * @param status             拟合结果
+ * @param a                  线性水平参数
+ * @param b                  幂律负载
+ * @param c1                 余弦载荷
+ * @param c2                 正弦加载
+ * @param criticalTime       在局部坐标中确定的关键时间
+ * @param m                  幂律指数
+ * @param omega              对数周期频率
+ * @param rss                样本内残差平方和
+ * @param rms                样本内残差均方根
+ * @param rSquared           样本内决定系数
+ * @param criticalOffset     从评估的 K 线开始的临界时间偏移
+ * @param evaluations        优化器评估所消耗的时间
+ * @param predictedLogPrice  评估后的 K 线预测对数价格
+ * @param residual           实际观测的对数价格与预测值的差异
+ * @param maxAbsResidual     拟合路径上的归一化分母
+ * @param normalizedResidual 残差标准化为 {@code [-1, 1]}
  * @since 0.23.1
  */
 public record LPPLFit(int window, LPPLFitStatus status, double a, double b, double c1, double c2, double criticalTime,
@@ -50,7 +47,7 @@ public record LPPLFit(int window, LPPLFitStatus status, double a, double b, doub
     private static final double CONSISTENCY_TOLERANCE = 1e-12;
 
     /**
-     * Creates a validated fit result.
+     * 创建一个经过验证的拟合结果。
      *
      * @since 0.23.1
      */
@@ -93,14 +90,12 @@ public record LPPLFit(int window, LPPLFitStatus status, double a, double b, doub
     }
 
     /**
-     * Relative size below which residuals are floating-point noise of the fitted
-     * log price rather than a real deviation from the trajectory.
+     * 低于该值的相对大小，残差主要是拟合对数价格的浮点噪声，而非与轨迹的真实偏差。
      */
     static final double RESIDUAL_NOISE_FLOOR = 1e-10;
 
     /**
-     * Normalizes a residual by the path maximum, returning {@code 0} when the
-     * maximum is only rounding noise of the fitted log price.
+     * 通过路径最大值对残差进行归一化，当最大值仅是拟合对数价格的四舍五入噪声时，返回 {@code 0}。
      */
     static double normalizeResidual(double residual, double maxAbsResidual, double predictedLogPrice) {
         if (maxAbsResidual <= RESIDUAL_NOISE_FLOOR * Math.max(1.0, Math.abs(predictedLogPrice))) {
@@ -110,7 +105,7 @@ public record LPPLFit(int window, LPPLFitStatus status, double a, double b, doub
     }
 
     /**
-     * @return {@code true} when finite fit and evaluation diagnostics are present
+     * @return 当存在有限拟合和评估诊断时，{@code true}
      * @since 0.23.1
      */
     public boolean isConverged() {
@@ -119,11 +114,10 @@ public record LPPLFit(int window, LPPLFitStatus status, double a, double b, doub
     }
 
     /**
-     * Tests whether the fit passes the profile's structural quality filters.
-     * Qualification does not classify valuation or predict a crash.
+     * 测试拟合结果是否通过轮廓图的结构质量过滤器。 资格评级并不用于评估价值或预测市场崩盘。
      *
-     * @param profile calibration profile used to interpret the fit
-     * @return {@code true} when the fit is finite and passes all configured filters
+     * @param profile 用于解释拟合结果的校准轮廓
+     * @return {@code true} 当拟合结果有限且通过了所有配置的过滤器时
      * @since 0.23.1
      */
     public boolean isQualified(LPPLCalibrationProfile profile) {
@@ -134,10 +128,10 @@ public record LPPLFit(int window, LPPLFitStatus status, double a, double b, doub
     }
 
     /**
-     * Evaluates the fitted log-price trajectory at a local time coordinate.
+     * 在局部时间坐标下，评估拟合的对数价格轨迹。
      *
-     * @param time local time, where the evaluated bar is {@code window}
-     * @return fitted log price, or {@link Double#NaN} at or beyond the singularity
+     * @param time 本地时间，其中评估的 K 线为 {@code window}
+     * @return 拟合的对数价格，或奇点处或之后的 {@link Double#NaN}
      * @since 0.23.1
      */
     public double fittedLogPriceAt(double time) {

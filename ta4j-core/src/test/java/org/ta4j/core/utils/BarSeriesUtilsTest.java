@@ -39,7 +39,7 @@ public class BarSeriesUtilsTest extends AbstractIndicatorTest<BarSeries, Num> {
     }
 
     /**
-     * Tests if the previous bar is replaced by newBar
+     * 测试前一根 K 线是否被 newBar 替代
      */
     @Test
     public void replaceBarIfChangedTest() {
@@ -151,26 +151,26 @@ public class BarSeriesUtilsTest extends AbstractIndicatorTest<BarSeries, Num> {
                 .trades(55)
                 .build();
 
-        // newBar3 must be replaced with bar3
+        // newBar3 必须被 bar3 替换
         final Bar replacedBar3 = BarSeriesUtils.replaceBarIfChanged(this.series, newBar3);
-        // newBar5 must be replaced with bar5
+        // 请将 newBar5 替换为 bar5
         final Bar replacedBar5 = BarSeriesUtils.replaceBarIfChanged(this.series, newBar5);
 
-        // the replaced bar must be the same as the previous bar
+        // 被替换的 K 线必须与之前的 K 线相同
         assertEquals(bar3, replacedBar3);
         assertEquals(bar5, replacedBar5);
         assertNotEquals(bar2, replacedBar3);
         assertNotEquals(bar6, replacedBar5);
 
-        // the replaced bar must removed from the series
+        // 被替换的 K 线必须从序列中移除
         assertNotEquals(this.series.getBar(3), replacedBar3);
         assertNotEquals(this.series.getBar(5), replacedBar5);
 
-        // the new bar must be stored in the series
+        // 新的 K 线必须存储在序列中
         assertEquals(this.series.getBar(3), newBar3);
         assertEquals(this.series.getBar(5), newBar5);
 
-        // no bar was added
+        // 没有添加任何 K 线
         assertEquals(7, this.series.getBarData().size());
         assertEquals(7, this.series.getBarCount());
     }
@@ -293,14 +293,14 @@ public class BarSeriesUtilsTest extends AbstractIndicatorTest<BarSeries, Num> {
 
         bars.forEach(series::addBar);
 
-        // return the beginTime of each missing bar
+        // 返回每个缺失 K 线的 beginTime 位
         final List<Instant> missingBars = BarSeriesUtils.findMissingBars(this.series, false);
 
-        // there must be 3 missing bars (bar2, bar3, bar6)
+        // 必须缺少 3 根 K 线（bar2、bar3、bar6）
         assertEquals(missingBars.get(0), this.time.plus(Duration.ofDays(2)));
         assertEquals(missingBars.get(1), this.time.plus(Duration.ofDays(3)));
         assertEquals(missingBars.get(2), this.time.plus(Duration.ofDays(6)));
-        // there must be 1 bar with invalid data (e.g. price, volume)
+        // 必须有一个 K 线包含无效数据（例如，价格、成交量等）。
         assertEquals(missingBars.get(3), bar8.getEndTime());
     }
 
@@ -339,11 +339,11 @@ public class BarSeriesUtilsTest extends AbstractIndicatorTest<BarSeries, Num> {
                 .trades(2)
                 .add();
 
-        // convert barSeries with DecimalNum to barSeries with DoubleNum
+        // 将 barSeries 与 DecimalNum 转换为 barSeries 与 DoubleNum
         final BarSeries decimalToDoubleSeries = BarSeriesUtils.convertBarSeries(decimalBarSeries,
                 DoubleNumFactory.getInstance());
 
-        // convert barSeries with DoubleNum to barSeries with DecimalNum
+        // 将 barSeries 与 DoubleNum 转换为 barSeries 与 DecimalNum
         final BarSeries doubleToDecimalSeries = BarSeriesUtils.convertBarSeries(decimalToDoubleSeries,
                 DecimalNumFactory.getInstance());
 
@@ -398,7 +398,7 @@ public class BarSeriesUtilsTest extends AbstractIndicatorTest<BarSeries, Num> {
                 .build();
         final List<Bar> overlappingBars = BarSeriesUtils.findOverlappingBars(this.series);
 
-        // there must be 1 overlapping bars (bar1)
+        // 必须存在 1 个重叠的 K 线（bar1）
         assertEquals(overlappingBars.getFirst().getBeginTime(), bar1.getBeginTime());
     }
 
@@ -446,7 +446,7 @@ public class BarSeriesUtilsTest extends AbstractIndicatorTest<BarSeries, Num> {
         bars.add(bar0);
         bars.add(bar1);
 
-        // add 3 bars to empty barSeries
+        // 将 3 根 K 线添加到空 barSeries 中
         BarSeriesUtils.addBars(barSeries, bars);
 
         assertEquals(bar0.getEndTime(), barSeries.getFirstBar().getEndTime());
@@ -465,7 +465,7 @@ public class BarSeriesUtilsTest extends AbstractIndicatorTest<BarSeries, Num> {
 
         bars.add(bar3);
 
-        // add 1 bar to non empty barSeries
+        // 添加 1 根 K 线到空 barSeries 中
         BarSeriesUtils.addBars(barSeries, bars);
         assertEquals(bar3.getEndTime(), barSeries.getLastBar().getEndTime());
     }

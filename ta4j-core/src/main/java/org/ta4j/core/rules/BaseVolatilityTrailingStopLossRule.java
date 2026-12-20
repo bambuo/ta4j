@@ -12,7 +12,7 @@ import org.ta4j.core.indicators.helpers.LowestValueIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Shared trailing stop-loss logic for volatility-based stop rules.
+ * 基于波动率的移动止损规则共用的计算逻辑。
  *
  * @since 0.22.3
  */
@@ -24,11 +24,11 @@ abstract class BaseVolatilityTrailingStopLossRule extends AbstractRule implement
     private final PositionPriceExtrema extrema;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param referencePrice    reference price indicator
-     * @param stopLossThreshold volatility-scaled stop-loss threshold indicator
-     * @param barCount          maximum lookback for trailing reference calculation
+     * @param referencePrice    参考价指标
+     * @param stopLossThreshold 按波动率调整的止损阈值指标
+     * @param barCount          计算移动参考价时的最大回溯期
      */
     protected BaseVolatilityTrailingStopLossRule(Indicator<Num> referencePrice, Indicator<Num> stopLossThreshold,
             int barCount) {
@@ -57,12 +57,11 @@ abstract class BaseVolatilityTrailingStopLossRule extends AbstractRule implement
     }
 
     /**
-     * Evaluates whether trailing stop-loss condition is satisfied for the current
-     * open position.
+     * 判断当前未平仓头寸是否满足移动止损条件。
      *
-     * @param index         current bar index
-     * @param tradingRecord trading record containing the open position
-     * @return {@code true} when trailing stop-loss condition is satisfied
+     * @param index         当前 K 线索引
+     * @param tradingRecord 包含未平仓头寸的交易记录
+     * @return 满足移动止损条件时返回 {@code true}
      */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
@@ -119,11 +118,11 @@ abstract class BaseVolatilityTrailingStopLossRule extends AbstractRule implement
     }
 
     /**
-     * Returns the initial trailing stop-loss price at position entry.
+     * 返回开仓时的初始移动止损价。
      *
-     * @param series   the bar series
-     * @param position the position being evaluated
-     * @return initial trailing stop-loss price, or {@code null} if unavailable
+     * @param series   K 线序列
+     * @param position 待评估的持仓
+     * @return 初始移动止损价，不可用时返回 {@code null}
      */
     @Override
     public Num stopPrice(BarSeries series, Position position) {

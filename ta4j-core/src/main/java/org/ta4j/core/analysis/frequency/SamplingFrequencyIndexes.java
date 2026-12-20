@@ -16,15 +16,11 @@ import java.util.stream.Stream;
 import org.ta4j.core.BarSeries;
 
 /**
- * Groups bar indices into sampling periods so return calculations can be
- * aggregated.
+ * 将 K 线索引划分为采样周期，以便可以汇总收益计算数据。
  *
  * <p>
- * The grouping logic detects period boundaries from bar end times in the
- * provided {@link ZoneId}. Weekly grouping follows ISO week rules. Each
- * sampling interval is represented by a pair of indices
- * {@code (previousIndex, currentIndex)} that spans the period. The first pair
- * always uses the supplied anchor index as its starting point.
+ * 分组逻辑根据提供的 {@link ZoneId} 中的 K 线结束时间来检测周期边界。按周分组遵循 ISO 周规则。每个采样间隔由一对索引
+ * {@code (previousIndex, currentIndex)} 表示，该对索引涵盖了整个周期。第一对索引总是以提供的锚点索引作为起点。
  *
  * @since 0.22.2
  */
@@ -38,13 +34,12 @@ public final class SamplingFrequencyIndexes {
     private final ZoneId groupingZoneId;
 
     /**
-     * Creates a grouping helper for the chosen aggregation mode and time zone.
+     * 为所选的聚合模式和时间区创建分组辅助工具。
      *
-     * @param samplingFrequency the sampling granularity
-     * @param groupingZoneId    the time zone used to interpret bar end times
-     * @throws IllegalArgumentException if {@code samplingFrequency} is
-     *                                  {@link SamplingFrequency#TRADE}, because
-     *                                  trade sampling requires a trading record
+     * @param samplingFrequency 采样粒度
+     * @param groupingZoneId    用于解释 K 线结束时间的时间区
+     * @throws IllegalArgumentException 如果 {@code samplingFrequency} 等于
+     *                                  {@link SamplingFrequency#TRADE}，因为交易采样需要交易记录
      * @since 0.22.2
      */
     public SamplingFrequencyIndexes(SamplingFrequency samplingFrequency, ZoneId groupingZoneId) {
@@ -56,13 +51,13 @@ public final class SamplingFrequencyIndexes {
     }
 
     /**
-     * Returns index pairs spanning each sampling period from the provided range.
+     * 返回从指定范围内每个采样周期开始的索引对。
      *
-     * @param series      the bar series
-     * @param anchorIndex the starting anchor index for the first sampled pair
-     * @param start       the first index eligible for sampling
-     * @param end         the last index eligible for sampling
-     * @return a stream of index pairs describing each sampling interval
+     * @param series      K 线序列
+     * @param anchorIndex 第一个采样对的起始索引
+     * @param start       适合采样的第一个索引
+     * @param end         最后可抽样的索引
+     * @return 描述每个采样间隔的索引对序列
      * @since 0.22.2
      */
     public Stream<IndexPair> sample(BarSeries series, int anchorIndex, int start, int end) {
@@ -70,14 +65,13 @@ public final class SamplingFrequencyIndexes {
     }
 
     /**
-     * Returns index pairs using end times supplied by an immutable analysis
-     * snapshot.
+     * 根据不可变分析快照提供的结束时间，返回索引对。
      *
-     * @param endTimeAtIndex returns the captured end time for an absolute bar index
-     * @param anchorIndex    the starting anchor index for the first sampled pair
-     * @param start          the first index eligible for sampling
-     * @param end            the last index eligible for sampling
-     * @return a stream of index pairs describing each sampling interval
+     * @param endTimeAtIndex 返回绝对 K 线指标的捕获结束时间
+     * @param anchorIndex    第一个采样对的起始索引
+     * @param start          适合采样的第一个索引
+     * @param end            最后可抽样的索引
+     * @return 描述每个采样间隔的索引对序列
      * @since 0.25.1
      */
     public Stream<IndexPair> sample(IntFunction<Instant> endTimeAtIndex, int anchorIndex, int start, int end) {

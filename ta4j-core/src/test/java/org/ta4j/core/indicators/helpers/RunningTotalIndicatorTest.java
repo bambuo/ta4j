@@ -57,7 +57,7 @@ public class RunningTotalIndicatorTest extends AbstractIndicatorTest<Indicator<N
         series.replaceBar(2, series.barBuilder().openPrice(2).highPrice(10).lowPrice(2).closePrice(10).build());
         series.addBar(series.barBuilder().openPrice(6).highPrice(6).lowPrice(6).closePrice(6).build());
 
-        // window [3..5] = closes 4 + 5 + 6, not a stale partial sum
+        // 窗口[3..5] = 收盘价 4 + 5 + 6，不是过时的部分总和
         assertNumEquals(15, runningTotal.getValue(5));
     }
 
@@ -83,14 +83,13 @@ public class RunningTotalIndicatorTest extends AbstractIndicatorTest<Indicator<N
                 .build();
         RunningTotalIndicator runningTotal = new RunningTotalIndicator(new ClosePriceIndicator(series), 3);
 
-        // Prime the cached partial sums with sequential access.
+        // 使用顺序访问方式对缓存的部分和进行初始化。
         assertNumEquals(1, runningTotal.getValue(0));
         assertNumEquals(3, runningTotal.getValue(1));
         assertNumEquals(6, runningTotal.getValue(2));
 
-        // Appending evicts bar 0 without bumping the history revision, so the
-        // cached sum of 6 (which still includes the evicted close 1) must not be
-        // reused as the base for the new window.
+        // 追加操作会移除标记为“bar 0”的 K 线，而不会干扰历史版本的记录。因此，缓存的累计值 6（仍包含被移除的 1 号 K
+        // 线）不得再次被用作新窗口的基础数据。
         series.addBar(series.barBuilder().openPrice(4).highPrice(4).lowPrice(4).closePrice(4).build());
         assertNumEquals(9, runningTotal.getValue(3));
     }
@@ -103,7 +102,7 @@ public class RunningTotalIndicatorTest extends AbstractIndicatorTest<Indicator<N
                 .build();
         RunningTotalIndicator runningTotal = new RunningTotalIndicator(new ClosePriceIndicator(series), 2);
 
-        // remaining closes are [2, 3, 4] at indices 1..3
+        // 剩余的收盘价在索引 1..3 处为[2, 3, 4]
         assertNumEquals(2, runningTotal.getValue(1));
         assertNumEquals(5, runningTotal.getValue(2));
         assertNumEquals(7, runningTotal.getValue(3));

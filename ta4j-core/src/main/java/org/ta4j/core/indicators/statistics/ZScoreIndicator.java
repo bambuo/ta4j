@@ -12,24 +12,21 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Z-score indicator.
+ * Z 分数指标。
  *
  * <p>
- * Calculates the z-score for an observation relative to a reference mean and
- * standard deviation:
+ * 计算一个观测值相对于参考均值和标准差的z 分数：
  *
  * <pre>
  * z = deviation / standardDeviation
  * </pre>
  *
  * <p>
- * The inputs are supplied as indicators so callers can plug in any deviation
- * definition (for example, {@code price - SMA}) and any standard deviation
- * definition. The z-score is undefined when the standard deviation is zero or
- * when either input is {@code NaN}.
+ * 输入数据以指标的形式提供，因此调用者可以插入任何偏差定义（例如，{@code price - SMA}）以及任何标准差定义。当标准差为零或任一输入为
+ * {@code NaN} 时，z 分数将不会被定义。
  *
  * @see <a href="https://en.wikipedia.org/wiki/Standard_score">Wikipedia:
- *      Standard score</a>
+ *      标准分数</a>
  * @since 0.22.3
  */
 public class ZScoreIndicator extends CachedIndicator<Num> {
@@ -38,11 +35,10 @@ public class ZScoreIndicator extends CachedIndicator<Num> {
     private final Indicator<Num> standardDeviationIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param deviationIndicator         deviation from the reference mean (for
-     *                                   example {@code value - mean})
-     * @param standardDeviationIndicator standard deviation of the observation set
+     * @param deviationIndicator         与参考均值的偏差（例如 {@code value - mean}）
+     * @param standardDeviationIndicator 观测集的标准差
      * @since 0.22.3
      */
     public ZScoreIndicator(Indicator<Num> deviationIndicator, Indicator<Num> standardDeviationIndicator) {
@@ -52,23 +48,20 @@ public class ZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Creates a causal rolling z-score of an indicator against its own trailing
-     * window.
+     * 该模型能够生成一个与指标自身历史窗口相关的因果滚动Z 分数。
      *
      * <pre>
      * z[i] = (x[i] - mean(x[i - barCount + 1 .. i])) / populationStdev(x[i - barCount + 1 .. i])
      * </pre>
      *
      * <p>
-     * The window ends at the evaluated bar, so the z-score uses no future data. It
-     * puts indicators with different units on a common scale, for example as inputs
-     * to a combiner. Values are {@code NaN} until the source has {@code barCount}
-     * stable values and while the window holds an undefined value or has zero
-     * deviation. Each bar costs O(1) for sequential reads.
+     * 窗口在评估的 K 线处结束，因此z 分数不使用未来的数据。它将具有不同单位的指标放在相同的尺度上，例如作为组合器的输入。在源数据达到
+     * {@code barCount} 稳定值之前，所有值都保持为 {@code NaN}，并且当窗口具有未定义的值或零偏差时也是如此。每根 K
+     * 线的连续读取成本为O(1)。
      *
-     * @param indicator source indicator
-     * @param barCount  trailing window (at least 2)
-     * @return rolling z-score of {@code indicator}
+     * @param indicator 来源指标
+     * @param barCount  trailing 窗口（至少 2 个）
+     * @return {@code indicator} 的滚动Z 分数
      * @since 0.30.2
      */
     public static ZScoreIndicator ofRolling(Indicator<Num> indicator, int barCount) {
@@ -84,7 +77,7 @@ public class ZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the indicator value at the requested index.
+     * 在请求的索引处计算指标值。
      */
     @Override
     protected Num calculate(int index) {
@@ -105,7 +98,7 @@ public class ZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the number of unstable bars required before values become reliable.
+     * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -114,7 +107,7 @@ public class ZScoreIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns a string representation of this component.
+     * 返回此组件的字符串表示形式。
      */
     @Override
     public String toString() {

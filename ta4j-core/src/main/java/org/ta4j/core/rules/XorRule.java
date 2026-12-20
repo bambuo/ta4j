@@ -9,11 +9,10 @@ import org.ta4j.core.Rule;
 import org.ta4j.core.TradingRecord;
 
 /**
- * A XOR combination of two {@link Rule rules}.
+ * 是两个 {@link Rule rules} 的 XOR 组合。
  *
  * <p>
- * Satisfied if only one of the two rules is satisfied. Not satisfied if no rule
- * or both rules are satisfied.
+ * 只要其中一条规则得到满足，即视为满意；如果没有任何规则或所有规则都未得到满足，则视为不满意。
  */
 public class XorRule extends AbstractRule {
 
@@ -21,10 +20,10 @@ public class XorRule extends AbstractRule {
     private final Rule rule2;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param rule1 a trading rule
-     * @param rule2 another trading rule
+     * @param rule1 一个交易规则
+     * @param rule2 另一条交易规则
      */
     public XorRule(Rule rule1, Rule rule2) {
         this.rule1 = Objects.requireNonNull(rule1, "rule1 cannot be null");
@@ -40,12 +39,12 @@ public class XorRule extends AbstractRule {
         return satisfied;
     }
 
-    /** @return the first rule */
+    /** @return 第一条规则 */
     public Rule getRule1() {
         return RuleCopies.copy(rule1);
     }
 
-    /** @return the second rule */
+    /** @return 第二条规则 */
     public Rule getRule2() {
         return RuleCopies.copy(rule2);
     }

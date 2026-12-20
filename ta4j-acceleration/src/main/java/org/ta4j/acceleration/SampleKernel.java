@@ -4,29 +4,26 @@
 package org.ta4j.acceleration;
 
 /**
- * Sample-output native kernel seam. Implementations translate one chunked
- * {@link NativeForecastRequest} into per-sample cumulative log-returns without
- * touching indicators, forecasts, or crossover policy.
+ * 示例输出：原生内核接口。实现将 {@link NativeForecastRequest} 块转换为每样本累积对数收益率，而不涉及指标、预测或交叉策略。
  *
  * @since 0.29.1
  */
 interface SampleKernel {
 
     /**
-     * Evaluates one chunk and returns per-sample cumulative log-returns.
+     * 计算一个区间内的数据，并输出每个样本的累计对数收益率。
      *
-     * @param request chunked native request
-     * @return cumulative log-returns and the native-measured total microseconds
+     * @param request 分块式原生请求
+     * @return 累计对数收益率和原生代码测得的总耗时（微秒）
      */
     SampleResult evaluateSamples(NativeForecastRequest request);
 
     /**
-     * Native sample output with its measured cost. Samples travel as
-     * {@code double}, so FP64 lanes publish exactly what their kernels computed;
-     * reduced-precision lanes widen at their own boundary.
+     * 原生样本输出及其测量成本。样本以 {@code double} 形式传输，因此 FP64 通道能够准确输出其内核计算的结果。
+     * 低精度通道在其自身边界处变宽。
      *
-     * @param logReturns  per-sample cumulative log-returns, decision-major order
-     * @param totalMicros native-measured total microseconds for the chunk
+     * @param logReturns  每个样本的累计对数收益率，以决策索引为主序排列
+     * @param totalMicros 该块以 native 测量单位表示的总微秒数
      */
     record SampleResult(double[] logReturns, double totalMicros) {
         public SampleResult {

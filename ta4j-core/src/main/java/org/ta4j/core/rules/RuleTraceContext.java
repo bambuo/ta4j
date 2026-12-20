@@ -11,12 +11,10 @@ import java.util.function.BooleanSupplier;
 import org.ta4j.core.Rule;
 
 /**
- * Evaluation-scoped trace policy for rule execution.
+ * 规则执行的评估范围相关的追踪策略。
  *
  * <p>
- * A trace context is stored in a thread-local stack for the duration of one
- * rule or strategy evaluation. Composite rules use it to pass trace mode, path,
- * and depth information to children without mutating shared rule instances.
+ * 一个跟踪上下文被存储在一个线程本地堆栈中，用于一个规则或策略评估的整个过程中。复合规则使用它来传递跟踪模式、路径和深度信息给子节点，而不会改变共享的规则实例。
  *
  * @since 0.22.7
  */
@@ -28,13 +26,13 @@ final class RuleTraceContext {
     }
 
     /**
-     * Runs the supplied evaluation with a root trace frame.
+     * 使用根追踪框架执行提供的评估。
      *
-     * @param traceMode      the trace mode to apply to the evaluation
-     * @param path           root path label
-     * @param parentRuleName optional parent name, such as a strategy name
-     * @param supplier       evaluation callback
-     * @return the callback result
+     * @param traceMode      应用于评估的追踪模式
+     * @param path           根路径标签
+     * @param parentRuleName 可选的父名称，例如策略名称
+     * @param supplier       评估回调函数
+     * @return 回调结果
      * @since 0.22.7
      */
     static boolean evaluate(Rule.TraceMode traceMode, String path, String parentRuleName, BooleanSupplier supplier) {

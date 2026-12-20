@@ -9,7 +9,7 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Ichimoku clouds: Senkou Span B (Leading Span B) indicator.
+ * 一目云：Senkou Span B（领先一目云）指标。
  *
  * @see <a href=
  *      "http://stockcharts.com/school/doku.php?id=chart_school:technical_indicators:ichimoku_cloud">
@@ -17,40 +17,40 @@ import org.ta4j.core.num.Num;
  */
 public class IchimokuSenkouSpanBIndicator extends CachedIndicator<Num> {
 
-    /** Ichimoku avg line indicator. */
+    /** Ichimoku 平均线指标。 */
     private final transient IchimokuLineIndicator lineIndicator;
 
-    /** The time frame. */
+    /** 时间周期 */
     private final int barCount;
 
-    /** Displacement on the chart (usually 26). */
+    /** 图表上的位移（通常为 26）。 */
     private final int offset;
 
     /**
-     * Constructor with {@code barCount} = 52 and {@code offset} = 26.
+     * 构造方法为 {@code barCount} = 52 且 {@code offset} = 26。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public IchimokuSenkouSpanBIndicator(BarSeries series) {
         this(series, 52, 26);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame (usually 52)
+     * @param series   K 线序列
+     * @param barCount 时间周期（通常为 52 个周期）
      */
     public IchimokuSenkouSpanBIndicator(BarSeries series, int barCount) {
         this(series, barCount, 26);
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the time frame (usually 52)
-     * @param offset   displacement on the chart
+     * @param series   K 线序列
+     * @param barCount 时间周期（通常为 52 个周期）
+     * @param offset   图表上的位移
      */
     public IchimokuSenkouSpanBIndicator(BarSeries series, int barCount, int offset) {
         super(series);

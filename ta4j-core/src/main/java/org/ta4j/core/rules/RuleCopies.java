@@ -20,8 +20,7 @@ import org.ta4j.core.serialization.ComponentDescriptor;
 import org.ta4j.core.serialization.RuleSerialization;
 
 /**
- * Creates serialization-backed rule copies for accessors that must not expose
- * owned mutable rule instances.
+ * 为那些不得暴露可修改规则实例的访问器创建基于序列化的规则副本。
  *
  * @since 0.22.9
  */
@@ -31,12 +30,10 @@ public final class RuleCopies {
     }
 
     /**
-     * Returns a reconstructed copy of {@code rule} when the rule supports ta4j rule
-     * serialization. Unsupported custom rules are returned unchanged so existing
-     * strategies remain compatible.
+     * 当规则支持 ta4j 规则序列化时，返回 {@code rule} 的重构副本。不支持的自定义规则将保持不变，因此现有的策略仍然具有兼容性。
      *
-     * @param rule rule to copy
-     * @return copied rule, or {@code rule} when serialization does not support it
+     * @param rule 复制规则
+     * @return 复制规则，或者当序列化不支持时，使用 {@code rule}
      * @since 0.22.9
      */
     public static Rule copy(Rule rule) {
@@ -44,8 +41,7 @@ public final class RuleCopies {
         try {
             ComponentDescriptor descriptor = RuleSerialization.describe(source);
             BarSeries series = findBarSeries(source).orElseGet(RuleCopies::emptySeries);
-            // The descriptor comes from a live rule the caller already holds, not
-            // from external input, so custom rule types are reconstructed too.
+            // 描述符来自调用者已持有的实时规则，而非来自外部输入，因此自定义规则类型也会被重构。
             Rule copy = RuleSerialization.fromTrustedDescriptor(series, descriptor);
             return isFaithfulCopy(source, descriptor, copy) ? copy : source;
         } catch (RuntimeException ex) {
@@ -54,9 +50,7 @@ public final class RuleCopies {
     }
 
     /**
-     * A copy is used only when it has the source's exact type and describes back to
-     * the same descriptor; otherwise a lossy round trip would silently change the
-     * rule's behavior.
+     * 只有当副本与源文件具有完全相同的类型，并且能够描述相同的描述符时，才使用副本；否则，无谓的往返传输可能会默默地改变规则的行为。
      */
     private static boolean isFaithfulCopy(Rule source, ComponentDescriptor descriptor, Rule copy) {
         return copy != null && copy.getClass() == source.getClass()
@@ -68,22 +62,20 @@ public final class RuleCopies {
     }
 
     /**
-     * Returns the first {@link BarSeries} reachable from {@code value}, if any.
+     * 返回从 {@code value} 开始可以到达的第一个 {@link BarSeries}，如果有的话。
      *
      * <p>
-     * Composite rules use this to anchor evaluation windows at the series'
-     * {@link BarSeries#getBeginIndex()} instead of literal zero.
+     * 复合规则使用这种方法将评估窗口固定在序列的 {@link BarSeries#getBeginIndex()} 位置，而不是实际的零点。
      *
-     * @param value the value to scan for a bar series
-     * @return the first reachable bar series, or empty if none is reachable
+     * @param value 用于扫描 K 线序列的值
+     * @return 第一个可到达的 K 线序列，如果没有可到达的 K 线序列则为空。
      */
     static Optional<BarSeries> findBarSeries(Object value) {
         return findBarSeries(value, new IdentityHashMap<>());
     }
 
     private static Optional<BarSeries> findBarSeries(Object value, IdentityHashMap<Object, Boolean> visited) {
-        // Loggers (for example AbstractRule#log) never own rule inputs; walking one
-        // traverses the logging backend's JVM-wide registries on every copy.
+        // 记录员（例如 AbstractRule#log）从不拥有规则输入；执行此操作时会遍历记录后端在每一台机器上的 JVM 级注册表。
         if (value == null || value instanceof Logger || visited.containsKey(value)) {
             return Optional.empty();
         }

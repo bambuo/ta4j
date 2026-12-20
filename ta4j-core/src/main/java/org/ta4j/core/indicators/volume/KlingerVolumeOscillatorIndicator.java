@@ -19,10 +19,10 @@ import org.ta4j.core.indicators.helpers.VolumeIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Klinger Volume Oscillator (KVO).
+ * 克林格成交量振荡器（KVO）。
  *
  * <p>
- * This implementation follows the commonly used Klinger formulation:
+ * 此实现遵循常用的克林格公式：
  *
  * <pre>
  * trend(i) = sign((high(i) + low(i) + close(i)) - (high(i-1) + low(i-1) + close(i-1)))
@@ -34,32 +34,26 @@ import org.ta4j.core.num.Num;
  * </pre>
  *
  * <p>
- * When read after every append, the complete trend, cumulative measurement and
- * EMA chain continues across bounded-series head advances. At least two bars
- * must remain available for the current and previous price/measurement inputs;
- * the chain is primed even during public warm-up. Previously computed retained
- * values therefore keep their full-history meaning. A new instance or a gap
- * that loses its predecessor instead starts from retained history and completes
- * warm-up relative to that new seed. Custom input indicators that explicitly
- * reanchor after pruning reset the dependent chain and its warm-up.
+ * 在每次追加后阅读时，完整的趋势、累积测量值和 EMA 链在有限序列头部持续上升。至少有两根 K 线必须保持可用，以处理当前和之前的价格/测量输入；
+ * 即使在公开预热期间，链条也保持初始化状态。因此，之前计算出的保留值仍然具有完整的历史记录。一个新的实例或缺口，如果失去了其前一个实例，则将从保留的历史记录开始，并相对于该新实例完成预热过程。在修剪后重新锚定的自定义输入指标会重置相关链条及其预热过程。
  *
  * @see <a href=
  *      "https://www.tradingview.com/support/solutions/43000589157-klinger-oscillator/">TradingView:
- *      Klinger Oscillator</a>
+ *      克林格振荡器</a>
  * @see <a href=
  *      "https://www.fmlabs.com/reference/default.htm?url=KlingerOscillator.htm">FMLabs:
- *      Klinger Oscillator</a>
+ *      克林格振荡器</a>
  * @since 0.22.4
  */
 public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
 
-    /** Default short EMA period. */
+    /** 默认短期 EMA 周期 */
     public static final int DEFAULT_SHORT_PERIOD = 34;
 
-    /** Default long EMA period. */
+    /** 默认的长期 EMA 周期。 */
     public static final int DEFAULT_LONG_PERIOD = 55;
 
-    /** Default scale multiplier used in the Klinger volume-force formula. */
+    /** 克林格成交量公式中使用的默认比例乘数。 */
     public static final int DEFAULT_SCALE_MULTIPLIER = 100;
 
     private final int shortPeriod;
@@ -87,9 +81,9 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
     private final transient ChainStartIndicator chainStartIndicator;
 
     /**
-     * Constructor using canonical periods (34, 55).
+     * 使用规范周期进行构造方法（34, 55）。
      *
-     * @param series the bar series
+     * @param series K 线序列
      * @since 0.22.4
      */
     public KlingerVolumeOscillatorIndicator(final BarSeries series) {
@@ -97,11 +91,11 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series      the bar series
-     * @param shortPeriod short EMA period (must be greater than 0)
-     * @param longPeriod  long EMA period (must be greater than shortPeriod)
+     * @param series      K 线序列
+     * @param shortPeriod 短 EMA 周期（必须大于 0）
+     * @param longPeriod  长期 EMA 周期（必须大于 shortPeriod）。
      * @since 0.22.4
      */
     public KlingerVolumeOscillatorIndicator(final BarSeries series, final int shortPeriod, final int longPeriod) {
@@ -109,11 +103,10 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor using canonical periods (34, 55) with a custom scale multiplier.
+     * 使用规范周期（34, 55）并采用自定义比例乘数。
      *
-     * @param series          the bar series
-     * @param scaleMultiplier scale multiplier used in the volume-force term (must
-     *                        be finite and greater than 0)
+     * @param series          K 线序列
+     * @param scaleMultiplier 在成交量-力量项中使用的比例乘数（必须是有限的且大于 0）
      * @since 0.22.4
      */
     public KlingerVolumeOscillatorIndicator(final BarSeries series, final Number scaleMultiplier) {
@@ -121,13 +114,12 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series          the bar series
-     * @param shortPeriod     short EMA period (must be greater than 0)
-     * @param longPeriod      long EMA period (must be greater than shortPeriod)
-     * @param scaleMultiplier scale multiplier used in the volume-force term (must
-     *                        be finite and greater than 0)
+     * @param series          K 线序列
+     * @param shortPeriod     短 EMA 周期（必须大于 0）
+     * @param longPeriod      长期 EMA 周期（必须大于 shortPeriod）。
+     * @param scaleMultiplier 在成交量-力量项中使用的比例乘数（必须是有限的且大于 0）
      * @since 0.22.4
      */
     public KlingerVolumeOscillatorIndicator(final BarSeries series, final int shortPeriod, final int longPeriod,
@@ -136,12 +128,12 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor using canonical periods (34, 55).
+     * 使用规范周期进行构造方法（34, 55）。
      *
-     * @param highPriceIndicator  high-price indicator
-     * @param lowPriceIndicator   low-price indicator
-     * @param closePriceIndicator close-price indicator
-     * @param volumeIndicator     volume indicator
+     * @param highPriceIndicator  高价指标
+     * @param lowPriceIndicator   低价格指标
+     * @param closePriceIndicator 关闭价格指标
+     * @param volumeIndicator     成交量指标
      * @since 0.22.4
      */
     public KlingerVolumeOscillatorIndicator(final Indicator<Num> highPriceIndicator,
@@ -152,14 +144,14 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param highPriceIndicator  high-price indicator
-     * @param lowPriceIndicator   low-price indicator
-     * @param closePriceIndicator close-price indicator
-     * @param volumeIndicator     volume indicator
-     * @param shortPeriod         short EMA period (must be greater than 0)
-     * @param longPeriod          long EMA period (must be greater than shortPeriod)
+     * @param highPriceIndicator  高价指标
+     * @param lowPriceIndicator   低价格指标
+     * @param closePriceIndicator 关闭价格指标
+     * @param volumeIndicator     成交量指标
+     * @param shortPeriod         短 EMA 周期（必须大于 0）
+     * @param longPeriod          长期 EMA 周期（必须大于 shortPeriod）。
      * @since 0.22.4
      */
     public KlingerVolumeOscillatorIndicator(final Indicator<Num> highPriceIndicator,
@@ -170,16 +162,15 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param highPriceIndicator  high-price indicator
-     * @param lowPriceIndicator   low-price indicator
-     * @param closePriceIndicator close-price indicator
-     * @param volumeIndicator     volume indicator
-     * @param shortPeriod         short EMA period (must be greater than 0)
-     * @param longPeriod          long EMA period (must be greater than shortPeriod)
-     * @param scaleMultiplier     scale multiplier used in the volume-force term
-     *                            (must be finite and greater than 0)
+     * @param highPriceIndicator  高价指标
+     * @param lowPriceIndicator   低价格指标
+     * @param closePriceIndicator 关闭价格指标
+     * @param volumeIndicator     成交量指标
+     * @param shortPeriod         短 EMA 周期（必须大于 0）
+     * @param longPeriod          长期 EMA 周期（必须大于 shortPeriod）。
+     * @param scaleMultiplier     在成交量-力量项中使用的比例乘数（必须是有限的且大于 0）
      * @since 0.22.4
      */
     public KlingerVolumeOscillatorIndicator(final Indicator<Num> highPriceIndicator,
@@ -251,8 +242,7 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
                 return getValue(beginIndex);
             }
 
-            // Consume each input before it can leave a short window, including
-            // during the oscillator's and the EMAs' public warm-up periods.
+            // 在振荡器和 EMC 的公共预热期间，包括在短窗口时间内，必须消耗完每个输入。
             volumeForceIndicator.getValue(index);
             Num shortValue = shortEmaIndicator.getValue(index);
             Num longValue = longEmaIndicator.getValue(index);
@@ -269,7 +259,7 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Retains oscillator values derived from the continued trend and EMA chains.
+     * 保留从持续趋势和 EMA 链中得出的振荡器值。
      *
      * @return {@code true}
      * @since 0.27.1
@@ -280,9 +270,9 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the number of unstable bars following the current chain's seed.
+     * 返回当前链条的起始点之后不稳定的 K 线数量。
      *
-     * @return unstable bar count
+     * @return 不稳定期的 K 线数量
      */
     @Override
     public int getCountOfUnstableBars() {
@@ -292,9 +282,9 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the indicator label including configured EMA periods.
+     * 返回包含已配置 EMA 周期在内的指标标签。
      *
-     * @return string representation
+     * @return 字符串表示
      */
     @Override
     public String toString() {
@@ -336,8 +326,7 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Carries the retained chain's origin through the same cache lifecycle as its
-     * EMAs, without exposing mutable warm-up state from either smoothing component.
+     * 将保留链的起点与其 EMA 的缓存生命周期保持一致，而不会使任何平滑组件中的可变预热状态暴露出来。
      */
     private static final class ChainStartIndicator extends RecursiveCachedIndicator<Integer> {
 
@@ -505,9 +494,7 @@ public class KlingerVolumeOscillatorIndicator extends CachedIndicator<Num> {
 
         private DailyMeasurementIndicator(final Indicator<Num> highPriceIndicator,
                 final Indicator<Num> lowPriceIndicator) {
-            // Both sources are registered: a rebaselining low (e.g., a stochastic)
-            // must invalidate the whole cache after a series head advance, not just
-            // the high-source unstable band.
+            // 两个来源都已注册：如果重新定位低值（例如，随机值），则必须在一系列窗口起点前移后使整个缓存失效，而不仅仅是高值来源的不稳定区域。
             super(highPriceIndicator, lowPriceIndicator);
             this.highPriceIndicator = highPriceIndicator;
             this.lowPriceIndicator = lowPriceIndicator;

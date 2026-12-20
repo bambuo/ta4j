@@ -140,7 +140,7 @@ public class RecentSwingIndicatorsTest extends AbstractIndicatorTest<Indicator<N
         try {
             pair.highs().getLatestSwingIndex(4);
         } catch (CachedIndicator.TransientValueException expected) {
-            // the first scan read a transient value
+            // 第一次扫描读取到的是临时值
         }
 
         assertThat(pair.highs().getLatestSwingIndex(4)).isEqualTo(2);
@@ -217,8 +217,7 @@ public class RecentSwingIndicatorsTest extends AbstractIndicatorTest<Indicator<N
             pair.highs().getValue(i);
         }
 
-        // One detection per scanned index plus the shared series-end lookup; the
-        // end lookup is memoized across price reads instead of per index.
+        // 每个扫描索引进行一次检测，再加上共享的系列结束查找；结束查找的信息会在多个价格读取中共享，而不是每个索引单独存储。
         assertThat(firstPass).isLessThanOrEqualTo(series.getBarCount() + 2);
         final CachedIndicator<?> pivots = (CachedIndicator<?>) pair.highs()
                 .getDependencies()
@@ -238,7 +237,7 @@ public class RecentSwingIndicatorsTest extends AbstractIndicatorTest<Indicator<N
         final BarSeries source = seriesFromCloses(10, 12, 9, 14);
         final Bar terminal = source.getLastBar();
         final AtomicReference<Num> high = new AtomicReference<>(terminal.getHighPrice());
-        // A custom Bar whose high changes without publishing a series revision.
+        // 一个自定义 K 线，其最高价发生变化，但未发布系列修订。
         final Bar mutable = (Bar) Proxy.newProxyInstance(Bar.class.getClassLoader(), new Class<?>[] { Bar.class },
                 (proxy, method, arguments) -> {
                     if (method.getName().equals("getHighPrice")) {
@@ -300,8 +299,7 @@ public class RecentSwingIndicatorsTest extends AbstractIndicatorTest<Indicator<N
         final AdaptiveZigZagConfig config = new AdaptiveZigZagConfig(1, 1.0, 0.0, 20.0, 1);
         final Pair fullHistory = RecentSwingIndicators.adaptiveZigZag(revisionlessSeries(seriesFromCloses(closes)),
                 config);
-        // Visit backwards as well as forwards: later confirmations must not be
-        // substituted for the detector result at an earlier evaluation index.
+        // 从前后两个方向进行访问：后续确认的结果不得替代早期评估指标中的检测结果。
         for (int index = closes.length - 1; index >= 0; index--) {
             final double[] prefix = java.util.Arrays.copyOf(closes, index + 1);
             final Pair causal = RecentSwingIndicators.adaptiveZigZag(revisionlessSeries(seriesFromCloses(prefix)),
@@ -347,8 +345,7 @@ public class RecentSwingIndicatorsTest extends AbstractIndicatorTest<Indicator<N
         final Num expectedHigh = fresh.highs().getValue(index);
         assertThat(expectedPrice).isNotEqualTo(previousPrice);
         assertThat(expectedHigh).isNotEqualTo(previousHigh);
-        // Direct source reads must also reach the detector, without first resetting
-        // the enclosing recent-swing tracker.
+        // 直接源读数也必须能够到达探测器，而无需先重置周围的近期波段跟踪器。
         assertThat(warmed.highs().getPriceIndicator().getValue(2)).isEqualByComparingTo(expectedPrice);
         for (int query = 0; query < 2; query++) {
             assertThat(warmed.highs().getValue(index)).isEqualTo(expectedHigh);
@@ -424,9 +421,8 @@ public class RecentSwingIndicatorsTest extends AbstractIndicatorTest<Indicator<N
     }
 
     private static BarSeries revisionlessSeries(final BarSeries source) {
-        // Preserve the configured builder and NumFactory while adapting only the
-        // public revision contract. A default BaseBarSeries would append DecimalNum
-        // bars even when the supplied fixture uses DoubleNum.
+        // 在调整时，保留已配置的构建器以及 NumFactory，仅适应公共的修订合同。默认的 BaseBarSeries 会在提供的夹具使用 DoubleNum
+        // 时，追加 DecimalNum 根 K 线。
         return (BarSeries) Proxy.newProxyInstance(BarSeries.class.getClassLoader(), new Class<?>[] { BarSeries.class },
                 (proxy, method, arguments) -> {
                     if (method.getName().equals("getBarHistoryRevision")) {

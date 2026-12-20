@@ -23,7 +23,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * Regression coverage for {@link RemovalReadyDeprecationScanner}.
+ * {@link RemovalReadyDeprecationScanner} 的回归覆盖。
  */
 public class RemovalReadyDeprecationScannerTest {
 

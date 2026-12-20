@@ -22,30 +22,23 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Applies rolling, finite-sample conformal calibration to forecast tails.
+ * 应用滚动、有限样本一致性校准来预测尾部风险。
  *
  * <p>
- * Calibration uses only forecast decisions whose configured horizon has fully
- * matured at the queried index. The nonconformity score is the absolute error
- * from the historical forecast median. The selected finite-sample score is
- * subtracted from lower-tail quantiles and added to upper-tail quantiles while
- * mean, median, standard deviation, and {@link Forecast#support() support}
- * remain unchanged. A stable result requires at least one configured non-median
- * quantile to calibrate.
+ * 校准仅使用那些在查询索引时其配置的时间范围已完全成熟的预测决策。 不符合度评分是历史预测中位数的绝对误差。
+ * 选定的有限样本得分从下尾部分的分位数中减去，然后加到上尾部分的分位数上，而均值、中位数、标准差和 {@link Forecast#support()
+ * support}保持不变。 一个稳定的结果至少需要有一个已配置的非中位数分位数来进行校准。
  *
  * <p>
- * Generic value forecasts use the realized indicator value at
- * {@code decisionIndex + horizon}:
+ * 通用值预测使用在 {@code decisionIndex + horizon} 时实现的指标值；
  *
  * <pre>{@code
  * var calibrated = new RollingConformalForecastProjectionIndicator(baseForecast, closePrice);
  * }</pre>
  *
- * Cumulative log-return forecasts use
- * {@link #cumulativeLogReturnBuilder(ReturnForecastProjectionIndicator, ReturnIndicator)}.
- * That path preserves the {@link ReturnForecastProjectionIndicator} contract.
- * The projection remains unavailable until 30 valid calibration rows mature by
- * default.
+ * 累积对数收益率预测使用
+ * {@link #cumulativeLogReturnBuilder(ReturnForecastProjectionIndicator, ReturnIndicator)}。
+ * 该路径保留了 {@link ReturnForecastProjectionIndicator} 合约。 该预测在 30 个有效的校准行成熟之前无法使用。
  *
  * @since 0.23.1
  */
@@ -61,10 +54,10 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
     private final int realizationDecisionWarmup;
 
     /**
-     * Creates a rolling conformal wrapper with operator defaults.
+     * 使用操作符默认值创建滚动共形包装器。
      *
-     * @param baseForecast           forecast to calibrate
-     * @param realizedValueIndicator realized value observed at forecast maturity
+     * @param baseForecast           预测以校准
+     * @param realizedValueIndicator 在预测到期时观察到的实现价值
      * @since 0.23.1
      */
     public RollingConformalForecastProjectionIndicator(ForecastProjectionIndicator baseForecast,
@@ -85,11 +78,11 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
     }
 
     /**
-     * Starts an advanced builder for values observed at forecast maturity.
+     * 启动一个高级构建器，用于预测到期时观察到的数值。
      *
-     * @param baseForecast           forecast to calibrate
-     * @param realizedValueIndicator realized value source from the same series
-     * @return rolling conformal builder
+     * @param baseForecast           预测以校准
+     * @param realizedValueIndicator 从同一系列中提取实现价值来源。
+     * @return 滚动一致性构建器
      * @since 0.23.1
      */
     public static Builder builder(ForecastProjectionIndicator baseForecast, Indicator<Num> realizedValueIndicator) {
@@ -104,12 +97,11 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
     }
 
     /**
-     * Starts an advanced builder whose realizations are cumulative log returns over
-     * each forecast horizon.
+     * 启动一个高级构建器，其实现结果是在每个预测时间范围内累计的对数收益率。
      *
-     * @param baseForecast base cumulative log-return forecast
-     * @param logReturns   log-return stream from the same series
-     * @return semantically typed rolling conformal return builder
+     * @param baseForecast 基础累计对数收益率预测
+     * @param logReturns   来自同一序列的对数收益率序列。
+     * @return 语义型滚动符合性收益率构建器
      * @since 0.23.1
      */
     public static ReturnBuilder cumulativeLogReturnBuilder(ReturnForecastProjectionIndicator baseForecast,
@@ -327,12 +319,11 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
     }
 
     /**
-     * Builder for cumulative-log-return conformal calibration.
+     * 用于累计对数收益率一致性校准的构建器。
      *
      * <p>
-     * The built projection preserves the semantic
-     * {@link ReturnForecastProjectionIndicator} contract and reports
-     * {@link ReturnRepresentation#LOG}.
+     * 该构建的投影保留了语义 {@link ReturnForecastProjectionIndicator} 合约，并报告了
+     * {@link ReturnRepresentation#LOG}。
      *
      * @since 0.23.1
      */
@@ -345,10 +336,10 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
         }
 
         /**
-         * Sets the target marginal coverage used for the finite-sample score rank.
+         * 设置用于有限样本得分排名的目标边际覆盖率。
          *
-         * @param value coverage in {@code (0, 1)}
-         * @return this builder
+         * @param value {@code (0, 1)} 中的覆盖情况
+         * @return 当前构建器
          * @since 0.23.1
          */
         public ReturnBuilder targetCoverage(double value) {
@@ -357,10 +348,10 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
         }
 
         /**
-         * Sets the maximum number of recent matured decision rows inspected.
+         * 设置最近已到期决策行的最大检查数量。
          *
-         * @param value positive rolling window size
-         * @return this builder
+         * @param value 正向滚动窗口大小
+         * @return 当前构建器
          * @since 0.23.1
          */
         public ReturnBuilder calibrationWindow(int value) {
@@ -369,11 +360,10 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
         }
 
         /**
-         * Sets a lower bound on the valid calibration scores required before output.
-         * The finite-sample coverage rank may require more scores.
+         * 设定了输出之前所需的有效校准分数下限。 有限样本覆盖等级可能需要更多的分数。
          *
-         * @param value positive minimum not greater than the calibration window
-         * @return this builder
+         * @param value 正值最小值不大于校准窗口
+         * @return 当前构建器
          * @since 0.23.1
          */
         public ReturnBuilder minimumCalibrationCount(int value) {
@@ -382,9 +372,9 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
         }
 
         /**
-         * Builds the validated, semantically typed return projection.
+         * 构建经过验证的、具有语义类型化的返回投影。
          *
-         * @return configured cumulative-log-return projection
+         * @return 已配置的累计对数收益率预测
          * @since 0.23.1
          */
         public ReturnForecastProjectionIndicator build() {
@@ -393,7 +383,7 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
     }
 
     /**
-     * Builder for advanced rolling-conformal settings.
+     * 适用于高级滚动对应设置的构建器。
      *
      * @since 0.23.1
      */
@@ -416,10 +406,10 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
         }
 
         /**
-         * Sets the target marginal coverage used for the finite-sample score rank.
+         * 设置用于有限样本得分排名的目标边际覆盖率。
          *
-         * @param value coverage in {@code (0, 1)}
-         * @return this builder
+         * @param value {@code (0, 1)} 中的覆盖情况
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder targetCoverage(double value) {
@@ -428,10 +418,10 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
         }
 
         /**
-         * Sets the maximum number of recent matured decision rows inspected.
+         * 设置最近已到期决策行的最大检查数量。
          *
-         * @param value positive rolling window size
-         * @return this builder
+         * @param value 正向滚动窗口大小
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder calibrationWindow(int value) {
@@ -440,11 +430,10 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
         }
 
         /**
-         * Sets a lower bound on the valid calibration scores required before output.
-         * The finite-sample coverage rank may require more scores.
+         * 设定了输出之前所需的有效校准分数下限。 有限样本覆盖等级可能需要更多的分数。
          *
-         * @param value positive minimum not greater than the calibration window
-         * @return this builder
+         * @param value 正值最小值不大于校准窗口
+         * @return 当前构建器
          * @since 0.23.1
          */
         public Builder minimumCalibrationCount(int value) {
@@ -453,9 +442,9 @@ public final class RollingConformalForecastProjectionIndicator extends CachedInd
         }
 
         /**
-         * Builds the validated rolling conformal projection.
+         * 构建经过验证的滚动共形投影。
          *
-         * @return configured projection
+         * @return 配置好的预测
          * @since 0.23.1
          */
         public RollingConformalForecastProjectionIndicator build() {

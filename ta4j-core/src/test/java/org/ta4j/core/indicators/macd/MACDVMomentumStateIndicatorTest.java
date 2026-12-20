@@ -78,8 +78,8 @@ public class MACDVMomentumStateIndicatorTest
                                 ? weighted ? volumeWeighted.getMomentumState(index, profile)
                                         : normalized.getMomentumState(index, profile)
                                 : state.getValue(index);
-                        // Constant volume/ATR weights cancel from the weighted
-                        // averages; the normalized variant additionally scales by 100/TR.
+                        // 恒定的成交量/ATR 权重会从加权计算中取消
+                        // 标准化后的数值还会根据 100/TR 的比例进行缩放。
                         MACDVMomentumState expected = index < state.getCountOfUnstableBars()
                                 ? MACDVMomentumState.UNDEFINED
                                 : profile.classify(numFactory.numOf((fast - slow) * (weighted ? 1 : 50)));

@@ -69,8 +69,7 @@ public class ChainRuleTest {
     public void isSatisfiedUsesCurrentSeriesBeginIndex() {
         BarSeries rollingSeries = new MockBarSeriesBuilder().withData(1, 2, 3, 4, 5, 6, 7, 8, 9, 10).build();
         ClosePriceIndicator closePrice = new ClosePriceIndicator(rollingSeries);
-        // The chain link is satisfied only at absolute index 3, which falls below
-        // the series begin index once the maximum bar count evicts the head.
+        // 只有在绝对索引为 3 时，链才满足条件，此时，当最大 K 线数量超过初始索引时，链才满足条件。
         Rule rule = new ChainRule(new InPipeRule(closePrice, 1000, 0), new ChainLink(new FixedRule(3), 4));
 
         rollingSeries.setMaximumBarCount(5);

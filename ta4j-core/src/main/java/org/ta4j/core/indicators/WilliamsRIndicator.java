@@ -13,7 +13,7 @@ import org.ta4j.core.indicators.helpers.LowestValueIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * William's R indicator.
+ * 威廉比率指标。
  *
  * @see <a href=
  *      "https://www.investopedia.com/terms/w/williamsr.asp">https://www.investopedia.com/terms/w/williamsr.asp</a>
@@ -29,10 +29,10 @@ public class WilliamsRIndicator extends CachedIndicator<Num> {
     private final transient LowestValueIndicator lowestLow;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries the bar series
-     * @param barCount  the time frame
+     * @param barSeries K 线序列
+     * @param barCount  计算周期
      */
     public WilliamsRIndicator(BarSeries barSeries, int barCount) {
         this(new ClosePriceIndicator(barSeries), barCount, new HighPriceIndicator(barSeries),
@@ -40,13 +40,13 @@ public class WilliamsRIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param closePriceIndicator the {@link ClosePriceIndicator}
-     * @param barCount            the time frame for {@code highPriceIndicator} and
-     *                            {@code lowPriceIndicator}
-     * @param highPriceIndicator  the {@link HighPriceIndicator}
-     * @param lowPriceIndicator   the {@link LowPriceIndicator}
+     * @param closePriceIndicator {@link ClosePriceIndicator}
+     * @param barCount            {@code highPriceIndicator} 和
+     *                            {@code lowPriceIndicator} 的时间周期。
+     * @param highPriceIndicator  {@link HighPriceIndicator}
+     * @param lowPriceIndicator   {@link LowPriceIndicator}
      */
     public WilliamsRIndicator(ClosePriceIndicator closePriceIndicator, int barCount,
             HighPriceIndicator highPriceIndicator, LowPriceIndicator lowPriceIndicator) {

@@ -26,62 +26,46 @@ import org.ta4j.core.BarSeries.BarSeriesChangeSnapshot;
 import org.ta4j.core.Indicator;
 
 /**
- * Scoped entry point for accelerated indicator evaluation.
+ * 为加速指标评估而设定的进入点。
  *
  * <p>
- * Providers never observe ta4j domain graphs. A {@link KernelIndicator}
- * snapshots a run of consecutive decision indexes into an immutable versioned
- * {@link KernelRequest} built exclusively from primitives, workload shapes, and
- * numeric contracts. Providers answer with raw primitives
- * ({@link KernelResult}); the runtime validates the raw output, reconstructs
- * domain values through the indicator's decoder, and falls back to the CPU on
- * any failure. The CPU lane runs the indicator's own {@link Kernel} over the
- * same request shape, so an accelerated value is the CPU value. Assessment
- * never initializes native code.
+ * 提供者从不观察 ta4j 领域图。 A {@link KernelIndicator} 快照将连续的一系列决策索引转换为不可变版本的
+ * {@link KernelRequest}，该版本仅由原语、工作负载形状和数字合约构建。
+ * 提供者以原始数据（{@link KernelResult}）作为响应；运行时会验证这些原始数据，并通过指标的解码器将原始数据重构为领域值，并在出现故障时回退到
+ * CPU 进行处理。 CPU 通道在相同的请求形态下运行指标自身的 {@link Kernel}，因此加速值就是 CPU 值。 评估操作从不初始化原生代码。
  *
  * <p>
- * Selection is cost-based. Every discovered provider is assessed; supported
- * assessments are ranked by predicted end-to-end cost with a documented stable
- * tie-break, compared against the kernel's scalar baseline (CPU crossover), and
- * executed best-first with per-attempt fallback. Failure isolation is keyed by
- * provider, device, and operation version.
+ * 选择是基于成本的。每个被发现的提供商都会得到评估；支持的评估根据预测的最终端到端成本进行排序，并采用有文档记录的稳定仲裁方式解决冲突，然后与内核的标量基线（CPU
+ * 交叉点）进行比较，最后采用最佳优先策略执行，并在每次尝试失败后采取回退措施。故障隔离取决于提供商、设备以及操作版本。
  *
  * <p>
- * A read whose index cannot start a batch — an unavailable index, a window the
- * series no longer retains, a series changed mid-run — is computed on the CPU
- * and the next read tries again, so an early read cannot disable acceleration
- * for the rest of the scope. A workload that can never be batched, and a
- * request no provider accepts, falls back to the CPU for the whole scope.
- * Provider declines keep their typed diagnostic — provider id, accuracy or
- * library requirement, memory detail — instead of a generic code. When no
- * provider can run a request, the scope diagnostic keeps the first
- * provider-attributed decline.
+ * 如果某个读取的索引无法开始批量处理——例如索引不可用、系列不再保留的窗口、或在处理过程中发生变化的系列——则计算将由 CPU
+ * 负责，下一次读取会再次尝试。因此，早期读取的结果无法为后续范围中的其他读取启用加速功能。那些永远无法被批量处理的工作负载，以及任何提供者都不愿意接受的请求，都将由
+ * CPU 负责处理。 提供者拒绝保留他们输入的诊断信息——提供者
+ * ID、准确性或库要求、内存详情——而不是通用的代码。当没有任何提供者能够执行请求时，诊断结果将保留由第一个提供者导致的拒绝信息。
  *
- * <h2>Eligible indicators</h2>
+ * <h2>符合条件的指标</h2>
  * <p>
- * Every {@link KernelIndicator}. Today that is
- * {@link org.ta4j.core.indicators.forecast.MonteCarloPriceForecastIndicator},
- * whose kernel is {@link Operation#MONTE_CARLO_SHOCK_PATHS_V1}. Every other
- * indicator always runs on the CPU.
+ * 每个 {@link KernelIndicator}。今天就是
+ * {@link org.ta4j.core.indicators.forecast.MonteCarloPriceForecastIndicator}，其核心为
+ * {@link Operation#MONTE_CARLO_SHOCK_PATHS_V1}。其他所有指标始终在 CPU 上运行。
  *
- * <h2>Control</h2>
+ * <h2>控制</h2>
  * <ul>
- * <li>{@value #PROPERTY}: {@code auto} or {@code true} enables scopes; unset,
- * {@code off} or {@code false} (the default) keeps every run on the CPU without
- * touching provider code.</li>
- * <li>A {@link Provider} implementation on the classpath, discovered through
- * {@link ServiceLoader}. Without one, enabled scopes fall back to the CPU.</li>
- * <li>A scope: {@code BarSeriesManager} opens one around each run; other
- * callers use {@link #open(BarSeries, int, int)} with try-with-resources.
- * Values read outside a scope are computed on the CPU.</li>
- * <li>{@value #MAX_DEVICE_BYTES_PROPERTY} caps the per-request device memory
- * estimate (default 1 GiB); larger workloads are chunked or declined.</li>
- * <li>{@value #APPROXIMATE_TOLERANCE_PROPERTY} opts provider batches into
- * {@link Determinism#APPROXIMATE} results within that finite positive
- * tolerance; unset, every request is {@link Determinism#BITWISE_IDENTICAL}. See
- * {@link #approximateTolerance()}.</li>
- * <li>{@link #lastDiagnostic()} reports whether the current or last closed
- * scope accelerated and, if not, the typed reason.</li>
+ * <li>{@value #PROPERTY}: {@code auto} 或 {@code true} 启用范围；未设置时，{@code off} 或
+ * {@code false}（默认选项）则保持所有操作在 CPU 上执行，而不涉及提供程序代码。</li>
+ * <li>在类路径中实现的 {@link Provider}，通过 {@link ServiceLoader} 发现。如果没有这个实现，启用的范围将回退到
+ * CPU 级别。</li>
+ * <li>A scope: {@code BarSeriesManager} 在每次运行时都会打开一个；其他调用者则使用
+ * {@link #open(BarSeries, int, int)}，并采用 try-with-resources 机制。 在范围之外读取的值在 CPU
+ * 上进行计算。</li>
+ * <li>{@value #MAX_DEVICE_BYTES_PROPERTY} 限定了每个请求的设备内存估计值（默认值为 1
+ * GiB）；较大的工作负载会被分割或拒绝。</li>
+ * <li>{@value #APPROXIMATE_TOLERANCE_PROPERTY} 的选项提供程序将批次处理成
+ * {@link Determinism#APPROXIMATE} 的结果，且这一结果存在一个有限的允许误差范围；如果未设置此选项，则每个请求都将被视为
+ * {@link Determinism#BITWISE_IDENTICAL}。详见
+ * {@link #approximateTolerance()}。</li>
+ * <li>{@link #lastDiagnostic()} 报告当前或上一次关闭时是否有加速现象，如果没有，则提供具体原因。</li>
  * </ul>
  *
  * @since 0.27.1
@@ -89,27 +73,23 @@ import org.ta4j.core.Indicator;
 public final class AccelerationRuntime {
 
     /**
-     * System property selecting the scoped acceleration runtime: {@code auto} or
-     * {@code true} enables it, {@code off} or {@code false} disables it
-     * (case-insensitive). The removed {@code cpu}, {@code metal}, {@code cuda},
-     * {@code hybrid} and {@code required} modes, and any other value, are rejected.
+     * 系统属性选择范围加速运行模式：{@code auto} 或 {@code true} 启用该模式，{@code off} 或 {@code false}
+     * 则禁用该模式（不区分大小写）。已移除的 {@code cpu}、{@code metal}、{@code cuda}、{@code hybrid} 和
+     * {@code required} 模式，以及任何其他值均被拒绝。
      *
      * @since 0.27.1
      */
     public static final String PROPERTY = "ta4j.acceleration.enabled";
 
     /**
-     * System property capping the per-request device memory estimate, in bytes,
-     * before any provider is contacted. Defaults to 1 GiB.
+     * 系统属性，限制每次请求时设备内存的估计值，以字节为单位，在联系任何提供者之前生效。默认值为 1 GiB。
      *
      * @since 0.27.1
      */
     public static final String MAX_DEVICE_BYTES_PROPERTY = "ta4j.acceleration.maxDeviceBytes";
 
     /**
-     * System property opting execution into a finite positive approximate tolerance
-     * that providers must meet against the scalar oracle. Unset (or invalid) leaves
-     * exact, bitwise-identical execution as the only mode.
+     * 系统属性要求执行结果具有有限的正数近似容差，这是提供商必须针对标量事务处理器满足的条件。未设置（或无效）的情况下，仅允许采用完全相同的位运算方式来实现执行。
      *
      * @since 0.29.1
      */
@@ -120,24 +100,20 @@ public final class AccelerationRuntime {
     private static final long DEFAULT_MAX_DEVICE_BYTES = 1L << 30;
 
     /**
-     * Minimum predicted end-to-end speedup over the scalar baseline before
-     * automatic selection engages a provider: its predicted total cost must be at
-     * most the scalar estimate divided by this factor. Smaller predicted gains stay
-     * scalar with a {@link DiagnosticCode#CPU_FASTER} diagnostic.
+     * 在自动选择启用之前，相对于标量基线，预测的最终端到端加速最小值必须小于或等于标量估计值除以该因子后的结果。较小的预测收益仍属于标量范围，并带有
+     * {@link DiagnosticCode#CPU_FASTER} 诊断标记。
      */
     static final double MIN_PREDICTED_SPEEDUP = 1.5d;
 
     private static final ThreadLocal<Context> CURRENT = new ThreadLocal<>();
 
     /**
-     * Diagnostic of the most recently closed automatic scope on this thread, so
-     * callers can inspect why a finished run stayed on CPU.
+     * 在此线程中，对最近关闭的自动范围进行了诊断，以便调用者能够检查为什么一个已完成的运行仍然停留在 CPU 上。
      */
     private static final ThreadLocal<Diagnostic> LAST_CLOSED_DIAGNOSTIC = new ThreadLocal<>();
 
     /**
-     * Guard against provider discovery iterators that keep failing: discovery
-     * aborts after this many consecutive broken entries instead of looping.
+     * 注意防范不断失败的提供者发现迭代器：在连续出现多次失败的情况下，发现过程会终止，而不是继续循环。
      */
     private static final int MAX_CONSECUTIVE_DISCOVERY_FAILURES = 64;
 
@@ -147,13 +123,12 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Opens an acceleration scope for a backtest run range and binds it to the
-     * current thread.
+     * 打开一个用于回测运行的加速范围，并将其绑定到当前线程。
      *
-     * @param series the run's series
-     * @param from   inclusive run begin index
-     * @param to     inclusive run end index
-     * @return scope handle closing back to the enclosing scope
+     * @param series 运行序列
+     * @param from   包含运行开始索引
+     * @param to     包含运行结束索引
+     * @return 范围处理，返回到包含的范围
      * @since 0.27.1
      */
     public static Scope open(BarSeries series, int from, int to) {
@@ -170,10 +145,9 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Returns the value the current scope's validated batch holds for an index,
-     * planning and executing a batch starting at {@code index} when none covers it.
+     * 返回当前范围已验证的批次所持有的索引值，当没有索引覆盖时，计划并执行从 {@code index} 开始的批次。
      *
-     * @return accelerated value, or {@code null} to compute on the CPU
+     * @return 加速值，或用于 CPU 计算的 {@code null}
      */
     static <T> T batchValue(KernelIndicator<T> indicator, int index) {
         Context context = CURRENT.get();
@@ -184,11 +158,10 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Builds the request for {@code rows} decision indexes starting at
-     * {@code fromInclusive}, shared by the CPU lane and provider batches so both
-     * run the same request shape. A finite positive {@code tolerance} selects
-     * {@link Determinism#APPROXIMATE}; {@code NaN} keeps
-     * {@link Determinism#BITWISE_IDENTICAL}.
+     * 构建从 {@code fromInclusive} 开始的 {@code rows} 个决策索引的请求，该请求由 CPU
+     * 通道和提供程序批次共享，因此两者运行相同的请求格式。一个有限的正数 {@code tolerance} 选择
+     * {@link Determinism#APPROXIMATE}；{@code NaN} 保留
+     * {@link Determinism#BITWISE_IDENTICAL}。
      */
     static KernelRequest request(Kernel kernel, int fromInclusive, int rows, double[][] rowInputs, double[] window,
             double tolerance) {
@@ -208,7 +181,7 @@ public final class AccelerationRuntime {
                 peakDeviceBytes);
     }
 
-    /** Device bytes of the window prefix shared by every row of a batch. */
+    /** 窗口前缀中的设备字节，由一批中的每一行共享。 */
     private static long fixedDeviceBytes(Kernel kernel) {
         return Math.max(0L, kernel.windowLength() - 1L) * Double.BYTES;
     }
@@ -225,12 +198,10 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Returns the diagnostic of the currently open scope, or the diagnostic of the
-     * most recently closed automatic scope on this thread when no scope is open —
-     * for example after {@code BarSeriesManager} has returned.
+     * 返回当前打开范围的诊断信息，或者当此线程中没有打开范围时，返回最近关闭的自动范围的诊断信息——例如在 {@code BarSeriesManager}
+     * 返回之后。
      *
-     * @return current or last-closed diagnostic, or empty when no automatic scope
-     *         was ever closed on this thread
+     * @return 当前或上一次关闭的诊断结果，或者当此线程中从未关闭自动范围时则为空。
      * @since 0.27.1
      */
     public static Optional<Diagnostic> lastDiagnostic() {
@@ -258,17 +229,15 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Returns the opted-in approximate tolerance, or {@code NaN} when exact,
-     * bitwise-identical execution is requested.
+     * 返回已选择的近似容忍度，当要求精确且位相同的执行时，结果为 {@code NaN}。
      *
      * <p>
-     * The property controls the determinism contract of provider batch requests: a
-     * finite positive value selects {@link Determinism#APPROXIMATE} with that
-     * tolerance, while anything else — unset, blank, non-numeric, or non-positive —
-     * keeps {@link Determinism#BITWISE_IDENTICAL} with {@code NaN} tolerance.
-     * Invalid configuration never silently widens accuracy; it degrades to exact.
+     * 该属性控制提供者批请求的确定性契约：一个有限的正数值会选择具有该容忍度的
+     * {@link Determinism#APPROXIMATE}，而任何其他值——未设置、空白、非数字或非正数——都会保持
+     * {@link Determinism#BITWISE_IDENTICAL}，并采用 {@code NaN} 的容忍度。
+     * 无效的配置永远不会默默地提高准确性；它会退化为精确性。
      *
-     * @return finite positive approximate tolerance, or {@code NaN} for exact
+     * @return 有限的正数近似容忍度，或者对于精确要求则为 {@code NaN}
      * @since 0.29.1
      */
     public static double approximateTolerance() {
@@ -340,13 +309,10 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Iterates a provider discovery source, skipping entries that cannot be
-     * instantiated instead of aborting the whole discovery, guarding against an
-     * iterator that keeps failing, and always returning the resulting list so a
-     * failed scan is not repeated per evaluation.
+     * 在迭代提供程序发现源时，跳过无法实例化的条目，而不是中断整个发现过程。同时，防止迭代器不断失败，并且始终返回结果列表，以避免重复进行失败的扫描。
      *
-     * @param iterator provider discovery iterator, typically from ServiceLoader
-     * @return immutable discovered providers, possibly empty
+     * @param iterator 提供程序发现迭代器，通常来自 ServiceLoader
+     * @return 不可修改的发现提供程序，可能为空
      * @since 0.27.1
      */
     static List<Provider> loadProviders(Iterator<Provider> iterator) {
@@ -378,7 +344,7 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Auto-closeable acceleration scope.
+     * 可自动关闭的加速范围。
      *
      * @since 0.27.1
      */
@@ -386,7 +352,7 @@ public final class AccelerationRuntime {
     public interface Scope extends AutoCloseable {
 
         /**
-         * Closes the scope and restores any enclosing execution scope.
+         * 关闭作用域并恢复任何包含的执行作用域。
          *
          * @since 0.27.1
          */
@@ -395,14 +361,14 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Versioned accelerated operation. New operations are admitted by core only.
+     * 版本化的加速操作。仅核心可以接受新的操作。
      *
      * @since 0.27.1
      */
     public enum Operation {
 
         /**
-         * Monte Carlo shock-path kernel, contract version 1.
+         * 蒙特卡洛冲击路径核函数，合同版本 1。
          *
          * @since 0.27.1
          */
@@ -415,9 +381,9 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Returns the operation contract version.
+         * 返回操作合约版本。
          *
-         * @return contract version
+         * @return 合同版本
          * @since 0.27.1
          */
         public int version() {
@@ -426,14 +392,14 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Primitive numeric encoding of kernel buffers.
+     * 原始数字编码的内核缓冲区。
      *
      * @since 0.27.1
      */
     public enum NumericEncoding {
 
         /**
-         * IEEE-754 binary64, matching {@code DoubleNum} scalar semantics.
+         * IEEE-754 二进制 64，与 {@code DoubleNum} 标量语义相匹配。
          *
          * @since 0.27.1
          */
@@ -441,25 +407,22 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Determinism contract a kernel result must satisfy.
+     * 确定性要求核函数结果必须满足的条件。
      *
      * @since 0.27.1
      */
     public enum Determinism {
 
         /**
-         * Bitwise identical to the scalar oracle for the same request inputs.
+         * 与相同请求输入的标量 oracle 具有相同的位表示形式。
          *
          * @since 0.27.1
          */
         BITWISE_IDENTICAL,
 
         /**
-         * Within an explicitly requested numeric tolerance of the scalar oracle. Using
-         * this contract requires a finite positive kernel-request tolerance. Providers
-         * are responsible for qualifying this accuracy contract against the scalar
-         * oracle. The runtime validates output shape, finiteness and series freshness;
-         * it does not replay the scalar workload on every execution.
+         * 在标量预言机的明确请求的数值容忍范围内。使用此合约需要一个有限的正数内核请求容忍度。提供者有责任对标量预言机进行精度验证。运行时会验证输出形状、有限性和数据的新鲜度。
+         * 它不会在每次执行中重新执行标量工作负载。
          *
          * @since 0.29.1
          */
@@ -467,21 +430,21 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Effective execution backend.
+     * 有效的执行后端
      *
      * @since 0.27.1
      */
     public enum Backend {
 
         /**
-         * Canonical scalar CPU fallback.
+         * 标准的标量 CPU 备用方案
          *
          * @since 0.27.1
          */
         CPU,
 
         /**
-         * Apple Metal.
+         * 苹果金属。
          *
          * @since 0.27.1
          */
@@ -495,7 +458,7 @@ public final class AccelerationRuntime {
         CUDA,
 
         /**
-         * Khronos OpenCL.
+         * 克洛诺斯 OpenCL。
          *
          * @since 0.27.1
          */
@@ -503,17 +466,17 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Typed provider diagnostic.
+     * 提供器诊断信息已类型化。
      *
-     * @param code       stable code
-     * @param providerId provider identifier, or {@code none}
-     * @param detail     concise detail
+     * @param code       稳定代码
+     * @param providerId 提供者标识符，或 {@code none}
+     * @param detail     详细内容
      * @since 0.27.1
      */
     public record Diagnostic(DiagnosticCode code, String providerId, String detail) {
 
         /**
-         * Validates a diagnostic.
+         * 进行诊断验证。
          *
          * @since 0.27.1
          */
@@ -525,72 +488,71 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Stable diagnostic and fallback codes.
+     * 稳定的诊断和备用代码。
      *
      * @since 0.27.1
      */
     public enum DiagnosticCode {
 
         /**
-         * Provider execution completed.
+         * 提供商的执行已完成。
          *
          * @since 0.27.1
          */
         ACCELERATED,
 
         /**
-         * No optional provider artifact was present.
+         * 没有可选的提供者产物存在。
          *
          * @since 0.27.1
          */
         NO_PROVIDER,
 
         /**
-         * The workload can never be batched, or no kernel indicator was read.
+         * 工作负载永远无法分批处理，或者没有读取到任何内核指标。
          *
          * @since 0.27.1
          */
         UNSUPPORTED,
 
         /**
-         * A provider or device was unavailable.
+         * 提供程序或设备无法使用。
          *
          * @since 0.27.1
          */
         PROVIDER_UNAVAILABLE,
 
         /**
-         * CPU was predicted to be faster.
+         * 预测 CPU 性能会更快。
          *
          * @since 0.27.1
          */
         CPU_FASTER,
 
         /**
-         * The series changed during provider work.
+         * 在提供商的加工过程中，该系列发生了变化。
          *
          * @since 0.27.1
          */
         STALE_SERIES,
 
         /**
-         * Provider execution failed.
+         * 提供器执行失败。
          *
          * @since 0.27.1
          */
         PROVIDER_FAILURE,
 
         /**
-         * Provider output did not cover the exact request.
+         * 提供者的输出未能完全满足请求要求
          *
          * @since 0.27.1
          */
         INVALID_RESULT,
 
         /**
-         * A provider supports the workload but has no measured cost for it on this
-         * device, so the runtime kept the CPU rather than engage an unqualified device.
-         * Providers signal this by predicting {@link Long#MAX_VALUE}.
+         * 某个提供商支持该工作负载，但在该设备上没有对其成本进行测量，因此运行时会优先使用 CPU 资源，而不是使用性能不佳的设备。 提供者通过预测
+         * {@link Long#MAX_VALUE} 来发出信号。
          *
          * @since 0.29.1
          */
@@ -598,38 +560,31 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Immutable versioned kernel request built exclusively from primitives,
-     * workload shapes, and numeric contracts. Providers receive no indicators,
-     * series, {@code Num} graphs, or forecast types.
+     * 不可变版本的核心请求，完全由原语、工作负载形态以及数字合同构建而成。提供者不会收到任何指标、序列、{@code Num} 图表或预测类型。
      *
-     * @param operation               operation to execute
-     * @param fromInclusive           first decision index in the batch
-     * @param toInclusive             last decision index in the batch
-     * @param outputsPerIndex         raw output values per decision index
-     * @param numeric                 primitive encoding of every buffer
-     * @param determinism             determinism contract the kernel must satisfy
-     * @param seed                    base seed; per-index mixing is defined by the
-     *                                operation contract
-     * @param tolerance               finite positive tolerance for
-     *                                {@link Determinism#APPROXIMATE} requests;
-     *                                {@code NaN} for
+     * @param operation               需要执行的操作
+     * @param fromInclusive           这批中的第一个决策索引
+     * @param toInclusive             批次中的最后一个决策索引
+     * @param outputsPerIndex         每个决策指标的原始数值
+     * @param numeric                 每个缓冲区的原始编码
+     * @param determinism             确定性合约必须满足的条件
+     * @param seed                    基础种子；按索引混合由操作合同定义
+     * @param tolerance               对 {@link Determinism#APPROXIMATE} 请求的有限正容忍度；
+     *                                {@code NaN} 对应
      *                                {@link Determinism#BITWISE_IDENTICAL}
-     * @param params                  operation parameters (ordinals, counts,
-     *                                factors) defined by the operation contract
-     * @param inputs                  read-only primitive input buffers
-     * @param estimatedScalarNanos    scalar-baseline estimate for the crossover
-     *                                comparison, non-positive when unknown
-     * @param peakDeviceBytesEstimate declared peak device memory in bytes
+     * @param params                  根据操作合同定义的操作参数（序数、计数、因子）
+     * @param inputs                  只读原语输入缓冲区
+     * @param estimatedScalarNanos    用于比较交叉点的标量基线估计值，在未知时结果为非正数。
+     * @param peakDeviceBytesEstimate 以字节为单位表示的声明峰值设备内存
      * @since 0.27.1
      */
     public record KernelRequest(Operation operation, int fromInclusive, int toInclusive, int outputsPerIndex,
             NumericEncoding numeric, Determinism determinism, long seed, double tolerance, double[] params,
             List<double[]> inputs, long estimatedScalarNanos, long peakDeviceBytesEstimate) {
         /**
-         * Validates and defensively copies a kernel request.
+         * 验证并防御性地复制内核请求。
          *
-         * @throws IllegalArgumentException if the range, output width, peak estimate or
-         *                                  determinism/tolerance pairing is invalid
+         * @throws IllegalArgumentException 如果范围、输出宽度、峰值估计或确定性/容忍度配对无效
          * @since 0.27.1
          */
         public KernelRequest {
@@ -660,9 +615,9 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Returns defensive copies of the primitive input buffers.
+         * 返回原始输入缓冲区的防御性副本。
          *
-         * @return immutable list of copied buffers
+         * @return 不可修改的复制缓冲区列表
          * @since 0.27.1
          */
         @Override
@@ -675,7 +630,7 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Returns the number of decision indexes in the batch.
+         * 返回批次中决策指标的个数。
          *
          * @since 0.27.1
          */
@@ -684,7 +639,7 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Returns the expected raw output length.
+         * 返回预期的原始输出长度。
          *
          * @return {@code size() * outputsPerIndex}
          * @since 0.27.1
@@ -694,11 +649,11 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Returns one element of an input buffer without copying it.
+         * 返回输入缓冲区中的一个元素，而不复制它。
          *
-         * @param buffer   input buffer index
-         * @param position element position within the buffer
-         * @return input value
+         * @param buffer   输入缓冲索引
+         * @param position 缓冲区内的元素位置
+         * @return 输入值
          * @since 0.27.1
          */
         public double input(int buffer, int position) {
@@ -706,10 +661,10 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Returns one operation parameter without copying the parameter array.
+         * 返回一个操作参数，而不复制参数数组。
          *
-         * @param index parameter index
-         * @return parameter value
+         * @param index 参数索引
+         * @return 参数值
          * @since 0.27.1
          */
         public double param(int index) {
@@ -717,9 +672,9 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Returns a copy of the operation parameters.
+         * 返回操作参数的副本。
          *
-         * @return defensive copy, never the live buffer
+         * @return 防御性复制，不进入实时缓冲区
          * @since 0.27.1
          */
         @Override
@@ -729,19 +684,18 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Raw kernel output. Values are primitives; domain reconstruction is owned by
-     * core.
+     * 原始内核输出。数值为原始类型；领域重建由核心负责。
      *
-     * @param outputs           row-major raw outputs of length
+     * @param outputs           行优先的原始输出，长度为
      *                          {@code request.size() * outputsPerIndex}
-     * @param nativeInitialized whether native code was initialized
-     * @param elapsedNanos      provider-measured kernel time
+     * @param nativeInitialized 是否初始化了原生代码
+     * @param elapsedNanos      提供商测量的内核时间
      * @since 0.27.1
      */
     public record KernelResult(double[] outputs, boolean nativeInitialized, long elapsedNanos) {
 
         /**
-         * Validates and defensively copies a kernel result.
+         * 验证并防御性地复制内核结果。
          *
          * @since 0.27.1
          */
@@ -754,9 +708,9 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Returns a copy of the raw kernel outputs.
+         * 返回原始内核输出的副本。
          *
-         * @return defensive copy, never the live buffer
+         * @return 防御性复制，不进入实时缓冲区
          * @since 0.27.1
          */
         @Override
@@ -766,28 +720,24 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Cost assessment for one provider and request. Produced without initializing
-     * native code or performing observable side effects.
+     * 对某一提供商的评估及请求。在初始化原生代码或产生可观察的副作用的情况下生成。
      *
-     * @param supported           whether the provider can execute the request
-     * @param backend             backend the provider would use
-     * @param deviceId            stable device identifier
-     * @param predictedTotalNanos predicted end-to-end nanoseconds including
-     *                            transfer and launch overhead, or
-     *                            {@link Long#MAX_VALUE} when the provider has no
-     *                            measured cost for this workload and device
-     *                            (reported as {@link DiagnosticCode#NOT_QUALIFIED})
-     * @param peakDeviceBytes     provider-confirmed peak device memory
-     * @param deterministic       whether the provider meets the request determinism
-     *                            contract
-     * @param diagnostic          explanation when unsupported
+     * @param supported           提供者是否能够执行该请求
+     * @param backend             提供者将使用的后端
+     * @param deviceId            稳定的设备标识符
+     * @param predictedTotalNanos 预测的端到端纳秒时间，包括传输和启动的额外时间；或者
+     *                            {@link Long#MAX_VALUE}，当提供者对这项工作负载和设备的成本没有测量数据时（记为
+     *                            {@link DiagnosticCode#NOT_QUALIFIED}）
+     * @param peakDeviceBytes     已确认的峰值设备内存
+     * @param deterministic       提供商是否符合请求确定性合同
+     * @param diagnostic          不支持时的说明
      * @since 0.27.1
      */
     public record Assessment(boolean supported, Backend backend, String deviceId, long predictedTotalNanos,
             long peakDeviceBytes, boolean deterministic, Diagnostic diagnostic) {
 
         /**
-         * Validates an assessment.
+         * 验证评估结果。
          *
          * @since 0.27.1
          */
@@ -798,7 +748,7 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Creates a supported assessment.
+         * 创建一份支持性的评估。
          *
          * @since 0.27.1
          */
@@ -809,7 +759,7 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Creates an unsupported assessment.
+         * 创建一种不支持的评估方式。
          *
          * @since 0.27.1
          */
@@ -821,21 +771,19 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Provider service interface. Implementations observe only
-     * {@link KernelRequest} primitives and answer with raw primitives.
+     * 提供方服务接口。实现仅处理 {@link KernelRequest} 原语，并以原始原语进行响应。
      *
      * <p>
-     * Provider constructors must not probe devices or load native libraries, and
-     * {@link #assess(KernelRequest)} must not initialize native code.
+     * 提供者构造方法不得探测设备或加载原生库，且 {@link #assess(KernelRequest)} 不得初始化原生代码。
      *
      * @since 0.27.1
      */
     public interface Provider {
 
         /**
-         * Returns the stable provider identifier, defaulting to the class name.
+         * 返回稳定的提供者标识符，默认为类名。
          *
-         * @return provider id
+         * @return 提供方 ID
          * @since 0.27.1
          */
         default String providerId() {
@@ -843,25 +791,22 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Assesses a request without initializing native code.
+         * 在不初始化原生代码的情况下评估请求。
          *
-         * @param request immutable kernel request
-         * @return cost assessment
+         * @param request 不可变内核请求
+         * @return 成本评估
          * @since 0.27.1
          */
         Assessment assess(KernelRequest request);
 
         /**
-         * Executes a request and returns raw primitives.
+         * 执行请求并返回原始数据
          *
          * <p>
-         * Implementations must enforce the request's numeric and determinism contracts,
-         * including approximate tolerance. Returning finite output alone is not
-         * sufficient conformance. Runtime structural validation is not an independent
-         * numerical-accuracy check.
+         * 实施方必须执行请求中的数字和确定性合同条款，包括近似容差。仅返回有限的结果不足以满足合规性要求。运行时结构验证并非独立的数字精度检查。
          *
-         * @param request immutable kernel request
-         * @return raw kernel output
+         * @param request 不可变内核请求
+         * @return 原始内核输出
          * @since 0.27.1
          */
         KernelResult execute(KernelRequest request);
@@ -958,7 +903,7 @@ public final class AccelerationRuntime {
             }
             List<RankedProvider> candidates = assess(request, providers);
             if (candidates.isEmpty()) {
-                // assess() already recorded the decisive provider decline.
+                // assess() 已经记录了决定性的提供者下降情况。
                 return Evaluation.unsupported();
             }
             int quarantinedSkipped = 0;
@@ -1013,10 +958,8 @@ public final class AccelerationRuntime {
                             failureMessage(exception));
                     continue;
                 }
-                // Decoding reconstructs every domain value and may run arbitrary
-                // core-owned code; publishing requires the captured revision to
-                // still be current, so a mutation during decoding cannot leak the
-                // first stale forecast into the trading record.
+                // 解码可以重建每个领域的值，并且可以运行任意算法
+                // 核心自有代码；发布要求捕获的修订版本仍需保持最新状态，因此在解码过程中的任何变更都不能将第一个过期的预测信息泄露到交易记录中。
                 BarSeriesChangeSnapshot published = indicatorSeries.getBarSeriesChangeSnapshot(after.revision());
                 if (!sameSeriesState(after, published)) {
                     diagnostic = new Diagnostic(DiagnosticCode.STALE_SERIES, candidate.providerId,
@@ -1039,11 +982,9 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Snapshots the longest run of available decision indexes starting at
-         * {@code index} that fits the host and device memory budgets.
+         * 截取从 {@code index} 开始、符合主机和设备内存预算的、最长的可用决策索引序列。
          *
-         * @return the request, a {@code null} request when {@code index} itself is
-         *         unavailable, or the reason the workload can never be batched
+         * @return 请求，当 {@code index} 本身不可用时则属于 {@code null} 请求，或者由于原因无法分批处理工作负载
          */
         private Plan plan(KernelIndicator<?> indicator, int index) {
             Kernel kernel = indicator.kernel();
@@ -1157,10 +1098,7 @@ public final class AccelerationRuntime {
                 }
                 Diagnostic rejection = assessmentRejection(request, providerId, assessment);
                 if (rejection != null) {
-                    // Keep the first provider-attributed explanation: an installed
-                    // provider's accuracy, memory or qualification message must
-                    // survive to the scope diagnostic instead of collapsing into
-                    // "no provider supports".
+                    // 保留第一个由提供程序说明的解释：已安装提供程序的准确性、内存或资格信息必须保留到范围诊断中，而不是变成“无提供程序支持”。
                     decline = decline == null ? rejection : decline;
                     continue;
                 }
@@ -1205,8 +1143,7 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Returns the typed reason a provider declined the request, or {@code null}
-         * when the assessment is supported and within the scope budget.
+         * 返回了提供商拒绝请求的类型化原因，或者在评估得到支持且符合预算范围内时，结果为 {@code null}。
          */
         private Diagnostic assessmentRejection(KernelRequest request, String providerId, Assessment assessment) {
             if (assessment == null) {
@@ -1234,7 +1171,7 @@ public final class AccelerationRuntime {
         private static List<Object> decodeAll(KernelRequest request, double[] rawOutputs,
                 KernelIndicator<?> indicator) {
             List<Object> decoded = new ArrayList<>(request.size());
-            // One slice is reused across indexes; decoders must not retain it.
+            // 一个切片在多个索引中重复使用；解码器不得保留它。
             double[] slice = new double[request.outputsPerIndex()];
             for (int position = 0; position < request.size(); position++) {
                 int index = request.fromInclusive() + position;
@@ -1255,7 +1192,7 @@ public final class AccelerationRuntime {
         }
 
         /**
-         * Closes this scope and records its final diagnostic.
+         * 关闭此作用域并记录其最终诊断结果。
          *
          * @since 0.27.1
          */
@@ -1302,8 +1239,7 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Planned request of one decision index: a request, a {@code null} request when
-     * the index is unavailable, or the reason the workload can never be batched.
+     * 计划中的一项决策指标请求：当该指标不可用时，即视为 {@code null} 请求；或者由于原因，无法将工作负载分批处理。
      */
     private record Plan(KernelRequest request, String ineligibleReason) {
 
@@ -1317,9 +1253,7 @@ public final class AccelerationRuntime {
     }
 
     /**
-     * Result of one runtime evaluation attempt: a publishable batch, a permanent
-     * decline sending the indicator to the CPU for the whole scope, or a transient
-     * decline computing only the current read on the CPU.
+     * 一次运行评估的结果：一个可发布的批次、一个永久性的下跌，该结果将指标发送到 CPU 以处理整个范围，或者一个短暂的下跌，仅计算 CPU 当前的读取值。
      */
     private record Evaluation(CachedBatch batch, boolean permanent) {
 

@@ -10,48 +10,40 @@ import org.slf4j.LoggerFactory;
 import java.util.Arrays;
 
 /**
- * Normalizes how percentage/return based criteria are exposed to users.
+ * 规范了基于百分比/收益率的分析指标对用户的展示方式。
  * <p>
- * Ta4j performs internal calculations using multiplicative total returns (a
- * value of {@code 1.12} means a +12% gain, {@code 0.85} means a -15% loss).
- * {@code ReturnRepresentation} defines how that internal value is returned to
- * callers. The global default can be overridden via
- * {@link ReturnRepresentationPolicy} or by passing a representation to the
- * relevant criterion constructor. All conversion helpers automatically use the
- * {@link org.ta4j.core.num.NumFactory} from the provided {@code Num} parameter
- * to ensure consistent numeric implementations.
+ * Ta4j 通过乘法总收益来进行内部计算（{@code 1.12} 值表示+12%的收益，{@code 0.85} 值表示-15%的亏损）。
+ * {@code ReturnRepresentation} 定义了如何将该内部值返回给调用者。全局默认设置可以通过
+ * {@link ReturnRepresentationPolicy}
+ * 进行覆盖，或者通过将表示传递给相关的分析指标构造方法来实现。所有转换辅助函数都会自动使用提供的 {@code Num} 参数中的
+ * {@link org.ta4j.core.num.NumFactory}，以确保数值实现的一致性。
  * <p>
- * <b>Usage Examples:</b>
+ * <b>使用示例：</b>
  * <ul>
- * <li><b>From total return (1-based)</b>: Use
- * {@link #toRepresentationFromTotalReturn(Num)} when you have a multiplicative
- * total return (e.g., {@code 1.12} for +12% gain). This is commonly used by
- * criteria classes that calculate aggregated returns.
- * <li><b>From rate of return (0-based)</b>: Use
- * {@link #toRepresentationFromRateOfReturn(Num)} when you have an arithmetic
- * rate of return (e.g., {@code 0.12} for +12% gain). This is used by
- * {@link org.ta4j.core.analysis.Returns} when formatting arithmetic returns and
- * by ratio-producing criteria (e.g., {@link VersusEnterAndHoldCriterion},
- * {@link org.ta4j.core.criteria.drawdown.ReturnOverMaxDrawdownCriterion}) when
- * converting ratio outputs.
- * <li><b>From log return</b>: Use {@link #toRepresentationFromLogReturn(Num)}
- * when you have a log return (e.g., {@code ln(1.12) ≈ 0.113} for +12% gain).
- * This is used by risk criteria like {@link ValueAtRiskCriterion} and
- * {@link ExpectedShortfallCriterion}.
+ * <li><b>从总收益率（以 1 为基础）</b>开始：当您有一个乘法总收益率时，使用
+ * {@link #toRepresentationFromTotalReturn(Num)}（例如，对于+12%的收益率，使用
+ * {@code 1.12}）。这通常用于计算汇总收益率的分析指标分类。
+ * <li><b>从收益率（以 0 为基础）</b>开始：当使用算术收益率时，使用
+ * {@link #toRepresentationFromRateOfReturn(Num)}（例如，对于+12%的收益，使用 {@code 0.12}）。
+ * 在格式化算术收益率时，{@link org.ta4j.core.analysis.Returns}
+ * 会使用这一参数；在转换比率输出时，则由产生比率的分析指标（例如
+ * {@link VersusEnterAndHoldCriterion}、{@link org.ta4j.core.criteria.drawdown.ReturnOverMaxDrawdownCriterion}）来使用。
+ * <li><b>从对数收益率</b>开始：当存在对数收益率时，使用
+ * {@link #toRepresentationFromLogReturn(Num)}（例如，对于+12%的收益，使用
+ * {@code ln(1.12) ≈ 0.113}）。 这是用于风险分析指标，如 {@link ValueAtRiskCriterion} 和
+ * {@link ExpectedShortfallCriterion} 的。
  * </ul>
  * <p>
- * <b>Ratio-Producing Criteria:</b> Criteria that produce ratios or percentages
- * (e.g., {@link VersusEnterAndHoldCriterion},
- * {@link org.ta4j.core.criteria.drawdown.ReturnOverMaxDrawdownCriterion},
- * {@link PositionsRatioCriterion}) use
- * {@link #toRepresentationFromRateOfReturn(Num)} to convert ratio outputs. For
- * example, a ratio of 0.5 (50% better) can be expressed as:
+ * <b>产生比率的分析指标：</b>
+ * 产生比率或百分比的指标（例如，{@link VersusEnterAndHoldCriterion}、{@link org.ta4j.core.criteria.drawdown.ReturnOverMaxDrawdownCriterion}、{@link PositionsRatioCriterion}）使用
+ * {@link #toRepresentationFromRateOfReturn(Num)} 来转换比率输出。例如，0.5 的比率（比之前好
+ * 50%）可以表示为：
  * <ul>
  * <li>DECIMAL: 0.5
  * <li>PERCENTAGE: 50.0
  * <li>MULTIPLICATIVE: 1.5 (1 + 0.5)
  * </ul>
- * See each ratio-producing criterion's javadoc for specific examples.
+ * 请查看每个产生比率的分析指标的 javadoc，了解具体的示例。
  *
  * @see org.ta4j.core.analysis.Returns
  * @see ReturnRepresentationPolicy
@@ -61,32 +53,26 @@ import java.util.Arrays;
 public enum ReturnRepresentation {
 
     /**
-     * Multiplicative return (includes base). A {@code 0%} move is represented by
-     * {@code 1.0} and {@code +12%} by {@code 1.12}. This format represents the
-     * growth factor, where values are multiplied to calculate final amounts.
+     * 乘法收益率（包括基数）。一个 {@code 0%} 的移动由 {@code 1.0} 表示，而 {@code +12%} 则由 {@code 1.12}
+     * 表示。这种格式表示增长因子，其中数值需要相乘以计算最终结果。
      */
     MULTIPLICATIVE(true),
 
     /**
-     * Decimal return (excludes base). A {@code 0%} move is represented by
-     * {@code 0.0} and {@code +12%} by {@code 0.12}. This format represents the
-     * return as a decimal fraction.
+     * decimal 收益（不包括基础收益）。一个 {@code 0%} 的移动由 {@code 0.0} 表示，而 {@code +12%} 则由
+     * {@code 0.12} 表示。这种格式将收益表示为一个小数形式。
      */
     DECIMAL(false),
 
     /**
-     * Percentage value. A {@code 0%} move is represented by {@code 0.0}, a
-     * {@code +5%} gain by {@code 5.0}, and a {@code -15%} loss by {@code -15.0}.
-     * This representation multiplies the rate of return by 100 for intuitive
-     * percentage display.
+     * 百分比值。{@code 0%} 的变动用 {@code 0.0} 表示，{@code +5%} 的上涨用 {@code 5.0} 表示，而
+     * {@code -15%} 的下跌则用 {@code -15.0} 表示。 此表示方式将收益率乘以 100，以便直观地显示百分比。
      */
     PERCENTAGE(false),
 
     /**
-     * Log return (natural logarithm). Returns are calculated as
-     * {@code ln(P_i/P_(i-1))} and returned as-is. This representation is useful for
-     * statistical analysis and risk calculations (e.g., VaR, Expected Shortfall)
-     * where log returns have desirable mathematical properties.
+     * 对数收益率（自然对数）。收益率以 {@code ln(P_i/P_(i-1))} 的形式计算，并以原样呈现。这种表示形式适用于统计分析和风险计算（例如
+     * VaR，预期亏损），因为对数收益率具有理想的数学特性。
      */
     LOG(false);
 
@@ -99,24 +85,22 @@ public enum ReturnRepresentation {
     }
 
     /**
-     * @return whether the representation includes the base (1.0) value
+     * @return 该表征是否包含基础值（1.0）
      */
     public boolean includesBase() {
         return includesBase;
     }
 
     /**
-     * Converts a multiplicative total return into the configured representation.
+     * 将乘法总收益率转换为配置的表示形式。
      * <p>
-     * Use this method when you have a total return that includes the base (e.g.,
-     * {@code 1.12} for a +12% gain). This is the format used internally by Ta4j
-     * criteria for aggregated returns.
+     * 当您的总收益率中包含基础部分时，请使用此方法（例如，对于+12%的收益，{@code 1.12} 表示基础部分）。这是 Ta4j
+     * 分析指标用于汇总收益率的内部格式。
      * <p>
-     * Example: Converting {@code 1.12} (total return) to PERCENTAGE yields
-     * {@code 12.0}.
+     * 例如：将 {@code 1.12}（总收益）转换为百分比后，得到 {@code 12.0}。
      *
-     * @param totalReturn a 1-based total return (e.g., {@code 1.12} for +12%)
-     * @return the represented return in the configured format
+     * @param totalReturn 基于 1 的总收益率（例如，{@code 1.12} 表示+12%）
+     * @return 按配置格式表示的收益率
      */
     public Num toRepresentationFromTotalReturn(Num totalReturn) {
         if (includesBase) {
@@ -133,19 +117,15 @@ public enum ReturnRepresentation {
     }
 
     /**
-     * Converts an arithmetic rate of return (0-based) into the configured
-     * representation.
+     * 将算术式的收益率（以 0 为基数）转换为配置中的表示形式。
      * <p>
-     * Use this method when you have an arithmetic rate of return that excludes the
-     * base (e.g., {@code 0.12} for a +12% gain). This is the format used by
-     * {@link org.ta4j.core.analysis.Returns} for raw arithmetic returns.
+     * 当您有一个算术收益率，该收益率不包括基数时，请使用此方法（例如，{@code 0.12} 表示+12%的收益）。这是
+     * {@link org.ta4j.core.analysis.Returns} 用于原始算术收益率的格式。
      * <p>
-     * Example: Converting {@code 0.12} (rate of return) to PERCENTAGE yields
-     * {@code 12.0}.
+     * 例如：将 {@code 0.12}（收益率）转换为百分比后，得到 {@code 12.0}。
      *
-     * @param rateOfReturn an arithmetic rate of return (e.g., {@code 0.12} for
-     *                     +12%)
-     * @return the represented return in the configured format
+     * @param rateOfReturn 算术收益率（例如，{@code 0.12} 表示+12%）
+     * @return 按配置格式表示的收益率
      */
     public Num toRepresentationFromRateOfReturn(Num rateOfReturn) {
         var one = rateOfReturn.getNumFactory().one();
@@ -162,22 +142,20 @@ public enum ReturnRepresentation {
     }
 
     /**
-     * Converts a log-return into the configured representation.
+     * 将对数收益率转换为配置后的表示形式。
      * <p>
-     * Use this method when you have a log return calculated as
-     * {@code ln(P_i/P_(i-1))}. This is the format used by risk criteria like
-     * {@link ValueAtRiskCriterion} and {@link ExpectedShortfallCriterion} for
-     * statistical calculations.
+     * 当您计算出的是以 {@code ln(P_i/P_(i-1))} 为底的对数收益率时，请使用此方法。这是
+     * {@link ValueAtRiskCriterion} 和 {@link ExpectedShortfallCriterion}
+     * 等风险分析指标用于统计计算时所使用的格式。
      * <p>
-     * Example: Converting {@code ln(1.12) ≈ 0.113} (log return) to PERCENTAGE
-     * yields approximately {@code 12.0}.
+     * 示例：将 {@code ln(1.12) ≈ 0.113}（对数收益）转换为百分比，结果约为 {@code 12.0}。
      *
-     * @param logReturn the log-return to convert (e.g., {@code ln(1.12)} for +12%)
-     * @return the represented return in the configured format
+     * @param logReturn 需要转换的对数收益率（例如，{@code ln(1.12)} 表示+12%）
+     * @return 按配置格式表示的收益率
      */
     public Num toRepresentationFromLogReturn(Num logReturn) {
         if (this == LOG) {
-            // Log returns are returned as-is
+            // 对数收益率以原样返回。
             return logReturn;
         }
         var totalReturn = toTotalReturnFromLogReturn(logReturn);
@@ -185,10 +163,10 @@ public enum ReturnRepresentation {
     }
 
     /**
-     * Converts a represented value into a multiplicative total return.
+     * 将表示的值转换为乘法总收益率。
      *
-     * @param representedReturn the return expressed using this representation
-     * @return a 1-based total return
+     * @param representedReturn 使用这种表示方式来表示收益。
+     * @return 基于 1 的总收益率
      */
     public Num toTotalReturn(Num representedReturn) {
         var one = representedReturn.getNumFactory().one();
@@ -206,10 +184,10 @@ public enum ReturnRepresentation {
     }
 
     /**
-     * Converts a represented value into a 0-based rate of return.
+     * 将表示的值转换为基于 0 的收益率。
      *
-     * @param representedReturn the return expressed using this representation
-     * @return a 0-based rate of return
+     * @param representedReturn 使用这种表示方式来表示收益。
+     * @return 基于 0 的收益率
      */
     public Num toRateOfReturn(Num representedReturn) {
         if (this == PERCENTAGE) {
@@ -224,36 +202,34 @@ public enum ReturnRepresentation {
     }
 
     /**
-     * Converts a log return into a multiplicative total return.
+     * 将对数收益率转换为乘法总收益率。
      *
-     * @param logReturn the log-return to convert
-     * @return a 1-based total return
+     * @param logReturn 用于转换的对数收益率
+     * @return 基于 1 的总收益率
      */
     public Num toTotalReturnFromLogReturn(Num logReturn) {
         return logReturn.exp();
     }
 
     /**
-     * Maps the legacy {@code addBase} flag to a {@link ReturnRepresentation}.
+     * 将旧的 {@code addBase} 标志映射到 {@link ReturnRepresentation}。
      *
-     * @param addBase whether the base should be added
-     * @return the matching representation
+     * @param addBase 是否需要添加基数
+     * @return 相应的表示方式
      */
     public static ReturnRepresentation fromAddBase(boolean addBase) {
         return addBase ? MULTIPLICATIVE : DECIMAL;
     }
 
     /**
-     * Parses a representation name in a case-insensitive way.
+     * 以不区分大小写的方式解析表示名称。
      * <p>
-     * Accepts various formats including spaces, dashes, underscores, and mixed
-     * case. Examples: "multiplicative", "MULTIPLICATIVE", "decimal", "Decimal",
-     * "percentage", "Percentage"
+     * 支持多种格式，包括空格、连字符、下划线和混合大小写。示例：“multiplicative”、“MULTIPLICATIVE”、“decimal”、“Decimal”、“percentage”、“Percentage”
      * <p>
-     * If parsing fails, an error is logged and {@code null} is returned.
+     * 如果解析失败，将记录错误，并返回 {@code null}。
      *
-     * @param name the textual representation name
-     * @return the matching representation, or {@code null} if parsing fails
+     * @param name 文本表示名称。
+     * @return 匹配的表示形式，或者如果解析失败则为 {@code null}
      */
     public static ReturnRepresentation parse(String name) {
         if (name == null) {
@@ -261,15 +237,14 @@ public enum ReturnRepresentation {
             return null;
         }
 
-        // Fast path: try exact match first (case-sensitive)
+        // 快速路径：首先尝试精确匹配（区分大小写）
         try {
             return valueOf(name);
         } catch (IllegalArgumentException ignored) {
-            // Continue to normalization
+            // 继续标准化
         }
 
-        // Normalize the input: trim, uppercase, replace non-alphanumeric with
-        // underscore
+        // 规范化输入：去除多余字符，转换为大写字母，将非字母数字字符用下划线替代
         String normalized = normalizeEnumName(name);
 
         if (normalized.isEmpty()) {
@@ -288,19 +263,17 @@ public enum ReturnRepresentation {
     }
 
     /**
-     * Normalizes a string to match enum naming conventions. Converts to uppercase,
-     * replaces non-alphanumeric characters with underscores, and removes
-     * leading/trailing underscores.
+     * 将字符串规范化，以符合枚举的命名规范。转换为大写形式，用下划线替代非字母数字字符，并删除首尾的下划线。
      *
-     * @param name the name to normalize
-     * @return the normalized name
+     * @param name 要规范的名称
+     * @return 标准化名称
      */
     private static String normalizeEnumName(String name) {
         if (name == null || name.isEmpty()) {
             return "";
         }
 
-        // Use StringBuilder for better performance than regex
+        // 使用 StringBuilder 比正则表达式具有更好的性能。
         StringBuilder builder = new StringBuilder(name.length());
         boolean lastWasUnderscore = false;
         boolean hasValidChar = false;
@@ -313,16 +286,14 @@ public enum ReturnRepresentation {
                 lastWasUnderscore = false;
                 hasValidChar = true;
             } else if (!lastWasUnderscore && hasValidChar) {
-                // Only add underscore if we've seen a valid character and last wasn't
-                // underscore
-                // This handles multiple consecutive separators
+                // 如果之前已经出现过有效字符，且最后一个字符不是下划线，则添加下划线。这用于处理多个连续的分隔符情况。
                 builder.append('_');
                 lastWasUnderscore = true;
             }
-            // Skip other characters (spaces, dashes, etc.)
+            // 跳过其他字符（如空格、破折号等）。
         }
 
-        // Remove trailing underscore if present
+        // 如果存在，请删除最后的下划线
         int length = builder.length();
         if (length > 0 && builder.charAt(length - 1) == '_') {
             builder.setLength(length - 1);

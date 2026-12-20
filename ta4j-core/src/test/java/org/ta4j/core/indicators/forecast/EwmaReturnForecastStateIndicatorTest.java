@@ -280,15 +280,13 @@ public class EwmaReturnForecastStateIndicatorTest
 
     @Test
     public void prunedHeadArtificialReturnIsNotCounted() {
-        // The retained head's log return is computed against the pruned
-        // predecessor, so it is an artificial zero: the observation count
-        // must restart past it instead of folding it into the moments.
+        // 保留的头部对数收益率是相对于已修剪的前一个时期计算得出的，因此这是一个人为的零值：观测值计数必须重新计算，而不是将其纳入矩中。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 110, 121, 133.1).build();
         LogReturnIndicator returns = new LogReturnIndicator(series);
         EwmaReturnForecastStateIndicator stateIndicator = new EwmaReturnForecastStateIndicator(returns, 2, 0.5,
                 EwmaReturnForecastStateIndicator.DriftMode.ROLLING_MEAN);
 
-        // Warm the pre-prune caches so the prune exercises the invalidation.
+        // 预热预剪除的缓存，以便剪除操作能够执行无效化处理。
         assertTrue(stateIndicator.getValue(3).isStable());
 
         series.setMaximumBarCount(2);
@@ -309,9 +307,9 @@ public class EwmaReturnForecastStateIndicatorTest
                 .closePrice(161.051)
                 .build());
 
-        // Four bars were pruned in total, so the retained head is index 4
-        // and the count restarts at index 5 (head + one log-return bar);
-        // only two bars are retained, so index 5 is the last readable one.
+        // 总共剪除了四根 K 线，因此保留的头部索引为 4
+        // 并且计数从索引 5 开始重新计算（头部加上一根用于计算对数收益率的 K 线）。
+        // 只保留两根 K 线，因此索引 5 是最后一个可读取的 K 线。
         ReturnForecastState headState = stateIndicator.getValue(4);
         assertFalse(headState.isStable());
         assertEquals(0, headState.observationCount());
@@ -320,10 +318,8 @@ public class EwmaReturnForecastStateIndicatorTest
 
     @Test
     public void publishedBarMutationRefreshesCachedState() {
-        // Mutating the published end bar (addPrice replaces its close and
-        // bumps the series bar-history revision): the cached state must
-        // refresh on the revision change instead of publishing the state
-        // computed from the superseded close.
+        // 修改已发布的结束 K 线（addPrice 取代了其结束 K 线，并推动系列条目的历史版本更新）：缓存状态必须在版本变更时刷新，而不是发布由被取代的结束
+        // K 线计算得出的状态。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 110, 121, 133.1).build();
         LogReturnIndicator returns = new LogReturnIndicator(series);
         EwmaReturnForecastStateIndicator stateIndicator = new EwmaReturnForecastStateIndicator(returns, 2, 0.5,
@@ -341,13 +337,10 @@ public class EwmaReturnForecastStateIndicatorTest
 
     @Test
     public void publishedBarReplacedBetweenMeanAndVarianceReadsRetriesToConsistentState() {
-        // A concurrent writer replacing the published end bar mid-read must not
-        // publish a state whose mean was read from the superseded close while the
-        // variance was read from the replacement close. The MutatingReturnIndicator
-        // replaces the close only after the observation-count and mean reads have
-        // consumed the superseded value, so the retry bracket in getValue(3) must
-        // re-read against the new revision and match a reference built over the
-        // post-replacement close sequence.
+        // 一个同时进行的写入者，在读取过程中需要替换已发布的结束 K
+        // 线，不得发布一个其平均值是从被替代的收盘中读取，而方差是从替换的收盘中读取的状态。MutatingReturnIndicator
+        // 仅在观察次数和平均值读取已消耗了被替代的值之后才会替换收盘，因此 getValue(3)中的重试括号必须……
+        // 重新阅读与新的修订版本相对照，并匹配在替换后关闭序列之上的参考。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 110, 121, 133.1).build();
         MutatingReturnIndicator mutatingReturns = new MutatingReturnIndicator(series, 3, numFactory.numOf(120));
         EwmaReturnForecastStateIndicator stateIndicator = new EwmaReturnForecastStateIndicator(mutatingReturns, 2, 0.5,
@@ -509,8 +502,8 @@ public class EwmaReturnForecastStateIndicatorTest
             @Override
             public Num getValue(int index) {
                 assertFalse(inReadScope.get(), "Return graph evaluated inside source read scope");
-                // Count and shared mean consume the original prefix first.
-                // Change an interior close when variance starts reading it.
+                // 计数和共享消耗了原始前缀，先执行。
+                // 当差异开始变化时，更改内部收盘价。
                 if (index == 4 && ++targetReads == 3) {
                     series.getBar(2).addPrice(series.numFactory().numOf(150));
                 }
@@ -584,8 +577,7 @@ public class EwmaReturnForecastStateIndicatorTest
     private BarSeries instrumentedSeries(boolean revisionless, AtomicInteger barReads, AtomicBoolean inReadScope,
             double... closes) {
         BarSeries delegate = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(closes).build();
-        // Adapt the public series contract only; both revision entry points must
-        // report unsupported changes, even though the backing fixture tracks them.
+        // 仅适应公共系列合同；两个修订输入点必须报告不受支持的更改，即使辅助装置能够跟踪这些更改。
         return (BarSeries) Proxy.newProxyInstance(BarSeries.class.getClassLoader(), new Class<?>[] { BarSeries.class },
                 (proxy, method, arguments) -> {
                     if (revisionless && method.getName().equals("getBarHistoryRevision")) {
@@ -645,10 +637,7 @@ public class EwmaReturnForecastStateIndicatorTest
 
         @Override
         public Num getValue(int index) {
-            // Replace the published end bar only on the second read of the target
-            // index, so the mean consumes the superseded close while the variance
-            // (read third) consumes the replacement close. This is the torn state
-            // the retry bracket must not publish.
+            // 仅在目标索引的第二次读取时替换已发布的结束 K 线，使得平均值采用被替代的收盘价，而方差（第三次读取）则采用替换的收盘价。这是重试区间不得发布的异常状态。
             if (index == targetIndex && ++targetIndexReads == 2) {
                 series.addPrice(replacementClose);
                 return staleReturn;

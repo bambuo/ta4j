@@ -9,16 +9,16 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * Number of maximum consecutive winning or losing positions criterion.
+ * 最大连续盈利或亏损持仓的分析指标。
  */
 public class NumberOfConsecutivePositionsCriterion extends AbstractAnalysisCriterion {
 
     private final PositionFilter positionFilter;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param positionFilter consider either the winning or losing positions
+     * @param positionFilter 考虑盈利或亏损持仓
      */
     public NumberOfConsecutivePositionsCriterion(PositionFilter positionFilter) {
         this.positionFilter = positionFilter;
@@ -40,11 +40,11 @@ public class NumberOfConsecutivePositionsCriterion extends AbstractAnalysisCrite
                 if (maxConsecutive < consecutives) {
                     maxConsecutive = consecutives;
                 }
-                consecutives = 0; // reset
+                consecutives = 0; // 重置
             }
         }
 
-        // in case all positions are consecutive positions
+        // 以防所有持仓都是连续持仓
         if (maxConsecutive < consecutives) {
             maxConsecutive = consecutives;
         }
@@ -54,10 +54,8 @@ public class NumberOfConsecutivePositionsCriterion extends AbstractAnalysisCrite
 
     /**
      * <ul>
-     * <li>For {@link PositionFilter#PROFIT}: The higher the criterion value, the
-     * better.
-     * <li>For {@link PositionFilter#LOSS}: The lower the criterion value, the
-     * better.
+     * <li>对于 {@link PositionFilter#PROFIT}：指标值越高越好。
+     * <li>对于 {@link PositionFilter#LOSS}：指标值越低越好。
      * </ul>
      */
     @Override

@@ -12,33 +12,31 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * A trailing stop-loss rule.
- *
+ * 移动止损规则。
  * <p>
- * Satisfied when the price reaches the trailing loss threshold.
- *
+ * 价格达到移动止损阈值时，规则成立。
  * <p>
- * This rule uses the {@code tradingRecord}.
+ * 此规则使用 {@code tradingRecord}。
  */
 public class TrailingStopLossRule extends AbstractRule implements StopLossPriceModel {
 
-    /** The price indicator. */
+    /** 价格指标。 */
     private final Indicator<Num> priceIndicator;
 
-    /** The barCount. */
+    /** 回溯的 K 线数量。 */
     private final int barCount;
 
-    /** the loss-distance as percentage. */
+    /** 移动止损的回撤百分比 */
     private final Num lossPercentage;
 
     private final PositionPriceExtrema extrema;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator      the (close price) indicator
-     * @param lossPercentage the loss percentage
-     * @param barCount       the number of bars to look back for the calculation
+     * @param indicator      收盘价指标
+     * @param lossPercentage 止损百分比
+     * @param barCount       计算时回溯的 K 线数量
      */
     public TrailingStopLossRule(Indicator<Num> indicator, Num lossPercentage, int barCount) {
         this(validatedConfig(indicator, lossPercentage, barCount));
@@ -63,16 +61,16 @@ public class TrailingStopLossRule extends AbstractRule implements StopLossPriceM
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator      the (close price) indicator
-     * @param lossPercentage the loss percentage
+     * @param indicator      收盘价指标
+     * @param lossPercentage 止损百分比
      */
     public TrailingStopLossRule(Indicator<Num> indicator, Num lossPercentage) {
         this(validatedConfig(indicator, lossPercentage, Integer.MAX_VALUE));
     }
 
-    /** This rule uses the {@code tradingRecord}. */
+    /** 此规则使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         if (tradingRecord == null) {
@@ -134,11 +132,11 @@ public class TrailingStopLossRule extends AbstractRule implements StopLossPriceM
     }
 
     /**
-     * Returns the stop-loss price for the supplied position entry.
+     * 根据指定的开仓交易返回止损价。
      *
-     * @param series   the price series
-     * @param position the position being evaluated
-     * @return the stop-loss price, or {@code null} if unavailable
+     * @param series   价格序列
+     * @param position 待评估的持仓
+     * @return 止损价，不可用时返回 {@code null}
      * @since 0.22.3
      */
     @Override
@@ -146,8 +144,7 @@ public class TrailingStopLossRule extends AbstractRule implements StopLossPriceM
         if (position == null || position.getEntry() == null) {
             return null;
         }
-        // If the entry bar was evicted by max-bar-count retention, fall back to
-        // the first retained bar as the anchor (an approximation of entry-time stop).
+        // 如果进入的 K 线因最大 K 线计数保留规则而被移除，则退回到第一个被保留的 K 线作为锚点（近似于开仓时间止损）。
         int entryIndex = retainedStartIndex(position.getEntry().getIndex());
         if (position.getEntry().isBuy()) {
             Num highestCloseNum = priceIndicator.getValue(entryIndex);

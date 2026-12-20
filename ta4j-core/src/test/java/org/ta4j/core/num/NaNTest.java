@@ -30,7 +30,7 @@ public class NaNTest {
     public void testExpIsSameInstance() {
         final Num nan = NaN.NaN;
         final Num result = nan.exp();
-        // NaN operations should return the same NaN instance
+        // NaN 操作应该返回相同的 NaN 实例
         assertTrue(result == NaN.NaN);
     }
 

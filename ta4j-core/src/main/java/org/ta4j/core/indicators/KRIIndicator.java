@@ -13,7 +13,7 @@ import org.ta4j.core.num.Num;
 import java.util.List;
 
 /**
- * Kairi Relative Index (KRI) indicator by LazyBear.
+ * LazyBear 提供的 Kairi 相对指数（KRI）指标。
  *
  * @see <a href=
  *      "https://www.tradingview.com/script/xzRPAboO-Indicator-Kairi-Relative-Index-KRI/">TradingView</a>

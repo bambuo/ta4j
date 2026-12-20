@@ -9,32 +9,28 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Difference Percentage Indicator.
+ * 差异百分比指标
  *
  * <p>
- * Returns the percentage difference from the last time the
- * {@link #percentageThreshold threshold} was reached. If the threshold is
- * {@code 0} or not specified, only the percentage difference from the previous
- * value is returned.
+ * 返回自上次达到 {@link #percentageThreshold threshold}以来的百分比差异。如果阈值等于 {@code 0}
+ * 或未指定，则仅返回与之前数值的百分比差异。
  *
- * @deprecated Use {@link PercentageChangeIndicator} instead. This class has
- *             been consolidated into {@code PercentageChangeIndicator} which
- *             provides the same functionality with additional features.
+ * @deprecated 请使用 {@link PercentageChangeIndicator} 代替。这个类已合并到
+ *             {@code PercentageChangeIndicator} 中，它提供了相同的功能，并且还增加了一些特性。
  *             <p>
- *             Migration examples:
+ *             迁移示例：
  *             <ul>
  *             <li>{@code new DifferencePercentageIndicator(indicator)} →
  *             {@code new PercentageChangeIndicator(indicator)}</li>
  *             <li>{@code new DifferencePercentageIndicator(indicator, threshold)}
- *             → {@code new PercentageChangeIndicator(indicator, null,
- *             threshold)}</li>
- *             <li>{@code new DifferencePercentageIndicator(indicator,
- *             previousIndicator)} → {@code new
- *             PercentageChangeIndicator(indicator, previousIndicator)}</li>
- *             <li>{@code new DifferencePercentageIndicator(indicator,
- *             previousIndicator, threshold)} → {@code new
- *             PercentageChangeIndicator(indicator, previousIndicator,
- *             threshold)}</li>
+ *             →
+ *             {@code new PercentageChangeIndicator(indicator, null, threshold)}</li>
+ *             <li>{@code new DifferencePercentageIndicator(indicator, previousIndicator)}
+ *             →
+ *             {@code new PercentageChangeIndicator(indicator, previousIndicator)}</li>
+ *             <li>{@code new DifferencePercentageIndicator(indicator, previousIndicator, threshold)}
+ *             →
+ *             {@code new PercentageChangeIndicator(indicator, previousIndicator, threshold)}</li>
  *             </ul>
  *
  * @since 0.18
@@ -53,9 +49,9 @@ public class DifferencePercentageIndicator extends CachedIndicator<Num> {
     private final transient NotificationReplay replay;
 
     /**
-     * Constructor to get the percentage difference from the previous value.
+     * 构造方法用于获取与前一个值之间的百分比差异。
      *
-     * @param indicator the {@link Indicator}
+     * @param indicator 输入指标 {@link Indicator}
      */
     @Deprecated
     public DifferencePercentageIndicator(Indicator<Num> indicator) {
@@ -63,10 +59,10 @@ public class DifferencePercentageIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator           the {@link Indicator}
-     * @param percentageThreshold the threshold percentage
+     * @param indicator           输入指标 {@link Indicator}
+     * @param percentageThreshold 阈值百分比
      */
     @Deprecated
     public DifferencePercentageIndicator(Indicator<Num> indicator, Number percentageThreshold) {
@@ -74,10 +70,10 @@ public class DifferencePercentageIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator           the {@link Indicator}
-     * @param percentageThreshold the threshold percentage
+     * @param indicator           输入指标 {@link Indicator}
+     * @param percentageThreshold 阈值百分比
      */
     @Deprecated
     public DifferencePercentageIndicator(Indicator<Num> indicator, Num percentageThreshold) {
@@ -126,7 +122,7 @@ public class DifferencePercentageIndicator extends CachedIndicator<Num> {
                 return notification == null ? NaN.NaN : fractionToPercentage(value.dividedBy(notification));
             }
         }
-        // Every replay lost to a concurrent update; a stale result must not be cached.
+        // 每次重放操作都会因并发更新而丢失；不应缓存过期的结果。
         markResultTransient();
         return NaN.NaN;
     }
@@ -150,8 +146,7 @@ public class DifferencePercentageIndicator extends CachedIndicator<Num> {
         }
     }
 
-    // Replays stage state locally and publish only if no other update landed
-    // since their snapshot, so neither a failed nor a stale replay can erase one.
+    // 重放阶段会在本地进行状态处理，并且只有在自快照以来没有其他更新被推送时才会发布结果，因此无论是失败的还是过期的重放都不会删除该状态。
     private boolean publishNotification(Num notification, long version) {
         synchronized (notificationLock) {
             if (notificationVersion != version) {

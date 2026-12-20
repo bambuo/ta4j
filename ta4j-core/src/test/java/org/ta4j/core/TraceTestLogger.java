@@ -21,9 +21,8 @@ import org.apache.logging.log4j.core.config.LoggerConfig;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 
 /**
- * Shared support for capturing trace logs in black-box tests. While open, every
- * root appender (the test configuration's console, or a stderr appender a CLI
- * run installed) is detached so captured logs never reach build output.
+ * 在黑盒测试中捕获跟踪日志的共享支持。虽然保持开放，但所有根适配器（测试配置中的控制台，或 CLI
+ * 运行中安装的错误日志适配器）都被分离，因此捕获的日志不会进入构建输出。
  */
 public final class TraceTestLogger {
 
@@ -41,8 +40,7 @@ public final class TraceTestLogger {
     }
 
     /**
-     * Starts capturing with a custom Log4j pattern, for example {@code "%c %msg%n"}
-     * to include the logger name in each captured line.
+     * 使用自定义的 Log4j 模式开始捕获，例如 {@code "%c %msg%n"}，在捕获的每一行中包含日志器名称。
      */
     public void open(String layoutPattern) {
         loggerContext = (LoggerContext) LogManager.getContext(false);

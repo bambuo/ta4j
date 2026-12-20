@@ -16,56 +16,50 @@ import java.util.Set;
 import java.util.HexFormat;
 
 /**
- * Vocabulary of the experimental, causal parent/child scale relation research
- * surface.
+ * 实验性因果父子关系研究表面的词汇表。
  *
  * <p>
- * A relation states how the finer of two <em>explicitly declared</em> scales
- * relates to one leg of a candidate on the coarser scale, using only evidence
- * that was confirmed at the as-of cursor. Containment, subdivision support,
- * conflict, and non-nesting are distinct findings: a compatible direction, a
- * degree label, or a shared interval is never subdivision evidence. Records are
- * immutable; a changed relation is a new {@link Edge#version() version} and a
- * new {@link Event}, never a rewrite.
+ * 该关系描述了两个<em>明确声明的</em>尺度与候选对象在更粗的尺度上的某个分支之间的关系，仅使用在光标所在位置已确认的证据。
+ * 包含、细分支持、冲突以及非嵌套是三个不同的发现：一个兼容的方向、一个程度标签或一个共享区间从来都不是细分的证据。 记录是不可改变的；改变的关系意味着新的
+ * {@link Edge#version() version} 和新的 {@link Event}，而不是重新编写。
  *
  * <p>
- * Everything here is package-private research machinery; it is not part of the
- * released {@code org.ta4j.core.indicators.elliott} degree surface and does not
- * touch it.
+ * 这里的全部内容都是包级私有的研究工具；它们不属于已发布的 {@code org.ta4j.core.indicators.elliott}
+ * 级别界面，也不会与之接触。
  */
 final class ScaleRelation {
 
-    /** Maximum scales one study may relate. */
+    /** 一项研究可能涉及的最大规模 */
     static final int MAX_SCALES = 3;
 
-    /** Default retained-edge cap per observation. */
+    /** 每个观测值中默认的保留边缘上限。 */
     static final int DEFAULT_EDGE_CAP = 256;
 
-    /** Default decompositions retained per parent leg and child grammar. */
+    /** 默认分解按照父语法和子语法规则进行保留。 */
     static final int DEFAULT_MAX_DECOMPOSITIONS_PER_LEG = 8;
 
-    /** Default search-node budget per parent leg and child grammar. */
+    /** 默认搜索节点的预算与父级和子级语法相关。 */
     static final int DEFAULT_NODE_BUDGET_PER_LEG = 20_000;
 
-    /** Most child pivots one edge stores verbatim; the full count is kept. */
+    /** 大多数儿童枢轴点的一侧存储了原始文本；完整的数量被保留下来。 */
     static final int MAX_STORED_CHILD_PIVOTS = 64;
 
     private ScaleRelation() {
     }
 
-    /** How a parent leg relates to the child scale at one as-of cursor. */
+    /** 如何将一个父级级别与当前光标所在位置的子级比例相关联。 */
     enum State {
-        /** Child pivots lie inside the leg but no declared subdivision was tested. */
+        /** 子枢轴位于该线段内，但未测试任何明确的细分。 */
         CONTAINED_ONLY("contained-only"),
-        /** Anchors and prefix are consistent but the last child confirmation is due. */
+        /** 锚点和前缀是一致的，但最后一个子确认需要完成。 */
         PENDING_CONFIRMATION("pending-confirmation"),
-        /** An exact, contiguous, rule-satisfying child decomposition exists. */
+        /** 存在一种精确且连续的、符合规则的子分解。 */
         SUBDIVISION_SUPPORTED("subdivision-supported"),
         /**
-         * Child structure exists inside the leg and contradicts the declared grammar.
+         * 子结构存在于分支内部，与声明的语法规则相矛盾。
          */
         CONFLICTING_EVIDENCE("conflicting-evidence"),
-        /** The child tape has no matching exact anchor or no interior structure. */
+        /** 该子带没有匹配的精确锚点，也没有内部结构。 */
         NOT_NESTED("not-nested");
 
         private final String label;
@@ -89,41 +83,41 @@ final class ScaleRelation {
     }
 
     /**
-     * Whether child interior anchors must be exactly the pivots between anchors.
+     * 是否子内部锚点必须完全位于锚点之间的枢轴点。
      */
     enum Interior {
-        /** The child tape between the anchors is exactly the grammar interior. */
+        /** 锚点之间的儿童磁带与语法内部完全一致。 */
         CONTIGUOUS,
-        /** Extra child pivots between the anchors may be skipped (finer sub-waves). */
+        /** 在锚点之间的额外子结构可以跳过（更精细的子波）。 */
         ALLOW_SKIPPED
     }
 
-    /** Whether an edge version became or stopped being the active view. */
+    /** 边缘版本是否成为或不再是活动视图。 */
     enum Lifecycle {
         ACTIVE, ENDED
     }
 
-    /** Why an edge version appeared or stopped being active. */
+    /** 为什么某个边缘版本出现或停止活跃。 */
     enum Reason {
-        /** First observation of the edge. */
+        /** 边缘的首次观察 */
         OBSERVED,
-        /** Same edge identity, new state or evidence. */
+        /** 相同的边缘身份，新的状态或证据。 */
         REVISED,
-        /** Replaced by a newer state of the same parent leg and child evidence. */
+        /** 被替换为同一父级结构和子级证据的新状态。 */
         SUPERSEDED,
-        /** The parent candidate was replaced by a revised one at the same origin. */
+        /** 在相同的来源处，原始候选者被修订后的候选者所取代。 */
         PARENT_REVISED,
-        /** The parent topology was explicitly invalidated. */
+        /** 父拓扑结构被明确无效。 */
         PARENT_INVALIDATED,
-        /** The parent candidate is no longer reported without an invalidation. */
+        /** 如果没有被取消，则不再报告父级候选者。 */
         PARENT_RETIRED,
-        /** A child pivot the edge relied on was withdrawn or revised. */
+        /** 位于边缘的枢轴所依赖的支撑或修订了。 */
         CHILD_WITHDRAWN,
-        /** The edge was dropped by the retained-edge cap, not by evidence. */
+        /** 边缘被保留边缘盖帽所移除，而非因证据而移除。 */
         CAP_RETIRED
     }
 
-    /** One rule-like test of a relation, with an explicit evidence state. */
+    /** 对关系进行类似规则的测试，并明确说明证据状态。 */
     record Predicate(String id, EvidenceState state, String detail) {
         Predicate {
             Objects.requireNonNull(id, "id");
@@ -132,7 +126,7 @@ final class ScaleRelation {
         }
     }
 
-    /** A declared scale; {@code rank} is its position in the declared order. */
+    /** 声明了一个比例；{@code rank} 是其在声明顺序中的持仓。 */
     record Scale(String name, int rank) {
         Scale {
             if (name == null || name.isBlank()) {
@@ -144,7 +138,7 @@ final class ScaleRelation {
         }
     }
 
-    /** A declared parent to child link between two scales. */
+    /** 在两个比例之间声明一个父子链接。 */
     record Link(String parent, String child) {
         Link {
             Objects.requireNonNull(parent, "parent");
@@ -152,21 +146,21 @@ final class ScaleRelation {
         }
     }
 
-    /** Supplies the child grammars tried for one parent grammar and leg. */
+    /** 为某一父语法和分支提供的子语法分解方案。 */
     @FunctionalInterface
     interface ChildGrammars {
         List<TopologyGrammar> forLeg(TopologyGrammar parent, int leg);
     }
 
     /**
-     * Extraction policy.
+     * 提取策略
      *
-     * @param parentGrammar           grammar whose candidates act as parents
-     * @param interior                interior-anchor policy
-     * @param edgeCap                 retained edges per observation
-     * @param maxDecompositionsPerLeg decompositions kept per leg and child grammar
-     * @param nodeBudgetPerLeg        search nodes per leg and child grammar
-     * @param childGrammars           child grammars declared per parent leg
+     * @param parentGrammar           语法，其候选者充当父代角色。
+     * @param interior                内部锚定策略
+     * @param edgeCap                 每次观察中保留的边缘
+     * @param maxDecompositionsPerLeg 按照子句和子语法规则保留的分解结果
+     * @param nodeBudgetPerLeg        每条路径上的搜索节点以及子语法
+     * @param childGrammars           按父路径声明子语法
      */
     record Policy(TopologyGrammar parentGrammar, Interior interior, int edgeCap, int maxDecompositionsPerLeg,
             int nodeBudgetPerLeg, ChildGrammars childGrammars) {
@@ -186,10 +180,9 @@ final class ScaleRelation {
         }
 
         /**
-         * Default declaration: impulse legs (1, 3, 5) are tried as five-wave structures
-         * and counter legs (2, 4) as three-wave corrections.
+         * 默认声明： impulse 波（1、3、5）被视为五波结构，而反冲波（2、4）则被视为三波修正。
          *
-         * @return the default policy
+         * @return 默认策略
          */
         static Policy defaults() {
             return new Policy(TopologyGrammar.MOTIVE_5, Interior.CONTIGUOUS, DEFAULT_EDGE_CAP,
@@ -229,34 +222,28 @@ final class ScaleRelation {
     }
 
     /**
-     * One relation between a parent candidate leg and the child scale at an as-of
-     * cursor.
+     * 当前光标所在位置，父候选级别与子级别之间的关系。
      *
-     * @param key                identity of parent leg, child scale and the child
-     *                           evidence used; independent of state
-     * @param version            {@code key@digest} of state, predicates, parent
-     *                           version and availability
-     * @param parentScale        parent scale name
-     * @param childScale         child scale name
-     * @param parentCandidateKey parent candidate identity
-     * @param parentVersion      parent candidate version
-     * @param parentGrammar      parent grammar
-     * @param parentDirection    parent direction
-     * @param parentLeg          zero-based parent leg
-     * @param parentStart        exact parent leg start anchor
-     * @param parentEnd          exact parent leg end anchor
-     * @param state              relation state
-     * @param childGrammar       tested child grammar, or {@code null}
-     * @param childCandidateKey  child candidate identity when a complete child
-     *                           decomposition exists, else {@code null}
-     * @param childVersion       child candidate version, or {@code null}
-     * @param childPivots        child pivots the edge relies on (anchors included
-     *                           when exact); at most
+     * @param key                父级环节、子级比例以及所使用的子级证据的身份保持一致；与状态无关。
+     * @param version            {@code key@digest} 的状态、谓词、父版本和可用性
+     * @param parentScale        父级比例名称
+     * @param childScale         子图名称
+     * @param parentCandidateKey 父候选标识
+     * @param parentVersion      父候选版本
+     * @param parentGrammar      父语法
+     * @param parentDirection    父方向
+     * @param parentLeg          零基父线段
+     * @param parentStart        精确父级线段起始锚点
+     * @param parentEnd          精确的父线段终点锚点
+     * @param state              关系状态
+     * @param childGrammar       测试子语法，或 {@code null}
+     * @param childCandidateKey  当存在完整的子分解时，使用子候选身份；否则使用 {@code null}。
+     * @param childVersion       候选子版本，或 {@code null}
+     * @param childPivots        子枢轴点的边缘依赖（包含时精确指定）；最多为
      *                           {@link ScaleRelation#MAX_STORED_CHILD_PIVOTS}
-     * @param childPivotCount    number of child pivots the edge relies on
-     * @param predicates         tested predicates in declaration order
-     * @param availableAt        maximum confirmation index of all participating
-     *                           parent and child evidence
+     * @param childPivotCount    边缘所依赖的子枢轴点数量
+     * @param predicates         按声明顺序测试的谓词
+     * @param availableAt        所有参与方的主证和子证的最大确认指数
      */
     record Edge(String key, String version, String parentScale, String childScale, String parentCandidateKey,
             String parentVersion, TopologyGrammar parentGrammar, WaveDirection parentDirection, int parentLeg,
@@ -281,16 +268,15 @@ final class ScaleRelation {
     }
 
     /**
-     * Exact bookkeeping of one observation's extraction.
+     * 对某一观测结果的精确记录。
      *
-     * @param parentCandidates           parent candidates considered
-     * @param legsChecked                parent legs examined
-     * @param edgesGenerated             edges produced before the cap
-     * @param edgesRetained              edges kept
-     * @param edgesOmitted               edges dropped by the cap
-     * @param edgeCap                    configured cap
-     * @param decompositionLegsTruncated legs whose decomposition search hit the
-     *                                   per-leg bound or node budget
+     * @param parentCandidates           已考虑的父级候选者。
+     * @param legsChecked                已检查的父级条款
+     * @param edgesGenerated             在帽盖之前产生的边缘
+     * @param edgesRetained              保持的边缘
+     * @param edgesOmitted               边缘因上限而下降
+     * @param edgeCap                    配置上限
+     * @param decompositionLegsTruncated 那些在分解搜索过程中触及每支腿限制或节点预算的支腿
      */
     record Coverage(int parentCandidates, int legsChecked, int edgesGenerated, int edgesRetained, int edgesOmitted,
             int edgeCap, int decompositionLegsTruncated) {
@@ -304,13 +290,13 @@ final class ScaleRelation {
             return edgesOmitted > 0;
         }
 
-        /** @return whether any bound kept the search from checking everything */
+        /** @return 是否有任何约束阻止了搜索检查所有内容 */
         boolean incomplete() {
             return edgesOmitted > 0 || decompositionLegsTruncated > 0;
         }
     }
 
-    /** One immutable change in the active relation set. */
+    /** 活跃关系集中有一个不可更改的变化。 */
     record Event(int asOfIndex, Lifecycle lifecycle, Reason reason, Edge edge) {
         Event {
             Objects.requireNonNull(lifecycle, "lifecycle");
@@ -320,12 +306,11 @@ final class ScaleRelation {
     }
 
     /**
-     * Validates a declared scale chain before any study runs.
+     * 在任何研究运行之前，验证已声明的比例链。
      *
-     * @param scales ordered scales, parent first
-     * @return the same list
-     * @throws IllegalArgumentException for fewer than two or more than three
-     *                                  scales, or blank/duplicate names
+     * @param scales 有序的刻度，父级优先
+     * @return 相同的列表
+     * @throws IllegalArgumentException 对于少于两个或多于三个的等级，或者名称为空/重复的，则不予考虑。
      */
     static List<Scale> validateScales(final List<Scale> scales) {
         Objects.requireNonNull(scales, "scales");
@@ -348,15 +333,14 @@ final class ScaleRelation {
     }
 
     /**
-     * Validates explicit links against a declared scale chain.
+     * 验证与声明的比例链之间的明确关联。
      *
      * <p>
-     * Checks run in a fixed order so the same input always fails the same way: self
-     * links, unknown scales, cycles, reversed links, then non-adjacent links.
+     * 检查以固定的顺序进行，因此相同的输入总是以相同的方式失败：自我链接、未知的比例、循环、反向链接，然后是非相邻的链接。
      *
-     * @param scales validated scale chain
-     * @param links  links to check
-     * @throws IllegalArgumentException describing the first violation
+     * @param scales 已验证的规模链
+     * @param links  链接检查
+     * @throws IllegalArgumentException 描述首次违规
      */
     static void validateLinks(final List<Scale> scales, final List<Link> links) {
         final Map<String, Scale> byName = new HashMap<>();
@@ -407,7 +391,7 @@ final class ScaleRelation {
         done.add(node);
     }
 
-    /** @return the adjacent links implied by a declared chain */
+    /** @return 由声明链所暗示的相邻链接 */
     static List<Link> adjacentLinks(final List<Scale> scales) {
         final List<Link> links = new ArrayList<>();
         for (int i = 0; i + 1 < scales.size(); i++) {
@@ -416,7 +400,7 @@ final class ScaleRelation {
         return links;
     }
 
-    /** First 128 bits of the text's SHA-256, as lowercase hex. */
+    /** 文本 SHA-256 哈希的前 128 位，以小写十六进制形式表示 */
     static String digest(final String text) {
         try {
             final byte[] hash = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));

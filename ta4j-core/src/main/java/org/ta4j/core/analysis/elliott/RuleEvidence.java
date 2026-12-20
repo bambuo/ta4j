@@ -8,16 +8,15 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Structured result of one relationship rule evaluated against one candidate.
+ * 根据一个关系规则对一个候选者进行评估后得到的结构化结果。
  *
- * @param ruleId       stable rule identifier
- * @param state        explicit evidence state
- * @param score        optional normalized evidence score in {@code [0, 1]};
- *                     empty for structural pass/fail states and for
- *                     {@code UNAVAILABLE}/{@code PENDING}; values within
- *                     {@link #EPSILON} of a bound are clamped onto it
- * @param observations raw measured values the decision was derived from
- * @param explanation  deterministic human-readable rationale
+ * @param ruleId       稳定的规则标识符
+ * @param state        明确的证据状态
+ * @param score        {@code [0, 1]} 中的可选标准化证据得分； 用于结构性的通过/失败状态，以及
+ *                     {@code UNAVAILABLE}/{@code PENDING}；在 {@link #EPSILON}
+ *                     范围内的值会被限制在其范围内
+ * @param observations 原始测量值，决策源自这些数据
+ * @param explanation  可确定性的、人类可读的 rationale
  */
 record RuleEvidence(String ruleId, EvidenceState state, Optional<Double> score, List<String> observations,
         String explanation) {
@@ -35,9 +34,7 @@ record RuleEvidence(String ruleId, EvidenceState state, Optional<Double> score, 
             if (!Double.isFinite(value) || value < -EPSILON || value > 1 + EPSILON) {
                 throw new IllegalArgumentException("score must be within [0, 1]: " + value);
             }
-            // Epsilon-adjacent arithmetic noise is tolerated on entry but
-            // never stored out of range: downstream report metrics reject
-            // any score outside the strict [0, 1] contract.
+            // 与 Epsilon 相邻的算术噪声在开仓时是允许的，但绝不会存储超出范围的数值：下游报告指标会拒绝任何超出严格[0, 1]区间范围的得分。
             return Math.min(1.0d, Math.max(0.0d, value));
         });
         observations = observations == null ? List.of() : List.copyOf(observations);

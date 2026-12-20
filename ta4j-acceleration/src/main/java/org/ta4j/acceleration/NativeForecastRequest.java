@@ -4,13 +4,11 @@
 package org.ta4j.acceleration;
 
 /**
- * Chunked native request for the versioned Monte Carlo shock-path kernel. The
- * core owns eligibility and snapshotting, so every row handed here is stable.
- * {@code historicalReturns} is the contiguous shared buffer of
- * {@code decisionCount + lookbackBarCount - 1} returns: decision row {@code r}
- * samples {@code historicalReturns[r .. r + lookbackBarCount - 1]}.
- * {@code shockModel} uses the native codes 0 (historical bootstrap), 1
- * (standardized empirical) and 2 (normal).
+ * 请求了具有版本控制的蒙特卡洛冲击路径内核的分割式原生请求。该核心具有资格性和快照功能，因此这里提供的每一行数据都是稳定的。
+ * {@code historicalReturns} 是 {@code decisionCount + lookbackBarCount - 1}
+ * 返回的连续共享缓冲区：决策行 {@code r} 采样
+ * {@code historicalReturns[r .. r + lookbackBarCount - 1]}。 {@code shockModel}
+ * 使用以下原生代码：0（历史引导法）、1（标准化经验法）和 2（常规法）。
  *
  * @since 0.29.1
  */

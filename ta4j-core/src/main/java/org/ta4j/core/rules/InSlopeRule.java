@@ -14,107 +14,91 @@ import org.ta4j.core.indicators.helpers.PreviousValueIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * A rule that monitors when an {@link Indicator} shows a specified slope.
+ * 一条规则，用于监控 {@link Indicator} 是否显示出特定的斜率。
  *
  * <p>
- * Satisfied when the difference between the current value of the
- * {@link Indicator indicator} and its previous (n-th) value is within the
- * specified slope range. The rule checks that the difference is greater than or
- * equal to {@code minSlope} (if specified) and less than or equal to
- * {@code maxSlope} (if specified). It can test both positive and negative
- * slopes.
+ * 当当前值 {@link Indicator indicator} 与其前一次（第n
+ * 次）值之间的差值在指定的斜率范围内时，视为满足条件。该规则要求差值大于或等于 {@code minSlope}（如果已指定该值），且小于或等于
+ * {@code maxSlope}（如果已指定）。它可以测试正向和负向的斜率。
  *
  * <p>
- * The {@code nthPrevious} parameter allows comparing with the n-th previous
- * value instead of just the immediately previous value (which is the default
- * when {@code nthPrevious} is 1).
+ * {@code nthPrevious} 参数允许与第n 个之前的值进行比较，而不是仅与紧接着之前的值进行比较（当 {@code nthPrevious}
+ * 为 1 时，默认就是这种情况）。
  *
  * <p>
- * This rule does not use the {@code tradingRecord}.
+ * 此规则未使用 {@code tradingRecord}。
  */
 public class InSlopeRule extends AbstractRule {
 
     /**
-     * Reference indicator tracked for slope calculations (serialized for
-     * rebuilding).
+     * 用于计算斜率的参考指标（已序列化，以便重新构建）。
      */
     private final Indicator<Num> reference;
 
-    /** The number of bars to look back when computing the slope. */
+    /** 在计算斜率时，需要回溯多少根 K 线。 */
     private final int nthPrevious;
 
-    /** The minimum slope between the reference indicator and its previous value. */
+    /** 参考指标与其之前的值之间的最小斜率。 */
     private final Num minSlope;
 
-    /** The maximum slope between the reference indicator and its previous value. */
+    /** 参考指标与其之前的值之间的最大斜率。 */
     private final Num maxSlope;
 
     /**
-     * The difference indicator used to calculate the slope between the reference
-     * indicator and its previous values. This field stores the calculated
-     * difference which is essential for determining whether the slope falls within
-     * the specified bounds.
+     * 差异指标用于计算参考指标与其之前的值之间的斜率。该字段存储了计算出的差异，这对于确定斜率是否落在指定的范围内非常重要。
      */
     private final transient Indicator<Num> difference;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param ref      the reference indicator
-     * @param minSlope minimum slope between reference and previous indicator
+     * @param ref      参考指标
+     * @param minSlope 参考值与之前指标之间的最小斜率
      */
     public InSlopeRule(Indicator<Num> ref, Num minSlope) {
         this(validateConfig(ref, 1, minSlope, NaN));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param ref      the reference indicator
-     * @param minSlope minimum slope between value of reference and previous
-     *                 indicator
-     * @param maxSlope maximum slope between value of reference and previous
-     *                 indicator
+     * @param ref      参考指标
+     * @param minSlope 参考值与前一个指标之间的最小斜率
+     * @param maxSlope 参考值与之前指标之间的最大斜率
      */
     public InSlopeRule(Indicator<Num> ref, Num minSlope, Num maxSlope) {
         this(validateConfig(ref, 1, minSlope, maxSlope));
     }
 
     /**
-     * Creates an InSlopeRule with the specified reference indicator and slope
-     * bounds provided as strings.
+     * 根据提供的字符串形式的参考指标和斜率范围，创建一个 InSlopeRule。
      *
-     * @param ref      the reference indicator
-     * @param minSlope the minimum slope between the reference and previous
-     *                 indicator values, provided as a string
-     * @param maxSlope the maximum slope between the reference and previous
-     *                 indicator values, provided as a string
+     * @param ref      参考指标
+     * @param minSlope 参考值与之前指标值之间的最小斜率，以字符串形式呈现
+     * @param maxSlope 参考值与之前指标值之间的最大斜率，以字符串形式呈现
      */
     public InSlopeRule(Indicator<Num> ref, String minSlope, String maxSlope) {
         this(validateConfig(ref, 1, parseSlope(ref, minSlope), parseSlope(ref, maxSlope)));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param ref         the reference indicator
-     * @param nthPrevious defines the previous n-th indicator
-     * @param maxSlope    maximum slope between value of reference and previous
-     *                    indicator
+     * @param ref         参考指标
+     * @param nthPrevious 定义了前n 个指标
+     * @param maxSlope    参考值与之前指标之间的最大斜率
      */
     public InSlopeRule(Indicator<Num> ref, int nthPrevious, Num maxSlope) {
         this(validateConfig(ref, nthPrevious, NaN, maxSlope));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param ref         the reference indicator
-     * @param nthPrevious defines the previous n-th indicator
-     * @param minSlope    minimum slope between value of reference and previous
-     *                    indicator
-     * @param maxSlope    maximum slope between value of reference and previous
-     *                    indicator
+     * @param ref         参考指标
+     * @param nthPrevious 定义了前n 个指标
+     * @param minSlope    参考值与前一个指标之间的最小斜率
+     * @param maxSlope    参考值与之前指标之间的最大斜率
      */
     public InSlopeRule(Indicator<Num> ref, int nthPrevious, Num minSlope, Num maxSlope) {
         this(validateConfig(ref, nthPrevious, minSlope, maxSlope));
@@ -129,7 +113,7 @@ public class InSlopeRule extends AbstractRule {
                 new PreviousValueIndicator(reference, nthPrevious));
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         final Num val = difference.getValue(index);

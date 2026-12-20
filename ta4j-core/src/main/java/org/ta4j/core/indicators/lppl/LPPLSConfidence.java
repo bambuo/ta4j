@@ -6,25 +6,18 @@ package org.ta4j.core.indicators.lppl;
 import java.util.Objects;
 
 /**
- * Multi-window LPPLS Confidence result at one bar, produced by
- * {@link LPPLSConfidenceScanIndicator}.
+ * 由 {@link LPPLSConfidenceScanIndicator} 生成的、在一根 K 线上显示的多窗口 LPPLS 置信度结果。
  *
  * <p>
- * Confidence is the fraction of the scanned windows ending at the bar whose
- * best fit passes Filter 1 with the requested bubble sign. Critical-time
- * proximity is {@code 1 - clip(median((tc - t2) / dt), 0, 1)} over those
- * qualified fits: {@code 1} means the fitted singularity is at or before the
- * current bar, {@code 0} means it is at least one window length away. Treat it
- * as a proximity feature, never as a date.
+ * 置信度是指，在扫描的窗口中，以 K 线为基准，通过 Filter 1 过滤后，与请求的气泡符号最为匹配的部分所占的比例。 临界时间接近度是指
+ * {@code 1 - clip(median((tc - t2) / dt), 0, 1)} 在那些符合条件的拟合中：{@code 1}
+ * 表示拟合的奇点位于当前 K 线或之前，{@code 0} 表示奇点至少位于一个窗口长度之外。 将其视为一种邻近特征，而非日期。
  *
- * @param windowCount         number of windows scanned, {@code 0} when the
- *                            result is undefined
- * @param positiveQualified   windows whose fit qualified as a positive bubble
- * @param negativeQualified   windows whose fit qualified as a negative bubble
- * @param positiveTcProximity critical-time proximity of the positive fits,
- *                            {@link Double#NaN} when none qualified
- * @param negativeTcProximity critical-time proximity of the negative fits,
- *                            {@link Double#NaN} when none qualified
+ * @param windowCount         已扫描的窗口数量，当结果为未定义时，{@code 0}
+ * @param positiveQualified   符合正气泡条件的窗口
+ * @param negativeQualified   符合负气泡条件的窗口
+ * @param positiveTcProximity 正拟合的临界时间接近性，{@link Double#NaN} 表示不符合条件的情况。
+ * @param negativeTcProximity 负值的临界时间接近度，{@link Double#NaN} 表示无符合条件的情形
  * @since 0.30.2
  */
 public record LPPLSConfidence(int windowCount, int positiveQualified, int negativeQualified, double positiveTcProximity,
@@ -33,7 +26,7 @@ public record LPPLSConfidence(int windowCount, int positiveQualified, int negati
     private static final LPPLSConfidence UNDEFINED = new LPPLSConfidence(0, 0, 0, Double.NaN, Double.NaN);
 
     /**
-     * Creates a validated result.
+     * 生成经过验证的结果
      *
      * @since 0.30.2
      */
@@ -47,7 +40,7 @@ public record LPPLSConfidence(int windowCount, int positiveQualified, int negati
     }
 
     /**
-     * @return the result used for warm-up bars and invalid price windows
+     * @return 用于预热 K 线和无效价格窗口的结果
      * @since 0.30.2
      */
     public static LPPLSConfidence undefined() {
@@ -55,7 +48,7 @@ public record LPPLSConfidence(int windowCount, int positiveQualified, int negati
     }
 
     /**
-     * @return {@code true} when at least one window was scanned
+     * @return {@code true} 当至少扫描到一个窗口时
      * @since 0.30.2
      */
     public boolean isDefined() {
@@ -63,8 +56,8 @@ public record LPPLSConfidence(int windowCount, int positiveQualified, int negati
     }
 
     /**
-     * @param bubble bubble direction
-     * @return windows that qualified for {@code bubble}
+     * @param bubble 泡沫趋势
+     * @return 符合 {@code bubble} 标准的窗口
      * @since 0.30.2
      */
     public int qualifiedCount(LPPLSBubble bubble) {
@@ -72,9 +65,8 @@ public record LPPLSConfidence(int windowCount, int positiveQualified, int negati
     }
 
     /**
-     * @param bubble bubble direction
-     * @return qualified fraction in {@code [0, 1]}, or {@link Double#NaN} when
-     *         undefined
+     * @param bubble 泡沫趋势
+     * @return {@code [0, 1]} 中的合格部分，或当未定义时 {@link Double#NaN} 中的合格部分
      * @since 0.30.2
      */
     public double confidence(LPPLSBubble bubble) {
@@ -83,9 +75,9 @@ public record LPPLSConfidence(int windowCount, int positiveQualified, int negati
     }
 
     /**
-     * @param bubble bubble direction
-     * @return critical-time proximity in {@code [0, 1]}, or {@link Double#NaN} when
-     *         no fit qualified for {@code bubble}
+     * @param bubble 泡沫趋势
+     * @return 在 {@code [0, 1]} 或 {@link Double#NaN} 中，当模型不符合 {@code bubble}
+     *         的标准时，会出现临界时间接近的情况。
      * @since 0.30.2
      */
     public double criticalTimeProximity(LPPLSBubble bubble) {

@@ -9,18 +9,17 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.rules.AbstractRule;
 
 /**
- * Rule types outside {@code org.ta4j.core}, used to check that untrusted
- * descriptors cannot load them.
+ * {@code org.ta4j.core} 之外的规则类型，用于检查不可信的描述符无法加载它们。
  */
 public final class ExternalRules {
 
-    /** Counts initializations of {@link UntrustedProbe}. */
+    /** {@link UntrustedProbe} 的初始计数。 */
     public static final AtomicInteger PROBE_INITIALIZATIONS = new AtomicInteger();
 
     private ExternalRules() {
     }
 
-    /** Never restored through a trusted path, so it must stay uninitialized. */
+    /** 从未通过可信路径恢复，因此必须保持未初始化状态 */
     public static final class UntrustedProbe extends AbstractRule {
 
         static {
@@ -36,7 +35,7 @@ public final class ExternalRules {
         }
     }
 
-    /** A legitimate custom rule restored through the trusted API. */
+    /** 通过可信的 API 恢复合法的自定义规则 */
     public static final class TrustedRule extends AbstractRule {
 
         public TrustedRule() {

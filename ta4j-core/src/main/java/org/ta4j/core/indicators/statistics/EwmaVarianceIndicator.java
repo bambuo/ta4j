@@ -17,61 +17,43 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Exponentially weighted moving variance (EWMA variance).
+ * 指数加权移动方差（EWMA 方差）。
  *
  * <p>
- * Tracks the current variance of the monitored indicator with
+ * 该工具会跟踪被监控指标的当前波动情况。
  *
  * <pre>
  * sigma^2_t = decayFactor * sigma^2_{t-1} + (1 - decayFactor) * (X_t - mu_{t-1})^2
  * </pre>
  *
- * where {@code mu} is an EWMA mean recursion over the same {@code barCount} and
- * the same exact decay complement (so both legs always share identical decay
- * weights), and the recursion is seeded with the seed window's population
- * variance. The seed is computed from a compensated window mean and per-term
- * scaled squared deviations, so a seed whose naive sum-of-squares would
- * overflow the numeric representation (for example a window whose population
- * variance is representable but contains a bar large enough to overflow its own
- * square) still publishes a finite value. The seed also re-anchors the
- * recursion whenever the previous state is non-finite: when only the variance
- * leg has collapsed, it re-anchors on the seed window measured around the
- * retained EWMA mean at the previous index, so the published mean and variance
- * keep describing one estimator.
+ * 其中，{@code mu} 是一个 EWMA 平均递归，适用于相同的 {@code barCount}
+ * 以及相同的衰减系数（因此两条路径始终具有相同的衰减权重），而递归的起始值则基于种子窗口的总体方差来确定。
+ * 种子值是通过补偿窗口均值和每项缩放的平方偏差计算得出的，因此，即使其简单的平方和会导致数字表示溢出（例如，一个窗口的 población
+ * 方差虽然可以表示，但包含的一根 K 线的大小足以使其平方值溢出），该种子值仍然会给出一个有限的值。
+ * 当前一个状态为非有限状态时，种子也会重新锚定递归过程：当只有方差部分已经崩溃时，它会在以前一个索引处保留的 EWMA
+ * 均值为中心的种子窗口上重新锚定，因此发布的均值和方差仍然描述同一个估计值。
  *
  * <p>
- * The value is {@code NaN} while warming up, with
- * {@code getCountOfUnstableBars() = indicator.getCountOfUnstableBars() +
- * barCount - 1}, and non-finite inputs or extreme regime changes whose derived
- * deviation overflows the numeric representation yield {@code NaN}. With
- * {@code barCount > 1} the rolling seed window still contains the gap bar, so
- * the value stays {@code NaN} until the gap leaves the complete seed window
- * rather than recovering at the next finite bar. The weighted squared deviation
- * {@code (1 - decayFactor) * deviation^2} is accumulated by scaling one
- * deviation factor by the complement weight before completing the product, so a
- * deviation whose square overflows still yields a finite weighted contribution.
- * A seed window whose own population variance is non-finite publishes
- * {@code NaN} rather than a non-finite seed, so a composed kill switch fails
- * open until a finite window is available. Smaller decay factors react faster
- * to volatility changes at the cost of a noisier estimate.
+ * 在预热期，该值的值为 {@code NaN}，随着温度升高，变为
+ * {@code getCountOfUnstableBars() = indicator.getCountOfUnstableBars() + barCount - 1}。当输入值非有限或发生极端变化，其衍生偏差超出数字表示范围时，结果将变为
+ * {@code NaN}。 在 {@code barCount > 1} 状态下，滚动种子窗口中仍然包含缺口 K 线，因此该值会保持为
+ * {@code NaN}，直到缺口完全离开种子窗口，而不是在下一个有限时间窗口中恢复。 加权平方偏差
+ * {@code (1 - decayFactor) * deviation^2}
+ * 是通过将偏差因子乘以补充权重后，再进行乘积运算来累加得到的。因此，即使偏差的平方超过一定范围，仍然会产生一个有限的加权贡献。
+ * 一个自身总体方差为非有限的种子窗口会发布
+ * {@code NaN}，而不是一个非有限的种子，因此组合式杀机在有限窗口可用之前不会打开。较小的衰减因子对波动率的变化反应更快，但会导致更嘈杂的估计结果。
  *
  * <p>
- * A live instance continues both moments across retained-head eviction from its
- * cached predecessor, including a one-bar seed in a one-bar window read on each
- * append. A fresh instance, or a chain whose predecessor was invalidated, seeds
- * causally from the retained head and counts warm-up from that seed origin. A
- * seed or recovery remains {@code NaN} until the complete seed window and its
- * source warm-up are retained; cached unstable predecessors do not replace
- * missing seed observations. Retained cached values describe the consumed
- * history, not a newly constructed estimator over only the current window.
- * Reads bracket the removal count and bar-history revision and retry when
- * pruning or a terminal-bar edit races the calculation.
+ * 一个实时实例在保留的头部淘汰过程中继续保留其缓存的前身，包括在每个追加操作中一根 K 线窗口中出现的单根 K 线种子。
+ * 一个新的实例，或者一个其前驱被无效的链，从保留的头部开始，并从这个种子起源处开始计数。 种子或恢复数据在 {@code NaN}
+ * 状态下保持不变，直到完整的种子窗口及其源数据预热过程完成；缓存中的不稳定前代数据无法替代缺失的种子数据。
+ * 保留的缓存值描述的是历史数据，而不是仅针对当前窗口时段新构建的估计值。 在修剪或终端栏编辑过程中，需要考虑到括号中的移除次数、K
+ * 线历史数据的修订和重试情况，以及计算速度的快慢。
  *
  * <p>
- * Combined with {@link CusumIndicator} this provides the volatility leg of a
- * statistical control-limit kill switch, e.g. the control limit
- * {@code H = NumericIndicator.of(ewmaVariance).sqrt().multipliedBy(h)} with
- * {@code h} around four or five.
+ * 结合 {@link CusumIndicator}，这构成了统计控制限制杀伤开关的波动率部分，例如，控制限制
+ * {@code H = NumericIndicator.of(ewmaVariance).sqrt().multipliedBy(h)} 与
+ * {@code h} 在四到五之间。
  *
  * @since 0.24.2
  */
@@ -87,11 +69,11 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
     private transient int chainStartIndex;
 
     /**
-     * Creates a close-price EWMA variance indicator.
+     * 创建一个接近价格的 EWMA 方差指标
      *
-     * @param series      bar series
-     * @param barCount    the seed window length; must be >= 1
-     * @param decayFactor the EWMA decay factor; must be in (0, 1)
+     * @param series      K 线序列
+     * @param barCount    种子窗口长度；必须大于等于 1
+     * @param decayFactor EWMA 衰减因子；必须介于(0, 1)之间
      * @since 0.24.2
      */
     public EwmaVarianceIndicator(BarSeries series, int barCount, double decayFactor) {
@@ -103,11 +85,11 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator   the indicator whose variance is monitored
-     * @param barCount    the seed window length; must be >= 1
-     * @param decayFactor the EWMA decay factor; must be in (0, 1)
+     * @param indicator   被监控的变异指标
+     * @param barCount    种子窗口长度；必须大于等于 1
+     * @param decayFactor EWMA 衰减因子；必须介于(0, 1)之间
      * @since 0.24.2
      */
     public EwmaVarianceIndicator(Indicator<Num> indicator, int barCount, double decayFactor) {
@@ -120,14 +102,10 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
         this.indicator = parameters.indicator();
         this.barCount = parameters.barCount();
         this.decayFactor = parameters.decayFactor();
-        // Preserve the update complement as the exact BigDecimal difference
-        // before factory narrowing: computing it in primitive double injects a
-        // binary artifact, while deriving it from rounded decay can collapse it
-        // to zero when the decay rounds to one. Normally exact recovery derives
-        // its matching first weight from that applied complement. If the
-        // complement itself rounds to one, however, preserve the positive raw
-        // decay and derive the exact complement from that retained first weight
-        // so neither side of the convex update disappears.
+        // 在工厂缩小之前，保留更新补位为原始双精度数表示的确切 BigDecimal
+        // 差值：在原始双精度数中计算该差值会生成二进制数据，而从四舍五入的衰减值中推导该差值时，如果衰减值四舍五入为
+        // 1，则差值可能为零。通常，精确恢复会从其应用的补位中获取相应的第一个权重。如果
+        // 不过，补数本身会四舍五入为 1，同时保留正的原始衰减值，并从最初保留的权重中计算出精确的补数，因此凸性更新过程中的两侧都不会消失。
         BigDecimal rawDecay = BigDecimal.valueOf(decayFactor);
         NumFactory factory = indicator.getBarSeries().numFactory();
         this.oneMinusDecay = factory.numOf(BigDecimal.ONE.subtract(rawDecay));
@@ -169,12 +147,9 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
      * {@inheritDoc}
      *
      * <p>
-     * Serializes the retained-head check with the complete recursive cache read so
-     * the indicator monitor is always acquired before the cache write lock.
-     * Recursive reads safely reenter the monitor. The variance and mean legs are
-     * read again until neither a retained-head removal nor a bar-history revision
-     * (such as a terminal-bar edit) separates them, so one returned value always
-     * pairs a variance and mean computed from the same input.
+     * 通过完整的递归缓存读取来序列化保留头检查，这样在缓存写锁之前，指标监控总是会被获取。
+     * 递归读取能够安全地重新进入监控器。再次读取方差和均值数据，直到没有保留头部的移除或 K
+     * 线历史的修改（如终端条编辑）将它们分开，因此返回的值始终是从相同输入计算出的方差和均值。
      */
     @Override
     public synchronized Num getValue(int index) {
@@ -185,8 +160,7 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
             }
             int removedBarsCount = series.getRemovedBarsCount();
             long barHistoryRevision = series.getBarHistoryRevision();
-            // Advance both moments before this bar can leave the source. Otherwise
-            // a variance-only reader leaves its mean one bar behind at capacity one.
+            // 在 K 线离开数据源之前的两个时刻都进行了推进。否则，仅进行方差分析的读者会在能量值为一的时刻留下一个平均值为该值的 K 线。
             Num value = super.getValue(index);
             meanIndicator.readValue(index);
             if (series.getRemovedBarsCount() == removedBarsCount
@@ -239,29 +213,20 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
         }
         if (!Num.isFinite(previousVariance)) {
             if (!Num.isFinite(previousMean)) {
-                // Both legs of the recursion collapsed: re-anchor on the
-                // rolling population variance of the seed window.
+                // 递归的两条腿都折叠了：重新锚定在种子窗口的滚动总体方差上。
                 Num seedVariance = rollingWindowVariance(index);
                 return Num.isFinite(seedVariance) ? seedVariance : NaN.NaN;
             }
-            // Only the variance leg collapsed. Re-anchor it on the seed
-            // window, measured around the retained EWMA mean at the previous
-            // index (the level this recursion deviates from), so the
-            // published mean and variance keep describing one estimator. The
-            // rolling population variance would be measured around the window
-            // mean instead and can contradict the retained mean (a window of
-            // equal bars scores zero variance while the retained mean still
-            // differs from every window bar).
+            // 只有方差部分出现了坍塌。将其重新固定在种子窗口上，测量围绕前一个索引处保留的 EWMA
+            // 平均值（此次递归计算偏离的级别），因此公布的均值和方差仍然描述同一个估计值。滚动总体方差将围绕该窗口进行测量。
+            // 平均值与保留的平均值相矛盾（一个由等长的 K 线组成的窗口，其得分的变异为零，而保留的平均值仍然与每个窗口的 K 线存在差异）。
             Num recoveredVariance = windowVarianceAround(index, previousMean);
             return Num.isFinite(recoveredVariance) ? recoveredVariance : NaN.NaN;
         }
         Num deviation = current.minus(previousMean);
-        // Scale one deviation factor by the complement weight before
-        // completing the product: deviation * deviation can overflow even
-        // when the weighted contribution oneMinusDecay * deviation^2 is
-        // representable (a deviation near sqrt(MAX) against a decay near
-        // one), so this multiplication order keeps finite EWMA variances
-        // available to control-limit consumers.
+        // 在完成计算之前，将偏差因子乘以补码权重：偏差乘以偏差可能会导致溢出，即使加权贡献值 oneMinusDecay * 偏差^2 能够表示（当偏差接近
+        // sqrt(MAX)且衰减接近 1 时），因此这种乘法顺序可以确保 EWMA 方差保持有限。
+        // 可供控制限制消费者使用。
         Num weightedSquaredDeviation = deviation.multipliedBy(deviation.multipliedBy(oneMinusDecay));
         Num decayedPreviousVariance = previousVariance.multipliedBy(decay);
         Num updatedVariance = decayedPreviousVariance.plus(weightedSquaredDeviation);
@@ -269,16 +234,9 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
                 && ExactDecimalArithmetic.isSubnormalMagnitude(decayedPreviousVariance);
         if ((ExactDecimalArithmetic.requiresExactRecovery(updatedVariance, weightedSquaredDeviation)
                 || decayedPreviousNeedsExactRecovery) && Num.isFinite(deviation)) {
-            // A nonnegative product sum can misround on the active primitive
-            // grid even when its result is normal: either nonzero
-            // subnormal-magnitude product carries up to half a subnormal ulp
-            // of error, which can move a normal-magnitude result by one grid
-            // ulp. An exact zero prior carries no term to recover and stays
-            // on the fast path. Recombine the exact products without
-            // intermediate rounding and narrow once. The deviation must be
-            // finite because BigDecimal rejects non-finite conversions; the
-            // return below already drops non-finite deviations before this
-            // recovery matters.
+            // 非负积和即使在有效的基本网格上也可能出现舍入误差：非零的次正常量级乘积会导致高达半个次正常量级的小数点误差，这可能会使正常量级的结果偏离一个网格的小数点位置。精确的零前缀没有需要恢复的項，因此保持不变。
+            // 在快速路径上。重新组合最终产品，无需进行中间四舍五入操作，并且一次完成。偏差必须……
+            // 因为 BigDecimal 会拒绝非有限转换，所以结果如下，在这种情况发生之前，已经会排除非有限的偏差。
             updatedVariance = ExactDecimalArithmetic.exactWeightedSum(getBarSeries().numFactory(),
                     ExactDecimalArithmetic.exactValueOf(previousVariance),
                     ExactDecimalArithmetic.exactValueOf(deviation).pow(2, ExactDecimalArithmetic.RECOVERY_CONTEXT),
@@ -294,20 +252,12 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
         int windowBegin = Math.max(index - barCount + 1, getBarSeries().getBeginIndex());
         NumFactory factory = getBarSeries().numFactory();
         Num barCountNum = factory.numOf(barCount);
-        // Accumulate squared deviations under one shared scale so no individual
-        // term can overflow or underflow: every bar contributes
-        // (deviation / scale)^2, each at most one, and the population variance
-        // is scale^2 * sumOfSquares / barCount. The scale keeps each quotient
-        // within the representable range while the running sum re-scales by the
-        // old-to-new scale ratio whenever a larger deviation arrives. Dividing
-        // the summed quotients by the window size keeps every factor inside the
-        // representation range: the shared scale keeps the summed terms from
-        // underflowing (deviations of 2^-537 average to the subnormal 2^-1074
-        // even though each per-term quotient rounds to zero), and multiplying
-        // the normalized sum between the two scale factors avoids squaring the
-        // scale as an intermediate, which can overflow even when the averaged
-        // variance is finite (a scale of 1.9e154 squares to 3.5e308 for
-        // DoubleNum while the variance 1.7e308 is representable).
+        // 在相同的比例尺度下累加平方偏差，使得每个单项数值不会超出或低于该范围：每个 K 线贡献的值为（偏差/比例）^2，每个数值最多为
+        // 1，而总体方差则等于比例^2 * 平方和/K 线数量。比例会始终保持每个商数处于可表示的范围，而累计和则通过比例进行重新缩放。
+        // 每当出现较大的偏差时，就采用旧到新的比例。将求和后的商除以窗口大小，可以使每个因子都处于表示范围内：共享比例可以防止求和项出现下溢现象（尽管每项商四舍五入为零，但平均偏差为
+        // 2^-537，甚至可达 2^-1074 的亚正常水平），并且进行乘法运算。
+        // 两个尺度因子之间的归一化求和避免了将尺度作为中间结果进行平方运算，因为即使平均方差是有限的，这种平方运算仍可能导致溢出（例如，尺度为 1.9e154
+        // 时，DoubleNum 的结果平方为 3.5e308，而方差为 1.7e308 是可以表示的）。
         Num scale = factory.zero();
         Num sumOfSquares = factory.zero();
         for (long windowIndex = windowBegin; windowIndex <= (long) index; windowIndex++) {
@@ -317,9 +267,7 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
                 continue;
             }
             if (scale.isLessThan(magnitude)) {
-                // Largest deviation so far: fold the running sum into the new
-                // scale before adopting it. The old-to-new ratio is at most
-                // one, so the re-scaled sum cannot overflow.
+                // 迄今为止的最大偏差：在采用新比例之前，将原始运行总和缩放到新比例。新旧比例的比值最多为 1，因此重新缩放后的总和不会超过该范围。
                 Num ratio = scale.dividedBy(magnitude);
                 sumOfSquares = factory.one().plus(sumOfSquares.multipliedBy(ratio.multipliedBy(ratio)));
                 scale = magnitude;
@@ -333,19 +281,11 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Population variance of the seed window {@code [index - barCount + 1,
-     * index]}, measured around the compensated window mean and accumulated under
-     * one shared scale. The naive sum-of-squares form first squares each bar and
-     * can overflow the numeric representation even when the averaged variance is
-     * representable (a window containing {@code 2e154} squares to {@code 4e308} for
-     * {@code DoubleNum}, while its population variance {@code 8e308/9} is finite),
-     * and dividing each term first can underflow every contribution even when the
-     * averaged variance is representable (deviations of {@code 2^-537} average to
-     * the subnormal {@code 2^-1074}), so the mean is accumulated with compensated
-     * summation and the squared deviations are accumulated against a shared scale
-     * before the window size divides their sum; the normalized sum multiplies
-     * between the two scale factors so no intermediate squares an already
-     * overflowing scale.
+     * 种子窗口 {@code [index - barCount + 1, index]} 的群体方差，围绕补偿窗口均值测量，并在一个共享尺度下累积。
+     * 直接求平方和会先对每根 K 线的值求平方，即使最终方差可表示也可能溢出（含 {@code 2e154} 的窗口在 {@code DoubleNum}
+     * 下求平方得到 {@code 4e308}，而总体方差 {@code 8e308/9} 有限）。先逐项相除又可能让每一项都下溢（偏差为
+     * {@code 2^-537} 时，平方的均值为次正规数
+     * {@code 2^-1074}）。因此均值采用补偿求和，离差平方按统一尺度累加后再除以窗口大小。将归一化后的和放在两个尺度因子之间相乘，避免直接计算会溢出的尺度平方。
      */
     private Num rollingWindowVariance(int index) {
         Num scaledMean = windowMean(indicator, barCount, index);
@@ -356,13 +296,10 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Mean of the window {@code [index - barCount + 1, index]}, accumulated with
-     * compensated (Neumaier) summation. When that fast path overflows, finite
-     * window values are summed as exact decimal expansions and divided before the
-     * mean is narrowed once. This preserves representable cancellation residuals
-     * that max-absolute scaling would underflow, such as a small final bar after
-     * opposite-sign {@code Double.MAX_VALUE} pairs. Non-finite bars publish
-     * {@code NaN}.
+     * 窗口 {@code [index - barCount + 1, index]} 的平均值，经过补偿后的累加（Neumaier 方法）。
+     * 当那条快速路径溢出时，有限的窗口值会被转换为精确的十进制形式进行求和，并在均值缩小之前进行除法运算。
+     * 这保留了那些在最大绝对缩放下会趋于零的可表示取消残差，例如，在符号相反的 {@code Double.MAX_VALUE} 对之后的一个小尾端 K 线。
+     * 非有限 K 线发布 {@code NaN}。
      */
     private static Num windowMean(Indicator<Num> source, int windowBarCount, int index) {
         BarSeries series = source.getBarSeries();
@@ -384,12 +321,9 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
         if (Num.isFinite(mean)) {
             return mean;
         }
-        // The exact window mean is representable (it is bounded by the
-        // largest absolute bar value), so a non-finite compensated sum is a
-        // summation artifact. Accumulate exact operand expansions before
-        // dividing and narrow only the complete mean: scaling each term by
-        // the largest absolute value can underflow a representable residual
-        // left by opposite-sign cancellation.
+        // 精确窗口均值是可以表示的（其范围由最大的绝对 K
+        // 线值界定），因此非有限补偿和是一个求和伪象。在除法之前先对精确操作数进行展开，并且仅缩小完整的均值：将每一项除以最大的绝对值，可以避免无法表示的残差。
+        // 由相反符号的取消而向左移动。
         BigDecimal exactSum = BigDecimal.ZERO;
         for (Num value : windowValues) {
             exactSum = exactSum.add(ExactDecimalArithmetic.exactValueOf(value),
@@ -400,9 +334,7 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Neumaier compensated summation: each step carries the rounding residue of the
-     * previous step forward, so the sum is order-stable even when large
-     * opposite-sign values cancel catastrophically in a naive accumulation.
+     * Neumaier 补偿求和：每一步都会将前一步的四舍五入后的余数带入下一步，因此即使大量相反符号的值在简单的累积过程中相互抵消，总和仍然保持稳定。
      */
     private static Num compensatedSum(Num[] values, NumFactory factory) {
         Num sum = factory.zero();
@@ -420,22 +352,17 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Returns the EWMA mean estimator this variance is computed around.
+     * 返回 EWMA 均值估计器，该方差是围绕该估计器计算得出的。
      *
      * <p>
-     * The estimator is the same recursion {@link #getValue(int)} deviates from, so
-     * composing the mean and the variance from this single estimator keeps both
-     * moments consistent. The reference remains stable across head eviction and may
-     * be retained by callers. Reading either moment advances both recursions before
-     * the consumed source history can be evicted.
+     * 估计器采用相同的递归方式，{@link #getValue(int)}
+     * 的偏差相同，因此通过这一单一估计器来计算均值和方差，能够保持两种矩的一致性。该参考值在头部淘汰过程中保持稳定，并且可以被调用者保留。无论是读取哪种矩，都会在消耗完源历史数据之前推进两种递归过程。
      *
      * <p>
-     * The accessor is public rather than package-private because the forecast state
-     * indicator in {@code org.ta4j.core.indicators.forecast} consumes it across
-     * packages: publishing the mean and the variance from this single shared
-     * estimator is what keeps both moments consistent for one state.
+     * 这个访问器是公开的，而不是包级私有的，因为 {@code org.ta4j.core.indicators.forecast}
+     * 中的预测状态指标会在各个包之间共享它：从这个共享的估计器中获取均值和方差，可以确保一个状态的两个矩保持一致。
      *
-     * @return the shared EWMA mean estimator
+     * @return 共享的 EWMA 均值估计器
      * @since 0.24.2
      */
     @SuppressFBWarnings(value = "EI_EXPOSE_REP", justification = "the mean estimator is the shared recursion this "
@@ -445,16 +372,13 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * EWMA mean recursion that shares the parent's exact decay complement.
+     * EWMA 平均递归算法，采用与父算法相同的衰减补数。
      *
      * <p>
-     * {@code EWMAIndicator} derives its complement in primitive double
-     * ({@code 1d - decayFactor}), which injects the binary rounding artifact and,
-     * under a coarse factory that rounds the decay to one, collapses the weight to
-     * zero; this recursion applies the parent's exact BigDecimal complement
-     * instead, so the published mean and the variance deviate from one estimator
-     * with identical decay weights. Seeding mirrors the EWMA contract: the window
-     * mean after warm-up and whenever the previous state is non-finite.
+     * {@code EWMAIndicator}
+     * 的补数来源于原始双精度数（{@code 1d - decayFactor}），后者会引入二进制四舍五入的误差。在粗略的工厂处理中，衰减值被四舍五入为
+     * 1，导致权重降为零；这种递归过程会采用父级的确切补数 BigDecimal，因此公布的均值和方差与具有相同衰减权重的同一估计值存在偏差。 种子机制与
+     * EWMA 合约类似：在预热期之后，以及当前一个状态为非有限值时，都会采用窗口均值。
      */
     private static final class SharedMeanIndicator extends RecursiveCachedIndicator<Num> {
 
@@ -479,8 +403,7 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
 
         @Override
         public Num getValue(int index) {
-            // Use the same owner-first lock order as a variance read. Internal
-            // recursion reads the mean directly, without reentering the owner.
+            // 使用与变量读取相同的所有者优先锁定顺序。内部递归直接读取平均值，无需重新进入所有者。
             synchronized (owner) {
                 owner.getValue(index);
                 return readValue(index);
@@ -542,22 +465,15 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
                 return NaN.NaN;
             }
             if (!Num.isFinite(previousMean)) {
-                // Non-finite predecessor: re-seed from the window mean, the
-                // graceful recovery EWMAIndicator applies, so one bad bar
-                // never contaminates the mean recursion.
+                // 非有限前导：基于窗口均值，采用优雅恢复 EWMA 指标，因此一个糟糕的 K 线不会污染均值递归过程。
                 return windowMean(indicator, barCount, index);
             }
-            // The update is the convex combination decay * previousMean +
-            // (1 - decay) * current, evaluated in the difference form
-            // previousMean + (1 - decay) * (current - previousMean) while the
-            // raw difference is finite: weighting the difference before
-            // combining keeps a same-sign subnormal pair (a constant
-            // Double.MIN_VALUE source at decay 0.5) from rounding both convex
-            // operands to zero although their exact sum is representable.
-            // Opposite-extreme finite bars overflow the raw difference, and a
-            // low-magnitude result or finite delta can misround on the active
-            // primitive grid. Both failures fall back to one exactly combined
-            // convex sum.
+            // 该更新是凸组合衰减 * previousMean + (1 - 衰减) * 当前值，以差值形式计算为 previousMean + (1 - 衰减) *
+            // (当前值 - previousMean)，而原始差值是有限的：在组合之前对差值进行加权，可以保留同符号的子正态对（在衰减为 0.5
+            // 时，源代码如下：Double.MIN_VALUE），以避免两个凸值都发生四舍五入。
+            // 尽管它们的确切总和可以表示，但将它们归零。
+            // 极端情况的有限 K
+            // 线会超出原始差异的范围，而低幅度的结果或有限的差异可能会导致活跃的原生网格中出现舍入错误。这两种情况最终都会回归到同一个精确组合后的凸加和。
             Num delta = current.minus(previousMean);
             if (!Num.isFinite(delta)) {
                 return combinedMean(previousMean, current);
@@ -572,17 +488,13 @@ public class EwmaVarianceIndicator extends RecursiveCachedIndicator<Num> {
 
         private Num combinedMean(Num previousMean, Num current) {
             if (!Num.isFinite(previousMean) || !Num.isFinite(current)) {
-                // Non-finite operands (NaN bars) propagate through the convex
-                // form; the exact recovery below requires finite BigDecimal
-                // expansions.
+                // 非有限数值（NaNK 线）在凸函数中进行传播
+                // 形式；以下的具体恢复需要有限的 BigDecimal 展开。
                 return previousMean.multipliedBy(decay).plus(current.multipliedBy(oneMinusDecay));
             }
-            // Exact expansions of the operands combine without intermediate
-            // rounding and narrow once. The exact second weight normally
-            // reflects the applied delta weight; when that weight rounded to
-            // one, it instead retains the positive first weight supplied by
-            // the caller. DecimalNum operands can exceed the double range, so
-            // conversion must not go through doubleValue().
+            // 运算数的精确展开不会进行中间四舍五入，并且一次只能合并一次。精确的第二个权重通常如此。
+            // 反映了应用的 Delta 权重；当该权重四舍五入为 1 时，它会保留调用者提供的第一个正值权重。DecimalNum 操作数可能超出 double
+            // 类型的取值范围，因此转换过程不能通过 doubleValue()方法进行。
             return ExactDecimalArithmetic.exactWeightedSum(getBarSeries().numFactory(),
                     ExactDecimalArithmetic.exactValueOf(previousMean), ExactDecimalArithmetic.exactValueOf(current),
                     exactOneMinusDecay);

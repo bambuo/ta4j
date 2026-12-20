@@ -9,70 +9,47 @@ import java.util.Objects;
 import org.ta4j.core.num.Num;
 
 /**
- * Package-private outcome of one {@link EventSynchronizationSupport}
- * synchronization; not part of the public API.
+ * 一个 {@link EventSynchronizationSupport} 同步的包级私有结果；不属于公共 API 的一部分。
  *
  * <p>
- * The record implements the public {@link EventSynchronizationIndicator.Result}
- * view: callers of {@link EventSynchronizationIndicator#getResult(int)} receive
- * this instance through the read-only interface and cannot manufacture or
- * mutate results.
+ * 该记录实现了公共 {@link EventSynchronizationIndicator.Result}
+ * 视图的功能：{@link EventSynchronizationIndicator#getResult(int)}
+ * 的调用者通过只读接口访问此实例，无法制造或修改结果。
  *
  * <p>
- * All lists are unmodifiable and ordered: {@link #matches()} follows the
- * chronological match order (predicted and reference indexes both ascending),
- * and the unmatched lists are ascending. Repeated evaluation on the same inputs
- * produces structurally equal results.
+ * 所有列表都是不可修改且已排序的：{@link #matches()}
+ * 按照时间顺序的匹配顺序进行排列（预测和参考索引均为升序排列），未匹配的列表也按升序排列。对相同输入进行重复评估会产生结构相同的结果。
  *
  * <p>
- * Numeric outputs (precision, recall, F1, lag summaries) are produced by the
- * evaluated series' {@link org.ta4j.core.num.NumFactory}; counts and indexes
- * are primitive integers.
+ * 数值输出（精确度、召回率、F1 分数、滞后摘要）由评估序列的 {@link org.ta4j.core.num.NumFactory}
+ * 生成；计数和索引为原始整数。
  *
- * @param requestedStartIndex       the requested inclusive evaluation start
- *                                  index
- * @param requestedEndIndex         the requested inclusive evaluation end index
- * @param effectiveStartIndex       the resolved inclusive start index actually
- *                                  evaluated; for an unavailable window this
- *                                  repeats the requested bounds and
- *                                  {@code windowAvailable} is {@code false}
- *                                  rather than encoding emptiness as an
- *                                  inverted (overflow-prone) index pair
- * @param effectiveEndIndex         the resolved inclusive end index actually
- *                                  evaluated; see {@code effectiveStartIndex}
- * @param predictedCount            the number of predicted events inside the
- *                                  effective range
- * @param referenceCount            the number of reference events inside the
- *                                  effective range
- * @param matchedCount              the number of matched pairs (true positives)
+ * @param requestedStartIndex       请求的包含性评估起始索引。
+ * @param requestedEndIndex         请求的包含性评估结束索引
+ * @param effectiveStartIndex       实际评估的解析包含起始索引；对于不可用的窗口，会重复请求的范围，并且
+ *                                  {@code windowAvailable} 变为
+ *                                  {@code false}，而不是将空值编码为反向的索引对（容易产生溢出问题）
+ * @param effectiveEndIndex         已解析的包容性结束索引实际已计算；参见
+ *                                  {@code effectiveStartIndex}
+ * @param predictedCount            在有效范围内预测的事件数量
+ * @param referenceCount            有效范围内的参考事件数量
+ * @param matchedCount              匹配对的数量（真阳性）
  * @param falsePositives            {@code predictedCount - matchedCount}
  * @param falseNegatives            {@code referenceCount - matchedCount}
- * @param precision                 {@code NaN} when there are no predicted
- *                                  events
- * @param recall                    {@code NaN} when there are no reference
- *                                  events
- * @param f1Score                   the F1 score, {@code 0} when either side is
- *                                  empty or nothing matched, {@code NaN} when
- *                                  both streams are empty
- * @param matches                   the matched pairs in chronological order
- * @param unmatchedPredictedIndexes the unmatched predicted event indexes in
- *                                  ascending order
- * @param unmatchedReferenceIndexes the unmatched reference event indexes in
- *                                  ascending order
- * @param exactMatchCount           the number of matches with
- *                                  {@code offsetBars == 0}
- * @param meanSignedOffset          the mean signed offset, {@code NaN} when
- *                                  nothing matched
- * @param meanAbsoluteOffset        the mean absolute offset, {@code NaN} when
- *                                  nothing matched
- * @param medianSignedOffset        the median signed offset, {@code NaN} when
- *                                  nothing matched
- * @param minSignedOffset           the minimum signed offset, {@code NaN} when
- *                                  nothing matched
- * @param maxSignedOffset           the maximum signed offset, {@code NaN} when
- *                                  nothing matched
- * @param windowAvailable           {@code true} when the effective range was
- *                                  non-empty and actually evaluated
+ * @param precision                 {@code NaN} 当没有预测到的事件发生时
+ * @param recall                    {@code NaN} 当没有参考事件时
+ * @param f1Score                   F1 得分：当任一侧为空或没有匹配项时，结果为
+ *                                  {@code 0}；当两侧均为空时，结果为 {@code NaN}。
+ * @param matches                   按时间顺序排列的匹配对
+ * @param unmatchedPredictedIndexes 按升序排列的未匹配预测事件索引
+ * @param unmatchedReferenceIndexes 按升序排列的未匹配参考事件索引
+ * @param exactMatchCount           与 {@code offsetBars == 0} 匹配的条数
+ * @param meanSignedOffset          平均符号偏移量，{@code NaN} 表示无匹配项时的情况
+ * @param meanAbsoluteOffset        平均绝对偏移量，{@code NaN} 表示无匹配项时的值
+ * @param medianSignedOffset        中位符号偏移，{@code NaN}，当没有任何匹配项时
+ * @param minSignedOffset           最小有符号偏移量，当没有匹配项时，为 {@code NaN}
+ * @param maxSignedOffset           最大有符号偏移量，当没有匹配项时为 {@code NaN}
+ * @param windowAvailable           {@code true} 当有效范围非空且实际进行评估时
  */
 record EventSynchronizationResult(int requestedStartIndex, int requestedEndIndex, int effectiveStartIndex,
         int effectiveEndIndex, int predictedCount, int referenceCount, int matchedCount, int falsePositives,
@@ -83,7 +60,7 @@ record EventSynchronizationResult(int requestedStartIndex, int requestedEndIndex
         boolean windowAvailable) implements EventSynchronizationIndicator.Result {
 
     /**
-     * Validates the metric references and defensively copies the lists.
+     * 验证度量标准参考，并防御性地复制列表。
      */
     EventSynchronizationResult {
         Objects.requireNonNull(precision, "precision");
@@ -95,8 +72,7 @@ record EventSynchronizationResult(int requestedStartIndex, int requestedEndIndex
         Objects.requireNonNull(minSignedOffset, "minSignedOffset");
         Objects.requireNonNull(maxSignedOffset, "maxSignedOffset");
         matches = List.copyOf(matches);
-        // A primitive-backed unmatched view is already immutable; copying it
-        // would re-materialize up to the matcher capacity of boxed indexes.
+        // 基于原生的、无法匹配的视图已经是不可变的；复制它会导致数据重新固化，其程度取决于盒化索引的匹配能力。
         unmatchedPredictedIndexes = EventSynchronizationSupport.immutableUnmatched(unmatchedPredictedIndexes);
         unmatchedReferenceIndexes = EventSynchronizationSupport.immutableUnmatched(unmatchedReferenceIndexes);
     }

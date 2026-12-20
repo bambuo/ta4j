@@ -2,11 +2,10 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Keltner Channel indicators for volatility-adjusted trend envelopes.
+ * Keltner 通道指标用于调整波动率的趋势信封。
  *
  * <p>
- * Use this package for channel breakouts and pullback strategies that require
- * ATR-style adaptive band width.
+ * 使用此工具包进行需要 ATR 式自适应带宽的通道突破和回调策略。
  * </p>
  */
 package org.ta4j.core.indicators.keltner;

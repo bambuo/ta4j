@@ -24,20 +24,18 @@ import ta4jexamples.charting.workflow.ChartWorkflow;
 import ta4jexamples.datasources.BitStampCsvTradesFileBarSeriesDataSource;
 
 /**
- * Strategies which compares current price to global extrema over a week.
+ * 这些策略将当前价格与一周内的全球极值进行比较。
  */
 public class GlobalExtremaStrategy {
 
     private static final Logger LOG = LogManager.getLogger(GlobalExtremaStrategy.class);
 
-    // We assume that there were at least one position every 5 minutes during the
-    // whole
-    // week
+    // 我们假设在整个一周的时间里，每 5 分钟至少有一个持仓记录。
     private static final int NB_BARS_PER_WEEK = 12 * 24 * 7;
 
     /**
-     * @param series the bar series
-     * @return the global extrema strategy
+     * @param series K 线序列
+     * @return 全局极值策略
      */
     public static Strategy buildStrategy(final BarSeries series) {
         if (series == null) {
@@ -46,18 +44,18 @@ public class GlobalExtremaStrategy {
 
         final var closePrices = new ClosePriceIndicator(series);
 
-        // Getting the high price over the past week
+        // 过去一周的成交价格较高
         final var highPrices = new HighPriceIndicator(series);
         final var weekHighPrice = new HighestValueIndicator(highPrices, NB_BARS_PER_WEEK);
-        // Getting the low price over the past week
+        // 过去一周的最低价
         final var lowPrices = new LowPriceIndicator(series);
         final var weekLowPrice = new LowestValueIndicator(lowPrices, NB_BARS_PER_WEEK);
 
-        // Going long if the close price goes below the low price
+        // 如果收盘价低于低价格，则进行买入操作
         final var downWeek = BinaryOperationIndicator.product(weekLowPrice, 1.004);
         final var buyingRule = new UnderIndicatorRule(closePrices, downWeek);
 
-        // Going short if the close price goes above the high price
+        // 如果收盘价高于最高价，则进行空仓操作。
         final var upWeek = BinaryOperationIndicator.product(weekHighPrice, 0.996);
         final var sellingRule = new OverIndicatorRule(closePrices, upWeek);
 
@@ -67,19 +65,19 @@ public class GlobalExtremaStrategy {
 
     public static void main(final String[] args) {
 
-        // Getting the bar series
+        // 获取 K 线序列
         final var series = BitStampCsvTradesFileBarSeriesDataSource.loadBitstampSeries();
 
-        // Building the trading strategy
+        // 构建交易策略
         final var strategy = buildStrategy(series);
 
-        // Running the strategy
+        // 运行策略
         final var seriesManager = new BarSeriesManager(series);
         final var tradingRecord = seriesManager.run(strategy);
         LOG.debug(() -> strategy.toJson());
         LOG.debug("{}'s number of positions: {}", strategy.getName(), tradingRecord.getPositionCount());
 
-        // Analysis
+        // 分析
         final var grossReturn = new GrossReturnCriterion().calculate(series, tradingRecord);
         LOG.debug("{}'s gross return: {}", strategy.getName(), grossReturn);
 
@@ -90,7 +88,7 @@ public class GlobalExtremaStrategy {
         final var downWeek = BinaryOperationIndicator.product(weekLowPrice, 1.004);
         final var upWeek = BinaryOperationIndicator.product(weekHighPrice, 0.996);
 
-        // Charting
+        // 图表绘制
         ChartWorkflow chartWorkflow = new ChartWorkflow();
         JFreeChart chart = chartWorkflow.builder()
                 .withSeries(series)

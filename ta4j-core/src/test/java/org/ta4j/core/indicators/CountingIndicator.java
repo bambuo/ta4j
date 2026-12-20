@@ -11,7 +11,7 @@ import org.ta4j.core.indicators.helpers.ClosePriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Test indicator that counts read and calculation requests.
+ * 测试一个能够统计阅读量和计算请求数量的指标。
  *
  * @since 0.22.7
  */

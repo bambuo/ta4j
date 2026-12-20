@@ -10,45 +10,44 @@ import org.ta4j.core.indicators.helpers.CrossIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Satisfied when the value of the first {@link Indicator indicator} crosses-up
- * the value of the second one.
+ * 当第一个指标（{@link Indicator indicator}）的值上穿第二个指标值时，规则成立。
  */
 public class CrossedUpIndicatorRule extends AbstractRule {
 
-    /** The cross indicator */
+    /** 交叉指标 */
     private final CrossIndicator cross;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator
-     * @param threshold the threshold
+     * @param indicator 指标
+     * @param threshold 阈值
      */
     public CrossedUpIndicatorRule(Indicator<Num> indicator, Number threshold) {
         this(indicator, indicator.getBarSeries().numFactory().numOf(threshold));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator
-     * @param threshold the threshold
+     * @param indicator 指标
+     * @param threshold 阈值
      */
     public CrossedUpIndicatorRule(Indicator<Num> indicator, Num threshold) {
         this(indicator, new ConstantIndicator<>(indicator.getBarSeries(), threshold));
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param first  the first indicator
-     * @param second the second indicator
+     * @param first  第一个指标
+     * @param second 第二个指标
      */
     public CrossedUpIndicatorRule(Indicator<Num> first, Indicator<Num> second) {
         this.cross = new CrossIndicator(second, first);
     }
 
-    /** This rule does not use the {@code tradingRecord}. */
+    /** 此规则未使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(int index, TradingRecord tradingRecord) {
         final boolean satisfied = cross.getValue(index);
@@ -59,12 +58,12 @@ public class CrossedUpIndicatorRule extends AbstractRule {
         return satisfied;
     }
 
-    /** @return the initial lower indicator */
+    /** @return 初始下界指标 */
     public Indicator<Num> getLow() {
         return cross.getLow();
     }
 
-    /** @return the initial upper indicator */
+    /** @return 初始上界指标 */
     public Indicator<Num> getUp() {
         return cross.getUp();
     }

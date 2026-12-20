@@ -34,14 +34,14 @@ public class AnchoredVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<N
     private BarSeries series;
 
     /**
-     * Creates a new AnchoredVWAPIndicatorTest instance.
+     * 创建一个新的 AnchoredVWAPIndicatorTest 实例。
      */
     public AnchoredVWAPIndicatorTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -54,7 +54,7 @@ public class AnchoredVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Implements anchored from fixed index.
+     * 实现从固定索引开始的锚定功能。
      */
     @Test
     public void anchoredFromFixedIndex() {
@@ -66,7 +66,7 @@ public class AnchoredVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Implements anchor resets on signal.
+     * 在信号出现时执行锚定重置操作。
      */
     @Test
     public void anchorResetsOnSignal() {
@@ -84,7 +84,7 @@ public class AnchoredVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Implements clamps anchor before series start.
+     * 在序列开始之前实施固定价格锁定。
      */
     @Test
     public void clampsAnchorBeforeSeriesStart() {
@@ -95,7 +95,7 @@ public class AnchoredVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Implements rejects anchor signal from different series.
+     * 实现来自不同系列的拒绝信号。
      */
     @Test
     public void rejectsAnchorSignalFromDifferentSeries() {
@@ -109,7 +109,7 @@ public class AnchoredVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Verifies that round trip serialize and deserialize.
+     * 验证往返序列化与反序列化功能是否正常。
      */
     @Test
     public void shouldRoundTripSerializeAndDeserialize() {
@@ -129,7 +129,7 @@ public class AnchoredVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Verifies that unstable bars track input warmup.
+     * 验证不稳定的 K 线是否跟随输入的预热阶段。
      */
     @Test
     public void unstableBarsTrackInputWarmup() {
@@ -148,7 +148,7 @@ public class AnchoredVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<N
     }
 
     /**
-     * Verifies that unstable bars include anchor signal warmup.
+     * 验证不稳定的 K 线包含锚定信号预热期。
      */
     @Test
     public void unstableBarsIncludeAnchorSignalWarmup() {
@@ -173,7 +173,7 @@ public class AnchoredVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<N
         private final int unstableBars;
 
         /**
-         * Implements anchor signal.
+         * 实现了锚定信号。
          */
         private AnchorSignal(BarSeries series, int unstableBars, int... anchorIndexes) {
             this.series = series;
@@ -185,7 +185,7 @@ public class AnchoredVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<N
         }
 
         /**
-         * Returns the value at the requested index.
+         * 返回请求索引处的值。
          */
         @Override
         public Boolean getValue(int index) {
@@ -193,7 +193,7 @@ public class AnchoredVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<N
         }
 
         /**
-         * Returns the bar series bound to this indicator.
+         * 返回与这个指标绑定的 K 线序列
          */
         @Override
         public BarSeries getBarSeries() {
@@ -201,7 +201,7 @@ public class AnchoredVWAPIndicatorTest extends AbstractIndicatorTest<Indicator<N
         }
 
         /**
-         * Returns the number of unstable bars required before values become reliable.
+         * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
          */
         @Override
         public int getCountOfUnstableBars() {

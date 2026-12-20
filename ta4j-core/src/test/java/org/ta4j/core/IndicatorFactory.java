@@ -7,11 +7,11 @@ package org.ta4j.core;
 public interface IndicatorFactory<D, I> {
 
     /**
-     * Applies parameters and data to an IndicatorFactory and returns the Indicator.
+     * 将参数和数据应用于 IndicatorFactory，并返回指标结果。
      *
-     * @param data   source data for building the indicator
-     * @param params indicator parameters
-     * @return Indicator<I> with the indicator parameters applied
+     * @param data   构建指标所需的源数据。
+     * @param params 指标参数
+     * @return 应用了相关指标的<I>指标
      */
     Indicator<I> getIndicator(D data, Object... params);
 

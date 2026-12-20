@@ -33,7 +33,7 @@ public class TrendDecelerationIndicatorTest {
 
     @Test
     public void flatteningTrendsArePositiveAndSteepeningTrendsNegative() {
-        // The rolling OLS slope of a quadratic moves by 2 * quadratic per bar.
+        // 二次函数的滚动 OLS 斜率每栏变化 2 * 二次值。
         TrendDecelerationIndicator flatteningUptrend = deceleration(0.02, -0.0002);
         TrendDecelerationIndicator steepeningUptrend = deceleration(0.02, 0.0002);
         TrendDecelerationIndicator flatteningDowntrend = deceleration(-0.02, 0.0002);

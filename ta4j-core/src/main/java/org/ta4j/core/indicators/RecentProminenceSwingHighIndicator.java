@@ -10,24 +10,20 @@ import org.ta4j.core.indicators.helpers.HighPriceIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Reports the most recent confirmed swing high whose bounded topographic
- * prominence meets a configured threshold.
+ * 报告最近一次确认的波段高点，其具有明确边界的地形高度超过设定的阈值。
  *
  * <p>
- * This method is useful when a local maximum must also stand materially above
- * its surrounding baselines. Unlike ZigZag it does not require a full reversal
- * distance from the peak, and unlike a fractal it rejects locally dominant but
- * insignificant noise.
+ * 当局部峰值必须明显高于其周围基线时，这种方法非常有用。与 ZigZag
+ * 不同，它不需要从峰值到完全反转的距离，也与分形不同，它能排除局部占优但无足轻重的噪声。
  *
  * @since 0.23.1
  */
 public final class RecentProminenceSwingHighIndicator extends AbstractRecentProminenceSwingIndicator {
 
     /**
-     * Creates an OHLC-aware indicator with
-     * {@link ProminenceSwingConfig#defaults()}.
+     * 创建一个具有 OHLC 意识的指标，{@link ProminenceSwingConfig#defaults()} 为相关编号。
      *
-     * @param series source bar series
+     * @param series 源 K 线序列
      * @since 0.23.1
      */
     public RecentProminenceSwingHighIndicator(final BarSeries series) {
@@ -35,10 +31,10 @@ public final class RecentProminenceSwingHighIndicator extends AbstractRecentProm
     }
 
     /**
-     * Creates an OHLC-aware indicator with an ATR-scaled prominence threshold.
+     * 创建一个具有 OHLC 信息的指标，该指标具有以 ATR 为缩放单位的显著性阈值。
      *
-     * @param series source bar series
-     * @param config prominence configuration
+     * @param series 源 K 线序列
+     * @param config 突出度配置
      * @since 0.23.1
      */
     public RecentProminenceSwingHighIndicator(final BarSeries series, final ProminenceSwingConfig config) {
@@ -46,11 +42,11 @@ public final class RecentProminenceSwingHighIndicator extends AbstractRecentProm
     }
 
     /**
-     * Creates an indicator using custom price and minimum-prominence sources.
+     * 使用自定义的价格和最小显著性来源创建指标。
      *
-     * @param priceIndicator    candidate and baseline values
-     * @param minimumProminence minimum required prominence in price units
-     * @param config            prominence configuration
+     * @param priceIndicator    候选值和基准值
+     * @param minimumProminence 价格单位中所需的最低 prominence 值
+     * @param config            突出度配置
      * @since 0.23.1
      */
     public RecentProminenceSwingHighIndicator(final Indicator<Num> priceIndicator,
@@ -66,7 +62,7 @@ public final class RecentProminenceSwingHighIndicator extends AbstractRecentProm
     }
 
     /**
-     * @return prominence configuration
+     * @return 突出度配置
      * @since 0.23.1
      */
     public ProminenceSwingConfig getConfig() {

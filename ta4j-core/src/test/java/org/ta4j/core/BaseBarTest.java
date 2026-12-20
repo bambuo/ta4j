@@ -69,8 +69,7 @@ class BaseBarTest {
 
     @Test
     public void testSerializedBarViolatingOhlcInvariantIsRejected() throws Exception {
-        // Use a DoubleNum-backed bar so the serialized stream contains raw double
-        // fields that can be patched deterministically.
+        // 使用 DoubleNum 支持的 K 线，使序列化流包含可以确定性地修补的纯双字段。
         final DoubleNumFactory doubleFactory = DoubleNumFactory.getInstance();
         final BaseBar bar = new BaseBar(Duration.ofHours(1), beginTime, endTime, doubleFactory.numOf(10),
                 doubleFactory.numOf(987654.321d), doubleFactory.numOf(5), doubleFactory.numOf(15), doubleFactory.zero(),

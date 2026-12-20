@@ -74,9 +74,8 @@ public class BacktestExecutorTest {
 
     @BeforeEach
     public void suppressExpectedFailureLogs() {
-        // Failure-ledger tests intentionally throw during strategy execution;
-        // the executor records those failures at WARN with a stack trace. Keep
-        // that known noise off the console for this class.
+        // 在策略执行过程中，失败记录测试会故意引发错误；
+        // 执行器在 WARN 中记录这些故障，并附带堆栈跟踪信息。对于此类问题，请避免将那些已知的噪音信息显示在控制台上。
         backtestLogger = new TraceTestLogger();
         backtestLogger.open();
         backtestLogger.setLoggerLevel(BacktestExecutor.class, Level.OFF);
@@ -508,21 +507,20 @@ public class BacktestExecutorTest {
 
     @Test
     public void executeAndKeepTopKWithLowerIsBetterCriterion() {
-        // Create a series with enough bars for different holding periods
+        // 创建一个包含足够多根 K 线的数据序列，这些 K 线代表不同的持有期限
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10, 11, 12, 13, 14, 15, 16).build();
 
-        // Create strategies with different holding periods (number of bars)
-        // Strategy 1: Buy at 0, sell at 1 -> 2 bars
+        // 创建具有不同持有期（条形数量）的策略。策略 1：在 0 处买入，在 1 到 2 处卖出。
         Strategy strategy1 = new BaseStrategy(new FixedRule(0), new FixedRule(1));
-        // Strategy 2: Buy at 0, sell at 2 -> 3 bars
+        // 策略 2：以 0 价买入，以 2 到 3 个K 线周期的价格卖出
         Strategy strategy2 = new BaseStrategy(new FixedRule(0), new FixedRule(2));
-        // Strategy 3: Buy at 0, sell at 3 -> 4 bars
+        // 策略 3：以 0 买入，以 3 至 4 个K 线周期的价格卖出
         Strategy strategy3 = new BaseStrategy(new FixedRule(0), new FixedRule(3));
-        // Strategy 4: Buy at 0, sell at 4 -> 5 bars
+        // 策略 4：以 0 买入，以 4 至 5 个K 线周期的价格卖出
         Strategy strategy4 = new BaseStrategy(new FixedRule(0), new FixedRule(4));
-        // Strategy 5: Buy at 0, sell at 5 -> 6 bars
+        // 策略 5：以 0 买入，以 5 到 6 个K 线卖出
         Strategy strategy5 = new BaseStrategy(new FixedRule(0), new FixedRule(5));
-        // Strategy 6: Buy at 0, sell at 6 -> 7 bars (worst for NumberOfBarsCriterion)
+        // 策略 6：以 0 买入，以 6 至 7 根 K 线周期的价格卖出（对 NumberOfBarsCriterion 的影响最大）
         Strategy strategy6 = new BaseStrategy(new FixedRule(0), new FixedRule(6));
 
         List<Strategy> strategies = List.of(strategy1, strategy2, strategy3, strategy4, strategy5, strategy6);
@@ -534,45 +532,44 @@ public class BacktestExecutorTest {
         BacktestExecutionResult result = executor.executeAndKeepTopK(strategies, numOf(1), Trade.TradeType.BUY,
                 criterion, topK, null);
 
-        // Should return top 3 strategies
+        // 应返回排名前三的策略
         assertEquals(topK, result.tradingStatements().size());
 
-        // Verify ordering: best (lowest number of bars) should be first
+        // 验证排序：最佳（K 线数量最少）应排在最前面
         var statements = result.tradingStatements();
         Num bars1 = criterion.calculate(series, statements.get(0).getTradingRecord());
         Num bars2 = criterion.calculate(series, statements.get(1).getTradingRecord());
         Num bars3 = criterion.calculate(series, statements.get(2).getTradingRecord());
 
-        // Verify ascending order (best/lowest first) for lower-is-better criterion
+        // 验证升序排列（最好/最便宜优先）适用于“越低越好”的分析指标
         assertTrue(bars1.isLessThanOrEqual(bars2), "First strategy should have lowest number of bars");
         assertTrue(bars2.isLessThanOrEqual(bars3), "Second strategy should have fewer bars than third");
 
-        // Verify we got the actual top performers (lowest bars)
+        // 验证我们确实得到了最优秀的表现者（最低的 K 线值）
         assertTrue(bars1.isLessThanOrEqual(numOf(4)), "Top strategy should have <= 4 bars");
     }
 
     @Test
     public void executeAndKeepTopKWithCommissionsCriterion() {
-        // Create a series with enough bars for different numbers of trades
+        // 创建一个包含足够多根 K 线的序列，每根 K 线代表不同的交易数量。
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10, 11, 12, 13, 14, 15, 16).build();
 
-        // Create strategies with different numbers of trades (more trades = more
-        // commissions)
-        // Strategy 1: Single trade (buy at 0, sell at 6) -> 2 trades (entry + exit) =
-        // lowest commissions
+        // 制定具有不同交易数量的策略（交易数量越多=）
+        // 佣金)
+        // 策略 1：单笔交易（以 0 价买入，以 6 价卖出）-> 2 笔交易（开仓+平仓）=
+        // 最低的佣金
         Strategy strategy1 = new BaseStrategy(new FixedRule(0), new FixedRule(6));
-        // Strategy 2: Two trades (buy at 0, sell at 3, buy at 4, sell at 6) -> 4 trades
+        // 策略 2：两次交易（0 买入，3 卖出，4 买入，6 卖出）-> 4 次交易
         Strategy strategy2 = new BaseStrategy(new FixedRule(0, 4), new FixedRule(3, 6));
-        // Strategy 3: Three trades (buy at 0, sell at 2, buy at 3, sell at 4, buy at 5,
-        // sell at 6) -> 6 trades
+        // 策略 3：三笔交易（0 点买入，2 点卖出；3 点买入，4 点卖出；5 点买入，6 点卖出）-> 6 笔交易
         Strategy strategy3 = new BaseStrategy(new FixedRule(0, 3, 5), new FixedRule(2, 4, 6));
-        // Strategy 4: Four trades -> 8 trades = highest commissions
+        // 策略 4：4 笔交易 -> 8 笔交易 = 最高的佣金
         Strategy strategy4 = new BaseStrategy(new FixedRule(0, 2, 4, 5), new FixedRule(1, 3, 5, 6));
 
         List<Strategy> strategies = List.of(strategy1, strategy2, strategy3, strategy4);
 
-        // Use transaction costs so commissions are non-zero
-        double transactionFee = 0.01; // 1% fee
+        // 利用交易成本使佣金非零
+        double transactionFee = 0.01; // 1%的手续费
         BacktestExecutor executor = new BacktestExecutor(series, new LinearTransactionCostModel(transactionFee),
                 new ZeroCostModel(), new TradeOnNextOpenModel());
 
@@ -582,19 +579,18 @@ public class BacktestExecutorTest {
         BacktestExecutionResult result = executor.executeAndKeepTopK(strategies, numOf(100), Trade.TradeType.BUY,
                 criterion, topK, null);
 
-        // Should return top 2 strategies
+        // 应该返回排名前 2 的策略
         assertEquals(topK, result.tradingStatements().size());
 
-        // Verify ordering: best (lowest commissions) should be first
+        // 验证排序：最佳（佣金最低）应排在最前面
         var statements = result.tradingStatements();
         Num commissions1 = criterion.calculate(series, statements.get(0).getTradingRecord());
         Num commissions2 = criterion.calculate(series, statements.get(1).getTradingRecord());
 
-        // Verify ascending order (best/lowest first) for lower-is-better criterion
+        // 验证升序排列（最好/最便宜优先）适用于“越低越好”的分析指标
         assertTrue(commissions1.isLessThanOrEqual(commissions2), "First strategy should have lowest commissions");
 
-        // Verify we got the actual top performers (lowest commissions)
-        // Strategy 1 should have the lowest commissions (only 2 trades)
+        // 验证我们确实得到了表现最佳的参与者（佣金最低）。策略 1 应该采用最低佣金（仅进行 2 笔交易）。
         assertTrue(commissions1.isLessThanOrEqual(commissions2), "Top strategy should have lowest commissions");
     }
 
@@ -605,12 +601,10 @@ public class BacktestExecutorTest {
 
     @Test
     public void executeAndKeepTopKWithHigherIsBetterCriterion() {
-        // Create a series with increasing prices to generate different returns
+        // 创建一系列价格递增的行情，以产生不同的收益率
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10, 11, 12, 13, 14).build();
 
-        // Create strategies using the same pattern as
-        // executeWithRuntimeReportCollectsMetrics
-        // which we know produces trades
+        // 使用与 executeWithRuntimeReportCollectsMetrics 相同的模式来创建策略，我们知道这种模式能够产生有效的交易结果。
         Strategy strategy1 = new BaseStrategy(new FixedRule(0, 2), new FixedRule(1, 3));
         Strategy strategy2 = new BaseStrategy(new FixedRule(1, 3), new FixedRule(2, 4));
         Strategy strategy3 = new BaseStrategy(new FixedRule(0, 4), new FixedRule(1, 2));
@@ -620,7 +614,7 @@ public class BacktestExecutorTest {
         BacktestExecutor executor = new BacktestExecutor(series);
         GrossReturnCriterion criterion = new GrossReturnCriterion();
 
-        // First, execute all strategies to get their returns
+        // 首先，执行所有策略以获得其收益率。
         BacktestExecutionResult fullResult = executor.executeWithRuntimeReport(strategies, numOf(1),
                 Trade.TradeType.BUY, null);
         List<Num> allReturns = new ArrayList<>();
@@ -631,27 +625,25 @@ public class BacktestExecutorTest {
             }
         }
 
-        // Skip test if no strategies produced trades
+        // 如果没有策略能够产生交易，则跳过测试。
         if (allReturns.isEmpty()) {
             return;
         }
 
-        // Now test executeAndKeepTopK
+        // 现在测试 executeAndKeepTopK
         int topK = Math.min(2, allReturns.size());
         BacktestExecutionResult result = executor.executeAndKeepTopK(strategies, numOf(1), Trade.TradeType.BUY,
                 criterion, topK, null);
 
-        // Should return top K strategies
+        // 应返回排名前K 的策略
         assertEquals(topK, result.tradingStatements().size());
 
-        // Verify ordering: best (highest return) should be first
+        // 验证排序顺序：最佳结果（最高收益率）应排在最前面
         var statements = result.tradingStatements();
         Num return1 = criterion.calculate(series, statements.get(0).getTradingRecord());
         Num return2 = criterion.calculate(series, statements.get(1).getTradingRecord());
 
-        // Verify descending order (best first) - this is the key test for the fix
-        // This verifies that criterion.betterThan() is used correctly for
-        // higher-is-better criteria
+        // 验证降序排列（先排最好的）——这是修复问题的关键测试。该测试用于验证 criterion.betterThan()是否正确地用于“更高优先”的分析指标。
         assertFalse(return1.isNaN(), "First strategy should have executed trades");
         if (topK > 1) {
             assertFalse(return2.isNaN(), "Second strategy should have executed trades");
@@ -672,12 +664,12 @@ public class BacktestExecutorTest {
 
         BacktestExecutor executor = new BacktestExecutor(series);
         GrossReturnCriterion criterion = new GrossReturnCriterion();
-        int topK = 10; // More than number of strategies
+        int topK = 10; // 策略数量超过预期
 
         BacktestExecutionResult result = executor.executeAndKeepTopK(strategies, numOf(1), Trade.TradeType.BUY,
                 criterion, topK, null);
 
-        // Should return all strategies (min of topK and strategy count)
+        // 应返回所有策略（topK 的最小值和策略数量）
         assertEquals(strategies.size(), result.tradingStatements().size());
     }
 
@@ -727,9 +719,9 @@ public class BacktestExecutorTest {
         BacktestExecutionResult result = executor.executeAndKeepTopK(strategies, numOf(1), Trade.TradeType.BUY,
                 new NumberOfBarsCriterion(), 3, null);
 
-        // Healthy strategies are ranked and returned; the throwing one is skipped
+        // 将健康的策略进行排序并返回；跳过那些不合适的策略
         assertEquals(3, result.tradingStatements().size());
-        // NumberOfBarsCriterion: the lower the criterion value, the better
+        // NumberOfBarsCriterion：指标值越低越好
         assertSame(oneTrade, result.tradingStatements().get(0).getStrategy());
         assertSame(twoTrades, result.tradingStatements().get(1).getStrategy());
         assertSame(threeTrades, result.tradingStatements().get(2).getStrategy());
@@ -754,8 +746,7 @@ public class BacktestExecutorTest {
 
         BacktestRuntimeReport report = result.runtimeReport();
         assertEquals(1, report.strategyCount());
-        // The failing duration must not pollute the aggregated statistics: with
-        // one successful strategy, min and max coincide.
+        // 失败持续时间不得污染聚合统计数据：采用一种成功的策略时，最小值和最大值会重合。
         assertEquals(report.minStrategyRuntime(), report.maxStrategyRuntime());
         assertEquals(1, result.strategyFailures().size());
     }
@@ -772,9 +763,9 @@ public class BacktestExecutorTest {
                 Trade.TradeType.BUY, new ThrowingOnEmptyRecordCriterion(), 2, null);
 
         BacktestRuntimeReport report = result.runtimeReport();
-        // The criterion threw after the no-trade strategy's statement was
-        // generated; its duration must not enter the aggregated statistics:
-        // with one successful strategy, min and max coincide.
+        // 在“不交易策略”声明之后出现的分析指标
+        // 生成的；其持续时间不得进入汇总统计。
+        // 采用一种成功的策略，最小值和最大值会重合。
         assertEquals(1, report.strategyCount());
         assertEquals(report.minStrategyRuntime(), report.maxStrategyRuntime());
         assertEquals(1, result.strategyFailures().size());
@@ -853,9 +844,7 @@ public class BacktestExecutorTest {
         }
         strategies.add(healthy);
 
-        // Block the first execution between publishing its failure ledger and
-        // assembling its result, so the clearing execution deterministically
-        // overlaps that window instead of racing it.
+        // 阻止在发布失败账本和组装结果之间的第一次执行，这样清算执行就会确定地与该窗口重叠，而不是与之竞争。
         CountDownLatch ledgerPublished = new CountDownLatch(1);
         CountDownLatch ledgerCleared = new CountDownLatch(1);
         BacktestExecutor executor = new BacktestExecutor(series) {
@@ -881,8 +870,7 @@ public class BacktestExecutorTest {
             assertTrue(ledgerPublished.await(10, TimeUnit.SECONDS),
                     "first execution did not publish its failure ledger");
 
-            // The first execution is now blocked after publishing: clearing the
-            // shared ledger overlaps its result assembly by construction.
+            // 首次执行在发布后已被阻止：根据构造规则，清除共享账本会干扰其结果组装过程。
             executor.executeWithRuntimeReport(List.of(), numOf(1));
             assertTrue(executor.getStrategyFailures().isEmpty(), "clearing execution did not clear the shared ledger");
             ledgerCleared.countDown();
@@ -912,9 +900,7 @@ public class BacktestExecutorTest {
 
         assertTrue(exception.getMessage().contains("All 2 strategies failed"));
         assertEquals(2, executor.getStrategyFailures().size());
-        // The aggregate must retain the original failures: the first recorded
-        // failure is attached as the cause and the rest are suppressed, so
-        // callers keep the original stack traces.
+        // 聚合结果必须保留原始的失败记录：第一个记录的失败情况会被作为原因附加，其余的失败记录则会被忽略，因此调用者可以保留原始的堆栈跟踪信息。
         assertNotNull(exception.getCause());
         assertEquals(1, exception.getSuppressed().length);
         Set<String> retainedMessages = Set.of(exception.getCause().getMessage(),
@@ -1042,8 +1028,7 @@ public class BacktestExecutorTest {
     }
 
     /**
-     * Strategy whose first evaluation appends a bar from a separate feed thread and
-     * requires that write to complete while the strategy is still running.
+     * 该策略在首次评估时，会从一个独立的消息线程中添加一根 K 线，并且要求在该策略仍在运行期间，该写入操作必须完成。
      */
     private Strategy strategyAppendingFromFeedThread(ConcurrentBarSeries series, Bar appendedBar) {
         AtomicBoolean appended = new AtomicBoolean();
@@ -1062,14 +1047,12 @@ public class BacktestExecutorTest {
             }
             return index == 0;
         };
-        // Exits on the window's last bar, after the append completed: a next-open
-        // fill there must not use the appended bar.
+        // 在窗口的最后一根 K 线上方出局，在追加完成后：下一个开盘成交不应使用已追加的 K 线。
         return new BaseStrategy(appendOnce, new FixedRule(2));
     }
 
     /**
-     * Strategy that pauses before throwing, allowing deterministic overlap of two
-     * executor calls.
+     * 在抛出之前进行暂停，以允许两个执行器的调用具有确定的重叠时间。
      */
     private static final class BlockingThrowingStrategy extends BaseStrategy {
 
@@ -1247,8 +1230,7 @@ public class BacktestExecutorTest {
     }
 
     /**
-     * Strategy whose execution fails on the first bar, used to verify that a
-     * throwing strategy is isolated from healthy strategies.
+     * 一种在第一根 K 线中执行失败的策略，用于验证一种“投掷策略”是否与其他正常策略相分离。
      */
     private static final class ThrowingStrategy extends BaseStrategy {
 
@@ -1266,9 +1248,7 @@ public class BacktestExecutorTest {
     }
 
     /**
-     * Criterion that throws for empty trading records, used to verify that
-     * criterion failures after statement generation are excluded from runtime
-     * report aggregation.
+     * 用于排除在运行时报告汇总中出现的、因交易记录为空而触发失败的规范。
      */
     private static final class ThrowingOnEmptyRecordCriterion implements AnalysisCriterion {
 

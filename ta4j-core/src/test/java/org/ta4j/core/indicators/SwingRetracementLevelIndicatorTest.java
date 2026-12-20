@@ -23,8 +23,7 @@ import org.ta4j.core.num.NumFactory;
 
 public class SwingRetracementLevelIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
-    // Swing highs at 1 (13) and 5 (15) confirm at 2 and 6; swing lows at 3 (8) and
-    // 7 (10) confirm at 4 and 8.
+    // 1（13）和 5（15）的波段高点与 2 和 6 相吻合；3（8）和 7（10）的波段低点则与 4 和 8 相吻合。
     private static final double[] HIGHS = { 11, 13, 12, 11, 12, 15, 14, 13, 14 };
     private static final double[] LOWS = { 9, 11, 10, 8, 9, 12, 11, 10, 11 };
 
@@ -42,7 +41,7 @@ public class SwingRetracementLevelIndicatorTest extends AbstractIndicatorTest<In
         SwingRetracementLevelIndicator swingLow = new SwingRetracementLevelIndicator(highs, lows, 0);
         SwingRetracementLevelIndicator swingHigh = new SwingRetracementLevelIndicator(highs, lows, 1);
 
-        // Only the swing high is confirmed at 2 and 3.
+        // 仅在 2 和 3 处确认了最高价和最低价。
         for (int i = 0; i <= 3; i++) {
             assertThat(midpoint.getValue(i).isNaN()).as("index %s", i).isTrue();
         }
@@ -62,8 +61,7 @@ public class SwingRetracementLevelIndicatorTest extends AbstractIndicatorTest<In
 
     @Test
     public void inheritsUnstableBarsAndStaysNaNUntilBothSwingsExist() {
-        // The swing low at 2 needs two following bars and confirms at 4; the swing
-        // high at 1 confirms at 2.
+        // 2 点的低点需要两个后续 K 线才能确认，而 4 点的低点则得到确认；1 点的高点在 2 点得到确认。
         BarSeries series = series(new double[] { 10, 12, 9, 8, 9, 10 }, new double[] { 8, 9, 5, 6, 7, 8 });
         RecentSwingIndicator highs = new RecentFractalSwingHighIndicator(new HighPriceIndicator(series), 1, 1, 0);
         RecentSwingIndicator lows = new RecentFractalSwingLowIndicator(new LowPriceIndicator(series), 2, 2, 0);
@@ -76,7 +74,7 @@ public class SwingRetracementLevelIndicatorTest extends AbstractIndicatorTest<In
         assertThat(level.getValue(3).isNaN()).isTrue();
         assertThat(level.getValue(4)).isEqualByComparingTo(numOf(6.75));
 
-        // Only a swing low exists: the high side is still missing.
+        // 只有一次低点：高点仍然没有出现。
         BarSeries rising = series(new double[] { 10, 9, 10, 11, 12 }, new double[] { 8, 7, 8, 9, 10 });
         SwingRetracementLevelIndicator noHigh = new SwingRetracementLevelIndicator(
                 new RecentFractalSwingHighIndicator(new HighPriceIndicator(rising), 1, 1, 0),
@@ -116,14 +114,12 @@ public class SwingRetracementLevelIndicatorTest extends AbstractIndicatorTest<In
         SwingRetracementLevelIndicator cached = new SwingRetracementLevelIndicator(
                 new RecentFractalSwingHighIndicator(new HighPriceIndicator(series), 1, 1, 0),
                 new RecentFractalSwingLowIndicator(new LowPriceIndicator(series), 1, 1, 0), 0.5);
-        // Index 0 confirms the swing high at 1, so with the swing low at 3
-        // the level at 8 is (13 + 8) / 2.
+        // 索引 0 确认了在索引 1 处的波段高点，因此，在索引 3 处的波段低点，索引 8 处的水平是（13 + 8）/ 2。
         assertThat(cached.getValue(8)).isEqualByComparingTo(numOf(10.5));
 
         addBar(series, 11, 9);
 
-        // Without index 0 no swing high is confirmed. Every retained value must
-        // equal a fresh indicator's, whether or not it was read before.
+        // 如果没有索引 0，就无法确认波段高点。每个保留的值必须等于新的指标值，无论该值之前是否被读取过。
         assertThat(series.getBeginIndex()).isEqualTo(1);
         SwingRetracementLevelIndicator fresh = new SwingRetracementLevelIndicator(
                 new RecentFractalSwingHighIndicator(new HighPriceIndicator(series), 1, 1, 0),
@@ -153,8 +149,7 @@ public class SwingRetracementLevelIndicatorTest extends AbstractIndicatorTest<In
 
     @Test
     public void nonFiniteSwingPricesGiveNaN() {
-        // ta4j's swing sources reject non-finite prices, but a custom swing source on a
-        // primitive-backed factory can report one: the level must be NaN, not infinite.
+        // ta4j 的 swing 源拒绝非有限的价格，但一个基于原语支持的工厂的自定义 swing 源可以报告一个有限的价格：该水平必须是 NaN，而不是无限。
         NumFactory doubles = DoubleNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(doubles).build();
         for (int i = 0; i < HIGHS.length; i++) {
@@ -178,7 +173,7 @@ public class SwingRetracementLevelIndicatorTest extends AbstractIndicatorTest<In
             }
         };
 
-        // Both swings are confirmed at 4: the finite pair gives (13 + 8) / 2.
+        // 两种趋势在 4 点被确认：有限区间的计算公式为(13 + 8) / 2。
         assertThat(new SwingRetracementLevelIndicator(highs, lows, 0.5).getValue(4).doubleValue()).isEqualTo(10.5d);
         assertThat(Double.isInfinite(infiniteHighs.getValue(4).doubleValue())).isTrue();
         assertThat(new SwingRetracementLevelIndicator(infiniteHighs, lows, 0.5).getValue(4).isNaN()).isTrue();
@@ -210,8 +205,7 @@ public class SwingRetracementLevelIndicatorTest extends AbstractIndicatorTest<In
     }
 
     /**
-     * @return highs and lows of a wave with a faster ripple, so both fractal and
-     *         ZigZag swings appear within a few bars
+     * @return 以更快的波动来描绘波浪的起伏，因此分形和 ZigZag 的波动都出现在几根 K 线之内。
      */
     private static double[][] oscillation(int barCount) {
         double[] highs = new double[barCount];

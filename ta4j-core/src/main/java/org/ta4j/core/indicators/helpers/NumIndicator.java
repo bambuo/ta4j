@@ -11,29 +11,26 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Num indicator.
+ * 数字指标。
  *
  * <p>
- * Returns a {@link Num} of (or for) a bar.
+ * 返回一根 K 线的 {@link Num}。
  *
  * <p>
- * <b>Hint:</b> It is recommended to use the {@code NumIndicator} with its
- * {@link #action} mainly for complex functions and not for simple get
- * functions. For simple get functions it might be better to use the
- * corresponding indicator due to better readability and complexity (e.g. to get
- * the close price just use the {@code ClosePriceIndicator} instead of the
- * {@code NumIndicator}).
+ * <b>提示：建议使用</b>，而使用 {@code NumIndicator} 和 {@link #action}
+ * 则主要用于复杂函数，不适用于简单的获取函数。对于简单的获取函数，使用相应的指标可能更为合适，因为这样更易于阅读且能更好地处理复杂性（例如，要获取收盘价，直接使用
+ * {@code ClosePriceIndicator} 而不是 {@code NumIndicator}）。
  */
 public class NumIndicator extends CachedIndicator<Num> {
 
-    /** The action to calculate or determine a num on the bar. */
+    /** 在 K 线上计算或确定数值的操作。 */
     private final Function<Bar, Num> action;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param barSeries the bar series
-     * @param action    the action to calculate or determine a num on the bar
+     * @param barSeries K 线序列
+     * @param action    计算或确定 K 线上的数值的操作
      */
     public NumIndicator(BarSeries barSeries, Function<Bar, Num> action) {
         super(barSeries);

@@ -93,12 +93,12 @@ public class BarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         emptySeries = new BaseBarSeriesBuilder().withNumFactory(numFactory).build();
 
         Strategy strategy = new BaseStrategy(new FixedRule(0, 2, 3, 6), new FixedRule(1, 4, 7, 8));
-        strategy.setUnstableBars(2); // Strategy would need a real test class
+        strategy.setUnstableBars(2); // 策略需要有一个真实的测试类别
 
     }
 
     /**
-     * Tests if the addBar(bar, boolean) function works correct.
+     * 测试 addBar（bar，布尔值）函数是否正常工作。
      */
     @Test
     public void replaceBarTest() {
@@ -125,17 +125,17 @@ public class BarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
     @Test
     public void getEndGetBeginGetBarCountIsEmptyTest() {
 
-        // Default series
+        // 默认系列
         assertEquals(0, defaultSeries.getBeginIndex());
         assertEquals(defaultSeries.getBarData().size() - 1, defaultSeries.getEndIndex());
         assertEquals(defaultSeries.getBarData().size(), defaultSeries.getBarCount());
         assertFalse(defaultSeries.isEmpty());
-        // Constrained series
+        // 受限序列
         assertEquals(0, subSeries.getBeginIndex());
         assertEquals(2, subSeries.getEndIndex());
         assertEquals(3, subSeries.getBarCount());
         assertFalse(subSeries.isEmpty());
-        // Empty series
+        // 空序列
         assertEquals(-1, emptySeries.getBeginIndex());
         assertEquals(-1, emptySeries.getEndIndex());
         assertEquals(0, emptySeries.getBarCount());
@@ -144,9 +144,9 @@ public class BarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
 
     @Test
     public void getBarDataTest() {
-        // Constrained series
+        // 受限序列
         assertNotEquals(defaultSeries.getBarData(), subSeries.getBarData());
-        // Empty series
+        // 空序列
         assertEquals(0, emptySeries.getBarData().size());
     }
 
@@ -154,7 +154,7 @@ public class BarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
     public void getSeriesPeriodDescriptionTest() {
         var formatter = DateTimeFormatter.ISO_INSTANT;
 
-        // Default series
+        // 默认系列
         var barData = defaultSeries.getBarData();
         var defaultDescription = defaultSeries.getSeriesPeriodDescription();
         var lastEndTimeDefault = barData.get(defaultSeries.getEndIndex()).getEndTime();
@@ -162,7 +162,7 @@ public class BarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertTrue(defaultDescription.endsWith(formatter.format(lastEndTimeDefault)));
         assertTrue(defaultDescription.startsWith(formatter.format(firstEndTimeDefault)));
 
-        // Constrained series
+        // 受限序列
         var subSeries = defaultSeries.getSubSeries(2, 4);
         var subDescription = subSeries.getSeriesPeriodDescription();
         var lastEndTimeConstrained = subSeries.getLastBar().getEndTime();
@@ -170,7 +170,7 @@ public class BarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertTrue(subDescription.endsWith(formatter.format(lastEndTimeConstrained)));
         assertTrue(subDescription.startsWith(formatter.format(firstEndTimeConstrained)));
 
-        // Empty series
+        // 空序列
         assertEquals("", emptySeries.getSeriesPeriodDescription());
     }
 
@@ -178,7 +178,7 @@ public class BarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
     public void getSeriesPeriodDescriptionTestInSystemTimeZone() {
         var formatter = DateTimeFormatter.ISO_DATE_TIME;
 
-        // Default series
+        // 默认系列
         var barData = defaultSeries.getBarData();
         var defaultDescription = defaultSeries.getSeriesPeriodDescriptionInSystemTimeZone();
         var lastEndTimeDefault = barData.get(defaultSeries.getEndIndex()).getSystemZonedEndTime();
@@ -186,7 +186,7 @@ public class BarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertTrue(defaultDescription.endsWith(formatter.format(lastEndTimeDefault)));
         assertTrue(defaultDescription.startsWith(formatter.format(firstEndTimeDefault)));
 
-        // Constrained series
+        // 受限序列
         var subSeries = defaultSeries.getSubSeries(2, 4);
         var subDescription = subSeries.getSeriesPeriodDescriptionInSystemTimeZone();
         var lastEndTimeConstrained = subSeries.getLastBar().getSystemZonedEndTime();
@@ -194,7 +194,7 @@ public class BarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
         assertTrue(subDescription.endsWith(formatter.format(lastEndTimeConstrained)));
         assertTrue(subDescription.startsWith(formatter.format(firstEndTimeConstrained)));
 
-        // Empty series
+        // 空序列
         assertEquals("", emptySeries.getSeriesPeriodDescription());
     }
 
@@ -294,14 +294,14 @@ public class BarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
 
     @Test
     public void setMaximumBarCountTest() {
-        // Before
+        // 之前
         assertEquals(0, defaultSeries.getBeginIndex());
         assertEquals(defaultSeries.getBarData().size() - 1, defaultSeries.getEndIndex());
         assertEquals(defaultSeries.getBarData().size(), defaultSeries.getBarCount());
 
         defaultSeries.setMaximumBarCount(3);
 
-        // After
+        // 之后
         assertEquals(3, defaultSeries.getBeginIndex());
         assertEquals(5, defaultSeries.getEndIndex());
         assertEquals(3, defaultSeries.getBarCount());
@@ -362,24 +362,23 @@ public class BarSeriesTest extends AbstractIndicatorTest<BarSeries, Num> {
 
         assertNumEquals(currentClose, defaultSeries.getLastBar().getClosePrice());
         defaultSeries.addPrice(adding1);
-        assertNumEquals(adding1, cp.getValue(defaultSeries.getEndIndex())); // adding1 is new close
+        assertNumEquals(adding1, cp.getValue(defaultSeries.getEndIndex())); // 增加 1 为新的收盘价
         assertNull(currentMax);
-        assertNumEquals(adding1, mxPrice.getValue(defaultSeries.getEndIndex())); // adding1 also new max
+        assertNumEquals(adding1, mxPrice.getValue(defaultSeries.getEndIndex())); // 增加 1 也为新的最高价
         assertNull(currentMin);
-        assertNumEquals(currentClose, mnPrice.getValue(defaultSeries.getEndIndex())); // prior close folds into new min
-        assertNumEquals(prevClose, prevValue.getValue(defaultSeries.getEndIndex())); // previous close stays
+        assertNumEquals(currentClose, mnPrice.getValue(defaultSeries.getEndIndex())); // 先前的关闭值并入新的最小值
+        assertNumEquals(prevClose, prevValue.getValue(defaultSeries.getEndIndex())); // 之前的收盘价保留
 
         Num adding2 = numOf(0);
         defaultSeries.addPrice(adding2);
-        assertNumEquals(adding2, cp.getValue(defaultSeries.getEndIndex())); // adding2 is new close
-        assertNumEquals(adding1, mxPrice.getValue(defaultSeries.getEndIndex())); // max stays 100
-        assertNumEquals(adding2, mnPrice.getValue(defaultSeries.getEndIndex())); // min is new adding2
-        assertNumEquals(prevClose, prevValue.getValue(defaultSeries.getEndIndex())); // previous close stays
+        assertNumEquals(adding2, cp.getValue(defaultSeries.getEndIndex())); // 增加 2 为新的收盘价
+        assertNumEquals(adding1, mxPrice.getValue(defaultSeries.getEndIndex())); // 最大持仓量保持为 100
+        assertNumEquals(adding2, mnPrice.getValue(defaultSeries.getEndIndex())); // 最小值是新的添加 2
+        assertNumEquals(prevClose, prevValue.getValue(defaultSeries.getEndIndex())); // 之前的收盘价保留
     }
 
     /**
-     * Tests if the {@link BaseBarSeries#addTrade(Number, Number)} method works
-     * correct.
+     * 测试 {@link BaseBarSeries#addTrade(Number, Number)} 方法是否正常工作。
      */
     @Test
     public void addTradeTest() {

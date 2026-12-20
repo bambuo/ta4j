@@ -9,7 +9,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Summary statistics options and helpers.
+ * 摘要统计选项和辅助工具。
  *
  * @since 0.22.2
  */
@@ -17,11 +17,11 @@ public enum Statistics {
     MEDIAN, P95, P99, MEAN, MIN, MAX;
 
     /**
-     * Calculates a summary statistic for the provided values.
+     * 计算所提供的数值的汇总统计指标
      *
-     * @param numFactory num factory for zero and conversions
-     * @param values     values to summarize
-     * @return summary statistic result
+     * @param numFactory 零的转换和换算的工厂
+     * @param values     需要总结的数据
+     * @return 总结统计结果
      *
      * @since 0.22.2
      */

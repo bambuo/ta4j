@@ -213,7 +213,7 @@ public class WMAIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num>
 
     @Test
     public void wmaUsingBarCount9UsingClosePrice() {
-        // Example from
+        // 示例来源
         // http://traders.com/Documentation/FEEDbk_docs/2010/12/TradingIndexesWithHullMA.xls
         var data = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(84.53, 87.39, 84.55, 82.83, 82.58, 83.74, 83.33, 84.57, 86.98, 87.10, 83.11, 83.60, 83.66,

@@ -16,18 +16,16 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.num.Num;
 
 /**
- * Result of running Elliott Wave analysis across one or more degrees.
+ * 通过对一个或多个级别进行艾略特波浪分析后得出的结果。
  *
  * <p>
- * Produced by {@link ElliottWaveAnalysisRunner}. The result contains one
- * {@link ElliottAnalysisResult} per analyzed degree, plus a re-ranked view of
- * the base-degree scenarios after cross-degree validation.
+ * 由 {@link ElliottWaveAnalysisRunner} 生成。结果中每个分析等级包含一个
+ * {@link ElliottAnalysisResult}，此外还提供了经过交叉等级验证后的基础等级情景的重新排序视图。
  *
- * @param baseDegree          base degree that drives scenario ranking
- * @param analyses            per-degree analysis snapshots (includes base)
- * @param rankedBaseScenarios base-degree scenarios ranked by composite score
- * @param notes               human-readable notes (insufficient history,
- *                            skipped degrees, etc.)
+ * @param baseDegree          驱动场景排名的基础程度
+ * @param analyses            按等级进行的分析快照（包括基础数据）。
+ * @param rankedBaseScenarios 按综合得分排序的基度情景
+ * @param notes               易于理解的描述（历史数据不足、跳过的等级等）
  * @since 0.22.4
  */
 public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAnalysis> analyses,
@@ -41,8 +39,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * @return the recommended base-degree scenario assessment (highest composite
-     *         score), if present
+     * @return 如果存在，则推荐的基础度等级情景评估（最高综合得分）
      * @since 0.22.4
      */
     public Optional<BaseScenarioAssessment> recommendedScenario() {
@@ -50,8 +47,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * @return the recommended base-degree scenario (highest composite score), if
-     *         present
+     * @return 推荐的基准等级情景（最高综合得分），如果存在
      * @since 0.22.4
      */
     public Optional<ElliottScenario> recommendedBaseScenario() {
@@ -59,10 +55,10 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Returns the analysis snapshot for a given degree.
+     * 返回给定程度的分析快照
      *
-     * @param degree degree to look up
-     * @return matching analysis snapshot
+     * @param degree 需要查询的等级
+     * @return 匹配分析快照
      * @since 0.22.4
      */
     public Optional<DegreeAnalysis> analysisFor(final ElliottDegree degree) {
@@ -76,19 +72,15 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Returns the base scenarios re-ranked for how closely they span a target
-     * anchor window.
+     * 返回基础场景的重新排序，以显示它们与目标锚定窗口的关联程度。
      *
      * <p>
-     * This is useful for research and reporting flows that need the best scenario
-     * for a known start/end segment rather than the globally best scenario for the
-     * full analyzed prefix. Scenarios that start near {@code startIndex} and
-     * terminate near {@code endIndex} are preferred ahead of broader ranking ties.
+     * 这对于需要针对已知的开端/终点段的最佳情景进行研究和报告流程非常有用，而不是针对整个分析前缀的全球最佳情景。那些在 {@code startIndex}
+     * 附近开始并在 {@code endIndex} 附近结束的情景，在更广泛的排名中更受青睐。
      *
-     * @param startIndex expected scenario start pivot index
-     * @param endIndex   expected scenario terminal pivot index
-     * @return immutable base-scenario view sorted by anchor-span fit first and
-     *         composite score second
+     * @param startIndex 预期场景的起始枢轴指数
+     * @param endIndex   预期情景终端枢轴点索引
+     * @return 不可变的基础场景视图，按锚点跨度优先排序，其次为综合得分
      * @since 0.22.4
      */
     public List<BaseScenarioAssessment> rankedBaseScenariosForSpan(final int startIndex, final int endIndex) {
@@ -112,28 +104,20 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Returns the base scenarios re-ranked for a target anchor window and scenario
-     * template.
+     * 返回针对目标锚窗和场景模板重新排序的基础场景。
      *
      * <p>
-     * This is the span-aware selection entry point for research flows that need a
-     * specific kind of count, such as a bullish five-wave impulse or a bearish
-     * corrective {@code A-B-C}, attached to a known anchor span. The returned list
-     * is filtered to scenarios that match the requested template, then sorted by
-     * anchor fit before composite score.
+     * 这是针对需要特定类型计数的研究流程的跨度感知选择入口点，例如看涨的五波上涨或看跌的修正
+     * {@code A-B-C}，与已知的锚点跨度相关联。返回列表经过筛选，只保留与请求模板匹配的情景，然后根据锚点匹配程度进行排序，最后再计算综合评分。
      *
-     * @param startIndex         expected scenario start pivot index
-     * @param endIndex           expected scenario terminal pivot index
-     * @param scenarioType       required scenario family, or {@code null} to keep
-     *                           any family that matches the remaining template
-     * @param terminalPhase      required terminal phase
-     * @param waveCount          required wave count
-     * @param bullishDirection   required direction; {@code null} skips direction
-     *                           filtering
-     * @param maxAnchorDriftBars soft anchor tolerance used during ranking; smaller
-     *                           values penalize drift more aggressively
-     * @return immutable filtered base-scenario view sorted by anchor-conditioned
-     *         template fit first and composite score second
+     * @param startIndex         预期场景的起始枢轴指数
+     * @param endIndex           预期情景终端枢轴点索引
+     * @param scenarioType       所需的场景族，或者 {@code null} 以保留与剩余模板匹配的任何场景族
+     * @param terminalPhase      所需的终端阶段
+     * @param waveCount          所需的波形数量
+     * @param bullishDirection   所需的方向；{@code null} 跳过方向过滤
+     * @param maxAnchorDriftBars 在排名过程中使用的软锚点容忍度；较小的数值会更严格地惩罚偏差。
+     * @return 不可变过滤基础场景视图，按锚点条件模板适配程度排序，其次按综合得分排序
      * @since 0.22.4
      */
     public List<BaseScenarioAssessment> rankedBaseScenariosForSpan(final int startIndex, final int endIndex,
@@ -169,18 +153,16 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Returns the highest-ranked base scenario for a target span and scenario
-     * template, if present.
+     * 返回目标持续时间和场景模板的最高排名基础场景，如果存在的话。
      *
-     * @param startIndex         expected scenario start pivot index
-     * @param endIndex           expected scenario terminal pivot index
-     * @param scenarioType       required scenario family
-     * @param terminalPhase      required terminal phase
-     * @param waveCount          required wave count
-     * @param bullishDirection   required direction; {@code null} skips direction
-     *                           filtering
-     * @param maxAnchorDriftBars soft anchor tolerance used during ranking
-     * @return top matching scenario assessment, if any
+     * @param startIndex         预期场景的起始枢轴指数
+     * @param endIndex           预期情景终端枢轴点索引
+     * @param scenarioType       所需的场景族
+     * @param terminalPhase      所需的终端阶段
+     * @param waveCount          所需的波形数量
+     * @param bullishDirection   所需的方向；{@code null} 跳过方向过滤
+     * @param maxAnchorDriftBars 在排名过程中使用的软锚点容忍度。
+     * @return 如果有的话，选择最匹配的场景评估。
      * @since 0.22.4
      */
     public Optional<BaseScenarioAssessment> recommendedBaseScenarioForSpan(final int startIndex, final int endIndex,
@@ -191,30 +173,25 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Returns the base scenarios re-ranked for a target anchor window using the
-     * supplied series to validate pivot dominance and swing progression.
+     * 返回针对目标锚窗重新排序的基础场景，使用提供的序列来验证转折点的重要性以及波动趋势的进展。
      *
      * <p>
-     * This is the core entry point for anchored research and live current-cycle
-     * fitting. It prefers scenarios that:
+     * 这是锚定研究和实时周期拟合的核心入口点。它更倾向于以下场景：
      * <ul>
-     * <li>start and end near the requested window boundaries</li>
-     * <li>alternate direction cleanly across their swing sequence</li>
-     * <li>use pivots that are dominant highs/lows for their local wave spans</li>
+     * <li>在请求的窗口边界附近开始和结束。</li>
+     * <li>在波段序列中交替方向清晰可见</li>
+     * <li>使用在局部波幅范围内形成的主导高/低点的 pivots 指标</li>
      * </ul>
      *
-     * @param series             root series that the scenarios are indexed against
-     * @param startIndex         expected scenario start pivot index
-     * @param endIndex           expected scenario terminal pivot index
-     * @param scenarioType       required scenario family, or {@code null} to keep
-     *                           any family that matches the remaining template
-     * @param terminalPhase      required terminal phase
-     * @param waveCount          required wave count
-     * @param bullishDirection   required direction; {@code null} skips direction
-     *                           filtering
-     * @param maxAnchorDriftBars soft anchor tolerance used during ranking
-     * @return immutable filtered base-scenario view sorted by anchored window fit
-     *         first and composite score second
+     * @param series             根系列，即场景与之对应的索引
+     * @param startIndex         预期场景的起始枢轴指数
+     * @param endIndex           预期情景终端枢轴点索引
+     * @param scenarioType       所需的场景族，或者 {@code null} 以保留与剩余模板匹配的任何场景族
+     * @param terminalPhase      所需的终端阶段
+     * @param waveCount          所需的波形数量
+     * @param bullishDirection   所需的方向；{@code null} 跳过方向过滤
+     * @param maxAnchorDriftBars 在排名过程中使用的软锚点容忍度。
+     * @return 不可变过滤基础情景视图，按锚定窗口适配优先，复合得分其次进行排序
      * @since 0.22.4
      */
     public List<WindowScenarioAssessment> rankedBaseScenariosForWindow(final BarSeries series, final int startIndex,
@@ -243,19 +220,17 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Returns the highest-ranked anchored window scenario for a target template, if
-     * present.
+     * 如果目标模板中存在，则返回最高排名的锚定窗口场景。
      *
-     * @param series             root series that the scenarios are indexed against
-     * @param startIndex         expected scenario start pivot index
-     * @param endIndex           expected scenario terminal pivot index
-     * @param scenarioType       required scenario family
-     * @param terminalPhase      required terminal phase
-     * @param waveCount          required wave count
-     * @param bullishDirection   required direction; {@code null} skips direction
-     *                           filtering
-     * @param maxAnchorDriftBars soft anchor tolerance used during ranking
-     * @return top matching anchored window scenario assessment, if any
+     * @param series             根系列，即场景与之对应的索引
+     * @param startIndex         预期场景的起始枢轴指数
+     * @param endIndex           预期情景终端枢轴点索引
+     * @param scenarioType       所需的场景族
+     * @param terminalPhase      所需的终端阶段
+     * @param waveCount          所需的波形数量
+     * @param bullishDirection   所需的方向；{@code null} 跳过方向过滤
+     * @param maxAnchorDriftBars 在排名过程中使用的软锚点容忍度。
+     * @return 如果有的话，将进行最匹配的锚定窗口场景评估。
      * @since 0.22.4
      */
     public Optional<WindowScenarioAssessment> recommendedBaseScenarioForWindow(final BarSeries series,
@@ -266,33 +241,25 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Returns the first anchored-window assessment that satisfies the supplied
-     * acceptance thresholds. When none pass, the strongest fallback by anchored-fit
-     * score is returned instead.
+     * 返回第一个满足所提供的接受阈值的锚定窗口评估。如果没有评估满足这些阈值，则返回最強的锚定適配得分作為替代方案。
      *
      * <p>
-     * This preserves the legacy BTC macro selection contract in core: accepted fits
-     * follow the anchored window ranking order, while fallback reporting still
-     * surfaces the best demo-compatible fit score when every candidate misses
-     * acceptance.
+     * 这保留了核心中传统的 BTC
+     * 宏观选择合约：被接受的匹配项遵循固定的窗口排序顺序，而回退报告则在所有候选者都未能通过验收时，仍然会显示与演示功能最兼容的最佳匹配得分。
      *
-     * @param series                root series that the scenarios are indexed
-     *                              against
-     * @param startIndex            expected scenario start pivot index
-     * @param endIndex              expected scenario terminal pivot index
-     * @param scenarioType          required scenario family
-     * @param terminalPhase         required terminal phase
-     * @param waveCount             required wave count
-     * @param bullishDirection      required direction; {@code null} skips direction
-     *                              filtering
-     * @param maxAnchorDriftBars    soft anchor tolerance used during ranking and
-     *                              acceptance
-     * @param minimumFitScore       minimum blended fit score
-     * @param minimumRuleScore      minimum rule-quality score
-     * @param minimumStartAlignment minimum allowed start alignment
-     * @param minimumEndAlignment   minimum allowed end alignment
-     * @return first accepted anchored-window assessment, otherwise the strongest
-     *         fallback fit
+     * @param series                根系列，即场景与之对应的索引
+     * @param startIndex            预期场景的起始枢轴指数
+     * @param endIndex              预期情景终端枢轴点索引
+     * @param scenarioType          所需的场景族
+     * @param terminalPhase         所需的终端阶段
+     * @param waveCount             所需的波形数量
+     * @param bullishDirection      所需的方向；{@code null} 跳过方向过滤
+     * @param maxAnchorDriftBars    在排名和接受过程中使用的软锚点容忍度
+     * @param minimumFitScore       最小混合拟合得分
+     * @param minimumRuleScore      最低规则质量得分
+     * @param minimumStartAlignment 允许的最小起始对齐方式
+     * @param minimumEndAlignment   允许的最小结束对齐方式
+     * @return 首先接受基于锚点的窗口评估，否则采用最强的回退拟合
      * @since 0.22.4
      */
     Optional<WindowScenarioAssessment> recommendedAcceptedOrFallbackBaseScenarioForWindow(final BarSeries series,
@@ -527,10 +494,10 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Validates that a score is finite and inside the unit interval.
+     * 验证得分是否为有限值，并且位于单位区间内。
      *
-     * @param fieldName field name for error messaging
-     * @param score     score to validate
+     * @param fieldName 错误消息的字段名称
+     * @param score     验证得分
      */
     private static void validateUnitIntervalScore(final String fieldName, final double score) {
         if (Double.isNaN(score) || Double.isInfinite(score) || score < 0.0 || score > 1.0) {
@@ -539,14 +506,14 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Snapshot of a single-degree analysis run, including series metadata.
+     * 单度分析运行的快照，包括系列元数据。
      *
-     * @param degree          analyzed degree
-     * @param index           evaluated bar index (in the analyzed series)
-     * @param barCount        number of bars used for analysis
-     * @param barDuration     duration of bars used for analysis
-     * @param historyFitScore how well the bar span fits the degree (0.0 - 1.0)
-     * @param analysis        analysis result for the degree
+     * @param degree          分析程度
+     * @param index           评估的 K 线索引（在分析的序列中）
+     * @param barCount        用于分析的 K 线数量
+     * @param barDuration     用于分析的 K 线持续时间
+     * @param historyFitScore K 线跨度与程度的匹配程度（0.0 - 1.0）
+     * @param analysis        度级的分析结果
      * @since 0.22.4
      */
     public record DegreeAnalysis(ElliottDegree degree, int index, int barCount, Duration barDuration,
@@ -564,15 +531,14 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Cross-degree assessment for a base-degree scenario.
+     * 针对基础度场景的交叉度评估。
      *
-     * @param scenario          base-degree scenario
-     * @param confidenceScore   base-degree scenario confidence score (0.0 - 1.0)
-     * @param crossDegreeScore  aggregated cross-degree compatibility score
-     * @param compositeScore    blended ranking score combining raw confidence,
-     *                          structural priority, and cross-degree support
-     * @param supportingMatches per-supporting-degree best-match snapshots
-     * @param diagnostics       scenario-generation diagnostics for the analysis
+     * @param scenario          基础度情景
+     * @param confidenceScore   基础度情景置信度得分（0.0 - 1.0）
+     * @param crossDegreeScore  聚合的兼容性得分
+     * @param compositeScore    结合原始置信度、结构优先级和交叉度支持的混合排名分数
+     * @param supportingMatches 按支持度排序的最佳匹配快照
+     * @param diagnostics       分析中的场景生成诊断
      * @since 0.22.4
      */
     public record BaseScenarioAssessment(ElliottScenario scenario, double confidenceScore, double crossDegreeScore,
@@ -596,20 +562,16 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Anchored-window view of a base scenario assessment.
+     * 基于锚定窗口的基情景评估视图。
      *
      * <p>
-     * This augments the base cross-degree assessment with start/end span fit, pivot
-     * dominance, and swing-progression quality using the caller-supplied series
-     * window.
+     * 这通过调用者提供的序列窗口，增加了基础交叉度评估，包括起始/结束跨度适应性、转折点优势以及波动进展质量。
      *
-     * @param baseAssessment      underlying base-scenario assessment
-     * @param windowFitScore      aggregate anchored window score (0.0 - 1.0)
-     * @param anchorFitScore      start/end anchor alignment score (0.0 - 1.0)
-     * @param pivotDominanceScore pivot dominance across the scenario's local wave
-     *                            spans (0.0 - 1.0)
-     * @param progressionScore    alternating/contiguous swing progression score
-     *                            (0.0 - 1.0)
+     * @param baseAssessment      基础情景评估
+     * @param windowFitScore      聚合的锚定窗口得分（0.0 - 1.0）
+     * @param anchorFitScore      起始/结束锚点对齐得分（0.0 - 1.0）
+     * @param pivotDominanceScore 在整个场景的局部波动范围内，枢轴点的主导性为 0.0 至 1.0 之间。
+     * @param progressionScore    交替/连续波段进展得分（0.0 - 1.0）
      * @since 0.22.4
      */
     public record WindowScenarioAssessment(BaseScenarioAssessment baseAssessment, double windowFitScore,
@@ -624,7 +586,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @return underlying Elliott scenario
+         * @return 基础艾略特情景
          * @since 0.22.4
          */
         public ElliottScenario scenario() {
@@ -632,7 +594,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @return base confidence score
+         * @return 基础置信度得分
          * @since 0.22.4
          */
         public double confidenceScore() {
@@ -640,7 +602,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @return cross-degree compatibility score
+         * @return 交叉度兼容性评分
          * @since 0.22.4
          */
         public double crossDegreeScore() {
@@ -648,7 +610,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @return blended base composite score
+         * @return 混合基础综合评分
          * @since 0.22.4
          */
         public double compositeScore() {
@@ -656,8 +618,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @return blended structure score combining confidence structure factors and
-         *         anchored-window fit quality
+         * @return 结合置信度结构因素和锚定窗口拟合质量的混合结构得分
          * @since 0.22.4
          */
         public double structureScore() {
@@ -668,7 +629,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @return blended rule-quality score for the anchored window
+         * @return 锚定窗口的融合规则质量评分
          * @since 0.22.4
          */
         public double ruleScore() {
@@ -678,8 +639,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @return spacing score that rewards evenly distributed pivot spacing within
-         *         the anchored window
+         * @return 间距得分，用于奖励锚定窗口内均匀分布的枢轴间距
          * @since 0.22.4
          */
         public double spacingScore() {
@@ -687,8 +647,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @return blended strength score across base confidence, cross-degree support,
-         *         composite ranking, and completion quality
+         * @return 基于基础信心、交叉度支持、综合排名以及完成质量，综合评估交易强度得分
          * @since 0.22.4
          */
         public double strengthScore() {
@@ -697,8 +656,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @return demo-compatible anchored fit score derived from the base composite,
-         *         strength, and anchored-window fit metrics
+         * @return 基于基础复合指标、强度指标和锚定窗口拟合指标得出的与演示兼容的锚定拟合得分
          * @since 0.22.4
          */
         public double fitScore() {
@@ -706,9 +664,9 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @param startIndex expected anchored start index
-         * @param endIndex   expected anchored end index
-         * @return start-anchor alignment score for this scenario
+         * @param startIndex 预期的锚定起始索引
+         * @param endIndex   预期锚定结束索引
+         * @return 此场景下起始锚点对齐得分
          * @since 0.22.4
          */
         public double startAlignmentScore(final int startIndex, final int endIndex) {
@@ -720,9 +678,9 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @param startIndex expected anchored start index
-         * @param endIndex   expected anchored end index
-         * @return end-anchor alignment score for this scenario
+         * @param startIndex 预期的锚定起始索引
+         * @param endIndex   预期锚定结束索引
+         * @return 此情景的结束锚点对齐得分
          * @since 0.22.4
          */
         public double endAlignmentScore(final int startIndex, final int endIndex) {
@@ -734,17 +692,16 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * Applies generic anchored-window acceptance checks using caller-supplied
-         * thresholds.
+         * 使用调用方提供的阈值进行通用的锚定窗口接受检查。
          *
-         * @param startIndex            expected anchored start index
-         * @param endIndex              expected anchored end index
-         * @param minimumFitScore       minimum blended fit score
-         * @param minimumRuleScore      minimum rule-quality score
-         * @param minimumStartAlignment minimum allowed start alignment
-         * @param minimumEndAlignment   minimum allowed end alignment
-         * @param maxAnchorDriftBars    maximum allowed bar drift at either edge
-         * @return {@code true} when the scenario satisfies all supplied thresholds
+         * @param startIndex            预期的锚定起始索引
+         * @param endIndex              预期锚定结束索引
+         * @param minimumFitScore       最小混合拟合得分
+         * @param minimumRuleScore      最低规则质量得分
+         * @param minimumStartAlignment 允许的最小起始对齐方式
+         * @param minimumEndAlignment   允许的最小结束对齐方式
+         * @param maxAnchorDriftBars    任何边缘处允许的最大 K 线漂移量。
+         * @return 当情景满足所有提供的阈值时，返回 {@code true}
          * @since 0.22.4
          */
         boolean passesAnchoredWindowAcceptance(final int startIndex, final int endIndex, final double minimumFitScore,
@@ -767,19 +724,17 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * One completed historical leg selected by the canonical structure search.
+     * 由规范结构搜索选定的一个已完成的历史交易段
      *
      * <p>
-     * This exposes the ordered bullish and bearish macro legs discovered from the
-     * series-native canonical search so higher layers can render completed history
-     * without rebuilding leg windows from an external anchor registry.
+     * 这揭示了从系列原生规范搜索中发现的有序的看涨和看跌宏观结构，以便更高层可以在不从外部锚点注册表中重建结构窗口的情况下，呈现完整的历史数据。
      *
-     * @param startIndex inclusive leg start index
-     * @param endIndex   inclusive leg end index
-     * @param bullish    {@code true} for bullish impulse legs, {@code false} for
-     *                   bearish corrective legs
-     * @param assessment selected anchored-window assessment for this leg
-     * @param accepted   whether the leg passed the anchored-window acceptance gate
+     * @param startIndex 包含阶段起始索引
+     * @param endIndex   包含性交易结束索引
+     * @param bullish    对于看涨的上涨趋势，{@code true} 代表上涨趋势的起始阶段；对于看跌的回调阶段，{@code false}
+     *                   代表回调阶段的起始点。
+     * @param assessment 本次交易段选择的锚定窗口评估
+     * @param accepted   该阶段是否通过了锚定窗口的验收标准
      * @since 0.22.4
      */
     public record HistoricalLegAssessment(int startIndex, int endIndex, boolean bullish,
@@ -793,7 +748,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @return selected scenario for this leg
+         * @return 本次交易的选定情景
          * @since 0.22.4
          */
         public ElliottScenario scenario() {
@@ -801,7 +756,7 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * @return blended leg fit score
+         * @return 融合腿型拟合得分
          * @since 0.22.4
          */
         public double fitScore() {
@@ -810,11 +765,10 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * One completed bullish-plus-bearish macro cycle selected by the canonical
-     * structure search.
+     * 由规范结构搜索选出的一个已完成的看涨加看跌宏观周期。
      *
-     * @param bullishLeg completed bullish impulse leg
-     * @param bearishLeg completed bearish corrective leg
+     * @param bullishLeg 已完成的看涨趋势阶段
+     * @param bearishLeg 已完成的下跌修正阶段
      * @since 0.22.4
      */
     public record HistoricalCycleAssessment(HistoricalLegAssessment bullishLeg, HistoricalLegAssessment bearishLeg) {
@@ -832,12 +786,10 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Completed historical structure discovered by the canonical series-native
-     * search.
+     * 通过规范的内置搜索功能，发现已完成的历史结构。
      *
-     * @param legs   ordered accepted completed legs discovered by the canonical
-     *               search, including lower-degree subordinate legs
-     * @param cycles ordered promoted top-level bullish/bearish macro cycles
+     * @param legs   通过规范搜索发现的已确认完成的子任务，包括较低级别的从属子任务。
+     * @param cycles 已排序的看涨/看跌宏观周期
      * @since 0.22.4
      */
     public record HistoricalStructureAssessment(List<HistoricalLegAssessment> legs,
@@ -850,22 +802,19 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Ranked current-phase fit for a live or open-ended window.
+     * 针对实时或开放式窗口的当前阶段拟合。
      *
      * <p>
-     * This is the core-side equivalent of the old demo-local current-wave fit. It
-     * keeps the chosen scenario, the interpreted terminal phase, the blended fit
-     * score, the anchored cycle start price, and both the structural and
-     * phase-specific invalidation prices together so callers can render charts or
-     * summaries without reconstructing those details.
+     * 这是旧版 demo-local
+     * 当前波拟合的核心部分。它保留了所选场景、解释后的终端阶段、混合拟合得分、锚定周期起始价格，以及结构和特定阶段的无效价格，这样用户可以在不重新构建这些细节的情况下生成图表或摘要。
      *
-     * @param scenario               selected scenario
-     * @param currentPhase           interpreted current phase
-     * @param fitScore               blended anchored-window fit score (0.0 - 1.0)
-     * @param startPrice             anchored cycle start price
-     * @param countLabel             human-readable wave-count label
-     * @param invalidationPrice      structural invalidation price for the fit
-     * @param phaseInvalidationPrice phase-specific invalidation price for the fit
+     * @param scenario               选定的场景
+     * @param currentPhase           当前阶段的解释
+     * @param fitScore               混合锚定窗口拟合得分（0.0 - 1.0）
+     * @param startPrice             锚定周期起始价
+     * @param countLabel             易于理解的海浪计数标签
+     * @param invalidationPrice      拟合的结构性无效价格
+     * @param phaseInvalidationPrice 适用于特定阶段的无效价格
      * @since 0.22.4
      */
     public record CurrentPhaseAssessment(ElliottScenario scenario, ElliottPhase currentPhase, double fitScore,
@@ -888,15 +837,14 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Ranked current-cycle candidate anchored to a discovered start pivot.
+     * 根据发现的起始枢轴点，对当前周期候选者进行排名。
      *
-     * @param startIndex  anchored cycle start index
-     * @param startPrice  anchored cycle start price
-     * @param fit         selected phase fit for this start anchor
-     * @param anchorScore score of the discovered start anchor (0.0 - 1.0)
-     * @param totalScore  total candidate score after anchor, span, and phase-fit
-     *                    blending (0.0 - 1.0)
-     * @param rationale   human-readable candidate rationale
+     * @param startIndex  锚定周期起始索引
+     * @param startPrice  锚定周期起始价
+     * @param fit         适用于此起始锚点的选定阶段。
+     * @param anchorScore 发现的起始锚点评分（0.0 - 1.0）
+     * @param totalScore  锚点、跨度与相位拟合混合后的总候选得分（0.0 - 1.0）
+     * @param rationale   人类可理解的候选理由
      * @since 0.22.4
      */
     public record CurrentCycleCandidate(int startIndex, Num startPrice, CurrentPhaseAssessment fit, double anchorScore,
@@ -925,20 +873,15 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Ranked current-cycle analysis for an open-ended series window.
+     * 对开放窗口序列进行当前周期分析。
      *
      * <p>
-     * The runner discovers plausible start anchors directly from the supplied
-     * series, ranks candidate bullish counts against the live right edge, and then
-     * exposes the preferred and alternate interpretations alongside the full
-     * candidate set.
+     * 该分析工具能够从提供的序列中直接发现合理的起始锚点，对实时右边缘的看涨候选指标进行排序，并在完整的候选指标集合中展示首选和备选解释。
      *
-     * @param startIndex cycle start index selected by the winning candidate, or the
-     *                   fallback series low when no candidate was accepted
-     * @param primary    preferred current-cycle fit, if present
-     * @param alternate  alternate current-cycle fit with a different phase, if
-     *                   present
-     * @param candidates ranked candidate list
+     * @param startIndex 通过获胜候选者选定的周期起始索引，或者在没有候选者被接受时，选择最低点作为备选序列。
+     * @param primary    如果存在，则采用当前周期的最佳拟合
+     * @param alternate  具有不同相位的备用周期拟合，如果存在的话
+     * @param candidates 排名候选列表
      * @since 0.22.4
      */
     public record CurrentCycleAssessment(int startIndex, CurrentPhaseAssessment primary,
@@ -949,16 +892,13 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
         }
 
         /**
-         * Returns the ranked current-cycle candidates collapsed to distinct scenarios,
-         * preserving the first occurrence of each scenario id.
+         * 返回按排名排序的当前周期候选者，这些候选者被折叠为不同的场景，同时保留每个场景 ID 的首次出现。
          *
          * <p>
-         * This keeps the legacy preset display behavior in core so wrappers can ask for
-         * "base case plus distinct alternatives" without re-implementing candidate
-         * de-duplication.
+         * 这保留了核心中传统的预设显示行为，因此封装程序可以请求“基础情况加上不同的替代方案”，而无需重新实现候选项的去重功能。
          *
-         * @param maxCandidates maximum number of distinct candidates to return
-         * @return immutable distinct candidate list in ranked order
+         * @param maxCandidates 返回的不同候选者的最大数量
+         * @return 按排名顺序排列的不可变独特候选列表
          * @since 0.22.4
          */
         public List<CurrentCycleCandidate> distinctCandidates(final int maxCandidates) {
@@ -982,18 +922,14 @@ public record ElliottWaveAnalysisResult(ElliottDegree baseDegree, List<DegreeAna
     }
 
     /**
-     * Best-match snapshot for a supporting degree.
+     * 与支持度相匹配的最佳快照。
      *
-     * @param degree                supporting degree
-     * @param scenarioId            best matching scenario id in the supporting
-     *                              degree
-     * @param scenarioConfidence    confidence of the supporting scenario
-     * @param compatibilityScore    compatibility score between base and supporting
-     *                              scenario (0.0 - 1.0)
-     * @param weightedCompatibility compatibility weighted by supporting scenario
-     *                              confidence (0.0 - 1.0)
-     * @param historyFitScore       history fit score for the supporting degree
-     *                              series (0.0 - 1.0)
+     * @param degree                支持程度
+     * @param scenarioId            支持度中的最佳匹配场景 ID
+     * @param scenarioConfidence    对支持性场景的信心程度
+     * @param compatibilityScore    基础场景与支持场景之间的兼容性评分（0.0 - 1.0）
+     * @param weightedCompatibility 根据支持场景的置信度进行加权兼容性评估（0.0 - 1.0）
+     * @param historyFitScore       支持度序列的历史拟合得分（0.0 - 1.0）
      * @since 0.22.4
      */
     public record SupportingScenarioMatch(ElliottDegree degree, String scenarioId, double scenarioConfidence,

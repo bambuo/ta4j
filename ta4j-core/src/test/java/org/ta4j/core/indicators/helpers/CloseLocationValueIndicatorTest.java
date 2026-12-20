@@ -137,14 +137,13 @@ public class CloseLocationValueIndicatorTest extends AbstractIndicatorTest<Indic
         strict.barBuilder().openPrice(1).lowPrice(1).highPrice(1).closePrice(1).volume(1).add();
         final CloseLocationValueIndicator clv = new CloseLocationValueIndicator(strict);
 
-        assertSame(NaN.NaN, clv.getValue(0)); // 1000 - 1 = 999 needs rounding
+        assertSame(NaN.NaN, clv.getValue(0)); // 1000 - 1 = 999 需要四舍五入
         assertThat(clv.getValue(1).bigDecimalValue()).isEqualByComparingTo("1");
         assertNumEquals(0, clv.getValue(2));
     }
 
     /**
-     * An immutable bar that reports one raw primitive-backed price, which
-     * {@code BaseBar} itself would reject.
+     * 一个不可修改的 K 线，用于报告一个基于原始数值的价格，{@code BaseBar} 本身会拒绝使用这种类型的数据。
      */
     private static final class RawPriceBar extends BaseBar {
 
@@ -157,7 +156,7 @@ public class CloseLocationValueIndicatorTest extends AbstractIndicatorTest<Indic
         private final Num rawPrice;
         private final Field field;
 
-        /** A flat bar: {@code high == low == close == price}. */
+        /** 一条持平的 K 线：{@code high == low == close == price}。 */
         private RawPriceBar(final Num price, final Num rawPrice, final Field field, final Num zero) {
             this(price, price, price, rawPrice, field, zero);
         }

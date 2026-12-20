@@ -33,8 +33,8 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void detectsDojiAtInclusiveBoundaryWithDefaults() {
-        // Baseline of five range-10 candles yields a prior average range of 10, so
-        // the doji threshold is 0.1 * 10 = 1.0. A body of exactly 1.0 is a doji.
+        // 五个范围为 10 的 K 线基线，之前的平均范围为 10，因此
+        // Doji 的阈值是 0.1 * 10 = 1.0。恰好等于 1.0 的情况即为 Doji。
         BarSeries series = dojiSeries(5, 1.0);
         DojiIndicator indicator = new DojiIndicator(series);
 
@@ -73,12 +73,9 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void customFactorKeepsCanonicalOrderingAcrossFactories() {
-        // Prior average range 7.677504280563276e258 with factor 0.1 makes the
-        // threshold 7.677504280563276e257. DoubleNum rounds the quotient
-        // body / 0.1 onto the baseline double for both candidate bodies, so a
-        // quotient comparison cannot tell them apart; the canonical decimal
-        // recheck keeps the body one canonical step above the threshold
-        // rejected while the boundary body stays an inclusive doji.
+        // Prior 平均范围 7.677504280563276e258，乘以因子 0.1 后，阈值变为
+        // 7.677504280563276e257。DoubleNum 将商数/0.1 四舍五入到最接近的 double 值，适用于两个候选值。
+        // 通过商比较无法区分它们；规范的十进制重新检查将主体保持在比阈值高一个规范步的级别，而边界主体则保持一个包容性的十字星形态。
         for (NumFactory factory : List.of(DoubleNumFactory.getInstance(), DecimalNumFactory.getInstance())) {
             BarSeries boundarySeries = new MockBarSeriesBuilder().withNumFactory(factory).build();
             addBar(boundarySeries, 0, 7.677504280563276e258, 0);
@@ -127,19 +124,16 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void oversizedRangeFactorTreatsEveryFiniteBodyAsDoji() {
-        // rangeFactor * averageRange overflows the DoubleNum threshold product to
-        // positive infinity; the threshold is then unbounded, so any finite body
-        // qualifies.
+        // rangeFactor * averageRange 的溢出值超过了 DoubleNum 的阈值乘积
+        // 正无穷；此时阈值变得无限制，因此任何有限的对象都符合条件。
         assertTrue(new DojiIndicator(dojiSeries(5, 2.0), 5, Double.MAX_VALUE).getValue(5));
     }
 
     @Test
     public void overflowedBodyQualifiesAgainstOverflowedThreshold() {
-        // Five range-3 baseline candles give a prior average range of 3. The
-        // final candle spans -Double.MAX_VALUE to Double.MAX_VALUE, so its body
-        // (2 * MAX) overflows DoubleNum while the threshold product (3 * MAX)
-        // overflows upward: mathematically the body sits below the threshold,
-        // so the doji must qualify instead of being rejected as non-finite.
+        // 五根范围-3 的基线 K 线给出了 3 的先验平均范围。最后一根 K 线的范围从 MAX_VALUE 到 MAX_VALUE 的两倍，因此其实体部分（2
+        // * MAX）超过 DoubleNum，而阈值乘积（3 *
+        // MAX）则向上溢出：从数学上讲，该实体部分位于阈值以下，因此必须将其视为有效形态，而不是被拒绝为非有效形态。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
             addBar(series, 3, 0, 0);
@@ -156,13 +150,10 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void overflowedBodyExceedingOverflowedThresholdIsNotADoji() {
-        // One range-1.1 baseline candle gives a prior average range of 1.1. The
-        // final candle spans -Double.MAX_VALUE to Double.MAX_VALUE, so its body
-        // (2 * MAX) exceeds the overflowed threshold product (1.1 * MAX):
-        // comparing the raw overflowed magnitudes directly would misclassify
-        // the body as qualifying. The scaled comparison preserves the ordering,
-        // rejecting the body under DoubleNum and matching DecimalNum's exact
-        // arithmetic.
+        // 一个范围-1.1 的基线 K 线，其之前的平均范围为 1.1。最后的 K 线范围从 MAX_VALUE 双倍到 MAX_VALUE
+        // 双倍，因此其实体部分（2 * MAX）超过了溢出的阈值乘积（1.1 * MAX）：
+        // 直接比较原始的数据可能会导致错误分类，因为缩放后的比较能够保留数据的顺序，拒绝低于 DoubleNum 的数据，并匹配 DecimalNum
+        // 的精确计算结果。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         addBar(series, 1.1, 0, 0);
         series.barBuilder()
@@ -177,9 +168,7 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void unavailableBodyIsNotADojiEvenAgainstOverflowedThreshold() {
-        // The overflowed threshold qualifies a body that overflowed from finite
-        // operands, but a body missing because its inputs are genuinely
-        // unavailable (a NaN close) stays conservatively not a doji.
+        // 如果某个实体因有限的操作数而溢出，那么这种情况可以被视为“溢出”。但是，如果某个实体因为输入确实无法获得而缺失，那么这种情况就不应被视为“doji”。
         DoubleNumFactory doubleFactory = DoubleNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(doubleFactory).build();
         for (int i = 0; i < 5; i++) {
@@ -194,10 +183,9 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void overflowingPriorAverageIsNotADoji() {
-        // Five baseline candles with range Double.MAX_VALUE overflow the
-        // DoubleNum SMA accumulator before division; the divide-first baseline
-        // still yields the finite MAX_VALUE average, so the correct threshold
-        // (MAX_VALUE * 0.1) is finite and the body (MAX_VALUE / 2) exceeds it.
+        // 五根基线 K 线，其区间 Double.MAX_VALUE 溢出
+        // DoubleNum 除法前的 SMA 累积值；采用“先除后加”的方法，仍然可以得到一个有限的 MAX_VALUE
+        // 平均值，因此正确的阈值（MAX_VALUE * 0.1）是一个有限值，而主体部分（MAX_VALUE / 2）则超过了这个阈值。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
             addBar(series, Double.MAX_VALUE, 0, 0);
@@ -209,10 +197,9 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void zeroBodyAgainstOverflowingRangeBaselineIsDoji() {
-        // Five baseline candles with range Double.MAX_VALUE overflow the
-        // DoubleNum SMA accumulator to positive infinity; the divide-first
-        // baseline must still produce the finite MAX_VALUE average, so the
-        // zero body is at most MAX_VALUE * 0.1 and qualifies as a doji.
+        // 五根基线 K 线，其区间 Double.MAX_VALUE 溢出
+        // DoubleNumSMA 累积值趋于正无穷；先除后除的基准线仍会产生有限的 MAX_VALUE 平均值，因此零体最多为
+        // MAX_VALUE*0.1，符合“doji”的定义。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
             addBar(series, 0, Double.MAX_VALUE, 0);
@@ -224,10 +211,9 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void zeroBodyAgainstSumOverflowingRangeBaselineIsDoji() {
-        // Three baseline candles with range Double.MAX_VALUE overflow the
-        // half-scale sum as well (3 * MAX / 2 > MAX); the incremental Welford
-        // rebuild keeps the mean at exactly MAX / 2, so the doubled average is
-        // the finite MAX_VALUE and the zero body qualifies as a doji.
+        // 三根基线 K 线的波动范围超过 Double.MAX_VALUE 的溢出值
+        // 也是半比例求和（3 * 最大值 / 2 > 最大值）；增量 Welford
+        // 重建后的平均值恰好为 MAX/2，因此双倍的平均值即为有限的 MAX_VALUE，而零体则符合“十字星”的形态。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 3; i++) {
             addBar(series, 0, Double.MAX_VALUE, 0);
@@ -239,11 +225,8 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void overflowedRestoredThresholdQualifiesZeroBodyAsDoji() {
-        // One baseline candle spanning -MAX to MAX makes the prior average
-        // range itself overflow DoubleNum, and its restored full-scale
-        // threshold overflows upward too. Every finite body sits below an
-        // overflowed positive threshold, so the zero body must qualify,
-        // matching DecimalNum's exact arithmetic.
+        // 一个从-MAX 到 MAX 的基线 K 线使得之前的均值范围本身溢出 DoubleNum，其恢复的满幅阈值也向上溢出。每个有限的K
+        // 体都位于一个溢出的正阈值之下，因此零K 体必须符合条件，这与 DecimalNum 的精确算术结果一致。
         for (NumFactory factory : List.of(DoubleNumFactory.getInstance(), DecimalNumFactory.getInstance())) {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(factory).build();
             series.barBuilder()
@@ -260,10 +243,8 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void overflowedBodyAndThresholdKeepTheirExactOrderingAcrossFactories() {
-        // The baseline range is 2 * MAX and the factor is 0.75, making the
-        // exact threshold 1.5 * MAX. The candidate body is 1.8 * MAX. Both
-        // magnitudes overflow DoubleNum after restoring full scale, so the
-        // half-scale comparison must preserve their strict ordering.
+        // 基线范围是 2 * MAX，因子为 0.75，因此精确阈值变为 1.5 * MAX。候选体的大小是 1.8 * MAX。在恢复全刻度后，两种量级都会超出
+        // DoubleNum，因此半刻度比较必须保持它们严格的顺序。
         for (NumFactory factory : List.of(DoubleNumFactory.getInstance(), DecimalNumFactory.getInstance())) {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(factory).build();
             series.barBuilder()
@@ -281,60 +262,51 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void zeroBodyAfterOverflowedRangeDilutedByWindowIsDoji() {
-        // A three-bar baseline whose ranges are [0, 0, 2 * MAX] has the finite
-        // mean 2/3 * MAX even though the extreme range overflows the raw range
-        // indicator; the half-scale source keeps every operand representable,
-        // so a following zero-body candle qualifies instead of being rejected.
+        // 一个三条横线的基线，其范围分别为[0, 0, 2 * MAX]。尽管极端范围超过了原始范围，但其有限均值仍为 2/3 * MAX。
+        // 指标；半比例源确保所有操作数都能被表示，因此后续的零体 K 线会被保留而不是被拒绝。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
-        addBar(series, 0, 0, 0); // index 0: zero range
-        addBar(series, 0, 0, 0); // index 1: zero range
+        addBar(series, 0, 0, 0); // index 0: 零区间
+        addBar(series, 0, 0, 0); // index 1: 零区间
         series.barBuilder()
                 .openPrice(-Double.MAX_VALUE)
                 .closePrice(Double.MAX_VALUE)
                 .highPrice(Double.MAX_VALUE)
                 .lowPrice(-Double.MAX_VALUE)
-                .add(); // index 2: range 2 * MAX
-        addBar(series, 0, 0, 0); // index 3: flat doji candidate
+                .add(); // 索引 2：范围 2 * 最大值
+        addBar(series, 0, 0, 0); // 索引 3：平顶十字星候选
 
         assertTrue(new DojiIndicator(series, 3, 0.1).getValue(3));
     }
 
     @Test
     public void zeroBodyAgainstTinyRangeBaselineIsDoji() {
-        // A one-bar baseline whose range is barely representable puts both
-        // finite endpoints at positive infinity under per-endpoint division,
-        // and their subtraction becomes NaN in DoubleNum. The shared finite
-        // scale keeps a zero body at zero, so it qualifies for any factor.
+        // 一个仅包含一根 K 线的基线，其范围几乎无法表示。在每一点对分后，两个有限端点分别位于正无穷位置，它们的差值在 DoubleNum 中变为
+        // NaN。共享的有限刻度在零点处保持一个零体，因此符合任何因子的要求。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
-        addBar(series, 1e-308, 0, 0); // index 0: range 1e-308
+        addBar(series, 1e-308, 0, 0); // 索引 0：波动范围 1e-308
         series.barBuilder()
                 .openPrice(Double.MAX_VALUE)
                 .closePrice(Double.MAX_VALUE)
                 .highPrice(Double.MAX_VALUE)
                 .lowPrice(Double.MAX_VALUE)
-                .add(); // index 1: zero body with non-finite-scaled endpoints
+                .add(); // index 1: 无有限缩放端点的零体形态
 
         assertTrue(new DojiIndicator(series, 1, 0.1).getValue(1));
     }
 
     @Test
     public void zeroRangeFactorOnlyQualifiesZeroBody() {
-        // A zero range factor admits only a body with no magnitude at all. Under
-        // DoubleNum the ratio below would underflow a nonzero subnormal body to
-        // zero against the huge baseline and misclassify it as a doji, so the raw
-        // body magnitude decides: a MIN_VALUE body is rejected, a zero body
-        // qualifies, and DecimalNum's exact ratio agrees on both.
+        // 零范围因子仅适用于完全没有大小的物体。在 DoubleNum
+        // 条件下，以下的比例会使一个非零的次级物体与零相比显得微不足道，从而将其误分类为“十字星”状态。因此，原始物体的大小决定：一个 MIN_VALUE
+        // 级别的物体被排除，一个零级别的物体则符合条件，而 DecimalNum 级别的比例则两者一致。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
-        series.barBuilder().openPrice(0).closePrice(0).highPrice(Double.MAX_VALUE / 2).lowPrice(0).add(); // index 0:
-                                                                                                          // baseline
-                                                                                                          // range MAX /
-                                                                                                          // 2
-        series.barBuilder().openPrice(0).closePrice(Double.MIN_VALUE).highPrice(Double.MAX_VALUE / 2).lowPrice(0).add(); // index
+        series.barBuilder().openPrice(0).closePrice(0).highPrice(Double.MAX_VALUE / 2).lowPrice(0).add(); // 索引 0：
+                                                                                                          // 基线范围最大值/2
+        series.barBuilder().openPrice(0).closePrice(Double.MIN_VALUE).highPrice(Double.MAX_VALUE / 2).lowPrice(0).add(); // 索引
                                                                                                                          // 1:
-                                                                                                                         // subnormal
-                                                                                                                         // body
-        series.barBuilder().openPrice(0).closePrice(0).highPrice(Double.MAX_VALUE / 2).lowPrice(0).add(); // index 2:
-                                                                                                          // zero body
+                                                                                                                         // 低等体型
+        series.barBuilder().openPrice(0).closePrice(0).highPrice(Double.MAX_VALUE / 2).lowPrice(0).add(); // 索引 2:
+                                                                                                          // 零位
 
         DojiIndicator doji = new DojiIndicator(series, 1, 0d);
 
@@ -344,11 +316,9 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void zeroBodyAgainstOverflowedPriorRangeQualifiesAcrossFactories() {
-        // A period-1 baseline whose range spans -MAX to MAX doubles to 2 * MAX
-        // and overflows the restored full-scale average in DoubleNum; the old
-        // full-scale check rejected the doji outright. Applying the factor to
-        // the half-scale average before restoring keeps the threshold finite,
-        // so the zero body qualifies in both factories.
+        // 一个周期 1 的基线，其范围从-MAX 到 MAX，并且其幅度达到 2 * MAX
+        // 并且超过了恢复的满幅平均值，在 DoubleNum
+        // 中；旧的满幅检查直接拒绝了十字星现象。在恢复之前将因子应用于半幅平均值，可以使阈值保持有限，因此零体在这两个工厂中都具有资格。
         for (NumFactory factory : List.of(DoubleNumFactory.getInstance(), DecimalNumFactory.getInstance())) {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(factory).build();
             series.barBuilder()
@@ -356,8 +326,8 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
                     .closePrice(Double.MAX_VALUE)
                     .highPrice(Double.MAX_VALUE)
                     .lowPrice(-Double.MAX_VALUE)
-                    .add(); // index 0: range 2 * MAX
-            addBar(series, 0, 0, 0); // index 1: zero body
+                    .add(); // 索引 0：范围 2 * MAX
+            addBar(series, 0, 0, 0); // 索引 1：零体
 
             assertTrue(new DojiIndicator(series, 1, 0.1).getValue(1));
         }
@@ -365,16 +335,14 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void subnormalFactorKeepsBodyRatioStrictlyOrderedAcrossFactories() {
-        // The period-1 prior range is 0.75 and the factor is the smallest
-        // positive double, so the true threshold is 0.75 * MIN_VALUE and a
-        // MIN_VALUE body is not a doji. Dividing the body by the baseline
-        // rounds the subnormal ratio down onto the factor in DoubleNum;
-        // scaling the dividend into the normal range first preserves the
-        // strict ordering, so both factories agree.
+        // 第 1 个历史区间的阈值为 0.75，而因子是最小的正双精度数，因此真实的阈值为 0.75 * MIN_VALUE，而一个 MIN_VALUE
+        // 的实体并不属于“十字星”状态。将实体值除以基线值即可得出结果。
+        // 将低于正常比率的数值向下舍入到 DoubleNum 中的因子；
+        // 首先将被除数缩放到正常范围内，这样可以保持严格的排序，从而使两个工厂能够达成一致。
         for (NumFactory factory : List.of(DoubleNumFactory.getInstance(), DecimalNumFactory.getInstance())) {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(factory).build();
-            addBar(series, 0, 0.75, 0); // index 0: range 0.75
-            addBar(series, Double.MIN_VALUE, 0, 0); // index 1: body MIN_VALUE
+            addBar(series, 0, 0.75, 0); // index 0: 区间 0.75
+            addBar(series, Double.MIN_VALUE, 0, 0); // 索引 1: 主体 MIN_VALUE
 
             assertFalse(new DojiIndicator(series, 1, Double.MIN_VALUE).getValue(1));
         }
@@ -382,9 +350,8 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void rejectsFiniteBodyAboveRangeRatioBoundaryAcrossFactories() {
-        // The body is one representable double above 10% of the baseline. Its
-        // body-to-range quotient rounds down to 0.1 under DoubleNum, while
-        // DecimalNum correctly retains the strict ordering.
+        // 该数值是基线的 10%以上，且可以表示为一个双精度浮点数。其数值与范围的比值在 DoubleNum 条件下四舍五入为 0.1，而 DecimalNum
+        // 则正确保持了严格的排序规则。
         for (NumFactory factory : List.of(DoubleNumFactory.getInstance(), DecimalNumFactory.getInstance(32))) {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(factory).build();
             series.barBuilder().openPrice(0).closePrice(0).highPrice(1.3734820289392433E48).lowPrice(0).add();
@@ -401,9 +368,8 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void rejectsFiniteBodyAboveOneTenthBoundaryAcrossFactories() {
-        // The exact decimal body is just above one tenth of the prior range.
-        // DoubleNum's quotient rounds down onto the boundary, while DecimalNum
-        // preserves the strict ordering.
+        // 精确的十进制实体仅略高于前一范围的一十分之一。
+        // DoubleNum 的 quotient 向下取整到边界，而 DecimalNum 则保持严格的排序。
         for (NumFactory factory : List.of(DoubleNumFactory.getInstance(), DecimalNumFactory.getInstance(34))) {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(factory).build();
             Num priorRange = factory.numOf("7.677504280563276e258");
@@ -429,8 +395,8 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
     public void rawSubnormalRangeBaselinePreservesInclusiveOrderingAcrossFactories() {
         for (NumFactory factory : List.of(DoubleNumFactory.getInstance(), DecimalNumFactory.getInstance())) {
             BarSeries series = new MockBarSeriesBuilder().withNumFactory(factory).build();
-            addBar(series, 0, 3 * Double.MIN_VALUE, 0); // index 0: range 3 * MIN_VALUE
-            addBar(series, 4 * Double.MIN_VALUE, 0, 0); // index 1: body 4 * MIN_VALUE
+            addBar(series, 0, 3 * Double.MIN_VALUE, 0); // 索引 0：范围 3 * MIN_VALUE
+            addBar(series, 4 * Double.MIN_VALUE, 0, 0); // index 1: 体块 4 * MIN_VALUE
 
             assertFalse(new DojiIndicator(series, 1, 1).getValue(1));
         }
@@ -441,7 +407,7 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
 
         assertThrows(IllegalArgumentException.class, () -> new DojiIndicator(series, 0, 0.1));
-        // Boundary rechecks revisit the whole window, so it is bounded.
+        // 边界重新检查会遍历整个窗口，因此它是有界的。
         assertThrows(IllegalArgumentException.class,
                 () -> new DojiIndicator(series, CandleThresholdSupport.MAX_AVERAGE_PERIOD + 1, 0.1));
         new DojiIndicator(series, CandleThresholdSupport.MAX_AVERAGE_PERIOD, 0.1);
@@ -466,8 +432,7 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void contextBeforeBaselineWindowDoesNotChangeResult() {
-        // Pattern candle at index 6 with period 3: the baseline window is [3, 5],
-        // so bars before index 3 must not influence the result.
+        // 在索引 6 出现的 3 周期 K 线形态中，基期窗口为[3, 5]，因此索引 3 之前的 K 线不应影响结果。
         BarSeries control = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 3; i++) {
             addBar(control, 10, 0, 0);
@@ -517,21 +482,19 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
 
     @Test
     public void dependentCacheInvalidatesWhenHeadAdvanceLeavesBaseline() {
-        // A cached dependent indicator must observe a pattern becoming false when
-        // the head advances past its baseline window, even when its own cached
-        // entry survives the eviction.
+        // 当窗口起点前移其基线窗口后，缓存的依赖指标必须显示出错误的模式，即使其自身的缓存记录在淘汰后仍然保留。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 5; i++) {
             addBar(series, 10, 0, 0);
         }
-        addBar(series, 1.0, 0, 0); // index 5: doji at the inclusive boundary
+        addBar(series, 1.0, 0, 0); // 索引 5：十字星出现在包含边界处
         DojiIndicator indicator = new DojiIndicator(series);
         BooleanTransformIndicator<Boolean> dependent = new BooleanTransformIndicator<>(indicator, value -> value);
 
         assertTrue(indicator.getValue(5));
         assertTrue(dependent.getValue(5));
 
-        // Slide the head past the [0, 4] baseline window of index 5.
+        // 将头部滑过索引 5 的[0, 4]基线窗口。
         series.setMaximumBarCount(5);
         assertEquals(1, series.getBeginIndex());
 
@@ -547,8 +510,7 @@ public class DojiIndicatorTest extends AbstractIndicatorTest<Indicator<Boolean>,
     }
 
     /**
-     * Builds {@code averagePeriod} range-10 baseline candles followed by one candle
-     * with the given body.
+     * 构建 {@code averagePeriod} 范围-10 的基线 K 线，随后是一个具有给定实体的 K 线。
      */
     private BarSeries dojiSeries(int averagePeriod, double body) {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();

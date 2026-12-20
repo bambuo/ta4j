@@ -11,25 +11,22 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Immutable constant-velocity Kalman state for price-level projections.
+ * 采用不可变恒定速度卡尔曼状态进行价格级别预测。
  *
  * <p>
- * The covariance is symmetric, so only its position variance, shared
- * position/velocity covariance, and velocity variance are published. Stable
- * states also retain the process and measurement noise observed at the decision
- * index so causal N-bar projections can hold those values constant without
- * reading future indicators.
+ * 协方差是对称的，因此只发布其位置方差、共享位置/速度协方差以及速度方差。稳定状态还保留了在决策索引处观察到的过程和测量噪声，因此因果N-bar
+ * 投影可以保持这些数值不变，而无需读取未来的指标。
  *
- * @param index                      source decision index
- * @param observationCount           valid measurements incorporated
- * @param isStable                   whether the state is available
- * @param position                   corrected position estimate
- * @param velocity                   corrected velocity estimate per bar
- * @param positionVariance           corrected position variance
- * @param positionVelocityCovariance corrected position/velocity covariance
- * @param velocityVariance           corrected velocity variance
- * @param processNoise               decision-index process-noise variance
- * @param measurementNoise           decision-index measurement-noise variance
+ * @param index                      来源决策索引
+ * @param observationCount           已整合有效测量值
+ * @param isStable                   状态是否可用
+ * @param position                   修正后的位置估计
+ * @param velocity                   每根 K 线的正确速度估计
+ * @param positionVariance           修正后的位置方差
+ * @param positionVelocityCovariance 修正的位置/速度协方差
+ * @param velocityVariance           修正后的速度方差
+ * @param processNoise               决策索引-噪声方差
+ * @param measurementNoise           决策指数测量噪声方差
  * @since 0.23.1
  */
 public record KinematicKalmanForecastState(int index, int observationCount, boolean isStable, Num position,
@@ -37,7 +34,7 @@ public record KinematicKalmanForecastState(int index, int observationCount, bool
         Num measurementNoise) implements ForecastState {
 
     /**
-     * Creates and validates a kinematic state.
+     * 创建并验证一个运动学状态。
      *
      * @since 0.23.1
      */
@@ -87,9 +84,9 @@ public record KinematicKalmanForecastState(int index, int observationCount, bool
     }
 
     /**
-     * Creates a stable kinematic state.
+     * 创建稳定的运动状态。
      *
-     * @return validated stable state
+     * @return 验证过的稳定状态
      * @since 0.23.1
      */
     public static KinematicKalmanForecastState stable(int index, int observationCount, Num position, Num velocity,
@@ -100,11 +97,11 @@ public record KinematicKalmanForecastState(int index, int observationCount, bool
     }
 
     /**
-     * Creates an unavailable state while preserving observation provenance.
+     * 在保留观测源的情况下，创建一种不可用状态。
      *
-     * @param index            source decision index
-     * @param observationCount valid measurements incorporated
-     * @return unavailable state
+     * @param index            来源决策索引
+     * @param observationCount 已整合有效测量值
+     * @return 不可用状态
      * @since 0.23.1
      */
     public static KinematicKalmanForecastState unstable(int index, int observationCount) {

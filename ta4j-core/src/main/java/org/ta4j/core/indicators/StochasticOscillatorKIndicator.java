@@ -9,7 +9,7 @@ import org.ta4j.core.indicators.helpers.*;
 import org.ta4j.core.num.Num;
 
 /**
- * Stochastic oscillator K.
+ * 随机振荡器K。
  */
 public class StochasticOscillatorKIndicator extends CachedIndicator<Num> {
 
@@ -21,7 +21,7 @@ public class StochasticOscillatorKIndicator extends CachedIndicator<Num> {
     private final transient LowestValueIndicator lowestLow;
 
     /**
-     * Constructor with:
+     * 使用以下默认参数构造指标：
      *
      * <ul>
      * <li>{@code indicator} = {@link ClosePriceIndicator}
@@ -29,8 +29,8 @@ public class StochasticOscillatorKIndicator extends CachedIndicator<Num> {
      * <li>{@code lowPriceIndicator} = {@link LowPriceIndicator}
      * </ul>
      *
-     * @param barSeries the bar series
-     * @param barCount  the time frame
+     * @param barSeries K 线序列
+     * @param barCount  计算周期
      */
     public StochasticOscillatorKIndicator(BarSeries barSeries, int barCount) {
         this(new ClosePriceIndicator(barSeries), barCount, new HighPriceIndicator(barSeries),
@@ -38,12 +38,12 @@ public class StochasticOscillatorKIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator          the {@link Indicator}
-     * @param barCount           the time frame
-     * @param highPriceIndicator the {@link Indicator}
-     * @param lowPriceIndicator  the {@link Indicator}
+     * @param indicator          输入指标 {@link Indicator}
+     * @param barCount           计算周期
+     * @param highPriceIndicator 输入指标 {@link Indicator}
+     * @param lowPriceIndicator  输入指标 {@link Indicator}
      */
     public StochasticOscillatorKIndicator(Indicator<Num> indicator, int barCount, Indicator<Num> highPriceIndicator,
             Indicator<Num> lowPriceIndicator) {

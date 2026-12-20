@@ -14,19 +14,15 @@ import org.ta4j.core.num.NumFactory;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Kihon Moving Average Indicator (KiJunV2).
+ * Kihon 移动平均线指标（KiJunV2）
  *
- * Kihon Moving Average (KiJunV2) is a technical indicator derived from Ichimoku
- * Kinko Hyo, a popular Japanese trading strategy. It calculates the average of
- * the highest high and the lowest low over a specific period. As a
- * midpoint-based moving average, it provides an intuitive way to understand
- * market equilibrium and is particularly useful in identifying trends and
- * potential reversals.
+ * Kihon 移动平均线（KiJunV2）是一种源自 Ichimoku Kinko Hyo
+ * 的技术指标，这是一种流行的日本交易策略。它计算特定时期内的最高价和最低价的平均值。作为一种基于中点的移动平均线，它能够直观地了解市场均衡，在识别趋势和潜在反转时特别有用。
  *
  */
 public class KiJunV2Indicator extends CachedIndicator<Num> {
 
-    private final int barCount; // Lookback period
+    private final int barCount; // 回溯周期
     private final Indicator<Num> highPrice;
     private final Indicator<Num> lowPrice;
     private final transient NumFactory numFactory;
@@ -34,11 +30,11 @@ public class KiJunV2Indicator extends CachedIndicator<Num> {
     private final transient LowestValueIndicator lowestValue;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param highPrice the high price indicator
-     * @param lowPrice  the low price indicator
-     * @param barCount  the Simple Moving Average time frame
+     * @param highPrice 最高价指标
+     * @param lowPrice  低价指标
+     * @param barCount  简单移动平均线的时间周期
      */
     public KiJunV2Indicator(Indicator<Num> highPrice, Indicator<Num> lowPrice, int barCount) {
         super(highPrice, lowPrice);
@@ -57,11 +53,11 @@ public class KiJunV2Indicator extends CachedIndicator<Num> {
             return NaN;
         }
 
-        // Get the highest high and lowest low within the barCount period
+        // 获取 barCount 期间的最高价和最低价
         Num highestHigh = highestValue.calculate(index);
         Num lowestLow = lowestValue.calculate(index);
 
-        // Calculate the midpoint
+        // 计算中点
         return highestHigh.plus(lowestLow).dividedBy(numFactory.two());
     }
 

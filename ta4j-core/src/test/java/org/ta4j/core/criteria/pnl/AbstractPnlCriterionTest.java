@@ -17,8 +17,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Base test for profit and loss criteria. Holds all scenarios while subclasses
- * perform the assertions.
+ * 利润与损失分析指标的基准测试。涵盖所有情景，而子类则执行断言操作。
  */
 public abstract class AbstractPnlCriterionTest extends AbstractCriterionTest {
 
@@ -46,7 +45,7 @@ public abstract class AbstractPnlCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void calculateWithLosses() {
-        // 100 -> 95 (-1%) and 100 -> 70 (-1%), both losing trades
+        // 100 -> 95（-1%）和 100 -> 70（-1%），两笔交易均亏损
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 95, 100, 80, 85, 70).build();
         var cost = new LinearTransactionCostModel(0.01);
         var holdingCost = new ZeroCostModel();
@@ -64,7 +63,7 @@ public abstract class AbstractPnlCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void calculateOnlyWithProfitPositions() {
-        // two winning long positions: 100->110 and 100->105
+        // 两个盈利的多头持仓：100->110 和 100->105
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(100, 105, 110, 100, 95, 105)
                 .build();
@@ -77,7 +76,7 @@ public abstract class AbstractPnlCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void calculateOnlyWithProfitPositions2() {
-        // winning long positions without explicit costs
+        // 无需额外成本的盈利多头持仓
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 105, 100, 80, 85, 120).build();
         var record = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series), Trade.buyAt(2, series),
                 Trade.sellAt(5, series));
@@ -88,7 +87,7 @@ public abstract class AbstractPnlCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void calculateOnlyWithLossPositions() {
-        // two losing long positions 100->95 and 100->70
+        // 两个亏损的多头持仓：100->95 和 100->70
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(100, 95, 100, 80, 85, 70).build();
         var record = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(1, series), Trade.buyAt(2, series),
                 Trade.sellAt(5, series));
@@ -99,7 +98,7 @@ public abstract class AbstractPnlCriterionTest extends AbstractCriterionTest {
 
     @Test
     public void calculateProfitWithShortPositions() {
-        // shorting 95->100 and 70->100
+        // 做空 95->100 和 70->100
         var series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(95, 100, 70, 80, 85, 100).build();
         var record = new BaseTradingRecord(Trade.sellAt(0, series), Trade.buyAt(1, series), Trade.sellAt(2, series),
                 Trade.buyAt(5, series));

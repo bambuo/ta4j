@@ -9,40 +9,39 @@ import java.math.BigDecimal;
 import java.math.MathContext;
 
 /**
- * Representation of an undefined or unrepresentable value: NaN (not a number)
+ * 表示无法表示或无法描述的值：NaN（非数字）
  *
  * <p>
- * Special behavior in methods such as:
+ * 在以下方法中表现出特殊行为：
  *
  * <ul>
  * <li>{@link NaN#plus(Num)} => NaN</li>
  * <li>{@link NaN#isEqual(Num)} => true</li>
- * <li>{@link NaN#isPositive()} => false</li>
- * <li>{@link NaN#isNegativeOrZero()} => false</li>
+ * <li>{@link NaN#isPositive()} => 错误</li>
+ * <li>{@link NaN#isNegativeOrZero()} => 错误</li>
  * <li>{@link NaN#min(Num)} => NaN</li>
  * <li>{@link NaN#max(Num)} => NaN</li>
  * <li>{@link NaN#doubleValue()} => {@link Double#NaN}</li>
- * <li>{@link NaN#intValue()} => throws
- * {@link UnsupportedOperationException}</li>
+ * <li>{@link NaN#intValue()} => 抛出 {@link UnsupportedOperationException}</li>
  * </ul>
  */
 public class NaN implements Num {
 
     private static final long serialVersionUID = 1L;
 
-    /** A static Not-a-Number instance. */
+    /** 一个静态的“非数字”实例。 */
     public static final Num NaN = new NaN();
 
     private NaN() {
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code Number}.
+     * 返回给定 {@code Number} 的 {@code Num} 版本
      *
      * <p>
-     * <b>Warning:</b> This method returns {@link NaN} regardless of {@code val}.
+     * <b>警告：</b> 此方法无论 {@code val} 如何，都会返回 {@link NaN}。
      *
-     * @param val the number
+     * @param val 数值
      * @return {@link #NaN}
      */
     public static Num valueOf(Number val) {
@@ -245,11 +244,10 @@ public class NaN implements Num {
     }
 
     /**
-     * <b>Warning:</b> This method returns {@code true} if {@code this} and
-     * {@code obj} are both {@link #NaN}.
+     * <b>警告：</b> 如果 {@code this} 和 {@code obj} 都为 {@link #NaN}，则此方法返回 {@code true}。
      *
-     * @param other the other value, not null
-     * @return false if both values are not {@link #NaN}; true otherwise.
+     * @param other 另一个值，不为空
+     * @return 如果两个值都不是 {@link #NaN}，则结果为 false；否则为 true。
      */
     @Override
     public boolean isEqual(Num other) {

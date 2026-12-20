@@ -19,12 +19,11 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Representation of arbitrary precision {@link BigDecimal}. A {@code Num}
- * consists of a {@code BigDecimal} with arbitrary {@link MathContext}
- * (precision and rounding mode).
+ * 任意精度的表示 {@link BigDecimal}。一个 {@code Num} 由具有任意 {@link MathContext}（精度和舍入模式）的
+ * {@code BigDecimal} 组成。
  *
  * <p>
- * It uses a precision of up to {@value #DEFAULT_PRECISION} decimal places.
+ * 它使用的精度可达 {@value #DEFAULT_PRECISION} 位小数。
  *
  * @see BigDecimal
  * @see MathContext
@@ -38,14 +37,12 @@ public final class DecimalNum implements Num {
     private static final Logger log = LoggerFactory.getLogger(DecimalNum.class);
     private static final RoundingMode DEFAULT_ROUNDING_MODE = RoundingMode.HALF_UP;
     /**
-     * Extra digits {@link #pow(Num)} carries so its whole-number power rounds like
-     * an exact one.
+     * 额外数字 {@link #pow(Num)} 的进位使其整数幂能够像精确值一样进行四舍五入处理。
      */
     private static final int POW_GUARD_DIGITS = 10;
     /**
-     * Largest exact power, in decimal digits, computed for a number with unlimited
-     * precision. An exact power grows by about {@code digits(x) * n} digits, so a
-     * compact exponent could otherwise allocate gigabytes.
+     * 以十进制数字表示的最大精确幂次，用于表示一个具有无限精度的数。精确幂次的增长大约为 {@code digits(x) * n}
+     * 位数字，因此一个紧凑的指数可以分配 GB 数。
      */
     static final long MAX_EXACT_POWER_DIGITS = 100_000L;
     private static final AtomicReference<MathContext> DEFAULT_MATH_CONTEXT = new AtomicReference<>(
@@ -55,17 +52,15 @@ public final class DecimalNum implements Num {
     private final BigDecimal delegate;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
      * <p>
-     * Constructs the most precise {@code Num}, because it converts a {@code String}
-     * to a {@code Num} with a precision of at least {@link #DEFAULT_PRECISION};
-     * only a string parameter can accurately represent a value.
+     * 构建最精确的 {@code Num}，因为它能够将 {@code String} 转换为 {@code Num}，其精度至少为
+     * {@link #DEFAULT_PRECISION}； 仅字符串参数能够准确表示数值。
      *
-     * @param val the string representation of the Num value
-     * @deprecated This constructor leaks higher precisions into overall
-     *             calculations. Use {@link DecimalNum(String, MathContext)}
-     *             instead. {@link DecimalNumFactory#numOf(String)} does.
+     * @param val Num 值的字符串表示
+     * @deprecated 这个构造方法会将更高的精度传递到整体计算中。建议使用 {@link DecimalNum(String,
+     *             MathContext)} 代替。{@link DecimalNumFactory#numOf(String)} 也会这样做。
      */
     @Deprecated(since = "0.18", forRemoval = true)
     private DecimalNum(final String val) {
@@ -78,15 +73,14 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
      * <p>
-     * Constructs a more precise {@code Num} than from {@code double}, because it
-     * converts a {@code String} to a {@code Num} with a precision of
-     * {@code precision}; only a string parameter can accurately represent a value.
+     * 它构建的 {@code Num} 比从 {@code double} 得到的更精确，因为它可以将 {@code String} 转换为
+     * {@code Num}，精度达到 {@code precision}；只有字符串参数能够准确表示一个数值。
      *
-     * @param val         the string representation of the Num value
-     * @param mathContext the precision of the Num value
+     * @param val         Num 值的字符串表示
+     * @param mathContext Num 值的精度
      */
     private DecimalNum(final String val, final MathContext mathContext) {
         this.mathContext = mathContext;
@@ -124,16 +118,15 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code String}.
+     * 返回给定 {@code String} 的 {@code Num} 版本
      *
      * <p>
-     * Constructs the most precise {@code Num}, because it converts a {@code String}
-     * to a {@code Num} with a precision of {@link #DEFAULT_PRECISION}; only a
-     * string parameter can accurately represent a value.
+     * 构建最精确的 {@code Num}，因为它可以将 {@code String} 转换为 {@code Num}，精度达到
+     * {@link #DEFAULT_PRECISION}；只有字符串参数能够准确表示一个数值。
      *
-     * @param val the number
-     * @return the {@code Num} with a precision of {@link #DEFAULT_PRECISION}
-     * @throws NumberFormatException if {@code val} is {@code "NaN"}
+     * @param val 数值
+     * @return 精度为 {@link #DEFAULT_PRECISION} 的 {@code Num}
+     * @throws NumberFormatException 如果 {@code val} 等于 {@code "NaN"}
      */
     public static DecimalNum valueOf(final String val) {
         if (val.equalsIgnoreCase("NAN")) {
@@ -143,13 +136,12 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code String} with a precision of
-     * {@code precision}.
+     * 返回给定 {@code String} 的 {@code Num} 版本，精度为 {@code precision}。
      *
-     * @param val         the number
-     * @param mathContext with the precision
-     * @return the {@code Num} with a precision of {@code precision}
-     * @throws NumberFormatException if {@code val} is {@code "NaN"}
+     * @param val         数值
+     * @param mathContext 以高精度输出。
+     * @return 精度为 {@code precision} 的 {@code Num}
+     * @throws NumberFormatException 如果 {@code val} 等于 {@code "NaN"}
      */
     public static DecimalNum valueOf(final String val, final MathContext mathContext) {
         if (val.equalsIgnoreCase("NAN")) {
@@ -159,64 +151,59 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code Number}.
+     * 返回给定 {@code Number} 的 {@code Num} 版本
      *
      * <p>
-     * Returns the most precise {@code Num}, because it first converts {@code val}
-     * to a {@code String} and then to a {@code Num} with a precision of
-     * {@link #DEFAULT_PRECISION}; only a string parameter can accurately represent
-     * a value.
+     * 返回最精确的 {@code Num} 值，因为它首先将 {@code val} 转换为 {@code String}，然后再转换为
+     * {@code Num}，其精度为 {@link #DEFAULT_PRECISION}；只有字符串参数才能准确表示数值。
      *
-     * @param val the number
-     * @return the {@code Num} with a precision of {@link #DEFAULT_PRECISION}
-     * @throws NumberFormatException if {@code val} is {@code "NaN"}
+     * @param val 数值
+     * @return 精度为 {@link #DEFAULT_PRECISION} 的 {@code Num}
+     * @throws NumberFormatException 如果 {@code val} 等于 {@code "NaN"}
      */
     public static DecimalNum valueOf(final Number val) {
         return valueOf(val.toString());
     }
 
     /**
-     * Returns a {@code DecimalNum} version of the given {@code DoubleNum}.
+     * 返回给定 {@code DoubleNum} 的 {@code DecimalNum} 版本
      *
      * <p>
-     * Returns the most precise {@code Num}, because it first converts {@code val}
-     * to a {@code String} and then to a {@code Num} with a precision of
-     * {@link #DEFAULT_PRECISION}; only a string parameter can accurately represent
-     * a value.
+     * 返回最精确的 {@code Num} 值，因为它首先将 {@code val} 转换为 {@code String}，然后再转换为
+     * {@code Num}，其精度为 {@link #DEFAULT_PRECISION}；只有字符串参数才能准确表示数值。
      *
-     * @param val the number
-     * @return the {@code Num} with a precision of {@link #DEFAULT_PRECISION}
-     * @throws NumberFormatException if {@code val} is {@code "NaN"}
+     * @param val 数值
+     * @return 精度为 {@link #DEFAULT_PRECISION} 的 {@code Num}
+     * @throws NumberFormatException 如果 {@code val} 等于 {@code "NaN"}
      */
     public static DecimalNum valueOf(final Num val) {
         return valueOf(val.bigDecimalValue());
     }
 
     /**
-     * Returns the default {@link MathContext} used when no precision is specified.
+     * 返回在未指定精度时使用的默认 {@link MathContext}。
      *
-     * @return default math context
+     * @return 默认数学上下文。
      */
     public static MathContext getDefaultMathContext() {
         return DEFAULT_MATH_CONTEXT.get();
     }
 
     /**
-     * Returns the default precision used when no precision is specified.
+     * 当未指定精度时，返回使用的默认精度。
      *
-     * @return default precision
+     * @return 默认精度
      */
     public static int getDefaultPrecision() {
         return getDefaultMathContext().getPrecision();
     }
 
     /**
-     * Configures the default {@link MathContext} used by {@link DecimalNum}.
+     * 配置 {@link DecimalNum} 所使用的默认 {@link MathContext}。
      *
-     * @param mathContext new default math context
-     * @throws NullPointerException     if {@code mathContext} is {@code null}
-     * @throws IllegalArgumentException if {@code mathContext#getPrecision()} is not
-     *                                  positive
+     * @param mathContext 新的默认数学计算上下文
+     * @throws NullPointerException     如果 {@code mathContext} 等于 {@code null}
+     * @throws IllegalArgumentException 如果 {@code mathContext#getPrecision()} 不为正
      * @since 0.19
      */
     public static void configureDefaultMathContext(final MathContext mathContext) {
@@ -228,9 +215,9 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Configures the default precision while preserving the current rounding mode.
+     * 在保留当前四舍五入模式的同时，配置默认的精度。
      *
-     * @param precision new default precision (> 0)
+     * @param precision 新的默认精度（> 0）
      * @since 0.19
      */
     public static void configureDefaultPrecision(final int precision) {
@@ -239,7 +226,7 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Resets the default precision and rounding mode to the library defaults.
+     * 将默认精度和四舍五入模式重置为库的默认值。
      *
      * @since 0.19
      */
@@ -248,45 +235,44 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code int}.
+     * 返回给定 {@code int} 的 {@code Num} 版本
      *
-     * @param val the number
-     * @return the {@code Num}
+     * @param val 数值
+     * @return {@code Num}
      */
     public static DecimalNum valueOf(final int val, final MathContext mathContext) {
         return new DecimalNum(val, mathContext);
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code long}.
+     * 返回给定 {@code long} 的 {@code Num} 版本
      *
-     * @param val the number
-     * @return the {@code Num}
+     * @param val 数值
+     * @return {@code Num}
      */
     public static DecimalNum valueOf(final long val, final MathContext mathContext) {
         return new DecimalNum(val, mathContext);
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code short}.
+     * 返回给定 {@code short} 的 {@code Num} 版本
      *
-     * @param val the number
-     * @return the {@code Num}
+     * @param val 数值
+     * @return {@code Num}
      */
     public static DecimalNum valueOf(final short val, final MathContext mathContext) {
         return new DecimalNum(val, mathContext);
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code float}.
+     * 返回给定 {@code float} 的 {@code Num} 版本
      *
      * <p>
-     * <b>Warning:</b> The {@code Num} returned may have inaccuracies.
+     * <b>警告：</b> 返回的 {@code Num} 可能存在不准确之处。
      *
-     * @param val the number
-     * @return the {@code Num} whose value is equal to or approximately equal to the
-     *         value of {@code val}.
-     * @throws NumberFormatException if {@code val} is {@code Float.NaN}
+     * @param val 数值
+     * @return {@code Num} 的值等于或近似等于 {@code val} 的值。
+     * @throws NumberFormatException 如果 {@code val} 等于 {@code Float.NaN}
      */
     public static DecimalNum valueOf(final float val, final MathContext mathContext) {
         if (Float.isNaN(val)) {
@@ -296,15 +282,14 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code double}.
+     * 返回给定 {@code double} 的 {@code Num} 版本
      *
      * <p>
-     * <b>Warning:</b> The {@code Num} returned may have inaccuracies.
+     * <b>警告：</b> 返回的 {@code Num} 可能存在不准确之处。
      *
-     * @param val the number
-     * @return the {@code Num} whose value is equal to or approximately equal to the
-     *         value of {@code val}.
-     * @throws NumberFormatException if {@code val} is {@code Double.NaN}
+     * @param val 数值
+     * @return {@code Num} 的值等于或近似等于 {@code val} 的值。
+     * @throws NumberFormatException 如果 {@code val} 等于 {@code Double.NaN}
      */
     public static DecimalNum valueOf(final double val, final MathContext mathContext) {
         if (Double.isNaN(val)) {
@@ -314,27 +299,24 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} version of the given {@code BigDecimal} with a
-     * precision of {@code precision}.
+     * 返回给定 {@code BigDecimal} 的 {@code Num} 版本，精度为 {@code precision}。
      *
-     * @param val         the number
-     * @param mathContext the precision
-     * @return the {@code Num}
+     * @param val         数值
+     * @param mathContext 精确度
+     * @return {@code Num}
      */
     public static DecimalNum valueOf(final BigDecimal val, final MathContext mathContext) {
         return new DecimalNum(val, mathContext);
     }
 
     /**
-     * If there are operations between constant that have precision 0 and other
-     * number we need to preserve bigger precision.
+     * 如果常量之间存在具有精度为 0 的操作，以及与其他数字的运算，我们需要保留更高的精度。
      * <p>
-     * If we do not provide math context that sets upper bound, BigDecimal chooses
-     * "infinity" precision, that may be too much.
+     * 如果我们不提供设定上限的数学上下文，BigDecimal 会选择“无穷大”精度，这可能过于复杂了。
      *
-     * @param first  decimal num
-     * @param second decimal num
-     * @return math context with bigger precision
+     * @param first  十进制数字
+     * @param second 十进制数字
+     * @return 具有更高精度的数学上下文
      */
     private static MathContext chooseMathContextWithGreaterPrecision(final DecimalNum first, final DecimalNum second) {
         final var firstMathContext = first.getMathContext();
@@ -344,9 +326,9 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns the underlying {@link BigDecimal} delegate.
+     * 返回基础 {@link BigDecimal} 代表。
      *
-     * @return BigDecimal delegate instance of this instance
+     * @return BigDecimal 本实例的委托实例
      */
     @Override
     public BigDecimal getDelegate() {
@@ -364,9 +346,9 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns the underlying {@link MathContext} mathContext.
+     * 返回基础资产 {@link MathContext} 和 mathContext 的详细信息。
      *
-     * @return MathContext of this instance
+     * @return 此实例的 MathContext
      */
     public MathContext getMathContext() {
         return this.mathContext;
@@ -389,8 +371,7 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} whose value is {@code (this - augend)}, with rounding
-     * according to the context settings.
+     * 返回一个 {@code Num}，其值为 {@code (this - augend)}，并根据上下文设置进行四舍五入。
      *
      * @see BigDecimal#subtract(java.math.BigDecimal, java.math.MathContext)
      */
@@ -406,8 +387,7 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} whose value is {@code this * multiplicand}, with
-     * rounding according to the context settings.
+     * 返回一个 {@code Num}，其值为 {@code this * multiplicand}，并根据上下文设置进行四舍五入。
      *
      * @see BigDecimal#multiply(java.math.BigDecimal, java.math.MathContext)
      */
@@ -423,8 +403,7 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} whose value is {@code (this / divisor)}, with rounding
-     * according to the context settings.
+     * 返回一个 {@code Num}，其值为 {@code (this / divisor)}，并根据上下文设置进行四舍五入。
      *
      * @see BigDecimal#divide(java.math.BigDecimal, java.math.MathContext)
      */
@@ -440,8 +419,7 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} whose value is {@code (this % divisor)}, with rounding
-     * according to the context settings.
+     * 返回一个 {@code Num}，其值为 {@code (this % divisor)}，并根据上下文设置进行四舍五入。
      *
      * @see BigDecimal#remainder(java.math.BigDecimal, java.math.MathContext)
      */
@@ -485,9 +463,8 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Computes {@code this^n} for unlimited precision: positive powers stay exact
-     * up to {@link #MAX_EXACT_POWER_DIGITS} digits, negative powers are rounded to
-     * {@link #DEFAULT_PRECISION} because {@code 1/x^k} need not terminate.
+     * 计算 {@code this^n} 的精度无限：正幂在 {@link #MAX_EXACT_POWER_DIGITS} 位小数后保持精确，负幂则四舍五入到
+     * {@link #DEFAULT_PRECISION} 位，因为 {@code 1/x^k} 不需要终止。
      */
     private BigDecimal exactPow(final int n) {
         if (n < 0) {
@@ -501,8 +478,8 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} whose value is {@code √(this)} with {@code precision} =
-     * {@link #DEFAULT_PRECISION}.
+     * 返回一个 {@code Num}，其值为 {@code √(this)}，其中 {@code precision} =
+     * {@link #DEFAULT_PRECISION}。
      *
      * @see DecimalNum#sqrt(MathContext)
      */
@@ -522,9 +499,8 @@ public final class DecimalNum implements Num {
             return DecimalNumFactory.getInstance().zero();
         }
 
-        // BigDecimal.sqrt cannot take unlimited precision without proving the root
-        // terminates, which is unbounded work for large non-squares; use
-        // DEFAULT_PRECISION instead, as before.
+        // BigDecimal.sqrt 在不证明根的情况下，无法实现无限精度
+        // 终止，对于大型非平方数来说是无限制的工作；请使用 DEFAULT_PRECISION，就像之前一样。
         final MathContext workingContext = precisionContext.getPrecision() == 0
                 ? new MathContext(DEFAULT_PRECISION, precisionContext.getRoundingMode())
                 : precisionContext;
@@ -623,12 +599,11 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Checks if this value matches another to a precision.
+     * 检查此值与另一个值是否匹配，精度要求很高。
      *
-     * @param other     the other value, not null
-     * @param precision the int precision
-     * @return true if this matches the specified value to a precision, false
-     *         otherwise
+     * @param other     另一个值，不为空
+     * @param precision 整数精度
+     * @return 如果此值与指定值精确到一定的精度，则返回“true”，否则返回“false”。
      */
     public boolean matches(final Num other, final int precision) {
         final Num otherNum = DecimalNum.valueOf(other.toString(), this.mathContext);
@@ -644,12 +619,11 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Checks if this value matches another within an offset.
+     * 检查该值是否在与偏移量相关的范围内与另一个值相匹配。
      *
-     * @param other the other value, not null
-     * @param delta the {@link Num} offset
-     * @return true if this matches the specified value within an offset, false
-     *         otherwise
+     * @param other 另一个值，不为空
+     * @param delta {@link Num} 偏移量
+     * @return 如果这与指定值之间的偏差符合，则返回 true；否则返回 false。
      */
     public boolean matches(final Num other, final Num delta) {
         final Num result = this.minus(other);
@@ -684,9 +658,8 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * @return the {@code Num} whose value is the smaller of this {@code Num} and
-     *         {@code other}. If they are equal, as defined by the
-     *         {@link #compareTo(Num) compareTo} method, {@code this} is returned.
+     * @return {@code Num} 的值等于 {@code Num} 和 {@code other} 中较小的一个。如果它们相等，则根据
+     *         {@link #compareTo(Num) compareTo}方法的定义，返回 {@code this}。
      */
     @Override
     public Num min(final Num other) {
@@ -694,9 +667,8 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * @return the {@code Num} whose value is the greater of this {@code Num} and
-     *         {@code other}. If they are equal, as defined by the
-     *         {@link #compareTo(Num) compareTo} method, {@code this} is returned.
+     * @return {@code Num} 的值等于 {@code Num} 和 {@code other} 中较大的一个。如果它们相等，则根据
+     *         {@link #compareTo(Num) compareTo}方法的定义，返回 {@code this}。
      */
     @Override
     public Num max(final Num other) {
@@ -708,8 +680,8 @@ public final class DecimalNum implements Num {
         try {
             return this.delegate.stripTrailingZeros().hashCode();
         } catch (ArithmeticException scaleOverflow) {
-            // The stripped scale would fall below Integer.MIN_VALUE, so no equal value
-            // has a representable stripped form either; hash the normalized parts.
+            // 剥离后的刻度会低于 Integer.MIN_VALUE，因此没有相等的值
+            // 有一个可表示的简化形式；对标准化部分进行哈希处理。
             final BigDecimal strippedUnscaled = new BigDecimal(this.delegate.unscaledValue()).stripTrailingZeros();
             final long scale = (long) this.delegate.scale() + strippedUnscaled.scale();
             return 31 * strippedUnscaled.unscaledValue().hashCode() + Long.hashCode(scale);
@@ -717,12 +689,11 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * <b>Warning:</b> This method returns {@code true} if {@code this} and
-     * {@code obj} are both {@link NaN#NaN}.
+     * <b>警告：</b> 如果 {@code this} 和 {@code obj} 都为 {@link NaN#NaN}，则此方法返回
+     * {@code true}。
      *
-     * @return true if {@code this} object is the same as the {@code obj} argument,
-     *         as defined by the {@link #compareTo(Num) compareTo} method; false
-     *         otherwise.
+     * @return 如果 {@code this} 对象与 {@code obj} 参数相同，则结果为 {@link #compareTo(Num)
+     *         compareTo}方法定义的 true；否则结果为 false。
      */
     @Override
     public boolean equals(final Object obj) {
@@ -743,17 +714,15 @@ public final class DecimalNum implements Num {
     }
 
     /**
-     * Returns a {@code Num} whose value is <code>(this<sup>n</sup>)</code>.
+     * 返回一个 {@code Num}，其值为<code>(this<sup>n</sup>)</code>。
      *
      * <p>
-     * If {@code n} is {@link NaN} or infinite (including primitive-backed values),
-     * or if calculating the power produces an undefined or infinite value (such as
-     * taking a fractional power of a negative number or dividing by zero),
-     * {@link NaN#NaN} is returned.
+     * 如果 {@code n} 等于 {@link NaN} 或无穷大（包括原始值），或者计算幂时产生未定义或无穷大的值（例如取负数的分数幂或除以零），则返回
+     * {@link NaN#NaN}。
      *
-     * @param n power to raise this {@code Num} to
-     * @return <code>this<sup>n</sup></code>, or {@link NaN#NaN} if invalid,
-     *         infinite or beyond {@link BigDecimal#pow(int, MathContext)}
+     * @param n 将这个 {@code Num} 提升的力量
+     * @return <code>this<sup>n</sup></code>，若值无效、为无穷大或超出
+     *         {@link BigDecimal#pow(int, MathContext)} 的限制，则返回 {@link NaN#NaN}
      */
     @Override
     public Num pow(final Num n) {
@@ -773,55 +742,51 @@ public final class DecimalNum implements Num {
 
     private Num powFinite(final DecimalNum decimalN) {
 
-        // There is no BigDecimal.pow(BigDecimal). We could do:
-        // double Math.pow(double delegate.doubleValue(), double n)
-        // But that could overflow any of the three doubles.
-        // Instead perform:
+        // 没有 BigDecimal.pow(BigDecimal)。我们可以做：
+        // double Math.pow(double delegate.doubleValue(), double n) 但是这可能会超出三个双精度数的任何一位。
+        // 改为执行：
         // x^(a+b) = x^a * x^b
-        // Where:
+        // 位置：
         // n = a+b
-        // a is a whole number (make sure it doesn't overflow int)
-        // remainder 0 <= b < 1
+        // 是一个整数（确保不会超出 int 的范围）
+        // 剩余部分 0 <= b < 1
         // So:
-        // x^a uses DecimalNum ((DecimalNum) x).pow(int a) cannot overflow Num
-        // x^b uses double Math.pow(double x, double b) cannot overflow double because b
+        // x^a 使用 DecimalNum ((DecimalNum) x).pow(int a) 不会超出 Num x^b 使用 double
+        // Math.pow(double x, double b) 不会超出 double，因为 b
         // < 1.
         // As suggested: https://stackoverflow.com/a/3590314
 
-        // get n = a+b, same precision as n
+        // 得到n = a+b，精度与n 相同。
         final BigDecimal aplusb = decimalN.delegate;
-        // get the remainder 0 <= b < 1, looses precision as double
+        // 得到余数 0 <= b < 1，但精度不如双精度数
         final BigDecimal b = aplusb.remainder(BigDecimal.ONE);
-        // bDouble looses precision
+        // bDouble 精度降低
         final double bDouble = b.doubleValue();
-        // get the whole number a
+        // 获取整数a
         final BigDecimal a = aplusb.subtract(b);
-        // convert a to an int, fails on overflow
+        // 将 a 转换为 int 时，超出范围导致失败
         final int aInt = a.intValueExact();
-        // a fractional power of a negative base is undefined; detect it before x^a,
-        // which BigDecimal rejects for negative whole parts at unlimited precision
+        // 负底的小数幂是未定义的；在 x^a 之前检测出来，因为 BigDecimal 会拒绝处理负整数部分，且精度不受限制
         if (this.delegate.signum() < 0 && b.signum() != 0) {
             return NaN;
         }
-        // x^a at the working precision plus guard digits: an exact power grows by
-        // digits(x) * a digits, which stalls large exponents, and the result is
-        // rounded to mathContext anyway.
+        // 在工作精度加上保护位数的情况下，精确幂次的增长方式为数字(x)乘以a 个数字，这会阻止大指数的出现，并且结果无论如何都会被四舍五入到
+        // mathContext。
         final int precision = this.mathContext.getPrecision();
         final BigDecimal xpowa;
         if (precision == 0) {
-            // Unlimited precision: exact positive powers are size-capped and negative
-            // powers round to DEFAULT_PRECISION (1/x^k need not terminate).
+            // 无限精度：精确的正幂值有大小限制，负幂值则四舍五入到 DEFAULT_PRECISION（1/x^k 可能不会终止）。
             xpowa = exactPow(aInt);
         } else {
             xpowa = this.delegate.pow(aInt,
                     new MathContext(precision + POW_GUARD_DIGITS, this.mathContext.getRoundingMode()));
         }
-        // use double pow(double, double)
+        // 使用 double 进行幂运算(double, double)
         final double xpowb = Math.pow(this.delegate.doubleValue(), bDouble);
         if (!Double.isFinite(xpowb)) {
             return NaN;
         }
-        // use PrecisionNum.multiply(PrecisionNum)
+        // 使用 PrecisionNum.multiply(PrecisionNum)
         final BigDecimal result = xpowa.multiply(BigDecimal.valueOf(xpowb));
         return new DecimalNum(result.toString(), this.mathContext);
     }

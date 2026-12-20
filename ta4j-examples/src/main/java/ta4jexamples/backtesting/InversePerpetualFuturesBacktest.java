@@ -27,9 +27,8 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.rules.FixedRule;
 
 /**
- * Inverse perpetual backtest: an inverse long of N quote units is modeled as a
- * short of N at reciprocal prices, so all results are in base coin and venue
- * funding rates are negated. No margin, liquidation or venue fee model.
+ * 反向永续合约回测：以N quote 单位进行反向多头交易，实际上是以倒数的价格进行N
+ * 单位的空头交易，因此所有结果均以基础代币表示，且交易所的融资费率被抵消。无保证金、清算或交易所费用模型。
  *
  * @since 0.30.2
  */
@@ -45,9 +44,9 @@ public final class InversePerpetualFuturesBacktest {
     }
 
     /**
-     * Runs the bundled synthetic example without network access or credentials.
+     * 在不进行网络访问或提供凭据的情况下运行打包的合成示例。
      *
-     * @param args unused
+     * @param args 未使用
      * @since 0.30.2
      */
     public static void main(String[] args) {

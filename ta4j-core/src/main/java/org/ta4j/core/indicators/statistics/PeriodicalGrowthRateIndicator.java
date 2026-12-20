@@ -14,42 +14,30 @@ import org.ta4j.core.num.DecimalNum;
 import org.ta4j.core.num.Num;
 
 /**
- * Periodical Growth Rate indicator.
+ * 周期性增长率指标。
  *
  * <p>
- * In general the 'Growth Rate' is useful for comparing the average returns of
- * investments in stocks or funds and can be used to compare the performance
- * e.g. comparing the historical returns of stocks with bonds.
+ * 一般来说，“增长率”有助于比较股票或基金投资的平均收益率，并且可以用来比较业绩，例如比较股票与债券的历史收益率。
  *
  * <p>
- * This indicator has the following characteristics: - the calculation is
- * timeframe dependendant. The timeframe corresponds to the number of trading
- * events in a period, e. g. the timeframe for a US trading year for end of day
- * bars would be '251' trading days - the result is a step function with a
- * constant value within a timeframe - NaN values while index is smaller than
- * timeframe, e.g. timeframe is year, than no values are calculated before a
- * full year is reached - NaN values for incomplete timeframes, e.g. timeframe
- * is a year and your timeseries contains data for 11,3 years, than no values
- * are calculated for the remaining 0,3 years - the method 'getTotalReturn'
- * calculates the total return over all returns of the corresponding timeframes.
- * Incomplete timeframe values are recomputed as bars are appended, including
- * when this indicator is used by another cached indicator.
+ * 该指标具有以下特点：- 计算过程不依赖于时间周期。
+ * 时间周期对应于某一时期内发生的交易事件数量。例如，对于美国交易日历中的日线图表，时间周期为“251”个交易日——这意味着时间周期内存在一个恒定值的阶梯函数。NaN
+ * 值在时间周期小于该框架时不会计算，例如，如果时间周期为一年，那么在完整的一年到来之前不会计算任何值。NaN
+ * 值则用于不完整的时间周期，例如，如果时间周期为一年，而你的时间序列包含 11.3 年的数据，那么在剩余的 0.3 年中不会计算任何值。方法
+ * getTotalReturn 则计算相应时间周期内所有收益率的总额。 当 K 线被添加时，不完整的 timeframe
+ * 值会被重新计算，包括当此指标被其他缓存指标使用时的情况。
  *
  * <p>
- * Non-finite source values and results that cannot be represented under the
- * configured rounding policy yield {@code NaN}. With unlimited precision that
- * permits rounding, repeating quotients use the default decimal precision.
+ * 在配置的舍入策略下无法表示的无限源值及结果将产生 {@code NaN}。在允许无限精度并可以进行舍入的情况下，重复的商将使用默认的十进制精度。
  *
  * <p>
- * Further readings:
+ * 进一步阅读：
  *
  * <ul>
- * <li>Good summary on 'Rate of Return':
- * https://en.wikipedia.org/wiki/Rate_of_return Annual return
+ * <li>关于“收益率”的很好总结： https://en.wikipedia.org/wiki/Rate_of_return 年度报告
  * <li>CAGR: http://www.investopedia.com/terms/a/annual-return.asp
- * <li>Annualized Total Return:
- * http://www.investopedia.com/terms/a/annualized-total-return.asp
- * <li>Annualized Return vs. Cumulative Return:
+ * <li>年化总收益率： http://www.investopedia.com/terms/a/annualized-total-return.asp
+ * <li>年化收益与累计收益：
  * http://www.fool.com/knowledge-center/2015/11/03/annualized-return-vs-cumulative-return.aspx
  * </ul>
  */
@@ -60,12 +48,12 @@ public class PeriodicalGrowthRateIndicator extends CachedIndicator<Num> {
     private final Num one;
 
     /**
-     * Constructor. Example: use barCount = 251 and "end of day"-bars for annual
-     * behaviour in the US (http://tradingsim.com/blog/trading-days-in-a-year/).
+     * 建筑商。例如，使用 barCount = 251 和“收盘”-K
+     * 线来观察美国建筑商的年度表现（http://tradingsim.com/blog/trading-days-in-a-year/).）
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
-     * @throws IllegalArgumentException if {@code barCount < 1}
+     * @param indicator 指标
+     * @param barCount  计算周期
+     * @throws IllegalArgumentException 如果 {@code barCount < 1}
      */
     public PeriodicalGrowthRateIndicator(Indicator<Num> indicator, int barCount) {
         super(validatedSource(indicator, barCount));
@@ -82,13 +70,10 @@ public class PeriodicalGrowthRateIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Gets the TotalReturn from the calculated results of the method 'calculate'.
-     * For a barCount = number of trading days within a year (e. g. 251 days in the
-     * US) and "end of day"-bars you will get the 'Annualized Total Return'. Only
-     * complete barCounts are taken into the calculation.
+     * 从方法'calculate'的计算结果中获取 TotalReturn。 对于 barCount = 一年内的交易天数（例如美国的 251
+     * 天）以及“当日结束”的 K 线，您将得到“年化总收益率”。只有完整的 barCounts 才会被纳入计算。
      *
-     * @return the annualized total return, or {@code NaN} if a complete period is
-     *         undefined or the aggregate cannot be represented
+     * @return 年化总收益率，或者如果完整周期未定义或无法汇总，则表示为 {@code NaN}
      */
     public Num getTotalReturn() {
 
@@ -117,15 +102,15 @@ public class PeriodicalGrowthRateIndicator extends CachedIndicator<Num> {
 
     @Override
     protected Num calculate(int index) {
-        // Keep the source progressing even when this index has no growth value.
+        // 即使此指数没有增长值，也继续保留源数据。
         Num currentValue = indicator.getValue(index);
         int completeTimeframes = indicator.getBarSeries().getBarCount() / barCount;
-        // Both quantities describe discrete bars and must not be rounded as Num values.
+        // 这两个量度描述的是离散的 K 线，不得四舍五入，因为数值为 Num 类型。
         if (index < barCount) {
             return NaN;
         }
         if (index / barCount >= completeTimeframes) {
-            // Appending bars can complete this timeframe, including for downstream caches.
+            // 添加 K 线可以补全这个时间周期，包括下游缓存中的内容。
             markResultTransient();
             return NaN;
         }
@@ -155,8 +140,7 @@ public class PeriodicalGrowthRateIndicator extends CachedIndicator<Num> {
                     && dividend.getMathContext().getPrecision() == 0 && divisor.getMathContext().getPrecision() == 0
                     && dividend.getMathContext().getRoundingMode() != RoundingMode.UNNECESSARY
                     && divisor.getMathContext().getRoundingMode() != RoundingMode.UNNECESSARY) {
-                // Unlimited precision cannot represent repeating quotients. Like DecimalNum's
-                // other transcendental operations, use the default precision when necessary.
+                // 无限精度无法表示重复的商。与 DecimalNum 的其他超越运算类似，在必要时使用默认精度。
                 MathContext context = new MathContext(DecimalNum.getDefaultMathContext().getPrecision(),
                         dividend.getMathContext().getRoundingMode());
                 return DecimalNum.valueOf(dividend.getDelegate(), context)

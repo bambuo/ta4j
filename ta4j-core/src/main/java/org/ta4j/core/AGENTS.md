@@ -1,71 +1,56 @@
-# AGENTS instructions for `org.ta4j.core`
+# `org.ta4j.core` 开发指南
 
-Applies to this package unless a deeper `AGENTS.md` overrides it.
+本指南适用于当前包。子目录中更具体的 `AGENTS.md` 优先。
 
-## API and implementation conventions
+## API 与实现规范
 
-- Mirror existing `BarSeries` builder patterns. New series types should include a dedicated builder in the same package.
-- Extend `BaseBarSeries` for new series implementations to reuse validation and index/removal behavior.
-- Keep concurrent access safe: guard writes with `ReentrantReadWriteLock`, guard read-mostly paths with read locks, and return immutable snapshots from `getBarData()`. Scoped exception: `CachedBuffer` serves its read-only queries through `writeStamp`-validated optimistic reads (seqlock) and takes the read lock only when validation fails; the write-lock owner reads directly. Keep every new `CachedBuffer` read on that pattern: the writer sets the stamp odd after acquiring the outermost write lock, before its first ring mutation, and even again after its last mutation, before releasing that lock; readers call `VarHandle.acquireFence()` before re-checking the stamp; slots map by `buffer.length`.
-- Add `@since <current-version-without-SNAPSHOT>` to each new public class or method in this scope.
-- Treat Javadoc as part of the API: new public APIs and behavior changes must include clear intent/usage documentation.
+- 新的序列类型应沿用现有 `BarSeries` 的构建方式，并在同一包中提供专用构建器。
+- 通过继承 `BaseBarSeries` 复用校验、索引管理和移除 K 线的逻辑。
+- 保证并发访问安全。使用 `ReentrantReadWriteLock` 的写锁保护写操作，用读锁保护以读取为主的路径，`getBarData()` 返回不可变快照。
+- `CachedBuffer` 的只读查询是例外。它用 `writeStamp` 校验乐观读取（顺序锁），仅在校验失败时获取读锁。持有写锁的线程可直接读取。新增的所有 `CachedBuffer` 读取路径都必须遵循此模式。写线程获取最外层写锁后，在首次修改环形缓冲区之前将戳设为奇数，最后一次修改后、释放写锁前将戳恢复为偶数。读线程在再次检查戳之前调用 `VarHandle.acquireFence()`。按 `buffer.length` 映射槽位。
+- 为本范围内每个新增的公开类或方法添加 `@since <current-version-without-SNAPSHOT>`。
+- Javadoc 是 API 的一部分。新增公开 API 或变更行为时，必须清楚说明用途和使用方法。
 
-## Coding style and model rules
+## 编码风格与数据模型
 
-- Use loggers (`LogManager` / `Logger`) instead of `System.out` / `System.err`.
-- Prefer imports over fully qualified class names in implementation code.
-- Prefer explicit local variable types. Use `var` only when the inferred type is immediately obvious and meaningfully reduces noise.
-- When a valid reference `Num` or `BarSeries` already exists, derive the `NumFactory` from that reference instead of creating a parallel default factory.
-- For numerical domain code, keep calculations in `Num` and derive constants from the active `NumFactory`; convert to primitive `double` only when the required operation is unavailable in `Num`, and document why at the call site.
-- Do not keep generic null/NaN fallback helpers when the call site already guarantees a usable reference; encode the stronger invariant directly at the call site.
-- For DTO/model carrier types, prefer immutable shapes: `record` first, then public final fields, then mutable getter/setter models only when required.
-- For component metadata JSON, use helpers from `org.ta4j.core.serialization` (`ComponentDescriptor`, `ComponentSerialization`) instead of hand-rolled structures.
+- 日志使用 `LogManager` 和 `Logger`，避免使用 `System.out` 和 `System.err`。
+- 实现代码优先导入类，减少使用全限定类名。
+- 优先显式声明局部变量类型。只有类型一目了然且能明显简化代码时才使用 `var`。
+- 已有可用的 `Num` 或 `BarSeries` 时，从中获取 `NumFactory`，避免另建默认工厂。
+- 领域计算使用 `Num`，常量通过当前 `NumFactory` 创建。只有 `Num` 不支持所需操作时才可转换为基本类型 `double`，并须在调用处注明原因。
+- 若调用处已保证引用可用，直接在该处明确这一前提，避免保留处理 null 或 NaN 的通用回退方法。
+- DTO 和数据模型优先采用不可变结构。首选 `record`，其次是公开的 final 字段，仅在必要时采用带 getter 和 setter 的可变模型。
+- 组件元数据 JSON 应复用 `org.ta4j.core.serialization` 中的 `ComponentDescriptor`、`ComponentSerialization` 等工具，避免手工拼装。
 
-## Calculation-time failure contract (MUST)
+## 计算阶段的异常处理约定（必须遵守）
 
-Constructors, factories, builders and deserialization validate eagerly and throw. Once a component is built,
-evaluating it never throws for anything the data can cause.
+构造方法、工厂、构建器及反序列化流程应立即校验输入，发现错误时抛出异常。组件构建完成后，求值过程不得因数据本身的问题抛出异常。
 
-- `Indicator#getValue` / `calculate`: return `NaN.NaN` when the data defines no value: warm-up, NaN or
-  infinite inputs, zero denominators, missing or degenerate history, numerical underflow or overflow. Non-`Num`
-  indicators return their documented undefined value (`false`, `Optional.empty()`, an `unstable(...)` state),
-  never `null`.
-- Pruned bars are not an error: an index below `getBeginIndex()` re-anchors to the first retained bar or value,
-  as `BaseBarSeries#getBar` and `CachedIndicator#getValue` do.
-- `Rule#isSatisfied`: `false` when an input is NaN or undefined.
-- `AnalysisCriterion`, `CostModel`, `PositionRiskModel`, and `Position` / `TradingRecord` profit, cost and
-  return getters: the documented neutral value for empty input (for example zero with no positions), otherwise
-  `NaN` when the result is undefined.
+- 对于 `Indicator#getValue` 和 `calculate`，若结果未定义，返回 `NaN.NaN`。这包括预热期、输入为 NaN 或无穷大、分母为零、历史数据缺失或退化，以及数值上溢或下溢。非 `Num` 指标返回文档约定的未定义值，例如 `false`、`Optional.empty()` 或 `unstable(...)` 状态，绝不返回 `null`。
+- 早期 K 线被移除属于正常情况。索引小于 `getBeginIndex()` 时，按第一根保留的 K 线或第一个保留值处理，参照 `BaseBarSeries#getBar` 和 `CachedIndicator#getValue`。
+- `Rule#isSatisfied` 遇到 NaN 或未定义的输入时返回 `false`。
+- 对于 `AnalysisCriterion`、`CostModel`、`PositionRiskModel` 以及 `Position` 和 `TradingRecord` 中获取利润、成本或收益率的方法，输入为空时返回文档约定的中性值（例如没有持仓时返回零）。其他情况下若结果未定义，返回 `NaN`。
 
-Calculation-time throws are allowed only for:
+计算阶段仅允许在以下三种情况下抛出异常。
 
-1. Caller-contract violations the caller can check before calling, declared with `@throws`: null arguments, a
-   negative index or one beyond `getEndIndex()`, an invalid index range, an open position passed to an API that
-   requires a closed one.
-2. Broken library invariants, which are bugs rather than data (`IllegalStateException`).
-3. History that changed during the calculation so no consistent snapshot could be read: retry a bounded number
-   of times, then throw `ConcurrentModificationException`, never another exception type. This applies to
-   criteria, cost models, analysis curves and backtest or research runs. `Indicator#calculate` instead calls
-   `CachedIndicator.markResultTransient()` and returns `NaN`: neither it nor any cached indicator built on it
-   stores the value, so a later read recomputes. A transient source failure is handled the same way. State kept
-   besides the cache (running sums, scan frontiers, per-index side maps) must not absorb a transient value: check
-   `isResultTransient()` or read through `readNonTransient(...)` before committing it.
+1. 调用方违反了可以事先检查的约定。必须用 `@throws` 声明，例如传入 null、索引为负或超过 `getEndIndex()`、索引范围无效，或向要求已平仓头寸的 API 传入未平仓头寸。
+2. 库内部不变量遭到破坏。这属于代码缺陷，抛出 `IllegalStateException`。
+3. 计算期间历史数据发生变化，无法读取一致快照。重试次数必须有上限，耗尽后只能抛出 `ConcurrentModificationException`。此约定适用于分析指标、成本模型、分析曲线以及回测和研究任务。对于 `Indicator#calculate`，应调用 `CachedIndicator.markResultTransient()` 并返回 `NaN`。本指标及依赖它的缓存指标均不得缓存此值，后续读取时应重新计算。数据源暂时不可用时同样处理。累计值、扫描边界、按索引维护的辅助映射等缓存之外的状态也不得写入临时值。提交状态前应检查 `isResultTransient()`，或经由 `readNonTransient(...)` 读取。
 
-Test for a new case: if the same inputs would always produce it, it is data and returns `NaN`; if the caller
-could have prevented it by checking its arguments, throw; if a retry could succeed, it is case 3. A cached `NaN`
-must be a deterministic function of the data, because callers and caches treat it as a final answer.
+判断新情况时，若相同输入总是产生相同的未定义结果，则属于数据问题，返回 `NaN`。若调用方检查参数就能避免，应抛出异常。若重试可能成功，则按第三种情况处理。只有由数据确定的 `NaN` 才能缓存，因为调用方和缓存都会把它视为最终结果。
 
-## Core surface-area gate (MUST)
+## 核心 API 范围控制（必须遵守）
 
-- New top-level classes in `org.ta4j.core` are a last resort.
-- Prefer package-private nested helpers or existing extension points before adding new top-level core types.
-- Reuse existing shared APIs first (for example shared enums) rather than introducing parallel concepts.
-- If adding a new top-level core type is unavoidable, include a short rationale in the active PRD/checklist or PR notes.
+- 只有确无其他可行方式时，才在 `org.ta4j.core` 中新增顶级类。
+- 优先考虑包内可见的嵌套辅助类或现有扩展点。
+- 优先复用共享 API（如共用枚举），避免为同一概念另建类型。
+- 确须新增核心顶级类型时，在当前 PRD、检查清单或 PR 说明中简述理由。
 
-## Scoped guides
+## 子包指南
 
-- Read deeper package guides before editing these areas:
-  - `indicators/AGENTS.md`
-  - `serialization/AGENTS.md`
-  - `strategy/named/AGENTS.md`
-  - `bars/AGENTS.md`
+修改以下区域前，先阅读相应的指南。
+
+- `indicators/AGENTS.md`
+- `serialization/AGENTS.md`
+- `strategy/named/AGENTS.md`
+- `bars/AGENTS.md`

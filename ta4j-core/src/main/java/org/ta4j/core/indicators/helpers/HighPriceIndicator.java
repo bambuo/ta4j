@@ -8,17 +8,17 @@ import org.ta4j.core.indicators.AbstractIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * The high price indicator.
+ * 高价格指标。
  *
  * <p>
- * Returns the high price of a bar.
+ * 返回 K 线的最高价
  */
 public class HighPriceIndicator extends AbstractIndicator<Num> {
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public HighPriceIndicator(BarSeries series) {
         super(series);

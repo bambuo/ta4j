@@ -15,16 +15,12 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Read-only view of a run's series that ends at the run's last index.
+ * 仅能读取以该运行序列的最后一个索引为结束的运行的只读视图。
  *
  * <p>
- * Execution models, position sizing and entry estimates see this view, so a run
- * can never fill on, size from, or peek at a bar after its window: not a later
- * bar that already exists (the next bar after a sub-range or walk-forward fold,
- * or raw bars retained past a constrained series' logical end) and not a bar a
- * live feed appends while the run executes. A signal on the run's last bar that
- * needs a later bar to fill simply does not fill, leaving the position open at
- * the window end.
+ * 执行模型、仓位大小以及开仓估计都遵循这一规则：在一段行情运行结束后，无法再对这段行情的 K 线进行成交、规模调整或查看。此外，也不允许在已存在的后续 K
+ * 线上进行开仓操作，或者在行情运行期间添加新 K 线。 在运行期的最后一根 K 线上发出的信号，需要后续的一根 K
+ * 线来填补，但实际上并没有填补，导致持仓在窗口末端仍然保持未平仓状态。
  * </p>
  */
 final class RunWindowBarSeries implements BarSeries {
@@ -88,8 +84,7 @@ final class RunWindowBarSeries implements BarSeries {
     }
 
     /**
-     * Returns a snapshot of bars in the run window, copying a coherent delegate
-     * range so later appends cannot appear in this view.
+     * 返回运行窗口中 K 线的快照，复制一个连续的委托范围，因此后续追加的记录不会出现在此视图中。
      */
     @Override
     public List<Bar> getBarData() {
@@ -110,8 +105,7 @@ final class RunWindowBarSeries implements BarSeries {
     }
 
     /**
-     * Delegates to the source's snapshot, which describes one coherent state, and
-     * caps its end at the run window.
+     * 该过程依赖于源的快照，该快照描述了一个连贯的状态，并且其结束时间被限制在运行窗口内。
      */
     @Override
     public BarSeriesChangeSnapshot getBarSeriesChangeSnapshot(long sinceRevision) {

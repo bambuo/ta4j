@@ -77,7 +77,7 @@ class ChartBuilderTest {
         CombinedDomainXYPlot combined = (CombinedDomainXYPlot) chart.getPlot();
         assertEquals(1, combined.getSubplots().size());
         XYPlot basePlot = combined.getSubplots().get(0);
-        // Candle dataset + overlay dataset
+        // K 线图数据集 + 叠加数据集
         assertEquals(2, basePlot.getDatasetCount());
     }
 
@@ -325,7 +325,7 @@ class ChartBuilderTest {
         XYPlot indicatorPlot = combined.getSubplots().get(1);
         Collection<?> rangeMarkers = indicatorPlot.getRangeMarkers(Layer.FOREGROUND);
         assertFalse(rangeMarkers.isEmpty(), "Should have horizontal marker");
-        // Verify marker exists (styling is applied during rendering)
+        // 验证标记是否存在（在渲染过程中会应用样式）
         assertTrue(rangeMarkers.size() >= 1, "Should have at least one marker");
     }
 
@@ -389,7 +389,7 @@ class ChartBuilderTest {
                 .withSubChart(rsiIndicator)
                 .withHorizontalMarker(50.0);
 
-        // These should not throw
+        // 不应出现错误
         assertDoesNotThrow(() -> stage.withOpacity(0.0f), "Opacity of 0.0 should be valid");
         assertDoesNotThrow(() -> stage.withOpacity(0.5f), "Opacity of 0.5 should be valid");
         assertDoesNotThrow(() -> stage.withOpacity(1.0f), "Opacity of 1.0 should be valid");
@@ -646,7 +646,7 @@ class ChartBuilderTest {
     void overlayOpacityCanBeChainedWithOtherStylingMethods() {
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
         float opacity = 0.75f;
-        Color customColor = new Color(128, 0, 128); // Purple
+        Color customColor = new Color(128, 0, 128); // 紫色
         JFreeChart chart = chartWorkflow.builder()
                 .withSeries(series)
                 .withIndicatorOverlay(closePrice)
@@ -692,7 +692,7 @@ class ChartBuilderTest {
     void overlayOpacityEdgeCases() {
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
 
-        // Test fully transparent (0.0)
+        // 测试完全透明性（0.0）
         JFreeChart chartTransparent = chartWorkflow.builder()
                 .withSeries(series)
                 .withIndicatorOverlay(closePrice)
@@ -704,7 +704,7 @@ class ChartBuilderTest {
         Color paintColorTransparent = (Color) rendererTransparent.getSeriesPaint(0);
         assertEquals(0, paintColorTransparent.getAlpha(), "Opacity 0.0 should result in fully transparent color");
 
-        // Test fully opaque (1.0)
+        // 测试完全不透明（1.0）
         JFreeChart chartOpaque = chartWorkflow.builder()
                 .withSeries(series)
                 .withIndicatorOverlay(closePrice)
@@ -782,8 +782,7 @@ class ChartBuilderTest {
 
     @Test
     void withConnectAcrossNaNTrueSkipsNaNButConnectsValidValues() {
-        // Create indicator with valid values at indices 0,1, NaN at 2,3,4, then valid
-        // at 5,6
+        // 在索引 0、1、NaN 处创建指标，在 2、3、4 处的值为有效值，在 5、6 处同样为有效值。
         IndicatorWithNaN indicator = new IndicatorWithNaN(series, new int[] { 2, 3, 4 });
         JFreeChart chart = chartWorkflow.builder()
                 .withSeries(series)
@@ -796,15 +795,14 @@ class ChartBuilderTest {
         assertEquals(1, dataset.getSeriesCount(),
                 "All valid values should be in a single connected segment when connectGaps is true");
 
-        // Verify the segment contains values from before and after the NaN gap
+        // 确认该段内容包含 NaN 间隔前后的数值
         org.jfree.data.time.TimeSeries timeSeries = dataset.getSeries(0);
         assertTrue(timeSeries.getItemCount() > 0, "The connected segment should contain valid values");
     }
 
     @Test
     void withConnectAcrossNaNFalseSplitsOnNaN() {
-        // Create indicator with valid values at indices 0,1, NaN at 2,3,4, then valid
-        // at 5,6
+        // 在索引 0、1、NaN 处创建指标，在 2、3、4 处的值为有效值，在 5、6 处同样为有效值。
         IndicatorWithNaN indicator = new IndicatorWithNaN(series, new int[] { 2, 3, 4 });
         JFreeChart chart = chartWorkflow.builder()
                 .withSeries(series)
@@ -848,7 +846,7 @@ class ChartBuilderTest {
     void withLabelCanBeChainedWithOtherStylingMethods() {
         ClosePriceIndicator closePrice = new ClosePriceIndicator(series);
         String customLabel = "Styled Indicator";
-        Color customColor = new Color(128, 0, 128); // Purple color
+        Color customColor = new Color(128, 0, 128); // 紫色颜色
         JFreeChart chart = chartWorkflow.builder()
                 .withSeries(series)
                 .withIndicatorOverlay(closePrice)
@@ -955,8 +953,7 @@ class ChartBuilderTest {
     }
 
     /**
-     * Test indicator that returns NaN for specified indices and valid values for
-     * others.
+     * 测试指标，对于指定的索引返回 NaN，对于其他索引返回有效值。
      */
     private static final class IndicatorWithNaN implements Indicator<Num> {
         private final BarSeries series;

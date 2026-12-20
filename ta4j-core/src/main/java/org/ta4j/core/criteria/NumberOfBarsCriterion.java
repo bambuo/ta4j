@@ -9,12 +9,10 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * Number of bars criterion.
+ * K 线数量分析指标。
  *
  * <p>
- * Returns the total number of bars in all the closed positions. For a trading
- * record only positions closed by the record's logical end are counted; later
- * exits are still open at that end.
+ * 返回所有已平仓头寸中的总 K 线数。仅统计记录逻辑结束时间之前已平仓的持仓；之后的平仓操作仍然会占用相应的持仓。
  */
 public class NumberOfBarsCriterion extends AbstractAnalysisCriterion {
 
@@ -38,7 +36,7 @@ public class NumberOfBarsCriterion extends AbstractAnalysisCriterion {
                 .reduce(series.numFactory().zero(), Num::plus);
     }
 
-    /** The lower the criterion value, the better. */
+    /** 分析指标值越低越好。 */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {
         return criterionValue1.isLessThan(criterionValue2);

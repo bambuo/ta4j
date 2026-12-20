@@ -20,10 +20,9 @@ import org.ta4j.core.serialization.IndicatorSerialization;
 import java.util.Arrays;
 
 /**
- * Tests for the {@link CorrentropyKalmanWeightIndicator} view of the
- * {@link CorrentropyKalmanFilterIndicator}. The reference values are produced
- * by the same frozen reference vectors that back
- * {@link CorrentropyKalmanFilterIndicatorTest}.
+ * 对 {@link CorrentropyKalmanFilterIndicator} 的
+ * {@link CorrentropyKalmanWeightIndicator} 视图进行测试。参考值由与
+ * {@link CorrentropyKalmanFilterIndicatorTest} 相同的冻结参考向量生成。
  */
 public class CorrentropyKalmanWeightIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, Num> {
 
@@ -66,9 +65,7 @@ public class CorrentropyKalmanWeightIndicatorTest extends AbstractIndicatorTest<
 
     @Test
     public void weightIsOneAtFirstValidObservationAndDropsWithDisagreement() {
-        // step_response reference: the first valid observation carries unit
-        // weight and later weights describe how much the measurement
-        // contributed to the robust estimate.
+        // step_response 参考：第一个有效观测值具有单位权重，后续的权重则描述了该观测值对稳健估计的贡献程度。
         BarSeries series = seriesOf(10, 10.2, 10.1, 10.3);
         CorrentropyKalmanWeightIndicator weight = weight(new ClosePriceIndicator(series), 1e-3, 1e-2, 2);
 
@@ -81,7 +78,7 @@ public class CorrentropyKalmanWeightIndicatorTest extends AbstractIndicatorTest<
 
     @Test
     public void zeroWeightMarksRejectedMeasurements() {
-        // isolated_outlier: the outlier at index 2 is rejected outright.
+        // isolated_outlier: 索引为 2 的异常值被直接排除。
         BarSeries series = seriesOf(10, 10.2, 50, 10.4);
         CorrentropyKalmanWeightIndicator weight = weight(new ClosePriceIndicator(series), 1e-3, 0.2, 2);
 
@@ -93,9 +90,7 @@ public class CorrentropyKalmanWeightIndicatorTest extends AbstractIndicatorTest<
 
     @Test
     public void growingImpulsesSaturateToZeroWeightAndRecover() {
-        // increasing_impulse reference: indices 3 and 4 are beyond the kernel
-        // saturation bound and are rejected with zero weight until the source
-        // returns to values consistent with the predicted state.
+        // increasing_impulse 参考：索引 3 和 4 超出了内核饱和界限，在源数据恢复到与预测状态一致的值之前，这些索引将被忽略，其权重为零。
         BarSeries series = seriesOf(10, 10.1, 12, 20, 50, 10.2);
         CorrentropyKalmanWeightIndicator weight = weight(new ClosePriceIndicator(series), 1e-3, 0.2, 2);
 
@@ -133,8 +128,7 @@ public class CorrentropyKalmanWeightIndicatorTest extends AbstractIndicatorTest<
         Assertions.assertEquals(0.306560818580, weight.getValue(4).doubleValue(), 1e-9);
         Assertions.assertEquals(0.0, weight.getValue(7).doubleValue(), 0.0);
 
-        // An invalid joint observation (zero process noise) leaves the filtered
-        // state unavailable, so the weight is NaN at that index.
+        // 无效的联合观测值（零过程噪声）会导致过滤后的状态无法使用，因此该索引处的权重为 NaN。
         BarSeries otherSeries = seriesOf(10, 10.2, 10.1, 10.3);
         CorrentropyKalmanFilterIndicator filter = new CorrentropyKalmanFilterIndicator(
                 new ClosePriceIndicator(otherSeries), fixed(otherSeries, 1e-3, 0, 1e-3, 1e-3),
@@ -162,8 +156,7 @@ public class CorrentropyKalmanWeightIndicatorTest extends AbstractIndicatorTest<
     @Test
     public void descriptorAndJsonRoundTrip() {
         BarSeries series = seriesOf(10, 10.2, 50, 10.4);
-        // Non-default kernel bandwidth: the descriptor must carry it through the round
-        // trip.
+        // 非默认的内核带宽：该描述符必须在往返过程中保持不变。
         CorrentropyKalmanFilterIndicator filter = new CorrentropyKalmanFilterIndicator(new ClosePriceIndicator(series),
                 constant(series, 1e-3), constant(series, 0.2), numOf(3.5));
         CorrentropyKalmanWeightIndicator weight = filter.measurementWeight();

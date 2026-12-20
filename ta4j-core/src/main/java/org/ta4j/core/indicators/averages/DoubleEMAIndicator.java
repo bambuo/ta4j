@@ -10,7 +10,7 @@ import org.ta4j.core.num.Num;
 import static org.ta4j.core.num.NaN.NaN;
 
 /**
- * Double exponential moving average indicator.
+ * 双指数移动平均线指标
  *
  * @see <a href=
  *      "https://en.wikipedia.org/wiki/Double_exponential_moving_average">
@@ -26,10 +26,10 @@ public class DoubleEMAIndicator extends CachedIndicator<Num> {
     private final int unstableBars;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator the indicator
-     * @param barCount  the time frame
+     * @param indicator 指标
+     * @param barCount  计算周期
      */
     public DoubleEMAIndicator(Indicator<Num> indicator, int barCount) {
         this(indicator, barCount, new EMAIndicator(indicator, barCount));
@@ -65,7 +65,7 @@ public class DoubleEMAIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return {@code true}, because both EMA stages retain full-history state
+     * @return {@code true}，因为两个 EMA 阶段都保留了完整的历史状态
      * @since 0.27.1
      */
     @Override

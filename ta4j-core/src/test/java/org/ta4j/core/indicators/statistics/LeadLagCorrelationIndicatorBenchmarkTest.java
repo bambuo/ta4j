@@ -19,14 +19,12 @@ import org.ta4j.core.num.DoubleNumFactory;
 import org.ta4j.core.num.Num;
 
 /**
- * Regression instrument for the CF-454 TLCC profile baseline performance: lag
- * ranges {@code [-20, 20]} and {@code [-100, 100]} over windows of 128, 512,
- * and 2,048 bars.
+ * 用于 CF-454 TLCC 轮廓基线性能的回归工具：在 128、512 和 2,048 根 K 线的时间窗口内，滞后范围在
+ * {@code [-20, 20]} 和 {@code [-100, 100]} 之间。
  *
  * <p>
- * This is not a brittle wall-clock assertion: it verifies result correctness at
- * scale and records profile time for the log. Excluded from the default and
- * full gates via the {@code benchmark} tag.
+ * 这并非一种简单的时钟断言：它能够在大规模情况下验证结果的正确性，并记录日志中的时间信息。通过 {@code benchmark}
+ * 标签，该功能被排除在默认和完全启用功能之外。
  * </p>
  */
 @Tag("benchmark")

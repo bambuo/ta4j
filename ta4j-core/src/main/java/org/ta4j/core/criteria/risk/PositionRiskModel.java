@@ -8,12 +8,10 @@ import org.ta4j.core.Position;
 import org.ta4j.core.num.Num;
 
 /**
- * Computes the initial risk amount for a position.
+ * 计算一个持仓的初始风险金额。
  *
  * <p>
- * Implementations should return a positive monetary amount representing the
- * per-trade risk (for example, distance to an initial stop multiplied by
- * position size). This value is used to normalize profit/loss into R-multiples.
+ * 实现应该返回一个表示每笔交易风险的正数金额（例如，距离初始止损点乘以持仓规模）。该值用于将盈亏转换为R 倍数。
  *
  * @since 0.22.3
  */
@@ -21,11 +19,11 @@ import org.ta4j.core.num.Num;
 public interface PositionRiskModel {
 
     /**
-     * Calculates the initial risk amount for the given position.
+     * 计算给定持仓的初始风险金额。
      *
-     * @param series   the price series
-     * @param position the position being evaluated
-     * @return the risk amount, expected to be positive
+     * @param series   价格序列
+     * @param position 待评估的持仓
+     * @return 风险金额，预期为正。
      */
     Num risk(BarSeries series, Position position);
 }

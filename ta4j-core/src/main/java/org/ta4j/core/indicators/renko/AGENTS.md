@@ -1,7 +1,7 @@
-# Renko indicator conventions
+# Renko 指标约定
 
-- Reuse the shared `RenkoCounter` helper for all Renko-derived indicators so stateful brick calculations remain consistent.
-- Constructors should validate that `pointSize` is strictly positive and any brick thresholds are at least one.
-- Provide a convenience constructor with sensible defaults (1 brick for directional indicators, 3 bricks for exhaustion checks) in addition to the fully parameterised variant.
-- Document the relationship between price moves and brick counts in the class-level Javadoc, linking to an authoritative Renko reference.
-- Add `@since` tags to any new public classes or methods introduced in this package (use current version, omit -SNAPSHOT if applicable).
+- 在所有基于 Renko 的指标中重复使用相同的 `RenkoCounter`辅助工具，以确保状态相关的砖块计算保持一致。
+- 构造方法应验证 `pointSize`严格为正数，并且任何砖块阈值至少为 1。
+- 除了完全参数化的版本外，还提供一个具有合理默认值的便利构造方法（用于方向指标的是 1 个砖块，用于 exhaustion checks 的是 3 个砖块）。
+- 在类级别的 Javadoc 中记录价格变动与砖块数量之间的关系，并引用一个权威的 Renko 参考资料。
+- 为这个包中引入的任何新公共类或方法添加 `@since`标签（使用当前版本，如果适用则省略-SNAPSHOT）。

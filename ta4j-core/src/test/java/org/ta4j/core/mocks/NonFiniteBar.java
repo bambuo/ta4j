@@ -10,11 +10,9 @@ import org.ta4j.core.Bar;
 import org.ta4j.core.num.Num;
 
 /**
- * Minimal {@link Bar} for boundary tests that need prices which
- * {@link org.ta4j.core.BaseBar} validation rejects, such as non-finite values
- * from a {@link org.ta4j.core.num.DoubleNumFactory}. The production bar builder
- * enforces open-high-low-close relationships, so a raw implementation is the
- * only way to feed undefined prices into indicator pipelines.
+ * 用于边界测试的 {@link Bar} 值，这些测试需要 {@link org.ta4j.core.BaseBar} 验证能够排除的异常价格，例如来自
+ * {@link org.ta4j.core.num.DoubleNumFactory} 的非有限值。生产级 K
+ * 线构建器会强制要求开盘价、高点和收盘价的逻辑关系，因此，将未定义的价格输入到指标管道中，只能采用原始实现方式。
  */
 public final class NonFiniteBar implements Bar {
 
@@ -33,14 +31,13 @@ public final class NonFiniteBar implements Bar {
     private final Num close;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param beginTime the bar begin time; the resulting end time must be strictly
-     *                  after the target series' last end time
-     * @param open      the open price; may be non-finite
-     * @param high      the high price; may be non-finite
-     * @param low       the low price; may be non-finite
-     * @param close     the close price; may be non-finite
+     * @param beginTime K 线开始时间；最终结束时间必须严格在目标序列的最后一个结束时间之后。
+     * @param open      开盘价；可能是非整数值
+     * @param high      最高价；可能是非有限的
+     * @param low       低价；可能是非有限的
+     * @param close     收盘价；可能为非整数值
      */
     public NonFiniteBar(Instant beginTime, Num open, Num high, Num low, Num close) {
         this.beginTime = beginTime;
@@ -103,11 +100,11 @@ public final class NonFiniteBar implements Bar {
 
     @Override
     public void addTrade(Num tradeVolume, Num tradePrice) {
-        // No aggregation needed for boundary fixtures.
+        // 边界固定点无需进行聚合处理。
     }
 
     @Override
     public void addPrice(Num price) {
-        // No aggregation needed for boundary fixtures.
+        // 边界固定点无需进行聚合处理。
     }
 }

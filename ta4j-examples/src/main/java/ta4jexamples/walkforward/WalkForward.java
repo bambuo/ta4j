@@ -26,19 +26,18 @@ import ta4jexamples.strategies.MovingMomentumStrategy;
 import ta4jexamples.strategies.RSI2Strategy;
 
 /**
- * Walk-forward example using ta4j-core walk-forward APIs.
+ * 使用 ta4j-core 的滚动前推接口进行逐步演示。
  *
  * <p>
- * This example evaluates several strategies on one {@link BarSeries} using
+ * 这个例子使用
  * {@link BarSeriesManager#runWalkForward(Strategy, org.ta4j.core.Trade.TradeType, Num, WalkForwardConfig)}
- * and ranks them by average out-of-sample gross return. It then demonstrates
- * the symmetric one-call API through
- * {@link BacktestExecutor#executeWithWalkForward(Strategy, WalkForwardConfig)}.
+ * 对一个 {@link BarSeries} 上进行了多种策略的评估，并根据平均样本外总收益率对它们进行了排名。随后，通过
+ * {@link BacktestExecutor#executeWithWalkForward(Strategy, WalkForwardConfig)}
+ * 演示了对称式单笔交易 API 的应用。
  * </p>
  *
  * <p>
- * The walk-forward configuration is generated from the series using
- * {@link WalkForwardConfig#defaultConfig(BarSeries)}.
+ * 滚动前推配置是通过使用 {@link WalkForwardConfig#defaultConfig(BarSeries)} 从序列中生成的。
  * </p>
  *
  * @since 0.22.4

@@ -28,14 +28,14 @@ public class ZScoreIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     private BarSeries series;
 
     /**
-     * Creates a new ZScoreIndicatorTest instance.
+     * 创建一个新的 ZScoreIndicatorTest 实例。
      */
     public ZScoreIndicatorTest(NumFactory numFactory) {
         super(numFactory);
     }
 
     /**
-     * Initializes the test fixtures used by these scenarios.
+     * 初始化这些场景中使用的测试夹具。
      */
     @BeforeEach
     public void setUp() {
@@ -45,7 +45,7 @@ public class ZScoreIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * Verifies that compute zscore from constant inputs.
+     * 验证从恒定输入计算z 分数。
      */
     @Test
     public void shouldComputeZScoreFromConstantInputs() {
@@ -58,7 +58,7 @@ public class ZScoreIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * Verifies that return na nwhen standard deviation is zero.
+     * 验证标准差为零时返回 NaN。
      */
     @Test
     public void shouldReturnNaNWhenStandardDeviationIsZero() {
@@ -70,7 +70,7 @@ public class ZScoreIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * Verifies that respect unstable bars from inputs.
+     * 验证输入中是否存在不稳定的 K 线。
      */
     @Test
     public void shouldRespectUnstableBarsFromInputs() {
@@ -85,7 +85,7 @@ public class ZScoreIndicatorTest extends AbstractIndicatorTest<Indicator<Num>, N
     }
 
     /**
-     * Verifies that round trip serialize and deserialize.
+     * 验证往返序列化与反序列化功能是否正常。
      */
     @Test
     public void shouldRoundTripSerializeAndDeserialize() {

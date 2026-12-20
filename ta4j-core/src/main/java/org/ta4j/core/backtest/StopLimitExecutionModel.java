@@ -21,25 +21,18 @@ import org.ta4j.core.backtest.TradeExecutionModel.ExecutionTarget;
 import org.ta4j.core.num.Num;
 
 /**
- * Stop-limit execution model with partial fill progression.
+ * 具有部分成交进度的限价执行模型。
  *
  * <p>
- * Strategy signals place stop-limit orders. Pending orders are evaluated on
- * each bar through {@link #onBar(int, TradingRecord, BarSeries)} and can be
- * filled progressively based on available bar volume participation. Partially
- * filled orders are committed on expiry when the target trading record supports
- * partial-exit accounting. Generated fills include execution side and bar end
- * timestamps so backtest fills match live-fill metadata shape.
+ * 策略信号会下达止损-限价订单。 待处理订单在每根 K 线上通过 {@link #onBar(int, TradingRecord, BarSeries)}
+ * 进行评估，并可以根据可用的 K 线成交量逐步被执行。 当目标交易记录支持部分结束的会计处理时，部分已完成的订单将在到期时得到确认。
+ * 生成的成交记录包括执行端和 K 线结束的时间戳，因此回测结果与实时成交记录的元数据格式一致。
  * </p>
  *
  * <p>
- * This model is safe for concurrent use with distinct trading records: all
- * access to the internal pending/rejected order maps is synchronized, so
- * parallel strategy batches (e.g. {@link BacktestExecutor}) can share one model
- * instance without losing or corrupting orders. Weak-key semantics are
- * preserved: orders are removed on fill or expiry and stale keys are reclaimed
- * once their trading records become unreachable. A single trading record must
- * still be driven from one thread at a time.
+ * 该模型可以安全地与不同的交易记录同时使用：对所有内部待处理/被拒绝订单的访问都是同步的，因此可以并行处理策略批次（例如：
+ * {@link BacktestExecutor})可以共享一个模型实例，而不会丢失或损坏订单。
+ * 保留了弱键语义：订单在成交或到期时被移除，而过期的键在它们的交易记录变得不可访问后会被回收。 一个交易记录仍然需要由一次一个的线程来驱动。
  * </p>
  *
  * @since 0.22.4
@@ -53,9 +46,8 @@ public class StopLimitExecutionModel implements TradeExecutionModel {
     private final PriceSource priceSource;
 
     /**
-     * Guards {@link #pendingOrders} and {@link #rejectedOrders}:
-     * {@link WeakHashMap} is not thread-safe, so every structural map access is
-     * synchronized on this lock.
+     * 保护 {@link #pendingOrders} 和 {@link #rejectedOrders}： {@link WeakHashMap}
+     * 不具备线程安全性，因此所有结构映射的访问都需要在这个锁上同步进行。
      */
     private final Object stateLock = new Object();
 
@@ -63,13 +55,12 @@ public class StopLimitExecutionModel implements TradeExecutionModel {
     private final Map<TradingRecord, List<RejectedOrder>> rejectedOrders = new WeakHashMap<>();
 
     /**
-     * Creates a stop-limit execution model using next-bar open as the reference
-     * price.
+     * 采用下一根 K 线的开盘价作为参考价格，创建一个限价执行模型。
      *
-     * @param stopTriggerRatio    stop trigger ratio in [0,1)
-     * @param limitOffsetRatio    limit offset ratio in [0,1)
-     * @param maxBarParticipation max per-bar fill participation in (0,1]
-     * @param maxBarsToFill       order time-to-live in bars (>= 1)
+     * @param stopTriggerRatio    止损触发比例在[0,1)之间
+     * @param limitOffsetRatio    限制偏移比例在[0,1)之间
+     * @param maxBarParticipation 每根 K 线中的最大成交参与程度为(0,1]。
+     * @param maxBarsToFill       以 K 线表示的时间到生存时间（>= 1）
      * @since 0.22.4
      */
     public StopLimitExecutionModel(Num stopTriggerRatio, Num limitOffsetRatio, Num maxBarParticipation,
@@ -79,14 +70,13 @@ public class StopLimitExecutionModel implements TradeExecutionModel {
     }
 
     /**
-     * Creates a stop-limit execution model.
+     * 创建一种止损-限制执行模型
      *
-     * @param stopTriggerRatio    stop trigger ratio in [0,1)
-     * @param limitOffsetRatio    limit offset ratio in [0,1) (must be >= stop
-     *                            ratio)
-     * @param maxBarParticipation max per-bar fill participation in (0,1]
-     * @param maxBarsToFill       order time-to-live in bars (>= 1)
-     * @param priceSource         base signal price source
+     * @param stopTriggerRatio    止损触发比例在[0,1)之间
+     * @param limitOffsetRatio    限制偏移比例在[0,1)范围内（必须大于等于停止比例）
+     * @param maxBarParticipation 每根 K 线中的最大成交参与程度为(0,1]。
+     * @param maxBarsToFill       以 K 线表示的时间到生存时间（>= 1）
+     * @param priceSource         基础信号价格来源
      * @since 0.22.4
      */
     public StopLimitExecutionModel(Num stopTriggerRatio, Num limitOffsetRatio, Num maxBarParticipation,
@@ -132,10 +122,10 @@ public class StopLimitExecutionModel implements TradeExecutionModel {
     }
 
     /**
-     * Returns rejected orders for a trading record.
+     * 返回被拒绝的订单，用于交易记录。
      *
-     * @param tradingRecord trading record
-     * @return rejected orders
+     * @param tradingRecord 交易记录
+     * @return 被拒绝的订单
      * @since 0.22.4
      */
     public List<RejectedOrder> getRejectedOrders(TradingRecord tradingRecord) {
@@ -146,10 +136,10 @@ public class StopLimitExecutionModel implements TradeExecutionModel {
     }
 
     /**
-     * Returns the current pending order snapshot for the trading record.
+     * 返回当前交易记录中的待处理订单快照。
      *
-     * @param tradingRecord trading record
-     * @return pending order snapshot
+     * @param tradingRecord 交易记录
+     * @return 待处理订单快照
      * @since 0.22.4
      */
     public Optional<PendingOrderSnapshot> getPendingOrder(TradingRecord tradingRecord) {
@@ -296,20 +286,17 @@ public class StopLimitExecutionModel implements TradeExecutionModel {
     }
 
     /**
-     * Resolves the bar that activates a stop-limit order referenced at
-     * {@code referenceTarget}, or {@code null} when no activation bar exists.
+     * 解决在 {@code referenceTarget} 或 {@code null} 处激活的止损限价订单的 K 线，当不存在激活的 K 线时。
      *
      * <p>
-     * {@link PriceSource#CURRENT_CLOSE} activates on the bar after the reference:
-     * when the reference is the last representable index, that bar cannot exist and
-     * a naive {@code referenceIndex + 1} would wrap to a negative index, defeating
-     * the subsequent end-index check.
+     * {@link PriceSource#CURRENT_CLOSE} 在参考点之后的 K 线上激活。 当参考值是最后一个可表示的索引时，该 K
+     * 线就不存在了，而简单的 {@code referenceIndex + 1} 会一直跳转到负的索引，从而违反后续的最终索引检查。
      * </p>
      *
-     * @param referenceTarget resolved reference execution target
-     * @param barSeries       series being executed
-     * @param tradeType       trade direction of the pending order
-     * @return activation target, or {@code null} when no activation bar exists
+     * @param referenceTarget 已解决的引用执行目标
+     * @param barSeries       正在执行的序列
+     * @param tradeType       待处理订单的交易方向
+     * @return 激活目标，若不存在对应的激活 K 线则为 {@code null}
      */
     private ExecutionTarget activationTarget(ExecutionTarget referenceTarget, BarSeries barSeries,
             TradeType tradeType) {
@@ -324,17 +311,13 @@ public class StopLimitExecutionModel implements TradeExecutionModel {
     }
 
     /**
-     * Computes the last bar on which a stop-limit order may be filled, using wider
-     * arithmetic and clamping to {@link Integer#MAX_VALUE}. An activation near the
-     * maximum index must not wrap the expiry index negative, which would expire the
-     * order on its very first activation bar instead of keeping its configured
-     * time-to-live. The expiry is deliberately not clamped to the series end:
-     * bar-series managers may process raw bars past a constrained end to close open
-     * positions.
+     * 计算最后一个可能触发限价订单的 K 线，采用更宽的算术方法，并通过 {@link Integer#MAX_VALUE}
+     * 进行限制。在最大指数附近激活时，不应使到期指数变为负数，因为这会导致订单在第一个激活的 K
+     * 线上到期，而不是按照配置的时间间隔到期。到期时间并未被限制在序列的末尾： K 线序列管理器可以处理超过限制收盘价的原始 K 线，以平仓。
      *
-     * @param activationIndex activation bar index
-     * @param maxBarsToFill   fillable bar count including the activation bar
-     * @return clamped expiry index, never below the activation index
+     * @param activationIndex 激活 K 线索引
+     * @param maxBarsToFill   可填写的 K 线数量，包括激活 K 线
+     * @return 锁定到期指数，始终不低于激活指数
      */
     private static int expiryIndex(int activationIndex, int maxBarsToFill) {
         return (int) Math.min((long) activationIndex + maxBarsToFill - 1L, Integer.MAX_VALUE);
@@ -435,14 +418,14 @@ public class StopLimitExecutionModel implements TradeExecutionModel {
     }
 
     /**
-     * Rejected stop-limit order metadata.
+     * 已拒绝的限价订单元数据。
      *
-     * @param signalIndex     strategy signal index
-     * @param rejectionIndex  bar index where rejection happened
-     * @param tradeType       trade side
-     * @param requestedAmount requested amount
-     * @param filledAmount    amount filled before rejection
-     * @param reason          rejection reason
+     * @param signalIndex     策略信号索引
+     * @param rejectionIndex  出现拒绝的 K 线索引
+     * @param tradeType       交易方
+     * @param requestedAmount 请求的数量
+     * @param filledAmount    在拒绝之前，资金已被占用。
+     * @param reason          拒绝原因
      * @since 0.22.4
      */
     public record RejectedOrder(int signalIndex, int rejectionIndex, TradeType tradeType, Num requestedAmount,
@@ -450,18 +433,18 @@ public class StopLimitExecutionModel implements TradeExecutionModel {
     }
 
     /**
-     * Snapshot of a pending stop-limit order.
+     * 待执行限价单的快照。
      *
-     * @param signalIndex     strategy signal index
-     * @param activationIndex first index where order can execute
-     * @param tradeType       order side
-     * @param requestedAmount requested amount
-     * @param filledAmount    filled amount
-     * @param stopPrice       stop trigger price
-     * @param limitPrice      limit price
-     * @param expiryIndex     last fillable bar index
-     * @param triggered       true if stop trigger was reached
-     * @param fills           current fills
+     * @param signalIndex     策略信号索引
+     * @param activationIndex 订单可执行的第一个索引
+     * @param tradeType       订单方
+     * @param requestedAmount 请求的数量
+     * @param filledAmount    已成交的数量
+     * @param stopPrice       停止触发价格
+     * @param limitPrice      限价
+     * @param expiryIndex     可填充的最后一根 K 线的索引
+     * @param triggered       如果达到止损触发条件，则返回 true。
+     * @param fills           当前成交量
      * @since 0.22.4
      */
     public record PendingOrderSnapshot(int signalIndex, int activationIndex, TradeType tradeType, Num requestedAmount,

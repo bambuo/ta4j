@@ -9,7 +9,7 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * Number of closed winning positions criterion.
+ * 统计已平仓盈利头寸的数量。
  */
 public class NumberOfWinningPositionsCriterion extends AbstractAnalysisCriterion {
 
@@ -27,7 +27,7 @@ public class NumberOfWinningPositionsCriterion extends AbstractAnalysisCriterion
         return series.numFactory().numOf(numberOfWinningPositions);
     }
 
-    /** The higher the criterion value, the better. */
+    /** 分析指标值越高越好。 */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {
         return criterionValue1.isGreaterThan(criterionValue2);

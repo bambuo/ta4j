@@ -186,7 +186,7 @@ class WalkForwardTunerTest {
                 new AnchoredExpandingWalkForwardSplitter(), provider, labeler, metrics, ignored -> {
                     throw new IllegalStateException("synthetic progress callback failure");
                 }, ignored -> {
-                    // no-op
+                    // 无操作
                 });
 
         WalkForwardObjective objective = WalkForwardObjective.weighted(Map.of("eventAgreement", numFactory.one()),
@@ -196,9 +196,7 @@ class WalkForwardTunerTest {
                 WalkForwardTuner.CalibrationMode.NONE, WalkForwardTuner.CalibrationGate.defaultGate(), 1,
                 outcome -> outcome ? numFactory.one() : numFactory.zero());
 
-        // A callback failure must propagate to the caller instead of being
-        // classified as a candidate failure, which would fail every remaining
-        // candidate and silently truncate the leaderboard.
+        // 回调失败必须传递给调用者，而不是被归类为候选失败。否则，每个剩余的候选都会失败，并且会导致排行榜被静默截断。
         List<WalkForwardCandidate<Double>> candidates = List.of(new WalkForwardCandidate<>("c-1", 0.9),
                 new WalkForwardCandidate<>("c-2", 0.6));
         assertThatThrownBy(() -> tuner.tune(series, candidates, config)).isInstanceOf(IllegalStateException.class)

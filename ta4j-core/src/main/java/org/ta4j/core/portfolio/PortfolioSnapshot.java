@@ -12,12 +12,10 @@ import java.util.Objects;
 import org.ta4j.core.num.Num;
 
 /**
- * Immutable portfolio state at one aligned bar, after any rebalance at that
- * bar's close.
+ * 在某一 K 线结束时，不进行任何再平衡操作，保持不可变的投资组合状态。
  *
  * <p>
- * Returns and weights are fractions ({@code 0.05} means 5%). Holdings are
- * fractional, long-only units valued at the aligned close price.
+ * 返回和权重都是小数形式（{@code 0.05} 表示 5%）。持仓是以对齐的收盘价计算的单位，仅限做多。
  * </p>
  *
  * @since 0.25.1
@@ -25,32 +23,27 @@ import org.ta4j.core.num.Num;
 public final class PortfolioSnapshot {
 
     /**
-     * Outcome of the rebalance decision at one aligned bar.
+     * 在某一合并的 K 线中，再平衡决策的结果。
      *
      * @since 0.25.1
      */
     public enum RebalanceStatus {
 
-        /** The rebalance policy did not select this bar; no trades were made. */
+        /** 再平衡政策并未选择这一 K 线；因此没有进行任何交易。 */
         NOT_SCHEDULED,
 
         /**
-         * Every asset and the cash balance ended at its target weight of the post-cost
-         * portfolio value (possibly without trading when the holdings were already
-         * there).
+         * 每项资产及其现金余额在成本后的投资组合价值目标权重时结束（在持仓量已确定的情况下，可能无需进行交易）。
          */
         COMPLETED,
 
         /**
-         * Trades were made, but transaction costs or available cash prevented reaching
-         * every target; the achieved weights differ from the targets.
+         * 虽然交易已经完成，但由于交易成本或可用现金的限制，未能实现每个目标；实际达到的权重与目标值存在差异。
          */
         PARTIAL,
 
         /**
-         * The targets could not be reached after transaction costs, so no trades were
-         * made and the holdings are unchanged (for example when a fixed fee exceeds
-         * what the rebalance could achieve).
+         * 在交易成本之后，目标未能实现，因此没有进行任何交易，持仓保持不变（例如，当固定费用超过再平衡所能带来的收益时）。
          */
         SKIPPED
     }
@@ -84,7 +77,7 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return aligned portfolio index
+     * @return 投资组合序列对齐后的索引
      * @since 0.25.1
      */
     public int getIndex() {
@@ -92,7 +85,7 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return aligned bar end time
+     * @return 对齐的 K 线结束时间
      * @since 0.25.1
      */
     public Instant getEndTime() {
@@ -100,7 +93,7 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return close prices used for trading and valuation, in portfolio order
+     * @return 用于交易和估值的收盘价，按投资组合顺序排列
      * @since 0.25.1
      */
     public Map<String, Num> getPrices() {
@@ -108,7 +101,7 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return asset units held after any rebalance, in portfolio order
+     * @return 在任何再平衡后持有的资产单位，按投资组合顺序排列
      * @since 0.25.1
      */
     public Map<String, Num> getHoldings() {
@@ -116,7 +109,7 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return cash after any rebalance and transaction costs
+     * @return 在任何再平衡和交易成本后的现金
      * @since 0.25.1
      */
     public Num getCash() {
@@ -124,7 +117,7 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return cash plus holdings marked to the close price
+     * @return 以收盘价标记的现金与持仓。
      * @since 0.25.1
      */
     public Num getPortfolioValue() {
@@ -132,8 +125,7 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return fractional return since the previous snapshot (or since the initial
-     *         cash for the first snapshot), net of transaction costs
+     * @return 自上一个快照点以来的部分收益（或自第一个快照点的初始现金开始以来的收益），扣除交易成本
      * @since 0.25.1
      */
     public Num getPeriodReturn() {
@@ -141,7 +133,7 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return transaction costs paid at this bar
+     * @return 该 K 线中支付的交易成本
      * @since 0.25.1
      */
     public Num getTransactionCost() {
@@ -149,8 +141,7 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return gross notional traded at this bar (buys plus sells, excluding costs),
-     *         in currency units
+     * @return 当前 K 线内的名义成交总额（买卖金额相加，不含成本），以货币单位计
      * @since 0.25.1
      */
     public Num getTradedNotional() {
@@ -158,11 +149,10 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * Returns the two-sided turnover ratio: {@link #getTradedNotional()} divided by
-     * the portfolio value before trading at this bar. The initial investment of a
-     * fully invested allocation has a turnover of {@code 1}.
+     * 返回双向周转率：{@link #getTradedNotional()} 除以该交易时段前的投资组合价值。完全投入的资产配置的初始投资，其周转率为
+     * {@code 1}。
      *
-     * @return turnover as a fraction of pre-trade portfolio value
+     * @return 交易额占交易前投资组合价值的比例
      * @since 0.25.1
      */
     public Num getTurnover() {
@@ -170,7 +160,7 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return outcome of the rebalance decision at this bar
+     * @return 当前 K 线的再平衡决策结果
      * @since 0.25.1
      */
     public RebalanceStatus getRebalanceStatus() {
@@ -178,11 +168,11 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * Returns the marked-to-market value of one asset.
+     * 返回一个资产的市价。
      *
-     * @param asset asset name
-     * @return asset value
-     * @throws IllegalArgumentException if the asset is not in the portfolio
+     * @param asset 资产名称
+     * @return 资产价值
+     * @throws IllegalArgumentException 如果资产不在投资组合中
      * @since 0.25.1
      */
     public Num getAssetValue(String asset) {
@@ -195,12 +185,11 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * Returns the achieved weight of one asset.
+     * 返回某一资产所达到的权重。
      *
-     * @param asset asset name
-     * @return asset value as a fraction of portfolio value, or zero when the
-     *         portfolio value is zero
-     * @throws IllegalArgumentException if the asset is not in the portfolio
+     * @param asset 资产名称
+     * @return 资产价值占投资组合价值的比例，当投资组合价值为零时，该值为零
+     * @throws IllegalArgumentException 如果资产不在投资组合中
      * @since 0.25.1
      */
     public Num getAssetWeight(String asset) {
@@ -212,8 +201,8 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return achieved asset weights in portfolio order; compare with
-     *         {@link PortfolioAllocation#getTargetWeights()}
+     * @return 按投资组合顺序呈现的实现资产权重；与 {@link PortfolioAllocation#getTargetWeights()}
+     *         进行比较。
      * @since 0.25.1
      */
     public Map<String, Num> getAssetWeights() {
@@ -236,8 +225,7 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return cash as a fraction of portfolio value, or zero when the portfolio
-     *         value is zero
+     * @return 资产占投资组合价值的百分比，当投资组合价值为零时，该值为零
      * @since 0.25.1
      */
     public Num getCashWeight() {
@@ -248,7 +236,7 @@ public final class PortfolioSnapshot {
     }
 
     /**
-     * @return compact one-line description of this snapshot
+     * @return 此快照的简洁一行描述。
      */
     @Override
     public String toString() {

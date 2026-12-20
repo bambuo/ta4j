@@ -9,12 +9,10 @@ import org.ta4j.core.Indicator;
 import org.ta4j.core.num.Num;
 
 /**
- * Shooting star candle indicator.
+ * 流星 K 线指标
  *
  * <p>
- * A candle at index {@code i} is a shooting star when it has a short body, a
- * long upper shadow, a very short lower shadow, and opens strictly above the
- * previous candle's close:
+ * 当指数 {@code i} 的 K 线图具有短体、长上影、非常短的下影，并且开盘价严格高于前一根 K 线的收盘价时，这种 K 线图被称为流星。
  *
  * <pre>
  * body_i &lt; 0.5 * average(body[i-averagePeriod] ... body[i-1])
@@ -23,16 +21,10 @@ import org.ta4j.core.num.Num;
  * open_i &gt; close_(i-1)
  * </pre>
  *
- * The body and upper-shadow comparisons are <em>strict</em>; the lower-shadow
- * comparison is <em>inclusive</em> at its threshold, and the gap-up comparison
- * is <em>strict</em> (an open exactly equal to the previous close is not a
- * shooting star).
+ * 实体和上影的比较是<em>严格</em>；下影的比较在阈值处是<em>包含</em>，而上涨的差距比较是<em>严格</em>（与之前收盘价相等的开盘价不算射击星）。
  *
  * <p>
- * This indicator evaluates only candle geometry; it does not evaluate trend or
- * direction context. A shooting star is traditionally interpreted as a bearish
- * reversal signal only after an uptrend — a context this indicator does not
- * own.
+ * 该指标仅评估 K 线图的几何形态，不评估趋势或方向背景。流星通常只有在上涨趋势之后才被解释为熊势反转信号——这是该指标无法提供的背景信息。
  *
  * @see <a href="https://www.investopedia.com/terms/s/shootingstar.asp">
  *      https://www.investopedia.com/terms/s/shootingstar.asp</a>
@@ -40,32 +32,31 @@ import org.ta4j.core.num.Num;
 public class ShootingStarIndicator extends CandlePatternIndicator {
 
     /**
-     * The number of preceding candles averaged into the body and range baselines.
+     * preceding candles 的数量被平均到 body 和 range baseline 中。
      */
     private final int averagePeriod;
 
-    /** The current candle's upper shadow, shared from the interned support. */
+    /** 当前 K 线的上影线，与内部支撑线共享。 */
     private final transient Indicator<Num> upperShadow;
 
-    /** The current candle's lower shadow, shared from the interned support. */
+    /** 当前 K 线的下影线，与内部支撑线共享。 */
     private final transient Indicator<Num> lowerShadow;
 
     /**
-     * Constructor with the recommended default average period of 5 candles.
+     * 构造方法，推荐的默认平均周期为 5 根 K 线周期。
      *
-     * @param series the bar series
+     * @param series K 线序列
      */
     public ShootingStarIndicator(final BarSeries series) {
         this(series, CandleThresholdSupport.DEFAULT_AVERAGE_PERIOD);
     }
 
     /**
-     * Constructor with a custom average period.
+     * 具有自定义平均期的构造方法。
      *
-     * @param series        the bar series
-     * @param averagePeriod the number of preceding candles averaged into each
-     *                      baseline; must be at least 1
-     * @throws IllegalArgumentException if {@code averagePeriod} is below 1
+     * @param series        K 线序列
+     * @param averagePeriod preceding candles 的数量被平均到每个基线上；至少必须为 1
+     * @throws IllegalArgumentException 如果 {@code averagePeriod} 低于 1
      * @since 0.24.2
      */
     public ShootingStarIndicator(final BarSeries series, final int averagePeriod) {
@@ -83,9 +74,8 @@ public class ShootingStarIndicator extends CandlePatternIndicator {
         final Bar bar = getBarSeries().getBar(index);
         final Num priorClose = getBarSeries().getBar(index - 1).getClosePrice();
         final Num openPrice = bar.getOpenPrice();
-        // Guard both gap operands: a non-finite prior close or open must not
-        // qualify. DoubleNum orders 0.0 above -0.0, so two zero-valued prices
-        // would register as a gap up; equal prices must not qualify.
+        // 保护两个差距操作数：非有限的前闭或开启条件不得满足。DoubleNum 订单在 0.0 以上 -0.0 以下，因此两个零值价格
+        // 将注册为上涨的缺口；同等价格条件不适用。
         final boolean opensAbove = Num.isFinite(openPrice) && Num.isFinite(priorClose)
                 && !(openPrice.isZero() && priorClose.isZero()) && openPrice.isGreaterThan(priorClose);
 

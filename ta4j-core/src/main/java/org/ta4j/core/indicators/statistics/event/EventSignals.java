@@ -10,14 +10,11 @@ import org.ta4j.core.BarSeries;
 import org.ta4j.core.Indicator;
 
 /**
- * Internal adapters that normalize event sources to {@link EventSignal}; not
- * part of the public API.
+ * 将事件源转换为 {@link EventSignal} 格式的内部适配器；不属于公共 API 的一部分。
  *
  * <p>
- * The {@link Indicator} adapter treats only {@link Boolean#TRUE} as an event;
- * {@code null} and {@code false} values are non-events. The predicate adapter
- * exists for the internal tests and benchmarks that exercise the matcher with
- * explicit index predicates instead of full indicators.
+ * {@link Indicator} 适配器仅将 {@link Boolean#TRUE} 视为一个事件； {@code null} 和
+ * {@code false} 的值不属于事件。该谓词适配器适用于内部测试和基准测试，这些测试使用显式的索引谓词来调用匹配器，而不是使用完整的指标。
  */
 final class EventSignals {
 
@@ -25,13 +22,13 @@ final class EventSignals {
     }
 
     /**
-     * Adapts a Boolean indicator as an event signal.
+     * 将布尔指标作为事件信号进行适配。
      *
      * <p>
-     * The series and unstable-bar boundary are taken from the indicator itself.
+     * 该序列和不稳定 K 线的边界取自于指标本身。
      *
-     * @param indicator the indicator to adapt
-     * @return an event signal over the indicator's bar series
+     * @param indicator 需要适应的指标
+     * @return 在指标的 K 线序列上触发事件信号
      */
     static EventSignal fromIndicator(Indicator<Boolean> indicator) {
         Objects.requireNonNull(indicator, "indicator");
@@ -39,17 +36,15 @@ final class EventSignals {
     }
 
     /**
-     * Adapts an explicit predicate as an event signal.
+     * 将显式谓词作为事件信号。
      *
      * <p>
-     * Used by the internal tests and benchmarks that drive the matcher with index
-     * predicates; the predicate receives the bar index and must be deterministic.
+     * 用于推动与索引谓词相关的匹配器的内部测试和基准测试；该谓词需要接收 K 线索引，并且必须具有确定性。
      *
-     * @param series       the series the predicate is evaluated over
-     * @param unstableBars the count of leading bars whose predicate results are not
-     *                     trustworthy; must be {@code >= 0}
-     * @param predicate    the event predicate
-     * @return an event signal over {@code series}
+     * @param series       谓词是在该系列上进行评估的。
+     * @param unstableBars 需要统计那些预测结果不可靠的前导 K 线的数量；该数值必须为 {@code >= 0}
+     * @param predicate    事件谓词
+     * @return 一个事件信号，超过 {@code series}
      */
     static EventSignal fromPredicate(BarSeries series, int unstableBars, IntPredicate predicate) {
         Objects.requireNonNull(series, "series");

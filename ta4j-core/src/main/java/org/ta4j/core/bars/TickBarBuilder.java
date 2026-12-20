@@ -21,7 +21,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * A tick bar is sampled after a fixed number of ticks.
+ * 一根 K 线样本是在固定数量的 K 线之后采集的。
  */
 @SuppressFBWarnings(value = "CT_CONSTRUCTOR_THROW", justification = "Fail-fast validation of tick count is a documented constructor contract; subclassing remains supported.")
 public class TickBarBuilder implements BarBuilder {
@@ -57,39 +57,36 @@ public class TickBarBuilder implements BarBuilder {
     private boolean hasLiquidityData;
 
     /**
-     * A builder to build a new {@link BaseBar} with {@link DoubleNumFactory}
+     * 一种用于构建新的 {@link BaseBar} 的构建器，带有 {@link DoubleNumFactory}
      *
-     * @param tickCount the number of ticks at which a new bar should be created;
-     *                  must be positive
-     * @throws IllegalArgumentException if {@code tickCount} is not positive
+     * @param tickCount 创建新 K 线所需的刻度数量； 必须为正值
+     * @throws IllegalArgumentException 如果 {@code tickCount} 不为正
      */
     public TickBarBuilder(final int tickCount) {
         this(DoubleNumFactory.getInstance(), tickCount, false);
     }
 
     /**
-     * A builder to build a new {@link BaseBar}
+     * 一个构建者，用于构建新的 {@link BaseBar}
      *
-     * @param numFactory the backing number factory
-     * @param tickCount  the number of ticks at which a new bar should be created;
-     *                   must be positive
-     * @throws IllegalArgumentException if {@code tickCount} is not positive
-     * @throws NullPointerException     if {@code numFactory} is {@code null}
+     * @param numFactory 支持数值工厂
+     * @param tickCount  创建新 K 线所需的刻度数量； 必须为正值
+     * @throws IllegalArgumentException 如果 {@code tickCount} 不为正
+     * @throws NullPointerException     如果 {@code numFactory} 等于 {@code null}
      */
     public TickBarBuilder(final NumFactory numFactory, final int tickCount) {
         this(numFactory, tickCount, false);
     }
 
     /**
-     * A builder to build a new {@link BaseBar} or {@link BaseRealtimeBar}
+     * 用于构建新的 {@link BaseBar} 或 {@link BaseRealtimeBar} 的构建工具
      *
-     * @param numFactory   the backing number factory
-     * @param tickCount    the number of ticks at which a new bar should be created;
-     *                     must be positive
-     * @param realtimeBars {@code true} to build {@link BaseRealtimeBar} instances
+     * @param numFactory   支持数值工厂
+     * @param tickCount    创建新 K 线所需的刻度数量； 必须为正值
+     * @param realtimeBars {@code true} 用于构建 {@link BaseRealtimeBar} 实例
      *
-     * @throws IllegalArgumentException if {@code tickCount} is not positive
-     * @throws NullPointerException     if {@code numFactory} is {@code null}
+     * @throws IllegalArgumentException 如果 {@code tickCount} 不为正
+     * @throws NullPointerException     如果 {@code numFactory} 等于 {@code null}
      * @since 0.22.0
      */
     public TickBarBuilder(final NumFactory numFactory, final int tickCount, final boolean realtimeBars) {
@@ -243,8 +240,7 @@ public class TickBarBuilder implements BarBuilder {
     }
 
     /**
-     * Binds like {@link #bindTo(BarSeries)} without keeping the series reachable,
-     * for builders cached by a factory that may outlive the series.
+     * 绑定类似 {@link #bindTo(BarSeries)}，但不保留系列的可访问性，适用于由工厂缓存的构建器，这些缓存可能超过系列的生命周期。
      */
     TickBarBuilder bindWeaklyTo(final BarSeries barSeries) {
         this.barAppender = SeriesBuilderCache.weakAppender(barSeries);
@@ -252,12 +248,11 @@ public class TickBarBuilder implements BarBuilder {
     }
 
     /**
-     * Ingests a trade into the current tick bar and appends the bar once the tick
-     * threshold is met.
+     * 在当前 TickK 线中插入一个交易记录，并在达到阈值后附加该 K 线。
      *
-     * @param time        the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
+     * @param time        交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
      *
      * @since 0.22.0
      */
@@ -267,14 +262,13 @@ public class TickBarBuilder implements BarBuilder {
     }
 
     /**
-     * Ingests a trade into the current tick bar and appends the bar once the tick
-     * threshold is met.
+     * 在当前 TickK 线中插入一个交易记录，并在达到阈值后附加该 K 线。
      *
-     * @param time        the trade timestamp (UTC)
-     * @param tradeVolume the traded volume
-     * @param tradePrice  the traded price
-     * @param side        aggressor side (optional)
-     * @param liquidity   liquidity classification (optional)
+     * @param time        交易时间戳（UTC）
+     * @param tradeVolume 成交量
+     * @param tradePrice  交易价格
+     * @param side        攻击方侧（可选）
+     * @param liquidity   流动性分类（可选）
      *
      * @since 0.22.0
      */
@@ -301,9 +295,9 @@ public class TickBarBuilder implements BarBuilder {
     }
 
     /**
-     * Builds bar from current state that is modified for each tick.
+     * 根据每个交易时刻的修改情况，构建 K 线。
      *
-     * @return snapshot of current state
+     * @return 当前状态的快照
      */
     @Override
     public Bar build() {

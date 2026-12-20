@@ -8,28 +8,27 @@ import org.ta4j.core.num.Num;
 public interface ExternalCriterionTest {
 
     /**
-     * Gets the BarSeries used by an external criterion calculator.
+     * 获取由外部分析指标计算器使用的 BarSeries。
      *
-     * @return BarSeries from the external criterion calculator
-     * @throws Exception if the external calculator throws an Exception
+     * @return 来自外部分析指标计算器的 BarSeries
+     * @throws Exception 如果外部计算器抛出异常
      */
     BarSeries getSeries() throws Exception;
 
     /**
-     * Sends criterion parameters to an external criterion calculator and returns
-     * the final value of the externally calculated criterion.
+     * 将分析指标参数发送到外部分析指标计算器中，并返回外部计算出的分析指标的最终值。
      *
-     * @param params criterion parameters
-     * @return Num final criterion value
-     * @throws Exception if the external calculator throws an Exception
+     * @param params 分析指标参数
+     * @return 最终指标值
+     * @throws Exception 如果外部计算器抛出异常
      */
     Num getFinalCriterionValue(Object... params) throws Exception;
 
     /**
-     * Gets the trading record used by an external criterion calculator.
+     * 获取由外部分析指标计算器使用的交易记录。
      *
-     * @return TradingRecord from the external criterion calculator
-     * @throws Exception if the external calculator throws an Exception
+     * @return 来自外部分析指标计算器的 TradingRecord
+     * @throws Exception 如果外部计算器抛出异常
      */
     TradingRecord getTradingRecord() throws Exception;
 

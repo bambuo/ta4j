@@ -43,9 +43,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * Behavioural tests for the Elliott research {@code explore} recipes:
- * partitions, calibration, hierarchy and families, and the readers that refuse
- * damaged runs.
+ * Elliott 研究 {@code explore} 方案的行为测试： 分区、校准、层次结构以及家族，还有那些拒绝受损运行的读者。
  */
 class ElliottResearchExploreTest {
 
@@ -70,8 +68,7 @@ class ElliottResearchExploreTest {
     }
 
     /**
-     * Ways a published calibration CSV can disagree with the row count its run
-     * recorded, each with the reason a reader must name.
+     * 发布的校准 CSV 文件中的行数与其记录的行数可能不一致，每个不一致的情况都需要读者明确指出原因。
      */
     private static final List<Damage> ROW_DAMAGES = List.of(
             new Damage("header-only", text -> text.substring(0, text.indexOf("\r\n") + 2),
@@ -83,7 +80,7 @@ class ElliottResearchExploreTest {
                     " cells, expected "));
 
     /**
-     * One way of damaging a published artifact and the reason readers must give.
+     * 破坏已发布产物的手段，以及读者必须给出的理由。
      */
     private record Damage(String name, UnaryOperator<String> edit, String reason) {
     }
@@ -178,9 +175,8 @@ class ElliottResearchExploreTest {
 
     @Test
     void exploreRunMarksCoveragePartialWhenAMiddlePartitionHasNoBars() throws Exception {
-        // Regression: coverage compared only the first and last bar with the
-        // requested window, so a tape missing the whole validation partition
-        // was reported complete while that partition's metrics were empty.
+        // 回归分析：覆盖率仅比较了第一个和最后一根 K 线
+        // 请求的窗口中，有一卷磁带缺失了整个验证分区，但报告称该分区的指标为空。
         final Path candles = work.resolve("gap-candles.json");
         writeCandles(candles, LocalDate.of(2020, 1, 1), 366,
                 date -> date.isBefore(LocalDate.of(2020, 7, 1)) || date.isAfter(LocalDate.of(2020, 9, 30)));
@@ -495,8 +491,7 @@ class ElliottResearchExploreTest {
     }
 
     /**
-     * The fingerprint hashes the whole recipe, so it legitimately differs once
-     * calibration is configured.
+     * 指纹哈希了整个配方，因此在配置校准后，它可能会合法地有所不同。
      */
     private static String withoutFingerprint(final Path file) throws IOException {
         return Files.readString(file).replaceAll("explore-[0-9a-f]{64}", "explore-FINGERPRINT");
@@ -799,8 +794,7 @@ class ElliottResearchExploreTest {
 
     @Test
     void summarizeAndInspectRefuseARunThatNeverDeclaredItsCalibrationRecordCounts() throws Exception {
-        // A run interrupted while publishing keeps the checkpoint run.json: status
-        // "running" and no record counts, beside artifacts that may look complete.
+        // 在发布过程中中断的构建会继续保留检查点 run.json 中的状态为“running”，并且不会记录次数，只是会生成看似完整的产物。
         final Path copy = editedCopy(work, calibratedRun, "calibration-no-records", "run.json", text -> {
             final JsonObject run = JsonParser.parseString(text).getAsJsonObject();
             run.addProperty("status", "running");
@@ -832,9 +826,7 @@ class ElliottResearchExploreTest {
 
     @Test
     void aCalibrationRunThatEnrolledNothingIsEmptyNotIncomplete() throws Exception {
-        // Flat prices enroll no alternative: the run records zero predictions beside a
-        // header-only file, which is an honest empty result readers must keep
-        // accepting.
+        // 固定价格没有其他选择：运行记录只会在以标题为唯一字段的文件中显示，而该文件实际上是一个空白的结果，读者必须接受这样的结果。
         final Path candles = work.resolve("flat-candles.json");
         writeCandles(candles, LocalDate.of(2020, 1, 1), 366, date -> true, index -> 100.0d);
         final Path recipe = work.resolve("flat-recipe.json");
@@ -1089,8 +1081,8 @@ class ElliottResearchExploreTest {
 
     @Test
     void exploreCoverageFlagsMissingBarsInsideAPopulatedPartition() throws Exception {
-        // Regression: coverage only asked whether each partition held any bar, so
-        // weeks missing inside a partition were reported complete.
+        // 回归分析：仅要求检查每个分区是否包含任何 K 线，因此
+        // 在分区内缺失的周数已被报告为完整。
         final Path recipe = work.resolve("internal-gap-recipe.json");
         Files.writeString(recipe, toyRecipe("gappy"));
         final Path tolerated = work.resolve("week-candles.json");
@@ -1136,8 +1128,8 @@ class ElliottResearchExploreTest {
 
     @Test
     void exploreRecaptureRefusesInputsEditedSinceTheRun() throws Exception {
-        // Regression: the recapture command re-read the recorded paths without
-        // checking them, pairing a trace of edited inputs with the old rows.
+        // 回归：reapture 命令重新读取了记录的路径，但没有
+        // 检查它们，将编辑后的输入数据与旧行进行匹配。
         final Path candles = work.resolve("recapture-candles.json");
         writeCandles(candles, LocalDate.of(2020, 1, 1), 366, date -> true);
         final Path recipe = work.resolve("recapture-recipe.json");
@@ -1298,7 +1290,7 @@ class ElliottResearchExploreTest {
                 "--out", work.resolve(name).toString());
     }
 
-    /** Candidate rule outcomes {@code state -> count} across a run's real trace. */
+    /** 在一段时期内，候选规则的结果 {@code state -> count} 与实际轨迹一致。 */
     private static Map<String, Integer> ruleStates(final Path trace) throws IOException {
         final Map<String, Integer> counts = new java.util.TreeMap<>();
         int candidates = 0;
@@ -1433,8 +1425,7 @@ class ElliottResearchExploreTest {
     }
 
     /**
-     * The recipe fingerprint legitimately covers the families block; everything
-     * else must match byte for byte.
+     * 配方指纹应合法地覆盖家族块；其他内容必须逐字节匹配。
      */
     private static String fingerprintless(final String text) {
         return text.replaceAll("explore-[0-9a-f]+", "explore-FINGERPRINT");
@@ -1521,9 +1512,8 @@ class ElliottResearchExploreTest {
 
     @Test
     void familyReferencesThatLeaveTheRunDirectoryAreRefusedNotRead() throws Exception {
-        // Regression: the family file name recorded in run.json was resolved against
-        // the run directory without containment, so a received run could make
-        // `families` and `summarize` read whatever file the name pointed at.
+        // 回归分析：在 run.json 中记录的家族文件名已解析完毕
+        // 没有包含关系的运行目录，因此接收到的运行程序可能会将`families`和`summarize`指向任何文件。
         final Path out = familyRunWithVisibleVerdicts("fam-escape");
         final Path outside = work.resolve("outside-families.jsonl");
         Files.copy(out.resolve("families/toy.jsonl"), outside, StandardCopyOption.REPLACE_EXISTING);
@@ -1625,9 +1615,8 @@ class ElliottResearchExploreTest {
 
     @Test
     void relationReferencesThatLeaveTheRunDirectoryAreRefusedNotRead() throws Exception {
-        // Regression: the relation file name recorded in run.json was resolved against
-        // the run directory without containment, so a received run could make
-        // `relations` and `summarize` read whatever file the name pointed at.
+        // 回归：在 run.json 中记录的关联文件名已解析完毕
+        // 没有包含关系的运行目录，因此接收到的运行程序可能会将`relations`和`summarize`指向任何文件。
         final Path out = hierarchyRun("hier-escape",
                 "{\"scales\":[{\"detector\":\"fractal-w5\"},{\"detector\":\"fractal-w3\"}]}");
         final Path outside = work.resolve("outside-relations.jsonl");
@@ -1673,8 +1662,7 @@ class ElliottResearchExploreTest {
     }
 
     /**
-     * Both readers refuse the calibrated run once {@code artifact} is damaged, and
-     * inspect prints nothing before refusing.
+     * 一旦 {@code artifact} 受损，两位读者都会拒绝进行校准运行，并且在拒绝之前不会检查任何打印件。
      */
     private void assertRefusedBySummarizeAndInspect(final String artifact, final Damage damage) throws IOException {
         final Path copy = editedCopy(work, calibratedRun, artifact + "-" + damage.name(), artifact, damage.edit());

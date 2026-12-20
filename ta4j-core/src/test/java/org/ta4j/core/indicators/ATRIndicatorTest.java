@@ -124,19 +124,18 @@ public class ATRIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> {
                 .add();
         Indicator<Num> indicator = getIndicator(series, 3);
 
-        // With barCount=3, unstable period is 3, so indices 0, 1, 2 return NaN
+        // 当 barCount=3 时，不稳定期为 3，因此索引 0、1、2 的返回值分别为 NaN
         assertTrue(Double.isNaN(indicator.getValue(0).doubleValue()));
         assertTrue(Double.isNaN(indicator.getValue(1).doubleValue()));
         assertTrue(Double.isNaN(indicator.getValue(2).doubleValue()));
 
-        // Index 3 is first valid value after unstable period - initializes to current
-        // TR value
-        // TR at index 3 = max(15-14, |15-15|, |15-15|) = 1, but we need to check actual
-        // TR value
+        // 索引 3 是不稳定期后的第一个有效值——初始值等于当前 TR 值
+        // TR 在索引 3 处的值为 max(15-14, |15-15|, |15-15|) = 1，但我们需要检查实际值
+        // TR 值
         Num value3 = indicator.getValue(3);
         assertFalse(Double.isNaN(value3.doubleValue()));
 
-        // Index 4 should continue normal MMA calculation
+        // 索引 4 应继续正常的 MMA 计算
         assertEquals(15d / 3 + (1 - 1d / 3) * value3.doubleValue(), indicator.getValue(4).doubleValue(),
                 TestUtils.GENERAL_OFFSET);
     }
@@ -147,25 +146,18 @@ public class ATRIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> {
         Indicator<Num> indicator;
 
         indicator = getIndicator(xlsSeries, 1);
-        // With barCount=1, unstable period is 1, so index 0 returns NaN
-        // The first value after unstable period initializes to current TR value, so
-        // values will differ
-        // from external data which was calculated with old behavior. Only check end
-        // value which should converge.
+        // 当 barCount=1 时，不稳定期为 1，因此索引 0 返回的值将等于
+        // NaN。不稳定期后的初始值将等于当前趋势值，因此这些值与用旧方式计算得到的外部数据会有所不同。只需检查最终值，它应该会收敛。
         assertEquals(4.8, indicator.getValue(indicator.getBarSeries().getEndIndex()).doubleValue(),
                 TestUtils.GENERAL_OFFSET);
 
         indicator = getIndicator(xlsSeries, 3);
-        // With barCount=3, unstable period is 3, so indices 0-2 return NaN
-        // Values after unstable period will differ initially but should converge. Only
-        // check end value.
+        // 当 barCount=3 时，不稳定期为 3，因此索引 0-2 在不稳定期后的返回值最初会有所不同，但最终应趋于一致。只需检查结束值即可。
         assertEquals(7.4225, indicator.getValue(indicator.getBarSeries().getEndIndex()).doubleValue(),
                 TestUtils.GENERAL_OFFSET);
 
         indicator = getIndicator(xlsSeries, 13);
-        // With barCount=13, unstable period is 13, so indices 0-12 return NaN
-        // Values after unstable period will differ initially but should converge. Only
-        // check end value.
+        // 当 barCount=13 时，不稳定期为 13，因此索引 0-12 在不稳定期后的返回值最初会有所不同，但最终应趋于一致。只需检查结束值即可。
         assertEquals(8.8082, indicator.getValue(indicator.getBarSeries().getEndIndex()).doubleValue(),
                 TestUtils.GENERAL_OFFSET);
     }
@@ -246,10 +238,8 @@ public class ATRIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> {
 
     @Test
     public void headAdvanceKeepsAverageTrueRangeChainWhileFreshIndicatorReseedsAtRetainedHead() {
-        // Retained average true ranges are full-history values (#1666): a head
-        // advance keeps them instead of rebuilding from the first retained bar.
-        // Only an indicator without cached predecessors re-seeds at the head,
-        // where the first retained true range loses its previous close.
+        // 保留的平均真实波幅包含全部历史数据（#1666）：窗口起点前移会保留这些数据，而不是从第一个被保留的 K 线开始重建。
+        // 只有没有缓存的前身指标的指标，在头部重新播种，此时第一个保留的真实波幅会失去之前的收盘价。
         BarSeries series = steppedSeries();
         BarSeries unbounded = steppedSeries();
         ATRIndicator atr = new ATRIndicator(series, 2);
@@ -281,10 +271,8 @@ public class ATRIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> {
 
     @Test
     public void headAdvanceContinuesChainAboveItsOwnUnstableFloor() {
-        // The alternating true ranges keep the smoothed value sensitive to where
-        // the chain started. After a head advance, appended bars must extend the
-        // retained full-history chain (matching an unbounded series) instead of
-        // a chain rebuilt from the retained head.
+        // 交替的真实波幅使得平滑值能够反映链条起始的位置。在窗口起点前移之后，追加的 K
+        // 线必须扩展由保留的完整历史链（与无限制序列相匹配），而不是从保留的头部重建的链。
         BarSeries series = alternatingSeries(19);
         BarSeries unbounded = alternatingSeries(19);
         ATRIndicator atr = new ATRIndicator(series, 2);
@@ -300,8 +288,7 @@ public class ATRIndicatorTest extends AbstractIndicatorTest<BarSeries, Num> {
         for (int i = 15; i <= 20; i++) {
             assertNumEquals(reference.getValue(i), atr.getValue(i));
         }
-        // A fresh indicator seeds at the retained head (bar 15) and warms up from
-        // there, so its first stable value at bar 17 is that bar's true range.
+        // 一个新的指标种子位于保留的头部（第 15 根线），并从那里开始升温，因此第 17 根线时该指标的第一个稳定值是该根线的真实波幅。
         assertNumEquals(17, fresh.getValue(17));
         assertFalse(atr.getValue(17).isEqual(fresh.getValue(17)));
     }

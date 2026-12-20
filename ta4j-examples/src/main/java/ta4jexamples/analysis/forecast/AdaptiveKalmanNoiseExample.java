@@ -31,13 +31,11 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Demonstrates opt-in ATR/relative-volume Kalman noise compositions.
+ * 演示了可选的 ATR/相对成交量卡尔曼噪声组合。
  *
  * <p>
- * ATR squared supplies a price-variance scale. Higher relative volume reduces
- * measurement noise under an explicit, uncalibrated confidence hypothesis.
- * These are adaptive proxies, not estimates of the true noise variances or new
- * Kalman defaults. See the companion adaptive-kalman-noise.md walkthrough.
+ * ATR 平方提供了一个价格变化幅度指标。在明确的、未经校准的假设下，较高的相对成交量可以减少测量噪声。
+ * 这些是自适应代理值，并非真实噪声方差的估计值，也不是新的卡尔曼默认值的体现。请参阅配套的 adaptive-kalman-noise.md 演练文档。
  *
  * @since 0.25.1
  */
@@ -60,9 +58,9 @@ public final class AdaptiveKalmanNoiseExample {
     }
 
     /**
-     * Runs an offline, common-sample one-step forecast comparison.
+     * 运行离线、常见样本的一步预测比较。
      *
-     * @param args optionally {@code --lag-noise} to use prior-bar dynamic noise
+     * @param args 可选地使用 {@code --lag-noise} 来应用前一根 K 线的动态噪声功能
      * @since 0.25.1
      */
     public static void main(String[] args) {
@@ -71,8 +69,7 @@ public final class AdaptiveKalmanNoiseExample {
         }
         boolean lagNoise = args.length == 1;
         BarSeries snapshot = KinematicKalmanForecastExample.loadSeries();
-        // The bundled snapshot ends with an as-of partial week; getSubSeries' end
-        // index is exclusive, so only completed weeks remain as forecast targets.
+        // 捆绑的快照以部分周结束；getSubSeries 的结束索引是排他的，因此只有已完成的周仍作为预测目标。
         BarSeries completedWeeks = snapshot.getSubSeries(snapshot.getBeginIndex(), snapshot.getEndIndex());
         List<Model> models = createModels(completedWeeks, ATR_BAR_COUNT, VOLUME_BAR_COUNT, lagNoise);
         Evaluation evaluation = evaluate(models, new ClosePriceIndicator(completedWeeks), WALK_FORWARD_DECISIONS);
@@ -82,8 +79,7 @@ public final class AdaptiveKalmanNoiseExample {
                 evaluation.skippedCount());
         Score lastClose = evaluation.scores().getLast();
         for (Score score : evaluation.scores()) {
-            // A ratio above 1 means the model forecast the next close worse than
-            // simply repeating the current close.
+            // 比率大于 1 意味着模型的预测结果将比当前收盘价更差。
             double relativeMae = score.meanAbsoluteError().doubleValue() / lastClose.meanAbsoluteError().doubleValue();
             LOG.info("{}: one-step MAE={}, RMSE={}, MAE vs last close={}x", score.name(),
                     format(score.meanAbsoluteError()), format(score.rootMeanSquaredError()),
@@ -160,7 +156,7 @@ public final class AdaptiveKalmanNoiseExample {
                 skippedCount++;
                 continue;
             }
-            // Every model and the last-close benchmark use the same accepted origins.
+            // 每个模型以及最后成交价的基准都使用相同的公认来源。
             for (int modelIndex = 0; modelIndex < predictions.length; modelIndex++) {
                 Num error = realized.minus(predictions[modelIndex]);
                 absoluteErrors[modelIndex] = absoluteErrors[modelIndex].plus(error.abs());
@@ -180,13 +176,12 @@ public final class AdaptiveKalmanNoiseExample {
     }
 
     private static String format(Num value) {
-        // Display only; the evaluation itself stays in the series' Num precision.
+        // 仅显示；评估本身则保留在序列的 Num 精度中。
         return String.format(Locale.ROOT, "%.4f", value.doubleValue());
     }
 
-    // The only custom policy: missing volume is neutral, actual zero volume is not.
-    // Keep this example-specific choice out of KalmanNoiseIndicator and core
-    // defaults.
+    // 唯一的自定义策略：缺失成交量视为中性，实际零成交量不计入统计。
+    // 将此特定示例中的选择排除在 KalmanNoiseIndicator 和核心默认设置之外。
     private static final class RelativeVolumeIndicator extends AbstractIndicator<Num> {
 
         private final Indicator<Num> volume;
@@ -209,13 +204,13 @@ public final class AdaptiveKalmanNoiseExample {
             if (Num.isFinite(current) && current.isNegative()) {
                 return NaN.NaN;
             }
-            // SMA exposes partial windows; deliberately wait for its declared warm-up.
+            // SMA 显示部分窗口；需要等待其指定的预热时间。
             if (!Num.isFinite(current)
                     || index - getBarSeries().getBeginIndex() < averageVolume.getCountOfUnstableBars()) {
                 return getBarSeries().numFactory().one();
             }
             Num average = averageVolume.getValue(index);
-            // A corrupt historical volume invalidates confidence until it ages out.
+            // 一份损坏的历史记录会削弱其可信度，直到其过期为止。
             if (!Num.isFinite(average) || !average.isPositive() || lowestVolume.getValue(index).isNegative()) {
                 return getBarSeries().numFactory().one();
             }
@@ -229,7 +224,7 @@ public final class AdaptiveKalmanNoiseExample {
 
         @Override
         public int getCountOfUnstableBars() {
-            // Neutral confidence is defined during volume warm-up, unlike ATR variance.
+            // 与 ATR 方差不同，在成交量上升期间会定义中立的置信度。
             return 0;
         }
     }

@@ -8,27 +8,23 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * Represents a price channel with upper/lower boundaries and an optional
- * median. Implementations may return {@code NaN} for the median when it is not
- * defined.
+ * 表示一个具有上下边界的价格通道，并且可以有一个可选的中位数。在中位数未定义的情况下，实现可能会返回 {@code NaN}。
  *
  * <p>
- * Common implementations include:
+ * 常见的实现包括：
  * <ul>
- * <li>{@link org.ta4j.core.indicators.elliott.ElliottChannel} - Elliott Wave
- * price channels for wave validation</li>
- * <li>Bollinger Bands - Statistical channels based on standard deviation</li>
- * <li>Keltner Channels - Volatility-based channels using ATR</li>
+ * <li>{@link org.ta4j.core.indicators.elliott.ElliottChannel} -
+ * 艾略特波浪价格通道用于波浪验证</li>
+ * <li>布林带 - 基于标准差的统计通道</li>
+ * <li>Keltner 通道 - 基于波动率的通道，使用 ATR</li>
  * </ul>
  *
  * <p>
- * The interface provides default implementations for common operations:
+ * 该接口为常见操作提供了默认实现：
  * <ul>
- * <li>{@link #isValid()} - Checks if channel boundaries are valid numbers</li>
- * <li>{@link #width()} - Calculates the distance between upper and lower
- * boundaries</li>
- * <li>{@link #contains(Num, Num)} - Tests if a price is within the channel,
- * optionally with tolerance</li>
+ * <li>{@link #isValid()} - 检查通道边界是否为有效的数字</li>
+ * <li>{@link #width()} - 计算上下边界之间的距离</li>
+ * <li>{@link #contains(Num, Num)} - 测试价格是否处于通道内，可选项地设置容忍度</li>
  * </ul>
  *
  * @since 0.22.0
@@ -36,16 +32,16 @@ import org.ta4j.core.num.Num;
 public interface PriceChannel {
 
     /**
-     * Identifies a channel boundary role with a standard label.
+     * 用标准标签标识通道边界角色
      *
      * @since 0.22.0
      */
     enum Boundary {
-        /** Upper channel boundary (resistance). */
+        /** 上通道边界（阻力位）。 */
         UPPER("upper"),
-        /** Lower channel boundary (support). */
+        /** 较低的通道边界（支撑位）。 */
         LOWER("lower"),
-        /** Median channel boundary (midline). */
+        /** 中位数通道边界（中线）。 */
         MEDIAN("median");
 
         private final String label;
@@ -55,9 +51,9 @@ public interface PriceChannel {
         }
 
         /**
-         * Returns the canonical label for this boundary.
+         * 返回该边界的规范标签。
          *
-         * @return the label (e.g. "upper")
+         * @return 标签（例如：“上方”）
          */
         public String label() {
             return label;
@@ -65,30 +61,30 @@ public interface PriceChannel {
     }
 
     /**
-     * Returns the upper channel boundary.
+     * 返回上通道边界
      *
-     * @return the upper boundary
+     * @return 上限
      */
     Num upper();
 
     /**
-     * Returns the lower channel boundary.
+     * 返回下通道边界
      *
-     * @return the lower boundary
+     * @return 下限
      */
     Num lower();
 
     /**
-     * Returns the median channel boundary, if defined.
+     * 如果定义了中位通道边界，则返回该边界。
      *
-     * @return the median boundary (or NaN when not available)
+     * @return 中位数边界（或 NaN，当不可用时）
      */
     Num median();
 
     /**
-     * Returns {@code true} when both channel boundaries are valid numbers.
+     * 当两个通道边界都是有效数值时，返回 {@code true}。
      *
-     * @return {@code true} if upper and lower values are valid
+     * @return {@code true}：如果上下限值有效
      * @since 0.22.0
      */
     default boolean isValid() {
@@ -96,9 +92,9 @@ public interface PriceChannel {
     }
 
     /**
-     * Returns the channel width (distance between upper and lower boundaries).
+     * 返回通道宽度（即上下边界之间的距离）。
      *
-     * @return {@code upper - lower}, or NaN if the channel is invalid
+     * @return {@code upper - lower}，或者如果通道无效则使用 NaN。
      * @since 0.22.0
      */
     default Num width() {
@@ -109,13 +105,12 @@ public interface PriceChannel {
     }
 
     /**
-     * Checks whether a price is contained within the channel, optionally extended
-     * by a symmetric tolerance.
+     * 检查某个价格是否处于通道内，可选地通过对称的容忍度进行扩展。
      *
-     * @param price     price to test
-     * @param tolerance optional symmetric tolerance around the boundaries
-     * @return {@code true} if the price lies between {@code lower - tolerance} and
-     *         {@code upper + tolerance}
+     * @param price     价格测试
+     * @param tolerance 在边界处设置对称的容差参数。
+     * @return {@code true} 如果价格位于 {@code lower - tolerance} 和
+     *         {@code upper + tolerance} 之间
      * @since 0.22.0
      */
     default boolean contains(final Num price, final Num tolerance) {

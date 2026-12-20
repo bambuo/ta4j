@@ -17,9 +17,7 @@ import org.ta4j.core.mocks.MockBarSeriesBuilder;
 import org.ta4j.core.num.Num;
 
 /**
- * Measures the sweep cost of the shared threshold profile over a
- * deterministically generated series and records the elapsed time for the log.
- * Excluded from the default and full gates via the {@code benchmark} tag.
+ * 测量在确定的生成序列上，共享阈值配置文件的扫描成本，并记录日志的经过时间。 通过 {@code benchmark} 标签排除在默认和全功能功能之外。
  */
 @Tag("benchmark")
 class CandleThresholdSupportBenchmarkTest {

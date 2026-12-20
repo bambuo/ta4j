@@ -10,7 +10,7 @@ import org.ta4j.core.num.NaN;
 import org.ta4j.core.num.Num;
 
 /**
- * The Moving volume weighted average price (MVWAP) Indicator.
+ * 移动成交量加权平均价格（MVWAP）指标。
  *
  * @see <a href=
  *      "http://www.investopedia.com/articles/trading/11/trading-with-vwap-mvwap.asp">
@@ -23,10 +23,10 @@ public class MVWAPIndicator extends CachedIndicator<Num> {
     private final transient Indicator<Num> sma;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param vwap     the vwap
-     * @param barCount the time frame
+     * @param vwap     虚拟看跌期权
+     * @param barCount 计算周期
      */
     public MVWAPIndicator(VWAPIndicator vwap, int barCount) {
         super(vwap);
@@ -36,7 +36,7 @@ public class MVWAPIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Calculates the indicator value at the requested index.
+     * 在请求的索引处计算指标值。
      */
     @Override
     protected Num calculate(int index) {
@@ -48,7 +48,7 @@ public class MVWAPIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * Returns the number of unstable bars required before values become reliable.
+     * 返回在数值变得可靠之前所需的不稳定 K 线的数量。
      */
     @Override
     public int getCountOfUnstableBars() {

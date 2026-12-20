@@ -98,15 +98,15 @@ public class TradingRecordTest {
 
     @Test
     public void getLastTrade() {
-        // Last trade
+        // 最后交易
         assertNull(emptyRecord.getLastTrade());
         assertEquals(buyAt(7), openedRecord.getLastTrade());
         assertEquals(sellAt(8), closedRecord.getLastTrade());
-        // Last BUY trade
+        // 最后买入交易
         assertNull(emptyRecord.getLastTrade(Trade.TradeType.BUY));
         assertEquals(buyAt(7), openedRecord.getLastTrade(Trade.TradeType.BUY));
         assertEquals(buyAt(7), closedRecord.getLastTrade(Trade.TradeType.BUY));
-        // Last SELL trade
+        // 最后的卖出交易
         assertNull(emptyRecord.getLastTrade(Trade.TradeType.SELL));
         assertEquals(sellAt(3), openedRecord.getLastTrade(Trade.TradeType.SELL));
         assertEquals(sellAt(8), closedRecord.getLastTrade(Trade.TradeType.SELL));
@@ -114,11 +114,11 @@ public class TradingRecordTest {
 
     @Test
     public void getLastEntryExit() {
-        // Last entry
+        // 最后记录
         assertNull(emptyRecord.getLastEntry());
         assertEquals(buyAt(7), openedRecord.getLastEntry());
         assertEquals(buyAt(7), closedRecord.getLastEntry());
-        // Last exit
+        // 最后出口
         assertNull(emptyRecord.getLastExit());
         assertEquals(sellAt(3), openedRecord.getLastExit());
         assertEquals(sellAt(8), closedRecord.getLastExit());

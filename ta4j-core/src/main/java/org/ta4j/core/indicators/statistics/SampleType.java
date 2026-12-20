@@ -4,19 +4,19 @@
 package org.ta4j.core.indicators.statistics;
 
 /**
- * Defines whether a rolling statistic should use sample or population formulas.
+ * 定义滚动统计指标应使用样本公式还是总体公式。
  *
  * @since 0.22.4
  */
 public enum SampleType {
 
-    /** Uses sample formulas, e.g. variance divisor {@code n - 1}. */
+    /** 使用样本公式，例如方差除数 {@code n - 1}。 */
     SAMPLE,
-    /** Uses population formulas, e.g. variance divisor {@code n}. */
+    /** 使用总体公式，例如方差除数 {@code n}。 */
     POPULATION;
 
     /**
-     * @return {@code true} when this type is {@link #SAMPLE}
+     * @return {@code true} 当此类型为 {@link #SAMPLE} 时
      * @since 0.22.4
      */
     public boolean isSample() {

@@ -25,9 +25,8 @@ import org.ta4j.core.num.DoubleNumFactory;
 import org.ta4j.core.num.Num;
 
 /**
- * Owns the forecast RNG stream contract: the per-path stream matches its golden
- * vectors, and seeded {@link MonteCarloPriceForecastIndicator} forecasts draw
- * every path from its own stream.
+ * 拥有预测 RNG 流合约：每条路径的流与其黄金向量相匹配，而种子 {@link MonteCarloPriceForecastIndicator}
+ * 预测则从自己的流中提取每条路径。
  */
 public class MonteCarloSimulationTest {
 
@@ -99,8 +98,7 @@ public class MonteCarloSimulationTest {
     }
 
     /**
-     * Replays the historical bootstrap outside the engine, drawing each path from
-     * its own per-path stream.
+     * 在引擎外部重新播放历史引导过程，从各自的路径流中分别提取每条路径。
      */
     private static Forecast replay() {
         List<Num> terminals = new ArrayList<>();

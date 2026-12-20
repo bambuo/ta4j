@@ -13,50 +13,42 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Raw state of a causal second-order (two-pole) recursive filter.
+ * 因果二阶（双极点）递归滤波器的原始状态
  *
  * <p>
- * Computes
- * {@code y[i] = b0*x[i] + b1*x[i-1] + b2*x[i-2] + a1*y[i-1] + a2*y[i-2]} from
- * the first retained bar, without hiding a warm-up period; the public
- * indicators in this package publish these values once they are stable.
+ * 从第一个保留的 K 线开始计算
+ * {@code y[i] = b0*x[i] + b1*x[i-1] + b2*x[i-2] + a1*y[i-1] + a2*y[i-2]}，不隐藏预热期；该包中的公共指标在数值稳定后会发布这些结果。
  *
  * <p>
- * The recursion needs two earlier bars. The first two bars of a chain, and any
- * bar whose two earlier inputs or outputs are not finite, are seeded instead:
- * with the current source value ({@link Seed#SOURCE}) or with zero
- * ({@link Seed#ZERO}). Seeding after a non-finite value lets the filter recover
- * instead of propagating {@code NaN} forever. Earlier inputs are only read from
- * retained bars, so a bounded series never reads removed history: a chain that
- * reaches the retained head is seeded there.
+ * 递归需要两个早期的 K 线。链中的前两根 K 线，以及任何两个早期输入或输出不是有限值的 K 线，将被替代为种子 K 线：
+ * 以当前源值（{@link Seed#SOURCE}）或零值（{@link Seed#ZERO}）进行播种。在非有限值之后进行播种，可以让过滤器恢复，而不是永远传播
+ * {@code NaN}。早期输入仅从保留的 K 线中读取，因此一个有界序列不会读取已删除的历史数据：一个到达保留头部的序列将在那里被播种。
  *
  * <p>
- * The recurrence is evaluated in the algebraically identical difference form
- * {@code y[i] = y[i-1] + b0*(x[i]-x[i-1]) + (b0+b1)*(x[i-1]-x[i-2]) + (b0+b1+b2)*x[i-2] + (a1-1)*(y[i-1]-y[i-2]) + (a1-1+a2)*y[i-2]},
- * whose terms stay small for large finite inputs: a constant input reaches its
- * steady state without intermediate overflow, even near
- * {@link Double#MAX_VALUE}. A bar whose arithmetic fails (for example a strict
- * {@link java.math.MathContext} that cannot round) or whose result is not
- * finite yields {@code NaN}; the next bars are then seeded as described above.
+ * 该递归函数在代数上相同的差分形式
+ * {@code y[i] = y[i-1] + b0*(x[i]-x[i-1]) + (b0+b1)*(x[i-1]-x[i-2]) + (b0+b1+b2)*x[i-2] + (a1-1)*(y[i-1]-y[i-2]) + (a1-1+a2)*y[i-2]}
+ * 中进行评估，其各项在较大的有限输入下保持较小：对于常数输入，即使接近
+ * {@link Double#MAX_VALUE}，也能在不发生溢出的情况下达到稳定状态。 如果一个算术结果无法得到（例如一个严格的
+ * {@link java.math.MathContext} 无法四舍五入），或者其结果不是有限的，那么就会产生 {@code NaN}；接下来的 K
+ * 线图则按照上述方式进行处理。
  *
  * <p>
- * Package-private support type for {@link SuperSmootherIndicator} and
- * {@link RoofingFilterIndicator}; it is not serialized and is rebuilt by their
- * constructors.
+ * {@link SuperSmootherIndicator} 和 {@link RoofingFilterIndicator}
+ * 的包级私有支持类型；它不会被序列化，而是由它们的构造方法重新构建。
  */
 final class TwoPoleFilterIndicator extends RecursiveCachedIndicator<Num> {
 
-    /** How a chain starts when two earlier values are unavailable. */
+    /** 当两个先前的数值无法使用时，链条如何开始。 */
     enum Seed {
-        /** Start from the current source value (low-pass filters). */
+        /** 从当前的源值开始（使用低通滤波器）。 */
         SOURCE,
-        /** Start from zero (high-pass filters, whose output oscillates around 0). */
+        /** 从零开始（高通滤波器，其输出在 0 附近波动）。 */
         ZERO
     }
 
     private final Indicator<Num> source;
     private final Seed seed;
-    // Coefficients of the difference form (see the class Javadoc).
+    // 差异系数表（参见 Javadoc 类文档）。
     private final Num inputStep;
     private final Num inputCurve;
     private final Num inputLevel;
@@ -69,8 +61,7 @@ final class TwoPoleFilterIndicator extends RecursiveCachedIndicator<Num> {
         this.source = source;
         this.seed = seed;
         NumFactory numFactory = getBarSeries().numFactory();
-        // Combined in double, like the coefficients themselves, so construction
-        // needs no rounding under a strict MathContext.
+        // 合并后，就像系数本身一样，这种构造方式在严格的 MathContext 条件下不需要四舍五入。
         this.inputStep = numFactory.numOf(b0);
         this.inputCurve = numFactory.numOf(b0 + b1);
         this.inputLevel = numFactory.numOf(b0 + b1 + b2);
@@ -79,16 +70,15 @@ final class TwoPoleFilterIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Ehlers' two-pole Super Smoother low-pass filter.
+     * Ehlers 的双极超平滑滤波器。
      *
      * <p>
-     * {@code a = exp(-sqrt(2)*pi/period)}, {@code c2 = 2*a*cos(sqrt(2)*pi/period)},
-     * {@code c3 = -a*a}, {@code c1 = 1 - c2 - c3} and
-     * {@code y = c1*(x + x[1])/2 + c2*y[1] + c3*y[2]}.
+     * {@code a = exp(-sqrt(2)*pi/period)}、{@code c2 = 2*a*cos(sqrt(2)*pi/period)}、{@code c3 = -a*a}、{@code c1 = 1 - c2 - c3}
+     * 和 {@code y = c1*(x + x[1])/2 + c2*y[1] + c3*y[2]}。
      *
-     * @param source source values
-     * @param period critical period in bars
-     * @return the filter state
+     * @param source 来源数据
+     * @param period K 线中的关键时期
+     * @return 过滤器状态
      */
     static TwoPoleFilterIndicator superSmoother(Indicator<Num> source, int period) {
         double angle = Math.sqrt(2d) * Math.PI / period;
@@ -100,16 +90,16 @@ final class TwoPoleFilterIndicator extends RecursiveCachedIndicator<Num> {
     }
 
     /**
-     * Ehlers' two-pole high-pass filter.
+     * 埃勒斯的双极点高通滤波器。
      *
      * <p>
-     * {@code alpha = (cos(t) + sin(t) - 1)/cos(t)} with
-     * {@code t = 2*pi*(sqrt(2)/2)/period}, and
-     * {@code y = (1 - alpha/2)^2*(x - 2*x[1] + x[2]) + 2*(1 - alpha)*y[1] - (1 - alpha)^2*y[2]}.
+     * {@code alpha = (cos(t) + sin(t) - 1)/cos(t)} 搭配
+     * {@code t = 2*pi*(sqrt(2)/2)/period} 和
+     * {@code y = (1 - alpha/2)^2*(x - 2*x[1] + x[2]) + 2*(1 - alpha)*y[1] - (1 - alpha)^2*y[2]}。
      *
-     * @param source source values
-     * @param period critical period in bars; must keep {@code cos(t)} positive
-     * @return the filter state
+     * @param source 来源数据
+     * @param period K 线中的关键时期；必须保持 {@code cos(t)} 为正值
+     * @return 过滤器状态
      */
     static TwoPoleFilterIndicator highPass(Indicator<Num> source, int period) {
         double angle = 2d * Math.PI * (Math.sqrt(2d) / 2d) / period;
@@ -134,9 +124,7 @@ final class TwoPoleFilterIndicator extends RecursiveCachedIndicator<Num> {
             if (getBarSeries().getBeginIndex() == beginIndex) {
                 return value;
             }
-            // The head advanced during the calculation, so an earlier input may
-            // have been read from a bar that is now removed. Recompute against
-            // the new head.
+            // 在计算过程中，头部会发生变化，因此较早的输入信息可能会从现在被移除的 K 线中读取。请重新计算以使用新的头部数据。
         }
     }
 
@@ -165,8 +153,7 @@ final class TwoPoleFilterIndicator extends RecursiveCachedIndicator<Num> {
             Num value = previousOutput.plus(change);
             return Num.isFinite(value) ? value : NaN;
         } catch (ArithmeticException e) {
-            // Data-dependent failure such as rounding a DecimalNum under a strict
-            // MathContext: the value is undefined, not a caller error.
+            // 基于数据的故障，例如在严格的 MathContext 要求下对 DecimalNum 进行四舍五入：该值是不确定的，并非调用者错误。
             return NaN;
         }
     }
@@ -177,7 +164,7 @@ final class TwoPoleFilterIndicator extends RecursiveCachedIndicator<Num> {
 
     @Override
     public int getCountOfUnstableBars() {
-        // Values are published by the public indicators, which declare warm-up.
+        // 数值由公共指标发布，这些指标会声明预热状态。
         return source.getCountOfUnstableBars();
     }
 }

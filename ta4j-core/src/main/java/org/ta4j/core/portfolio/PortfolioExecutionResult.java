@@ -17,12 +17,11 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.portfolio.PortfolioSnapshot.RebalanceStatus;
 
 /**
- * Immutable result of a static target-weight portfolio run.
+ * 静态目标权重投资组合运行的最终结果
  *
  * <p>
- * {@link #toString()} gives a compact summary (date range, value, return,
- * costs, rebalance outcomes); the full per-bar history is available through
- * {@link #getSnapshots()}. Returns are fractions ({@code 0.05} means 5%).
+ * {@link #toString()} 提供了简洁的摘要（日期范围、价值、收益率、成本、再平衡结果）；通过 {@link #getSnapshots()}
+ * 可以查看每单位成本的完整历史记录。收益率是以小数表示的，{@code 0.05} 表示 5%。
  * </p>
  *
  * @since 0.25.1
@@ -70,7 +69,7 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @return aligned portfolio series the run used
+     * @return 对齐的投资组合系列
      * @since 0.25.1
      */
     public PortfolioSeries getPortfolioSeries() {
@@ -78,7 +77,7 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @return target allocation the run traded toward
+     * @return 目标分配在运行期间进行交易
      * @since 0.25.1
      */
     public PortfolioAllocation getAllocation() {
@@ -86,7 +85,7 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @return starting cash in the portfolio numeric factory
+     * @return 投资组合中的初始现金数值。
      * @since 0.25.1
      */
     public Num getInitialCash() {
@@ -94,7 +93,7 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @return one immutable snapshot per aligned bar, in chronological order
+     * @return 每个对齐的 K 线对应一个不可更改的快照，按时间顺序排列
      * @since 0.25.1
      */
     public List<PortfolioSnapshot> getSnapshots() {
@@ -102,12 +101,11 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * Returns the snapshots whose rebalance ended with {@code status}, for example
-     * {@code getSnapshots(RebalanceStatus.PARTIAL)} to audit rebalances that could
-     * not restore the targets.
+     * 返回那些再平衡结束时为 {@code status} 的快照，例如
+     * {@code getSnapshots(RebalanceStatus.PARTIAL)}，用于审计那些无法恢复目标的再平衡过程。
      *
-     * @param status rebalance status to select
-     * @return matching snapshots in chronological order
+     * @param status 再平衡状态用于选择
+     * @return 按时间顺序匹配快照，
      * @since 0.25.1
      */
     public List<PortfolioSnapshot> getSnapshots(RebalanceStatus status) {
@@ -116,7 +114,7 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @return final portfolio snapshot
+     * @return 最终投资组合快照
      * @since 0.25.1
      */
     public PortfolioSnapshot getFinalSnapshot() {
@@ -124,7 +122,7 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @return final portfolio value
+     * @return 最终投资组合价值
      * @since 0.25.1
      */
     public Num getFinalValue() {
@@ -132,8 +130,7 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @return fractional return from the initial cash to the final value, net of
-     *         all transaction costs including the initial investment's
+     * @return 从初始现金到最终价值的收益比例，扣除所有交易成本，包括初始投资的费用
      * @since 0.25.1
      */
     public Num getTotalReturn() {
@@ -141,7 +138,7 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @return cumulative transaction costs
+     * @return 累计交易成本
      * @since 0.25.1
      */
     public Num getTotalTransactionCost() {
@@ -149,8 +146,7 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @return cumulative gross notional traded (buys plus sells, excluding costs),
-     *         in currency units
+     * @return 累计总交易金额（买入加卖出，不包括成本），以货币单位表示
      * @since 0.25.1
      */
     public Num getTotalTradedNotional() {
@@ -158,8 +154,7 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @return sum of every snapshot's {@link PortfolioSnapshot#getTurnover()
-     *         turnover ratio}
+     * @return 每个快照的 {@link PortfolioSnapshot#getTurnover() turnover ratio} 之和
      * @since 0.25.1
      */
     public Num getTotalTurnover() {
@@ -167,8 +162,8 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @param status rebalance status to count
-     * @return number of bars that ended with {@code status}
+     * @param status 再平衡状态计数
+     * @return 以 {@code status} 结尾的 K 线数量
      * @since 0.25.1
      */
     public int getRebalanceCount(RebalanceStatus status) {
@@ -176,7 +171,7 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @return achieved asset weights at the final bar, in portfolio order
+     * @return 在最终 K 线中呈现的实现资产权重，按投资组合顺序排列。
      * @since 0.25.1
      */
     public Map<String, Num> getFinalWeights() {
@@ -184,21 +179,18 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * Converts the run into a portfolio value (equity) series for existing ta4j
-     * indicators and criteria, for example
-     * {@code new EnterAndHoldCriterion(new NetReturnCriterion())} or
-     * {@code new EnterAndHoldCriterion(new MaximumDrawdownCriterion())}.
+     * 将运行结果转换为现有 ta4j 指标和分析指标的投资组合价值（权益）序列，例如
+     * {@code new EnterAndHoldCriterion(new NetReturnCriterion())} 或
+     * {@code new EnterAndHoldCriterion(new MaximumDrawdownCriterion())}。
      *
      * <p>
-     * The series has one more bar than {@link #getSnapshots()}: bar {@code 0} is
-     * the initial-capital observation, ending at the begin time of the first
-     * aligned bar, so the initial investment's transaction costs are visible to
-     * return and drawdown analysis. Bar {@code i + 1} holds snapshot {@code i}.
-     * OHLC prices all equal the portfolio value and volume is zero.
+     * 该序列比 {@link #getSnapshots()} 多一根 K 线：K 线 {@code 0} 是初始资本观察结果，结束于第一个对齐 K
+     * 线的开始时间，因此初始投资的交易成本在回撤分析中可见。K 线 {@code i + 1} 包含了快照 {@code i}。
+     * 所有历史价格记录（OHLC）均等于投资组合价值，且成交量为零。
      * </p>
      *
-     * @param name series name
-     * @return portfolio value series
+     * @param name 系列名称
+     * @return 投资组合价值系列
      * @since 0.25.1
      */
     public BarSeries toPortfolioValueSeries(String name) {
@@ -215,10 +207,9 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * Same as {@link #toPortfolioValueSeries(String)} with the name
-     * {@code "Portfolio value"}.
+     * 与 {@link #toPortfolioValueSeries(String)} 相同，但名称为 {@code "Portfolio value"}。
      *
-     * @return portfolio value series
+     * @return 投资组合价值系列
      * @since 0.25.1
      */
     public BarSeries toPortfolioValueSeries() {
@@ -226,8 +217,7 @@ public final class PortfolioExecutionResult {
     }
 
     /**
-     * @return compact summary: aligned date range, initial and final value, total
-     *         return, costs, traded notional, rebalance outcomes, and final weights
+     * @return 简洁摘要：对齐的日期范围、初始值和最终值、总收益率、成本、交易名义金额、再平衡的结果以及最终权重
      */
     @Override
     public String toString() {

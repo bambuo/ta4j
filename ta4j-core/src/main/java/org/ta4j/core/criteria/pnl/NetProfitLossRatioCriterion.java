@@ -3,7 +3,7 @@
  */
 package org.ta4j.core.criteria.pnl;
 
-/** Net profit/loss ratio criterion. */
+/** 净利润/亏损比率分析指标。 */
 public class NetProfitLossRatioCriterion extends AbstractProfitLossRatioCriterion {
 
     public NetProfitLossRatioCriterion() {

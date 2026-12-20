@@ -42,10 +42,8 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void warmUpIsOffsetFromRetainedSeriesHead() {
-        // With a dropped head the unstable-bar count is relative to the
-        // retained begin index: absolute indexes 10..12 must stay undefined
-        // even though the underlying values themselves are finite, and the
-        // first stable window ends at index 13.
+        // 在下降的头部情况下，不稳定区间的数量与保留的起始索引相对：绝对索引 10 到 12
+        // 必须保持未定义状态，尽管基础数值本身是有限的，而第一个稳定区间的结束位置在索引 13。
         BarSeries series = series(20);
         series.setMaximumBarCount(10);
         List<Num> values = new ArrayList<>();
@@ -103,14 +101,10 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void floatBackedPerfectCorrelationClampsRoundedExcessToTheBound() {
-        // Review regression: a perfectly correlated float pair can report a
-        // Pearson coefficient one ULP above 1 (1.0000001192092896 for
-        // {3.3, 1.0} vs {2.97, 0.9}); the Point validation previously
-        // compared it against a double-sized 1e-12 tolerance and rejected
-        // the profile. The evaluator clamps its own rounding excursions to
-        // the mathematical bound, so the selected correlation settles on
-        // exactly 1 while the Point record keeps only metric-precision
-        // slack (SinglePrecisionNumFactory epsilon is 1e-5).
+        // 回归检验：完全相关的浮点数对可以显示出皮尔逊系数超过 1 的 ULP 值，即 1.0000001192092896
+        // {3.3, 1.0} vs {2.97, 0.9}); 之前对 Point 的校验
+        // 将其与双倍的 1e-12 容差进行比较，并拒绝该轮廓。评估器会限制自己的舍入误差在数学范围内，因此所选的相关性精确为 1，而 Point
+        // 记录仅保留度量精度级别的偏差（SinglePrecisionNumFactory 符号的 epsilon 为 1e-5）。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(floatFactory)
                 .withData(new double[] { 3.3, 1.0, 3.3, 1.0 })
@@ -132,22 +126,18 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
         Num selected = profile.selectedCorrelation();
         assertFalse(selected.isNaN());
-        // The float correlation rounds one ULP above the mathematical bound;
-        // the evaluator clamps the excursion instead of inflating the bound.
+        // 浮动相关性略高于数学界限的一个 ULP；
+        // 评估器会限制波动幅度，而不是无限扩大这个界限。
         assertNumEquals(floatFactory.one(), selected, 0);
     }
 
     @Test
     public void longPerfectAffineFloatSeriesClampsAccumulationNoiseToTheBound() {
-        // Review regression: an inexact affine transform of a long float
-        // series (10,000 samples, y = 0.1x - 0.7 in float arithmetic) is
-        // mathematically correlated to about 1 - 2e-13, but the variance and
-        // covariance sums accumulate one rounding per aligned sample and push
-        // the Pearson coefficient about 1.13e-5 above one, far beyond the
-        // factory epsilon (1.19e-7). The evaluator clamps the excursion to
-        // the mathematical bound, so the profile reports exactly 1 while the
-        // Point record's validation stays at the bare epsilon instead of
-        // scaling with the accumulation size.
+        // 回顾回归：长浮点数的不精确仿射变换
+        // 系列（10,000 个样本，y = 0.1x - 0.7，采用浮点算术表示）
+        // 理论相关系数约为 1 - 2e-13，但方差和协方差求和时每对样本都会引入一次舍入误差，使皮尔逊相关系数超出 1 约
+        // 1.13e-5，远大于工厂的容差（1.19e-7）。求值器将结果限制在数学边界内，因此报告值恰为 1，而
+        // 点记录的验证仍然停留在基本的艾普西隆级别，而不是随着累积大小的增加而扩大。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         int sampleCount = 10_000;
         double[] seriesData = new double[sampleCount];
@@ -168,19 +158,16 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
         Num correlation = indicator.getValue(series.getEndIndex());
 
         assertFalse(correlation.isNaN());
-        // The accumulation noise (about 1.13e-5 above one) is clamped to the
-        // mathematical bound, exactly as the evaluator owns its roundoff and
-        // the public record keeps only metric-precision slack.
+        // 累积噪声（约 1.13e-5 以上）被限制在数学范围内，就像评估器本身也有其舍入误差一样，而公共记录仅保留到度量级精度的舍入误差。
         assertNumEquals(floatFactory.one(), correlation, 0);
     }
 
     @Test
     public void signedAndAbsolutePoliciesSelectDifferentLags() {
         BarSeries series = series(40);
-        // Square wave with period 4: half-period negation is exact, so
-        // correlations are exactly +1, -1, or 0 over any 8-bar (two-period)
-        // window. second[t] = square(t - 2) => corr(lag) = +1 at lag {-2, 2},
-        // -1 at lag {-4, 0, 4}, and 0 elsewhere in the scanned range.
+        // 周期为 4 的方波：半周期内的否定是精确的，因此任何 8 个周期（两个周期）内的相关性都恰好为+1、-1 或 0。
+        // window。second[t] = square(t - 2) => corr(lag) = +1，在 lag 的取值为 {-2, 2} 时，
+        // 在扫描范围内，滞后值为-4, 0, 4 的位置上标记为-1，而在其他位置则标记为 0。
         Indicator<Num> first = square(series);
         Indicator<Num> second = square(series, 2);
 
@@ -192,15 +179,15 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
         Profile absolute = profile(first, second, 31, 8, -5, 5, LagSelectionPolicy.MAXIMUM_ABSOLUTE_CORRELATION);
         assertEquals(List.of(-4, -2, 0, 2, 4), absolute.bestLags());
         assertEquals(OptionalInt.of(0), absolute.selectedLag());
-        // The original signed correlation is preserved under absolute selection.
+        // 在绝对选择下，原始的有符号相关性得以保留。
         assertNumEquals(numFactory.numOf(-1), absolute.selectedCorrelation(), 1.0e-12);
     }
 
     @Test
     public void tieBreakPrefersSmallestAbsoluteThenSmallestSignedLag() {
         BarSeries series = series(40);
-        // second[t] = square(t - 2): correlation +1 at lag -2 and lag 2, -1 at
-        // lag 0. The symmetric {2, -2} tie resolves to the smaller signed lag.
+        // second[t] = (t - 2)的平方：在滞后-2 时相关性为+1，在滞后 2 时相关性为-1
+        // 延迟 0。对称的{2, -2}平局将转化为较小的有符号延迟。
         Indicator<Num> first = square(series);
         Indicator<Num> second = square(series, 2);
 
@@ -268,9 +255,9 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
         Profile profile = profile(first, first, 39, 8, -30, 30);
 
-        // Lags whose windows start below the constrained begin index (10) are
-        // undefined with zero samples: second windows for lags <= -23 and first
-        // windows for lags >= 23.
+        // 那些窗口起始时间低于限制开始索引（10）的滞后交易
+        // 未定义，样本数为零：滞后时间小于等于-23 时的第二个窗口，以及第一个窗口
+        // 滞后窗口大于等于 23
         assertFalse(profile.points().get(0).isDefined());
         assertEquals(0, profile.points().get(0).sampleCount());
         assertFalse(profile.points().get(profile.points().size() - 1).isDefined());
@@ -308,10 +295,10 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
         LeadLagCorrelationIndicator indicator = indicator(first, second, 8, -5, 5);
 
-        // The worst lag bounds the indicator: max(5, 0) unstable bars plus
+        // 最糟糕的滞后限制指标：最大值(5, 0)不稳定的 K 线加上
         // barCount - 1, i.e. laggedUnstableBars(8, 5) = laggedUnstableBars(8, -5)
-        // = 12. The profile below the boundary is defined for inner lags only,
-        // so the indicator stays NaN until the full range is available.
+        // = 12. 边界以下的轮廓仅适用于内部滞后，
+        // 因此，该指标将保持 NaN 状态，直到完整范围可用为止。
         assertEquals(12, indicator.getCountOfUnstableBars());
         assertTrue(indicator.getValue(11).isNaN());
         assertTrue(indicator.getValue(12).isNaN() == false);
@@ -320,23 +307,21 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
     @Test
     public void warmUpBoundaryHonorsTheWorstLag() {
         BarSeries series = series(40);
-        // Finite values during warm-up: only the unstable-bar boundary exposes
-        // the divergence from LaggedCorrelationIndicator semantics.
+        // 预热过程中的有限值：只有不稳定 K 线的边界显示出与 LaggedCorrelationIndicator 语义的偏差。
         Indicator<Num> warmingUp = mockIndicator(series, 5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
                 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40);
         Indicator<Num> plain = indicator(series, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
                 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40);
 
-        // endIndex 10 with lag 2 needs first[1..8]: the first indicator is
-        // still unstable there (5 unstable bars), so LaggedCorrelationIndicator
-        // is NaN and the profile must report the lag as undefined.
+        // endIndex 10，带延迟为 2，首先需要[1..8]：第一个指标仍然不稳定（有 5 条不稳定的 K 线），因此
+        // LaggedCorrelationIndicator 等同于 NaN，且该指标的延迟部分必须被标记为未定义。
         Profile overlapping = profile(warmingUp, plain, 10, 8, 2, 2);
         Point point = overlapping.points().get(0);
         assertFalse(point.isDefined());
         assertEquals(0, point.sampleCount());
 
-        // The same lag becomes defined once the window starts at the unstable
-        // boundary: laggedUnstableBars = max(5, 0) + 2 + 8 - 1 = 14.
+        // 当窗口从不稳定状态开始时，相同的滞后现象被定义出来。
+        // 边界：laggedUnstableBars = 最大值(5, 0) + 2 + 8 - 1 = 14。
         Profile boundary = profile(warmingUp, plain, 14, 8, 2, 2);
         assertTrue(boundary.points().get(0).isDefined());
     }
@@ -437,11 +422,9 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void unstableBoundaryAboveIntRangeStaysUnavailable() {
-        // Sources unstable through Integer.MAX_VALUE saturate the published
-        // boundary; with barCount = 2 the exact worst-lag boundary is
-        // MAX_VALUE + 1, which no int index can reach. Availability must use
-        // the exact long boundary so the saturated count does not make the
-        // window at MAX_VALUE look complete.
+        // 来源不稳定，通过 Integer.MAX_VALUE 进行饱和处理
+        // 边界；当 barCount = 2 时，最糟糕的滞后边界是
+        // MAX_VALUE + 1，这个数值无法被任何整数索引所表示。可用性必须使用精确的长边界，以避免饱和计数导致 MAX_VALUE 处的窗口看起来不完整。
         BarSeries series = series(2);
         BarSeries atMaxSeries = new BaseBarSeries(series.getName(), series.getBarData()) {
             @Override
@@ -503,8 +486,7 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
         Indicator<Num> restored = (Indicator<Num>) IndicatorSerialization.fromDescriptor(series,
                 indicator.toDescriptor());
 
-        // The flattened reconstruction constructor and lag range must still
-        // yield the canonical descriptor of the original indicator.
+        // 扁平化重建构造方法和滞后范围仍必须产生原始指标的规范描述符。
         assertTrue(restored instanceof LeadLagCorrelationIndicator);
         assertEquals(indicator.toDescriptor(), restored.toDescriptor());
         assertNumEquals(indicator.getValue(31), restored.getValue(31), 1.0e-12);
@@ -525,8 +507,7 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void acceptsLargeTieHeavyProfiles() {
-        // Validation must stay linear: a tie-heavy profile with tens of
-        // thousands of lags would be unusably slow under quadratic validation.
+        // 验证过程必须保持线性：在二次验证条件下，如果验证过程包含大量的滞后环节，那么验证速度将变得极其缓慢，无法使用。
         List<Point> points = new java.util.ArrayList<>();
         for (int lag = 0; lag < 50_000; lag++) {
             points.add(new Point(lag, numFactory.one(), 8));
@@ -545,8 +526,8 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void profileRejectsSelectedLagOutsideBestLags() {
-        // Period-4 square wave autocorrelation over an 8-bar window: exactly
-        // -1 at lags -2 and 2, 0 at lags -1 and 1, and 1 at lag 0.
+        // 第 4 个方波在 8 个周期窗口中的自相关性：完全一致
+        // 在滞后时间-2 和 2 处为-1，在滞后时间-1 和 1 处为 0，在滞后时间 0 处为 1。
         List<Point> points = List.of(new Point(-2, numFactory.numOf(-1), 8), new Point(-1, numFactory.zero(), 8),
                 new Point(0, numFactory.one(), 8), new Point(1, numFactory.zero(), 8),
                 new Point(2, numFactory.numOf(-1), 8));
@@ -558,29 +539,27 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void profileRejectsSelectionThatDoesNotMatchThePoints() {
-        // A fixture with a two-way tie at lags -1 and 1 (correlation 1.0).
+        // 一个在滞后-1 和 1 处具有双向约束的固定点（相关性为 1.0）。
         List<Point> points = List.of(new Point(-2, numFactory.numOf(0.5), 8), new Point(-1, numFactory.one(), 8),
                 new Point(0, numFactory.numOf(0.25), 8), new Point(1, numFactory.one(), 8),
                 new Point(2, numFactory.numOf(0.5), 8));
         List<Integer> bestLags = List.of(-1, 1);
 
-        // A best-lag list that is self-consistent but omits a maximal lag.
+        // 一个自洽的最佳滞后列表，但忽略了最大的滞后。
         assertThrows(IllegalArgumentException.class, () -> new Profile(100, 8, -2, 2,
                 LagSelectionPolicy.MAXIMUM_CORRELATION, points, List.of(-1), OptionalInt.of(-1), numFactory.one()));
-        // The deterministic tie-break is the smallest absolute lag (-1), not 1.
+        // 确定性平局判定的标准是最小的绝对滞后时间（-1），而不是 1。
         assertThrows(IllegalArgumentException.class, () -> new Profile(100, 8, -2, 2,
                 LagSelectionPolicy.MAXIMUM_CORRELATION, points, bestLags, OptionalInt.of(1), numFactory.one()));
-        // The canonical selection is accepted.
+        // 规范选择已被接受。
         new Profile(100, 8, -2, 2, LagSelectionPolicy.MAXIMUM_CORRELATION, points, bestLags, OptionalInt.of(-1),
                 numFactory.one());
     }
 
     @Test
     public void profileRejectsLagRangesAboveTheCapacityGuard() {
-        // Review regression: the record must enforce the same MAX_PROFILE_LAGS
-        // ceiling as the indicator constructor, so a directly constructed or
-        // deserialized profile cannot advertise a 1,000,001-point scan that no
-        // indicator could ever produce.
+        // 审核回归：记录必须强制执行与指标构造方法相同的 MAX_PROFILE_LAGS 上限，因此直接构造或反序列化后的配置文件无法显示任何指标无法生成的
+        // 1,000,001 分扫描结果。
         IllegalArgumentException rejected = assertThrows(IllegalArgumentException.class, () -> new Profile(0, 2, 0,
                 1_000_000, LagSelectionPolicy.MAXIMUM_CORRELATION, List.of(), List.of(), OptionalInt.empty(), NaN.NaN));
         assertTrue(rejected.getMessage().contains("lag range is too large"));
@@ -588,10 +567,8 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void directlyConstructedProfileRejectsUnindexableLagBounds() {
-        // The indicator constructor validates each lag bound against the window
-        // length; the record must apply the same per-bound guard so a directly
-        // constructed profile cannot describe a scan whose shifted window
-        // indexes cannot be represented safely.
+        // 指标构建器会逐一验证每个滞后时间边界与窗口的关系。
+        // 长度；该记录必须应用相同的每边界保护，因此直接构建的配置文件无法描述那些窗口索引无法安全表示的扫描结果。
         IllegalArgumentException rejected = assertThrows(IllegalArgumentException.class,
                 () -> new Profile(0, 2, Integer.MIN_VALUE, Integer.MIN_VALUE, LagSelectionPolicy.MAXIMUM_CORRELATION,
                         List.of(new Point(Integer.MIN_VALUE, NaN.NaN, 0)), List.of(), OptionalInt.empty(), NaN.NaN));
@@ -608,43 +585,38 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void pointRejectsCorrelationsOutsideTheUnitInterval() {
-        // A Pearson correlation is mathematically bounded to [-1, 1]; computed
-        // values may exceed the bound only by rounding noise, so anything
-        // beyond a small tolerance is invalid and must be rejected.
+        // 皮尔逊相关系数在数学上限制在[-1, 1]的范围内；计算出的数值可能仅因四舍五入而略微超出这个范围，因此任何超出这个小范围的数值都是无效的，必须予以排除。
         assertThrows(IllegalArgumentException.class, () -> new Point(0, numFactory.numOf(2.0), 8));
         assertThrows(IllegalArgumentException.class, () -> new Point(0, numFactory.numOf(-2.0), 8));
         assertThrows(IllegalArgumentException.class, () -> new Point(0, numFactory.numOf(1.00000000001), 8));
         assertThrows(IllegalArgumentException.class, () -> new Point(0, numFactory.numOf(-1.00000000001), 8));
-        // Rounding-scale deviations from the bounds stay accepted.
+        // 超出范围的波动仍然被接受。
         new Point(0, numFactory.numOf(1.0 + 1.0e-13), 8);
         new Point(0, numFactory.numOf(-1.0 - 1.0e-13), 8);
     }
 
     @Test
     public void pointBoundDoesNotScaleWithTheSampleCount() {
-        // Review regression: scaling the tolerance with the sample count lets
-        // a low-precision factory paired with a large window accept
-        // impossible correlations (1.9 with 100,000 samples under a
-        // 1e-5-epsilon factory, whose scaled tolerance reaches about 1.0).
-        // The evaluator clamps its own accumulation roundoff, so directly
-        // constructed points only get metric-precision slack at any count.
+        // 回顾回归分析：通过调整容忍度与样本数量的关系，使得低精度的工厂能够在较大的窗口范围内接受不可能的相关性（在 100,000 个样本的情况下，当
+        // epsilon 为 1e-5 时，缩放后的容忍度约为 1.0）。
+        // 评估者会限制自己的数值舍入方式，因此直接计算出的分数在任何数值下都会获得与度量精度相当的松弛度。
         NumFactory floatFactory = SinglePrecisionNumFactory.getInstance();
         assertThrows(IllegalArgumentException.class, () -> new Point(0, floatFactory.numOf(1.9), 100_000));
         assertThrows(IllegalArgumentException.class, () -> new Point(0, floatFactory.numOf(-1.9), 100_000));
-        // Metric-precision roundoff stays accepted at the same sample count.
+        // 在相同的样本数量下，Metric-precision roundoff 的接受度保持不变。
         new Point(0, floatFactory.numOf(1.0 + 1.0e-6), 100_000);
         new Point(0, floatFactory.numOf(-1.0 - 1.0e-6), 100_000);
     }
 
     @Test
     public void pointRejectsFiniteCorrelationWithFewerThanTwoSamples() {
-        // A finite Pearson correlation requires at least two aligned samples.
+        // 有限的皮尔逊相关性至少需要两个对齐的样本。
         assertThrows(IllegalArgumentException.class, () -> new Point(0, numFactory.one(), 0));
         assertThrows(IllegalArgumentException.class, () -> new Point(0, numFactory.one(), 1));
-        // NaN correlations keep working for unavailable windows at any count.
+        // 无论不可用窗口的数量如何，NaN 相关性始终有效。
         new Point(0, NaN.NaN, 0);
         new Point(0, NaN.NaN, 1);
-        // And a valid two-sample point is accepted.
+        // 并且需要接受一个有效的双样本点。
         assertEquals(2, new Point(0, numFactory.one(), 2).sampleCount());
     }
 
@@ -665,9 +637,7 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void pearsonSurvivesExtremeFiniteValues() {
-        // The reused Pearson implementation averaged the raw window: summing
-        // 1e308 and 1.1e308 overflows to infinity, turning an exactly
-        // correlated window into an undefined one.
+        // 重新使用的 Pearson 实现对原始窗口进行了平均处理：将 1e308 和 1.1e308 的溢出值相加，导致完全相关的窗口变成了未定义的窗口。
         BarSeries series = series(2);
         Indicator<Num> first = indicator(series, 1e308, 1.1e308);
         Indicator<Num> second = indicator(series, 1e308, 1.1e308);
@@ -680,11 +650,8 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void pearsonSurvivesMixedMagnitudeSeries() {
-        // Rescaling both series by one shared maximum underflows the smaller
-        // series: 1 and 2 next to 1e308 and 1.1e308 scale to ~9e-309 and
-        // ~1.8e-308, whose centered deviations square to zero and turn the
-        // exactly correlated pair undefined. Each series must be rescaled by
-        // its own maximum instead.
+        // 将两个序列都放大一个共同的最大值后，较小的序列 1 和 2 在 1e308 和 1.1e308 的放大下分别变为约 9e-309。
+        // ~1.8e-308，其偏差的平方为零，使得完全相关的对变得不可定义。每个序列必须根据其自身的最大值进行重新缩放。
         BarSeries series = series(2);
         Indicator<Num> first = indicator(series, 1, 2);
         Indicator<Num> second = indicator(series, 1e308, 1.1e308);
@@ -697,17 +664,15 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void profileRejectsPartialSampleCounts() {
-        // A point whose sampleCount is neither 0 (unavailable window) nor
-        // barCount (full aligned window) would compare unequal window lengths
-        // across lags; this indicator never produces such a profile.
+        // 一个其 sampleCount 既不是 0（不可用窗口）也不是 barCount（完全对齐窗口）的点，会使得窗口长度不相等。
+        // 跨时间滞后；该指标从未出现过这样的特征。
         List<Point> points = List.of(new Point(-1, NaN.NaN, 0), new Point(0, numFactory.one(), 5),
                 new Point(1, NaN.NaN, 0));
         List<Integer> bestLags = List.of(0);
 
         assertThrows(IllegalArgumentException.class, () -> new Profile(31, 8, -1, 1,
                 LagSelectionPolicy.MAXIMUM_CORRELATION, points, bestLags, OptionalInt.of(0), numFactory.one()));
-        // 0 and barCount both remain valid: an unavailable window and a full
-        // aligned window, including NaN correlations with a full count.
+        // 0 和 barCount 都仍然有效：一个不可用的窗口和一个完全对齐的窗口，包括与 NaN 相关的完全计数。
         List<Point> valid = List.of(new Point(-1, NaN.NaN, 0), new Point(0, numFactory.one(), 8),
                 new Point(1, NaN.NaN, 8));
         new Profile(31, 8, -1, 1, LagSelectionPolicy.MAXIMUM_CORRELATION, valid, List.of(0), OptionalInt.of(0),
@@ -716,14 +681,10 @@ public class LeadLagCorrelationIndicatorTest extends AbstractIndicatorTest<Indic
 
     @Test
     public void nearEndpointScaleSurvivesPearsonCentering() {
-        // Two samples are always perfectly collinear, so the correlation is
-        // exactly 1. The rescaled values are 1 and Math.nextDown(1), whose
-        // exact mean is 1 - 2^-54 and is not representable, so materializing
-        // it rounds to the endpoint 1 and centers the window to [0, -2^-53],
-        // reporting ~0.7071 instead of the exact 1. DecimalNum's 16-digit
-        // context sees the same input as [1, 0.9999999999999999], whose mean
-        // rounds to 1 at that precision, so the failure is factory
-        // independent.
+        // 两个样本总是完全共线的，因此相关性恰好为 1。重新缩放后的值分别为 1 和 Math.nextDown(1)，其精确平均值等于 1 -
+        // 2^-54，无法表示，因此四舍五入后结果为 1，并将窗口中心调整到[0, -2^-53]，结果显示约为 0.7071，而非精确的 1。DecimalNum
+        // 的 16 位数字
+        // 上下文看到的输入与[1, 0.9999999999999999]相同，其平均值在那种精度下四舍五入为 1，因此这种失败与工厂无关。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(new double[] { 0.0, 0.0, 1.0, Math.nextDown(1.0) })
                 .build();

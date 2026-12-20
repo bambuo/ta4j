@@ -9,7 +9,7 @@ import org.ta4j.core.TradingRecord;
 import org.ta4j.core.num.Num;
 
 /**
- * Number of closed losing positions criterion.
+ * 统计已平仓亏损头寸的数量。
  */
 public class NumberOfLosingPositionsCriterion extends AbstractAnalysisCriterion {
 
@@ -27,7 +27,7 @@ public class NumberOfLosingPositionsCriterion extends AbstractAnalysisCriterion 
         return series.numFactory().numOf(numberOfLosingPositions);
     }
 
-    /** The lower the criterion value, the better. */
+    /** 分析指标值越低越好。 */
     @Override
     public boolean betterThan(Num criterionValue1, Num criterionValue2) {
         return criterionValue1.isLessThan(criterionValue2);

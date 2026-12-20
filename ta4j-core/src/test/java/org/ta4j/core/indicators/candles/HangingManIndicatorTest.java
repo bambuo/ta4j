@@ -30,10 +30,10 @@ public class HangingManIndicatorTest extends AbstractIndicatorTest<Indicator<Boo
 
     @Test
     public void detectsHangingManWithDefaults() {
-        // Baseline of five body-10/range-10 candles yields a body threshold of
-        // 0.5 * 10 = 5, a shadow threshold of 2.0 * 10 = 20, and a range threshold
-        // of 0.1 * 10 = 1. Body 1, lower shadow 21, upper shadow 0, body top equal
-        // to the prior high 10: hanging man.
+        // 五个实体 K 线，每根 K 线的 10/范围部分各为 10，这样形成的实体阈值就是
+        // 0.5 * 10 = 5，一个阴影阈值等于 2.0 * 10 = 20，以及一个范围阈值
+        // 0.1 * 10 = 1 实体 1，下影线 21，上影线 0，实实体上沿部相等
+        // 至前一个高点 10：倒V 形态
         BarSeries series = hangingManSeries(5, 1.0, 0, 21, 10);
         HangingManIndicator indicator = new HangingManIndicator(series);
 
@@ -101,8 +101,7 @@ public class HangingManIndicatorTest extends AbstractIndicatorTest<Indicator<Boo
 
     @Test
     public void nullOpenIsNotAHangingMan() {
-        // A bar implementation may expose a null open price; the near-prior
-        // check must not crash on it and must not classify the candle.
+        // K 线实现可能会显示空开价；之前的近似检查不应因此出现崩溃问题，也不应将该 K 线图归类。
         DoubleNumFactory doubleFactory = DoubleNumFactory.getInstance();
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(doubleFactory).build();
         for (int i = 0; i < 5; i++) {
@@ -116,8 +115,7 @@ public class HangingManIndicatorTest extends AbstractIndicatorTest<Indicator<Boo
 
     @Test
     public void contextBeforeBaselineWindowDoesNotChangeResult() {
-        // Pattern candle at index 6 with period 3: the baseline window is [3, 5],
-        // so bars before index 3 must not influence the result.
+        // 在索引 6 出现的 3 周期 K 线形态中，基期窗口为[3, 5]，因此索引 3 之前的 K 线不应影响结果。
         BarSeries control = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         for (int i = 0; i < 3; i++) {
             addBar(control, 10, 0, 0);
@@ -167,10 +165,9 @@ public class HangingManIndicatorTest extends AbstractIndicatorTest<Indicator<Boo
 
     @Test
     public void nearBaselineOverflowDoesNotAcceptFarBodyTop() {
-        // A period-1 prior candle spanning 2 * Double.MAX_VALUE overflows the
-        // restored full-scale prior average range to infinity, which made the
-        // full-scale near check trivially pass and falsely accept this far
-        // body top as a hanging man; the half-scale comparison must reject it.
+        // 上一个周期的第 1 根 K 线，持续时间为 2 * 双倍时间。MAX_VALUE
+        // 的溢出使得恢复后的全尺度前平均范围无限延伸，这使得全尺度的接近检查变得微不足道，从而错误地接受了这一结果
+        // 实实体上沿部呈倒挂形态；半比例比较结果必须拒绝这一情况。
         final double max = Double.MAX_VALUE;
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).build();
         series.barBuilder().openPrice(0.5 * max).closePrice(0.4 * max).highPrice(max).lowPrice(-max).add();
@@ -189,10 +186,8 @@ public class HangingManIndicatorTest extends AbstractIndicatorTest<Indicator<Boo
     }
 
     /**
-     * Builds {@code period} body-10/range-10 baseline candles (prior high 10)
-     * followed by one pattern candle with the given body, upper shadow, lower
-     * shadow, and body top (the pattern candle is bearish: open equals the body
-     * top).
+     * 构建 {@code period} 实体长度和振幅均为 10 的基线 K 线（之前的高点为 10），随后出现一个具有给定实体、上影、下影和实体上沿的模式
+     * K 线（该形态为阴线：开盘价等于实体上沿）。
      */
     private BarSeries hangingManSeries(int period, double body, double upperShadow, double lowerShadow,
             double bodyTop) {

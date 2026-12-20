@@ -14,7 +14,7 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Tests for {@link ElliottFibonacciValidator}.
+ * {@link ElliottFibonacciValidator} 的测试。
  */
 class ElliottFibonacciValidatorTest {
 
@@ -27,244 +27,244 @@ class ElliottFibonacciValidatorTest {
         validator = new ElliottFibonacciValidator(numFactory);
     }
 
-    // ========== Wave 2 Retracement Tests (0.382 - 0.786) ==========
+    // ========== 第二波回调测试（0.382 - 0.786） ==========
 
     @Test
     void waveTwoRetracement_atLowerBound_shouldBeValid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 2 should retrace 38.2% = 3.82
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第二阶段应回调 38.2% = 3.82
         var wave1 = swing(0, 3, 100, 110);
-        var wave2 = swing(3, 5, 110, 106.18); // amplitude 3.82
+        var wave2 = swing(3, 5, 110, 106.18); // 振幅 3.82
         assertThat(validator.isWaveTwoRetracementValid(wave1, wave2)).isTrue();
     }
 
     @Test
     void waveTwoRetracement_atUpperBound_shouldBeValid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 2 should retrace 78.6% = 7.86
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第二阶段应回溯 78.6% = 7.86
         var wave1 = swing(0, 3, 100, 110);
-        var wave2 = swing(3, 5, 110, 102.14); // amplitude 7.86
+        var wave2 = swing(3, 5, 110, 102.14); // 振幅 7.86
         assertThat(validator.isWaveTwoRetracementValid(wave1, wave2)).isTrue();
     }
 
     @Test
     void waveTwoRetracement_atMiddle_shouldBeValid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 2 retraces 50% = 5
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第二波回调幅度为 50% = 5
         var wave1 = swing(0, 3, 100, 110);
-        var wave2 = swing(3, 5, 110, 105); // amplitude 5
+        var wave2 = swing(3, 5, 110, 105); // 振幅 5
         assertThat(validator.isWaveTwoRetracementValid(wave1, wave2)).isTrue();
     }
 
     @Test
     void waveTwoRetracement_belowLowerBound_shouldBeInvalid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 2 retraces only 20% = 2 (below 38.2% - tolerance)
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第二波反弹仅达到 20% = 2（低于 38.2%的容忍度）
         var wave1 = swing(0, 3, 100, 110);
-        var wave2 = swing(3, 5, 110, 108); // amplitude 2
+        var wave2 = swing(3, 5, 110, 108); // 振幅 2
         assertThat(validator.isWaveTwoRetracementValid(wave1, wave2)).isFalse();
     }
 
     @Test
     void waveTwoRetracement_aboveUpperBound_shouldBeInvalid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 2 retraces 90% = 9 (above 78.6% + tolerance)
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第二波回调幅度为 90% = 9（超过 78.6% + 容差）
         var wave1 = swing(0, 3, 100, 110);
-        var wave2 = swing(3, 5, 110, 101); // amplitude 9
+        var wave2 = swing(3, 5, 110, 101); // 幅度 9
         assertThat(validator.isWaveTwoRetracementValid(wave1, wave2)).isFalse();
     }
 
-    // ========== Wave 3 Extension Tests (1.0 - 2.618) ==========
+    // ========== 第三波扩展测试（1.0 - 2.618） ==========
 
     @Test
     void waveThreeExtension_atLowerBound_shouldBeValid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 3 extends 100% = 10
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第三波扩展 100% = 10
         var wave1 = swing(0, 3, 100, 110);
-        var wave3 = swing(5, 9, 105, 115); // amplitude 10
+        var wave3 = swing(5, 9, 105, 115); // 振幅 10
         assertThat(validator.isWaveThreeExtensionValid(wave1, wave3)).isTrue();
     }
 
     @Test
     void waveThreeExtension_atUpperBound_shouldBeValid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 3 extends 261.8% = 26.18
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第三阶段延长了 261.8% = 26.18
         var wave1 = swing(0, 3, 100, 110);
-        var wave3 = swing(5, 9, 105, 131.18); // amplitude 26.18
+        var wave3 = swing(5, 9, 105, 131.18); // 振幅 26.18
         assertThat(validator.isWaveThreeExtensionValid(wave1, wave3)).isTrue();
     }
 
     @Test
     void waveThreeExtension_at1618_shouldBeValid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 3 extends 161.8% = 16.18
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第三波增长幅度为 161.8% = 16.18
         var wave1 = swing(0, 3, 100, 110);
-        var wave3 = swing(5, 9, 105, 121.18); // amplitude 16.18
+        var wave3 = swing(5, 9, 105, 121.18); // 振幅 16.18
         assertThat(validator.isWaveThreeExtensionValid(wave1, wave3)).isTrue();
     }
 
     @Test
     void waveThreeExtension_belowLowerBound_shouldBeInvalid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 3 extends only 80% = 8 (below 100% - tolerance)
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第三波扩展范围仅为 80% = 8（低于 100% - 容差）
         var wave1 = swing(0, 3, 100, 110);
-        var wave3 = swing(5, 9, 105, 113); // amplitude 8
+        var wave3 = swing(5, 9, 105, 113); // 振幅 8
         assertThat(validator.isWaveThreeExtensionValid(wave1, wave3)).isFalse();
     }
 
     @Test
     void waveThreeExtension_aboveUpperBound_shouldBeInvalid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 3 extends 300% = 30 (above 261.8% + tolerance)
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第三波延伸幅度为 300% = 30（超过 261.8% + 容忍度）
         var wave1 = swing(0, 3, 100, 110);
-        var wave3 = swing(5, 9, 105, 135); // amplitude 30
+        var wave3 = swing(5, 9, 105, 135); // 振幅 30
         assertThat(validator.isWaveThreeExtensionValid(wave1, wave3)).isFalse();
     }
 
-    // ========== Wave 4 Retracement Tests (0.236 - 0.786) ==========
+    // ========== 第四波回调测试区间（0.236 - 0.786） ==========
 
     @Test
     void waveFourRetracement_atLowerBound_shouldBeValid() {
-        // Wave 3: 105 -> 125 (amplitude 20)
-        // Wave 4 retraces 23.6% = 4.72
+        // 第 3 波：105 -> 125（振幅 20）
+        // 第四波回调幅度为 23.6% = 4.72
         var wave3 = swing(5, 9, 105, 125);
-        var wave4 = swing(9, 11, 125, 120.28); // amplitude 4.72
+        var wave4 = swing(9, 11, 125, 120.28); // 振幅 4.72
         assertThat(validator.isWaveFourRetracementValid(wave3, wave4)).isTrue();
     }
 
     @Test
     void waveFourRetracement_at382_shouldBeValid() {
-        // Wave 3: 105 -> 125 (amplitude 20)
-        // Wave 4 retraces 38.2% = 7.64
+        // 第 3 波：105 -> 125（振幅 20）
+        // 第四波回调幅度为 38.2% = 7.64
         var wave3 = swing(5, 9, 105, 125);
-        var wave4 = swing(9, 11, 125, 117.36); // amplitude 7.64
+        var wave4 = swing(9, 11, 125, 117.36); // 振幅 7.64
         assertThat(validator.isWaveFourRetracementValid(wave3, wave4)).isTrue();
     }
 
     @Test
     void waveFourRetracement_belowLowerBound_shouldBeInvalid() {
-        // Wave 3: 105 -> 125 (amplitude 20)
-        // Wave 4 retraces only 10% = 2 (below 23.6% - tolerance)
+        // 第 3 波：105 -> 125（振幅 20）
+        // 第四波仅能追溯 10% = 2（低于 23.6% - 容忍度）
         var wave3 = swing(5, 9, 105, 125);
-        var wave4 = swing(9, 11, 125, 123); // amplitude 2
+        var wave4 = swing(9, 11, 125, 123); // 振幅 2
         assertThat(validator.isWaveFourRetracementValid(wave3, wave4)).isFalse();
     }
 
-    // ========== Wave 5 Projection Tests (0.618 - 1.618) ==========
+    // ========== 第五波投影测试（0.618 - 1.618） ==========
 
     @Test
     void waveFiveProjection_atLowerBound_shouldBeValid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 5 projects 61.8% = 6.18
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第五波项目为 61.8% = 6.18
         var wave1 = swing(0, 3, 100, 110);
-        var wave5 = swing(11, 15, 118, 124.18); // amplitude 6.18
+        var wave5 = swing(11, 15, 118, 124.18); // 振幅 6.18
         assertThat(validator.isWaveFiveProjectionValid(wave1, wave5)).isTrue();
     }
 
     @Test
     void waveFiveProjection_at100_shouldBeValid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 5 projects 100% = 10
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第五阶段项目 100% = 10
         var wave1 = swing(0, 3, 100, 110);
-        var wave5 = swing(11, 15, 118, 128); // amplitude 10
+        var wave5 = swing(11, 15, 118, 128); // 振幅 10
         assertThat(validator.isWaveFiveProjectionValid(wave1, wave5)).isTrue();
     }
 
     @Test
     void waveFiveProjection_atUpperBound_shouldBeValid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 5 projects 161.8% = 16.18
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第五阶段项目预计增长 161.8% = 16.18
         var wave1 = swing(0, 3, 100, 110);
-        var wave5 = swing(11, 15, 118, 134.18); // amplitude 16.18
+        var wave5 = swing(11, 15, 118, 134.18); // 振幅 16.18
         assertThat(validator.isWaveFiveProjectionValid(wave1, wave5)).isTrue();
     }
 
     @Test
     void waveFiveProjection_belowLowerBound_shouldBeInvalid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 5 projects only 40% = 4 (below 61.8% - tolerance)
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第五波项目仅达到 40% = 4（低于 61.8% - 容忍度）
         var wave1 = swing(0, 3, 100, 110);
-        var wave5 = swing(11, 15, 118, 122); // amplitude 4
+        var wave5 = swing(11, 15, 118, 122); // 振幅 4
         assertThat(validator.isWaveFiveProjectionValid(wave1, wave5)).isFalse();
     }
 
     @Test
     void waveFiveProjection_aboveUpperBound_shouldBeInvalid() {
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 5 projects 200% = 20 (above 161.8% + tolerance)
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第五波预测值超过 200% = 20（高于 161.8% + 容忍度）
         var wave1 = swing(0, 3, 100, 110);
-        var wave5 = swing(11, 15, 118, 138); // amplitude 20
+        var wave5 = swing(11, 15, 118, 138); // 振幅 20
         assertThat(validator.isWaveFiveProjectionValid(wave1, wave5)).isFalse();
     }
 
-    // ========== Wave B Retracement Tests (0.382 - 0.886) ==========
+    // ========== B 波回调测试（0.382 - 0.886） ==========
 
     @Test
     void waveBRetracement_atMiddle_shouldBeValid() {
-        // Wave A: 125 -> 110 (amplitude 15)
-        // Wave B retraces 50% = 7.5
+        // 第一阶段：125 -> 110（振幅 15）
+        // B 波回弹 50% = 7.5
         var waveA = swing(15, 18, 125, 110);
-        var waveB = swing(18, 20, 110, 117.5); // amplitude 7.5
+        var waveB = swing(18, 20, 110, 117.5); // 振幅 7.5
         assertThat(validator.isWaveBRetracementValid(waveA, waveB)).isTrue();
     }
 
     @Test
     void waveBRetracement_at618_shouldBeValid() {
-        // Wave A: 125 -> 110 (amplitude 15)
-        // Wave B retraces 61.8% = 9.27
+        // 第一阶段：125 -> 110（振幅 15）
+        // B 波回调 61.8% = 9.27
         var waveA = swing(15, 18, 125, 110);
-        var waveB = swing(18, 20, 110, 119.27); // amplitude 9.27
+        var waveB = swing(18, 20, 110, 119.27); // 振幅 9.27
         assertThat(validator.isWaveBRetracementValid(waveA, waveB)).isTrue();
     }
 
     @Test
     void waveBRetracement_belowLowerBound_shouldBeInvalid() {
-        // Wave A: 125 -> 110 (amplitude 15)
-        // Wave B retraces only 20% = 3 (below 38.2% - tolerance)
+        // 第一阶段：125 -> 110（振幅 15）
+        // B 波仅回弹到 20% = 3（低于 38.2% - 容忍度）
         var waveA = swing(15, 18, 125, 110);
-        var waveB = swing(18, 20, 110, 113); // amplitude 3
+        var waveB = swing(18, 20, 110, 113); // 振幅 3
         assertThat(validator.isWaveBRetracementValid(waveA, waveB)).isFalse();
     }
 
-    // ========== Wave C Extension Tests (1.0 - 1.618) ==========
+    // ========== C 波扩展测试（1.0 - 1.618） ==========
 
     @Test
     void waveCExtension_at100_shouldBeValid() {
-        // Wave A: 125 -> 110 (amplitude 15)
-        // Wave C extends 100% = 15
+        // 第一阶段：125 -> 110（振幅 15）
+        // C 波延伸 100% = 15
         var waveA = swing(15, 18, 125, 110);
-        var waveC = swing(20, 24, 118, 103); // amplitude 15
+        var waveC = swing(20, 24, 118, 103); // 振幅 15
         assertThat(validator.isWaveCExtensionValid(waveA, waveC)).isTrue();
     }
 
     @Test
     void waveCExtension_at1272_shouldBeValid() {
-        // Wave A: 125 -> 110 (amplitude 15)
-        // Wave C extends 127.2% = 19.08
+        // 第一阶段：125 -> 110（振幅 15）
+        // C 波延长至 127.2% = 19.08
         var waveA = swing(15, 18, 125, 110);
-        var waveC = swing(20, 24, 118, 98.92); // amplitude 19.08
+        var waveC = swing(20, 24, 118, 98.92); // 振幅 19.08
         assertThat(validator.isWaveCExtensionValid(waveA, waveC)).isTrue();
     }
 
     @Test
     void waveCExtension_belowLowerBound_shouldBeInvalid() {
-        // Wave A: 125 -> 110 (amplitude 15)
-        // Wave C extends only 80% = 12 (below 100% - tolerance)
+        // 第一阶段：125 -> 110（振幅 15）
+        // C 波仅延伸了 80% = 12（低于 100% - 容忍度）
         var waveA = swing(15, 18, 125, 110);
-        var waveC = swing(20, 24, 118, 106); // amplitude 12
+        var waveC = swing(20, 24, 118, 106); // 振幅 12
         assertThat(validator.isWaveCExtensionValid(waveA, waveC)).isFalse();
     }
 
     @Test
     void waveCExtension_aboveUpperBound_shouldBeInvalid() {
-        // Wave A: 125 -> 110 (amplitude 15)
-        // Wave C extends 200% = 30 (above 161.8% + tolerance)
+        // 第一阶段：125 -> 110（振幅 15）
+        // C 波上涨幅度为 200% = 30（高于 161.8% + 容忍度）
         var waveA = swing(15, 18, 125, 110);
-        var waveC = swing(20, 24, 118, 88); // amplitude 30
+        var waveC = swing(20, 24, 118, 88); // 振幅 30
         assertThat(validator.isWaveCExtensionValid(waveA, waveC)).isFalse();
     }
 
-    // ========== Edge Case Tests ==========
+    // ========== 边缘案例测试 ==========
 
     @Test
     void validation_withNaNAmplitude_shouldReturnFalse() {
@@ -277,7 +277,7 @@ class ElliottFibonacciValidatorTest {
 
     @Test
     void validation_withZeroDenominator_shouldReturnFalse() {
-        var waveZero = swing(0, 3, 100, 100); // amplitude 0
+        var waveZero = swing(0, 3, 100, 100); // 振幅 0
         var wave2 = swing(3, 5, 100, 95);
 
         assertThat(validator.isWaveTwoRetracementValid(waveZero, wave2)).isFalse();
@@ -287,14 +287,14 @@ class ElliottFibonacciValidatorTest {
     void validation_withCustomTolerance_shouldRespectTolerance() {
         var strictValidator = new ElliottFibonacciValidator(numFactory, numFactory.numOf(0.01));
 
-        // Wave 1: 100 -> 110 (amplitude 10)
-        // Wave 2 retraces 35% = 3.5 (outside 38.2% - 0.01)
+        // 第 1 阶段：100 -> 110（振幅 10）
+        // 第二波回调幅度为 35% = 3.5（超出 38.2%的幅度 - 0.01）
         var wave1 = swing(0, 3, 100, 110);
-        var wave2 = swing(3, 5, 110, 106.5); // amplitude 3.5, ratio 0.35
+        var wave2 = swing(3, 5, 110, 106.5); // 振幅 3.5，比例 0.35
 
         assertThat(strictValidator.isWaveTwoRetracementValid(wave1, wave2)).isFalse();
 
-        // With default tolerance of 0.05, it would be valid
+        // 在默认容忍度为 0.05 的情况下，这一判断是有效的
         assertThat(validator.isWaveTwoRetracementValid(wave1, wave2)).isTrue();
     }
 
@@ -317,27 +317,27 @@ class ElliottFibonacciValidatorTest {
                 .isInstanceOf(NullPointerException.class);
     }
 
-    // ========== Bearish Wave Tests ==========
+    // ========== 下跌浪测试 ==========
 
     @Test
     void waveTwoRetracement_bearish_shouldBeValid() {
-        // Bearish Wave 1: 110 -> 100 (amplitude 10)
-        // Wave 2 retraces upward 50% = 5
+        // 熊势第一波：110 -> 100（振幅 10）
+        // 第二波反弹幅度为 50% = 5
         var wave1 = swing(0, 3, 110, 100);
-        var wave2 = swing(3, 5, 100, 105); // amplitude 5
+        var wave2 = swing(3, 5, 100, 105); // 振幅 5
         assertThat(validator.isWaveTwoRetracementValid(wave1, wave2)).isTrue();
     }
 
     @Test
     void waveThreeExtension_bearish_shouldBeValid() {
-        // Bearish Wave 1: 110 -> 100 (amplitude 10)
-        // Wave 3 extends downward 161.8% = 16.18
+        // 熊势第一波：110 -> 100（振幅 10）
+        // 第三阶段向下延伸 161.8% = 16.18
         var wave1 = swing(0, 3, 110, 100);
-        var wave3 = swing(5, 9, 105, 88.82); // amplitude 16.18
+        var wave3 = swing(5, 9, 105, 88.82); // 振幅 16.18
         assertThat(validator.isWaveThreeExtensionValid(wave1, wave3)).isTrue();
     }
 
-    // ========== Helper Methods ==========
+    // ========== 辅助方法 ==========
 
     private ElliottSwing swing(int fromIndex, int toIndex, double fromPrice, double toPrice) {
         return new ElliottSwing(fromIndex, toIndex, numFactory.numOf(fromPrice), numFactory.numOf(toPrice),

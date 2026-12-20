@@ -26,7 +26,7 @@ public class MomentumDisagreementIndicatorTest extends AbstractIndicatorTest<Mom
         super(numFactory);
     }
 
-    /** A clean 1% uptrend for 60 bars, then a 2% per bar pullback. */
+    /** 在 60 个周期内出现 1%的上升趋势，随后每个周期出现 2%的回调。 */
     private static double[] trendThenPullback() {
         return RegimeTestSeries.cumulate(
                 RegimeTestSeries.concat(RegimeTestSeries.constant(60, 0.01), RegimeTestSeries.constant(8, -0.02)));
@@ -43,7 +43,7 @@ public class MomentumDisagreementIndicatorTest extends AbstractIndicatorTest<Mom
         assertClose(0, disagreement.getValue(SLOW), 1e-12);
         assertClose(0, disagreement.getValue(60), 1e-12);
         assertClose(Math.sqrt(FAST), disagreement.fastMomentum(60), 1e-9);
-        // Bars 61..65 are all -2%: FAST = 5 * -0.02 / (0.02 * sqrt(5)) = -sqrt(5).
+        // 第 61 至 65 根 K 线的跌幅均为-2%：FAST = 5 * -0.02 / (0.02 * 根号 5) = -根号 5。
         assertClose(-Math.sqrt(FAST), disagreement.fastMomentum(65), 1e-9);
         assertClose(Math.sqrt(FAST), disagreement.getValue(65), 1e-9);
         assertThat(disagreement.getValue(62).doubleValue()).isPositive().isLessThan(Math.sqrt(FAST));
@@ -94,7 +94,7 @@ public class MomentumDisagreementIndicatorTest extends AbstractIndicatorTest<Mom
         MomentumDisagreementIndicator disagreement = new MomentumDisagreementIndicator(new ClosePriceIndicator(series),
                 10, 3);
 
-        // Returns read only window endpoints; the fast volatility reads every return.
+        // 返回的数据为只读窗口端点；快速波动率的数据会每段时间返回一次。
         assertClose(0, disagreement.getValue(11), 1e-12);
         for (int i = 12; i <= 15; i++) {
             assertThat(disagreement.getValue(i).isNaN()).as("NaN at %s", i).isTrue();

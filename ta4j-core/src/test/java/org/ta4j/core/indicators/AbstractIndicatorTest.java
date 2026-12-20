@@ -21,17 +21,13 @@ import org.ta4j.core.num.Num;
 import org.ta4j.core.num.NumFactory;
 
 /**
- * Abstract test class to extend BarSeries, Indicator an other test cases. The
- * extending class will be called twice. First time with
- * {@link DecimalNum#valueOf}, second time with {@link DoubleNum#valueOf} as
- * <code>Function<Number, Num></></code> parameter. This should ensure that the
- * defined test case is valid for both data types.
+ * 抽象测试类用于扩展 BarSeries，同时包含其他测试案例。扩展类将被调用两次。第一次使用
+ * {@link DecimalNum#valueOf}，第二次使用 {@link DoubleNum#valueOf}
+ * 作为<code>Function<Number, Num></></code>参数。这应该确保定义的测试案例适用于这两种数据类型。
  *
- * @param <D> Data source of test object, needed for Excel-Sheet validation
- *            (could be <code>Indicator<Num></code> or <code>BarSeries</code>,
- *            ...)
- * @param <I> The generic class of the test indicator (could be
- *            <code>Num</code>, <code>Boolean</code>, ...)
+ * @param <D> 测试对象的数据来源，用于 Excel
+ *            工作表验证（可以是<code>Indicator<Num></code>或<code>BarSeries</code>等）。
+ * @param <I> 测试指标的通用类（可以是<code>Num</code>、<code>Boolean</code>等）
  */
 @ParameterizedClass(name = "Test Case: {index} (1=DoubleNum, 2=DecimalNum)")
 @MethodSource("function")
@@ -40,11 +36,10 @@ public abstract class AbstractIndicatorTest<D, I> {
     public final NumFactory numFactory;
 
     /**
-     * Num factories each subclass runs against; {@link ParameterizedClass} and
-     * {@link MethodSource} are inherited, so subclasses only declare the
-     * {@code NumFactory} constructor.
+     * 每个子类对应的工厂数量；{@link ParameterizedClass} 和 {@link MethodSource} 是继承的，因此子类只声明
+     * {@code NumFactory} 构造方法。
      *
-     * @return the factories under test
+     * @return 待测试的生产工厂
      */
     public static List<NumFactory> function() {
         return List.of(DoubleNumFactory.getInstance(), DecimalNumFactory.getInstance());
@@ -53,12 +48,10 @@ public abstract class AbstractIndicatorTest<D, I> {
     private final IndicatorFactory<D, I> factory;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param factory    IndicatorFactory for building an Indicator given data and
-     *                   parameters.
-     * @param numFactory the factory to convert a Number into a Num implementation
-     *                   (automatically inserted by Junit)
+     * @param factory    IndicatorFactory 用于根据给定数据和参数构建指标。
+     * @param numFactory 将数字转换为数值实现的过程（由 Junit 自动插入）
      */
     public AbstractIndicatorTest(IndicatorFactory<D, I> factory, NumFactory numFactory) {
         this.numFactory = numFactory;
@@ -66,10 +59,9 @@ public abstract class AbstractIndicatorTest<D, I> {
     }
 
     /**
-     * Constructor
+     * 构造方法
      *
-     * @param numFactory the function to convert a Number into a Num implementation
-     *                   (automatically inserted by Junit)
+     * @param numFactory 将数字转换为数值实现的函数（由 Junit 自动插入）
      */
     public AbstractIndicatorTest(NumFactory numFactory) {
         this.numFactory = numFactory;
@@ -77,11 +69,11 @@ public abstract class AbstractIndicatorTest<D, I> {
     }
 
     /**
-     * Generates an Indicator from data and parameters.
+     * 从数据和参数中生成一个指标
      *
-     * @param data   indicator data
-     * @param params indicator parameters
-     * @return Indicator<I> from data given parameters
+     * @param data   指标数据
+     * @param params 指标参数
+     * @return 从给定参数中的 indicator<I>
      */
     public Indicator<I> getIndicator(D data, Object... params) {
         assert factory != null;

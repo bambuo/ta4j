@@ -2,11 +2,10 @@
  * SPDX-License-Identifier: MIT
  */
 /**
- * Commission-focused analysis criteria.
+ * 以佣金为中心的分析指标。
  *
  * <p>
- * Use these criteria to quantify fee drag and commission impact on strategy
- * returns and trade efficiency.
+ * 使用这些分析指标来量化费用负担和佣金对策略收益率和交易效率的影响。
  * </p>
  */
 package org.ta4j.core.criteria.commissions;

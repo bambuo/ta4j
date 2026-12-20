@@ -13,11 +13,10 @@ import org.ta4j.core.indicators.helpers.ConstantIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * A rule that checks whether the current open position has been held for at
- * least a minimum number of bars.
+ * 一条规则，用于检查当前持仓是否至少已持有相同数量的 K 线。
  *
  * <p>
- * This rule uses the {@code tradingRecord}.
+ * 此规则使用 {@code tradingRecord}。
  *
  * @since 0.22.2
  */
@@ -26,25 +25,25 @@ public class OpenPositionDurationRule extends AbstractRule {
     private final Indicator<Num> minBarsIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param minBarsIndicator indicator providing the minimum number of bars
+     * @param minBarsIndicator 提供最少条数的 K 线的指标
      */
     public OpenPositionDurationRule(final Indicator<Num> minBarsIndicator) {
         this.minBarsIndicator = Objects.requireNonNull(minBarsIndicator, "minBarsIndicator");
     }
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param indicator indicator providing the bar series context
-     * @param minBars   minimum number of bars to hold the position
+     * @param indicator 提供 K 线序列上下文的指标
+     * @param minBars   持有持仓所需的 K 线最小数量
      */
     public OpenPositionDurationRule(final Indicator<?> indicator, final Number minBars) {
         this(new ConstantIndicator<>(indicator.getBarSeries(), indicator.getBarSeries().numFactory().numOf(minBars)));
     }
 
-    /** This rule uses the {@code tradingRecord}. */
+    /** 此规则使用 {@code tradingRecord}。 */
     @Override
     public boolean isSatisfied(final int index, final TradingRecord tradingRecord) {
         if (tradingRecord == null || tradingRecord.isClosed()) {

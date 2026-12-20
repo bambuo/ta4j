@@ -8,10 +8,10 @@ import org.ta4j.core.indicators.CachedIndicator;
 import org.ta4j.core.num.Num;
 
 /**
- * DX indicator.
+ * DX 指标。
  *
  * <p>
- * Part of the Directional Movement System.
+ * 方向性移动系统的一部分
  */
 public class DXIndicator extends CachedIndicator<Num> {
 
@@ -20,11 +20,10 @@ public class DXIndicator extends CachedIndicator<Num> {
     private final transient MinusDIIndicator minusDIIndicator;
 
     /**
-     * Constructor.
+     * 构造方法。
      *
-     * @param series   the bar series
-     * @param barCount the bar count for {@link #plusDIIndicator} and
-     *                 {@link #minusDIIndicator}
+     * @param series   K 线序列
+     * @param barCount {@link #plusDIIndicator} 和 {@link #minusDIIndicator} 的 K 线计数
      */
     public DXIndicator(BarSeries series, int barCount) {
         this(barCount, new PlusDIIndicator(series, barCount), new MinusDIIndicator(series, barCount));
@@ -54,7 +53,7 @@ public class DXIndicator extends CachedIndicator<Num> {
     }
 
     /**
-     * @return {@code true}, because both directional indexes retain Wilder state
+     * @return {@code true}，因为两个方向指数都保持 Wilder 的状态
      * @since 0.27.1
      */
     @Override

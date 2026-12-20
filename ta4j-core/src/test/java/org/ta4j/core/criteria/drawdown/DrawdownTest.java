@@ -51,8 +51,8 @@ public class DrawdownTest extends AbstractIndicatorTest<org.ta4j.core.Indicator<
     public void defaultPerformanceBoundsOnAnEmptySeriesAreNeverRead() {
         BarSeries empty = new BaseBarSeriesBuilder().withNumFactory(numFactory).build();
         AtomicInteger reads = new AtomicInteger();
-        // A third-party curve relying on the interface's default bounds reports
-        // [-1, -1] for an empty series; index -1 must never be read.
+        // 第三方曲线依赖于界面的默认限制，报告称
+        // 对于空序列，取值范围为[-1, -1]；索引值-1 切勿被读取。
         PerformanceIndicator curve = defaultBoundsCurve(empty, index -> {
             reads.incrementAndGet();
             if (index < 0) {
@@ -70,8 +70,7 @@ public class DrawdownTest extends AbstractIndicatorTest<org.ta4j.core.Indicator<
     public void defaultPerformanceBoundsStopAtAnExplicitRecordEnd() {
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory).withData(10, 8, 9, 1).build();
         var close = new ClosePriceIndicator(series);
-        // A third-party curve reports the full series; the record ends at 2, so the
-        // fall to 1 at index 3 lies after the analysed window.
+        // 第三方曲线报告了完整的序列；记录以 2 结束，因此索引为 3 时的值下降至 1，这一下降发生在分析窗口之后。
         PerformanceIndicator curve = defaultBoundsCurve(series, close::getValue);
         var record = new BaseTradingRecord(TradeType.BUY, 0, 2, new ZeroCostModel(), new ZeroCostModel());
 
@@ -177,8 +176,7 @@ public class DrawdownTest extends AbstractIndicatorTest<org.ta4j.core.Indicator<
 
     @Test
     public void ignoresAnExitAfterTheWindow() {
-        // Entry 100, window close 110, exit after the window at 55: the window
-        // never saw the fall, so there is no drawdown.
+        // 开仓 100，平仓窗口在 55 位置，平仓后价格为 110，因此没有亏损。
         BarSeries series = ConstrainedSeriesSupport.trailingConstrainedSeries("drawdown-trailing-exit", numFactory, 1,
                 100d, 110d, 55d);
         var record = new BaseTradingRecord(Trade.buyAt(0, series), Trade.sellAt(2, series));
@@ -202,9 +200,7 @@ public class DrawdownTest extends AbstractIndicatorTest<org.ta4j.core.Indicator<
 
     @Test
     public void absoluteLengthWithoutNewPeakIsMeasuredFromTheScannedWindowStart() {
-        // The P&L curve starts at zero at the record start and only falls, so
-        // the initial peak is never replaced: the length must count from the
-        // record start, not from the series begin two bars earlier.
+        // 损益曲线在记录开始时为零，并且只会持续下降，因此最初的峰值永远不会被替换：长度必须从记录开始计算，而不是从两个周期之前的时间点开始计算。
         BarSeries series = new MockBarSeriesBuilder().withNumFactory(numFactory)
                 .withData(100d, 100d, 100d, 80d, 50d)
                 .build();
